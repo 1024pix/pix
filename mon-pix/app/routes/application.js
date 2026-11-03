@@ -18,6 +18,7 @@ export default class ApplicationRoute extends Route {
   @service currentUser;
   @service locale;
   @service metrics;
+  @service bannerPolling;
 
   constructor() {
     super(...arguments);
@@ -60,30 +61,20 @@ export default class ApplicationRoute extends Route {
   }
 
   async model() {
-    const informationBanner = await this.store.findRecord('information-banner', `${ENV.APP.APPLICATION_NAME}`);
+    const informationBanner = await this.bannerPolling.start();
     return {
       headElement: document.querySelector('head'),
       informationBanner,
     };
   }
 
-  afterModel() {
-    this.poller = setInterval(async () => {
-      try {
-        this.store.findRecord('information-banner', `${ENV.APP.APPLICATION_NAME}`);
-      } catch {
-        this.#stopPolling();
-      }
-    }, ENV.APP.INFORMATION_BANNER_POLLING_TIME);
-  }
-
   deactivate() {
-    this.#stopPolling();
+    this.bannerPolling.stop();
   }
 
   @action
   error(error) {
-    this.#stopPolling();
+    this.bannerPolling.stop();
 
     const has403WithHTMLContentTypeError = () => {
       return error?.errors?.some((err) => err.status === '403') && error?.error.includes('Payload (text/html;');
@@ -91,12 +82,5 @@ export default class ApplicationRoute extends Route {
 
     const isUnauthorizedError = has403WithHTMLContentTypeError() || error?.errors?.some((err) => err.status === '401');
     return !isUnauthorizedError;
-  }
-
-  #stopPolling() {
-    if (this.poller) {
-      clearInterval(this.poller);
-      this.poller = null;
-    }
   }
 }
