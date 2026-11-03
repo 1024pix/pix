@@ -77,7 +77,6 @@ module.exports = function (environment) {
       MODULE_PREVIEW_ALLOWED_ORIGINS: (process.env.MODULE_PREVIEW_ALLOWED_ORIGINS || 'https://1024pix.github.io').split(
         ',',
       ),
-      MAINTENANCE_ONGOING: process.env.MAINTENANCE_PLANIFIEE === 'enabled' || process.env.MAINTENANCE === 'enabled',
       EMBED_ALLOWED_ORIGINS: (
         process.env.EMBED_ALLOWED_ORIGINS || 'https://epreuves.pix.fr,https://1024pix.github.io'
       ).split(','),
