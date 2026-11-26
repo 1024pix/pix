@@ -52,7 +52,7 @@ async function reconcileUserForAdmin(
     oidcAuthenticationServiceRegistry,
   },
 ) {
-  const { email, identityProvider, authenticationKey } = request.deserializedPayload;
+  const { identityProvider, authenticationKey } = request.deserializedPayload;
   const origin = getForwardedOrigin(request.headers);
   const requestedApplication = RequestedApplication.fromOrigin(origin);
 
@@ -62,7 +62,6 @@ async function reconcileUserForAdmin(
   });
 
   const accessToken = await usecases.reconcileOidcUserForAdmin({
-    email,
     identityProvider,
     authenticationKey,
     oidcAuthenticationService,

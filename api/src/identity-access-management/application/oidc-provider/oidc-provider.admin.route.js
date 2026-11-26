@@ -54,7 +54,6 @@ export const oidcProviderAdminRoutes = [
         payload: Joi.object({
           data: Joi.object({
             attributes: Joi.object({
-              email: Joi.string().email().required(),
               identity_provider: Joi.string().required(),
               authentication_key: Joi.string().required(),
             }),
