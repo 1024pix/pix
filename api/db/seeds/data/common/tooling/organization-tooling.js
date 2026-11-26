@@ -37,6 +37,7 @@ import { COUNTRY_FRANCE_CODE } from '../constants.js';
  * @param {number} countryCode
  * @param configOrganization {learnerCount: number }
  * @param {number} categoryId
+ * @param {number} [structureId] existing structure to attach the organization to
  * @returns {Promise<{organizationId: number}>}
  */
 export async function createOrganization({
@@ -69,6 +70,7 @@ export async function createOrganization({
   countryCode = COUNTRY_FRANCE_CODE,
   organizationLearnerTypeId,
   categoryId,
+  structureId,
 }) {
   organizationId = _buildOrganization({
     databaseBuilder,
@@ -95,6 +97,7 @@ export async function createOrganization({
     countryCode,
     organizationLearnerTypeId,
     categoryId,
+    structureId,
   }).id;
 
   _buildMemberships({
@@ -222,6 +225,7 @@ function _buildOrganization({
   countryCode,
   organizationLearnerTypeId,
   categoryId,
+  structureId,
 }) {
   return databaseBuilder.factory.buildOrganization({
     id: organizationId,
@@ -247,5 +251,6 @@ function _buildOrganization({
     countryCode,
     organizationLearnerTypeId,
     categoryId,
+    structureId,
   });
 }
