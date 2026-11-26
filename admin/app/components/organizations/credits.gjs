@@ -52,16 +52,19 @@ export default class Credits extends Component {
     }
   }
 
-  statusColors = {
-    ACTIVE: 'tertiary',
-    PENDING: 'neutral',
-    EXPIRED: 'error',
-  };
-
-  statusTranslations = {
-    ACTIVE: this.intl.t('components.organizations.credits.table.status.ACTIVE'),
-    PENDING: this.intl.t('components.organizations.credits.table.status.PENDING'),
-    EXPIRED: this.intl.t('components.organizations.credits.table.status.EXPIRED'),
+  status = {
+    ACTIVE: {
+      color: 'tertiary',
+      translationKey: 'components.organizations.credits.table.status.ACTIVE',
+    },
+    PENDING: {
+      color: 'neutral',
+      translationKey: 'components.organizations.credits.table.status.PENDING',
+    },
+    EXPIRED: {
+      color: 'error',
+      translationKey: 'components.organizations.credits.table.status.EXPIRED',
+    },
   };
 
   <template>
@@ -76,51 +79,51 @@ export default class Credits extends Component {
     <section class="page-section">
 
       <h2 class="page-section__title page-section__title--sub">{{t "components.organizations.credits.table.title"}}</h2>
-      {{#if @creditsLot.length}}
+      {{#if @creditsLots.length}}
         <PixTable
           @variant="admin"
-          @data={{@creditsLot}}
+          @data={{@creditsLots}}
           @caption={{t "components.organizations.credits.table.caption"}}
           class="table"
         >
-          <:columns as |creditLot context|>
+          <:columns as |creditsLot context|>
             <PixTableColumn @context={{context}}>
               <:header>{{t "components.organizations.credits.table.headers.count"}}</:header>
               <:cell>
-                {{creditLot.count}}
+                {{creditsLot.count}}
               </:cell>
             </PixTableColumn>
             <PixTableColumn @context={{context}}>
               <:header>{{t "components.organizations.credits.table.headers.activationDate"}}</:header>
               <:cell>
-                {{formatDate creditLot.activationDate}}
+                {{formatDate creditsLot.activationDate}}
               </:cell>
             </PixTableColumn>
             <PixTableColumn @context={{context}}>
               <:header>{{t "components.organizations.credits.table.headers.expirationDate"}}</:header>
               <:cell>
-                {{formatDate creditLot.expirationDate}}
+                {{formatDate creditsLot.expirationDate}}
               </:cell>
             </PixTableColumn>
             <PixTableColumn @context={{context}} @type="tag">
               <:header>{{t "components.organizations.credits.table.headers.status"}}</:header>
               <:cell>
-                <PixTag @variant={{get this.statusColors creditLot.status}}>{{get
-                    this.statusTranslations
-                    creditLot.status
-                  }}</PixTag>
+                {{#let (get this.status creditsLot.status) as |lotStatus|}}
+                  <PixTag @variant={{lotStatus.color}}>{{t lotStatus.translationKey}}
+                  </PixTag>
+                {{/let}}
               </:cell>
             </PixTableColumn>
             <PixTableColumn @context={{context}}>
               <:header>{{t "components.organizations.credits.table.headers.reference"}}</:header>
               <:cell>
-                {{creditLot.reference}}
+                {{creditsLot.reference}}
               </:cell>
             </PixTableColumn>
             <PixTableColumn @context={{context}}>
               <:header>{{t "components.organizations.credits.table.headers.creatorFullName"}}</:header>
               <:cell>
-                {{creditLot.creatorFullName}}
+                {{creditsLot.creatorFullName}}
               </:cell>
             </PixTableColumn>
           </:columns>
