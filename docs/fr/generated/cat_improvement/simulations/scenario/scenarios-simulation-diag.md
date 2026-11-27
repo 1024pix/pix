@@ -11,7 +11,8 @@ Documents liés :
 
 - [regle-r4-echecs-capacite.md](../../regle-r4-echecs-capacite.md) : étude de faisabilité, en particulier la section 3.3.4 sur les simulations synthétiques ;
 - [implementation-r4-suivi.md](../../implementation-r4-suivi.md) : état de l'implémentation ;
-- [plan-validation-r4-diag.md](../plan-validation-r4-diag.md) : **critères et tests statistiques de validation** pour le diagnostic. Ce document-ci décrit le cadre et les scénarios ; le plan de validation fixe ce qu'il faut prouver.
+- [plan-validation-r4-diag.md](../plan/plan-validation-r4-diag.md) : **critères et tests statistiques de validation de R4** pour le diagnostic, et socle commun des simulations ;
+- [plan-validation-questions-imposees.md](../plan/plan-validation-questions-imposees.md) : **critères et tests des questions imposées** du profil cible, seules puis avec R4. Ce document-ci décrit le cadre et les scénarios ; les deux plans de validation fixent ce qu'il faut prouver.
 
 ## Sommaire
 
@@ -123,7 +124,7 @@ Commits de `pix-25233-poc-diag-next-gen` ajoutés aux 10 commits de R4 :
 
 #### Hypothèses de départ
 
-Valeurs à confirmer avec l'équipe du diagnostic et la psychométrie. Les variantes retenues pour la validation sont dans [plan-validation-r4-diag.md](../plan-validation-r4-diag.md).
+Valeurs à confirmer avec l'équipe du diagnostic et la psychométrie. Les variantes retenues pour la validation sont dans [plan-validation-r4-diag.md](../plan/plan-validation-r4-diag.md).
 
 | Paramètre | Valeur proposée | Pourquoi |
 |---|---|---|
@@ -234,7 +235,7 @@ Avantages :
 - on connaît, pour chaque passation arrêtée, la capacité qu'aurait obtenue le candidat en allant jusqu'au bout. Cela mesure directement les **rattrapages**.
 - **une passation de 20 questions contient celle de 16** : dans la sélection, `maximumAssessmentLength` ne sert qu'à décider si le test est fini. **Écart assumé** : quand la règle des acquis est active, ses positions dépendent de la longueur (formule en L/4) ; une passation de 16 questions imposerait [3, 7, 11, 15]. Pour ne pas refaire de simulations, on tronque quand même les passations de 20 : une passation tronquée à 16 a les positions imposées [4, 9, 14], et non celles de la formule. Les résultats à 16 sont étiquetés ainsi et restent descriptifs ; la validation se fait à 20. On simule donc à 20, et toute longueur inférieure s'obtient en tronquant les historiques, y compris pour les passations obtenues par la route (`stopAtChallenge: 20`).
 
-Le détail des réductions (série de validation commune aux phases, condition « sans règle » partagée entre profils, embranchement pour `variationPercent`) est dans [plan-validation-r4-diag.md](../plan-validation-r4-diag.md) §3.4.
+Le détail des réductions (série de validation commune aux phases, condition « sans règle » partagée entre profils, embranchement pour `variationPercent`) est dans [plan-validation-r4-diag.md](../plan/plan-validation-r4-diag.md) §3.4.
 
 ### 4.1 Appel du simulateur (certification)
 
@@ -297,7 +298,7 @@ Le simulateur renvoie `capacity` et `errorRate` **après** la réponse t. C'est 
 | Contexte | θ_seuil | Justification |
 |---|---|---|
 | Certification | −4,67 | Borne de rejet : on n'arrête que des candidats qui seraient rejetés. Variantes −3 et −1,4 pour mesurer la sensibilité |
-| Diagnostic | Capacité où la réussite moyenne, **par épreuve**, aux épreuves de niveau 1 de la version vaut **15 %** | Pas de rejet ni de niveau en diagnostic. Le seuil se raisonne par version de référentiel, pas par profil cible. Définition précise dans [plan-validation-r4-diag.md](../plan-validation-r4-diag.md) §2.1 |
+| Diagnostic | Capacité où la réussite moyenne, **par épreuve**, aux épreuves de niveau 1 de la version vaut **15 %** | Pas de rejet ni de niveau en diagnostic. Le seuil se raisonne par version de référentiel, pas par profil cible. Définition précise dans [plan-validation-r4-diag.md](../plan/plan-validation-r4-diag.md) §2.1 |
 
 En diagnostic, n_min n'est plus contraint par un minimum de réponses.
 
@@ -490,7 +491,7 @@ Par paramétrage et par scénario :
 
 ### 8.4 Critères d'acceptation : diagnostic
 
-Les critères du diagnostic sont formalisés, avec leurs tests statistiques, dans [plan-validation-r4-diag.md](../plan-validation-r4-diag.md) :
+Les critères du diagnostic sont formalisés, avec leurs tests statistiques, dans [plan-validation-r4-diag.md](../plan/plan-validation-r4-diag.md) pour R4 et dans [plan-validation-questions-imposees.md](../plan/plan-validation-questions-imposees.md) pour les questions imposées :
 
 - borne haute unilatérale à 95 % (Clopper-Pearson) des faux arrêts ≤ **1 %** à θ_seuil + δ ;
 - borne basse unilatérale à 95 % des arrêts ≥ **80 %** à θ_seuil − δ ;
@@ -533,17 +534,17 @@ Un script qui lit le NDJSON du simulateur et applique `findStopStep` ([section 4
 
 ### 9.2 Diagnostic
 
-Le déroulé détaillé, en trois phases (R4 seule, règle des acquis seule, les deux ensemble), est dans [plan-validation-r4-diag.md](../plan-validation-r4-diag.md) §8. En résumé :
+La validation est découpée en deux plans, qui partagent leurs simulations. L'ordre d'exécution détaillé et sa justification sont dans [plan-validation-r4-diag.md](../plan/plan-validation-r4-diag.md) §5. En résumé :
 
-| Étape | Contenu | Sortie |
-|---|---|---|
-| 0 | Export de la banque de la version ; calcul de θ_seuil ; calcul de σ et de δ | θ_seuil, δ |
-| 1 | Corriger les points bloquants de la [section 10](#10-points-relevés-dans-le-code-du-diagnostic) et écrire le script dédié (option B) | Simulation possible avec la règle des acquis et des tirages appariés |
-| 2 | Couverture des profils cibles synthétiques ([section 7.3](#73-profils-cibles-diagnostic)) | Acquis couverts, difficultés, compétences |
-| 3 | Phase 1 : R4 seule, réglage puis validation | Configuration retenue et tests |
-| 4 | Phase 2 : règle des acquis seule | Tests d'équivalence sur le biais de capacité |
-| 5 | Phase 3 : les deux règles | Tests de la phase 1 avec questions imposées |
-| 6 | Scénarios SL1 à SL4, puis S1 à S6, à titre descriptif | Taux d'arrêt par scénario, décisions métier |
+| Étape | Plan | Contenu | Sortie |
+|---|---|---|---|
+| 1 | Commun | Export de la banque ; θ_seuil, σ, δ ; socle de simulation ; correction des points bloquants de la [section 10](#10-points-relevés-dans-le-code-du-diagnostic) | θ_seuil, δ ; simulation reproductible et appariée |
+| 2 | R4 | Faisabilité, sur le début de la série de réglage | Décision de continuer |
+| 3 | R4 | Réglage et sélection | Configuration retenue |
+| 3 bis | Questions imposées | En parallèle : profils synthétiques, partie A (effet sur l'estimation) | Tests d'équivalence |
+| 4 | R4 | Validation de R4 seule | 8 tests |
+| 5 | Questions imposées | Partie B : R4 retenue avec les questions imposées | 24 tests |
+| 6 | Descriptif | Scénarios SL1 à SL4, puis S1 à S6 | Taux d'arrêt par scénario, décisions métier |
 
 ---
 
@@ -591,6 +592,9 @@ Le déroulé détaillé, en trois phases (R4 seule, règle des acquis seule, les
 
 ## Changelog
 
+- **2026-11-27** : liens vers les plans mis à jour, après leur déplacement dans `simulations/plan/`.
+- **2026-11-27** : document renommé en `scenarios-simulation-diag.md` (anciennement `scenarios-simulation-r4-diag.md`), puisqu'il couvre R4 et les questions imposées.
+- **2026-11-27** : liens et §9.2 mis à jour après le découpage de la validation en deux plans (R4, et questions imposées) ; nouvel ordre d'exécution.
 - **2026-11-27** : décisions sur les positions imposées : arrondi inférieur pour les longueurs non multiples de 4 ; écart de 5 conservé (un profil d'une seule compétence n'est servi qu'à 2 positions sur 4) ; troncature des passations de 20 autorisée en phases 2 et 3, avec les positions [4, 9, 14] pour 16 questions, résultats étiquetés et descriptifs.
 - **2026-11-27** : positions imposées remplacées par la formule [L/4 − 1 ; 2L/4 − 1 ; 3L/4 − 1 ; L − 1], soit [4, 9, 14, 19] pour 20 questions.
   - §1.3 : il faut un écart d'au moins 6 entre deux positions pour qu'une même compétence redevienne disponible. Avec 1 seule compétence, seules les questions 4 et 14 sont servies par le profil. **Correction** : l'entrée précédente affirmait que [1, 6, 11, 16], espacées de 5, étaient compatibles avec la règle d'écart ; c'était faux, pour la même raison.
@@ -615,7 +619,7 @@ Le déroulé détaillé, en trois phases (R4 seule, règle des acquis seule, les
 - **2026-11-27** : fusion avec `scenarios-simulation-r4-diag.md`, pour n'avoir qu'un document qui se suffit à lui-même.
   - Tronc commun, avec des sous-sections « certification » et « diagnostic » là où les deux diffèrent.
   - Ajout de la comparaison des contextes (1.1), de la branche du diagnostic (1.3), des limites du simulateur (4.2), de θ_seuil par contexte (5.1), de la grille et des paramétrages PD1 à PD4, des scénarios SL1 à SL4, des profils synthétiques (7.3), des indicateurs propres au diagnostic, des points relevés dans le code (10) et des questions ouvertes (12).
-  - Alignement sur les décisions du plan de validation du diagnostic : grille (k ∈ {3, 4, 5}, n_min ∈ {4, 6, 8, 10}), positions imposées [1, 2, 3, 4], départ −6, profils synthétiques, critères renvoyés à [plan-validation-r4-diag.md](../plan-validation-r4-diag.md).
+  - Alignement sur les décisions du plan de validation du diagnostic : grille (k ∈ {3, 4, 5}, n_min ∈ {4, 6, 8, 10}), positions imposées [1, 2, 3, 4], départ −6, profils synthétiques, critères renvoyés à [plan-validation-r4-diag.md](../plan/plan-validation-r4-diag.md).
   - Mise à jour pour la branche réécrite : nouveaux identifiants de commits, retrait du type `DIAG` (`18027dbdf4`).
 - **2026-11-23** : configuration passée à `enablePassageByAllCompetences: false` et `challengesBetweenSameCompetence: 5`.
   - Section 2 réécrite : plus de tour des compétences imposé, il faut au moins 6 compétences avec des questions faciles.

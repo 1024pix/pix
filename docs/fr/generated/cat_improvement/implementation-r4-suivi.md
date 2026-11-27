@@ -152,7 +152,7 @@ Ces choix correspondent à des questions ouvertes de l'étude (section 4). Ils r
 
 ### 4.3 Étude et calibrage
 
-Le plan de simulation détaillé (paramétrages, scénarios, indicateurs) est dans [simulations/scenario/scenarios-simulation-r4-diag.md](./simulations/scenario/scenarios-simulation-r4-diag.md).
+Le plan de simulation détaillé (paramétrages, scénarios, indicateurs) est dans [simulations/scenario/scenarios-simulation-diag.md](./simulations/scenario/scenarios-simulation-diag.md).
 
 - **Rejeu A–E** sur les certifications v3 terminées (section 3.5 de l'étude). Il sert à choisir k, `n_min`, θ_seuil et le niveau de confiance. C'est la **prochaine étape conseillée**, car les valeurs des paramètres en dépendent. Les fonctions pures de `early-stop.js` peuvent être réutilisées telles quelles dans le script de rejeu.
 - Mesurer la couverture de la banque en items faciles, pour savoir si la condition sur k filtre vraiment quelque chose (section 3.3.4 de l'étude).
@@ -174,6 +174,7 @@ Le plan de simulation détaillé (paramétrages, scénarios, indicateurs) est da
 
 ## Changelog
 
+- **2026-11-27** : section 4.3, lien vers le plan de simulation mis à jour (`scenarios-simulation-diag.md`).
 - **2026-11-27** : section 4.3, lien vers le plan de simulation mis à jour (`scenarios-simulation-r4-diag.md`).
 - **2026-11-26** : tableau 2.1, hashs des commits remplacés par ceux d'après le rebase. Section 2.5, suppression d'un reste de l'ancien tableau des vérifications, qui contredisait les résultats.
 - **2026-11-23** : section 4.3, ajout d'un lien vers le plan de simulation.
