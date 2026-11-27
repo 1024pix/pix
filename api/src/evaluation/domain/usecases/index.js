@@ -12,6 +12,7 @@ import * as targetProfileRepository from '../../../prescription/target-profile/i
 import * as answerRepository from '../../../shared/infrastructure/repositories/answer-repository.js';
 import * as areaRepository from '../../../shared/infrastructure/repositories/area-repository.js';
 import * as assessmentRepository from '../../../shared/infrastructure/repositories/assessment-repository.js';
+import * as assessmentResultRepository from '../../../shared/infrastructure/repositories/assessment-result-repository.js';
 import * as badgeForCalculationRepository from '../../../shared/infrastructure/repositories/badge-for-calculation-repository.js';
 import * as challengeRepository from '../../../shared/infrastructure/repositories/challenge-repository.js';
 import * as competenceRepository from '../../../shared/infrastructure/repositories/competence-repository.js';
@@ -76,6 +77,7 @@ const dependencies = {
   correctionRepository: repositories.correctionRepository,
   areaRepository,
   assessmentRepository,
+  assessmentResultRepository,
   autonomousCourseRepository: repositories.autonomousCourseRepository,
   autonomousCourseTargetProfileRepository: repositories.autonomousCourseTargetProfileRepository,
   certificationEvaluationRepository: repositories.certificationEvaluationRepository,

@@ -2,19 +2,66 @@ import { expect } from 'chai';
 
 import { evaluationUsecases } from '../../../../../src/evaluation/domain/usecases/index.js';
 import { Assessment } from '../../../../../src/shared/domain/models/Assessment.js';
-import { databaseBuilder } from '../../../../tooling/databases.js';
+import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
+import { buildLearningContent as learningContentBuilder } from '../../../../tooling/learning-content-builder/index.js';
 
 describe('Integration | Usecases | score diag assessment', function () {
   describe('#scoreDiagAssessment()', function () {
     it('should return a capacity of score diag assessment', async function () {
       // given
+
       const firstChallengeId = 'recFirstChallenge';
       const secondChallengeId = 'recSecondChallenge';
       const thirdChallengeId = 'recThirdChallenge';
 
+      const learningContent = [
+        {
+          id: 'recArea1',
+          title_i18n: {
+            fr: 'area1_Title',
+          },
+          color: 'someColor',
+          competences: [
+            {
+              id: 'competenceId',
+              name_i18n: {
+                fr: 'Mener une recherche et une veille d’information',
+              },
+              index: '1.1',
+              tubes: [
+                {
+                  id: 'recTube0_0',
+                  skills: [
+                    {
+                      id: 'skillId1',
+                      nom: '@web2',
+                      challenges: [{ id: firstChallengeId, langues: ['Francophone'] }],
+                    },
+                    {
+                      id: 'skillId2',
+                      nom: '@web3',
+                      challenges: [{ id: secondChallengeId, langues: ['Francophone'] }],
+                    },
+                    {
+                      id: 'skillId3',
+                      nom: '@web1',
+                      challenges: [{ id: thirdChallengeId, langues: ['Francophone'] }],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        },
+      ];
+
       const userId = 1234;
       const locale = 'fr';
+
+      const learningContentObjects = learningContentBuilder.fromAreas(learningContent);
+      databaseBuilder.factory.learningContent.build(learningContentObjects);
+
       databaseBuilder.factory.buildUser({ id: userId });
       const version = domainBuilder.certification.configuration
         .versionBuilder()
@@ -48,14 +95,12 @@ describe('Integration | Usecases | score diag assessment', function () {
       });
       const targetProfileId = databaseBuilder.factory.buildTargetProfile().id;
       databaseBuilder.factory.buildTargetProfileVersion({ versionId: version.id, targetProfileId });
-
-      const campaign = databaseBuilder.factory.buildCampaign({ assessmentMethod: 'IRT', targetProfileId });
+      const campaignDTO = databaseBuilder.factory.buildCampaign({ assessmentMethod: 'IRT', targetProfileId });
       const campaignParticipation = databaseBuilder.factory.buildCampaignParticipation({
         userId,
-        campaignId: campaign.id,
+        campaignId: campaignDTO.id,
       });
-
-      const assessment = databaseBuilder.factory.buildAssessment({
+      const assessmentDTO = databaseBuilder.factory.buildAssessment({
         type: Assessment.types.CAMPAIGN,
         method: Assessment.methods.IRT,
         userId,
@@ -64,19 +109,34 @@ describe('Integration | Usecases | score diag assessment', function () {
         state: 'started',
       });
 
-      databaseBuilder.factory.buildAnswer({ assessmentId: assessment.id, challengeId: firstChallengeId });
-      databaseBuilder.factory.buildAnswer({ assessmentId: assessment.id, challengeId: secondChallengeId });
-      databaseBuilder.factory.buildAnswer({ assessmentId: assessment.id, challengeId: firstChallengeId });
       await databaseBuilder.commit();
 
+      const campaign = domainBuilder.buildCampaign(campaignDTO);
+      const answers = [
+        domainBuilder.buildAnswer({ assessmentId: assessmentDTO.id, challengeId: firstChallengeId }),
+        domainBuilder.buildAnswer({ assessmentId: assessmentDTO.id, challengeId: secondChallengeId }),
+        domainBuilder.buildAnswer({ assessmentId: assessmentDTO.id, challengeId: thirdChallengeId }),
+      ];
+
+      const assessment = domainBuilder.buildAssessment({
+        ...assessmentDTO,
+        campaign,
+        answers,
+      });
+
       // when
-      const capacity = await evaluationUsecases.scoreDiagAssessment({
-        assessmentId: assessment.id,
+      await evaluationUsecases.scoreDiagAssessment({
+        assessment,
         locale,
       });
 
       // then
-      expect(capacity).to.equal(-3);
+      const assessmentResult = await knex
+        .select()
+        .from('assessment-results')
+        .where({ assessmentId: assessment.id })
+        .first();
+      expect(assessmentResult.capacity).to.equal(-0.375);
     });
   });
 });

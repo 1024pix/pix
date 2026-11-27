@@ -1,4 +1,6 @@
+import { scoreDiagJobRepository } from '../../infrastructure/repositories/jobs/score-diag-job-repository.js';
 import { AlreadyRatedAssessmentError } from '../errors.js';
+import { ScoreDiagJob } from '../events/ScoreDiag.js';
 
 const completeAssessment = async function ({
   assessmentId,
@@ -6,7 +8,7 @@ const completeAssessment = async function ({
   certificationEvaluationRepository,
   locale,
 }) {
-  const assessment = await assessmentRepository.get(assessmentId);
+  const assessment = await assessmentRepository.getWithAnswers(assessmentId);
   if (assessment.isCertification()) {
     await certificationEvaluationRepository.completeCertificationAssessment({
       certificationCourseId: assessment.certificationCourseId,
@@ -20,6 +22,17 @@ const completeAssessment = async function ({
   }
 
   await assessmentRepository.completeByAssessmentId(assessmentId);
+
+  if (assessment.isIRT()) {
+    await scoreDiagJobRepository.performAsync(
+      new ScoreDiagJob({
+        assessment,
+        locale,
+      }),
+    );
+    return await assessmentRepository.get(assessmentId);
+  }
+
   return assessment;
 };
 
