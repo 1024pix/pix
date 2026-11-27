@@ -1,7 +1,7 @@
 import {
-  OrganizationLearnerParticipationStatuses,
-  OrganizationLearnerParticipationTypes,
-} from '../../../../quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+} from '../../../../quest/domain/constants.js';
 import { ORGANIZATION_FEATURE } from '../../../../shared/constants.js';
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { CampaignParticipationStatuses } from '../../../shared/domain/constants.ts';
@@ -54,8 +54,8 @@ export const findUsersWithCombinedCourseParticipationToRemind = async function (
       'view-active-organization-learners.organizationId',
     )
     .join('features', 'features.id', 'organization-features.featureId')
-    .where('organization_learner_participations.type', OrganizationLearnerParticipationTypes.COMBINED_COURSE)
-    .where('organization_learner_participations.status', OrganizationLearnerParticipationStatuses.STARTED)
+    .where('organization_learner_participations.type', ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE)
+    .where('organization_learner_participations.status', ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED)
     .whereNull('organization_learner_participations.deletedAt')
     .whereBetween('organization_learner_participations.createdAt', [
       knexConn.raw(`?::date - INTERVAL '11 days'`, currentDate),

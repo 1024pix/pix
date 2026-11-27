@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { OrganizationLearnerParticipationStatuses } from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+import { ORGANIZATION_LEARNER_PARTICIPATION_STATUSES } from '../../../../../src/quest/domain/constants.js';
 import { Eligibility } from '../../../../../src/quest/domain/models/quests/aggregates/Eligibility.js';
 import * as eligibilityRepository from '../../../../../src/quest/infrastructure/repositories/eligibility-repository.js';
 
@@ -68,7 +68,7 @@ describe('Quest | Unit | Infrastructure | repositories | eligibility', function 
         })
         .resolves([
           {
-            status: OrganizationLearnerParticipationStatuses.STARTED,
+            status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
             referenceId: 1,
             isCompleted: true,
           },
@@ -96,7 +96,7 @@ describe('Quest | Unit | Infrastructure | repositories | eligibility', function 
       expect(result.organizationLearner.id).to.equal(organizationLearnerId);
       expect(result.campaignParticipations[0].targetProfileId).to.equal(targetProfileId);
       expect(result.passages).to.deep.equal([
-        { status: OrganizationLearnerParticipationStatuses.STARTED, moduleId: 1, isTerminated: true },
+        { status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED, moduleId: 1, isTerminated: true },
       ]);
     });
   });
@@ -131,7 +131,7 @@ describe('Quest | Unit | Infrastructure | repositories | eligibility', function 
               organizationLearnerIds[0],
               [
                 {
-                  status: OrganizationLearnerParticipationStatuses.STARTED,
+                  status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
                   referenceId: 1,
                   isCompleted: true,
                 },
@@ -164,7 +164,7 @@ describe('Quest | Unit | Infrastructure | repositories | eligibility', function 
       expect(eligibility.organizationLearner.id).to.equal(organizationLearnerIds[0]);
       expect(eligibility.campaignParticipations[0].targetProfileId).to.equal(targetProfileId);
       expect(eligibility.passages).to.deep.equal([
-        { status: OrganizationLearnerParticipationStatuses.STARTED, moduleId: 1, isTerminated: true },
+        { status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED, moduleId: 1, isTerminated: true },
       ]);
     });
   });

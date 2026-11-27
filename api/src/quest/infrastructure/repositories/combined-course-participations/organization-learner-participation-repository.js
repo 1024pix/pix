@@ -2,10 +2,10 @@ import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.j
 import { filterByFullName } from '../../../../shared/infrastructure/utils/filter-utils.js';
 import { fetchPage } from '../../../../shared/infrastructure/utils/knex-utils.js';
 import {
-  OrganizationLearnerParticipation,
-  OrganizationLearnerParticipationStatuses,
-  OrganizationLearnerParticipationTypes,
-} from '../../../domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+} from '../../../domain/constants.js';
+import { OrganizationLearnerParticipation } from '../../../domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.ts';
 
 export const findByOrganizationLearnerIdAndModuleIds = async ({ organizationLearnerId, moduleIds }) => {
   const participationById = await findByOrganizationLearnerIdsAndModuleIds({
@@ -22,7 +22,7 @@ export const findByOrganizationLearnerIdsAndModuleIds = async ({ organizationLea
 
   const result = await knexConn('organization_learner_participations')
     .select('organization_learner_participations.*') // TODO: refactor to select only the required columns instead of *
-    .where({ type: OrganizationLearnerParticipationTypes.PASSAGE })
+    .where({ type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.PASSAGE })
     .whereIn('organizationLearnerId', organizationLearnerIds)
     .whereIn('referenceId', moduleIds)
     .whereNull('deletedAt');
@@ -123,7 +123,7 @@ export const saveCombinedCourseParticipation = async function ({ organizationLea
     .where({
       referenceId: combinedCourseId.toString(),
       organizationLearnerId,
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
     })
     .first();
 
@@ -132,8 +132,8 @@ export const saveCombinedCourseParticipation = async function ({ organizationLea
   await knexConnection('organization_learner_participations')
     .insert({
       organizationLearnerId,
-      status: OrganizationLearnerParticipationStatuses.STARTED,
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
       referenceId: combinedCourseId,
     })
     .returning('id');
@@ -154,7 +154,7 @@ export const findCombinedCourseParticipationById = async function ({ participati
     )
     .where({
       'organization_learner_participations.id': participationId,
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
     })
     .whereNull('organization_learner_participations.deletedAt')
     .first();
@@ -174,7 +174,7 @@ export const isParticipationOnCombinedCourse = async function ({ combinedCourseI
     .where({
       referenceId: combinedCourseId.toString(),
       'organization_learner_participations.id': participationId,
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
     })
     .first();
   return Boolean(count);
@@ -209,7 +209,7 @@ export const findByLearnerIds = async function ({ organizationLearnerIds, combin
     .whereIn('view-active-organization-learners.id', organizationLearnerIds)
     .where({
       'organization_learner_participations.referenceId': combinedCourseId.toString(),
-      'organization_learner_participations.type': OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+      'organization_learner_participations.type': ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
     })
     .whereNull('organization_learner_participations.deletedAt')
     .orderBy([{ column: 'organization_learner_participations.createdAt', order: 'desc' }]);
@@ -229,7 +229,7 @@ export const findPaginatedCombinedCourseParticipationById = async function ({ co
     )
     .where({
       referenceId: combinedCourseId.toString(),
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
     })
     .whereNull('organization_learner_participations.deletedAt')
     .orderBy(['lastName', 'firstName']);
@@ -282,7 +282,7 @@ export const findByCombinedCourseIds = async ({ combinedCourseIds }) => {
       'organization_learner_participations.referenceId',
       combinedCourseIds.map((combinedCourseId) => combinedCourseId.toString()),
     )
-    .where('organization_learner_participations.type', OrganizationLearnerParticipationTypes.COMBINED_COURSE)
+    .where('organization_learner_participations.type', ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE)
     .whereNull('organization_learner_participations.deletedAt');
 
   return results.map((participation) => new OrganizationLearnerParticipation(participation));
@@ -298,7 +298,7 @@ export const findByUserId = async ({ userId }) => {
       'organization_learner_participations.organizationLearnerId',
     )
     .where('view-active-organization-learners.userId', userId)
-    .where('organization_learner_participations.type', OrganizationLearnerParticipationTypes.COMBINED_COURSE)
+    .where('organization_learner_participations.type', ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE)
     .whereNull('organization_learner_participations.deletedAt');
 
   return results.map((participation) => new OrganizationLearnerParticipation(participation));

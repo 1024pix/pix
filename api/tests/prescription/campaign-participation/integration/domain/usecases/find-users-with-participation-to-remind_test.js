@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { usecases } from '../../../../../../src/prescription/campaign-participation/domain/usecases/index.js';
 import { CampaignParticipationStatuses } from '../../../../../../src/prescription/shared/domain/constants.ts';
-import { OrganizationLearnerParticipationStatuses } from '../../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+import { ORGANIZATION_LEARNER_PARTICIPATION_STATUSES } from '../../../../../../src/quest/domain/constants.js';
 import { ORGANIZATION_FEATURE } from '../../../../../../src/shared/constants.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 
@@ -51,7 +51,7 @@ describe('Integration | Prescription | Campaign Participation | UseCase | find-u
     databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
       combinedCourseId: 1,
       organizationLearnerId: organizationLearner.id,
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       createdAt: new Date('2026-01-08'),
     });
 
@@ -68,7 +68,7 @@ describe('Integration | Prescription | Campaign Participation | UseCase | find-u
     databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
       combinedCourseId: 2,
       organizationLearnerId: otherOrganizationLearner.id,
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       createdAt: new Date('2026-01-08'),
     });
 

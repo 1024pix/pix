@@ -2,11 +2,11 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { CampaignParticipation } from '../../../../../src/prescription/campaign-participation/application/api/read-models/CampaignParticipation.js';
-import { CombinedCourseBlueprint } from '../../../../../src/quest/domain/models/combined-course-blueprints/entities/CombinedCourseBlueprint.js';
 import {
-  OrganizationLearnerParticipationStatuses,
-  OrganizationLearnerParticipationTypes,
-} from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+} from '../../../../../src/quest/domain/constants.js';
+import { CombinedCourseBlueprint } from '../../../../../src/quest/domain/models/combined-course-blueprints/entities/CombinedCourseBlueprint.js';
 import { usecases } from '../../../../../src/quest/domain/usecases/index.js';
 import { Membership } from '../../../../../src/shared/domain/models/Membership.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
@@ -60,23 +60,23 @@ describe('Integration | Quest | Domain | UseCases | delete-and-anonymise-partici
 
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
       combinedCourseId: combinedCourse.id.toString(),
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
       organizationLearnerId,
-      status: OrganizationLearnerParticipationStatuses.COMPLETED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
     });
 
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
       moduleId: 'ca47a7a8-4dc9-42bd-a1ac-4b1e849a054b',
-      type: OrganizationLearnerParticipationTypes.PASSAGE,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.PASSAGE,
       organizationLearnerId,
-      status: OrganizationLearnerParticipationStatuses.COMPLETED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
     });
 
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
       combinedCourseId: combinedCourse.id.toString(),
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
       organizationLearnerId: otherOrganizationLearnerId,
-      status: OrganizationLearnerParticipationStatuses.COMPLETED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
     });
 
     await databaseBuilder.commit();
@@ -108,15 +108,15 @@ describe('Integration | Quest | Domain | UseCases | delete-and-anonymise-partici
 
     const deletedCombinedCourseParticipations = await knex('organization_learner_participations')
       .where('organizationLearnerId', organizationLearnerId)
-      .where('type', OrganizationLearnerParticipationTypes.COMBINED_COURSE);
+      .where('type', ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE);
 
     const remainingCombinedCourseParticipations = await knex('organization_learner_participations')
       .where('organizationLearnerId', otherOrganizationLearnerId)
-      .where('type', OrganizationLearnerParticipationTypes.COMBINED_COURSE);
+      .where('type', ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE);
 
     const remainingPassages = await knex('organization_learner_participations')
       .where('organizationLearnerId', organizationLearnerId)
-      .where('type', OrganizationLearnerParticipationTypes.PASSAGE);
+      .where('type', ORGANIZATION_LEARNER_PARTICIPATION_TYPES.PASSAGE);
 
     //then
     expect(deletedCombinedCourseParticipations).to.have.lengthOf(1);

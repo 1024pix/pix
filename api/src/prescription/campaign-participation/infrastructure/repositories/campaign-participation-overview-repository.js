@@ -1,8 +1,8 @@
 import { config } from '../../../../../config/config.js';
 import {
-  OrganizationLearnerParticipationStatuses,
-  OrganizationLearnerParticipationTypes,
-} from '../../../../quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+} from '../../../../quest/domain/constants.js';
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { CampaignParticipationStatuses, CampaignTypes } from '../../../shared/domain/constants.ts';
 import { CampaignParticipationOverview } from '../../domain/read-models/CampaignParticipationOverview.js';
@@ -123,7 +123,7 @@ function _getCombinedCoursesParticipations({ userId }) {
         createdAt: 'organization_learner_participations.createdAt',
         participationState: _computeCombinedCourseParticipationState(knexConn),
         updatedAt: 'organization_learner_participations.updatedAt',
-        campaignType: knexConn.raw('?', OrganizationLearnerParticipationTypes.COMBINED_COURSE),
+        campaignType: knexConn.raw('?', ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE),
       })
         .from('organization_learner_participations')
         .join('combined_courses', function () {
@@ -133,7 +133,7 @@ function _getCombinedCoursesParticipations({ userId }) {
           );
         })
         .join('organizations', 'combined_courses.organizationId', 'organizations.id')
-        .where('organization_learner_participations.type', OrganizationLearnerParticipationTypes.COMBINED_COURSE)
+        .where('organization_learner_participations.type', ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE)
         .whereNull('organization_learner_participations.deletedAt')
         .whereIn('organization_learner_participations.organizationLearnerId', function () {
           this.select('id').from('organization-learners').where('userId', userId);
@@ -163,7 +163,7 @@ function _computeCombinedCourseParticipationState(knexConn) {
     WHEN organization_learner_participations.status = ? THEN 'ONGOING'
     WHEN organization_learner_participations.status = ?  THEN 'ENDED'
   END`,
-    [OrganizationLearnerParticipationStatuses.STARTED, OrganizationLearnerParticipationStatuses.COMPLETED],
+    [ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED, ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED],
   );
 }
 

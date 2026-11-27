@@ -3,12 +3,12 @@ import nock from 'nock';
 import sinon from 'sinon';
 
 import { CampaignParticipationStatuses } from '../../../../../src/prescription/shared/domain/constants.ts';
-import { REWARD_TYPES } from '../../../../../src/quest/domain/constants.js';
-import { CombinedCourseBlueprint } from '../../../../../src/quest/domain/models/combined-course-blueprints/entities/CombinedCourseBlueprint.js';
 import {
-  OrganizationLearnerParticipationStatuses,
-  OrganizationLearnerParticipationTypes,
-} from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+  REWARD_TYPES,
+} from '../../../../../src/quest/domain/constants.js';
+import { CombinedCourseBlueprint } from '../../../../../src/quest/domain/models/combined-course-blueprints/entities/CombinedCourseBlueprint.js';
 import { usecases } from '../../../../../src/quest/domain/usecases/index.js';
 import { repositories } from '../../../../../src/quest/infrastructure/repositories/index.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
@@ -75,7 +75,7 @@ describe('Integration | Quest | Domain | UseCases | update-combined-course-progr
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypePassage({
         organizationLearnerId,
         moduleId,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       });
 
       const combinedCourseParticipation =
@@ -84,7 +84,7 @@ describe('Integration | Quest | Domain | UseCases | update-combined-course-progr
           combinedCourseId,
           createdAt: new Date('2022-01-01'),
           updatedAt: new Date('2022-01-01'),
-          status: OrganizationLearnerParticipationStatuses.STARTED,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         });
       await databaseBuilder.commit();
 
@@ -94,7 +94,7 @@ describe('Integration | Quest | Domain | UseCases | update-combined-course-progr
         .where({ id: combinedCourseParticipation.id })
         .first();
 
-      expect(result.status).to.equal(OrganizationLearnerParticipationStatuses.COMPLETED);
+      expect(result.status).to.equal(ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED);
       expect(result.updatedAt).to.deep.equal(now);
       expect(result.completedAt).to.deep.equal(now);
     });
@@ -190,7 +190,7 @@ describe('Integration | Quest | Domain | UseCases | update-combined-course-progr
         databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypePassage({
           organizationLearnerId,
           moduleId,
-          status: OrganizationLearnerParticipationStatuses.STARTED,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         });
 
         databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
@@ -198,7 +198,7 @@ describe('Integration | Quest | Domain | UseCases | update-combined-course-progr
           combinedCourseId,
           createdAt: new Date('2022-01-01'),
           updatedAt: new Date('2022-01-01'),
-          status: OrganizationLearnerParticipationStatuses.STARTED,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         });
         databaseBuilder.factory.buildCampaignParticipation({ campaignId, organizationLearnerId, userId });
         await databaseBuilder.commit();
@@ -234,7 +234,7 @@ describe('Integration | Quest | Domain | UseCases | update-combined-course-progr
         databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypePassage({
           organizationLearnerId,
           moduleId,
-          status: OrganizationLearnerParticipationStatuses.STARTED,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         });
 
         databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
@@ -242,7 +242,7 @@ describe('Integration | Quest | Domain | UseCases | update-combined-course-progr
           combinedCourseId,
           createdAt: new Date('2022-01-01'),
           updatedAt: new Date('2022-01-01'),
-          status: OrganizationLearnerParticipationStatuses.STARTED,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         });
         await databaseBuilder.commit();
 
@@ -348,7 +348,7 @@ describe('Integration | Quest | Domain | UseCases | update-combined-course-progr
       combinedCourseId,
       createdAt: new Date('2022-01-01'),
       updatedAt: new Date('2022-01-01'),
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
     });
     await databaseBuilder.commit();
 
@@ -357,7 +357,7 @@ describe('Integration | Quest | Domain | UseCases | update-combined-course-progr
     // then
     const result = await knex('organization_learner_participations').where({
       organizationLearnerId,
-      type: OrganizationLearnerParticipationTypes.PASSAGE,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.PASSAGE,
     });
 
     expect(result).to.be.lengthOf(2);
@@ -386,7 +386,7 @@ describe('Integration | Quest | Domain | UseCases | update-combined-course-progr
         combinedCourseId,
         createdAt: new Date('2022-01-01'),
         updatedAt: new Date('2022-01-01'),
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       });
     await databaseBuilder.commit();
 
@@ -441,12 +441,12 @@ describe('Integration | Quest | Domain | UseCases | update-combined-course-progr
       questId: questId6,
     });
     const combinedCourseParticipation = databaseBuilder.factory.buildOrganizationLearnerParticipation({
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
       organizationLearnerId,
       combinedCourseId,
       createdAt: new Date('2022-01-01'),
       updatedAt: new Date('2022-01-01'),
-      status: OrganizationLearnerParticipationStatuses.COMPLETED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
     });
     await databaseBuilder.commit();
 

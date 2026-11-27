@@ -1,7 +1,7 @@
 import { faker } from '@faker-js/faker';
 
 import { CampaignParticipationStatuses } from '../../../../../src/prescription/shared/domain/constants.ts';
-import { OrganizationLearnerParticipationStatuses } from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+import { ORGANIZATION_LEARNER_PARTICIPATION_STATUSES } from '../../../../../src/quest/domain/constants.js';
 import { SUP_MANAGING_ORGANIZATION_ID } from '../../common/constants.js';
 import { CAMPAIGN_SUP_COMBINED_COURSE_ID } from '../constants.js';
 export const SUP_IMPORT_COMBINED_COURSE = {
@@ -43,7 +43,7 @@ export const SUP_IMPORT_COMBINED_COURSE = {
       email: faker.internet.exampleEmail(),
       division: null,
       group: 'Groupe A',
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       campaignStatus: CampaignParticipationStatuses.SHARED,
     },
     {
@@ -52,7 +52,7 @@ export const SUP_IMPORT_COMBINED_COURSE = {
       email: faker.internet.exampleEmail(),
       division: null,
       group: 'Groupe A',
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       campaignStatus: CampaignParticipationStatuses.SHARED,
     },
     {
@@ -61,7 +61,7 @@ export const SUP_IMPORT_COMBINED_COURSE = {
       email: faker.internet.exampleEmail(),
       division: null,
       group: 'Groupe B',
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       campaignStatus: CampaignParticipationStatuses.SHARED,
     },
   ],

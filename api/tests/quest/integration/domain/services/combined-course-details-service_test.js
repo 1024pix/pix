@@ -3,10 +3,12 @@ import sinon from 'sinon';
 
 import { CombinedCourseStatuses } from '../../../../../src/prescription/shared/domain/constants.ts';
 import { CampaignParticipationStatuses } from '../../../../../src/prescription/shared/domain/constants.ts';
-import { REWARD_TYPES } from '../../../../../src/quest/domain/constants.js';
+import {
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  REWARD_TYPES,
+} from '../../../../../src/quest/domain/constants.js';
 import { CombinedCourseBlueprint } from '../../../../../src/quest/domain/models/combined-course-blueprints/entities/CombinedCourseBlueprint.js';
 import { CombinedCourseRewardStatuses } from '../../../../../src/quest/domain/models/combined-course-participations/aggregates/CombinedCourseReward.js';
-import { OrganizationLearnerParticipationStatuses } from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
 import {
   CampaignCombinedCourseItem,
   ModuleCombinedCourseItem,
@@ -220,7 +222,7 @@ describe('Integration | Quest | Domain | Services | CombinedCourseDetailsService
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
         combinedCourseId,
         organizationLearnerId,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       });
       const campaignParticipation = databaseBuilder.factory.buildCampaignParticipation({
         campaignId: campaign.id,
@@ -257,7 +259,7 @@ describe('Integration | Quest | Domain | Services | CombinedCourseDetailsService
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypePassage({
         moduleId: moduleId1,
         organizationLearnerId,
-        status: OrganizationLearnerParticipationStatuses.COMPLETED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
       });
 
       await databaseBuilder.commit();
@@ -294,7 +296,7 @@ describe('Integration | Quest | Domain | Services | CombinedCourseDetailsService
           reference: 'bac-a-sable',
           title: 'Bac à sable',
           redirection: 'encryptedUrl',
-          participationStatus: OrganizationLearnerParticipationStatuses.COMPLETED,
+          participationStatus: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
           isCompleted: true,
           isLocked: false,
           duration: 5,
@@ -349,7 +351,7 @@ describe('Integration | Quest | Domain | Services | CombinedCourseDetailsService
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
         combinedCourseId,
         organizationLearnerId,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       });
       databaseBuilder.factory.buildCampaignParticipation({
         campaignId: campaign.id,
@@ -363,7 +365,7 @@ describe('Integration | Quest | Domain | Services | CombinedCourseDetailsService
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
         combinedCourseId,
         organizationLearnerId: secondLearner.id,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       });
       databaseBuilder.factory.buildCampaignParticipation({
         campaignId: campaign.id,
@@ -425,12 +427,12 @@ describe('Integration | Quest | Domain | Services | CombinedCourseDetailsService
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
         combinedCourseId,
         organizationLearnerId,
-        status: OrganizationLearnerParticipationStatuses.COMPLETED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
       });
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
         combinedCourseId,
         organizationLearnerId: secondLearner.id,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       });
 
       databaseBuilder.factory.buildProfileReward({

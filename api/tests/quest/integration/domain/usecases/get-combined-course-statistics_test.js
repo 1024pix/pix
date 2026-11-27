@@ -1,9 +1,9 @@
 import { expect } from 'chai';
 
 import {
-  OrganizationLearnerParticipationStatuses,
-  OrganizationLearnerParticipationTypes,
-} from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+} from '../../../../../src/quest/domain/constants.js';
 import { CombinedCourseStatistics } from '../../../../../src/quest/domain/models/combined-courses/value-objects/CombinedCourseStatistics.ts';
 import { usecases } from '../../../../../src/quest/domain/usecases/index.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
@@ -27,26 +27,26 @@ describe('Quest | Integration | Domain | Usecases | getCombinedCourseStatistics'
       organizationId,
     });
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
       organizationLearnerId: learner.id,
       combinedCourseId,
-      status: OrganizationLearnerParticipationStatuses.COMPLETED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
     });
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
       organizationLearnerId: learner2.id,
       combinedCourseId,
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
     });
 
     const { id: anotherCombinedCourseId } = databaseBuilder.factory.buildCombinedCourse({
       code: 'COMBI2',
     });
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
       organizationLearnerId: learner.id,
       combinedCourseId: anotherCombinedCourseId,
-      status: OrganizationLearnerParticipationStatuses.COMPLETED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
     });
 
     await databaseBuilder.commit();
@@ -84,16 +84,16 @@ describe('Quest | Integration | Domain | Usecases | getCombinedCourseStatistics'
       organizationId,
     });
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
       organizationLearnerId: activeLearner.id,
       combinedCourseId,
-      status: OrganizationLearnerParticipationStatuses.COMPLETED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
     });
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
       organizationLearnerId: deletedLearner.id,
       combinedCourseId,
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
     });
 
     await databaseBuilder.commit();
