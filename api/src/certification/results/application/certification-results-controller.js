@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 
+import { NotFoundError } from '../../../shared/domain/errors.js';
 import { featureToggles } from '../../../shared/infrastructure/feature-toggles/index.js';
 import { getI18nFromRequest } from '../../../shared/infrastructure/i18n/i18n.js';
 import { createZipStream } from '../../../shared/infrastructure/utils/zip/create-zip-stream.ts';
@@ -115,18 +116,37 @@ async function downloadSelectedSessionsResults(request, h, dependencies = { crea
   const i18n = getI18nFromRequest(request);
   const { sessionIds } = request.query;
 
-  const publishedSessionIds = await usecases.filterPublishedSessionIds({ sessionIds });
+  if (!(await featureToggles.get('readNewCertificationResults'))) {
+    const publishedSessionIds = await usecases.filterPublishedSessionIds({ sessionIds });
 
-  const argArray = publishedSessionIds.map((sessionId) => {
-    return {
-      sessionId,
-      i18n,
-    };
-  });
+    const argArray = publishedSessionIds.map((sessionId) => {
+      return {
+        sessionId,
+        i18n,
+      };
+    });
+
+    const zipStream = dependencies.createZipStream({
+      callbackFnc: usecases.getSessionCertificationResultsCsv,
+      callbackArgs: argArray,
+    });
+
+    return h
+      .response(zipStream)
+      .header('Content-Type', 'application/zip')
+      .header('Content-Disposition', `attachment; filename=pix-sessions-results-${Date.now()}.zip`);
+  }
 
   const zipStream = dependencies.createZipStream({
-    callbackFnc: usecases.getSessionCertificationResultsCsv,
-    callbackArgs: argArray,
+    callbackFnc: async (sessionId) => {
+      const { certificationResults, sessionInfo } = await usecases.getSessionResults({ sessionId });
+      return {
+        filename: serializeFilename(sessionInfo, i18n),
+        content: serialize(certificationResults, i18n),
+      };
+    },
+    callbackArgs: sessionIds,
+    allowedErrs: [NotFoundError],
   });
 
   return h
