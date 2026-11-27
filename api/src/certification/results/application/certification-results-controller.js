@@ -11,7 +11,7 @@ import { usecases } from '../domain/usecases/index.js';
 import * as certifiedProfileRepository from '../infrastructure/repositories/certified-profile-repository.js';
 import * as sessionForResultsSharingRepository from '../infrastructure/repositories/session-for-results-sharing-repository.js';
 import * as certifiedProfileSerializer from '../infrastructure/serializers/certified-profile-serializer.js';
-import { serialize, serializeFilename } from '../infrastructure/serializers/csv/session-certification-results.ts';
+import { serialize, serializeFilename } from '../infrastructure/serializers/csv/certification-results.ts';
 import { getCleaCertifiedCandidateCsv } from '../infrastructure/utils/csv/certification-results/get-clea-certified-candidate-csv.js';
 
 async function getCleaCertifiedCandidateDataCsv(request, h, dependencies = { getCleaCertifiedCandidateCsv }) {
