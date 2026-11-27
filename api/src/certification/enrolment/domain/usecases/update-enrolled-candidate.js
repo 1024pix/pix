@@ -2,27 +2,26 @@
  * @typedef {import('./index.js').CandidateRepository} CandidateRepository
  */
 
-import { withTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { CandidateAlreadyLinkedToUserError } from '../../../../shared/domain/errors.js';
 import { CertificationCandidateNotFoundError } from '../../../shared/domain/errors.js';
 
 /**
  * @param {object} params
- * @param {EditedCandidate} params.editedCandidate
+ * @param {Candidate} params.candidate
  * @param {CandidateRepository} params.candidateRepository
  */
-export const updateEnrolledCandidate = withTransaction(async function ({ editedCandidate, candidateRepository }) {
-  const foundCandidate = await candidateRepository.get({ certificationCandidateId: editedCandidate.id });
+export async function updateEnrolledCandidate({ candidate, candidateRepository }) {
+  const existingCandidate = await candidateRepository.get({ certificationCandidateId: candidate.id });
 
-  if (!foundCandidate) {
+  if (!existingCandidate) {
     throw new CertificationCandidateNotFoundError();
   }
 
-  if (foundCandidate.isReconciled()) {
+  if (existingCandidate.isReconciled() || candidate.isReconciled()) {
     throw new CandidateAlreadyLinkedToUserError();
   }
 
-  foundCandidate.updateAccessibilityAdjustmentNeededStatus(editedCandidate.accessibilityAdjustmentNeeded);
+  existingCandidate.update(candidate);
 
-  return candidateRepository.update(foundCandidate);
-});
+  return candidateRepository.update(existingCandidate);
+}

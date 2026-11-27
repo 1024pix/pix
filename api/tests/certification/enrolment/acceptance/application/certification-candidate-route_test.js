@@ -330,8 +330,26 @@ describe('Certification | Enrolment | Acceptance | Application | Routes | certif
         url: `/api/sessions/${sessionId}/certification-candidates/${candidateId}`,
         payload: {
           data: {
+            type: 'certification-candidates',
             attributes: {
               'accessibility-adjustment-needed': true,
+              'first-name': 'prenom',
+              'last-name': 'nom',
+              birthdate: '2000-01-01',
+              'birth-city': null,
+              'birth-province-code': null,
+              'birth-country': 'FRANCE',
+              'birth-postal-code': null,
+              'birth-insee-code': '75115',
+              email: 'guybrush.threepwood@example.net',
+              'result-recipient-email': 'theotherone@example.net',
+              'external-id': '44AA3355',
+              'extra-time-percentage': 0.15,
+              'organization-learner-id': null,
+              sex: 'F',
+              'billing-mode': 'FREE',
+              'prepayment-code': null,
+              subscription: Frameworks.DROIT,
             },
           },
         },
@@ -342,11 +360,36 @@ describe('Certification | Enrolment | Acceptance | Application | Routes | certif
       const response = await server.inject(options);
 
       // then
-      const [{ accessibilityAdjustmentNeeded: candidateAccessibilityAdjustmentNeededExpected }] = await knex
-        .select('accessibilityAdjustmentNeeded')
-        .from('certification-candidates')
-        .where({ id: candidateId });
-      expect(candidateAccessibilityAdjustmentNeededExpected).to.equal(true);
+      const updatedCandidate = await knex.from('certification-candidates').where({ id: candidateId }).first();
+
+      delete updatedCandidate.createdAt;
+
+      expect(updatedCandidate).to.deep.equal({
+        id: candidateId,
+        userId: null,
+        sessionId,
+        reconciledAt: null,
+        authorizedToStartAt: null,
+        hasSeenCertificationInstructions: false,
+        accessibilityAdjustmentNeeded: true,
+        firstName: 'prenom',
+        lastName: 'nom',
+        birthdate: '2000-01-01',
+        birthCity: null,
+        birthProvinceCode: null,
+        birthCountry: 'FRANCE',
+        birthPostalCode: null,
+        birthINSEECode: '75115',
+        email: 'guybrush.threepwood@example.net',
+        resultRecipientEmail: 'theotherone@example.net',
+        externalId: '44AA3355',
+        extraTimePercentage: '0.15',
+        organizationLearnerId: null,
+        sex: 'F',
+        billingMode: 'FREE',
+        prepaymentCode: null,
+        subscription: Frameworks.DROIT,
+      });
       expect(response.statusCode).to.equal(204);
     });
   });
