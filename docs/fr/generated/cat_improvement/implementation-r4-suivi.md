@@ -37,14 +37,14 @@ Chaque commit contient une seule fonctionnalité et ses tests. Tous les tests pa
 
 | Commit | Contenu |
 |---|---|
-| `7b3ad4324b` | `normalCdf` : fonction de répartition de la loi normale |
-| `f5a43110e4` | `countTrailingFailures` : compteur d'échecs consécutifs |
-| `b46056d421` | `getProbabilityBelowThreshold` : P(θ < θ_seuil) par approximation normale |
-| `c558347f83` | `hasConsecutiveFailures` : condition R1 |
-| `73cc77ad4d` | `isCapacityProbablyBelowThreshold` : condition R3 |
-| `2778843136` | `shouldStopEarly` : règle R4 |
-| `ff7052f1f8` | Paramètres optionnels dans `FlashAssessmentAlgorithmConfiguration` |
-| `a41daff752` | Branchement dans `FlashAssessmentAlgorithm.getPossibleNextChallenges` |
+| `78684b9791` | `normalCdf` : fonction de répartition de la loi normale |
+| `3a9ef28758` | `countTrailingFailures` : compteur d'échecs consécutifs |
+| `838fa4396c` | `getProbabilityBelowThreshold` : P(θ < θ_seuil) par approximation normale |
+| `259442d6da` | `hasConsecutiveFailures` : condition R1 |
+| `0c9b8cd991` | `isCapacityProbablyBelowThreshold` : condition R3 |
+| `3568ba49a1` | `shouldStopEarly` : règle R4 |
+| `c0ddb43d40` | Paramètres optionnels dans `FlashAssessmentAlgorithmConfiguration` |
+| `d924793c07` | Branchement dans `FlashAssessmentAlgorithm.getPossibleNextChallenges` |
 
 ### 2.2 Fonctions pures
 
@@ -112,13 +112,6 @@ Environnement : Node 24.22.3 (version exigée par le projet), `npm ci`, Postgres
 | `lint:context-deps` (`depcruise`) | ✅ aucune violation de dépendance |
 | `lint:filenames` | ⚠️ échoue uniquement sur des dossiers locaux qui ne viennent pas de la branche (`--cache-strategy`, `.zed`) |
 
----|---|
-| Tests unitaires qui touchent la configuration et l'algorithme (15 fichiers) | ✅ 131 tests OK |
-| `eslint` et `oxfmt` sur les fichiers modifiés | ✅ |
-| Tests d'intégration et d'acceptation | ⚠️ Non lancés : Redis et Postgres étaient éteints en local |
-| `depcruise` | ⚠️ Non lancé : la version de Node locale (25.5) n'est pas supportée. L'import ajouté reste dans le contexte `evaluation` |
-| Suite unitaire complète | ⚠️ Non lancée : les `node_modules` locaux ne sont pas à jour (`zip-stream` manquant) |
-
 ---
 
 ## 3. Choix faits par défaut
@@ -159,7 +152,7 @@ Ces choix correspondent à des questions ouvertes de l'étude (section 4). Ils r
 
 ### 4.3 Étude et calibrage
 
-Le plan de simulation détaillé (paramétrages, scénarios, indicateurs) est dans [simulations/scenario/scenarios-simulation-r4.md](./simulations/scenario/scenarios-simulation-r4.md).
+Le plan de simulation détaillé (paramétrages, scénarios, indicateurs) est dans [simulations/scenario/scenarios-simulation-r4-diag.md](./simulations/scenario/scenarios-simulation-r4-diag.md).
 
 - **Rejeu A–E** sur les certifications v3 terminées (section 3.5 de l'étude). Il sert à choisir k, `n_min`, θ_seuil et le niveau de confiance. C'est la **prochaine étape conseillée**, car les valeurs des paramètres en dépendent. Les fonctions pures de `early-stop.js` peuvent être réutilisées telles quelles dans le script de rejeu.
 - Mesurer la couverture de la banque en items faciles, pour savoir si la condition sur k filtre vraiment quelque chose (section 3.3.4 de l'étude).
@@ -181,6 +174,8 @@ Le plan de simulation détaillé (paramétrages, scénarios, indicateurs) est da
 
 ## Changelog
 
+- **2026-11-27** : section 4.3, lien vers le plan de simulation mis à jour (`scenarios-simulation-r4-diag.md`).
+- **2026-11-26** : tableau 2.1, hashs des commits remplacés par ceux d'après le rebase. Section 2.5, suppression d'un reste de l'ancien tableau des vérifications, qui contredisait les résultats.
 - **2026-11-23** : section 4.3, ajout d'un lien vers le plan de simulation.
 - **2026-11-23** : section 2.5 mise à jour après le lancement des suites unitaire, d'intégration et d'acceptation, et du lint complet.
 - **2026-11-23** : commits découpés en une fonctionnalité et ses tests par commit (8 commits au lieu de 3). Mise à jour du tableau 2.1.
