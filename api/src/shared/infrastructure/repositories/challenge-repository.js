@@ -78,11 +78,11 @@ export async function findValidated(locale) {
   return challengesDtosWithSkills.map(([challengeDto, skill]) => toDomain({ challengeDto, skill }));
 }
 
-export async function findValidatedChallengeDtosByCompetenceId(competenceId, locale) {
-  _assertLocaleIsDefined(locale);
-  const cacheKey = `findValidatedByCompetenceId(${competenceId}, ${locale})`;
+export async function findValidatedChallengeDtosByCompetenceIdAndLocales(competenceId, locales) {
+  _assertLocalesAreDefined(locales);
+  const cacheKey = `findValidatedByCompetenceIdAndLocales(${competenceId}, ${locales.toSorted().join(',')})`;
   const findValidatedByLocaleByCompetenceIdCallback = (knex) =>
-    knex.whereRaw('?=ANY(??)', [locale, 'locales']).where({ competenceId, status: VALIDATED_STATUS }).orderBy('id');
+    knex.whereRaw('?? && ?', ['locales', locales]).where({ competenceId, status: VALIDATED_STATUS }).orderBy('id');
   const challenges = await getInstance().find(cacheKey, findValidatedByLocaleByCompetenceIdCallback);
   return challenges.map(toChallengeDto);
 }
@@ -133,6 +133,12 @@ async function loadChallengeDtosSkills(challengeDtos) {
 function _assertLocaleIsDefined(locale) {
   if (!locale) {
     throw new Error('Locale shall be defined');
+  }
+}
+
+function _assertLocalesAreDefined(locales) {
+  if (!locales?.length) {
+    throw new Error('Locales shall be defined');
   }
 }
 

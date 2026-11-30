@@ -189,7 +189,7 @@ describe('Evaluation | Unit | Domain | services | smart-random | dataFetcher', f
         findByAssessment: sinon.stub(),
       };
       smartRandomChallengeRepository = {
-        findValidatedByCompetenceId: sinon.stub(),
+        findValidatedByCompetenceIdAndLocales: sinon.stub(),
       };
       knowledgeElementRepository = {
         findUniqByUserId: sinon.stub(),
@@ -212,7 +212,9 @@ describe('Evaluation | Unit | Domain | services | smart-random | dataFetcher', f
 
       answerRepository.findByAssessment.withArgs(assessment.id).resolves([answer]);
       skillRepository.findActiveByCompetenceId.withArgs(assessment.competenceId).resolves(skills);
-      smartRandomChallengeRepository.findValidatedByCompetenceId.withArgs(assessment.competenceId).resolves(challenges);
+      smartRandomChallengeRepository.findValidatedByCompetenceIdAndLocales
+        .withArgs(assessment.competenceId, ['fr-BE', 'fr'])
+        .resolves(challenges);
       knowledgeElementRepository.findUniqByUserId.withArgs({ userId: assessment.userId }).resolves(knowledgeElements);
       improvementService.filterKnowledgeElements
         .withArgs({
@@ -232,6 +234,7 @@ describe('Evaluation | Unit | Domain | services | smart-random | dataFetcher', f
         knowledgeElementRepository,
         skillRepository,
         improvementService,
+        locale: 'fr-BE',
       });
     });
 

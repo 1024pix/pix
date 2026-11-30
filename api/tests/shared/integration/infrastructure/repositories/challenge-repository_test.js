@@ -1289,14 +1289,16 @@ describe('Integration | Repository | challenge-repository', function () {
     });
   });
 
-  describe('#findValidatedChallengeDtosByCompetenceId', function () {
-    context('when locale is not defined', function () {
+  describe('#findValidatedChallengeDtosByCompetenceIdAndLocales', function () {
+    context('when locales are not defined', function () {
       it('should throw an Error', async function () {
         // when
-        const err = await catchErr(challengeRepository.findValidatedChallengeDtosByCompetenceId)('competenceId00');
+        const err = await catchErr(challengeRepository.findValidatedChallengeDtosByCompetenceIdAndLocales)(
+          'competenceId00',
+        );
 
         // then
-        expect(err.message).to.equal('Locale shall be defined');
+        expect(err.message).to.equal('Locales shall be defined');
       });
     });
 
@@ -1304,7 +1306,10 @@ describe('Integration | Repository | challenge-repository', function () {
       context('when no validated challenges found for given locale and competenceId', function () {
         it('should return an empty array', async function () {
           // when
-          const challenges = await challengeRepository.findValidatedChallengeDtosByCompetenceId('competenceId00', 'es');
+          const challenges = await challengeRepository.findValidatedChallengeDtosByCompetenceIdAndLocales(
+            'competenceId00',
+            ['es'],
+          );
 
           // then
           expect(challenges).to.deep.equal([]);
@@ -1314,7 +1319,10 @@ describe('Integration | Repository | challenge-repository', function () {
       context('when validated challenges are found for given locale and competenceId', function () {
         it('should return the challenges', async function () {
           // when
-          const challenges = await challengeRepository.findValidatedChallengeDtosByCompetenceId('competenceId00', 'en');
+          const challenges = await challengeRepository.findValidatedChallengeDtosByCompetenceIdAndLocales(
+            'competenceId00',
+            ['en'],
+          );
 
           // then
           expect(challenges).to.deep.equal([

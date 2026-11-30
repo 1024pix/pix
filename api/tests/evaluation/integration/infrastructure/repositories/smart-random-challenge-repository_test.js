@@ -5,7 +5,7 @@ import { databaseBuilder } from '../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Evaluation | Integration | Infrastructure| Repository | smart-random-challenge-repository', function () {
-  describe('#findValidatedByCompetenceId', function () {
+  describe('#findValidatedByCompetenceIdAndLocales', function () {
     context('when no challenges match the constraints', function () {
       it('returns an empty array', async function () {
         const someChallengeData = {
@@ -21,9 +21,9 @@ describe('Evaluation | Integration | Infrastructure| Repository | smart-random-c
         );
         await databaseBuilder.commit();
 
-        const smartRandomChallenges = await smartRandomChallengeRepository.findValidatedByCompetenceId(
+        const smartRandomChallenges = await smartRandomChallengeRepository.findValidatedByCompetenceIdAndLocales(
           'competenceB',
-          'fr',
+          ['fr'],
         );
 
         expect(smartRandomChallenges).to.deep.equal([]);
@@ -66,7 +66,7 @@ describe('Evaluation | Integration | Infrastructure| Repository | smart-random-c
         };
         const matchingChallenge2 = {
           id: 'challengeA',
-          locales: ['fr'],
+          locales: ['fr-BE'],
           competenceId: 'competenceOK',
           skillId: 'someSkillIdA',
           status: domainBuilder.evaluation.buildSmartRandomChallenge.STATUSES.VALIDATED,
@@ -87,9 +87,9 @@ describe('Evaluation | Integration | Infrastructure| Repository | smart-random-c
         );
         await databaseBuilder.commit();
 
-        const smartRandomChallenges = await smartRandomChallengeRepository.findValidatedByCompetenceId(
+        const smartRandomChallenges = await smartRandomChallengeRepository.findValidatedByCompetenceIdAndLocales(
           'competenceOK',
-          'fr',
+          ['fr-BE', 'fr'],
         );
 
         expect(smartRandomChallenges).to.deepEqualArray([
