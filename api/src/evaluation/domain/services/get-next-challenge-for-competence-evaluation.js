@@ -2,7 +2,7 @@ import { AssessmentEndedError } from '../../../shared/domain/errors.js';
 
 export async function getNextChallengeForCompetenceEvaluation({
   assessment,
-  locale,
+  locales,
   pickChallengeService,
   smartRandomService,
   algorithmDataFetcherService,
@@ -14,7 +14,7 @@ export async function getNextChallengeForCompetenceEvaluation({
 }) {
   const inputValues = await algorithmDataFetcherService.fetchForCompetenceEvaluations({
     assessment,
-    locale,
+    locales,
     answerRepository,
     smartRandomChallengeRepository,
     knowledgeElementRepository,
@@ -24,7 +24,7 @@ export async function getNextChallengeForCompetenceEvaluation({
 
   const { possibleSkillsForNextChallenge, hasAssessmentEnded } = smartRandomService.getPossibleSkillsForNextChallenge({
     ...inputValues,
-    locale,
+    locales,
   });
 
   if (hasAssessmentEnded) {
@@ -34,7 +34,7 @@ export async function getNextChallengeForCompetenceEvaluation({
   const smartRandomChallenge = pickChallengeService.pickChallenge({
     skills: possibleSkillsForNextChallenge,
     randomSeed: assessment.id,
-    locale: locale,
+    locales,
   });
   return smartRandomChallenge.id;
 }

@@ -6,7 +6,7 @@ const debugChallengeLocales = Debug('pix:challenge:locales');
 
 export async function getNextChallengeForCampaignAssessment({
   assessment,
-  locale,
+  locales,
   smartRandomChallengeRepository,
   answerRepository,
   pickChallengeService,
@@ -21,7 +21,7 @@ export async function getNextChallengeForCampaignAssessment({
   const { allAnswers, lastAnswer, targetSkills, challenges, knowledgeElements } =
     await algorithmDataFetcherService.fetchForCampaigns({
       assessment,
-      locale,
+      locales,
       answerRepository,
       campaignRepository,
       smartRandomChallengeRepository,
@@ -32,8 +32,8 @@ export async function getNextChallengeForCampaignAssessment({
     });
 
   debugChallengeLocales(
-    'wanted locale "%s", proposed challenges with locales: %O',
-    locale,
+    'wanted locales %O, proposed challenges with locales: %O',
+    locales,
     (challenges || []).map((challenge) => {
       return {
         challengeId: challenge.id,
@@ -48,7 +48,7 @@ export async function getNextChallengeForCampaignAssessment({
     targetSkills,
     lastAnswer,
     allAnswers,
-    locale,
+    locales,
   });
 
   if (algoResult.hasAssessmentEnded) {
@@ -58,7 +58,7 @@ export async function getNextChallengeForCampaignAssessment({
   const smartRandomChallenge = pickChallengeService.pickChallenge({
     skills: algoResult.possibleSkillsForNextChallenge,
     randomSeed: assessment.id,
-    locale,
+    locales,
   });
   return smartRandomChallenge.id;
 }

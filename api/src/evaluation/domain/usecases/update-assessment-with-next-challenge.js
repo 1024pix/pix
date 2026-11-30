@@ -4,6 +4,7 @@ import {
   CampaignParticipationDeletedError,
   NotFoundError,
 } from '../../../shared/domain/errors.js';
+import { fallbackChallengeLocales } from '../../../shared/domain/services/locale-service.js';
 import { logger } from '../../../shared/infrastructure/utils/logger.js';
 
 export async function updateAssessmentWithNextChallenge({
@@ -61,7 +62,10 @@ export async function updateAssessmentWithNextChallenge({
         const progression = await getCampaignProgression({ assessment });
         globalProgression = progression.completionRate;
       }
-      nextChallengeId = await getNextChallengeForCampaignAssessment({ assessment, locale });
+      nextChallengeId = await getNextChallengeForCampaignAssessment({
+        assessment,
+        locales: fallbackChallengeLocales(locale),
+      });
     }
 
     if (assessment.isCompetenceEvaluation()) {
@@ -69,7 +73,7 @@ export async function updateAssessmentWithNextChallenge({
       if (assessment.isStarted()) {
         nextChallengeId = await getNextChallengeForCompetenceEvaluation({
           assessment,
-          locale,
+          locales: fallbackChallengeLocales(locale),
         });
       }
     }

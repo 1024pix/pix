@@ -91,7 +91,7 @@ describe('Evaluation | Unit | Domain | services | smart-random | dataFetcher', f
         knowledgeElementRepository,
         campaignParticipationRepository,
         improvementService,
-        locale: 'fr-fr',
+        locales: ['fr-fr', 'fr'],
       });
 
       // then
@@ -159,7 +159,7 @@ describe('Evaluation | Unit | Domain | services | smart-random | dataFetcher', f
         knowledgeElementRepository,
         campaignParticipationRepository,
         improvementService,
-        locale: 'fr-fr',
+        locales: ['fr-fr', 'fr'],
       });
 
       // then
@@ -234,7 +234,7 @@ describe('Evaluation | Unit | Domain | services | smart-random | dataFetcher', f
         knowledgeElementRepository,
         skillRepository,
         improvementService,
-        locale: 'fr-BE',
+        locales: ['fr-BE', 'fr'],
       });
     });
 

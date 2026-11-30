@@ -1,4 +1,3 @@
-import { fallbackChallengeLocales } from '../../../../shared/domain/services/locale-service.js';
 import { STEPS_NAMES } from '../../models/SmartRandomStep.js';
 import { logStep } from '../smart-random-log-service.js';
 import { computeTubesFromSkills } from '../tube-service.js';
@@ -18,7 +17,7 @@ import { getFilteredSkillsForFirstChallenge, getFilteredSkillsForNextChallenge }
  * @param {Skill[]} params.targetSkills
  * @param {Answer} params.lastAnswer
  * @param {Answer[]} params.allAnswers
- * @param {string} params.locale
+ * @param {string[]} params.locales - challenge locales, by order of preference
  * @returns {{hasAssessmentEnded: boolean, possibleSkillsForNextChallenge: SmartRandomChallenge|SharedChallenge, levelEstimated: number}}
  */
 export function getPossibleSkillsForNextChallenge({
@@ -27,7 +26,7 @@ export function getPossibleSkillsForNextChallenge({
   targetSkills,
   lastAnswer,
   allAnswers,
-  locale,
+  locales,
 }) {
   const isUserStartingTheTest = !lastAnswer;
   const isLastChallengeTimed = lastAnswer ? wasLastChallengeTimed(lastAnswer) : false;
@@ -38,7 +37,7 @@ export function getPossibleSkillsForNextChallenge({
   const targetSkillsWithAddedInformations = getSkillsWithAddedInformations({
     targetSkills,
     filteredChallenges,
-    locale,
+    locales,
   });
 
   // First challenge has specific rules
@@ -105,8 +104,7 @@ function findFirstChallenge({ knowledgeElements, targetSkills, tubes }) {
   return { possibleSkillsForNextChallenge: availableSkills, levelEstimated: 2 };
 }
 
-function getSkillsWithAddedInformations({ targetSkills, filteredChallenges, locale }) {
-  const locales = fallbackChallengeLocales(locale);
+function getSkillsWithAddedInformations({ targetSkills, filteredChallenges, locales }) {
   const challengesBySkillId = Map.groupBy(filteredChallenges, (challenge) => challenge.skillId);
 
   return targetSkills.map((skill) => {

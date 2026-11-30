@@ -44,7 +44,7 @@ describe('Unit | Service | PickChallengeService', function () {
         const challenge = pickChallengeService.pickChallenge({
           skills,
           randomSeed,
-          locale: ENGLISH_SPOKEN,
+          locales: [ENGLISH_SPOKEN],
         });
 
         // then
@@ -60,7 +60,7 @@ describe('Unit | Service | PickChallengeService', function () {
           pickChallengeService.pickChallenge({
             skills,
             randomSeed,
-            locale: FRENCH_SPOKEN,
+            locales: [FRENCH_SPOKEN],
           }),
         );
 
@@ -80,7 +80,7 @@ describe('Unit | Service | PickChallengeService', function () {
         const challenge = pickChallengeService.pickChallenge({
           skills,
           randomSeed,
-          locale: FRENCH_SPOKEN,
+          locales: [FRENCH_SPOKEN],
         });
 
         // then
@@ -97,7 +97,7 @@ describe('Unit | Service | PickChallengeService', function () {
         const challenge = pickChallengeService.pickChallenge({
           skills,
           randomSeed,
-          locale: FRENCH_SPOKEN,
+          locales: [FRENCH_SPOKEN],
         });
 
         // then
@@ -114,7 +114,7 @@ describe('Unit | Service | PickChallengeService', function () {
         const challenge = pickChallengeService.pickChallenge({
           skills,
           randomSeed,
-          locale: FRENCH_SPOKEN,
+          locales: [FRENCH_SPOKEN],
         });
 
         // then
@@ -137,7 +137,7 @@ describe('Unit | Service | PickChallengeService', function () {
           pickChallengeService.pickChallenge({
             skills,
             randomSeed: time,
-            locale: FRENCH_SPOKEN,
+            locales: [FRENCH_SPOKEN],
           }),
         );
 
@@ -150,7 +150,7 @@ describe('Unit | Service | PickChallengeService', function () {
     });
 
     context('user locale has country code', function () {
-      let archivedChallenge_fr_fr, validatedChallenge_fr, validatedChallenge_fr_fr, locale;
+      let archivedChallenge_fr_fr, validatedChallenge_fr, validatedChallenge_fr_fr, locales;
       beforeEach(function () {
         validatedChallenge_fr = domainBuilder.evaluation.buildSmartRandomChallenge({
           status: 'validé',
@@ -164,7 +164,7 @@ describe('Unit | Service | PickChallengeService', function () {
           status: 'archivé',
           locales: [FRENCH_FRANCE],
         });
-        locale = FRENCH_FRANCE;
+        locales = [FRENCH_FRANCE, FRENCH_SPOKEN];
       });
 
       context('when there are many challenges with different locales', function () {
@@ -176,7 +176,7 @@ describe('Unit | Service | PickChallengeService', function () {
           const challenge = pickChallengeService.pickChallenge({
             skills,
             randomSeed,
-            locale,
+            locales,
           });
 
           // then
@@ -190,7 +190,7 @@ describe('Unit | Service | PickChallengeService', function () {
           const challenge = pickChallengeService.pickChallenge({
             skills,
             randomSeed,
-            locale,
+            locales,
           });
 
           // then
@@ -207,7 +207,7 @@ describe('Unit | Service | PickChallengeService', function () {
           const challenge = pickChallengeService.pickChallenge({
             skills,
             randomSeed,
-            locale,
+            locales,
           });
 
           // then
