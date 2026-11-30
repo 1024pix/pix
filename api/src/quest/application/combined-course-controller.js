@@ -12,6 +12,7 @@ import { combinedCourseParticipationSerializer } from '../infrastructure/seriali
 import { combinedCourseSerializer } from '../infrastructure/serializers/combined-course-serializer.js';
 import { combinedCourseStatisticsSerializer } from '../infrastructure/serializers/combined-course-statistics-serializer.js';
 import { courseSerializer } from '../infrastructure/serializers/course-serializer.js';
+import { exploreIAParticipationsSerializer } from '../infrastructure/serializers/explore-ia-participations-serializer.js';
 
 const getByCode = async function (request, _, dependencies = { combinedCourseSerializer }) {
   const { code } = request.query.filter;
@@ -81,6 +82,22 @@ const start = async function (request, h) {
   return h.response().code(204);
 };
 
+const findCombinedCourseParticipationForUser = async function (
+  request,
+  h,
+  dependencies = { exploreIAParticipationsSerializer },
+) {
+  if (!request.auth || !request.auth.credentials || !request.auth.credentials.userId) {
+    return h.response().code(403);
+  }
+
+  const { userId } = request.auth.credentials;
+
+  const exploreIAParticipations = await usecases.findCombinedCourseParticipationsForUser({ userId });
+
+  return dependencies.exploreIAParticipationsSerializer.serialize(exploreIAParticipations);
+};
+
 const reassessStatus = async function (request, h) {
   const { userId } = request.auth.credentials;
   const code = request.params.code;
@@ -141,6 +158,7 @@ const combinedCourseController = {
   getCombinedCourseParticipationById,
   findParticipations,
   start,
+  findCombinedCourseParticipationForUser,
   reassessStatus,
   createCombinedCourses,
   createCombinedCourse,

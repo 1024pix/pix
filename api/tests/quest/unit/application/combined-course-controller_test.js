@@ -3,6 +3,7 @@ import sinon from 'sinon';
 
 import { combinedCourseController } from '../../../../src/quest/application/combined-course-controller.js';
 import { usecases } from '../../../../src/quest/domain/usecases/index.js';
+import { hFake } from '../../../tooling/mocks/hapi.mock.js';
 
 describe('Unit | Quest | Application | Controller | CombinedCourse', function () {
   describe('#getById', function () {
@@ -122,6 +123,47 @@ describe('Unit | Quest | Application | Controller | CombinedCourse', function ()
 
       // then
       expect(result).to.equal(serializedCombinedCourseStatistics);
+    });
+  });
+
+  describe('#findCombinedCourseParticipationForUser', function () {
+    it('should return a 403 status code when user credentials are missing', async function () {
+      // given
+      const request = {};
+
+      const usecaseStub = sinon.stub(usecases, 'findCombinedCourseParticipationsForUser');
+
+      // when
+      const response = await combinedCourseController.findCombinedCourseParticipationForUser(request, hFake, {});
+
+      // then
+      expect(usecaseStub).to.not.have.been.called;
+      expect(response.statusCode).to.equal(403);
+    });
+    it('should return the serialized participations when the user is connected', async function () {
+      // given
+      const userId = Symbol('userId');
+      const request = {
+        auth: { credentials: { userId } },
+      };
+
+      const usecaseParticipations = Symbol('exploreIAParticipations');
+      const serializedParticipations = Symbol('serializedParticipations');
+
+      sinon
+        .stub(usecases, 'findCombinedCourseParticipationsForUser')
+        .withArgs({ userId })
+        .resolves(usecaseParticipations);
+      const exploreIAParticipationsSerializer = { serialize: sinon.stub() };
+      exploreIAParticipationsSerializer.serialize.withArgs(usecaseParticipations).returns(serializedParticipations);
+
+      // when
+      const response = await combinedCourseController.findCombinedCourseParticipationForUser(request, hFake, {
+        exploreIAParticipationsSerializer,
+      });
+
+      // then
+      expect(response).to.equal(serializedParticipations);
     });
   });
 });

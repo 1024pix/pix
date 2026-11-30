@@ -9,7 +9,10 @@ import { PayloadTooLargeError, sendJsonApiError } from '../../shared/application
 import { securityPreHandlers } from '../../shared/application/security-pre-handlers.js';
 import { MAX_FILE_SIZE_UPLOAD } from '../../shared/constants.js';
 import { identifiersType } from '../../shared/domain/types/identifiers-type.js';
-import { jwtOptionalUserAuthenticationStrategyName } from '../../shared/infrastructure/authentication-strategy-names.js';
+import {
+  jwtOptionalUserAuthenticationStrategyName,
+  jwtUserAuthenticationStrategyName,
+} from '../../shared/infrastructure/authentication-strategy-names.js';
 import { combinedCourseController } from './combined-course-controller.js';
 import questSecurityPreHandlers from './security-pre-handlers.js';
 
@@ -189,6 +192,18 @@ const register = async function (server) {
         handler: combinedCourseController.start,
         notes: ["- Démarre un parcours combiné pour l'utilisateur connecté."],
         tags: ['api', 'combined-courses'],
+      },
+    },
+    {
+      method: 'GET',
+      path: '/api/combined-course-participations',
+      config: {
+        auth: {
+          strategy: jwtUserAuthenticationStrategyName,
+        },
+        handler: combinedCourseController.findCombinedCourseParticipationForUser,
+        notes: ["- Récupération de la participation aux parcours combinés Explore IA à partir d'un userID"],
+        tags: ['api', 'combined-course-participations'],
       },
     },
     {

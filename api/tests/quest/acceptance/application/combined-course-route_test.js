@@ -194,6 +194,42 @@ ${organizationId};"{""name"":""Combinix"",""content"":[],""description"":""ma de
     });
   });
 
+  describe('GET /api/combined-course-participations/', function () {
+    it('should return 200 status code with hasParticipationForExploreIA object response', async function () {
+      //given
+      const userId = databaseBuilder.factory.buildUser().id;
+
+      await databaseBuilder.commit();
+
+      const options = {
+        method: 'GET',
+        url: `/api/combined-course-participations`,
+        headers: generateAuthenticatedUserRequestHeaders({ userId }),
+      };
+
+      // when
+      const response = await server.inject(options);
+
+      // then
+      expect(response.statusCode).to.equal(200);
+      expect(response.result.data).to.deep.equal([]);
+    });
+
+    it('should return 401 status code when no user is authenticated', async function () {
+      //given
+      const options = {
+        method: 'GET',
+        url: `/api/combined-course-participations`,
+      };
+
+      // when
+      const response = await server.inject(options);
+
+      // then
+      expect(response.statusCode).to.equal(401);
+    });
+  });
+
   describe('PATCH /api/combined-courses/{code}/reassess-status', function () {
     it('should update combined course', async function () {
       // given
