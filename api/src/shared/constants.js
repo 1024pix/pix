@@ -59,6 +59,10 @@ export const ORGANIZATION_FEATURE = {
     key: 'CREDITS_MANAGEMENT',
     description: 'Permet la gestion des crédits sur Pix Orga',
   },
+  PARTICIPATION_REMINDER: {
+    key: 'PARTICIPATION_REMINDER',
+    description: 'Permet de relancer par email les prescrits qui ont des participations non terminées',
+  },
 };
 
 export const CAMPAIGN_FEATURES = {
