@@ -375,6 +375,7 @@ function buildCertificateData({
     verificationCode: `CODEVERIF_${userId}`,
   };
   const startedAt = new Date('2026-01-01');
+  const maxReachableLevelOnCertificationDate = 6;
   const certificationCourseId = factory.buildCertificationCourse({
     userId,
     candidateId,
@@ -384,6 +385,7 @@ function buildCertificateData({
     isPublished,
     version: algorithmEngineVersion,
     createdAt: startedAt,
+    maxReachableLevelOnCertificationDate,
     ...certificationCourseAttributes,
   }).id;
 
@@ -439,6 +441,11 @@ function buildCertificateData({
     }
   }
 
+  let maxReachableLevel: number | null = maxReachableLevelOnCertificationDate;
+  if (algorithmEngineVersion === AlgorithmEngineVersion.V3) {
+    maxReachableLevel = isCoreScope ? 7 : null;
+  }
+
   const expectedCertificationData = {
     certificationCourseId,
     userId,
@@ -450,7 +457,7 @@ function buildCertificateData({
     startedAt,
     deliveredAt: new Date('2026-01-03'),
     framework,
-    maxReachableLevel: isCoreScope ? 7 : null,
+    maxReachableLevel,
     ...assessmentResultAttributes,
     v3EduExternalJuryResult,
     competenceMarks,

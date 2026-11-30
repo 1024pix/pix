@@ -119,7 +119,14 @@ async function findCertificationData(applyFilter: QueryFilter): Promise<Certific
       deliveredAt: 'sessions.publishedAt',
       status: 'assessment-results.status',
       framework: 'certification-courses.framework',
-      maxReachableLevel: 'certification_versions.maxReachableLevel',
+      maxReachableLevel: knexConn.raw(
+        `
+        CASE WHEN "certification-courses"."version" = ?
+          THEN "certification_versions"."maxReachableLevel"
+          ELSE "certification-courses"."maxReachableLevelOnCertificationDate"
+        END`,
+        [AlgorithmEngineVersion.V3],
+      ),
       pixScore: 'assessment-results.pixScore',
       reachedMeshIndex: 'assessment-results.reachedMeshIndex',
       v3EduExternalJuryResult: 'assessment-results.eduV3ExternalJuryResult',

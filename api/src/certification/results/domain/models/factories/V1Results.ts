@@ -5,5 +5,6 @@ export function buildV1Results({ certificationItem }: FullCertificationData): V1
   return {
     pixScore: certificationItem.pixScore,
     competenceMarks: certificationItem.competenceMarks,
+    maxReachableLevel: certificationItem.maxReachableLevel,
   };
 }

@@ -187,6 +187,7 @@ describe('Certification | Results | Unit | Domain | Models | Validators | Certif
       const result = BaseCoreResultsSchema.safeParse({
         pixScore: 512,
         competenceMarks: [{ competenceId: 'competenceABC123', level: 4 }],
+        maxReachableLevel: 7,
       });
 
       // then
@@ -195,7 +196,7 @@ describe('Certification | Results | Unit | Domain | Models | Validators | Certif
 
     it('should accept a null pixScore and no competence marks', function () {
       // when
-      const result = BaseCoreResultsSchema.safeParse({ pixScore: null, competenceMarks: [] });
+      const result = BaseCoreResultsSchema.safeParse({ pixScore: null, competenceMarks: [], maxReachableLevel: 7 });
 
       // then
       expect(result.success).to.equal(true);
@@ -206,7 +207,32 @@ describe('Certification | Results | Unit | Domain | Models | Validators | Certif
       const result = BaseCoreResultsSchema.safeParse({
         pixScore: 512,
         competenceMarks: [{ competenceId: 'competenceABC123', level: 42 }],
+        maxReachableLevel: 7,
       });
+
+      // then
+      expect(result.success).to.equal(false);
+    });
+
+    it('should reject a missing maxReachableLevel', function () {
+      // when
+      const result = BaseCoreResultsSchema.safeParse({ pixScore: 512, competenceMarks: [] });
+
+      // then
+      expect(result.success).to.equal(false);
+    });
+
+    it('should reject a null maxReachableLevel', function () {
+      // when
+      const result = BaseCoreResultsSchema.safeParse({ pixScore: 512, competenceMarks: [], maxReachableLevel: null });
+
+      // then
+      expect(result.success).to.equal(false);
+    });
+
+    it('should reject a maxReachableLevel above MAX_LEVEL', function () {
+      // when
+      const result = BaseCoreResultsSchema.safeParse({ pixScore: 512, competenceMarks: [], maxReachableLevel: 9 });
 
       // then
       expect(result.success).to.equal(false);

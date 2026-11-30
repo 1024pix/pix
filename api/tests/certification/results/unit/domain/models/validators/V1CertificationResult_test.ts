@@ -37,6 +37,7 @@ describe('Certification | Results | Unit | Domain | Models | Validators | V1Cert
         results: {
           pixScore: 256,
           competenceMarks: [{ competenceId: 'competenceABC123', level: 3 }],
+          maxReachableLevel: 5,
         },
       };
     });

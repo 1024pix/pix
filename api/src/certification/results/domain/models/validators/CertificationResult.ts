@@ -43,6 +43,7 @@ export const CompetenceMarkSchema = z.strictObject({
 export const BaseCoreResultsSchema = z.strictObject({
   pixScore: z.number().nullable(),
   competenceMarks: z.array(CompetenceMarkSchema),
+  maxReachableLevel: z.number().max(MAX_LEVEL),
 });
 
 export const BaseCleaResultsSchema = z.strictObject({

@@ -247,6 +247,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
           results: {
             pixScore: 512,
             competenceMarks: [{ competenceId: 'recCompetence', level: 4 }],
+            maxReachableLevel: 5,
           },
         });
 
@@ -265,6 +266,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
           results: {
             pixScore: 512,
             competenceMarks: [{ competenceId: 'recCompetence', level: 4 }],
+            maxReachableLevel: 5,
             hasAcquiredClea: false,
             cleaBadgeId: 1,
           },
@@ -285,6 +287,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
           results: {
             pixScore: 123,
             competenceMarks: [{ competenceId: 'competenceABC123', level: 1 }],
+            maxReachableLevel: 5,
             v2ComplementaryVoletPixBadgeId: 2,
             v2ComplementaryVoletPixAcquired: true,
           },
@@ -305,6 +308,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
           results: {
             pixScore: 123,
             competenceMarks: [{ competenceId: 'competenceABC123', level: 1 }],
+            maxReachableLevel: 5,
             v2ComplementaryVoletPixBadgeId: 2,
             v2ComplementaryVoletPixAcquired: true,
           },
@@ -325,6 +329,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
           results: {
             pixScore: 123,
             competenceMarks: [{ competenceId: 'competenceABC123', level: 1 }],
+            maxReachableLevel: 5,
             v2ComplementaryVoletPixBadgeId: 2,
             v2ComplementaryVoletPixAcquired: true,
             v2EduVoletExterneBadgeId: 3,
@@ -347,6 +352,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
           results: {
             pixScore: 123,
             competenceMarks: [{ competenceId: 'competenceABC123', level: 1 }],
+            maxReachableLevel: 5,
             v2ComplementaryVoletPixBadgeId: 2,
             v2ComplementaryVoletPixAcquired: true,
             v2EduVoletExterneBadgeId: 3,
@@ -369,6 +375,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
           results: {
             pixScore: 123,
             competenceMarks: [{ competenceId: 'competenceABC123', level: 1 }],
+            maxReachableLevel: 5,
             v2ComplementaryVoletPixBadgeId: 2,
             v2ComplementaryVoletPixAcquired: true,
             v2EduVoletExterneBadgeId: 3,
@@ -423,6 +430,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
           results: {
             pixScore: 256,
             competenceMarks: [{ competenceId: 'recCompetence', level: 3 }],
+            maxReachableLevel: 5,
           },
         });
 

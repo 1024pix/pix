@@ -459,6 +459,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
           birthCountry: null,
           commentByAutoJury: null,
           algorithmEngineVersion: AlgorithmEngineVersion.V1,
+          maxReachableLevel: 5,
           framework: Frameworks.CORE,
           pixScore: 11,
           competenceMarks: buildCompetenceMarks(1),
@@ -466,6 +467,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
         const certificationItemForCoreV2 = {
           ...buildCertificationData(2),
           algorithmEngineVersion: AlgorithmEngineVersion.V2,
+          maxReachableLevel: 5,
           framework: Frameworks.CORE,
           organizationLearnerId: 222,
           pixScore: 22,
@@ -474,6 +476,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
         const certificationItemForCleaV2 = {
           ...buildCertificationData(3),
           algorithmEngineVersion: AlgorithmEngineVersion.V2,
+          maxReachableLevel: 5,
           framework: Frameworks.CLEA,
           organizationLearnerId: 333,
           pixScore: 33,
@@ -482,6 +485,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
         const certificationItemForDroitV2 = {
           ...buildCertificationData(4),
           algorithmEngineVersion: AlgorithmEngineVersion.V2,
+          maxReachableLevel: 5,
           framework: Frameworks.DROIT,
           organizationLearnerId: null,
           pixScore: 44,
@@ -490,6 +494,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
         const certificationItemForEduV2 = {
           ...buildCertificationData(5),
           algorithmEngineVersion: AlgorithmEngineVersion.V2,
+          maxReachableLevel: 5,
           framework: Frameworks.EDU_2ND_DEGRE,
           organizationLearnerId: null,
           pixScore: 55,
@@ -618,6 +623,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             results: {
               pixScore: certificationItemForCoreV1.pixScore,
               competenceMarks: certificationItemForCoreV1.competenceMarks,
+              maxReachableLevel: certificationItemForCoreV1.maxReachableLevel,
             },
           }),
           new CertificationResult({
@@ -630,6 +636,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             results: {
               pixScore: certificationItemForCoreV2.pixScore,
               competenceMarks: certificationItemForCoreV2.competenceMarks,
+              maxReachableLevel: certificationItemForCoreV2.maxReachableLevel,
             },
           }),
           new CertificationResult({
@@ -642,6 +649,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             results: {
               pixScore: certificationItemForCleaV2.pixScore,
               competenceMarks: certificationItemForCleaV2.competenceMarks,
+              maxReachableLevel: certificationItemForCleaV2.maxReachableLevel,
               hasAcquiredClea: false,
               cleaBadgeId: 333,
             },
@@ -656,6 +664,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             results: {
               pixScore: certificationItemForDroitV2.pixScore,
               competenceMarks: certificationItemForDroitV2.competenceMarks,
+              maxReachableLevel: certificationItemForDroitV2.maxReachableLevel,
               v2ComplementaryVoletPixBadgeId: 444,
               v2ComplementaryVoletPixAcquired: true,
             },
@@ -670,6 +679,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             results: {
               pixScore: certificationItemForEduV2.pixScore,
               competenceMarks: certificationItemForEduV2.competenceMarks,
+              maxReachableLevel: certificationItemForEduV2.maxReachableLevel,
               v2ComplementaryVoletPixBadgeId: 555,
               v2ComplementaryVoletPixAcquired: true,
               v2EduVoletExterneBadgeId: 556,
@@ -787,6 +797,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
           birthCountry: null,
           commentByAutoJury: null,
           algorithmEngineVersion: AlgorithmEngineVersion.V1,
+          maxReachableLevel: 5,
           framework: Frameworks.CORE,
           pixScore: 11,
           competenceMarks: buildCompetenceMarks(1),
@@ -794,6 +805,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
         const certificationItemForBrokenCoreV2 = {
           ...buildCertificationData(2),
           algorithmEngineVersion: AlgorithmEngineVersion.V2,
+          maxReachableLevel: 5,
           framework: Frameworks.CORE,
           organizationLearnerId: 222,
           competenceMarks: buildCompetenceMarks(2),
@@ -801,6 +813,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
         const certificationItemForCleaV2 = {
           ...buildCertificationData(3),
           algorithmEngineVersion: AlgorithmEngineVersion.V2,
+          maxReachableLevel: 5,
           framework: Frameworks.CLEA,
           organizationLearnerId: 333,
           pixScore: 33,
@@ -809,6 +822,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
         const certificationItemForBrokenDroitV2 = {
           ...buildCertificationData(4),
           algorithmEngineVersion: AlgorithmEngineVersion.V2,
+          maxReachableLevel: 5,
           framework: Frameworks.DROIT,
           organizationLearnerId: null,
           pixScore: 44,
@@ -881,6 +895,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             results: {
               pixScore: certificationItemForCoreV1.pixScore,
               competenceMarks: certificationItemForCoreV1.competenceMarks,
+              maxReachableLevel: certificationItemForCoreV1.maxReachableLevel,
             },
           }),
           new CertificationResult({
@@ -893,6 +908,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             results: {
               pixScore: certificationItemForCleaV2.pixScore,
               competenceMarks: certificationItemForCleaV2.competenceMarks,
+              maxReachableLevel: certificationItemForCleaV2.maxReachableLevel,
               hasAcquiredClea: false,
               cleaBadgeId: 333,
             },
