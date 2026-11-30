@@ -1,5 +1,44 @@
 # Pix Changelog
 
+# [5.553.0](https://github.com/1024pix/pix/compare/v5.552.0...v5.553.0) (2026-11-30)
+
+### :rocket: Amélioration
+
+- [#19140](https://github.com/1024pix/pix/pull/19140) Ajout de l'option d'accessibilité au sein du formulaire d'inscription d'un candidat (PIX-13371)
+- [#19132](https://github.com/1024pix/pix/pull/19132) Mettre à jour le résultat en cas de scoring de volet externe sur Edu (v2 et v3) (PIX-25253).
+- [#19151](https://github.com/1024pix/pix/pull/19151) Mise a jour pour la modal popup pour confirmer modification de un Organization avec CDC attache (PIX-24983)
+- [#19080](https://github.com/1024pix/pix/pull/19080) Script de gestion des plateformes LTI (PIX-24421)
+- [#19103](https://github.com/1024pix/pix/pull/19103) Transmettre le sub Moodle lors de la redirection vers la campagne (PIX-25083)
+
+### :bug: Correction
+
+- [#19130](https://github.com/1024pix/pix/pull/19130) Réinitialiser la checkbox de confirmation de suppression de learners après fermeture de la modal (PIX-25273)
+
+### :building_construction: Tech
+
+- [#19125](https://github.com/1024pix/pix/pull/19125) Ajouter une description aux jobs (PIX-25277)
+- [#19092](https://github.com/1024pix/pix/pull/19092) Amélioration des frame-ancestors LTI (PIX-25232)
+- [#19105](https://github.com/1024pix/pix/pull/19105) Supprime les résultats de certification en cas de dépublication d'une session (PIX-25238)
+- [#19150](https://github.com/1024pix/pix/pull/19150) Supprimer les relations d'organisation et campagne inutilisées dans Orga et l'API (PIX-24556)
+
+### :arrow_up: Montée de version
+
+- [#19156](https://github.com/1024pix/pix/pull/19156) Update aws-sdk-js-v3 monorepo to v3.1175.0 (api)
+- [#19153](https://github.com/1024pix/pix/pull/19153) Update dependency @babel/plugin-transform-typescript to v7.29.15 (orga)
+- [#19163](https://github.com/1024pix/pix/pull/19163) Update dependency @formatjs/intl to v6.2.1 (mon-pix)
+- [#19164](https://github.com/1024pix/pix/pull/19164) Update dependency @formatjs/intl-durationformat to v0.13.1 (mon-pix)
+- [#19160](https://github.com/1024pix/pix/pull/19160) Update dependency dependency-cruiser to v18.9.0 (api)
+- [#19154](https://github.com/1024pix/pix/pull/19154) Update dependency eslint-plugin-ember to v13.11.3 (orga,mon-pix,junior,certif,admin)
+- [#19161](https://github.com/1024pix/pix/pull/19161) Update dependency eslint-plugin-ember to v13.11.4 (orga,mon-pix,junior,certif,admin)
+- [#19149](https://github.com/1024pix/pix/pull/19149) Update dependency knip to v6.47.0 (api)
+- [#19162](https://github.com/1024pix/pix/pull/19162) Update dependency knip to v6.48.0 (api)
+- [#19157](https://github.com/1024pix/pix/pull/19157) Update dependency npm-run-all2 to v9.1.0 (orga,mon-pix,junior,api,admin)
+- [#19147](https://github.com/1024pix/pix/pull/19147) Update dependency oauth4webapi to v3.8.9 (api)
+- [#19148](https://github.com/1024pix/pix/pull/19148) Update dependency openid-client to v6.9.1 (api)
+- [#19159](https://github.com/1024pix/pix/pull/19159) Update dependency pg-boss to v12.39.0 (api)
+- [#19155](https://github.com/1024pix/pix/pull/19155) Update dependency undici to v8.13.1 (api)
+- [#19158](https://github.com/1024pix/pix/pull/19158) Update slackapi/slack-github-action action to v4.1.0 (.github/workflows)
+
 # [5.552.0](https://github.com/1024pix/pix/compare/v5.551.0...v5.552.0) (2026-11-27)
 
 ### :rocket: Amélioration
