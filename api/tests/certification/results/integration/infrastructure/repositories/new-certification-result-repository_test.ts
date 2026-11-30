@@ -561,6 +561,48 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       expect(updatedCertificationResult.updatedAt).to.be.above(certificationResult.updatedAt);
     });
   });
+
+  describe('#detachUser', function () {
+    type UserCertificationResultRow = { certificationResultId: string; userId: number | null; updatedAt: Date };
+
+    it('removes the link to the given user from all of their certification results', async function () {
+      // given
+      const userId = databaseBuilder.factory.buildUser().id;
+      const otherUserId = databaseBuilder.factory.buildUser().id;
+      const userResultId1 = databaseBuilder.factory.buildCertificationResult().id;
+      const userResultId2 = databaseBuilder.factory.buildCertificationResult().id;
+      const otherUserResultId = databaseBuilder.factory.buildCertificationResult().id;
+      databaseBuilder.factory.buildUserCertificationResult({ certificationResultId: userResultId1, userId });
+      databaseBuilder.factory.buildUserCertificationResult({ certificationResultId: userResultId2, userId });
+      databaseBuilder.factory.buildUserCertificationResult({
+        certificationResultId: otherUserResultId,
+        userId: otherUserId,
+      });
+      await databaseBuilder.commit();
+      const previousUpdatedAt = new Date('2020-01-01T00:00:00Z');
+      await knexConn('user_certification_results').update({ updatedAt: previousUpdatedAt });
+
+      // when
+      await newCertificationResultRepository.detachUser(userId);
+
+      // then
+      const userCertificationResults = await knexConn<UserCertificationResultRow>('user_certification_results')
+        .select('certificationResultId', 'userId', 'updatedAt')
+        .whereIn('certificationResultId', [userResultId1, userResultId2]);
+      expect(
+        userCertificationResults.map(({ certificationResultId, userId }) => ({ certificationResultId, userId })),
+      ).to.have.deep.members([
+        { certificationResultId: userResultId1, userId: null },
+        { certificationResultId: userResultId2, userId: null },
+      ]);
+      userCertificationResults.forEach(({ updatedAt }) => expect(updatedAt).to.be.greaterThan(previousUpdatedAt));
+      const otherUserCertificationResult = await knexConn<UserCertificationResultRow>('user_certification_results')
+        .select('userId', 'updatedAt')
+        .where({ certificationResultId: otherUserResultId })
+        .first();
+      expect(otherUserCertificationResult).to.deep.equal({ userId: otherUserId, updatedAt: previousUpdatedAt });
+    });
+  });
 });
 
 function buildResultInSession(sessionId: number): string {
