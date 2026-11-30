@@ -26,3 +26,11 @@ export class LtiCampaignNotFoundError extends DomainError {
     super(message, 'LTI_CAMPAIGN_NOT_FOUND');
   }
 }
+
+export class UnauthorizedLtiOrganizationsError extends DomainError {
+  constructor(message = 'All organization external ids are unauthorized for this platform', { cause } = {}) {
+    super(message, 'UNAUTHORIZED_LTI_ORGANIZATIONS');
+    this.cause = cause;
+    this.status = 403;
+  }
+}

@@ -1,6 +1,10 @@
+import { child, SCOPES } from '../../../shared/infrastructure/utils/logger.js';
+import { UnauthorizedLtiOrganizationsError } from '../errors.js';
 import { LtiDeepLinkingAccessToken } from '../models/LtiDeepLinkingAccessToken.js';
 
-// TODO: À valider avec Jonathan ? comment on lie à la création de la registration
+const logger = child('lti:controller', { event: SCOPES.LTI });
+
+// TODO: À valider avec const logger = child('lti:controller', { event: SCOPES.LTI });Jonathan ? comment on lie à la création de la registration
 // la registation à des networks/organizations ?
 
 // TODO: À valider avec acquisition
@@ -61,5 +65,14 @@ async function getGrantedOrganizationIds({ organizationExternalIds, registration
         .map((organization) => organization.id),
     );
   }
+
+  if (organizationIds.length === 0) {
+    logger.error(
+      { organizationExternalIds, clientId: registration.clientId },
+      'platform requested only unauthorized organizations',
+    );
+    throw new UnauthorizedLtiOrganizationsError();
+  }
+
   return organizationIds;
 }

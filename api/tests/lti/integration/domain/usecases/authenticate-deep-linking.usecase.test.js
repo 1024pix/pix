@@ -1,5 +1,6 @@
 import { expect } from 'chai';
 
+import { UnauthorizedLtiOrganizationsError } from '../../../../../src/lti/domain/errors.js';
 import { LtiDeepLinkingAccessToken } from '../../../../../src/lti/domain/models/LtiDeepLinkingAccessToken.js';
 import { usecases } from '../../../../../src/lti/domain/usecases/index.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
@@ -89,6 +90,24 @@ describe('Integration | LTI | Domain | Usecases | authenticateDeepLinking', func
       expect(ltiDeepLinkingAccessToken).to.deep.contain({
         organizationIds: [organization1Id, organization2aId, organization2bId, organization4Id],
       });
+    });
+  });
+
+  describe('when platform only provides unauthorized external ids', function () {
+    it('throws an UnauthorizedLtiOrganizationsError', async function () {
+      // given
+      const organizationExternalIds = ['UNKNOWN123', 'ORGA3'];
+
+      // when
+      const result = usecases.authenticateDeepLinking({
+        organizationExternalIds,
+        registration,
+        deepLinkingSettings: {},
+        audience,
+      });
+
+      // then
+      await expect(result).rejectedWith(UnauthorizedLtiOrganizationsError);
     });
   });
 });

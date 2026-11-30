@@ -10,6 +10,7 @@ import nock from 'nock';
 import { config } from '../../../../config/config.js';
 import { LtiDeepLinkingAccessToken } from '../../../../src/lti/domain/models/LtiDeepLinkingAccessToken.js';
 import { LtiPlatformRegistration } from '../../../../src/lti/domain/models/LtiPlatformRegistration.js';
+import { Organization } from '../../../../src/organizational-entities/domain/models/Organization.js';
 import { cryptoService } from '../../../../src/shared/domain/services/crypto-service.js';
 import * as urlService from '../../../../src/shared/domain/services/url-service.js';
 import { databaseBuilder, knex } from '../../../tooling/databases.js';
@@ -330,9 +331,21 @@ describe('Acceptance | LTI | Route | LTI', function () {
   describe('POST /api/lti/deep-linking', function () {
     it('returns https 302 status and sets a cookie', async function () {
       // given
-      const { id: platformId } = databaseBuilder.factory.buildLtiPlatform({ issuer: 'https://moodle.example.net' });
+      const organization = databaseBuilder.factory.buildOrganization({
+        name: 'Orga 1',
+        externalId: 'ORGA1',
+        type: Organization.types.SCO,
+      });
+      const otherOrganization = databaseBuilder.factory.buildOrganization({
+        name: 'Orga 2',
+        externalId: 'ORGA2',
+        type: Organization.types.SCO,
+      });
+      const { id: platformId } = databaseBuilder.factory.buildLtiPlatform({
+        issuer: 'https://moodle.example.net',
+        organizationIds: [organization.id, otherOrganization.id],
+      });
       const { clientId } = databaseBuilder.factory.buildLtiPlatformRegistration({ platformId });
-      const organization = databaseBuilder.factory.buildOrganization({ name: 'Orga 1' });
       await databaseBuilder.commit();
 
       const jwkPair = await cryptoService.generateJSONWebKeyPair();
@@ -347,7 +360,7 @@ describe('Acceptance | LTI | Route | LTI', function () {
         {
           aud: clientId,
           'https://purl.imsglobal.org/spec/lti/claim/message_type': 'LtiDeepLinkingRequest',
-          'https://purl.imsglobal.org/spec/lti-dl/claim/deep_linking_settings': {},
+          'https://purl.imsglobal.org/spec/lti-dl/claim/deep_linking_settings': { some: 'some setting' },
           'https://purl.imsglobal.org/spec/lti/claim/custom': { pix_orgas: organization.externalId },
         },
         {
@@ -362,13 +375,15 @@ describe('Acceptance | LTI | Route | LTI', function () {
         config.authentication.secret,
       );
 
+      const audience = 'https://orga.pix.fr';
+
       const options = generateInjectOptions({
         url: '/api/lti/deep-linking',
         method: 'POST',
         payload: {
           id_token: ltiEncodedToken,
         },
-        audience: 'https://orga.pix.fr',
+        audience,
         urlEncodePayload: true,
       });
 
@@ -390,7 +405,14 @@ describe('Acceptance | LTI | Route | LTI', function () {
         path: '/api/lti',
         maxAge: ms(config.lti.deepLinkingAccessTokenLifespan) / 1000,
       });
-      expect(parsedCookie).to.have.property('value').that.is.not.empty;
+      const accessToken = LtiDeepLinkingAccessToken.decode(parsedCookie.value);
+      expect(accessToken).to.deep.contain({
+        clientId,
+        organizationIds: [organization.id],
+        deepLinkingSettings: { some: 'some setting' },
+        scope: 'lti-campaigns:read',
+        audience,
+      });
     });
   });
 
