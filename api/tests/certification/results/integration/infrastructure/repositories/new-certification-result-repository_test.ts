@@ -15,6 +15,15 @@ import { domainBuilder } from '../../../../../tooling/domain-builder/domain-buil
 type Row = Record<string, unknown>;
 type CertificationResultData = Row & { competenceMarks?: unknown };
 type UserCertificationResultData = ConstructorParameters<typeof UserCertificationResult>[0];
+type UserCertificationResultRow = {
+  certificationResultId: string;
+  userId: number | null;
+  sessionId: number | null;
+  certificationCourseId: number | null;
+  organizationLearnerId: number | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
 
 const knexConn = knex as Knex;
 // domainBuilder.certification is inferred as `any` (builders import the domainBuilder index: circular inference).
@@ -563,103 +572,68 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
   });
 
   describe('#detachUser', function () {
-    type UserCertificationResultRow = { certificationResultId: string; userId: number | null; updatedAt: Date };
-
     it('removes the link to the given user from all of their certification results', async function () {
       // given
       const userId = databaseBuilder.factory.buildUser().id;
-      const otherUserId = databaseBuilder.factory.buildUser().id;
-      const userResultId1 = databaseBuilder.factory.buildCertificationResult().id;
-      const userResultId2 = databaseBuilder.factory.buildCertificationResult().id;
-      const otherUserResultId = databaseBuilder.factory.buildCertificationResult().id;
-      databaseBuilder.factory.buildUserCertificationResult({ certificationResultId: userResultId1, userId });
-      databaseBuilder.factory.buildUserCertificationResult({ certificationResultId: userResultId2, userId });
-      databaseBuilder.factory.buildUserCertificationResult({
-        certificationResultId: otherUserResultId,
-        userId: otherUserId,
-      });
+      const userResult1 = buildLinkedUserCertificationResult({ userId });
+      const userResult2 = buildLinkedUserCertificationResult({ userId });
+      const otherUserResult = buildLinkedUserCertificationResult({ userId: databaseBuilder.factory.buildUser().id });
       await databaseBuilder.commit();
-      const previousUpdatedAt = new Date('2020-01-01T00:00:00Z');
-      await knexConn('user_certification_results').update({ updatedAt: previousUpdatedAt });
 
       // when
       await newCertificationResultRepository.detachUser(userId);
 
       // then
-      const userCertificationResults = await knexConn<UserCertificationResultRow>('user_certification_results')
-        .select('certificationResultId', 'userId', 'updatedAt')
-        .whereIn('certificationResultId', [userResultId1, userResultId2]);
-      expect(
-        userCertificationResults.map(({ certificationResultId, userId }) => ({ certificationResultId, userId })),
-      ).to.have.deep.members([
-        { certificationResultId: userResultId1, userId: null },
-        { certificationResultId: userResultId2, userId: null },
+      const rows = await knexConn<UserCertificationResultRow>('user_certification_results').select('*');
+      const updatedAtById = new Map(rows.map((row) => [row.certificationResultId, row.updatedAt]));
+      expect(updatedAtById.get(userResult1.certificationResultId)).to.be.above(userResult1.updatedAt);
+      expect(updatedAtById.get(userResult2.certificationResultId)).to.be.above(userResult2.updatedAt);
+      expect(rows).to.have.deep.members([
+        { ...userResult1, userId: null, updatedAt: updatedAtById.get(userResult1.certificationResultId) },
+        { ...userResult2, userId: null, updatedAt: updatedAtById.get(userResult2.certificationResultId) },
+        otherUserResult,
       ]);
-      userCertificationResults.forEach(({ updatedAt }) => expect(updatedAt).to.be.greaterThan(previousUpdatedAt));
-      const otherUserCertificationResult = await knexConn<UserCertificationResultRow>('user_certification_results')
-        .select('userId', 'updatedAt')
-        .where({ certificationResultId: otherUserResultId })
-        .first();
-      expect(otherUserCertificationResult).to.deep.equal({ userId: otherUserId, updatedAt: previousUpdatedAt });
     });
   });
 
   describe('#detachOrganizationLearners', function () {
-    type UserCertificationResultRow = {
-      certificationResultId: string;
-      organizationLearnerId: number | null;
-      updatedAt: Date;
-    };
-
     it('removes the link to the given organization learners from their certification results', async function () {
       // given
-      const learnerId1 = databaseBuilder.factory.buildOrganizationLearner().id;
-      const learnerId2 = databaseBuilder.factory.buildOrganizationLearner().id;
-      const otherLearnerId = databaseBuilder.factory.buildOrganizationLearner().id;
-      const learner1ResultId = databaseBuilder.factory.buildCertificationResult().id;
-      const learner2ResultId = databaseBuilder.factory.buildCertificationResult().id;
-      const otherLearnerResultId = databaseBuilder.factory.buildCertificationResult().id;
-      databaseBuilder.factory.buildUserCertificationResult({
-        certificationResultId: learner1ResultId,
-        organizationLearnerId: learnerId1,
+      const learnerResult1 = buildLinkedUserCertificationResult({
+        organizationLearnerId: databaseBuilder.factory.buildOrganizationLearner().id,
       });
-      databaseBuilder.factory.buildUserCertificationResult({
-        certificationResultId: learner2ResultId,
-        organizationLearnerId: learnerId2,
+      const learnerResult2 = buildLinkedUserCertificationResult({
+        organizationLearnerId: databaseBuilder.factory.buildOrganizationLearner().id,
       });
-      databaseBuilder.factory.buildUserCertificationResult({
-        certificationResultId: otherLearnerResultId,
-        organizationLearnerId: otherLearnerId,
+      const otherLearnerResult = buildLinkedUserCertificationResult({
+        organizationLearnerId: databaseBuilder.factory.buildOrganizationLearner().id,
       });
       await databaseBuilder.commit();
-      const previousUpdatedAt = new Date('2020-01-01T00:00:00Z');
-      await knexConn('user_certification_results').update({ updatedAt: previousUpdatedAt });
 
       // when
-      await newCertificationResultRepository.detachOrganizationLearners([learnerId1, learnerId2]);
+      await newCertificationResultRepository.detachOrganizationLearners([
+        learnerResult1.organizationLearnerId as number,
+        learnerResult2.organizationLearnerId as number,
+      ]);
 
       // then
-      const detachedResults = await knexConn<UserCertificationResultRow>('user_certification_results')
-        .select('certificationResultId', 'organizationLearnerId', 'updatedAt')
-        .whereIn('certificationResultId', [learner1ResultId, learner2ResultId]);
-      expect(
-        detachedResults.map(({ certificationResultId, organizationLearnerId }) => ({
-          certificationResultId,
-          organizationLearnerId,
-        })),
-      ).to.have.deep.members([
-        { certificationResultId: learner1ResultId, organizationLearnerId: null },
-        { certificationResultId: learner2ResultId, organizationLearnerId: null },
+      const rows = await knexConn<UserCertificationResultRow>('user_certification_results').select('*');
+      const updatedAtById = new Map(rows.map((row) => [row.certificationResultId, row.updatedAt]));
+      expect(updatedAtById.get(learnerResult1.certificationResultId)).to.be.above(learnerResult1.updatedAt);
+      expect(updatedAtById.get(learnerResult2.certificationResultId)).to.be.above(learnerResult2.updatedAt);
+      expect(rows).to.have.deep.members([
+        {
+          ...learnerResult1,
+          organizationLearnerId: null,
+          updatedAt: updatedAtById.get(learnerResult1.certificationResultId),
+        },
+        {
+          ...learnerResult2,
+          organizationLearnerId: null,
+          updatedAt: updatedAtById.get(learnerResult2.certificationResultId),
+        },
+        otherLearnerResult,
       ]);
-      detachedResults.forEach(({ updatedAt }) => expect(updatedAt).to.be.greaterThan(previousUpdatedAt));
-      const otherLearnerResult = await knexConn<UserCertificationResultRow>('user_certification_results')
-        .select('organizationLearnerId', 'updatedAt')
-        .where({ certificationResultId: otherLearnerResultId })
-        .first();
-      expect(otherLearnerResult).to.deep.equal({
-        organizationLearnerId: otherLearnerId,
-        updatedAt: previousUpdatedAt,
-      });
     });
   });
 });
@@ -685,5 +659,22 @@ function withoutTimestamps(rows: unknown[]): Row[] {
       expect(updatedAt).to.be.instanceOf(Date);
     }
     return row;
+  });
+}
+
+function buildLinkedUserCertificationResult({
+  userId,
+  organizationLearnerId,
+}: {
+  userId?: number;
+  organizationLearnerId?: number;
+}): UserCertificationResultRow {
+  const certificationCourse = databaseBuilder.factory.buildCertificationCourse({ userId });
+  return databaseBuilder.factory.buildUserCertificationResult({
+    certificationResultId: databaseBuilder.factory.buildCertificationResult().id,
+    userId: certificationCourse.userId,
+    sessionId: certificationCourse.sessionId,
+    certificationCourseId: certificationCourse.id,
+    organizationLearnerId: organizationLearnerId ?? databaseBuilder.factory.buildOrganizationLearner().id,
   });
 }

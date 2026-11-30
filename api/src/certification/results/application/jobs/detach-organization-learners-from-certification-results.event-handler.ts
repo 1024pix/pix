@@ -5,11 +5,15 @@ import { usecases } from '../../domain/usecases/index.js';
 
 export class DetachOrganizationLearnersFromCertificationResultsEventHandler extends EventHandler {
   constructor() {
-    super('organization-learners-deleted.certification-results.event-queue', OrganizationLearnersDeletedEvent.eventName, {
-      description:
-        "À la suppression de prescrits (organization learners), détache ces prescrits de leurs résultats de certification",
-      team: JobTeam.CERTIFICATION,
-    });
+    super(
+      'organization-learners-deleted.certification-results.event-queue',
+      OrganizationLearnersDeletedEvent.eventName,
+      {
+        description:
+          'À la suppression de prescrits (organization learners), détache ces prescrits de leurs résultats de certification',
+        team: JobTeam.CERTIFICATION,
+      },
+    );
   }
 
   async handle({ data }: { data: { organizationLearnerIds: number[] } }) {
