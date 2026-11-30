@@ -168,20 +168,26 @@ describe('Unit | Service | PickChallengeService', function () {
       });
 
       context('when there are many challenges with different locales', function () {
-        it('should prioritize challenge with an exact matching locale', function () {
+        it('should prioritize a validated challenge with an exact matching locale whatever the order of challenges', function () {
           // given
-          const skills = [{ challenges: [validatedChallenge_fr_fr, validatedChallenge_fr] }];
+          const skillsInBothOrders = [
+            [{ challenges: [validatedChallenge_fr_fr, validatedChallenge_fr] }],
+            [{ challenges: [validatedChallenge_fr, validatedChallenge_fr_fr] }],
+          ];
 
           // when
-          const challenge = pickChallengeService.pickChallenge({
-            skills,
-            randomSeed,
-            locales,
-          });
+          const challenges = skillsInBothOrders.map((skills) =>
+            pickChallengeService.pickChallenge({
+              skills,
+              randomSeed,
+              locales,
+            }),
+          );
 
           // then
-          expect(challenge).to.equal(validatedChallenge_fr_fr);
+          expect(challenges).to.deep.equal([validatedChallenge_fr_fr, validatedChallenge_fr_fr]);
         });
+
         it('should prioritize a validated challenge matching the language instead of an archived challenge with an exact matching locale', function () {
           // given
           const skills = [{ challenges: [archivedChallenge_fr_fr, validatedChallenge_fr] }];
