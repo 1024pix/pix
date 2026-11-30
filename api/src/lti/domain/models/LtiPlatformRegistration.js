@@ -67,4 +67,8 @@ export class LtiPlatformRegistration {
   get platformIssuer() {
     return this.#platform.issuer;
   }
+
+  get authorizedOrganizationIds() {
+    return this.#platform.organizationIds;
+  }
 }

@@ -6,45 +6,50 @@ import { databaseBuilder } from '../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Integration | LTI | Domain | Usecases | authenticateDeepLinking', function () {
-  it('returns a deep linking accessToken', async function () {
-    // given
-    const { id: expectedOrganization1Id } = databaseBuilder.factory.buildOrganization({
+  const audience = 'https://orga.pix.fr';
+  let organization1Id, organization2aId, organization2bId, organization4Id;
+  let registration;
+
+  beforeEach(async function () {
+    organization1Id = databaseBuilder.factory.buildOrganization({
       type: 'SCO',
       externalId: 'ORGA1',
-    });
-    const { id: expectedOrganization2Id } = databaseBuilder.factory.buildOrganization({
+    }).id;
+    organization2aId = databaseBuilder.factory.buildOrganization({
       type: 'SCO',
       externalId: 'ORGA2',
-    });
-    const { id: expectedOrganization3Id } = databaseBuilder.factory.buildOrganization({
+    }).id;
+    organization2bId = databaseBuilder.factory.buildOrganization({
       type: 'SCO',
       externalId: 'ORGA2',
-    });
+    }).id;
     databaseBuilder.factory.buildOrganization({
       type: 'SCO',
       externalId: 'ORGA3',
-    });
-    const { id: organization5Id } = databaseBuilder.factory.buildOrganization({
+    }).id;
+    organization4Id = databaseBuilder.factory.buildOrganization({
       type: 'SCO',
       externalId: 'ORGA4',
-    });
+    }).id;
 
     const platformData = databaseBuilder.factory.buildLtiPlatform({
       issuer: 'https://moodle.example.net',
-      organizationIds: [expectedOrganization1Id, expectedOrganization2Id, expectedOrganization3Id, organization5Id],
+      organizationIds: [organization1Id, organization2aId, organization2bId, organization4Id],
     });
     const platform = domainBuilder.lti.buildLtiPlatform(platformData);
     const registrationData = databaseBuilder.factory.buildLtiPlatformRegistration({
       platformId: platformData.id,
     });
-    const registration = domainBuilder.lti.buildLtiPlatformRegistration({ ...registrationData, platform });
+    registration = domainBuilder.lti.buildLtiPlatformRegistration({ ...registrationData, platform });
 
     await databaseBuilder.commit();
+  });
 
+  it('returns a deep linking accessToken', async function () {
+    // given
     const { clientId } = registration;
     const deepLinkingSettings = { some_prop: 'some value' };
     const organizationExternalIds = ['ORGA1', 'ORGA2', 'UNKNOWN123', 'ORGA3'];
-    const audience = 'https://orga.pix.fr';
 
     // when
     const ltiDeepLinkingAccessToken = await usecases.authenticateDeepLinking({
@@ -57,12 +62,33 @@ describe('Integration | LTI | Domain | Usecases | authenticateDeepLinking', func
     // then
     expect(ltiDeepLinkingAccessToken).to.be.instanceOf(LtiDeepLinkingAccessToken);
     expect(ltiDeepLinkingAccessToken).to.deep.contain({
-      organizationIds: [expectedOrganization1Id, expectedOrganization2Id, expectedOrganization3Id],
+      organizationIds: [organization1Id, organization2aId, organization2bId],
       clientId,
       deepLinkingSettings: { some_prop: 'some value' },
       scope: 'lti-campaigns:read',
       audience,
     });
     expect(ltiDeepLinkingAccessToken).to.have.property('sessionId').that.is.a('string');
+  });
+
+  describe('when platform does not provide external organization ids', function () {
+    it('returns an access token with all authorized organizations', async function () {
+      // given
+      const organizationExternalIds = [];
+
+      // when
+      const ltiDeepLinkingAccessToken = await usecases.authenticateDeepLinking({
+        organizationExternalIds,
+        registration,
+        deepLinkingSettings: {},
+        audience,
+      });
+
+      // then
+      expect(ltiDeepLinkingAccessToken).to.be.instanceOf(LtiDeepLinkingAccessToken);
+      expect(ltiDeepLinkingAccessToken).to.deep.contain({
+        organizationIds: [organization1Id, organization2aId, organization2bId, organization4Id],
+      });
+    });
   });
 });

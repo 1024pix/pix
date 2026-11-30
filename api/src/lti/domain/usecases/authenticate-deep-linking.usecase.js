@@ -13,6 +13,7 @@ import { LtiDeepLinkingAccessToken } from '../models/LtiDeepLinkingAccessToken.j
  * @param {import('../models/LtiPlatformRegistration.js').LtiPlatformRegistration} args.registration
  * @param {object} args.deepLinkingSettings
  * @param {string} args.audience
+ * @param {import('../../../shared/infrastructure/repositories/organization-repository.js')} args.organizationRepository
  */
 export async function authenticateDeepLinking({
   organizationExternalIds,
@@ -21,15 +22,11 @@ export async function authenticateDeepLinking({
   audience,
   organizationRepository,
 }) {
-  const organizationIds = [];
-  for (const organizationExternalId of organizationExternalIds) {
-    const organizations = await organizationRepository.findActiveScoOrganizationsByExternalId(organizationExternalId);
-    organizationIds.push(
-      ...organizations
-        .filter((organization) => registration.hasAccessToOrganization(organization))
-        .map((organization) => organization.id),
-    );
-  }
+  const organizationIds = await getGrantedOrganizationIds({
+    organizationExternalIds,
+    registration,
+    organizationRepository,
+  });
 
   const scope = 'lti-campaigns:read';
   const sessionId = crypto.randomUUID();
@@ -42,4 +39,27 @@ export async function authenticateDeepLinking({
     sessionId,
   });
   return accessToken;
+}
+
+/**
+ * @param {object} args
+ * @param {Array<string>} args.organizationExternalIds
+ * @param {import('../models/LtiPlatformRegistration.js').LtiPlatformRegistration} args.registration
+ * @param {import('../../../shared/infrastructure/repositories/organization-repository.js')} args.organizationRepository
+ */
+async function getGrantedOrganizationIds({ organizationExternalIds, registration, organizationRepository }) {
+  if (!organizationExternalIds || organizationExternalIds.length === 0) {
+    return registration.authorizedOrganizationIds;
+  }
+
+  const organizationIds = [];
+  for (const organizationExternalId of organizationExternalIds) {
+    const organizations = await organizationRepository.findActiveScoOrganizationsByExternalId(organizationExternalId);
+    organizationIds.push(
+      ...organizations
+        .filter((organization) => registration.hasAccessToOrganization(organization))
+        .map((organization) => organization.id),
+    );
+  }
+  return organizationIds;
 }
