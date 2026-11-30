@@ -29,7 +29,7 @@ describe('Unit | Domain | Read-Models | CampaignAssessment', function () {
       let assessment;
       before(function () {
         const campaign = domainBuilder.buildCampaign({ title: 'Ma Campagne', type: CampaignTypes.ASSESSMENT });
-        assessment = new CampaignAssessment({ campaign });
+        assessment = new CampaignAssessment({ campaign, isIRT: () => false });
       });
 
       it('should init showChallengeStepper', function () {
@@ -54,6 +54,20 @@ describe('Unit | Domain | Read-Models | CampaignAssessment', function () {
 
       it('should init title', function () {
         expect(assessment.title).to.equal('Ma Campagne');
+      });
+
+      describe('when assessment is IRT', function () {
+        before(function () {
+          const campaign = domainBuilder.buildCampaign({
+            title: 'Ma Campagne',
+            type: CampaignTypes.ASSESSMENT,
+          });
+          assessment = new CampaignAssessment({ campaign, isIRT: () => true });
+        });
+
+        it('should not init hasCheckpoints', function () {
+          expect(assessment.hasCheckpoints).to.equal(false);
+        });
       });
     });
 
