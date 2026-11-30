@@ -24,7 +24,11 @@ export async function authenticateDeepLinking({
   const organizationIds = [];
   for (const organizationExternalId of organizationExternalIds) {
     const organizations = await organizationRepository.findActiveScoOrganizationsByExternalId(organizationExternalId);
-    organizationIds.push(...organizations.map((organization) => organization.id));
+    organizationIds.push(
+      ...organizations
+        .filter((organization) => registration.hasAccessToOrganization(organization))
+        .map((organization) => organization.id),
+    );
   }
 
   const scope = 'lti-campaigns:read';
