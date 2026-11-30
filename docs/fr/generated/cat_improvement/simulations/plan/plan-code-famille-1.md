@@ -1,0 +1,362 @@
+# Plan de code : famille 1 (estimation de la capacité)
+
+Statut : **rédigé ; décisions validées le 2026-11-30**
+
+- **But :** le code nécessaire au [plan de simulation](plan-simulation-famille-1.md) et au [plan d'analyse](plan-analyse-famille-1.md).
+- Vérifié dans le code le 2026-11-30 (`simulate-flash-assessment-scenario.js`, `scenario-simulator-controller.js`, `pick-answer-status-service.js`, `random.js`, `flash.js`, `version-repository.js`, `calibrated-challenge-repository.js`, `S3ObjectStorageProvider.js`).
+
+Documents liés :
+
+- [Plan de simulation](plan-simulation-famille-1.md)
+- [Plan d'analyse](plan-analyse-famille-1.md)
+- [Famille 1](../scenario/famille-1-estimation-capacite.md)
+
+## Sommaire
+
+1. [Choix](#1-choix)
+2. [Vue d'ensemble](#2-vue-densemble)
+3. [Partie A : configuration de simulation, en mémoire](#3-partie-a--configuration-de-simulation-en-mémoire)
+4. [Partie B : lancer les simulations sur la review app](#4-partie-b--lancer-les-simulations-sur-la-review-app)
+5. [Partie C : analyser](#5-partie-c--analyser)
+6. [Tests](#6-tests)
+7. [Ordre de réalisation](#7-ordre-de-réalisation)
+8. [Risques](#8-risques)
+9. [Questions ouvertes](#9-questions-ouvertes)
+
+---
+
+## 1. Choix
+
+- **Tout en Node** ; analyse avec `jstat` et courbes en page HTML (décidé le 2026-11-30).
+- **Simulation et analyse exécutées sur la review app Scalingo** (décidé le 2026-11-30) ; résultats des simulations **et** de l'analyse déposés sur le seau S3 :
+  - base : celle de la review app (`DATABASE_URL`, déjà lue par l'API) ;
+  - version du référentiel : **paramètre du script** (`--versionId`).
+- **Script plutôt que la route `POST /api/scenario-simulator`.** Il appelle **le même usecase** `simulateFlashAssessmentScenario`, avec des dépendances injectées :
+  - même code de sélection et d'estimation que la route ;
+  - aléa initialisable : on injecte `pickChallenge` et `pickAnswerStatus`, **seuls** usages de `Math.random` dans `certification/evaluation/domain` et `certification/shared/domain` (vérifié) ;
+  - compétence de chaque question disponible, pour contrôler la règle d'écart ;
+  - questions chargées **une fois** ; pas de requête en base par passation.
+- **Aucun résultat conservé sur la review app** (décidé le 2026-11-30) : ni fichier sur le disque du conteneur, ni table en base.
+  - Passations, banque, résultats d'analyse : produits en mémoire et envoyés **en flux** directement sur le seau S3.
+  - Seule entrée sur le disque : le fichier de plan envoyé par `scalingo run --file` (`/tmp/uploads/`), lu au démarrage.
+- **Aucune écriture de version en base** : la configuration de la famille 1 remplace en mémoire celle de la version chargée (partie A).
+  - Le usecase ne se sert de la version que pour sa configuration et son identifiant (questions calibrées) : vérifié.
+  - Évite C19 (paramètres perdus par l'admin) et la copie des tables de la version.
+
+## 2. Vue d'ensemble
+
+| Partie | Rôle | Où ça tourne | Emplacement |
+|---|---|---|---|
+| A | Construire la configuration de la famille 1 | Dans le script B | `api/scripts/simulations/simulate-capacity-estimation/configuration.js` |
+| B | Simuler les passations, déposer les résultats | Review app (`scalingo run`) | `api/scripts/simulations/simulate-capacity-estimation/` |
+| C | Contrôles, indicateurs, tests, courbes ; lit les passations sur S3, y dépose ses résultats | Review app (`scalingo run`), après la mise à disposition des résultats | `api/scripts/simulations/analyse-capacity-estimation/` |
+
+- **Pourquoi l'analyse est dans l'API** : `docs/fr/generated/` est ignoré par git, donc absent de la review app.
+- **En local** : seulement le téléchargement des fichiers finaux (JSON et page HTML) depuis le seau, pour les lire.
+
+- **Copie sur le poste de l'utilisateur**, pour la lecture : `docs/fr/generated/cat_improvement/simulations/resultats/famille-1/` (ignoré par git). Rien n'est gardé sur la review app.
+- **Style** : fonctions pures pour tout le calcul ; base, fichiers, stockage, console et variables d'environnement isolés dans une couche fine.
+
+## 3. Partie A : configuration de simulation, en mémoire
+
+### 3.1 Fichier de plan de simulation (paramètre du script)
+
+- Un fichier JSON décrit **la grille**, pas la liste dépliée des cellules (décidé le 2026-11-30, à la place d'un tableau de configurations).
+- Exemple pour la famille 1 :
+
+```json
+{
+  "name": "famille-1",
+  "locale": "fr-fr",
+  "accessibilityAdjustmentNeeded": false,
+  "challengesConfiguration": {
+    "maximumAssessmentLength": 20,
+    "challengesBetweenSameCompetence": 6,
+    "limitToOneQuestionPerTube": false,
+    "enablePassageByAllCompetences": false,
+    "defaultProbabilityToPickChallenge": 51,
+    "earlyStopConsecutiveFailures": null,
+    "earlyStopMinimumLength": null,
+    "earlyStopCapacityThreshold": null,
+    "earlyStopConfidence": null
+  },
+  "grid": {
+    "initialCapacity": [-6, -3, 0, 3, 6],
+    "variationPercent": [0.5, 0],
+    "capacity": { "from": -7, "to": 7, "step": 0.5 }
+  }
+}
+```
+
+- `challengesConfiguration` : **surcharges** de la configuration de la version ; une clé absente garde la valeur de la version.
+  - Pour retirer `questionNumberToPickFromSkillList` (C20) : `"questionNumberToPickFromSkillList": null` dans le fichier, traduit par « clé supprimée ».
+- `grid` : chaque clé est une liste de valeurs ou un intervalle `{ from, to, step }` ; une clé peut être un paramètre de l'algorithme (ex. `challengesBetweenSameCompetence: [5, 6]`) : plus besoin d'une version par valeur (lève C6).
+- Le numéro de passation (`--from`, `--to`) et l'analyse intermédiaire qui donne les cellules à compléter (`--fromAnalysisId`) restent des paramètres de ligne de commande : le même fichier sert au temps 1 et au temps 2.
+- Sur la review app : `scalingo run --file plan-famille-1.json …` (fichier déposé dans `/tmp/uploads/`).
+- Le fichier est versionné avec les plans (`simulations/plan/configurations/`) et relu par l'analyse pour connaître les cellules attendues.
+
+### 3.2 Fonctions pures
+
+| Fonction | Rôle |
+|---|---|
+| `parseSimulationPlan(json)` | Valide le fichier (clés connues, types) ; erreur explicite sinon |
+| `expandGrid(grid)` | Liste des cellules (produit cartésien), chaque cellule = un objet de paramètres |
+| `buildChallengesConfiguration({ versionConfiguration, planOverrides, cell })` | Configuration de la cellule : version, puis surcharges du plan, puis paramètres de la cellule ; renvoie un `FlashAssessmentAlgorithmConfiguration`, qui rejette une configuration invalide |
+| `withChallengesConfiguration(version, configuration)` | Copie de la version avec la configuration de la cellule (la version chargée n'est pas modifiée) |
+
+- `initialCapacity` et `variationPercent` passent aussi au usecase, qui les applique à la configuration.
+
+## 4. Partie B : lancer les simulations sur la review app
+
+### 4.1 Fonctions pures
+
+| Module | Fonction | Rôle |
+|---|---|---|
+| `seeded-random.js` | `createSeededRandom(seed)` | Générateur reproductible (mulberry32), renvoie `() => nombre dans [0, 1[` |
+| | `buildPassationSeed({ capacity, passationIndex })` | Graine déterministe (hachage du θ réel et du numéro de passation) ; **ne dépend ni** du paramétrage **ni** du plan de simulation, pour apparier les paramétrages et les familles (C4) |
+| `pickers.js` | `createAnswerPicker({ capacity, nextRandom })` | Même formule 2PL que `pickAnswerStatusForCapacity`, avec l'aléa injecté |
+| | `createChallengePicker({ probabilityToPickChallenge, nextRandom })` | Même logique que `random.binaryTreeRandom`, avec l'aléa injecté |
+| `cells.js` | `buildCellKey(cell)` | Ex. `initialCapacity=-3_variationPercent=0.5_capacity=-7` (toutes les clés de la grille, triées) |
+| | `selectCells(cells, cellKeys)` | Cellules à compléter au temps 2 |
+| `passation-record.js` | `toPassationRecord({ cell, passationIndex, seed, simulationReport })` | Format enregistré (section 4.4), avec `competenceId` = `challenge.skill.competenceId` |
+| `bank-summary.js` | `summarizeBank(challenges)` | Questions par compétence et par tranche de difficulté (étape E2) |
+
+- **Deux générateurs par passation** (réponses, choix des questions), dérivés de la même graine : changer un paramètre de sélection ne décale pas le tirage des réponses.
+- **Appariement (C4)** : pour un même θ et un même numéro de passation, les 10 paramétrages reçoivent la même graine ; même candidat simulé, mêmes tirages tant que les questions posées sont les mêmes.
+
+### 4.2 Couche d'effets
+
+- **Paramètres du script** (`Script` / `ScriptRunner` de `src/shared/application/scripts/`) :
+  - `--versionId` (obligatoire) : version du référentiel ;
+  - `--plan` (obligatoire) : chemin du fichier de plan de simulation (section 3.1) ;
+  - `--from`, `--to` : numéros de passation (0–200 au temps 1, 200–500 au temps 2) ;
+  - `--fromAnalysisId` : UUID de l'analyse intermédiaire dont on reprend la liste des cellules à compléter (temps 2) ; par défaut, toutes les cellules ;
+  - `--resumeSimulationId` : UUID d'un lancement interrompu, à reprendre (section 4.5) ;
+  - `--kind` : `essai`, `temps-1`, `temps-2` ou `complement-appariement`, enregistré dans le manifeste ;
+  - `--workers` : nombre de threads, par défaut le nombre de cœurs du conteneur moins 1 ;
+  - `--smokeTest` : essai de l'étape E1 (3 cellules × 10 passations).
+- **Chargement, une fois :**
+  - version : `versionRepository.getById({ id: versionId })` ; la configuration de chaque cellule est construite par la partie A ;
+  - questions : `calibratedChallengeRepository.findActiveFlashCompatible({ locale: 'fr-fr', version })` ;
+  - `banque.json` (difficulté, discriminant, compétence, sujet de chaque question) : sert à E2 et, plus tard, à un script hors ligne.
+- **Simulation d'une passation :** appel direct de la fonction `simulateFlashAssessmentScenario` (import du fichier du usecase), avec :
+  - `versionApi` factice : `{ getById: async () => cellVersion }` (version avec la configuration de la cellule) ;
+  - `calibratedChallengeRepository` factice : `{ findActiveFlashCompatible: async () => challenges }` ;
+  - `flashAlgorithmService` : le vrai (`algorithm-methods/flash.js`) ;
+  - `pickAnswerStatus`, `pickChallenge` : ceux de 4.1 ;
+  - `initialCapacity`, `variationPercent` : ceux de la cellule ; `stopAtChallenge` : 20.
+- **Parallélisme :** `worker_threads`, un lot de cellules par worker ; version et questions transmises aux workers (pas de requête en base dans les workers).
+- **Suivi** (sortie d'erreur, pour ne pas mêler aux résultats) : passations faites, durée moyenne, temps restant estimé.
+
+### 4.3 Dépôt des résultats sur un seau S3
+
+- **Décision (2026-11-30) :** résultats écrits sur un seau S3 (un conteneur `scalingo run` a un disque éphémère).
+- **Client :** `S3ObjectStorageProvider.createClient(...)` de l'API (`src/shared/storage/`), déjà utilisé par d'autres exports.
+  - `startUpload({ filename, readableStream })` : dépôt en flux du fichier compressé ;
+  - `listFiles()` : fichiers déjà déposés, pour la reprise ;
+  - `readFile({ key })` : lecture des passations par l'analyse, sur la review app.
+- **Variables d'environnement de la review app** (noms proposés, sur le modèle des autres seaux de `config/config.js`) :
+  - `SIMULATION_STORAGE_ACCESS_KEY_ID`, `SIMULATION_STORAGE_SECRET_ACCESS_KEY` ;
+  - `SIMULATION_STORAGE_ENDPOINT`, `SIMULATION_STORAGE_REGION`, `SIMULATION_STORAGE_BUCKET_NAME`.
+  - Lues dans la couche d'effets du script, pas dans `config/config.js` (code de POC).
+- **Clés des fichiers :** rangées par UUID de lancement (section 4.5) : `simulations/<simulationId>/passations/<cellKey>_passations-<début>-<fin>.jsonl.gz`.
+  - Un fichier par cellule et par lot, déposé dès qu'il est fini.
+  - **Sans passage par le disque** : les lignes JSON passent par un flux de compression (`zlib.createGzip`) branché sur `startUpload`. Chaque worker dépose lui-même ses fichiers.
+  - Un lot interrompu n'est pas déposé : il est recalculé à la reprise.
+  - **Reprise** (`--resumeSimulationId`) : le script liste les fichiers déjà déposés sous ce lancement et ne recalcule pas ceux qui existent.
+  - `manifest.json`, `plan.json` (copie du fichier de plan) et `banque.json` sont déposés sous `simulations/<simulationId>/`.
+- **Lancement :** `scalingo --app <review app> run --detached --size <taille> --file plan-famille-1.json node scripts/simulations/simulate-capacity-estimation/index.js --versionId <id> --plan /tmp/uploads/plan-famille-1.json --kind temps-1 --from 0 --to 200`.
+  - Le script affiche l'UUID du lancement dès le démarrage, et le dépose dans le manifeste.
+- **Résultats de l'analyse** : déposés sous `analyses/<analysisId>/` (voir la partie C).
+- **Récupération en local** : téléchargement des seuls fichiers d'analyse (JSON, page HTML) depuis le seau, avec l'outil de son choix ; copie vers `resultats/famille-1/`.
+
+### 4.4 Format enregistré
+
+Une ligne JSON par passation :
+
+- `simulationId` (UUID du lancement), `planName`, `versionId`, `cell` (paramètres de la cellule : `initialCapacity`, `variationPercent`, `capacity` = θ réel…), `passationIndex`, `seed` ;
+- `answers` : liste, une entrée par réponse :
+  - `challengeId`, `skillId`, `competenceId`, `difficulty`, `discriminant` ;
+    - `skillId` sert à la famille 2 : savoir si une position imposée a été servie par le profil cible (la règle revient à toutes les questions sans le signaler).
+  - `answerStatus` (`ok` / `ko`) ;
+  - `estimatedCapacity`, `errorRate` (après la réponse) ;
+  - `numberOfAvailableChallenges`.
+- Volume estimé : environ 350 Mo non compressé pour 145 000 passations ; quelques dizaines de Mo compressé.
+
+### 4.5 Identifiants (UUID), liens et manifestes
+
+Décidé le 2026-12-01.
+
+- **Un UUID par lancement de simulation** (`simulationId`) : essai, temps 1, temps 2, complément pour l'appariement ; chacun a le sien.
+- **Un UUID par lancement d'analyse** (`analysisId`) : intermédiaire ou finale.
+- **Génération** : `crypto.randomUUID()` (Node), dans la couche d'effets, au démarrage.
+  - N'utilise pas `Math.random` : compatible avec le garde-fou sur l'aléa (section 6).
+  - **Sans effet sur les graines** : elles ne dépendent que du θ réel et du numéro de passation ; l'appariement est conservé.
+- **Les liens entre lancements passent par ces UUID**, jamais par des noms de dossiers :
+  - le temps 2 cite l'analyse intermédiaire qui l'a déclenché (`--fromAnalysisId`), et donc les lancements qu'elle a lus ;
+  - une analyse cite les lancements de simulation qu'elle lit (`--simulationIds`) ;
+  - la famille 2 cite l'analyse finale de la famille 1 (`referenceAnalysisId`), d'où elle tire le paramétrage retenu et les passations de référence.
+- **Reprise d'un lancement interrompu** : `--resumeSimulationId` garde l'UUID d'origine ; un nouveau lancement n'est créé que pour un nouveau travail.
+- **Rangement sur le seau :**
+
+```
+simulations/<simulationId>/manifest.json
+simulations/<simulationId>/plan.json
+simulations/<simulationId>/banque.json
+simulations/<simulationId>/passations/<cellKey>_passations-<début>-<fin>.jsonl.gz
+analyses/<analysisId>/manifest.json
+analyses/<analysisId>/cellules-a-completer.json        (analyse intermédiaire)
+analyses/<analysisId>/resultats.json                   (analyse finale)
+analyses/<analysisId>/rapport.html                     (analyse finale)
+rapport/index.json
+rapport/index.html
+```
+
+- **Manifeste d'un lancement de simulation** (`manifest.json`), écrit au démarrage puis mis à jour à la fin :
+  - `simulationId`, `kind` (`essai`, `temps-1`, `temps-2`, `complement-appariement`), `status` (`en-cours`, `terminee`, `interrompue`) ;
+  - `startedAt`, `endedAt` ;
+  - `planName`, empreinte SHA-256 du plan, `versionId`, commit déployé (si l'environnement de la review app le fournit ; à vérifier) ;
+  - paramètres : `from`, `to`, nombre de cellules ;
+  - liens : `fromAnalysisId`, `resumedFrom` le cas échéant ;
+  - bilan : nombre de passations déposées, liste des fichiers.
+- **Manifeste d'un lancement d'analyse** :
+  - `analysisId`, `stage` (`intermediaire`, `finale`), `status`, `startedAt`, `endedAt` ;
+  - liens : `simulationIds` lus, et pour la famille 2 `referenceAnalysisId` ;
+  - seuils utilisés (copie de `thresholds.js`) ;
+  - sorties : liste des fichiers ; pour l'analyse finale, résumé (paramétrage retenu, plage tenue).
+- **Fonctions pures** (`manifests.js`) : `buildSimulationManifest(...)`, `buildAnalysisManifest(...)`, `completeManifest(manifest, { status, endedAt, files })`.
+
+### 4.6 Rapport des simulations et des résultats
+
+Décidé le 2026-12-01 : JSON et page HTML sur le seau.
+
+- **Script** `api/scripts/simulations/report-simulations/index.js`, sur la review app :
+  - lit tous les `manifest.json` sous `simulations/` et `analyses/` ;
+  - dépose `rapport/index.json` et `rapport/index.html` ;
+  - **appelé aussi à la fin de chaque lancement** (simulation ou analyse) : le rapport est toujours à jour.
+- **Contenu** :
+  - une ligne par lancement : UUID, type, plan, version, dates, statut, volume ;
+  - les liens entre UUID : quelle analyse a lu quels lancements, quel temps 2 vient de quelle analyse, quelle famille 2 repose sur quelle famille 1 ;
+  - les incohérences : lancement `en-cours` depuis longtemps (probablement interrompu), analyse qui cite un lancement absent.
+- **Page HTML** : tableau filtrable (plan, type, statut), lien de chaque UUID vers les UUID liés ; un seul fichier, données JSON intégrées, comme les pages de résultats.
+- **Fonctions pures** (`report.js`) : `buildReportIndex(manifests)`, `findInconsistencies(index, now)`.
+
+## 5. Partie C : analyser
+
+- **Exécution sur la review app** (décidé le 2026-11-30), une fois les passations déposées sur le seau :
+  - lit les fichiers `.jsonl.gz` sur le seau (`listFiles`, `readFile`), en flux ;
+  - dépose ses résultats sur le seau, sous `analyses/<analysisId>/`, avec son manifeste (section 4.5).
+- **Node**, avec `jstat` pour les quantiles des lois de Student et bêta.
+  - `jstat` n'est pas dans les dépendances de l'API : ajouté en `dependencies` (décidé le 2026-12-01 ; et non `devDependencies`, que Scalingo n'installerait pas en production) dans `api/package.json`, sur la branche de POC.
+  - Seuls imports de l'API : le client S3 (`S3ObjectStorageProvider`) et `Script` / `ScriptRunner`.
+- **Paramètres du script** : `--simulationIds` (UUID des lancements à lire), `--stage` (`intermediaire` ou `finale`).
+  - Le plan et la version sont lus dans les manifestes des lancements cités ; l'analyse vérifie qu'ils ont tous le même plan (même empreinte) et la même version.
+
+| Module | Fonctions pures | Rôle |
+|---|---|---|
+| `features.js` | `getFinalEstimate(answers)`, `getMeanSlope(estimates, initialCapacity, { from, to })`, `countSameCompetenceViolations(competenceIds, gap)` | Une ligne par passation : θ̂, `errorRate`, erreur, couverture, pente moyenne sur les questions 1 à 10, contrôles |
+| `statistics.js` | `computeMeanConfidenceInterval(errors, confidence)`, `computeClopperPearsonLowerBound(successes, total, confidence)`, `computeClopperPearsonInterval(successes, total, confidence)` | Intervalles de la section 3 du plan d'analyse (`jStat.studentt.inv`, `jStat.beta.inv`) |
+| `cell-statistics.js` | `summarizeCell(passationFeatures)` | Statistiques d'une cellule : biais, p₁, couverture, EQM, pente moyenne (I5) et pente moyenne par question |
+| `decisions.js` | `buildCellVerdicts(cellStatistics, thresholds)`, `isUndecidedCell(cellStatistics, thresholds)`, `findHeldCapacityRange(verdictsByCapacity)`, `chooseRetainedSetting(settingSummaries)` | Réussite par hypothèse, cellules indécises, plage tenue, paramétrage retenu |
+| `departure-effect.js` | `computeDepartureSpread(meanErrorsByDeparture)` | I4 |
+| `chart-data.js` | `buildChartData(cellStatistics)` | Données des courbes, au format attendu par la page HTML |
+
+- **Seuils** dans un seul fichier `thresholds.js` : biais 0,25 ; 80 % à ±1 ; couverture 90–98 % ; écart de départ 0,25 ; c (H1.5) `null` tant qu'il n'est pas défini ; risque 5 %.
+  - Avec c à `null`, H1.5 n'est pas jugée ; I5 est calculé et tracé quand même.
+- **Effets :** lecture des `.jsonl.gz` depuis le seau en flux (`zlib`, `readline`), dépôt des fichiers produits sur le seau ; aucun fichier écrit sur le disque de la review app.
+  - Les passations ne sont pas gardées en mémoire : chaque passation est résumée à la lecture (`features.js`), seules les lignes résumées restent.
+- **Deux étapes (`--stage`) :**
+  - `intermediaire` → `analyses/<analysisId>/cellules-a-completer.json` ; le script de simulation le lit **directement sur le seau** au temps 2 (`--fromAnalysisId`) ;
+  - `finale` → `analyses/<analysisId>/resultats.json` et page interactive `analyses/<analysisId>/rapport.html`, construite à partir de ce JSON ; synthèse à reporter dans la famille 1, avec l'`analysisId`.
+- **Lancement :** `scalingo --app <review app> run --detached --size <taille> node scripts/simulations/analyse-capacity-estimation/index.js --simulationIds <uuid-temps-1>,<uuid-temps-2> --stage finale`.
+- **Page HTML des courbes :**
+  - un seul fichier, téléchargé depuis le seau et ouvert en local dans le navigateur ;
+  - données en JSON intégrées dans la page ;
+  - courbes interactives (survol, filtres) tracées par Vega-Lite, chargé depuis un CDN (version fixée) ;
+  - une section par indicateur (I1 à I5), avec un filtre par départ et par `variationPercent` ;
+  - seuils dessinés sur les courbes (bandes ±0,25, 90–98 %, ligne à 80 %).
+
+## 6. Tests
+
+- **Parties A et B (mocha, dans l'API) :**
+  - `parseSimulationPlan` : plan valide accepté ; clé inconnue ou type faux refusés ;
+  - `expandGrid` : 290 cellules pour le plan de la famille 1, sans doublon ; intervalle `{ from, to, step }` sans erreur d'arrondi (−7 à 7 : 29 valeurs) ;
+  - `buildChallengesConfiguration` : ordre de priorité version < plan < cellule ; `questionNumberToPickFromSkillList: null` supprime la clé ; configuration invalide refusée ;
+  - `withChallengesConfiguration` : la version d'origine n'est pas modifiée ;
+  - `createSeededRandom` : même graine, même suite ; graines différentes, suites différentes ;
+  - `createChallengePicker` : sur 100 000 tirages, fréquences conformes à `binaryTreeRandom` (51 %, 25 %…) ;
+  - `createAnswerPicker` : fréquence de réussite proche de la probabilité 2PL ;
+  - **rejeu** : deux simulations avec la même graine donnent la même passation ;
+  - **garde-fou sur l'aléa** (décidé le 2026-12-01) : pendant le test de rejeu, `Math.random` est remplacé par une fonction qui lève une erreur ; si une évolution du code ajoute un tirage aléatoire non injecté, le test échoue ;
+  - `buildPassationSeed` : même graine pour deux cellules qui ne diffèrent que par le départ, `variationPercent` ou le plan de simulation ; graines différentes pour deux θ ou deux numéros de passation.
+- **Partie C (mocha, dans l'API, comme les parties A et B) :**
+  - intervalles comparés à des valeurs de référence (ex. Clopper-Pearson pour 8 succès sur 10 : [0,444 ; 0,975]) ;
+  - `getMeanSlope` sur des suites construites à la main (θ̂ constant : 0 ; θ̂ qui monte de 0,5 à chaque question : 0,5 ; première pente mesurée depuis la capacité de départ) ;
+  - décisions sur des données synthétiques dont le biais est connu ;
+  - `chooseRetainedSetting` : actuel acceptable, actuel refusé, égalité de plage.
+- **Identifiants et rapport (mocha) :**
+  - `buildSimulationManifest`, `buildAnalysisManifest`, `completeManifest` : champs attendus, liens conservés, manifeste d'origine non modifié ;
+  - deux lancements de même plan et même graine, avec des UUID différents, donnent les mêmes passations (l'UUID n'entre pas dans la graine) ;
+  - `buildReportIndex` : liens entre lancements reconstitués à partir de manifestes construits à la main ;
+  - `findInconsistencies` : analyse qui cite un lancement absent ; lancement `en-cours` trop ancien ; plans différents dans une même analyse.
+
+## 7. Ordre de réalisation
+
+| Ordre | Tâche | Débloque |
+|---|---|---|
+| 1 | A et B : fonctions pures et tests | — |
+| 2 | B : dépôt sur le seau S3, UUID et manifestes, reprise (4.3, 4.5) ; création du seau et des variables sur la review app | — |
+| 2 bis | Rapport des simulations et des résultats (4.6) | — |
+| 3 | B : effets ; essai sur la review app (`--smokeTest`), `banque.json` | E1, E2 |
+| 4 | C : lecture sur le seau, `features.js`, contrôles préalables ; ajout de `jstat` aux dépendances | Lecture de l'essai |
+| 5 | B : parallélisme, reprise ; temps 1 | E3 |
+| 6 | C : statistiques, décisions, analyse intermédiaire | E4 |
+| 7 | B : temps 2 | E5 |
+| 8 | C : page HTML des courbes, tableaux, synthèse | E6 |
+
+## 8. Risques
+
+- **Signature du usecase** : le script dépend de `simulateFlashAssessmentScenario` ; un changement sur `dev` le casse. Ce code reste sur la branche de POC.
+- **Base de la review app** : remplie par `db:seed` ; il faut que la version passée en paramètre et ses questions calibrées y soient.
+- **Conteneur** : durée d'une exécution, nombre de cœurs et mémoire selon la taille choisie (`--size`) ; à mesurer à l'essai (E1).
+- **Durée** : chaque réponse recalcule l'historique de capacité depuis le début ; la durée réelle sera mesurée à l'essai.
+
+## 9. Questions ouvertes
+
+- **Seau S3** : créé par l'utilisateur, qui pose aussi les variables sur la review app ; **noms des variables à recevoir** (ceux de la section 4.3 sont provisoires).
+  - En attendant, les noms sont regroupés dans une seule constante du script, faciles à changer.
+- **Hypothèse non vérifiée** : Scalingo n'installe pas les `devDependencies` en production ; d'où `jstat` en `dependencies`.
+
+Décidé le 2026-11-30 :
+
+- fichier de plan de simulation (section 3.1) ;
+- résultats sur un seau S3 (section 4.3) ;
+- scripts de simulation dans `api/scripts/simulations/`, sur la branche de POC.
+
+Décidé le 2026-12-01 :
+
+- `jstat` ajouté aux `dependencies` de `api/package.json`, sur la branche de POC ;
+- garde-fou sur l'aléa dans les tests (section 6).
+
+---
+
+## Changelog
+
+- **2026-12-01** : UUID par lancement de simulation et par lancement d'analyse ; liens entre lancements par UUID ; manifestes ; rangement du seau par UUID ; rapport des simulations et des résultats (JSON et page HTML) ; paramètres `--fromAnalysisId`, `--resumeSimulationId`, `--kind`, `--simulationIds` (sections 4.2 à 4.6, 5, 6, 7).
+- **2026-12-01** : décisions : `jstat` en `dependencies` de l'API ; garde-fou sur l'aléa ajouté aux tests.
+- **2026-12-01** : vérification finale : statut mis à jour ; deux questions restées sans réponse ajoutées (`jstat`, garde-fou sur l'aléa).
+- **2026-11-30** : `skillId` ajouté au format enregistré (besoin de la famille 2).
+- **2026-11-30** : `planName` retiré de la graine, pour apparier aussi les familles 1 et 2 (décision de la famille 2).
+- **2026-11-30** : aucun résultat conservé sur la review app : tout est envoyé en flux sur le seau S3 (section 1, 4.3, partie C).
+- **2026-11-30** : analyse exécutée sur la review app après le dépôt des passations ; elle lit et dépose ses résultats sur le seau S3. Code de l'analyse déplacé dans `api/scripts/simulations/analyse-capacity-estimation/` (le dossier `docs/fr/generated/` n'est pas déployé) ; `jstat` à ajouter aux `dependencies` de l'API ; tests en mocha.
+- **2026-11-30** : sorties de l'analyse : `resultats-famille-1.json` et page HTML interactive (plus de CSV ni de Markdown).
+- **2026-11-30** : I7 supprimé : `getStabilizationQuestion` remplacé par `getMeanSlope` (I5).
+- **2026-11-30** : I5 (`getMeanSlope`) et coefficient c à `null` dans `thresholds.js`.
+- **2026-11-30** : graine indépendante du paramétrage (θ réel et numéro de passation seulement) pour apparier les paramétrages (C4).
+- **2026-11-30** : seau S3 et variables créés par l'utilisateur ; noms des variables à recevoir.
+- **2026-11-30** : décisions : fichier de plan de simulation, résultats sur un seau S3 (section 4.3 réécrite : client, variables, clés, reprise, lancement), scripts dans `api/scripts/simulations/`.
+- **2026-11-30** : fichier JSON de plan de simulation (grille et surcharges de configuration) passé en paramètre, à la place d'un tableau de configurations (section 3) ; réutilisable pour les familles 2 et 3.
+- **2026-11-30** : version du référentiel en paramètre et script exécuté sur la review app : la partie A ne crée plus de version en base (configuration remplacée en mémoire) ; ajout de la récupération des résultats (4.3) ; ajout de `chooseRetainedSetting`.
+- **2026-11-30** : tout en Node : partie C réécrite (`jstat`, page HTML de courbes, tests `node:test`).
+- **2026-11-30** : Node validé pour la simulation.
+- **2026-11-30** : création.
