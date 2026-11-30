@@ -247,6 +247,12 @@ export default class ChallengeContent extends Component {
         </PixBlock>
 
         {{#if @assessment}}
+          <FocusedOutNotification
+            @hasFocusedOutOfWindow={{@hasFocusedOutOfWindow}}
+            @isCertification={{@assessment.isCertification}}
+            @certificationVersion={{@assessment.certificationCourse.version}}
+            @isAdjustedCourseForAccessibility={{@assessment.certificationCourse.isAdjustedForAccessibility}}
+          />
           <div>
             <ChallengeActions
               @challenge={{@challenge}}
@@ -276,15 +282,6 @@ export default class ChallengeContent extends Component {
               </div>
             {{/unless}}
           </div>
-        {{/if}}
-
-        {{#if @assessment}}
-          <FocusedOutNotification
-            @hasFocusedOutOfWindow={{@hasFocusedOutOfWindow}}
-            @isCertification={{@assessment.isCertification}}
-            @certificationVersion={{@assessment.certificationCourse.version}}
-            @isAdjustedCourseForAccessibility={{@assessment.certificationCourse.isAdjustedForAccessibility}}
-          />
         {{/if}}
 
       </form>
