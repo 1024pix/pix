@@ -12,6 +12,7 @@ import * as url from 'node:url';
 
 import { jobControllersByContext } from '../jobs.js';
 import { JobController } from '../src/shared/application/jobs/job-controller.js';
+import { releaseInfrastructure } from '../src/shared/infrastructure/release-infrastructure.js';
 
 const Trigger = {
   CRON: 'Planifié',
@@ -89,4 +90,6 @@ const isLaunchedFromCommandLine = process.argv[1] === url.fileURLToPath(import.m
 
 if (isLaunchedFromCommandLine) {
   process.stdout.write(renderJobsDocumentation(jobControllersByContext));
+  // Importing the job controllers opens connections (Redis), which would keep the process alive
+  await releaseInfrastructure();
 }
