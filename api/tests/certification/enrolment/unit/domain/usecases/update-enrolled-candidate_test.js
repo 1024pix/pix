@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
+import { ForbidenUpdateCandidateError } from '../../../../../../src/certification/enrolment/domain/errors.js';
 import { updateEnrolledCandidate } from '../../../../../../src/certification/enrolment/domain/usecases/update-enrolled-candidate.js';
 import { CertificationCandidateNotFoundError } from '../../../../../../src/certification/shared/domain/errors.js';
 import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
@@ -11,8 +12,12 @@ import { catchErr } from '../../../../../tooling/test-utils/error.js';
 describe('Unit | UseCase | update-enrolled-candidate', function () {
   let candidateRepository;
   let candidate;
+  let sessionAuthorizationAdapter;
 
   beforeEach(function () {
+    sessionAuthorizationAdapter = {
+      find: sinon.stub(),
+    };
     candidateRepository = {
       get: sinon.stub(),
       update: sinon.stub(),
@@ -39,11 +44,15 @@ describe('Unit | UseCase | update-enrolled-candidate', function () {
         .build();
       candidateRepository.get.withArgs({ certificationCandidateId: candidate.id }).resolves(foundCandidate);
       candidateRepository.update.resolves();
+      sessionAuthorizationAdapter.find
+        .withArgs({ sessionId: candidate.sessionId })
+        .resolves({ canUpdateEnrolledCandidate: true });
 
       // when
       await updateEnrolledCandidate({
         candidate,
         candidateRepository,
+        sessionAuthorizationAdapter,
       });
 
       // then
@@ -64,6 +73,33 @@ describe('Unit | UseCase | update-enrolled-candidate', function () {
 
       // then
       expect(error).to.be.instanceOf(CertificationCandidateNotFoundError);
+    });
+  });
+
+  context('when the session is not Started or Created', function () {
+    it('should throw a ForbidenUpdateCandidateError', async function () {
+      // given
+      const foundCandidate = domainBuilder.certification.enrolment
+        .candidateBuilder()
+        .withParameters({
+          reconciledAt: null,
+          userId: null,
+        })
+        .build();
+      candidateRepository.get.withArgs({ certificationCandidateId: candidate.id }).resolves(foundCandidate);
+      sessionAuthorizationAdapter.find
+        .withArgs({ sessionId: candidate.sessionId })
+        .resolves({ canUpdateEnrolledCandidate: false });
+
+      // when
+      const error = await catchErr(updateEnrolledCandidate)({
+        candidate,
+        candidateRepository,
+        sessionAuthorizationAdapter,
+      });
+
+      // then
+      expect(error).to.be.instanceOf(ForbidenUpdateCandidateError);
     });
   });
 

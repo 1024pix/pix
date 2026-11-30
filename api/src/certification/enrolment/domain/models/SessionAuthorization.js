@@ -29,6 +29,10 @@ export class SessionAuthorization {
     return !this.certificationCenterArchived && this.sessionStatus.isCreated();
   }
 
+  get canUpdateEnrolledCandidate() {
+    return !this.certificationCenterArchived && this.sessionStatus.isAtMostStarted();
+  }
+
   get canJoinSession() {
     return !this.certificationCenterArchived && this.sessionStatus.isAtMostStarted();
   }
