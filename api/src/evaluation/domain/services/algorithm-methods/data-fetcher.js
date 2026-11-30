@@ -1,5 +1,4 @@
 import { Assessment } from '../../../../shared/domain/models/Assessment.js';
-import { fallbackChallengeLocales } from '../../../../shared/domain/services/locale-service.js';
 
 export async function fetchForCampaigns({
   assessment,
@@ -10,7 +9,7 @@ export async function fetchForCampaigns({
   knowledgeElementRepository,
   campaignParticipationRepository,
   improvementService,
-  locale,
+  locales,
 }) {
   const campaignSkills = await campaignRepository.findSkillsByCampaignParticipationId({
     campaignParticipationId: assessment.campaignParticipationId,
@@ -32,7 +31,7 @@ export async function fetchForCampaigns({
   const [skills, challenges] = await _fetchSkillsAndChallenges({
     campaignSkills,
     smartRandomChallengeRepository,
-    locale,
+    locales,
   });
 
   return {
@@ -74,8 +73,7 @@ async function _fetchKnowledgeElements({
   });
 }
 
-export async function _fetchSkillsAndChallenges({ campaignSkills, smartRandomChallengeRepository, locale }) {
-  const locales = fallbackChallengeLocales(locale);
+export async function _fetchSkillsAndChallenges({ campaignSkills, smartRandomChallengeRepository, locales }) {
   const challenges = await smartRandomChallengeRepository.findOperativeBySkillsAndLocales(campaignSkills, locales);
   return [campaignSkills, challenges];
 }
@@ -87,11 +85,14 @@ export async function fetchForCompetenceEvaluations({
   knowledgeElementRepository,
   skillRepository,
   improvementService,
-  locale,
+  locales,
 }) {
   const allAnswers = await answerRepository.findByAssessment(assessment.id);
   const targetSkills = await skillRepository.findActiveByCompetenceId(assessment.competenceId);
-  const challenges = await smartRandomChallengeRepository.findValidatedByCompetenceId(assessment.competenceId, locale);
+  const challenges = await smartRandomChallengeRepository.findValidatedByCompetenceIdAndLocales(
+    assessment.competenceId,
+    locales,
+  );
   const knowledgeElements = await _fetchKnowledgeElements({
     assessment,
     knowledgeElementRepository,

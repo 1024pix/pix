@@ -13,7 +13,7 @@ describe('Evaluation | Unit | Domain | Services | get-next-challenge-for-compete
       lastAnswer,
       challenges,
       targetSkills,
-      locale,
+      locales,
       pickChallengeService,
       recentKnowledgeElements,
       actualComputedChallengeId,
@@ -31,7 +31,7 @@ describe('Evaluation | Unit | Domain | Services | get-next-challenge-for-compete
       challenges = [];
       targetSkills = [];
       lastAnswer = null;
-      locale = 'fr';
+      locales = ['fr'];
 
       recentKnowledgeElements = [
         { createdAt: 4, skillId: 'url2' },
@@ -79,7 +79,7 @@ describe('Evaluation | Unit | Domain | Services | get-next-challenge-for-compete
           assessment,
           userId,
           pickChallengeService,
-          locale,
+          locales,
           smartRandomService: smartRandomStub,
           algorithmDataFetcherService: algorithmDataFetcherServiceStub,
         });
@@ -93,7 +93,7 @@ describe('Evaluation | Unit | Domain | Services | get-next-challenge-for-compete
           challenges,
           targetSkills,
           knowledgeElements: recentKnowledgeElements,
-          locale,
+          locales,
         });
       });
 

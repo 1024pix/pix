@@ -1,8 +1,11 @@
 import * as challengeRepository from '../../../shared/infrastructure/repositories/challenge-repository.js';
 import { SmartRandomChallenge } from '../../domain/models/SmartRandomChallenge.js';
 
-export async function findValidatedByCompetenceId(competenceId, locale) {
-  const lcmsChallenges = await challengeRepository.findValidatedChallengeDtosByCompetenceId(competenceId, locale);
+export async function findValidatedByCompetenceIdAndLocales(competenceId, locales) {
+  const lcmsChallenges = await challengeRepository.findValidatedChallengeDtosByCompetenceIdAndLocales(
+    competenceId,
+    locales,
+  );
   return lcmsChallenges.map((lcmsChallenge) => new SmartRandomChallenge(lcmsChallenge));
 }
 

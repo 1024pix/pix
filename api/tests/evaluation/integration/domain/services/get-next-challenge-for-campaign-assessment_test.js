@@ -73,7 +73,7 @@ describe('Evaluation | Integration | Domain | Services | get-next-challenge-for-
       const assessment = domainBuilder.buildAssessment(assessmentDB);
       const challengeId = await services.getNextChallengeForCampaignAssessment({
         assessment,
-        locale,
+        locales: [locale],
       });
 
       // then
@@ -148,7 +148,7 @@ describe('Evaluation | Integration | Domain | Services | get-next-challenge-for-
       const assessment = domainBuilder.buildAssessment(assessmentDB);
       const challengeId = await services.getNextChallengeForCampaignAssessment({
         assessment,
-        locale,
+        locales: [locale],
       });
 
       // then

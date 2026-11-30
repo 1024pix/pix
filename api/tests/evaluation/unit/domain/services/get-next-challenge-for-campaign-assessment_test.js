@@ -10,7 +10,7 @@ describe('Evaluation | Unit | Domain | Services | get-next-challenge-for-campaig
     describe('when no assessment method is defined', function () {
       it('should use smart-random algorithm', async function () {
         // given
-        const locale = 'fr-fr';
+        const locales = ['fr-fr', 'fr'];
         const firstChallengeId = 'first_challenge';
         const firstChallenge = domainBuilder.evaluation.buildSmartRandomChallenge({ id: firstChallengeId });
         const finalChallenge = domainBuilder.buildChallenge({ id: firstChallenge.id });
@@ -31,7 +31,7 @@ describe('Evaluation | Unit | Domain | Services | get-next-challenge-for-campaig
         };
 
         pickChallengeService.pickChallenge
-          .withArgs({ skills: possibleSkillsForNextChallenge, locale, randomSeed: assessment.id })
+          .withArgs({ skills: possibleSkillsForNextChallenge, locales, randomSeed: assessment.id })
           .returns(firstChallenge);
 
         // when
@@ -42,7 +42,7 @@ describe('Evaluation | Unit | Domain | Services | get-next-challenge-for-campaig
           smartRandomService: smartRandomStub,
           algorithmDataFetcherService: algorithmDataFetcherServiceStub,
           flash,
-          locale,
+          locales,
         });
 
         // then

@@ -1,3 +1,4 @@
+import { fallbackChallengeLocales } from '../../../shared/domain/services/locale-service.js';
 import { STEPS_NAMES } from '../models/SmartRandomStep.js';
 import { getSmartRandomLog, logStep } from '../services/smart-random-log-service.js';
 
@@ -8,10 +9,11 @@ import { getSmartRandomLog, logStep } from '../services/smart-random-log-service
  * @returns {Promise<{challenge: Challenge | null, smartRandomLog: SmartRandomLog, pixScore: number}}
  */
 const getNextChallengeForSimulator = function ({ simulationParameters, pickChallengeService, smartRandomService }) {
+  const locales = fallbackChallengeLocales(simulationParameters.locale);
   const { possibleSkillsForNextChallenge, hasAssessmentEnded } = smartRandomService.getPossibleSkillsForNextChallenge({
     knowledgeElements: simulationParameters.knowledgeElements,
     challenges: simulationParameters.challenges,
-    locale: simulationParameters.locale,
+    locales,
     targetSkills: simulationParameters.skills,
     allAnswers: simulationParameters.answers,
     lastAnswer: simulationParameters.answers.length
@@ -30,7 +32,7 @@ const getNextChallengeForSimulator = function ({ simulationParameters, pickChall
   const challenge = pickChallengeService.pickChallenge({
     skills: possibleSkillsForNextChallenge,
     randomSeed: simulationParameters.assessmentId,
-    locale: simulationParameters.locale,
+    locales,
   });
 
   logStep(STEPS_NAMES.RANDOM_PICK, [challenge.skill]);

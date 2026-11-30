@@ -32,7 +32,7 @@ describe('Evaluation | Unit | Domain | Use Cases | update-assessment-with-next-c
 
     beforeEach(function () {
       assessmentId = 'someAssessmentId';
-      locale = 'someLocale';
+      locale = 'fr-BE';
       assessmentRepository_getWithAnswersStub = sinon.stub().named('getWithAnswers');
       assessmentRepository_updateLastQuestionDateStub = sinon.stub().named('updateLastQuestionDate');
       assessmentRepository_updateWhenNewChallengeIsAskedStub = sinon.stub().named('updateWhenNewChallengeIsAsked');
@@ -273,7 +273,9 @@ describe('Evaluation | Unit | Domain | Use Cases | update-assessment-with-next-c
         it('should call service and return value from campaign service', async function () {
           assessmentRepository_updateLastQuestionDateStub.resolves();
           assessmentRepository_updateWhenNewChallengeIsAskedStub.resolves();
-          getNextChallengeForCampaignAssessmentStub.withArgs({ assessment, locale }).resolves('challengeForCampaign');
+          getNextChallengeForCampaignAssessmentStub
+            .withArgs({ assessment, locales: ['fr-BE', 'fr'] })
+            .resolves('challengeForCampaign');
           challengeToPlayRepository_getStub.withArgs('challengeForCampaign').resolves(nextChallenge);
           const { assessment: assessmentWithNextChallenge, globalProgression } =
             await updateAssessmentWithNextChallenge(dependencies);
@@ -333,7 +335,7 @@ describe('Evaluation | Unit | Domain | Use Cases | update-assessment-with-next-c
               .withArgs({ assessment: examAssessment })
               .resolves({ completionRate: myGlobalProgression });
             getNextChallengeForCampaignAssessmentStub
-              .withArgs({ assessment: examAssessment, locale })
+              .withArgs({ assessment: examAssessment, locales: ['fr-BE', 'fr'] })
               .resolves('challengeForCampaign');
             challengeToPlayRepository_getStub.withArgs('challengeForCampaign').resolves(nextChallenge);
             const { assessment: assessmentWithNextChallenge, globalProgression } =
@@ -368,7 +370,7 @@ describe('Evaluation | Unit | Domain | Use Cases | update-assessment-with-next-c
           assessmentRepository_updateLastQuestionDateStub.resolves();
           assessmentRepository_updateWhenNewChallengeIsAskedStub.resolves();
           getNextChallengeForCompetenceEvaluationStub
-            .withArgs({ assessment, locale })
+            .withArgs({ assessment, locales: ['fr-BE', 'fr'] })
             .resolves('challengeForCompetenceEvaluation');
           challengeToPlayRepository_getStub.withArgs('challengeForCompetenceEvaluation').resolves(nextChallenge);
           const { assessment: assessmentWithNextChallenge, globalProgression } =

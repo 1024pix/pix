@@ -15,7 +15,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
     knowledgeElements,
     lastAnswer,
     allAnswers,
-    locale,
+    locales,
     web1,
     web2,
     web2_v2,
@@ -59,7 +59,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
     knowledgeElements = null;
     lastAnswer = null;
     allAnswers = [];
-    locale = 'fr';
+    locales = ['fr'];
 
     // Acquis (skills)
     web1 = domainBuilder.buildSkill({ id: 'rec01', name: '@web1', difficulty: 1 });
@@ -193,7 +193,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements: [],
           lastAnswer,
           allAnswers,
-          locale,
+          locales,
         });
 
         // then
@@ -223,7 +223,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements: [],
           lastAnswer,
           allAnswers,
-          locale,
+          locales,
         });
 
         // then
@@ -246,7 +246,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements: [],
           lastAnswer,
           allAnswers,
-          locale,
+          locales,
         });
 
         // then
@@ -269,7 +269,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements: [],
           lastAnswer,
           allAnswers,
-          locale,
+          locales,
         });
 
         // then
@@ -298,7 +298,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements: [],
           lastAnswer,
           allAnswers,
-          locale,
+          locales,
         });
 
         // then
@@ -343,7 +343,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements,
           lastAnswer,
           allAnswers,
-          locale,
+          locales,
         });
 
         // then
@@ -376,7 +376,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements,
           lastAnswer,
           allAnswers,
-          locale,
+          locales,
         });
 
         // then
@@ -439,7 +439,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements,
           lastAnswer,
           allAnswers,
-          locale,
+          locales,
         });
 
         // then
@@ -491,7 +491,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements,
           lastAnswer,
           allAnswers,
-          locale,
+          locales,
         });
 
         // then
@@ -527,7 +527,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements,
           lastAnswer,
           allAnswers,
-          locale,
+          locales,
         });
 
         // then
@@ -555,7 +555,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements,
           lastAnswer,
           allAnswers,
-          locale,
+          locales,
         });
 
         // then
@@ -586,7 +586,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements,
           lastAnswer,
           allAnswers,
-          locale,
+          locales,
         });
 
         // then
@@ -629,7 +629,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements,
           lastAnswer,
           allAnswers,
-          locale,
+          locales,
         });
 
         // then
@@ -662,7 +662,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements,
           lastAnswer,
           allAnswers,
-          locale,
+          locales,
         });
 
         // then
@@ -710,7 +710,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements,
           lastAnswer,
           allAnswers,
-          locale,
+          locales,
         });
 
         // then
@@ -739,7 +739,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements,
           lastAnswer,
           allAnswers,
-          locale,
+          locales,
         });
 
         // then
@@ -763,7 +763,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements,
           allAnswers,
           lastAnswer,
-          locale,
+          locales,
         });
 
         // then
@@ -788,7 +788,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements,
           allAnswers,
           lastAnswer,
-          locale,
+          locales,
         });
 
         // then
@@ -824,7 +824,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements,
           allAnswers,
           lastAnswer,
-          locale,
+          locales,
         });
 
         // then
@@ -852,7 +852,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
             knowledgeElements,
             lastAnswer,
             allAnswers,
-            locale: 'en',
+            locales: ['en'],
           });
         const { possibleSkillsForNextChallenge: possibleSkillsForNextChallengeInFrench } =
           SmartRandom.getPossibleSkillsForNextChallenge({
@@ -861,7 +861,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
             knowledgeElements,
             lastAnswer,
             allAnswers,
-            locale: 'fr',
+            locales: ['fr'],
           });
 
         // then
@@ -876,7 +876,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
 
     context('when user locale is `fr-fr`', function () {
       beforeEach(function () {
-        locale = 'fr-fr';
+        locales = ['fr-fr', 'fr'];
       });
 
       it('should return fr-fr and fr challenges', function () {
@@ -894,7 +894,7 @@ describe('Integration | Domain | Services | Algorithm-methods | SmartRandom', fu
           knowledgeElements: [],
           lastAnswer,
           allAnswers,
-          locale,
+          locales,
         });
 
         // then

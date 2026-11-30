@@ -44,7 +44,7 @@ describe('Unit | Service | PickChallengeService', function () {
         const challenge = pickChallengeService.pickChallenge({
           skills,
           randomSeed,
-          locale: ENGLISH_SPOKEN,
+          locales: [ENGLISH_SPOKEN],
         });
 
         // then
@@ -60,7 +60,7 @@ describe('Unit | Service | PickChallengeService', function () {
           pickChallengeService.pickChallenge({
             skills,
             randomSeed,
-            locale: FRENCH_SPOKEN,
+            locales: [FRENCH_SPOKEN],
           }),
         );
 
@@ -80,7 +80,7 @@ describe('Unit | Service | PickChallengeService', function () {
         const challenge = pickChallengeService.pickChallenge({
           skills,
           randomSeed,
-          locale: FRENCH_SPOKEN,
+          locales: [FRENCH_SPOKEN],
         });
 
         // then
@@ -97,7 +97,7 @@ describe('Unit | Service | PickChallengeService', function () {
         const challenge = pickChallengeService.pickChallenge({
           skills,
           randomSeed,
-          locale: FRENCH_SPOKEN,
+          locales: [FRENCH_SPOKEN],
         });
 
         // then
@@ -114,7 +114,7 @@ describe('Unit | Service | PickChallengeService', function () {
         const challenge = pickChallengeService.pickChallenge({
           skills,
           randomSeed,
-          locale: FRENCH_SPOKEN,
+          locales: [FRENCH_SPOKEN],
         });
 
         // then
@@ -137,7 +137,7 @@ describe('Unit | Service | PickChallengeService', function () {
           pickChallengeService.pickChallenge({
             skills,
             randomSeed: time,
-            locale: FRENCH_SPOKEN,
+            locales: [FRENCH_SPOKEN],
           }),
         );
 
@@ -150,7 +150,7 @@ describe('Unit | Service | PickChallengeService', function () {
     });
 
     context('user locale has country code', function () {
-      let archivedChallenge_fr_fr, validatedChallenge_fr, validatedChallenge_fr_fr, locale;
+      let archivedChallenge_fr_fr, validatedChallenge_fr, validatedChallenge_fr_fr, locales;
       beforeEach(function () {
         validatedChallenge_fr = domainBuilder.evaluation.buildSmartRandomChallenge({
           status: 'validé',
@@ -164,24 +164,30 @@ describe('Unit | Service | PickChallengeService', function () {
           status: 'archivé',
           locales: [FRENCH_FRANCE],
         });
-        locale = FRENCH_FRANCE;
+        locales = [FRENCH_FRANCE, FRENCH_SPOKEN];
       });
 
       context('when there are many challenges with different locales', function () {
-        it('should prioritize challenge with an exact matching locale', function () {
+        it('should prioritize a validated challenge with an exact matching locale whatever the order of challenges', function () {
           // given
-          const skills = [{ challenges: [validatedChallenge_fr_fr, validatedChallenge_fr] }];
+          const skillsInBothOrders = [
+            [{ challenges: [validatedChallenge_fr_fr, validatedChallenge_fr] }],
+            [{ challenges: [validatedChallenge_fr, validatedChallenge_fr_fr] }],
+          ];
 
           // when
-          const challenge = pickChallengeService.pickChallenge({
-            skills,
-            randomSeed,
-            locale,
-          });
+          const challenges = skillsInBothOrders.map((skills) =>
+            pickChallengeService.pickChallenge({
+              skills,
+              randomSeed,
+              locales,
+            }),
+          );
 
           // then
-          expect(challenge).to.equal(validatedChallenge_fr_fr);
+          expect(challenges).to.deep.equal([validatedChallenge_fr_fr, validatedChallenge_fr_fr]);
         });
+
         it('should prioritize a validated challenge matching the language instead of an archived challenge with an exact matching locale', function () {
           // given
           const skills = [{ challenges: [archivedChallenge_fr_fr, validatedChallenge_fr] }];
@@ -190,7 +196,7 @@ describe('Unit | Service | PickChallengeService', function () {
           const challenge = pickChallengeService.pickChallenge({
             skills,
             randomSeed,
-            locale,
+            locales,
           });
 
           // then
@@ -207,7 +213,7 @@ describe('Unit | Service | PickChallengeService', function () {
           const challenge = pickChallengeService.pickChallenge({
             skills,
             randomSeed,
-            locale,
+            locales,
           });
 
           // then

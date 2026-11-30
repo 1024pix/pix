@@ -30,6 +30,7 @@ describe('Unit | UseCase | get-next-challenge-for-simulator', function () {
         // when
         const { challenge, pixScore } = getNextChallengeForSimulator({
           simulationParameters: {
+            locale: 'fr',
             answers: [],
             pixScore: 12,
           },
@@ -53,7 +54,7 @@ describe('Unit | UseCase | get-next-challenge-for-simulator', function () {
         const smartRandomLog = new SmartRandomLog();
         const simulationParameters = {
           assessmentId: Symbol('assessmentId'),
-          locale: Symbol('locale'),
+          locale: 'fr-BE',
           answers: [],
           pixScore: 12,
         };
@@ -78,7 +79,7 @@ describe('Unit | UseCase | get-next-challenge-for-simulator', function () {
         expect(pickChallengeService.pickChallenge).to.have.been.calledWithExactly({
           skills: possibleSkillsForNextChallenge,
           randomSeed: simulationParameters.assessmentId,
-          locale: simulationParameters.locale,
+          locales: ['fr-BE', 'fr'],
         });
 
         expect(result.challenge).to.equal(pickChallengeServiceResult);
