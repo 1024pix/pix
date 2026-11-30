@@ -24,7 +24,7 @@ Chaque règle est détaillée plus bas, dans la [référence des règles](#réf�
 | --- | --- | --- |
 | [RM1](#rm1-aucune-règle-métier) | Aucune règle métier | seulement des mises en forme pour l'écran : un total, un libellé |
 | [RM2](#rm2-aucune-validation) | Aucune validation | pas de `throw` : les données viennent de la base de Pix |
-| [RM3](#rm3-nentre-pas-dans-une-règle) | N'entre pas dans une règle | un usecase le renvoie sans décider à partir de lui, et charge l'Aggregate pour décider ; aucun modèle du domaine ne l'importe |
+| [RM3](#rm3-nentre-pas-dans-une-règle) | N'entre pas dans une règle | un usecase le renvoie sans décider à partir de lui, et passe par les objets du domaine pour décider ; aucun modèle du domaine ne l'importe |
 | [RM4](#rm4-rangé-à-part-des-modèles-du-domaine) | Rangé à part des modèles du domaine | le fichier est dans `domain/read-models/`, à côté de `domain/models/` |
 | [RM5](#rm5-seulement-sur-une-lenteur-mesurée) | Seulement sur une lenteur mesurée | une mesure (benchmark, trace en production) montre que la lecture par l'Aggregate est trop lente |
 
@@ -246,7 +246,7 @@ describe('Unit | Prescription | Campaign | Domain | ReadModels | CampaignListIte
 
 ```
 Porte-t-il une règle ?
-[ ] RM1  Aucune règle du métier, aucun calcul recopié de l'Aggregate ; seulement des mises en forme pour l'écran
+[ ] RM1  Aucune règle du métier, aucun calcul recopié d'un objet du domaine ; seulement des mises en forme pour l'écran
 [ ] RM3  Aucun usecase ne décide à partir de lui ; aucun modèle du domaine ne l'importe
 
 Vérifie-t-il ses données ?
@@ -267,9 +267,10 @@ Tests
 
 ### RM1. Aucune règle métier
 
-**La règle.** Un read-model ne porte aucune règle du métier. Il ne recopie pas non plus un calcul que
-l'Aggregate porte déjà. Il peut mettre en forme des données déjà chargées pour l'écran : un total, un
-pourcentage, un libellé. Une règle du métier vit dans l'Aggregate, qui l'applique avant d'enregistrer.
+**La règle.** Un read-model ne porte aucune règle du métier. Il ne recopie pas non plus un calcul qu'un
+objet du domaine porte déjà. Il peut mettre en forme des données déjà chargées pour l'écran : un total,
+un pourcentage, un libellé. Une règle du métier vit dans un objet du domaine : un Aggregate, une Entity,
+un Value Object, un Domain Service ou une Specification.
 
 **Exemple de code correct.**
 
@@ -307,9 +308,9 @@ plus le changement.
 
 **À savoir.** Pour savoir si un calcul est une mise en forme, se demander : décide-t-il quelque chose ?
 `ownerFullName` sert seulement à afficher. `canChangeMultipleSendings` dit si une action est permise :
-c'est une règle, elle va dans l'Aggregate (voir [RM3](#rm3-nentre-pas-dans-une-règle)). L'écran peut
+c'est une règle, elle va dans un objet du domaine (voir [RM3](#rm3-nentre-pas-dans-une-règle)). L'écran peut
 afficher le bouton sans recopier la règle : par exemple, le front tente la modification et affiche le
-refus, ou un autre usecase expose une donnée calculée par l'Aggregate.
+refus, ou un autre usecase expose une donnée calculée par un objet du domaine.
 
 **Exceptions.** Un read-model sans aucune mise en forme est permis. Le fichier donne alors un nom et
 un type à la ligne que renvoie la requête, et le repository, le usecase et le sérialiseur s'en
@@ -376,9 +377,9 @@ read-model reste sans validation.
 ### RM3. N'entre pas dans une règle
 
 **La règle.** Aucune règle du métier et aucun usecase ne décide à partir d'un read-model. Le
-read-model sert seulement à construire la réponse. Pour décider, un usecase charge l'Aggregate et
-appelle sa méthode, comme dans la règle A7
-de la fiche Aggregate Root.
+read-model sert seulement à construire la réponse. Pour décider, un usecase passe par les objets du
+domaine et appelle leur méthode. Par exemple, il charge l'Aggregate par son repository, comme dans la
+règle A7 de la fiche Aggregate Root.
 
 **Exemple de code correct.**
 
@@ -413,7 +414,7 @@ campaign.archive(now, userId);
 await campaignAdministrationRepository.update(campaign);
 ```
 
-**Ce que ça apporte.** Une règle se change à un seul endroit, dans l'Aggregate. On peut aussi changer
+**Ce que ça apporte.** Une règle se change à un seul endroit, dans l'objet du domaine qui la porte. On peut aussi changer
 la liste, ajouter ou retirer une colonne, sans toucher à aucune règle du métier.
 
 **Sans cette règle.** On change `archive()` pour qu'archiver une campagne déjà archivée ne fasse plus
