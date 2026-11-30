@@ -178,8 +178,8 @@ describe('Unit | Controller | certification-candidate-controller', function () {
 
       // then
       expect(response.statusCode).to.equal(204);
-      expect(usecases.updateEnrolledCandidate).to.have.been.calledWithExactly(
-        new Candidate({
+      expect(usecases.updateEnrolledCandidate).to.have.been.calledWithExactly({
+        candidate: new Candidate({
           id: 123,
           firstName: 'prenom',
           lastName: 'nom',
@@ -200,7 +200,7 @@ describe('Unit | Controller | certification-candidate-controller', function () {
           prepaymentCode: null,
           subscription: Frameworks.DROIT,
         }),
-      );
+      });
     });
   });
 

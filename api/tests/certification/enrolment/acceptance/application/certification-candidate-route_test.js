@@ -315,6 +315,7 @@ describe('Certification | Enrolment | Acceptance | Application | Routes | certif
         userId: null,
         billingMode: BILLING_MODES.PREPAID,
         accessibilityAdjustmentNeeded: false,
+        createdAt: new Date('2000-01-01'),
       }).id;
       const cleaComplementaryCertification = databaseBuilder.factory.buildComplementaryCertification.clea();
       databaseBuilder.factory.buildComplementaryCertificationHabilitation({
@@ -362,8 +363,6 @@ describe('Certification | Enrolment | Acceptance | Application | Routes | certif
       // then
       const updatedCandidate = await knex.from('certification-candidates').where({ id: candidateId }).first();
 
-      delete updatedCandidate.createdAt;
-
       expect(updatedCandidate).to.deep.equal({
         id: candidateId,
         userId: null,
@@ -375,6 +374,7 @@ describe('Certification | Enrolment | Acceptance | Application | Routes | certif
         firstName: 'prenom',
         lastName: 'nom',
         birthdate: '2000-01-01',
+        createdAt: new Date('2000-01-01'),
         birthCity: null,
         birthProvinceCode: null,
         birthCountry: 'FRANCE',
