@@ -4,13 +4,6 @@ import { LtiDeepLinkingAccessToken } from '../models/LtiDeepLinkingAccessToken.j
 
 const logger = child('lti:controller', { event: SCOPES.LTI });
 
-// TODO: À valider avec const logger = child('lti:controller', { event: SCOPES.LTI });Jonathan ? comment on lie à la création de la registration
-// la registation à des networks/organizations ?
-
-// TODO: À valider avec acquisition
-// Ideally we would like api/src/organizational-entities/application/api/organization-api.js
-// .findAllByOrganizationIdsAndNetworkId()
-
 /**
  * @param {object} args
  * @param {Array<string>} args.organizationExternalIds
