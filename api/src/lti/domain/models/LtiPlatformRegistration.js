@@ -32,6 +32,14 @@ export class LtiPlatformRegistration {
     return data;
   }
 
+  /**
+   * @param {import('../../../organizational-entities/domain/models/Organization.js').Organization} organization
+   * @returns {boolean}
+   */
+  hasAccessToOrganization(organization) {
+    return this.#platform.organizationIds.includes(organization.id);
+  }
+
   get isActive() {
     return this.status === LtiPlatformRegistration.status.ACTIVE;
   }
