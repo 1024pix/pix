@@ -15,9 +15,9 @@ import {
 import { KnowledgeElementCollection } from '../../../../../../src/prescription/shared/domain/models/KnowledgeElementCollection.js';
 import { CombinedCourseBlueprint } from '../../../../../../src/quest/domain/models/combined-course-blueprints/entities/CombinedCourseBlueprint.js';
 import {
-  OrganizationLearnerParticipationStatuses,
-  OrganizationLearnerParticipationTypes,
-} from '../../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.ts';
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+} from '../../../../../../src/quest/domain/constants.js';
 import { DomainTransaction, withTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
@@ -1782,8 +1782,8 @@ describe('Integration | Repository | Campaign Participation', function () {
       databaseBuilder.factory.buildOrganizationLearnerParticipation({
         organizationLearnerId,
         moduleId: 'azef-666',
-        type: OrganizationLearnerParticipationTypes.PASSAGE,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.PASSAGE,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       });
 
       await databaseBuilder.commit();
@@ -1817,8 +1817,8 @@ describe('Integration | Repository | Campaign Participation', function () {
       databaseBuilder.factory.buildOrganizationLearnerParticipation({
         organizationLearnerId,
         combinedCourseId: combinedCourse.id,
-        type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       });
 
       await databaseBuilder.commit();

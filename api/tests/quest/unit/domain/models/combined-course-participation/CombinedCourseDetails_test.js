@@ -7,14 +7,15 @@ import {
   CombinedCourseParticipationStatuses,
   CombinedCourseStatuses,
 } from '../../../../../../src/prescription/shared/domain/constants.ts';
-import { COMBINED_COURSE_ITEM_TYPES, REWARD_TYPES } from '../../../../../../src/quest/domain/constants.js';
+import {
+  COMBINED_COURSE_ITEM_TYPES,
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+  REWARD_TYPES,
+} from '../../../../../../src/quest/domain/constants.js';
 import { CombinedCourseDetails } from '../../../../../../src/quest/domain/models/combined-course-participations/aggregates/CombinedCourseDetails.js';
 import { CombinedCourseReward } from '../../../../../../src/quest/domain/models/combined-course-participations/aggregates/CombinedCourseReward.js';
-import {
-  OrganizationLearnerParticipation,
-  OrganizationLearnerParticipationStatuses,
-  OrganizationLearnerParticipationTypes,
-} from '../../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.ts';
+import { OrganizationLearnerParticipation } from '../../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.ts';
 import {
   CampaignCombinedCourseItem,
   ModuleCombinedCourseItem,
@@ -1193,15 +1194,15 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
       const passages = [
         new OrganizationLearnerParticipation({
           organizationLearnerId: 123,
-          type: OrganizationLearnerParticipationTypes.PASSAGE,
+          type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.PASSAGE,
           referenceId: 'abc123',
-          status: OrganizationLearnerParticipationStatuses.COMPLETED,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
         }),
         new OrganizationLearnerParticipation({
           organizationLearnerId: 456,
-          type: OrganizationLearnerParticipationTypes.PASSAGE,
+          type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.PASSAGE,
           referenceId: 'abcde1',
-          status: OrganizationLearnerParticipationStatuses.NOT_STARTED,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.NOT_STARTED,
         }),
       ];
       const result = combinedCourseDetails.updateItemsFromPassages(passages);

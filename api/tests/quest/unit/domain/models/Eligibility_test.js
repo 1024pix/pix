@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { OrganizationLearnerParticipationStatuses } from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.ts';
+import { ORGANIZATION_LEARNER_PARTICIPATION_STATUSES } from '../../../../../src/quest/domain/constants.js';
 import { Eligibility } from '../../../../../src/quest/domain/models/quests/aggregates/Eligibility.js';
 
 describe('Quest | Unit | Domain | Models | Eligibility ', function () {
@@ -9,7 +9,7 @@ describe('Quest | Unit | Domain | Models | Eligibility ', function () {
       // given
       const passages = [
         {
-          status: OrganizationLearnerParticipationStatuses.STARTED,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
           referenceId: 1,
           isCompleted: false,
         },
@@ -21,7 +21,7 @@ describe('Quest | Unit | Domain | Models | Eligibility ', function () {
       // then
       expect(result.passages).lengthOf(1);
       expect(result.passages[0]).deep.equal({
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         moduleId: 1,
         isTerminated: false,
       });

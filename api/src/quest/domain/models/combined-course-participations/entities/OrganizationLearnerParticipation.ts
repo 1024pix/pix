@@ -1,21 +1,12 @@
 import { StatusesEnumValues } from '../../../../../devcomp/domain/models/module/UserModuleStatus.js';
-
-export const OrganizationLearnerParticipationTypes = {
-  PASSAGE: 'PASSAGE',
-  COMBINED_COURSE: 'COMBINED_COURSE',
-} as const;
-
-export const OrganizationLearnerParticipationStatuses = {
-  NOT_STARTED: 'NOT_STARTED',
-  STARTED: 'STARTED',
-  COMPLETED: 'COMPLETED',
-} as const;
-
-type OrganizationLearnerParticipationType =
-  (typeof OrganizationLearnerParticipationTypes)[keyof typeof OrganizationLearnerParticipationTypes];
-
-type OrganizationLearnerParticipationStatus =
-  (typeof OrganizationLearnerParticipationStatuses)[keyof typeof OrganizationLearnerParticipationStatuses];
+import type {
+  OrganizationLearnerParticipationStatus,
+  OrganizationLearnerParticipationType,
+} from '../../../constant-types.d.ts';
+import {
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+} from '../../../constants.js';
 
 type OrganizationLearnerParticipationArgs = {
   id?: number;
@@ -90,14 +81,14 @@ export class OrganizationLearnerParticipation {
   }
 
   get isCompleted(): boolean {
-    return this.status === OrganizationLearnerParticipationStatuses.COMPLETED;
+    return this.status === ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED;
   }
 
   complete(): void {
     const now = new Date();
     this.updatedAt = now;
     this.completedAt = now;
-    this.status = OrganizationLearnerParticipationStatuses.COMPLETED;
+    this.status = ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED;
   }
 
   get fieldsForUpdate() {
@@ -124,11 +115,11 @@ export class OrganizationLearnerParticipation {
       organizationLearnerId,
       createdAt,
       updatedAt,
-      completedAt: status === OrganizationLearnerParticipationStatuses.COMPLETED ? updatedAt : null,
+      completedAt: status === ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED ? updatedAt : null,
       deletedAt,
       deletedBy,
       status,
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
       referenceId: combinedCourseId.toString(),
     });
   }
@@ -147,10 +138,10 @@ export class OrganizationLearnerParticipation {
     let participationStatus: OrganizationLearnerParticipationStatus | undefined;
 
     if (status === StatusesEnumValues.IN_PROGRESS)
-      participationStatus = OrganizationLearnerParticipationStatuses.STARTED;
+      participationStatus = ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED;
     else if (status === StatusesEnumValues.COMPLETED)
-      participationStatus = OrganizationLearnerParticipationStatuses.COMPLETED;
-    else participationStatus = OrganizationLearnerParticipationStatuses.NOT_STARTED;
+      participationStatus = ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED;
+    else participationStatus = ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.NOT_STARTED;
 
     return new OrganizationLearnerParticipation({
       id,
@@ -161,7 +152,7 @@ export class OrganizationLearnerParticipation {
       deletedAt,
       deletedBy,
       status: participationStatus,
-      type: OrganizationLearnerParticipationTypes.PASSAGE,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.PASSAGE,
       referenceId: moduleId,
     });
   }

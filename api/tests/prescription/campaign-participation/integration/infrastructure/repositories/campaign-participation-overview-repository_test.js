@@ -9,9 +9,9 @@ import {
 } from '../../../../../../src/prescription/shared/domain/constants.ts';
 import { CombinedCourseBlueprint } from '../../../../../../src/quest/domain/models/combined-course-blueprints/entities/CombinedCourseBlueprint.js';
 import {
-  OrganizationLearnerParticipationStatuses,
-  OrganizationLearnerParticipationTypes,
-} from '../../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.ts';
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+} from '../../../../../../src/quest/domain/constants.js';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { buildLearningContent as learningContentBuilder } from '../../../../../tooling/learning-content-builder/index.js';
@@ -1292,8 +1292,8 @@ describe('Integration | Repository | Campaign Participation Overview', function 
         expectedFirstParticipation = databaseBuilder.factory.buildOrganizationLearnerParticipation({
           organizationLearnerId,
           updatedAt: new Date('2022-01-01'),
-          status: OrganizationLearnerParticipationStatuses.COMPLETED,
-          type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
+          type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
           combinedCourseId: combinedCourse.id,
         });
 
@@ -1309,8 +1309,8 @@ describe('Integration | Repository | Campaign Participation Overview', function 
         const expectedSecondParticipation = databaseBuilder.factory.buildOrganizationLearnerParticipation({
           organizationLearnerId,
           updatedAt: new Date('2021-01-01'),
-          status: OrganizationLearnerParticipationStatuses.STARTED,
-          type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
+          type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
           combinedCourseId: secondCombinedCourse.id,
         });
 
@@ -1325,7 +1325,7 @@ describe('Integration | Repository | Campaign Participation Overview', function 
           id: expectedSecondParticipation.id,
           campaignCode: secondCombinedCourse.code,
           campaignTitle: secondCombinedCourse.name,
-          status: OrganizationLearnerParticipationStatuses.STARTED,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
           organizationName: 'Organization ABCD',
           createdAt: expectedSecondParticipation.createdAt,
           updatedAt: expectedSecondParticipation.updatedAt,
@@ -1334,7 +1334,7 @@ describe('Integration | Repository | Campaign Participation Overview', function 
           id: expectedFirstParticipation.id,
           campaignCode: combinedCourse.code,
           campaignTitle: combinedCourse.name,
-          status: OrganizationLearnerParticipationStatuses.COMPLETED,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
           organizationName: 'Organization ABCD',
           createdAt: expectedFirstParticipation.createdAt,
           updatedAt: expectedFirstParticipation.updatedAt,
@@ -1344,8 +1344,8 @@ describe('Integration | Repository | Campaign Participation Overview', function 
         databaseBuilder.factory.buildOrganizationLearnerParticipation({
           organizationLearnerId,
           updatedAt: new Date('2021-01-01'),
-          status: OrganizationLearnerParticipationStatuses.STARTED,
-          type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
+          type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
           combinedCourseId: secondCombinedCourse.id,
           deletedAt: new Date(),
         });
@@ -1364,8 +1364,8 @@ describe('Integration | Repository | Campaign Participation Overview', function 
         databaseBuilder.factory.buildOrganizationLearnerParticipation({
           organizationLearnerId: anotherLearner.id,
           updatedAt: new Date('2021-01-01'),
-          status: OrganizationLearnerParticipationStatuses.STARTED,
-          type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
+          type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
           combinedCourseId: secondCombinedCourse.id,
         });
 

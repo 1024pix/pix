@@ -1,8 +1,11 @@
 import { faker } from '@faker-js/faker';
 
 import { CampaignParticipationStatuses } from '../../../../../src/prescription/shared/domain/constants.ts';
-import { COMBINED_COURSE_DURATION_OPTIONS, REWARD_TYPES } from '../../../../../src/quest/domain/constants.js';
-import { OrganizationLearnerParticipationStatuses } from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.ts';
+import {
+  COMBINED_COURSE_DURATION_OPTIONS,
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  REWARD_TYPES,
+} from '../../../../../src/quest/domain/constants.js';
 import { REQUIREMENT_TYPES } from '../../../../../src/quest/domain/models/quests/entities/Quest.js';
 import { PRO_ORGANIZATION_ID } from '../../common/constants.js';
 import { CAMPAIGN_PRO_COMBINED_COURSE_ID, SIXTH_GRADE_REWARD_ID } from '../constants.js';
@@ -104,7 +107,7 @@ export const PRO_COMBINED_COURSE = {
       firstName: faker.person.firstName(),
       lastName: faker.person.lastName(),
       email: 'combined@example.net',
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       campaignStatus: CampaignParticipationStatuses.SHARED,
     },
   ],

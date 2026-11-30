@@ -4,7 +4,7 @@ import sinon from 'sinon';
 import { combinedCourseController } from '../../../../src/quest/application/combined-course-controller.js';
 import { combinedCourseRoute } from '../../../../src/quest/application/combined-course-route.js';
 import questSecurityPreHandlers from '../../../../src/quest/application/security-pre-handlers.js';
-import { OrganizationLearnerParticipationStatuses } from '../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.ts';
+import { ORGANIZATION_LEARNER_PARTICIPATION_STATUSES } from '../../../../src/quest/domain/constants.js';
 import { securityPreHandlers } from '../../../../src/shared/application/security-pre-handlers.js';
 import { HttpTestServer } from '../../../tooling/server/http-test-server.js';
 import { generateAuthenticatedUserRequestHeaders } from '../../../tooling/test-utils/http-server.js';
@@ -75,7 +75,7 @@ describe('Quest | Unit | Routes | combined-course-route', function () {
           'page[number]=1' +
           '&page[size]=5' +
           '&filters[fullName]=Mar' +
-          `&filters[statuses][]=${OrganizationLearnerParticipationStatuses.STARTED}` +
+          `&filters[statuses][]=${ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED}` +
           '&filters[divisions][]=6eme' +
           '&filters[groups][]=A',
         null,

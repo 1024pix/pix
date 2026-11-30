@@ -1,5 +1,5 @@
 import { config } from '../../../../../config/config.js';
-import { OrganizationLearnerParticipationTypes } from '../../../../quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.ts';
+import { ORGANIZATION_LEARNER_PARTICIPATION_TYPES } from '../../../../quest/domain/constants.js';
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { NotFoundError } from '../../../../shared/domain/errors.js';
 import { Assessment } from '../../../../shared/domain/models/Assessment.js';
@@ -303,7 +303,7 @@ const hasAssessmentParticipations = async function (userId) {
       'organization_learner_participations.organizationLearnerId',
       'view-active-organization-learners.id',
     )
-    .where({ userId, type: OrganizationLearnerParticipationTypes.COMBINED_COURSE })
+    .where({ userId, type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE })
     .first();
 
   return assessmentCount > 0 || combinedCourseCount > 0;

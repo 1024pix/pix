@@ -3,11 +3,10 @@ import nock from 'nock';
 import sinon from 'sinon';
 
 import { CampaignParticipationStatuses } from '../../../../../src/prescription/shared/domain/constants.ts';
-import { REWARD_TYPES } from '../../../../../src/quest/domain/constants.js';
+import { ORGANIZATION_LEARNER_PARTICIPATION_STATUSES, REWARD_TYPES } from '../../../../../src/quest/domain/constants.js';
 import { CombinedCourseBlueprint } from '../../../../../src/quest/domain/models/combined-course-blueprints/entities/CombinedCourseBlueprint.js';
 import { CombinedCourseDetails } from '../../../../../src/quest/domain/models/combined-course-participations/aggregates/CombinedCourseDetails.js';
 import { CombinedCourseReward } from '../../../../../src/quest/domain/models/combined-course-participations/aggregates/CombinedCourseReward.js';
-import { OrganizationLearnerParticipationStatuses } from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.ts';
 import {
   CampaignCombinedCourseItem,
   ModuleCombinedCourseItem,
@@ -98,7 +97,7 @@ describe('Integration | Quest | Domain | UseCases | get-combined-course-by-code'
 
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
         organizationLearnerId,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         combinedCourseId,
       });
 
@@ -155,7 +154,7 @@ describe('Integration | Quest | Domain | UseCases | get-combined-course-by-code'
         },
       ]);
       expect(result.id).to.equal(combinedCourseId);
-      expect(result.status).to.equal(OrganizationLearnerParticipationStatuses.STARTED);
+      expect(result.status).to.equal(ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED);
       expect(result.items[0]).instanceOf(CampaignCombinedCourseItem);
       expect(result.items[1]).instanceOf(ModuleCombinedCourseItem);
       expect(result.items[2]).instanceOf(ModuleCombinedCourseItem);
@@ -240,12 +239,12 @@ describe('Integration | Quest | Domain | UseCases | get-combined-course-by-code'
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypePassage({
         moduleId: moduleId1,
         organizationLearnerId,
-        status: OrganizationLearnerParticipationStatuses.COMPLETED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
       });
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypePassage({
         moduleId: moduleId3,
         organizationLearnerId,
-        status: OrganizationLearnerParticipationStatuses.NOT_STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.NOT_STARTED,
       });
 
       const { id: questId2 } = databaseBuilder.factory.buildQuest({
@@ -265,7 +264,7 @@ describe('Integration | Quest | Domain | UseCases | get-combined-course-by-code'
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
         combinedCourseId,
         organizationLearnerId,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       });
 
       await databaseBuilder.commit();
@@ -293,7 +292,7 @@ describe('Integration | Quest | Domain | UseCases | get-combined-course-by-code'
           reference: 'bac-a-sable',
           title: 'Bac à sable',
           redirection: 'encryptedUrl',
-          participationStatus: OrganizationLearnerParticipationStatuses.COMPLETED,
+          participationStatus: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
           isCompleted: true,
           isLocked: false,
           duration: 5,
@@ -308,7 +307,7 @@ describe('Integration | Quest | Domain | UseCases | get-combined-course-by-code'
           reference: 'bien-ecrire-son-adresse-mail',
           title: 'Bien écrire une adresse mail',
           redirection: 'encryptedUrl',
-          participationStatus: OrganizationLearnerParticipationStatuses.NOT_STARTED,
+          participationStatus: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.NOT_STARTED,
           isCompleted: false,
           isLocked: false,
           duration: 10,
@@ -321,7 +320,7 @@ describe('Integration | Quest | Domain | UseCases | get-combined-course-by-code'
       ]);
       expect(result).to.be.instanceOf(CombinedCourse);
       expect(result.id).to.equal(combinedCourseId);
-      expect(result.status).to.equal(OrganizationLearnerParticipationStatuses.STARTED);
+      expect(result.status).to.equal(ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED);
       expect(result.items[0]).instanceOf(CampaignCombinedCourseItem);
       expect(result.items[1]).instanceOf(ModuleCombinedCourseItem);
       expect(result.items[2]).instanceOf(ModuleCombinedCourseItem);
@@ -418,7 +417,7 @@ describe('Integration | Quest | Domain | UseCases | get-combined-course-by-code'
       const result = await usecases.getCombinedCourseByCode({ code, userId });
       expect(result).to.be.instanceOf(CombinedCourse);
       expect(result.id).to.equal(combinedCourseId);
-      expect(result.status).to.equal(OrganizationLearnerParticipationStatuses.NOT_STARTED);
+      expect(result.status).to.equal(ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.NOT_STARTED);
       expect(result.items[0]).instanceOf(CampaignCombinedCourseItem);
       expect(result.items[1]).instanceOf(TrainingCombinedCourseItem);
       expect(result.items[2]).instanceOf(ModuleCombinedCourseItem);

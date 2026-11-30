@@ -1,10 +1,10 @@
 import { expect } from 'chai';
 
 import {
-  OrganizationLearnerParticipation,
-  OrganizationLearnerParticipationStatuses,
-  OrganizationLearnerParticipationTypes,
-} from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.ts';
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+} from '../../../../../src/quest/domain/constants.js';
+import { OrganizationLearnerParticipation } from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.ts';
 import { CombinedCourse } from '../../../../../src/quest/domain/models/combined-courses/entities/CombinedCourse.js';
 import { usecases } from '../../../../../src/quest/domain/usecases/index.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
@@ -41,20 +41,20 @@ describe('Integration | Quest | Domain | UseCases | get-combined-courses-by-orga
     });
 
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       organizationLearnerId: organizationLearnerId1,
       combinedCourseId: combinedCourseId1,
     });
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       combinedCourseId: combinedCourseId1,
       organizationLearnerId: organizationLearnerId2,
     });
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       combinedCourseId: combinedCourseId2,
       organizationLearnerId: organizationLearnerId3,
     });
@@ -82,16 +82,16 @@ describe('Integration | Quest | Domain | UseCases | get-combined-courses-by-orga
     expect(firstCourse.name).to.equal('First Combined Course');
     expect(firstCourse.participations).to.have.lengthOf(2);
     expect(firstCourse.participations[0]).to.be.an.instanceof(OrganizationLearnerParticipation);
-    expect(firstCourse.participations[0].status).to.equal(OrganizationLearnerParticipationStatuses.STARTED);
+    expect(firstCourse.participations[0].status).to.equal(ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED);
     expect(firstCourse.participations[0].referenceId).to.equal(combinedCourseId1.toString());
-    expect(firstCourse.participations[1].status).to.equal(OrganizationLearnerParticipationStatuses.STARTED);
+    expect(firstCourse.participations[1].status).to.equal(ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED);
     expect(firstCourse.participations[1].referenceId).to.equal(combinedCourseId1.toString());
 
     expect(secondCourse.code).to.equal('COURSE2');
     expect(secondCourse.name).to.equal('Second Combined Course');
     expect(secondCourse.participations).to.have.lengthOf(1);
     expect(secondCourse.participations[0]).to.be.an.instanceof(OrganizationLearnerParticipation);
-    expect(secondCourse.participations[0].status).to.equal(OrganizationLearnerParticipationStatuses.STARTED);
+    expect(secondCourse.participations[0].status).to.equal(ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED);
     expect(secondCourse.participations[0].referenceId).to.equal(combinedCourseId2.toString());
   });
 
@@ -177,14 +177,14 @@ describe('Integration | Quest | Domain | UseCases | get-combined-courses-by-orga
     });
 
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       combinedCourseId: combinedCourseId1,
       organizationLearnerId: organizationLearnerId1,
     });
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       combinedCourseId: combinedCourseId2,
       organizationLearnerId: organizationLearnerId2,
     });
@@ -200,10 +200,10 @@ describe('Integration | Quest | Domain | UseCases | get-combined-courses-by-orga
 
     expect(firstCourse.participations).to.have.lengthOf(1);
     expect(firstCourse.participations[0].referenceId).to.equal(combinedCourseId1.toString());
-    expect(firstCourse.participations[0].status).to.equal(OrganizationLearnerParticipationStatuses.STARTED);
+    expect(firstCourse.participations[0].status).to.equal(ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED);
 
     expect(secondCourse.participations).to.have.lengthOf(1);
     expect(secondCourse.participations[0].referenceId).to.equal(combinedCourseId2.toString());
-    expect(secondCourse.participations[0].status).to.equal(OrganizationLearnerParticipationStatuses.STARTED);
+    expect(secondCourse.participations[0].status).to.equal(ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED);
   });
 });

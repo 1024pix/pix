@@ -2,9 +2,9 @@ import { expect } from 'chai';
 import iconv from 'iconv-lite';
 
 import {
-  OrganizationLearnerParticipationStatuses,
-  OrganizationLearnerParticipationTypes,
-} from '../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.ts';
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+} from '../../../../src/quest/domain/constants.js';
 import { PIX_ADMIN } from '../../../../src/shared/constants.js';
 import { databaseBuilder } from '../../../tooling/databases.js';
 import { getServer } from '../../../tooling/server/shared-server.js';
@@ -174,8 +174,8 @@ ${organizationId};"{""name"":""Combinix"",""content"":[],""description"":""ma de
       });
       const organizationLearner = databaseBuilder.factory.buildOrganizationLearner({ userId, organizationId });
       databaseBuilder.factory.buildOrganizationLearnerParticipation({
-        type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
-        status: OrganizationLearnerParticipationStatuses.COMPLETED,
+        type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
         combinedCourseId,
         organizationLearnerId: organizationLearner.id,
       });
@@ -241,8 +241,8 @@ ${organizationId};"{""name"":""Combinix"",""content"":[],""description"":""ma de
         organizationId,
       });
       databaseBuilder.factory.buildOrganizationLearnerParticipation({
-        type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         organizationLearnerId,
         createdAt: new Date('2022-01-01'),
         updatedAt: new Date('2022-01-01'),
@@ -306,8 +306,8 @@ ${organizationId};"{""name"":""Combinix"",""content"":[],""description"":""ma de
         const learner = databaseBuilder.factory.buildOrganizationLearner({ organizationId });
         databaseBuilder.factory.buildMembership({ userId, organizationId });
         databaseBuilder.factory.buildOrganizationLearnerParticipation({
-          type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
-          status: OrganizationLearnerParticipationStatuses.STARTED,
+          type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
           organizationLearnerId: learner.id,
           combinedCourseId,
         });
@@ -344,8 +344,8 @@ ${organizationId};"{""name"":""Combinix"",""content"":[],""description"":""ma de
         const learnerId = databaseBuilder.factory.buildOrganizationLearner({ organizationId }).id;
         databaseBuilder.factory.buildMembership({ userId, organizationId });
         databaseBuilder.factory.buildOrganizationLearnerParticipation({
-          type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
-          status: OrganizationLearnerParticipationStatuses.STARTED,
+          type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
           organizationLearnerId: learnerId,
           combinedCourseId,
         });
@@ -385,8 +385,8 @@ ${organizationId};"{""name"":""Combinix"",""content"":[],""description"":""ma de
         });
         databaseBuilder.factory.buildMembership({ userId, organizationId });
         const participationId = databaseBuilder.factory.buildOrganizationLearnerParticipation({
-          type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
-          status: OrganizationLearnerParticipationStatuses.STARTED,
+          type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
           organizationLearnerId: learner.id,
           combinedCourseId,
         }).id;

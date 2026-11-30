@@ -4,7 +4,7 @@ import { CombinedCourseParticipationStatuses } from '../../../../../src/prescrip
 import { CombinedCourseBlueprint } from '../../../../../src/quest/domain/models/combined-course-blueprints/entities/CombinedCourseBlueprint.js';
 import { CombinedCourseParticipationDetails } from '../../../../../src/quest/domain/models/combined-course-participations/aggregates/CombinedCourseParticipationDetails.ts';
 import { CombinedCourseRewardStatuses } from '../../../../../src/quest/domain/models/combined-course-participations/aggregates/CombinedCourseReward.js';
-import { OrganizationLearnerParticipationStatuses } from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.ts';
+import { ORGANIZATION_LEARNER_PARTICIPATION_STATUSES } from '../../../../../src/quest/domain/constants.js';
 import { usecases } from '../../../../../src/quest/domain/usecases/index.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
 
@@ -69,7 +69,7 @@ describe('Quest | Integration | Domain | Usecases | findCombinedCourseParticipat
     participation2 = databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
       organizationLearnerId: learner2.id,
       combinedCourseId,
-      status: OrganizationLearnerParticipationStatuses.COMPLETED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
     });
     databaseBuilder.factory.buildCampaignParticipation({
       campaignId,
@@ -79,7 +79,7 @@ describe('Quest | Integration | Domain | Usecases | findCombinedCourseParticipat
     databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypePassage({
       moduleId: 'eeeb4951-6f38-4467-a4ba-0c85ed71321a',
       organizationLearnerId: learner2.id,
-      status: OrganizationLearnerParticipationStatuses.COMPLETED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
     });
 
     const { id: anotherCombinedCourseId } = databaseBuilder.factory.buildCombinedCourse({
@@ -88,7 +88,7 @@ describe('Quest | Integration | Domain | Usecases | findCombinedCourseParticipat
     databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
       organizationLearnerId: learner1.id,
       combinedCourseId: anotherCombinedCourseId,
-      status: OrganizationLearnerParticipationStatuses.COMPLETED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
     });
 
     await databaseBuilder.commit();

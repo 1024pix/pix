@@ -1,5 +1,16 @@
-import type { COMBINED_COURSE_ITEM_TYPES, COURSE_ITEM_TYPES } from './constants.js';
+import type {
+  COMBINED_COURSE_ITEM_TYPES,
+  COURSE_ITEM_TYPES,
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+} from './constants.js';
 
 export type CombinedCourseItemCategory = (typeof COMBINED_COURSE_ITEM_TYPES)[keyof typeof COMBINED_COURSE_ITEM_TYPES];
 
 export type CourseItemType = (typeof COURSE_ITEM_TYPES)[keyof typeof COURSE_ITEM_TYPES];
+
+export type OrganizationLearnerParticipationType =
+  (typeof ORGANIZATION_LEARNER_PARTICIPATION_TYPES)[keyof typeof ORGANIZATION_LEARNER_PARTICIPATION_TYPES];
+
+export type OrganizationLearnerParticipationStatus =
+  (typeof ORGANIZATION_LEARNER_PARTICIPATION_STATUSES)[keyof typeof ORGANIZATION_LEARNER_PARTICIPATION_STATUSES];
