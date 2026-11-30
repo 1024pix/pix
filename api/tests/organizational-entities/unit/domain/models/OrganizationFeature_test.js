@@ -274,6 +274,7 @@ describe('Unit | Organizational Entities | Domain | Model | OrganizationFeature'
     ORGANIZATION_FEATURE.COVER_RATE.key,
     ORGANIZATION_FEATURE.COMPUTE_ORGANIZATION_LEARNER_CERTIFICABILITY.key,
     ORGANIZATION_FEATURE.MULTIPLE_SENDING_ASSESSMENT.key,
+    ORGANIZATION_FEATURE.PARTICIPATION_REMINDER.key,
   ].forEach((featureName) => {
     describe(`#${featureName}`, function () {
       beforeEach(function () {

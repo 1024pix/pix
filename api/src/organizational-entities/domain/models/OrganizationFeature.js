@@ -18,6 +18,7 @@ class OrganizationFeature {
         ORGANIZATION_FEATURE.MULTIPLE_SENDING_ASSESSMENT.key,
         ORGANIZATION_FEATURE.PLACES_MANAGEMENT.key,
         ORGANIZATION_FEATURE.LEARNER_IMPORT.key,
+        ORGANIZATION_FEATURE.PARTICIPATION_REMINDER.key,
       )
       .required(),
     params: Joi.when('featureName', {
@@ -46,6 +47,7 @@ class OrganizationFeature {
             ORGANIZATION_FEATURE.COVER_RATE.key,
             ORGANIZATION_FEATURE.COMPUTE_ORGANIZATION_LEARNER_CERTIFICABILITY.key,
             ORGANIZATION_FEATURE.MULTIPLE_SENDING_ASSESSMENT.key,
+            ORGANIZATION_FEATURE.PARTICIPATION_REMINDER.key,
           ),
           then: Joi.valid(null).optional(),
         },
