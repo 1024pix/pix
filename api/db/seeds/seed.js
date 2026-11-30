@@ -8,6 +8,7 @@ import { complementaryCertificationBuilder } from './data/common/complementary-c
 import { featuresBuilder } from './data/common/feature-builder.js';
 import { knowledgeStateBuilder } from './data/common/knowledge-state-builder.js';
 import { learningContentBuilder } from './data/common/learningcontent-builder.js';
+import { ltiBuilder } from './data/common/lti-builder.js';
 import { organizationBuilder } from './data/common/organization-builder.js';
 import { organizationLearnerImportFormat } from './data/common/organization-learner-import-formats.js';
 import { tagsBuilder } from './data/common/tag-builder.js';
@@ -41,7 +42,10 @@ export async function seed() {
   await organizationLearnerImportFormat({ databaseBuilder });
 
   // ORGANIZATION
-  await organizationBuilder({ databaseBuilder });
+  const organizationIds = await organizationBuilder({ databaseBuilder });
+
+  // LTI
+  await ltiBuilder({ databaseBuilder, organizationIds });
 
   // SCOPE
   if (seedsConfig.context.prescription) {
