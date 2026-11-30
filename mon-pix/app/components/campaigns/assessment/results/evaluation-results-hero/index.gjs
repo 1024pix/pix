@@ -128,10 +128,7 @@ export default class EvaluationResultsHero extends Component {
   <template>
     <div class="evaluation-results-hero">
       <div class="evaluation-results-hero__results">
-        <p class="evaluation-results-hero-results__percent">
-          <strong>{{this.masteryRatePercentage}}<span>%</span></strong>
-          <span>{{t "pages.skill-review.hero.mastery-rate"}}</span>
-        </p>
+
         {{#if this.hasStagesStars}}
           <PixStars
             class="evaluation-results-hero-results__stars"

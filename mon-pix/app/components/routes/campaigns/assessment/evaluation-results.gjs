@@ -73,12 +73,7 @@ export default class EvaluationResults extends Component {
         @hasTrainings={{this.hasTrainings}}
         @showTrainings={{this.showTrainings}}
       />
-      <EvaluationResultsTabs
-        @campaign={{@model.campaign}}
-        @campaignParticipationResult={{@model.campaignParticipationResult}}
-        @questResults={{@model.questResults}}
-        @trainings={{this.trainings}}
-      />
+
     </main>
   </template>
 }
