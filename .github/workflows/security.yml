@@ -306,9 +306,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           MARKDOWN_TABLE: ${{ needs.fetch_results.outputs.markdown }}
           PR: ${{ github.event.pull_request.number }}
+          DEPENDENCYTRACK_URL: ${{ secrets.DEPENDENCYTRACK_URL }}
         run: |
           printf '%s\n' "$MARKDOWN_TABLE" > "$RUNNER_TEMP/body.md"
-          echo "> Les status (pass/warn/fail) sont le résultat des policies appliquées aux différents dépots de code [sur la plateforme Deptrack](https://deptrack.pto2ls.pix.digital/dashboard)." >> "$RUNNER_TEMP/body.md"
+          echo "> Les status (pass/warn/fail) sont le résultat des policies appliquées aux différents dépots de code [sur la plateforme Deptrack]($DEPENDENCYTRACK_URL)." >> "$RUNNER_TEMP/body.md"
           echo "> Pour relancer l’analyse, appliquer le label _security update_" >> "$RUNNER_TEMP/body.md"
           gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --edit-last --create-if-none \
             --body-file "$RUNNER_TEMP/body.md"
