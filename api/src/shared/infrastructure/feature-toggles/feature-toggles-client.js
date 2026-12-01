@@ -175,19 +175,7 @@ export class FeatureTogglesClient {
   }
 
   #getFeatureToggleDefaultValue(featureToggle) {
-    if (this.environment === 'test' && featureToggle.devDefaultValues?.test !== undefined) {
-      return featureToggle.devDefaultValues.test;
-    }
-
-    if (this.environment === 'reviewApp' && featureToggle.devDefaultValues?.reviewApp !== undefined) {
-      return featureToggle.devDefaultValues.reviewApp;
-    }
-
-    if (this.environment === 'development' && featureToggle.devDefaultValues?.development !== undefined) {
-      return featureToggle.devDefaultValues.development;
-    }
-
-    return featureToggle.defaultValue;
+    return featureToggle.devDefaultValues?.[this.environment] ?? featureToggle.defaultValue;
   }
 
   /**
