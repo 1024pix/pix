@@ -248,10 +248,18 @@ describe('Integration | Repository | Credits Lot', function () {
       expect(creditsLots).to.deep.equal([]);
     });
 
-    it('returns the organization lots ordered by activation date with their consumptions', async function () {
+    it('returns the organization lots ordered by expiration date then activation date in descending order, with their consumptions', async function () {
       // given
       const { organization, structure } = databaseBuilder.factory.buildOrganizationWithStructure();
       const { structure: otherStructure } = databaseBuilder.factory.buildOrganizationWithStructure();
+
+      const earlierLot = databaseBuilder.factory.buildCreditsLot({
+        structureId: structure.id,
+        count: 10,
+        reference: 'EARLIER',
+        activationDate: new Date('2026-01-01'),
+        expirationDate: new Date('2027-01-01'),
+      });
 
       const laterLot = databaseBuilder.factory.buildCreditsLot({
         structureId: structure.id,
@@ -260,14 +268,19 @@ describe('Integration | Repository | Credits Lot', function () {
         activationDate: new Date('2026-06-01'),
         expirationDate: new Date('2027-06-01'),
       });
-      const earlierLot = databaseBuilder.factory.buildCreditsLot({
+
+      const lateActivationDateLot = databaseBuilder.factory.buildCreditsLot({
         structureId: structure.id,
-        count: 10,
-        reference: 'EARLIER',
-        activationDate: new Date('2026-01-01'),
-        expirationDate: new Date('2027-01-01'),
+        count: 5,
+        reference: 'LATE_ACTIVATION',
+        activationDate: new Date('2027-01-01'),
+        expirationDate: new Date('2027-06-01'),
       });
-      databaseBuilder.factory.buildCreditsLot({ structureId: otherStructure.id, reference: 'OTHER' });
+
+      databaseBuilder.factory.buildCreditsLot({
+        structureId: otherStructure.id,
+        reference: 'OTHER',
+      });
 
       const firstLearner = databaseBuilder.factory.buildOrganizationLearner({
         organizationId: organization.id,
@@ -298,8 +311,29 @@ describe('Integration | Repository | Credits Lot', function () {
       });
 
       // then
-      expect(creditsLots).to.have.lengthOf(2);
+
+      expect(creditsLots).to.have.lengthOf(3);
       expect(creditsLots[0]).to.deep.equal(
+        domainBuilder.acquisition.buildOrganizationCreditsLot({
+          id: lateActivationDateLot.id,
+          count: 5,
+          reference: 'LATE_ACTIVATION',
+          activationDate: new Date('2027-01-01'),
+          expirationDate: new Date('2027-06-01'),
+          consumptions: [],
+        }),
+      );
+      expect(creditsLots[1]).to.deep.equal(
+        domainBuilder.acquisition.buildOrganizationCreditsLot({
+          id: laterLot.id,
+          count: 5,
+          reference: 'LATER',
+          activationDate: new Date('2026-06-01'),
+          expirationDate: new Date('2027-06-01'),
+          consumptions: [],
+        }),
+      );
+      expect(creditsLots[2]).to.deep.equal(
         domainBuilder.acquisition.buildOrganizationCreditsLot({
           id: earlierLot.id,
           count: 10,
@@ -322,22 +356,15 @@ describe('Integration | Repository | Credits Lot', function () {
           ],
         }),
       );
-      expect(creditsLots[1]).to.deep.equal(
-        domainBuilder.acquisition.buildOrganizationCreditsLot({
-          id: laterLot.id,
-          count: 5,
-          reference: 'LATER',
-          activationDate: new Date('2026-06-01'),
-          expirationDate: new Date('2027-06-01'),
-          consumptions: [],
-        }),
-      );
     });
 
     it('counts consumptions of deleted learners without exposing their names', async function () {
       // given
       const { organization, structure } = databaseBuilder.factory.buildOrganizationWithStructure();
-      const creditsLotId = databaseBuilder.factory.buildCreditsLot({ structureId: structure.id, count: 5 }).id;
+      const creditsLotId = databaseBuilder.factory.buildCreditsLot({
+        structureId: structure.id,
+        count: 5,
+      }).id;
       const deletedLearner = databaseBuilder.factory.buildOrganizationLearner({
         organizationId: organization.id,
         firstName: 'Lucie',

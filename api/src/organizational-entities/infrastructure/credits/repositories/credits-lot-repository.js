@@ -111,7 +111,8 @@ const findAllWithConsumptionsByOrganizationId = async function ({ organizationId
     )
     .join('fct_structures', 'fct_structures.structure_id', 'credits_lots.structure_id')
     .where('fct_structures.organization_id', organizationId)
-    .orderBy([{ column: 'credits_lots.activation_date' }, { column: 'credits_lots.id' }]);
+    .orderBy('credits_lots.expiration_date', 'DESC')
+    .orderBy('credits_lots.activation_date', 'DESC');
 
   if (lots.length === 0) return [];
 

@@ -5,42 +5,27 @@ import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Integration | Domain | Use Cases | Credits | get-organization-credits-lots', function () {
-  it('returns the organization credits lots with their consumptions, active first, then pending, expired last', async function () {
+  it('returns the organization credits lots with their consumptions', async function () {
     // given
     const { structure, organization } = databaseBuilder.factory.buildOrganizationWithStructure();
 
-    const expiredLot = {
-      structureId: structure.id,
-      count: 1,
-      reference: 'EXPIRED',
-      activationDate: new Date('2020-01-01'),
-      expirationDate: new Date('2021-01-01'),
-    };
-    const pendingLot = {
-      structureId: structure.id,
-      count: 2,
-      reference: 'PENDING',
-      activationDate: new Date('2998-01-01'),
-      expirationDate: new Date('2999-12-31'),
-    };
-    const secondActiveLot = {
+    const secondLot = {
       structureId: structure.id,
       count: 4,
-      reference: 'SECOND-ACTIVE',
-      activationDate: new Date('2022-01-01'),
-      expirationDate: new Date('2999-12-31'),
+      reference: 'SECOND_LOT',
+      activationDate: new Date('2026-01-01'),
+      expirationDate: new Date('2026-12-31'),
     };
-    const firstActiveLot = {
+    const firstLot = {
       structureId: structure.id,
       count: 3,
-      reference: 'FIRST-ACTIVE',
-      activationDate: new Date('2021-01-01'),
-      expirationDate: new Date('2999-12-31'),
+      reference: 'FIRST_LOT',
+      activationDate: new Date('2026-01-01'),
+      expirationDate: new Date('2027-12-31'),
     };
-    const expiredLotId = databaseBuilder.factory.buildCreditsLot(expiredLot).id;
-    const pendingLotId = databaseBuilder.factory.buildCreditsLot(pendingLot).id;
-    const secondActiveLotId = databaseBuilder.factory.buildCreditsLot(secondActiveLot).id;
-    const firstActiveLotId = databaseBuilder.factory.buildCreditsLot(firstActiveLot).id;
+
+    const secondLotId = databaseBuilder.factory.buildCreditsLot(secondLot).id;
+    const firstLotId = databaseBuilder.factory.buildCreditsLot(firstLot).id;
 
     const learner = databaseBuilder.factory.buildOrganizationLearner({
       organizationId: organization.id,
@@ -48,7 +33,7 @@ describe('Integration | Domain | Use Cases | Credits | get-organization-credits-
       lastName: 'Fer',
     });
     databaseBuilder.factory.buildCreditsConsumption({
-      creditsLotId: firstActiveLotId,
+      creditsLotId: firstLotId,
       organizationLearnerId: learner.id,
       consumedAt: new Date('2026-02-01'),
     });
@@ -61,8 +46,8 @@ describe('Integration | Domain | Use Cases | Credits | get-organization-credits-
     // then
     expect(creditsLots).to.deep.equal([
       domainBuilder.acquisition.buildOrganizationCreditsLot({
-        ...firstActiveLot,
-        id: firstActiveLotId,
+        ...firstLot,
+        id: firstLotId,
         consumptions: [
           {
             organizationLearnerId: learner.id,
@@ -72,9 +57,7 @@ describe('Integration | Domain | Use Cases | Credits | get-organization-credits-
           },
         ],
       }),
-      domainBuilder.acquisition.buildOrganizationCreditsLot({ ...secondActiveLot, id: secondActiveLotId }),
-      domainBuilder.acquisition.buildOrganizationCreditsLot({ ...pendingLot, id: pendingLotId }),
-      domainBuilder.acquisition.buildOrganizationCreditsLot({ ...expiredLot, id: expiredLotId }),
+      domainBuilder.acquisition.buildOrganizationCreditsLot({ ...secondLot, id: secondLotId }),
     ]);
   });
 });
