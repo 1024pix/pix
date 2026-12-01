@@ -13,6 +13,7 @@ describe('Certification | Results | Unit | Domain | Models | Validators | V2Cert
   const coreResults = {
     pixScore: 512,
     competenceMarks: [{ competenceId: 'recCompetence', level: 4 }],
+    maxReachableLevel: 5,
   };
   const cleaResults = { ...coreResults, hasAcquiredClea: true, cleaBadgeId: 1 };
   const pixPlusResults = { ...coreResults, v2ComplementaryVoletPixBadgeId: 2, v2ComplementaryVoletPixAcquired: true };

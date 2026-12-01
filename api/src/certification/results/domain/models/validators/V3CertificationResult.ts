@@ -2,11 +2,9 @@ import { z } from 'zod';
 
 import { AlgorithmEngineVersion } from '../../../../shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../shared/domain/models/Frameworks.js';
-import { MAX_LEVEL } from '../../constants.ts';
 import { BaseCleaResultsSchema, BaseCoreResultsSchema, BaseSchema } from './CertificationResult.ts';
 
 export const V3CoreResultsSchema = BaseCoreResultsSchema.extend({
-  maxReachableLevel: z.number().max(MAX_LEVEL),
   reachedMeshIndex: z.number().nullable(),
 });
 

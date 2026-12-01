@@ -8,13 +8,14 @@ export function buildV2Results({
   pixPlusV2VoletPixItem,
   pixPlusV2VoletExterneItem,
 }: FullCertificationData): V2Results | null {
-  const { framework, pixScore, competenceMarks } = certificationItem;
+  const { framework, pixScore, competenceMarks, maxReachableLevel } = certificationItem;
 
   if (framework === Frameworks.CLEA) {
     if (!cleaItem) return null;
     return {
       pixScore,
       competenceMarks,
+      maxReachableLevel,
       hasAcquiredClea: cleaItem.hasAcquiredClea,
       cleaBadgeId: cleaItem.cleaBadgeId,
     };
@@ -24,6 +25,7 @@ export function buildV2Results({
     return {
       pixScore,
       competenceMarks,
+      maxReachableLevel,
       v2ComplementaryVoletPixAcquired: pixPlusV2VoletPixItem.v2ComplementaryVoletPixAcquired,
       v2ComplementaryVoletPixBadgeId: pixPlusV2VoletPixItem.v2ComplementaryVoletPixBadgeId,
     };
@@ -33,6 +35,7 @@ export function buildV2Results({
     return {
       pixScore,
       competenceMarks,
+      maxReachableLevel,
       v2ComplementaryVoletPixAcquired: pixPlusV2VoletPixItem.v2ComplementaryVoletPixAcquired,
       v2ComplementaryVoletPixBadgeId: pixPlusV2VoletPixItem.v2ComplementaryVoletPixBadgeId,
       v2EduVoletExterneBadgeId: pixPlusV2VoletExterneItem?.v2EduVoletExterneBadgeId ?? null,
@@ -42,5 +45,6 @@ export function buildV2Results({
   return {
     pixScore,
     competenceMarks,
+    maxReachableLevel,
   };
 }

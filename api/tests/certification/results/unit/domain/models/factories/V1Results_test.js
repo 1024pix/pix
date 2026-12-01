@@ -12,10 +12,10 @@ describe('Certification | Results | Unit | Domain | Models | Factories | V1Resul
       ];
 
       const results = buildV1Results({
-        certificationItem: { framework: Frameworks.CORE, pixScore: 678, competenceMarks },
+        certificationItem: { framework: Frameworks.CORE, pixScore: 678, competenceMarks, maxReachableLevel: 5 },
       });
 
-      expect(results).to.deep.equal({ pixScore: 678, competenceMarks });
+      expect(results).to.deep.equal({ pixScore: 678, competenceMarks, maxReachableLevel: 5 });
     });
   });
 });

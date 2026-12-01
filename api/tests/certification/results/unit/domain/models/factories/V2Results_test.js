@@ -17,18 +17,18 @@ describe('Certification | Results | Unit | Domain | Models | Factories | V2Resul
 
     it('builds CORE results', function () {
       const results = buildV2Results({
-        certificationItem: { framework: Frameworks.CORE, pixScore: 678, competenceMarks },
+        certificationItem: { framework: Frameworks.CORE, pixScore: 678, competenceMarks, maxReachableLevel: 5 },
         cleaItem: null,
         pixPlusV2VoletPixItem: null,
         pixPlusV2VoletExterneItem: null,
       });
 
-      expect(results).to.deep.equal({ pixScore: 678, competenceMarks });
+      expect(results).to.deep.equal({ pixScore: 678, competenceMarks, maxReachableLevel: 5 });
     });
 
     it('builds CLEA results', function () {
       const results = buildV2Results({
-        certificationItem: { framework: Frameworks.CLEA, pixScore: 678, competenceMarks },
+        certificationItem: { framework: Frameworks.CLEA, pixScore: 678, competenceMarks, maxReachableLevel: 5 },
         cleaItem: { certificationCourseId: 111, hasAcquiredClea: true, cleaBadgeId: 999 },
         pixPlusV2VoletPixItem: null,
         pixPlusV2VoletExterneItem: null,
@@ -37,6 +37,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | V2Resul
       expect(results).to.deep.equal({
         pixScore: 678,
         competenceMarks,
+        maxReachableLevel: 5,
         hasAcquiredClea: true,
         cleaBadgeId: 999,
       });
@@ -45,7 +46,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | V2Resul
     [Frameworks.DROIT, Frameworks.PRO_SANTE].forEach((framework) => {
       it(`builds ${framework} results`, function () {
         const results = buildV2Results({
-          certificationItem: { framework, pixScore: 678, competenceMarks },
+          certificationItem: { framework, pixScore: 678, competenceMarks, maxReachableLevel: 5 },
           cleaItem: null,
           pixPlusV2VoletPixItem,
           pixPlusV2VoletExterneItem: null,
@@ -54,6 +55,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | V2Resul
         expect(results).to.deep.equal({
           pixScore: 678,
           competenceMarks,
+          maxReachableLevel: 5,
           v2ComplementaryVoletPixBadgeId: 999,
           v2ComplementaryVoletPixAcquired: true,
         });
@@ -63,7 +65,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | V2Resul
     context('when complementary data is missing', function () {
       it('returns null for CLEA when clea data is missing', function () {
         const results = buildV2Results({
-          certificationItem: { framework: Frameworks.CLEA, pixScore: 678, competenceMarks },
+          certificationItem: { framework: Frameworks.CLEA, pixScore: 678, competenceMarks, maxReachableLevel: 5 },
           cleaItem: null,
           pixPlusV2VoletPixItem: null,
           pixPlusV2VoletExterneItem: null,
@@ -81,7 +83,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | V2Resul
       ].forEach((framework) => {
         it(`returns null for ${framework} when volet pix data is missing`, function () {
           const results = buildV2Results({
-            certificationItem: { framework, pixScore: 678, competenceMarks },
+            certificationItem: { framework, pixScore: 678, competenceMarks, maxReachableLevel: 5 },
             cleaItem: null,
             pixPlusV2VoletPixItem: null,
             pixPlusV2VoletExterneItem: null,
@@ -97,7 +99,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | V2Resul
         context(framework, function () {
           it('builds results with no volet externe', function () {
             const results = buildV2Results({
-              certificationItem: { framework, pixScore: 678, competenceMarks },
+              certificationItem: { framework, pixScore: 678, competenceMarks, maxReachableLevel: 5 },
               cleaItem: null,
               pixPlusV2VoletPixItem,
               pixPlusV2VoletExterneItem: null,
@@ -106,6 +108,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | V2Resul
             expect(results).to.deep.equal({
               pixScore: 678,
               competenceMarks,
+              maxReachableLevel: 5,
               v2ComplementaryVoletPixBadgeId: 999,
               v2ComplementaryVoletPixAcquired: true,
               v2EduVoletExterneBadgeId: null,
@@ -115,7 +118,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | V2Resul
 
           it('builds results with volet externe', function () {
             const results = buildV2Results({
-              certificationItem: { framework, pixScore: 678, competenceMarks },
+              certificationItem: { framework, pixScore: 678, competenceMarks, maxReachableLevel: 5 },
               cleaItem: null,
               pixPlusV2VoletPixItem,
               pixPlusV2VoletExterneItem: {
@@ -128,6 +131,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | V2Resul
             expect(results).to.deep.equal({
               pixScore: 678,
               competenceMarks,
+              maxReachableLevel: 5,
               v2ComplementaryVoletPixBadgeId: 999,
               v2ComplementaryVoletPixAcquired: true,
               v2EduVoletExterneBadgeId: 888,
