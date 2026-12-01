@@ -80,6 +80,8 @@ export function foreignKeyConstraintViolated(err) {
  * @param {string} params.primaryKeyName - example : 'id'
  * @param {Array<object>} params.rows - ⚠️objects must have the same keys. example : [{ id: 1, firstName: 'Lolo', lastName: 'Lapraline' }, { id: 2, firstName: 'Roro', lastName: 'Lapistache' }]
  * @param {number} params.chunkSize - example : 500
+ *
+ * When the table has an `updatedAt` (or `updated_at`) column that the rows do not set, it is set to now().
  */
 export async function batchUpdate({ schema = 'public', tableName, primaryKeyName, rows, chunkSize = 500 }) {
   if (!rows || rows.length === 0) return;
@@ -87,6 +89,8 @@ export async function batchUpdate({ schema = 'public', tableName, primaryKeyName
   const knexConn = DomainTransaction.getConnection();
   const columnTypes = await getColumnTypes(knexConn, tableName, schema);
   const columns = Object.keys(rows[0]);
+  const updatedAtColumn = UPDATED_AT_COLUMNS.find((column) => column in columnTypes);
+  const shouldSetUpdatedAt = updatedAtColumn && !columns.includes(updatedAtColumn);
 
   for (const chunk of chunks(rows, chunkSize)) {
     const values = [];
@@ -98,10 +102,9 @@ export async function batchUpdate({ schema = 'public', tableName, primaryKeyName
       bindings.push(...columns.map((col) => row[col] ?? null));
     }
 
-    const setClause = columns
-      .filter((col) => col !== primaryKeyName)
-      .map((col) => `"${col}" = data."${col}"`)
-      .join(', ');
+    const setAssignments = columns.filter((col) => col !== primaryKeyName).map((col) => `"${col}" = data."${col}"`);
+    if (shouldSetUpdatedAt) setAssignments.push(`"${updatedAtColumn}" = now()`);
+    const setClause = setAssignments.join(', ');
 
     const sql = `UPDATE "${schema}"."${tableName}" AS t
       SET ${setClause}
@@ -115,6 +118,8 @@ export async function batchUpdate({ schema = 'public', tableName, primaryKeyName
     await knexConn.raw(sql, bindings);
   }
 }
+
+const UPDATED_AT_COLUMNS = ['updatedAt', 'updated_at'];
 
 function chunks(items, size) {
   const chunks = [];
