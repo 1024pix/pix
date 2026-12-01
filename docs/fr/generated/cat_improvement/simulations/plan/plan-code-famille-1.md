@@ -11,8 +11,154 @@ Documents liés :
 - [Plan d'analyse](plan-analyse-famille-1.md)
 - [Famille 1](../scenario/famille-1-estimation-capacite.md)
 
+## 0. Reste à faire
+
+Fait : étape 1 (fonctions pures A et B) et étape 2 bis (fonctions pures du rapport) ; détails en section 7 bis.
+
+### 0.1 En attente de l'utilisateur
+
+- [x] Nom du bucket : préfixe **`DIAG_NEXTGEN`** (décidé le 2026-12-02) ; variables, sur le modèle des autres buckets : `DIAG_NEXTGEN_STORAGE_{ACCESS_KEY_ID, SECRET_ACCESS_KEY, ENDPOINT, REGION, BUCKET_NAME}`.
+- [x] Poser ces variables sur `pix-api-review-pr19188` (au 2026-12-02 : aucune variable `DIAG_NEXTGEN*`).
+  - Les poser directement sur `pix-api-review-pr19188`.
+- [x] PR ouverte : [#19188](https://github.com/1024pix/pix/pull/19188) ; review app `pix-api-review-pr19188` (en marche, vérifié le 2026-12-01).
+- [x] Version du référentiel à simuler : **23** (décidé le 2026-12-02).
+- [x] Transférer la version 23 (version, sujets, questions calibrées) de `pix-api-recette` vers `pix-api-review-pr19188`, avec `scripts/transferer-version.sh` (non versionné).
+- [x] Coefficient **c** de H1.5 : 0,5, jugée sur la zone |θ − départ| < 5 (décidé le 2026-12-01).
+- [x] Place de H1.5 : informative (décidé le 2026-12-01).
+
+### 0.2 Code
+
+- [ ] **Étape 2 : bucket S3, UUID, manifestes, reprise** (sections 4.3, 4.5)
+  - [ ] client S3 construit à partir des variables d'environnement (une seule constante pour leurs noms) ;
+  - [ ] dépôt en flux compressé (`zlib.createGzip` → `startUpload`) d'un fichier par cellule et par lot ;
+  - [ ] UUID du lancement (`crypto.randomUUID()`), affiché au démarrage ;
+  - [ ] dépôt du manifeste au démarrage, puis à la fin (`completeManifest`), et en cas d'erreur (`interrompue`) ;
+  - [ ] reprise `--resumeSimulationId` : `listFiles`, lots déjà déposés sautés, `markManifestResumed` ;
+  - [ ] test : deux lancements de même plan, UUID différents, mêmes passations.
+- [ ] **Étape 2 bis : effets du rapport** (section 4.6)
+  - [ ] `report-simulations/index.js` : lit tous les `manifest.json`, dépose `rapport/index.json` et `rapport/index.html` ;
+  - [ ] appel à la fin de chaque lancement de simulation et d'analyse.
+- [ ] **Étape 3 : script de simulation** (section 4.2)
+  - [ ] `simulate-capacity-estimation/index.js` avec `Script` / `ScriptRunner` : `--versionId`, `--plan`, `--from`, `--to`, `--kind`, `--fromAnalysisId`, `--resumeSimulationId`, `--workers`, `--smokeTest` ;
+  - [ ] chargement unique de la version et des questions calibrées ; dépôt de `plan.json` et `banque.json` ;
+  - [ ] boucle cellules × passations, avec `simulatePassation` et `toPassationRecord` ;
+  - [ ] suivi sur la sortie d'erreur (passations faites, durée moyenne, temps restant) ;
+  - [ ] empreinte SHA-256 du plan ; commit déployé (variable fournie par Scalingo : à vérifier).
+- [ ] **Étape 4 : début de l'analyse** (section 5)
+  - [ ] `jstat` en `dependencies` de `api/package.json` ;
+  - [ ] `analyse-capacity-estimation/index.js` : `--simulationIds`, `--stage` ; vérification même plan et même version ;
+  - [ ] lecture en flux des `.jsonl.gz` sur le bucket ; `features.js` ; contrôles préalables (règle d'écart, longueur).
+- [ ] **Étape 5 : parallélisme** : `worker_threads`, un lot de cellules par worker ; chaque worker dépose ses fichiers.
+- [ ] **Étape 6 : statistiques et décisions** : `statistics.js`, `cell-statistics.js`, `decisions.js`, `departure-effect.js`, `thresholds.js` ; analyse intermédiaire → `cellules-a-completer.json`.
+- [ ] **Étape 7 : temps 2** : lecture de `cellules-a-completer.json` sur le bucket (`--fromAnalysisId`), `selectCells`.
+- [ ] **Étape 8 : résultats** : `chart-data.js`, `resultats.json`, `rapport.html` (Vega-Lite), synthèse dans la fiche de la famille 1.
+
+### 0.3 À vérifier
+
+- [ ] Scalingo n'installe pas les `devDependencies` en production.
+- [ ] Variable d'environnement qui donne le commit déployé.
+- [x] Nom de la review app : `pix-api-review-pr19188`.
+- [ ] Taille de conteneur adaptée (durée, mémoire, cœurs), mesurée à l'essai.
+
+## 0 bis. Commandes à lancer
+
+- **Provisoires** : les scripts `index.js` n'existent pas encore (étapes 2 à 8) ; options reprises des sections 4.2 et 5.
+- Toutes les commandes se lancent depuis la racine du dépôt, en local ; les scripts tournent sur la review app.
+
+### Préparation (une fois)
+
+```bash
+RA=pix-api-review-pr19188                         # PR #19188
+PLAN=docs/fr/generated/cat_improvement/simulations/plan/configurations/plan-famille-1.json
+SCRIPTS=scripts/simulations                       # chemin dans le conteneur (racine = api/)
+
+# Variables du bucket posées ?
+scalingo --app $RA env | grep DIAG_NEXTGEN_STORAGE
+
+# Version à simuler et nombre de questions calibrées
+scalingo --app $RA pgsql-console
+#   SELECT id, scope, status FROM certification_versions WHERE scope = 'CORE' ORDER BY id;
+#   SELECT "versionId", count(*) FROM "certification-frameworks-challenges"
+#     WHERE difficulty IS NOT NULL AND discriminant IS NOT NULL GROUP BY "versionId";
+VERSION_ID=23                                     # décidé le 2026-12-02
+
+# Pour télécharger depuis le bucket (AWS CLI ou équivalent)
+BUCKET=<nom du bucket>
+ENDPOINT=<url du point d'accès S3>
+LOCAL=docs/fr/generated/cat_improvement/simulations/resultats/famille-1
+```
+
+### Test (essai, étapes E1 et E2)
+
+```bash
+# 1. Essai : 3 cellules × 10 passations, au premier plan pour voir les erreurs
+scalingo --app $RA run --size M --file $PLAN \
+  node $SCRIPTS/simulate-capacity-estimation/index.js \
+  --versionId $VERSION_ID --plan /tmp/uploads/plan-famille-1.json --kind essai --smokeTest
+ESSAI_ID=<UUID affiché au démarrage>
+
+# 2. Contrôles préalables sur l'essai
+scalingo --app $RA run --size M \
+  node $SCRIPTS/analyse-capacity-estimation/index.js --simulationIds $ESSAI_ID --stage intermediaire
+ANALYSE_ESSAI_ID=<UUID affiché>
+
+# 3. Rapport (déjà régénéré à la fin de chaque lancement ; à relancer au besoin)
+scalingo --app $RA run node $SCRIPTS/report-simulations/index.js
+
+# 4. Récupération : manifeste, banque (E2), rapport
+aws s3 cp s3://$BUCKET/simulations/$ESSAI_ID/ $LOCAL/essai/ --recursive \
+  --exclude "passations/*" --endpoint-url $ENDPOINT
+aws s3 cp s3://$BUCKET/analyses/$ANALYSE_ESSAI_ID/ $LOCAL/essai/analyse/ --recursive --endpoint-url $ENDPOINT
+aws s3 cp s3://$BUCKET/rapport/ $LOCAL/rapport/ --recursive --endpoint-url $ENDPOINT
+```
+
+- **À lire après l'essai** : durée par passation (pour choisir la taille et `--workers`), `banque.json` (questions faciles dans au moins 7 compétences), contrôles préalables, courbes de pente (pour fixer c).
+
+### Vraie simulation (étapes E3 à E6)
+
+```bash
+# 1. Temps 1 : passations 0 à 200, en arrière-plan
+scalingo --app $RA run --detached --size XL --file $PLAN \
+  node $SCRIPTS/simulate-capacity-estimation/index.js \
+  --versionId $VERSION_ID --plan /tmp/uploads/plan-famille-1.json --kind temps-1 --from 0 --to 200
+scalingo --app $RA logs -f                      # UUID du lancement et avancement
+TEMPS_1_ID=<UUID>
+
+# 1 bis. Si le conteneur s'arrête : reprise sous le même UUID
+scalingo --app $RA run --detached --size XL --file $PLAN \
+  node $SCRIPTS/simulate-capacity-estimation/index.js \
+  --versionId $VERSION_ID --plan /tmp/uploads/plan-famille-1.json --kind temps-1 --from 0 --to 200 \
+  --resumeSimulationId $TEMPS_1_ID
+
+# 2. Analyse intermédiaire : cellules indécises
+scalingo --app $RA run --detached --size L \
+  node $SCRIPTS/analyse-capacity-estimation/index.js --simulationIds $TEMPS_1_ID --stage intermediaire
+ANALYSE_INTERMEDIAIRE_ID=<UUID>
+
+# 3. Temps 2 : complément à 500 passations pour ces cellules seulement
+scalingo --app $RA run --detached --size XL --file $PLAN \
+  node $SCRIPTS/simulate-capacity-estimation/index.js \
+  --versionId $VERSION_ID --plan /tmp/uploads/plan-famille-1.json --kind temps-2 --from 200 --to 500 \
+  --fromAnalysisId $ANALYSE_INTERMEDIAIRE_ID
+TEMPS_2_ID=<UUID>
+
+# 4. Analyse finale
+scalingo --app $RA run --detached --size L \
+  node $SCRIPTS/analyse-capacity-estimation/index.js \
+  --simulationIds $TEMPS_1_ID,$TEMPS_2_ID --stage finale
+ANALYSE_FINALE_ID=<UUID>
+
+# 5. Récupération des résultats (JSON, page HTML) et du rapport
+aws s3 cp s3://$BUCKET/analyses/$ANALYSE_FINALE_ID/ $LOCAL/finale/ --recursive --endpoint-url $ENDPOINT
+aws s3 cp s3://$BUCKET/rapport/ $LOCAL/rapport/ --recursive --endpoint-url $ENDPOINT
+```
+
+- **Après l'analyse finale** : reporter la synthèse et `ANALYSE_FINALE_ID` dans la fiche de la famille 1 ; la famille 2 citera cet UUID (`referenceAnalysisId`).
+- **Tailles** (`M`, `L`, `XL`) : indicatives, à ajuster selon l'essai.
+
 ## Sommaire
 
+0. [Reste à faire](#0-reste-à-faire) · [Commandes à lancer](#0-bis-commandes-à-lancer)
 1. [Choix](#1-choix)
 2. [Vue d'ensemble](#2-vue-densemble)
 3. [Partie A : configuration de simulation, en mémoire](#3-partie-a--configuration-de-simulation-en-mémoire)
@@ -28,7 +174,7 @@ Documents liés :
 ## 1. Choix
 
 - **Tout en Node** ; analyse avec `jstat` et courbes en page HTML (décidé le 2026-11-30).
-- **Simulation et analyse exécutées sur la review app Scalingo** (décidé le 2026-11-30) ; résultats des simulations **et** de l'analyse déposés sur le seau S3 :
+- **Simulation et analyse exécutées sur la review app Scalingo** (décidé le 2026-11-30) ; résultats des simulations **et** de l'analyse déposés sur le bucket S3 :
   - base : celle de la review app (`DATABASE_URL`, déjà lue par l'API) ;
   - version du référentiel : **paramètre du script** (`--versionId`).
 - **Script plutôt que la route `POST /api/scenario-simulator`.** Il appelle **le même usecase** `simulateFlashAssessmentScenario`, avec des dépendances injectées :
@@ -37,7 +183,7 @@ Documents liés :
   - compétence de chaque question disponible, pour contrôler la règle d'écart ;
   - questions chargées **une fois** ; pas de requête en base par passation.
 - **Aucun résultat conservé sur la review app** (décidé le 2026-11-30) : ni fichier sur le disque du conteneur, ni table en base.
-  - Passations, banque, résultats d'analyse : produits en mémoire et envoyés **en flux** directement sur le seau S3.
+  - Passations, banque, résultats d'analyse : produits en mémoire et envoyés **en flux** directement sur le bucket S3.
   - Seule entrée sur le disque : le fichier de plan envoyé par `scalingo run --file` (`/tmp/uploads/`), lu au démarrage.
 - **Aucune écriture de version en base** : la configuration de la famille 1 remplace en mémoire celle de la version chargée (partie A).
   - Le usecase ne se sert de la version que pour sa configuration et son identifiant (questions calibrées) : vérifié.
@@ -52,7 +198,7 @@ Documents liés :
 | C | Contrôles, indicateurs, tests, courbes ; lit les passations sur S3, y dépose ses résultats | Review app (`scalingo run`), après la mise à disposition des résultats | `api/scripts/simulations/analyse-capacity-estimation/` |
 
 - **Pourquoi l'analyse est dans l'API** : `docs/fr/generated/` est ignoré par git, donc absent de la review app.
-- **En local** : seulement le téléchargement des fichiers finaux (JSON et page HTML) depuis le seau, pour les lire.
+- **En local** : seulement le téléchargement des fichiers finaux (JSON et page HTML) depuis le bucket, pour les lire.
 
 - **Copie sur le poste de l'utilisateur**, pour la lecture : `docs/fr/generated/cat_improvement/simulations/resultats/famille-1/` (ignoré par git). Rien n'est gardé sur la review app.
 - **Style** : fonctions pures pour tout le calcul ; base, fichiers, stockage, console et variables d'environnement isolés dans une couche fine.
@@ -148,16 +294,17 @@ Documents liés :
 - **Parallélisme :** `worker_threads`, un lot de cellules par worker ; version et questions transmises aux workers (pas de requête en base dans les workers).
 - **Suivi** (sortie d'erreur, pour ne pas mêler aux résultats) : passations faites, durée moyenne, temps restant estimé.
 
-### 4.3 Dépôt des résultats sur un seau S3
+### 4.3 Dépôt des résultats sur un bucket S3
 
-- **Décision (2026-11-30) :** résultats écrits sur un seau S3 (un conteneur `scalingo run` a un disque éphémère).
+- **Décision (2026-11-30) :** résultats écrits sur un bucket S3 (un conteneur `scalingo run` a un disque éphémère).
 - **Client :** `S3ObjectStorageProvider.createClient(...)` de l'API (`src/shared/storage/`), déjà utilisé par d'autres exports.
   - `startUpload({ filename, readableStream })` : dépôt en flux du fichier compressé ;
   - `listFiles()` : fichiers déjà déposés, pour la reprise ;
   - `readFile({ key })` : lecture des passations par l'analyse, sur la review app.
-- **Variables d'environnement de la review app** (noms proposés, sur le modèle des autres seaux de `config/config.js`) :
-  - `SIMULATION_STORAGE_ACCESS_KEY_ID`, `SIMULATION_STORAGE_SECRET_ACCESS_KEY` ;
-  - `SIMULATION_STORAGE_ENDPOINT`, `SIMULATION_STORAGE_REGION`, `SIMULATION_STORAGE_BUCKET_NAME`.
+- **Variables d'environnement de la review app** (noms proposés, sur le modèle des autres buckets de `config/config.js`) :
+  - `DIAG_NEXTGEN_STORAGE_ACCESS_KEY_ID`, `DIAG_NEXTGEN_STORAGE_SECRET_ACCESS_KEY` ;
+  - `DIAG_NEXTGEN_STORAGE_ENDPOINT`, `DIAG_NEXTGEN_STORAGE_REGION`, `DIAG_NEXTGEN_STORAGE_BUCKET_NAME`.
+  - Préfixe `DIAG_NEXTGEN` décidé le 2026-12-02 ; suffixes repris du modèle des autres buckets.
   - Lues dans la couche d'effets du script, pas dans `config/config.js` (code de POC).
 - **Clés des fichiers :** rangées par UUID de lancement (section 4.5) : `simulations/<simulationId>/passations/<cellKey>_passations-<début>-<fin>.jsonl.gz`.
   - Un fichier par cellule et par lot, déposé dès qu'il est fini.
@@ -168,7 +315,7 @@ Documents liés :
 - **Lancement :** `scalingo --app <review app> run --detached --size <taille> --file plan-famille-1.json node scripts/simulations/simulate-capacity-estimation/index.js --versionId <id> --plan /tmp/uploads/plan-famille-1.json --kind temps-1 --from 0 --to 200`.
   - Le script affiche l'UUID du lancement dès le démarrage, et le dépose dans le manifeste.
 - **Résultats de l'analyse** : déposés sous `analyses/<analysisId>/` (voir la partie C).
-- **Récupération en local** : téléchargement des seuls fichiers d'analyse (JSON, page HTML) depuis le seau, avec l'outil de son choix ; copie vers `resultats/famille-1/`.
+- **Récupération en local** : téléchargement des seuls fichiers d'analyse (JSON, page HTML) depuis le bucket, avec l'outil de son choix ; copie vers `resultats/famille-1/`.
 
 ### 4.4 Format enregistré
 
@@ -197,7 +344,7 @@ Décidé le 2026-12-01.
   - une analyse cite les lancements de simulation qu'elle lit (`--simulationIds`) ;
   - la famille 2 cite l'analyse finale de la famille 1 (`referenceAnalysisId`), d'où elle tire le paramétrage retenu et les passations de référence.
 - **Reprise d'un lancement interrompu** : `--resumeSimulationId` garde l'UUID d'origine ; un nouveau lancement n'est créé que pour un nouveau travail.
-- **Rangement sur le seau :**
+- **Rangement sur le bucket :**
 
 ```
 simulations/<simulationId>/manifest.json
@@ -228,7 +375,7 @@ rapport/index.html
 
 ### 4.6 Rapport des simulations et des résultats
 
-Décidé le 2026-12-01 : JSON et page HTML sur le seau.
+Décidé le 2026-12-01 : JSON et page HTML sur le bucket.
 
 - **Script** `api/scripts/simulations/report-simulations/index.js`, sur la review app :
   - lit tous les `manifest.json` sous `simulations/` et `analyses/` ;
@@ -240,12 +387,13 @@ Décidé le 2026-12-01 : JSON et page HTML sur le seau.
   - les incohérences : lancement `en-cours` depuis longtemps (probablement interrompu), analyse qui cite un lancement absent.
 - **Page HTML** : tableau filtrable (plan, type, statut), lien de chaque UUID vers les UUID liés ; un seul fichier, données JSON intégrées, comme les pages de résultats.
 - **Fonctions pures** (`report.js`) : `buildReportIndex(manifests)`, `findInconsistencies(index, now)`.
+- **Exemple** (données fictives, produit par les vraies fonctions) : [exemples/rapport/](../exemples/rapport/README.md).
 
 ## 5. Partie C : analyser
 
-- **Exécution sur la review app** (décidé le 2026-11-30), une fois les passations déposées sur le seau :
-  - lit les fichiers `.jsonl.gz` sur le seau (`listFiles`, `readFile`), en flux ;
-  - dépose ses résultats sur le seau, sous `analyses/<analysisId>/`, avec son manifeste (section 4.5).
+- **Exécution sur la review app** (décidé le 2026-11-30), une fois les passations déposées sur le bucket :
+  - lit les fichiers `.jsonl.gz` sur le bucket (`listFiles`, `readFile`), en flux ;
+  - dépose ses résultats sur le bucket, sous `analyses/<analysisId>/`, avec son manifeste (section 4.5).
 - **Node**, avec `jstat` pour les quantiles des lois de Student et bêta.
   - `jstat` n'est pas dans les dépendances de l'API : ajouté en `dependencies` (décidé le 2026-12-01 ; et non `devDependencies`, que Scalingo n'installerait pas en production) dans `api/package.json`, sur la branche de POC.
   - Seuls imports de l'API : le client S3 (`S3ObjectStorageProvider`) et `Script` / `ScriptRunner`.
@@ -259,18 +407,22 @@ Décidé le 2026-12-01 : JSON et page HTML sur le seau.
 | `cell-statistics.js` | `summarizeCell(passationFeatures)` | Statistiques d'une cellule : biais, p₁, couverture, EQM, pente moyenne (I5) et pente moyenne par question |
 | `decisions.js` | `buildCellVerdicts(cellStatistics, thresholds)`, `isUndecidedCell(cellStatistics, thresholds)`, `findHeldCapacityRange(verdictsByCapacity)`, `chooseRetainedSetting(settingSummaries)` | Réussite par hypothèse, cellules indécises, plage tenue, paramétrage retenu |
 | `departure-effect.js` | `computeDepartureSpread(meanErrorsByDeparture)` | I4 |
+| `failure-summary.js` | `summarizeByFailureCount(cellSummaries, capacityStep)`, `toCapacityRanges(capacities, step)` | Résumé en tête : cellules par nombre d'hypothèses en échec (ajouté le 2026-12-01) |
 | `chart-data.js` | `buildChartData(cellStatistics)` | Données des courbes, au format attendu par la page HTML |
 
-- **Seuils** dans un seul fichier `thresholds.js` : biais 0,25 ; 80 % à ±1 ; couverture 90–98 % ; écart de départ 0,25 ; c (H1.5) `null` tant qu'il n'est pas défini ; risque 5 %.
-  - Avec c à `null`, H1.5 n'est pas jugée ; I5 est calculé et tracé quand même.
-- **Effets :** lecture des `.jsonl.gz` depuis le seau en flux (`zlib`, `readline`), dépôt des fichiers produits sur le seau ; aucun fichier écrit sur le disque de la review app.
+- **Exemple** (vrai algorithme, banque synthétique) : [exemples/resultats/](../exemples/resultats/README.md) ; ses fonctions pures préfigurent les modules ci-dessus.
+- **Seuils** dans un seul fichier `thresholds.js` : biais 0,25 ; 80 % à ±1 ; couverture 90–98 % ; écart de départ 0,25 ; c (H1.5) 0,5 ; écart maximal départ–θ pour juger H1.5 : 5, exclu (`slopeMaxStartDistance`) ; risque 5 %.
+  - `isInSlopeZone(cell, slopeMaxStartDistance)` dans `decisions.js` : |`capacity` − `initialCapacity`| < 5 ; hors zone, verdict H1.5 = `null`.
+  - H1.5 est informative (décidé le 2026-12-01) : jugée et affichée, jamais utilisée par `chooseRetainedSetting`.
+  - Sur les courbes de I5 : ligne à 0,5 et zone |θ − départ| < 5 marquée.
+- **Effets :** lecture des `.jsonl.gz` depuis le bucket en flux (`zlib`, `readline`), dépôt des fichiers produits sur le bucket ; aucun fichier écrit sur le disque de la review app.
   - Les passations ne sont pas gardées en mémoire : chaque passation est résumée à la lecture (`features.js`), seules les lignes résumées restent.
 - **Deux étapes (`--stage`) :**
-  - `intermediaire` → `analyses/<analysisId>/cellules-a-completer.json` ; le script de simulation le lit **directement sur le seau** au temps 2 (`--fromAnalysisId`) ;
+  - `intermediaire` → `analyses/<analysisId>/cellules-a-completer.json` ; le script de simulation le lit **directement sur le bucket** au temps 2 (`--fromAnalysisId`) ;
   - `finale` → `analyses/<analysisId>/resultats.json` et page interactive `analyses/<analysisId>/rapport.html`, construite à partir de ce JSON ; synthèse à reporter dans la famille 1, avec l'`analysisId`.
 - **Lancement :** `scalingo --app <review app> run --detached --size <taille> node scripts/simulations/analyse-capacity-estimation/index.js --simulationIds <uuid-temps-1>,<uuid-temps-2> --stage finale`.
 - **Page HTML des courbes :**
-  - un seul fichier, téléchargé depuis le seau et ouvert en local dans le navigateur ;
+  - un seul fichier, téléchargé depuis le bucket et ouvert en local dans le navigateur ;
   - données en JSON intégrées dans la page ;
   - courbes interactives (survol, filtres) tracées par Vega-Lite, chargé depuis un CDN (version fixée) ;
   - une section par indicateur (I1 à I5), avec un filtre par départ et par `variationPercent` ;
@@ -305,10 +457,10 @@ Décidé le 2026-12-01 : JSON et page HTML sur le seau.
 | Ordre | Tâche | Débloque |
 |---|---|---|
 | 1 | A et B : fonctions pures et tests | — |
-| 2 | B : dépôt sur le seau S3, UUID et manifestes, reprise (4.3, 4.5) ; création du seau et des variables sur la review app | — |
+| 2 | B : dépôt sur le bucket S3, UUID et manifestes, reprise (4.3, 4.5) ; création du bucket et des variables sur la review app | — |
 | 2 bis | Rapport des simulations et des résultats (4.6) | — |
 | 3 | B : effets ; essai sur la review app (`--smokeTest`), `banque.json` | E1, E2 |
-| 4 | C : lecture sur le seau, `features.js`, contrôles préalables ; ajout de `jstat` aux dépendances | Lecture de l'essai |
+| 4 | C : lecture sur le bucket, `features.js`, contrôles préalables ; ajout de `jstat` aux dépendances | Lecture de l'essai |
 | 5 | B : parallélisme, reprise ; temps 1 | E3 |
 | 6 | C : statistiques, décisions, analyse intermédiaire | E4 |
 | 7 | B : temps 2 | E5 |
@@ -327,13 +479,13 @@ Décidé le 2026-12-01 : JSON et page HTML sur le seau.
   - **`initialCapacity`** de la cellule devient `defaultCandidateCapacity` dans la configuration ; `simulatePassation` passe au usecase les valeurs de la configuration de la cellule (départ, `variationPercent`, longueur) ;
   - **`createChallengePicker`** : liste vide → `undefined` sans tirage (l'original tire quand même) ; sans effet, la simulation s'arrête dans les deux cas ;
   - **`toPassationRecord`** reçoit aussi `simulationId`, `planName`, `versionId` (format de la section 4.4).
-- **Prochaine étape** : étape 2 (seau S3, UUID, dépôt des manifestes, reprise) ; attend les noms des variables du seau.
+- **Prochaine étape** : étape 2 (bucket S3, UUID, dépôt des manifestes, reprise) ; noms des variables connus (`DIAG_NEXTGEN_STORAGE_*`), plus rien n'attend.
 
 - **Étape 2 bis, fonctions pures faites (2026-12-01)** : rapport des simulations, et manifestes dont il dépend (24 tests mocha de plus, lint passé).
   - `api/scripts/simulations/shared/manifests.js` : `buildSimulationManifest`, `buildAnalysisManifest`, `completeManifest`, `markManifestResumed`, `getRunId` ; partagé par la simulation, l'analyse et le rapport.
   - `api/scripts/simulations/report-simulations/report.js` : `buildReportIndex` (liens dans les deux sens : lu par, a déclenché, sert de référence à), `findInconsistencies`, `buildReport` (contenu de `rapport/index.json`).
   - `api/scripts/simulations/report-simulations/report-html.js` : `renderReportHtml` (page autonome, filtres plan / type / statut, ancre par UUID, JSON intégré et protégé).
-  - **Reste à faire** : couche d'effets (lecture des manifestes et dépôt sur le seau), avec l'étape 2.
+  - **Reste à faire** : couche d'effets (lecture des manifestes et dépôt sur le bucket), avec l'étape 2.
 - **Écarts au plan (étape 2 bis)** :
   - **reprise** : le plan cite `resumedFrom`, mais une reprise garde l'UUID d'origine ; remplacé par `resumedAt` (liste des dates de reprise), posé par `markManifestResumed` ;
   - **incohérences** ajoutées : versions différentes dans une même analyse ; analyse de référence ou analyse intermédiaire de départ absentes ;
@@ -349,14 +501,14 @@ Décidé le 2026-12-01 : JSON et page HTML sur le seau.
 
 ## 9. Questions ouvertes
 
-- **Seau S3** : créé par l'utilisateur, qui pose aussi les variables sur la review app ; **noms des variables à recevoir** (ceux de la section 4.3 sont provisoires).
+- **Bucket S3** : créé par l'utilisateur, qui pose aussi les variables sur la review app ; préfixe `DIAG_NEXTGEN` (2026-12-02), variables en section 4.3.
   - En attendant, les noms sont regroupés dans une seule constante du script, faciles à changer.
 - **Hypothèse non vérifiée** : Scalingo n'installe pas les `devDependencies` en production ; d'où `jstat` en `dependencies`.
 
 Décidé le 2026-11-30 :
 
 - fichier de plan de simulation (section 3.1) ;
-- résultats sur un seau S3 (section 4.3) ;
+- résultats sur un bucket S3 (section 4.3) ;
 - scripts de simulation dans `api/scripts/simulations/`, sur la branche de POC.
 
 Décidé le 2026-12-01 :
@@ -368,23 +520,34 @@ Décidé le 2026-12-01 :
 
 ## Changelog
 
+- **2026-12-02** : « seau » remplacé par « bucket ».
+- **2026-12-02** : bucket : préfixe `DIAG_NEXTGEN` ; variables `DIAG_NEXTGEN_STORAGE_*` (sections 0, 0 bis, 4.3, 9).
+- **2026-12-02** : version du référentiel : 23 (section 0 et commandes).
+- **2026-12-01** : module `failure-summary.js` (résumé par nombre d'hypothèses en échec).
+- **2026-12-01** : lien vers l'exemple de résultats (partie C).
+- **2026-12-01** : lien vers l'exemple de rapport (section 4.6).
+- **2026-12-01** : H1.5 informative (décision de l'utilisateur) : hors de la règle d'acceptation et du choix du paramétrage.
+- **2026-12-01** : c = 0,5 et zone de H1.5 (`slopeMaxStartDistance` = 5, exclu ; `isInSlopeZone`).
+- **2026-12-01** : c = 0,4 dans `thresholds.js` ; H1.5 jugée mais hors du choix du paramétrage tant que sa place n'est pas décidée.
+- **2026-12-01** : PR #19188 et review app `pix-api-review-pr19188` renseignées (sections 0 et 0 bis) ; constat : variables du bucket pas encore posées.
+- **2026-12-01** : ajout en tête du reste à faire (section 0 : attentes, code par étape, vérifications) et des commandes à lancer pour l'essai et la vraie simulation (section 0 bis, provisoires).
 - **2026-12-01** : étape 2 bis, fonctions pures (manifestes, rapport, page HTML) ; écarts au plan notés en section 7 bis.
 - **2026-12-01** : étape 1 réalisée (fonctions pures A et B, tests) ; section 7 bis (avancement, écarts au plan) ; statut mis à jour.
 - **2026-12-01** : **correction** : le niveau des acquis est retiré de `banque.json` (θ_seuil se calcule sur la difficulté calibrée).
 - **2026-12-01** : `banque.json` enrichi de l'acquis et de son niveau (besoin de θ_seuil, famille 3).
-- **2026-12-01** : UUID par lancement de simulation et par lancement d'analyse ; liens entre lancements par UUID ; manifestes ; rangement du seau par UUID ; rapport des simulations et des résultats (JSON et page HTML) ; paramètres `--fromAnalysisId`, `--resumeSimulationId`, `--kind`, `--simulationIds` (sections 4.2 à 4.6, 5, 6, 7).
+- **2026-12-01** : UUID par lancement de simulation et par lancement d'analyse ; liens entre lancements par UUID ; manifestes ; rangement du bucket par UUID ; rapport des simulations et des résultats (JSON et page HTML) ; paramètres `--fromAnalysisId`, `--resumeSimulationId`, `--kind`, `--simulationIds` (sections 4.2 à 4.6, 5, 6, 7).
 - **2026-12-01** : décisions : `jstat` en `dependencies` de l'API ; garde-fou sur l'aléa ajouté aux tests.
 - **2026-12-01** : vérification finale : statut mis à jour ; deux questions restées sans réponse ajoutées (`jstat`, garde-fou sur l'aléa).
 - **2026-11-30** : `skillId` ajouté au format enregistré (besoin de la famille 2).
 - **2026-11-30** : `planName` retiré de la graine, pour apparier aussi les familles 1 et 2 (décision de la famille 2).
-- **2026-11-30** : aucun résultat conservé sur la review app : tout est envoyé en flux sur le seau S3 (section 1, 4.3, partie C).
-- **2026-11-30** : analyse exécutée sur la review app après le dépôt des passations ; elle lit et dépose ses résultats sur le seau S3. Code de l'analyse déplacé dans `api/scripts/simulations/analyse-capacity-estimation/` (le dossier `docs/fr/generated/` n'est pas déployé) ; `jstat` à ajouter aux `dependencies` de l'API ; tests en mocha.
+- **2026-11-30** : aucun résultat conservé sur la review app : tout est envoyé en flux sur le bucket S3 (section 1, 4.3, partie C).
+- **2026-11-30** : analyse exécutée sur la review app après le dépôt des passations ; elle lit et dépose ses résultats sur le bucket S3. Code de l'analyse déplacé dans `api/scripts/simulations/analyse-capacity-estimation/` (le dossier `docs/fr/generated/` n'est pas déployé) ; `jstat` à ajouter aux `dependencies` de l'API ; tests en mocha.
 - **2026-11-30** : sorties de l'analyse : `resultats-famille-1.json` et page HTML interactive (plus de CSV ni de Markdown).
 - **2026-11-30** : I7 supprimé : `getStabilizationQuestion` remplacé par `getMeanSlope` (I5).
 - **2026-11-30** : I5 (`getMeanSlope`) et coefficient c à `null` dans `thresholds.js`.
 - **2026-11-30** : graine indépendante du paramétrage (θ réel et numéro de passation seulement) pour apparier les paramétrages (C4).
-- **2026-11-30** : seau S3 et variables créés par l'utilisateur ; noms des variables à recevoir.
-- **2026-11-30** : décisions : fichier de plan de simulation, résultats sur un seau S3 (section 4.3 réécrite : client, variables, clés, reprise, lancement), scripts dans `api/scripts/simulations/`.
+- **2026-11-30** : bucket S3 et variables créés par l'utilisateur ; noms des variables à recevoir.
+- **2026-11-30** : décisions : fichier de plan de simulation, résultats sur un bucket S3 (section 4.3 réécrite : client, variables, clés, reprise, lancement), scripts dans `api/scripts/simulations/`.
 - **2026-11-30** : fichier JSON de plan de simulation (grille et surcharges de configuration) passé en paramètre, à la place d'un tableau de configurations (section 3) ; réutilisable pour les familles 2 et 3.
 - **2026-11-30** : version du référentiel en paramètre et script exécuté sur la review app : la partie A ne crée plus de version en base (configuration remplacée en mémoire) ; ajout de la récupération des résultats (4.3) ; ajout de `chooseRetainedSetting`.
 - **2026-11-30** : tout en Node : partie C réécrite (`jstat`, page HTML de courbes, tests `node:test`).

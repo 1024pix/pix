@@ -29,7 +29,7 @@ Documents liés :
 
 - **Cellule** c = (profil P, θ réel).
 - **Positions imposées** : K = {4, 9, 14, 19}.
-- **Acquis du profil** : S_P (acquis résolus à partir du profil fourni, enregistrés dans le plan déposé sur le seau).
+- **Acquis du profil** : S_P (acquis résolus à partir du profil fourni, enregistrés dans le plan déposé sur le bucket).
 - Pour la passation i de la cellule c :
   - eᵢ = θ̂ᵢ − θ (famille 2) ; e'ᵢ = θ̂'ᵢ − θ (famille 1, même θ, même numéro de passation, paramétrage retenu) ;
   - dᵢ = \|eᵢ\| − \|e'ᵢ\| : coût de la passation, appariée ;
@@ -76,13 +76,13 @@ Après le temps 1 (N = 200).
 
 - **Cellule indécise** : l'IC de d̄ contient 0,1, ou l'IC de la couverture contient 90 % ou 98 %.
   - H2.1 ne rend jamais une cellule indécise : une position non servie est un échec constaté.
-- **Sorties**, déposées sur le seau :
+- **Sorties**, déposées sur le bucket :
   - les cellules de la famille 2 à compléter ;
   - les cellules de la famille 1 (paramétrage retenu, même θ) à compléter pour garder l'appariement, si elles sont restées à 200.
 
 ## 6. Livrables
 
-- **Résultats en JSON** (`analyses/<analysisId>/resultats.json`, rangés sous l'UUID de l'analyse finale), déposés sur le seau :
+- **Résultats en JSON** (`analyses/<analysisId>/resultats.json`, rangés sous l'UUID de l'analyse finale), déposés sur le bucket :
   - une entrée par cellule : I1 (global et par position), d̄ et son IC, couverture et son IC, I4, I5 par cause, réussite par hypothèse ;
   - une entrée par profil : acceptable ou non, plage tenue, critère limitant.
 - **Courbes interactives** (`analyses/<analysisId>/rapport.html`), construites à partir de ce JSON, θ en abscisse, un filtre par profil :
@@ -109,5 +109,6 @@ Après le temps 1 (N = 200).
 
 ## Changelog
 
+- **2026-12-02** : « seau » remplacé par « bucket ».
 - **2026-12-01** : livrables rangés sous l'UUID de l'analyse ; références de la famille 1 désignées par UUID (voir le plan de code).
 - **2026-11-30** : création.

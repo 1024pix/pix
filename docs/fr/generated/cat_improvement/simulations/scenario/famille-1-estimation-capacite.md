@@ -35,7 +35,7 @@ Documents liés :
 | H1.2 | θ̂ est assez précis | I2 | À tester |
 | H1.3 | `errorRate` décrit correctement l'incertitude de θ̂ | I3 | À tester |
 | H1.4 | θ̂ final ne dépend pas de la capacité de départ | I4 | À tester |
-| H1.5 | La pente du graphe d'évolution de θ̂, en moyenne sur les 10 premières questions, est inférieure à un coefficient c | I5 | À tester ; c à définir |
+| H1.5 | La pente du graphe d'évolution de θ̂, en moyenne sur les 10 premières questions, est inférieure à un coefficient c | I5 | À tester ; c = 0,5, sur la zone \|θ − départ\| < 5 (décidé le 2026-12-01) |
 
 ## 2. Candidats simulés
 
@@ -116,8 +116,13 @@ Retenus le 2026-11-30. Tous calculés pour chaque θ réel et chaque paramétrag
 - **I5. Pente sur les 10 premières questions** (H1.5, défini le 2026-11-30) :
   - pente à la question t : Δₜ = |θ̂ₜ − θ̂ₜ₋₁|, avec θ̂₀ = capacité de départ ;
   - I5 = moyenne des Δₜ pour t de 1 à 10, puis moyenne sur les passations de la cellule ;
-  - coefficient c : **à définir** ; la courbe de Δₜ selon t, produite dès l'essai (E1), aidera à le choisir.
-  - **Réserve (C4 bis)** : au début du test, θ̂ doit justement bouger pour quitter la capacité de départ et rejoindre θ. Pour un départ loin de θ (ex. départ −6, θ = 5), une pente moyenne faible sur les 10 premières questions est peu probable, et signifierait que θ̂ reste près du départ. À relire avec I1 et I4 ; définition maintenue à la demande de l'utilisateur.
+  - coefficient c : **0,5** (décidé par l'utilisateur le 2026-12-01, à la place de 0,4) ; H1.5 réussie si I5 < 0,5.
+  - **Pourquoi une zone** : I5 ≥ |θ̂₁₀ − départ| / 10 (inégalité triangulaire) ; si θ̂ a rejoint θ, I5 ≥ |θ − départ| / 10. Loin du départ, H1.5 est intenable par construction.
+  - **Zone de test de H1.5** (décidée le 2026-12-01) : H1.5 n'est jugée que sur les cellules où **|θ − départ| < 5** ; ailleurs, I5 est calculé et tracé, sans verdict.
+    - Zone stricte : à un écart de 5 pile, I5 ≥ 0,5 forcément, donc échec certain avec c = 0,5.
+    - Par départ : −6 → θ de −7 à −1,5 (12 θ) ; −3 → −7 à 1,5 (18) ; 0 → −4,5 à 4,5 (19) ; 3 → −1,5 à 7 (18) ; 6 → 1,5 à 7 (12).
+    - Soit 79 cellules par valeur de `variationPercent`, 158 sur 290.
+    - **Aucune simulation de plus** (C1) : la zone est un filtre de l'analyse sur les passations existantes.
   - Sans simulation de plus : la capacité est enregistrée après chaque réponse.
   - À lire avec I1 : avec le capage, la pente peut être faible parce que θ̂ est freiné, pas parce qu'il est stable.
 - Écartés : borne théorique de la banque, précision pondérée par la population (plus tard, comme repères) ; classement en niveaux (affichage non défini, C18).
@@ -132,10 +137,10 @@ Seuils validés par l'utilisateur le 2026-11-30, sur **toute la grille, θ de �
 | H1.2 | % avec \|θ̂ − θ\| < 1 | ≥ 80 % pour chaque θ | Statistique : borne basse unilatérale à 95 % (Clopper-Pearson) ≥ 80 % |
 | H1.3 | Couverture de θ̂ ± 1,96 × `errorRate` | entre 90 % et 98 % pour chaque θ | Statistique : intervalle de confiance à 95 % de la couverture inclus dans [90 % ; 98 %] |
 | H1.4 | Écart des θ̂ moyens entre départs | ≤ 0,25 pour chaque θ | Empirique : lecture des courbes par départ |
-| H1.5 | Pente moyenne sur les questions 1 à 10 (I5) | < c pour chaque θ ; **c à définir** | Statistique : borne haute de l'IC à 95 % de I5 < c |
+| H1.5 | Pente moyenne sur les questions 1 à 10 (I5) | < 0,5 pour chaque cellule où \|θ − départ\| < 5 (décidé le 2026-12-01) | Statistique : borne haute de l'IC à 95 % de I5 < c |
 
 - **Un paramétrage est acceptable** s'il passe H1.1 à H1.3 sur tous les θ.
-  - H1.5 n'entre pas dans cette règle tant que c n'est pas défini ; à décider à ce moment-là.
+  - **H1.5 est informative** (décidé le 2026-12-01) : jugée sur la zone \|θ − départ\| < 5 et rapportée, mais hors de cette règle et du choix du paramétrage.
 - **Paramétrage retenu** (décidé le 2026-11-30, confirmé le 2026-12-01) : l'actuel (F1-S1 : départ −3, `variationPercent` 0,5) s'il est acceptable ; sinon la plus grande plage tenue ; à égalité, la plus petite erreur moyenne.
   - Sert de base aux familles 2 et 3.
 - **À anticiper** (C4 bis) :
@@ -152,13 +157,14 @@ _À remplir après les simulations_, en citant l'UUID de l'analyse finale et ceu
 - **Banque** : y a-t-il des questions faciles dans au moins 7 compétences (écart de 6, C22) ? Réponse à l'étape E2 ; sinon, revoir l'écart avant de simuler.
 - **Si aucun paramétrage n'est acceptable** sur −7 à 7 : retenir la plage tenue, ou revoir les seuils ?
 - **Version du référentiel** à simuler : identifiant à fournir.
-- **Coefficient c** de H1.5 : à définir, au vu des courbes de l'essai.
-- **H1.5 dans la règle d'acceptation** : critère éliminatoire ou simple information ?
 
 ---
 
 ## Changelog
 
+- **2026-12-01** : H1.5 informative (décision de l'utilisateur) : hors de la règle d'acceptation et du choix du paramétrage.
+- **2026-12-01** : c passe à 0,5 ; H1.5 jugée seulement sur la zone |θ − départ| < 5 (158 cellules sur 290), sans simulation de plus.
+- **2026-12-01** : c = 0,4 pour H1.5 (décision de l'utilisateur) ; conséquence calculée : H1.5 tenable seulement pour |θ − départ| < 4 ; place de H1.5 toujours à décider.
 - **2026-12-01** : les résultats citeront l'UUID de l'analyse finale et des lancements de simulation.
 - **2026-12-01** : règle de choix confirmée (combinaison complète) ; retirée des questions ouvertes.
 - **2026-11-30** : graine indépendante du plan de simulation : familles 1 et 2 appariées.

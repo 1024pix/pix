@@ -53,7 +53,7 @@ Calculés pour chaque cellule, avec n passations.
 | **I2. Erreur** | p₁ = % des \|eᵢ\| < 1 | Borne basse unilatérale à 95 % (Clopper-Pearson) | H1.2 réussie si borne basse ≥ 80 % |
 | **I3. Calibration** | p_cov = % des \|eᵢ\| ≤ 1,96 × sᵢ | IC bilatéral à 95 % (Clopper-Pearson) | H1.3 réussie si IC ⊂ [90 % ; 98 %] |
 | **I4. Départ** | Pour (v, θ) : max − min des ē entre les 5 départs | Différences appariées (même graine) entre départs : moyenne et IC à 95 % | H1.4 : lecture, écart ≤ 0,25 |
-| **I5. Pente initiale** | Par passation : sᵢ = moyenne des Δₜ = \|θ̂ᵢ,ₜ − θ̂ᵢ,ₜ₋₁\| pour t de 1 à 10 (θ̂ᵢ,₀ = départ) ; par cellule : moyenne des sᵢ | IC à 95 % (Student) | H1.5 réussie si borne haute < c ; **c à définir** |
+| **I5. Pente initiale** | Par passation : sᵢ = moyenne des Δₜ = \|θ̂ᵢ,ₜ − θ̂ᵢ,ₜ₋₁\| pour t de 1 à 10 (θ̂ᵢ,₀ = départ) ; par cellule : moyenne des sᵢ | IC à 95 % (Student) | H1.5 réussie si borne haute < 0,5, sur les cellules où \|θ − départ\| < 5 (décidé le 2026-12-01) |
 
 - **I5, compléments :**
   - courbe de la pente moyenne Δₜ selon t (1 à 20), et de \|θ̂ₜ − θ\| moyen selon t : sert à choisir c ;
@@ -73,7 +73,9 @@ Calculés pour chaque cellule, avec n passations.
   - **plage tenue** : le plus grand intervalle de θ contenant 0 où toutes les cellules réussissent ;
   - **critère limitant** : H1.1, H1.2 ou H1.3, selon le θ.
 - **H1.4** : lue sur les courbes ; signalée si l'écart dépasse 0,25 pour au moins un θ de la plage tenue.
-- **H1.5** : hors de la règle d'acceptation tant que c n'est pas défini ; sa place (éliminatoire ou informative) sera décidée avec c.
+- **H1.5** : c = 0,5, jugée seulement sur la zone |θ − départ| < 5 (décidé le 2026-12-01) ; **informative** (décidé le 2026-12-01) : hors de la règle d'acceptation et du choix du paramétrage.
+  - Hors zone : I5 calculé et tracé, sans verdict.
+  - Présentation par départ, zone marquée sur les courbes ; bilan : nombre de cellules de la zone où H1.5 est tenue, par paramétrage.
   - Réserve : au début du test, θ̂ doit bouger pour quitter le départ ; une pente initiale faible pour un départ loin de θ signale plutôt un θ̂ bloqué près du départ. À lire avec I1 et I4.
 - **Choix du paramétrage retenu** (décidé le 2026-11-30, avant de voir les résultats) :
   1. garder le paramétrage actuel (départ −3, `variationPercent` 0,5) s'il est acceptable ;
@@ -98,6 +100,8 @@ Après le temps 1 (N = 200), pour décider du complément.
   - une entrée par cellule : n, ē et son IC, p₁ et sa borne, p_cov et son IC, I5 et son IC, réussite par hypothèse ;
   - une entrée par paramétrage : acceptable ou non, plage tenue, critère limitant ;
   - le paramétrage retenu, avec l'étape de la règle de choix qui l'a désigné.
+- **Rappel des hypothèses en tout premier** (JSON et page, demandé le 2026-12-02) : H1.1 à H1.5, énoncé, indicateur, seuil, validation, rôle ; seuils lus dans `thresholds.js`.
+- **Résumé en tête** (JSON et page, demandé le 2026-12-01) : cellules regroupées par nombre d'hypothèses en échec (toutes réussies, n − 1, n − 2…), puis par combinaison et par paramétrage, θ en plages ; H1.4 et H1.5 comptées mais marquées informatives.
 - **Courbes interactives** dans une page HTML (`analyses/<analysisId>/rapport.html`), construite à partir de ce JSON :
   - filtres par départ et par `variationPercent` ; valeurs au survol ;
   - seuils dessinés sur les courbes.
@@ -129,6 +133,11 @@ Après le temps 1 (N = 200), pour décider du complément.
 
 ## Changelog
 
+- **2026-12-02** : livrables : rappel des hypothèses en tête du rapport.
+- **2026-12-01** : livrables : résumé en tête des cellules par nombre d'hypothèses en échec.
+- **2026-12-01** : H1.5 informative (décision de l'utilisateur) : hors de la règle d'acceptation et du choix du paramétrage.
+- **2026-12-01** : H1.5 avec c = 0,5, jugée sur la zone |θ − départ| < 5 seulement.
+- **2026-12-01** : c = 0,4 ; H1.5 tenable seulement pour |θ − départ| < 4, zone à marquer sur les courbes.
 - **2026-12-01** : livrables rangés sous l'UUID de l'analyse (`analyses/<analysisId>/`).
 - **2026-12-01** : règle de choix confirmée (combinaison complète).
 - **2026-12-01** : vérification finale : statut mis à jour ; question « aucun paramétrage acceptable » rattachée à la règle de choix.

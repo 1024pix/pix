@@ -4,7 +4,7 @@ Statut : **conception validée, plans rédigés ; en attente de la famille 2**
 
 - **But :** trouver le paramétrage de l'arrêt anticipé (règle R4) qui arrête tôt les candidats en difficulté sans arrêter à tort les autres.
 - **Méthode :** R4 appliquée **a posteriori** sur des passations déjà simulées (C2, C13), avec les fonctions de `early-stop.js` ; pas de nouvelle simulation pour explorer la grille.
-- **Outil :** le script d'analyse des familles 1 et 2, avec un jeu d'indicateurs propre ; mêmes principes d'exécution (review app, seau S3, UUID, rapport).
+- **Outil :** le script d'analyse des familles 1 et 2, avec un jeu d'indicateurs propre ; mêmes principes d'exécution (review app, bucket S3, UUID, rapport).
 
 Documents liés :
 
@@ -152,6 +152,7 @@ Décidé le 2026-12-01 :
 
 ## Changelog
 
+- **2026-12-02** : « seau » remplacé par « bucket ».
 - **2026-12-01** : **correction** : θ_seuil défini sur les 10 % de questions les plus faciles d'après leur difficulté calibrée (`certification-frameworks-challenges`), et non sur le niveau des acquis.
 - **2026-12-01** : grille, δ, seuils, volume au seuil (2 000 passations par point, réglage et validation) et règle de choix validés ; statut : conception validée.
 - **2026-12-01** : décisions : question et hypothèses H3.1 à H3.3 validées ; base = passations de la famille 2 ; θ_seuil à 15 % de réussite aux questions de niveau 1 ; pas de candidats hors modèle 2PL pour l'instant.

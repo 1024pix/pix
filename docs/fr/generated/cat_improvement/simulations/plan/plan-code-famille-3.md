@@ -3,7 +3,7 @@
 Statut : **rédigé ; décisions validées le 2026-12-01**
 
 - **But :** ce qu'il faut ajouter au code des familles 1 et 2 pour la famille 3.
-- **Principe :** **même script** de simulation (aucun changement : R4 reste désactivée) et **même script** d'analyse, avec un jeu d'indicateurs propre. Tout ce qui n'est pas précisé ici suit le [plan de code de la famille 1](plan-code-famille-1.md) (review app, seau S3, rien sur le disque, UUID, manifestes, rapport, Node, `jstat`).
+- **Principe :** **même script** de simulation (aucun changement : R4 reste désactivée) et **même script** d'analyse, avec un jeu d'indicateurs propre. Tout ce qui n'est pas précisé ici suit le [plan de code de la famille 1](plan-code-famille-1.md) (review app, bucket S3, rien sur le disque, UUID, manifestes, rapport, Node, `jstat`).
 
 Documents liés :
 
@@ -99,6 +99,7 @@ Documents liés :
 
 ## Changelog
 
+- **2026-12-02** : « seau » remplacé par « bucket ».
 - **2026-12-01** : **correction** : θ_seuil sur les 10 % de questions les plus faciles d'après leur difficulté calibrée ; le niveau des acquis n'est plus lu ni ajouté à `banque.json`.
 - **2026-12-01** : niveau des acquis lu dans `learningcontent.skills` (colonne `level`) au lieu d'être déduit du nom de l'acquis.
 - **2026-12-01** : création.

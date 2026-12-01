@@ -3,7 +3,7 @@
 Statut : **rédigé ; dépend de la branche qui transmet les acquis du profil**
 
 - **But :** ce qu'il faut ajouter au code de la famille 1 pour la famille 2.
-- **Principe :** **même script** de simulation et **même script** d'analyse que la famille 1 ; seuls le fichier de plan et quelques modules changent. Tout ce qui n'est pas précisé ici suit le [plan de code de la famille 1](plan-code-famille-1.md) (review app, seau S3, rien sur le disque, Node, `jstat`, page HTML).
+- **Principe :** **même script** de simulation et **même script** d'analyse que la famille 1 ; seuls le fichier de plan et quelques modules changent. Tout ce qui n'est pas précisé ici suit le [plan de code de la famille 1](plan-code-famille-1.md) (review app, bucket S3, rien sur le disque, Node, `jstat`, page HTML).
 
 Documents liés :
 
@@ -91,7 +91,7 @@ Documents liés :
 - **Acquis transmis à l'algorithme** : par la fonctionnalité de **l'autre branche** (décidé le 2026-11-30).
   - Un seul point du script appelle le usecase : c'est là que les acquis sont passés, sous la forme attendue par cette branche.
   - À vérifier à son arrivée : nom du paramètre, forme (acquis, identifiants), transmission jusqu'à `getPossibleNextChallenges({ skills })`.
-- **Dépôts supplémentaires sur le seau** : `profil.json` (résumé E2) et le plan avec les acquis résolus de chaque profil, sous `simulations/<simulationId>/`.
+- **Dépôts supplémentaires sur le bucket** : `profil.json` (résumé E2) et le plan avec les acquis résolus de chaque profil, sous `simulations/<simulationId>/`.
 - **Complément de la famille 1** (temps 2) : aucun code nouveau ; le script de simulation est relancé avec le plan de la famille 1 et la liste des cellules à compléter.
 
 ## 4. Analyse
@@ -113,7 +113,7 @@ Documents liés :
 - **Lecture des références** : passations des lancements cités par l'analyse finale de la famille 1 (`referenceAnalysisId`), plus les lancements de complément pour l'appariement (`--referenceSimulationIds`) ; filtrées sur le paramétrage retenu ; lues en flux et réduites à (θ, numéro, \|e'\|, graine) pour l'appariement.
 - **Analyse intermédiaire** : produit aussi la liste des cellules de la famille 1 à compléter.
 - **Paramètres du script d'analyse** : `--simulationIds` (lancements de la famille 2), `--referenceSimulationIds` (compléments de la famille 1), `--stage`.
-- **Sorties** sur le seau : `analyses/<analysisId>/resultats.json`, `analyses/<analysisId>/rapport.html`, avec le manifeste ; le manifeste cite `referenceAnalysisId` et tous les UUID lus.
+- **Sorties** sur le bucket : `analyses/<analysisId>/resultats.json`, `analyses/<analysisId>/rapport.html`, avec le manifeste ; le manifeste cite `referenceAnalysisId` et tous les UUID lus.
 
 ## 5. Tests
 
@@ -141,7 +141,7 @@ Documents liés :
 
 - **Forme des acquis dans l'autre branche** : si elle diffère de ce qu'attend `resolveTargetProfileSkills`, seul le point d'appel du usecase est à adapter.
 - **Profil sans questions calibrées** : la règle revient toujours à toutes les questions ; détecté à l'étape E2, avant de simuler.
-- **Références manquantes** : si les passations de la famille 1 ont été supprimées du seau, l'appariement est impossible ; les garder jusqu'à la fin de la famille 2.
+- **Références manquantes** : si les passations de la famille 1 ont été supprimées du bucket, l'appariement est impossible ; les garder jusqu'à la fin de la famille 2.
 
 ## 8. Questions ouvertes
 
@@ -151,5 +151,6 @@ Documents liés :
 
 ## Changelog
 
+- **2026-12-02** : « seau » remplacé par « bucket ».
 - **2026-12-01** : liens par UUID : `referenceAnalysisId` (analyse finale de la famille 1) remplace `referencePlanName` ; compléments de la famille 1 passés par `--referenceSimulationIds` ; sorties rangées sous `analyses/<analysisId>/`.
 - **2026-11-30** : création.

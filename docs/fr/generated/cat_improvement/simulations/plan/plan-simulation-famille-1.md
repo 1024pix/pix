@@ -49,6 +49,7 @@ Documents liés :
 - **I4 et I5 sans simulation de plus** :
   - I4 compare des cellules déjà simulées ;
   - I5 lit la capacité enregistrée après chaque réponse.
+  - La zone de H1.5 (|θ − départ| < 5, décidée le 2026-12-01) est un filtre de l'analyse : la grille et le nombre de passations ne changent pas, car H1.1 à H1.4 ont besoin de toute la grille.
 - **Simulation en deux temps**, au lieu de 500 passations partout :
   - **Temps 1** : N = 200 passations par cellule (58 000 au total).
   - **Temps 2** : complément jusqu'à N = 500, **seulement pour les cellules indécises**.
@@ -91,7 +92,7 @@ Documents liés :
 ## 6. Questions ouvertes
 
 - **Base et version** (décidé le 2026-11-30) : script exécuté sur la review app Scalingo, avec sa base ; version du référentiel passée en paramètre (voir le [plan de code](plan-code-famille-1.md)).
-- **Résultats** : déposés sur un seau S3 (décidé le 2026-11-30 ; section 4.3 du plan de code).
+- **Résultats** : déposés sur un bucket S3 (décidé le 2026-11-30 ; section 4.3 du plan de code).
 - **N = 500** : validé le 2026-11-30.
 - **Simulation en deux temps** (200, puis complément à 500 des cellules indécises) : validée le 2026-11-30.
 
@@ -99,6 +100,8 @@ Documents liés :
 
 ## Changelog
 
+- **2026-12-02** : « seau » remplacé par « bucket ».
+- **2026-12-01** : zone de H1.5 (|θ − départ| < 5) : filtre de l'analyse, sans changement de la grille.
 - **2026-12-01** : UUID par lancement de simulation et d'analyse ; liens entre étapes par UUID.
 - **2026-12-01** : vérification finale : statut mis à jour (décisions validées).
 - **2026-11-30** : I7 supprimé ; H1.5 (I5) ajoutée.

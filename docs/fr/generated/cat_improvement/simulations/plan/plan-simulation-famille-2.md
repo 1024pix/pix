@@ -57,10 +57,10 @@ Documents liés :
 |---|---|---|---|
 | E0 | Écrire le fichier de plan de simulation : configuration de la famille 1 retenue, positions, profil(s) | — | `plan-famille-2.json` |
 | E1 | **Essai** : un profil, θ ∈ {−7, 0, 7}, 10 passations | 30 | Pas d'erreur ; acquis bien transmis ; 20 réponses par passation |
-| E2 | **Contrôle du profil** : acquis avec au moins une question calibrée, difficultés de leurs questions, compétences couvertes | — | Résumé du profil (`profil.json` sur le seau) |
-| E3 | **Temps 1** : toutes les cellules | 29 × 200 par profil | Passations sur le seau |
-| E4 | Analyse intermédiaire : cellules indécises de la famille 2, et cellules de la famille 1 à compléter pour l'appariement | — | Deux listes de cellules sur le seau |
-| E5 | **Temps 2** : complément des cellules indécises, et des cellules correspondantes de la famille 1 | ≤ 29 × 300 par profil, + ≤ 29 × 300 | Passations sur le seau |
+| E2 | **Contrôle du profil** : acquis avec au moins une question calibrée, difficultés de leurs questions, compétences couvertes | — | Résumé du profil (`profil.json` sur le bucket) |
+| E3 | **Temps 1** : toutes les cellules | 29 × 200 par profil | Passations sur le bucket |
+| E4 | Analyse intermédiaire : cellules indécises de la famille 2, et cellules de la famille 1 à compléter pour l'appariement | — | Deux listes de cellules sur le bucket |
+| E5 | **Temps 2** : complément des cellules indécises, et des cellules correspondantes de la famille 1 | ≤ 29 × 300 par profil, + ≤ 29 × 300 | Passations sur le bucket |
 | E6 | Analyse finale ([plan d'analyse](plan-analyse-famille-2.md)) | — | Résultats de la famille 2 |
 
 - **Identifiants** : comme en famille 1, un UUID par lancement de simulation et d'analyse ; le plan cite l'analyse finale de la famille 1 par son UUID (`referenceAnalysisId`).
@@ -70,7 +70,7 @@ Documents liés :
 
 - **Même format que la famille 1** ([plan de code de la famille 1](plan-code-famille-1.md), section 4.4), avec `skillId` pour chaque réponse.
 - **En plus, par passation** : l'identifiant du profil cible.
-- Le fichier de plan (avec les acquis résolus du profil) est déposé sur le seau avec les passations : l'analyse en a besoin pour savoir quelles positions sont imposées et quels acquis sont dans le profil.
+- Le fichier de plan (avec les acquis résolus du profil) est déposé sur le bucket avec les passations : l'analyse en a besoin pour savoir quelles positions sont imposées et quels acquis sont dans le profil.
 
 ## 5. Dépendances
 
@@ -89,5 +89,6 @@ Documents liés :
 
 ## Changelog
 
+- **2026-12-02** : « seau » remplacé par « bucket ».
 - **2026-12-01** : compléments de la famille 1 lancés avec `--kind complement-appariement` et identifiés par UUID.
 - **2026-11-30** : création.
