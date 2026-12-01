@@ -368,5 +368,33 @@ describe('Unit | Infrastructure | FeatureToggles | FeatureTogglesClient', functi
         expect(topic.publish).to.have.been.calledOnceWithExactly({ type: 'resetDefaults' });
       });
     });
+
+    context('when in development environement', function () {
+      it('resets feature toggles with provided devDefaultValues.development', async function () {
+        // given
+        const featureToggles = new FeatureTogglesClient(storage, 'development', topic);
+        await featureToggles.init({
+          myToggle1: { description: 'Description 1', type: 'boolean', defaultValue: false },
+          myToggle2: {
+            description: 'Description 2',
+            type: 'boolean',
+            defaultValue: false,
+            devDefaultValues: { development: true },
+          },
+        });
+        await featureToggles.set('myToggle1', true);
+        await featureToggles.set('myToggle2', false);
+        topic.publish.reset();
+
+        // when
+        await featureToggles.resetDefaults();
+
+        // then
+        const all = await featureToggles.all();
+        expect(all).to.deep.equal({ myToggle1: false, myToggle2: true });
+
+        expect(topic.publish).to.have.been.calledOnceWithExactly({ type: 'resetDefaults' });
+      });
+    });
   });
 });
