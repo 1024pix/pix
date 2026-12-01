@@ -1,5 +1,5 @@
 /**
- * @typedef {import('./index.js').CertificationCourseRepository} CertificationCourseRepository
+ * @typedef {import('./index.js').SharedCertificationCourseRepository} SharedCertificationCourseRepository
  * @typedef {import('./index.js').CertificationEvaluationRepository} CertificationEvaluationRepository
  * @typedef {import('./index.js').SessionRepository} SessionRepository
  */
@@ -12,18 +12,18 @@ import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmE
  * @param {object} params
  * @param {number} params.certificationCourseId
  * @param {number} params.juryId
- * @param {CertificationCourseRepository} params.certificationCourseRepository
+ * @param {SharedCertificationCourseRepository} params.sharedCertificationCourseRepository
  * @param {CertificationEvaluationRepository} params.certificationEvaluationRepository
  * @param {SessionManagementRepository} params.sessionManagementRepository
  */
 export async function uncancel({
   certificationCourseId,
   juryId,
-  certificationCourseRepository,
+  sharedCertificationCourseRepository,
   certificationEvaluationRepository,
   sessionManagementRepository,
 }) {
-  const certificationCourse = await certificationCourseRepository.get({ id: certificationCourseId });
+  const certificationCourse = await sharedCertificationCourseRepository.get({ id: certificationCourseId });
   const isSessionFinalized = await sessionManagementRepository.isFinalized({ id: certificationCourse.getSessionId() });
   if (!isSessionFinalized) {
     throw new NotFinalizedSessionError();

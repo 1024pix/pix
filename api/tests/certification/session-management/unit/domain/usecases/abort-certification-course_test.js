@@ -8,10 +8,10 @@ import { domainBuilder } from '../../../../../tooling/domain-builder/domain-buil
 import { catchErr } from '../../../../../tooling/test-utils/error.js';
 
 describe('Unit | UseCase | abort-certification-course', function () {
-  let certificationCourseRepository;
+  let sharedCertificationCourseRepository;
 
   beforeEach(function () {
-    certificationCourseRepository = {
+    sharedCertificationCourseRepository = {
       get: sinon.stub(),
       update: sinon.stub(),
     };
@@ -22,17 +22,17 @@ describe('Unit | UseCase | abort-certification-course', function () {
       // given
       const abortReason = 'technical';
       const certificationCourse = domainBuilder.buildCertificationCourse({ abortReason: null });
-      certificationCourseRepository.get.withArgs({ id: certificationCourse.getId() }).resolves(certificationCourse);
+      sharedCertificationCourseRepository.get.withArgs({ id: certificationCourse.getId() }).resolves(certificationCourse);
 
       // when
       await abortCertificationCourse({
-        certificationCourseRepository,
+        sharedCertificationCourseRepository,
         certificationCourseId: certificationCourse.getId(),
         abortReason,
       });
 
       // then
-      expect(certificationCourseRepository.update).to.have.been.calledWithExactly({
+      expect(sharedCertificationCourseRepository.update).to.have.been.calledWithExactly({
         certificationCourse: new CertificationCourse({
           ...certificationCourse.toDTO(),
           abortReason: 'technical',
@@ -44,18 +44,18 @@ describe('Unit | UseCase | abort-certification-course', function () {
       // given
       const abortReason = null;
       const certificationCourse = domainBuilder.buildCertificationCourse({ abortReason: null });
-      certificationCourseRepository.get.withArgs({ id: certificationCourse.getId() }).resolves(certificationCourse);
+      sharedCertificationCourseRepository.get.withArgs({ id: certificationCourse.getId() }).resolves(certificationCourse);
 
       // when
       const err = await catchErr(abortCertificationCourse)({
-        certificationCourseRepository,
+        sharedCertificationCourseRepository,
         certificationCourseId: certificationCourse.getId(),
         abortReason,
       });
 
       // then
       expect(err).to.be.instanceOf(EntityValidationError);
-      expect(certificationCourseRepository.update).not.to.have.been.called;
+      expect(sharedCertificationCourseRepository.update).not.to.have.been.called;
     });
   });
 });

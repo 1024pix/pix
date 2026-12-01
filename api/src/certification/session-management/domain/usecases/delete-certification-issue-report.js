@@ -2,12 +2,12 @@ import { ForbiddenAccess } from '../../../../shared/domain/errors.js';
 
 export async function deleteCertificationIssueReport({
   certificationIssueReportId,
-  certificationCourseRepository,
+  sharedCertificationCourseRepository,
   certificationIssueReportRepository,
   sessionManagementRepository,
 }) {
   const certificationIssueReport = await certificationIssueReportRepository.get({ id: certificationIssueReportId });
-  const sessionId = await certificationCourseRepository.getSessionId({
+  const sessionId = await sharedCertificationCourseRepository.getSessionId({
     id: certificationIssueReport.certificationCourseId,
   });
   const isFinalized = await sessionManagementRepository.isFinalized({ id: sessionId });

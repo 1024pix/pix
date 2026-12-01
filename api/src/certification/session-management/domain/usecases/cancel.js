@@ -1,5 +1,5 @@
 /**
- * @typedef {import('./index.js').CertificationCourseRepository} CertificationCourseRepository
+ * @typedef {import('./index.js').SharedCertificationCourseRepository} SharedCertificationCourseRepository
  * @typedef {import('./index.js').SessionRepository} SessionRepository
  * @typedef {import('./index.js').CertificationEvaluationRepository} CertificationEvaluationRepository
  * @typedef {import('./index.js').CourseAssessmentResultRepository} CourseAssessmentResultRepository
@@ -13,7 +13,7 @@ import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmE
 /**
  * @param {object} params
  * @param {number} params.certificationCourseId
- * @param {CertificationCourseRepository} params.certificationCourseRepository
+ * @param {SharedCertificationCourseRepository} params.sharedCertificationCourseRepository
  * @param {SessionManagementRepository} params.sessionManagementRepository
  * @param {CertificationEvaluationRepository} params.certificationEvaluationRepository
  * @param {CourseAssessmentResultRepository} params.courseAssessmentResultRepository
@@ -21,12 +21,12 @@ import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmE
 export async function cancel({
   certificationCourseId,
   juryId,
-  certificationCourseRepository,
+  sharedCertificationCourseRepository,
   sessionManagementRepository,
   certificationEvaluationRepository,
   courseAssessmentResultRepository,
 }) {
-  const certificationCourse = await certificationCourseRepository.get({ id: certificationCourseId });
+  const certificationCourse = await sharedCertificationCourseRepository.get({ id: certificationCourseId });
   const isSessionFinalized = await sessionManagementRepository.isFinalized({ id: certificationCourse.getSessionId() });
   if (!isSessionFinalized) {
     throw new NotFinalizedSessionError();

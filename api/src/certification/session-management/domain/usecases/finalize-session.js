@@ -12,7 +12,6 @@ import {
 /**
  * @param {object} params
  * @param {SessionRepository} params.sessionRepository
- * @param {CertificationCourseRepository} params.certificationCourseRepository
  * @param {CertificationReportRepository} params.certificationReportRepository
  * @return {Promise<Session>}
  */

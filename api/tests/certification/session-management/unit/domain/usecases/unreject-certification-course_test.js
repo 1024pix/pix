@@ -11,12 +11,12 @@ describe('Unit | UseCase | unreject-certification-course', function () {
   describe('when certification is a V2', function () {
     it('should unreject a rejected certification course', async function () {
       // given
-      const certificationCourseRepository = { get: sinon.stub(), update: sinon.stub() };
+      const sharedCertificationCourseRepository = { get: sinon.stub(), update: sinon.stub() };
       const certificationEvaluationRepository = { rescoreV2Certification: sinon.stub() };
       const juryId = 123;
 
       const dependencies = {
-        certificationCourseRepository,
+        sharedCertificationCourseRepository,
         certificationEvaluationRepository,
       };
       const certificationCourse = domainBuilder.buildCertificationCourse({
@@ -25,8 +25,8 @@ describe('Unit | UseCase | unreject-certification-course', function () {
       });
       const certificationCourseId = certificationCourse.getId();
 
-      certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(certificationCourse);
-      certificationCourseRepository.update.resolves();
+      sharedCertificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(certificationCourse);
+      sharedCertificationCourseRepository.update.resolves();
       certificationEvaluationRepository.rescoreV2Certification.resolves();
 
       // when
@@ -42,7 +42,7 @@ describe('Unit | UseCase | unreject-certification-course', function () {
         isRejectedForFraud: false,
       });
 
-      expect(certificationCourseRepository.update).to.have.been.calledWithExactly({
+      expect(sharedCertificationCourseRepository.update).to.have.been.calledWithExactly({
         certificationCourse: expectedCertificationCourse,
       });
       expect(certificationEvaluationRepository.rescoreV2Certification).to.have.been.calledOnceWithExactly({
@@ -57,12 +57,12 @@ describe('Unit | UseCase | unreject-certification-course', function () {
   describe('when certification is a V3', function () {
     it('should unreject a rejected certification course', async function () {
       // given
-      const certificationCourseRepository = { get: sinon.stub(), update: sinon.stub() };
+      const sharedCertificationCourseRepository = { get: sinon.stub(), update: sinon.stub() };
       const certificationEvaluationRepository = { rescoreV3Certification: sinon.stub() };
       const juryId = 123;
 
       const dependencies = {
-        certificationCourseRepository,
+        sharedCertificationCourseRepository,
         certificationEvaluationRepository,
       };
       const certificationCourse = domainBuilder.buildCertificationCourse({
@@ -71,8 +71,8 @@ describe('Unit | UseCase | unreject-certification-course', function () {
       });
       const certificationCourseId = certificationCourse.getId();
 
-      certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(certificationCourse);
-      certificationCourseRepository.update.resolves();
+      sharedCertificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(certificationCourse);
+      sharedCertificationCourseRepository.update.resolves();
       certificationEvaluationRepository.rescoreV3Certification.resolves();
 
       // when
@@ -88,7 +88,7 @@ describe('Unit | UseCase | unreject-certification-course', function () {
         isRejectedForFraud: false,
       });
 
-      expect(certificationCourseRepository.update).to.have.been.calledWithExactly({
+      expect(sharedCertificationCourseRepository.update).to.have.been.calledWithExactly({
         certificationCourse: expectedCertificationCourse,
       });
       expect(certificationEvaluationRepository.rescoreV3Certification).to.have.been.calledOnceWithExactly({

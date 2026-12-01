@@ -5,11 +5,11 @@ import { CertificationCourseRejected } from '../events/CertificationCourseReject
 export async function rejectCertificationCourse({
   certificationCourseId,
   juryId,
-  certificationCourseRepository,
+  sharedCertificationCourseRepository,
   certificationEvaluationRepository,
   courseAssessmentResultRepository,
 }) {
-  const certificationCourse = await certificationCourseRepository.get({ id: certificationCourseId });
+  const certificationCourse = await sharedCertificationCourseRepository.get({ id: certificationCourseId });
 
   const latestAssessmentResult = await courseAssessmentResultRepository.getLatestAssessmentResult({
     certificationCourseId,
@@ -19,7 +19,7 @@ export async function rejectCertificationCourse({
   }
 
   certificationCourse.rejectForFraud();
-  await certificationCourseRepository.update({ certificationCourse });
+  await sharedCertificationCourseRepository.update({ certificationCourse });
 
   const event = new CertificationCourseRejected({ certificationCourseId, juryId });
 

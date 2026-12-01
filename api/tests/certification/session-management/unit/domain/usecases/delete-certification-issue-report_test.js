@@ -8,7 +8,7 @@ import { domainBuilder } from '../../../../../tooling/domain-builder/domain-buil
 import { catchErr } from '../../../../../tooling/test-utils/error.js';
 
 describe('Unit | UseCase | delete-certification-issue-report', function () {
-  const certificationCourseRepository = { getSessionId: () => _.noop() };
+  const sharedCertificationCourseRepository = { getSessionId: () => _.noop() };
   let certificationIssueReportRepository;
   const sessionManagementRepository = { isFinalized: () => _.noop() };
   const certificationIssueReportId = 456;
@@ -17,8 +17,8 @@ describe('Unit | UseCase | delete-certification-issue-report', function () {
 
   beforeEach(function () {
     const certificationIssueReport = domainBuilder.buildCertificationIssueReport({ id: certificationIssueReportId });
-    sinon.stub(certificationCourseRepository, 'getSessionId');
-    certificationCourseRepository.getSessionId
+    sinon.stub(sharedCertificationCourseRepository, 'getSessionId');
+    sharedCertificationCourseRepository.getSessionId
       .withArgs({ id: certificationIssueReport.certificationCourseId })
       .resolves(sessionId);
     certificationIssueReportRepository = {
@@ -39,7 +39,7 @@ describe('Unit | UseCase | delete-certification-issue-report', function () {
     const error = await catchErr(deleteCertificationIssueReport)({
       certificationIssueReportId,
       userId,
-      certificationCourseRepository,
+      sharedCertificationCourseRepository,
       certificationIssueReportRepository,
       sessionManagementRepository,
     });
@@ -58,7 +58,7 @@ describe('Unit | UseCase | delete-certification-issue-report', function () {
     const actualDeletionResult = await deleteCertificationIssueReport({
       certificationIssueReportId,
       userId,
-      certificationCourseRepository,
+      sharedCertificationCourseRepository,
       certificationIssueReportRepository,
       sessionManagementRepository,
     });

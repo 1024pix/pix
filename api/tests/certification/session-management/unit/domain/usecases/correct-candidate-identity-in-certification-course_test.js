@@ -9,13 +9,13 @@ import { domainBuilder } from '../../../../../tooling/domain-builder/domain-buil
 import { catchErr } from '../../../../../tooling/test-utils/error.js';
 
 describe('Unit | UseCase | correct-candidate-identity-in-certification-course', function () {
-  let certificationCourseRepository;
+  let sharedCertificationCourseRepository;
   let certificationCpfService;
   let certificationCpfCountryRepository;
   let certificationCpfCityRepository;
 
   beforeEach(function () {
-    certificationCourseRepository = {
+    sharedCertificationCourseRepository = {
       get: sinon.stub(),
       update: sinon.stub(),
     };
@@ -49,7 +49,7 @@ describe('Unit | UseCase | correct-candidate-identity-in-certification-course', 
     const cpfBirthInformationValidation = new CpfBirthInformationValidation();
     cpfBirthInformationValidation.success({ birthCountry, birthINSEECode, birthPostalCode, birthCity });
 
-    certificationCourseRepository.get.withArgs({ id: 4 }).resolves(certificationCourseToBeModified);
+    sharedCertificationCourseRepository.get.withArgs({ id: 4 }).resolves(certificationCourseToBeModified);
     certificationCpfService.getBirthInformation
       .withArgs({
         birthCountry,
@@ -76,14 +76,14 @@ describe('Unit | UseCase | correct-candidate-identity-in-certification-course', 
     // when
     await correctCandidateIdentityInCertificationCourse({
       command,
-      certificationCourseRepository,
+      sharedCertificationCourseRepository,
       certificationCpfService,
       certificationCpfCountryRepository,
       certificationCpfCityRepository,
     });
 
     // then
-    expect(certificationCourseRepository.update).to.have.been.calledWithExactly({
+    expect(sharedCertificationCourseRepository.update).to.have.been.calledWithExactly({
       certificationCourse: new CertificationCourse({
         ...certificationCourseToBeModified.toDTO(),
         firstName: 'Maurice',
@@ -117,7 +117,7 @@ describe('Unit | UseCase | correct-candidate-identity-in-certification-course', 
       birthINSEECode: '99404',
     });
 
-    certificationCourseRepository.get.withArgs({ id: 4 }).resolves(certificationCourseToBeModified);
+    sharedCertificationCourseRepository.get.withArgs({ id: 4 }).resolves(certificationCourseToBeModified);
     const certificationCandidateError = { code: '', getMessage: () => 'Failure message' };
     const cpfBirthInformationValidation = new CpfBirthInformationValidation();
     cpfBirthInformationValidation.failure({ certificationCandidateError });
@@ -147,7 +147,7 @@ describe('Unit | UseCase | correct-candidate-identity-in-certification-course', 
     // when
     const error = await catchErr(correctCandidateIdentityInCertificationCourse)({
       command,
-      certificationCourseRepository,
+      sharedCertificationCourseRepository,
       certificationCpfService,
       certificationCpfCountryRepository,
       certificationCpfCityRepository,

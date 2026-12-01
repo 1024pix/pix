@@ -1,6 +1,6 @@
 import { CertificationCandidatesError } from '../../../../../src/shared/domain/errors.js';
 /**
- * @typedef {import('../../domain/usecases/index.js').CertificationCourseRepository} CertificationCourseRepository
+ * @typedef {import('../../domain/usecases/index.js').SharedCertificationCourseRepository} SharedCertificationCourseRepository
  * @typedef {import('../../domain/usecases/index.js').CertificationCpfService} CertificationCpfService
  * @typedef {import('../../domain/usecases/index.js').CertificationCpfCountryRepository} CertificationCpfCountryRepository
  * @typedef {import('../../domain/usecases/index.js').CertificationCpfCityRepository} CertificationCpfCityRepository
@@ -8,7 +8,7 @@ import { CertificationCandidatesError } from '../../../../../src/shared/domain/e
 
 /**
  * @param {object} params
- * @param {CertificationCourseRepository} params.certificationCourseRepository
+ * @param {SharedCertificationCourseRepository} params.sharedCertificationCourseRepository
  * @param {CertificationCpfService} params.certificationCpfService
  * @param {CertificationCpfCountryRepository} params.certificationCpfCountryRepository
  * @param {CertificationCpfCityRepository} params.certificationCpfCityRepository
@@ -26,12 +26,12 @@ export async function correctCandidateIdentityInCertificationCourse({
     birthINSEECode,
   },
 
-  certificationCourseRepository,
+  sharedCertificationCourseRepository,
   certificationCpfService,
   certificationCpfCountryRepository,
   certificationCpfCityRepository,
 }) {
-  const certificationCourse = await certificationCourseRepository.get({ id: certificationCourseId });
+  const certificationCourse = await sharedCertificationCourseRepository.get({ id: certificationCourseId });
   certificationCourse.correctFirstName(firstName);
   certificationCourse.correctLastName(lastName);
   certificationCourse.correctBirthdate(birthdate);
@@ -53,7 +53,7 @@ export async function correctCandidateIdentityInCertificationCourse({
 
   certificationCourse.correctBirthInformation(cpfBirthInformation);
 
-  const updatedCertificationCourse = await certificationCourseRepository.update({ certificationCourse });
+  const updatedCertificationCourse = await sharedCertificationCourseRepository.update({ certificationCourse });
 
   return updatedCertificationCourse;
 }

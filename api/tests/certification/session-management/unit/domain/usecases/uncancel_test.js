@@ -22,7 +22,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | uncanc
         sessionId: session.id,
         version: AlgorithmEngineVersion.V2,
       });
-      const certificationCourseRepository = {
+      const sharedCertificationCourseRepository = {
         get: sinon.stub(),
       };
       const certificationEvaluationRepository = {
@@ -31,7 +31,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | uncanc
       const sessionManagementRepository = {
         isFinalized: sinon.stub(),
       };
-      certificationCourseRepository.get.withArgs({ id: 123 }).resolves(certificationCourse);
+      sharedCertificationCourseRepository.get.withArgs({ id: 123 }).resolves(certificationCourse);
       certificationEvaluationRepository.rescoreV2Certification.resolves();
       sessionManagementRepository.isFinalized.withArgs({ id: certificationCourse.getSessionId() }).resolves(true);
 
@@ -39,7 +39,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | uncanc
       await uncancel({
         certificationCourseId: 123,
         juryId,
-        certificationCourseRepository,
+        sharedCertificationCourseRepository,
         certificationEvaluationRepository,
         sessionManagementRepository,
       });
@@ -66,20 +66,20 @@ describe('Certification | Session-management | Unit | Domain | UseCases | uncanc
           sessionId: session.id,
           version: AlgorithmEngineVersion.V2,
         });
-        const certificationCourseRepository = {
+        const sharedCertificationCourseRepository = {
           get: sinon.stub(),
         };
         const sessionManagementRepository = {
           isFinalized: sinon.stub(),
         };
-        certificationCourseRepository.get.withArgs({ id: 123 }).resolves(certificationCourse);
+        sharedCertificationCourseRepository.get.withArgs({ id: 123 }).resolves(certificationCourse);
         sessionManagementRepository.isFinalized.withArgs({ id: certificationCourse.getSessionId() }).resolves(false);
 
         // when
         const error = await catchErr(uncancel)({
           juryId,
           certificationCourseId: 123,
-          certificationCourseRepository,
+          sharedCertificationCourseRepository,
           sessionManagementRepository,
         });
 
@@ -102,7 +102,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | uncanc
         sessionId: session.id,
         version: AlgorithmEngineVersion.V3,
       });
-      const certificationCourseRepository = {
+      const sharedCertificationCourseRepository = {
         get: sinon.stub(),
       };
       const certificationEvaluationRepository = {
@@ -111,7 +111,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | uncanc
       const sessionManagementRepository = {
         isFinalized: sinon.stub(),
       };
-      certificationCourseRepository.get.withArgs({ id: 123 }).resolves(certificationCourse);
+      sharedCertificationCourseRepository.get.withArgs({ id: 123 }).resolves(certificationCourse);
       certificationEvaluationRepository.rescoreV3Certification.resolves();
       sessionManagementRepository.isFinalized.withArgs({ id: certificationCourse.getSessionId() }).resolves(true);
 
@@ -119,7 +119,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | uncanc
       await uncancel({
         certificationCourseId: 123,
         juryId,
-        certificationCourseRepository,
+        sharedCertificationCourseRepository,
         certificationEvaluationRepository,
         sessionManagementRepository,
       });
@@ -146,20 +146,20 @@ describe('Certification | Session-management | Unit | Domain | UseCases | uncanc
           sessionId: session.id,
           version: AlgorithmEngineVersion.V3,
         });
-        const certificationCourseRepository = {
+        const sharedCertificationCourseRepository = {
           get: sinon.stub(),
         };
         const sessionManagementRepository = {
           isFinalized: sinon.stub(),
         };
-        certificationCourseRepository.get.withArgs({ id: 123 }).resolves(certificationCourse);
+        sharedCertificationCourseRepository.get.withArgs({ id: 123 }).resolves(certificationCourse);
         sessionManagementRepository.isFinalized.withArgs({ id: certificationCourse.getSessionId() }).resolves(false);
 
         // when
         const error = await catchErr(uncancel)({
           juryId,
           certificationCourseId: 123,
-          certificationCourseRepository,
+          sharedCertificationCourseRepository,
           sessionManagementRepository,
         });
 
