@@ -1,6 +1,9 @@
 import { expect } from 'chai';
 
+import { CERTIFICATION_RESULT_STATUSES } from '../../../../../../src/certification/results/domain/constants.ts';
+import { CertifiedBadge } from '../../../../../../src/certification/results/domain/read-models/CertifiedBadge.js';
 import * as certificateRepository from '../../../../../../src/certification/results/infrastructure/repositories/certificate-repository.js';
+import { PIX_PLUS_EDU_EXTERNAL_LEVELS } from '../../../../../../src/certification/shared/domain/constants/mesh-configuration.js';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { ComplementaryCertificationKeys } from '../../../../../../src/certification/shared/domain/models/ComplementaryCertificationKeys.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
@@ -11,6 +14,7 @@ import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { buildLearningContent as learningContentBuilder } from '../../../../../tooling/learning-content-builder/index.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { useFeatureToggle } from '../../../../../tooling/test-utils/use-feature-toggle.js';
 
 describe('Integration | Infrastructure | Repository | Certification', function () {
   const minimalLearningContent = [
@@ -28,7 +32,11 @@ describe('Integration | Infrastructure | Repository | Certification', function (
   ];
 
   describe('#getCertificate', function () {
-    it('should return null when certification attestation does not exist', async function () {
+    beforeEach(async function () {
+      await useFeatureToggle('readNewCertificationResults', false);
+    });
+
+    it('should return null when certification course does not exist', async function () {
       // when
       const result = await certificateRepository.getCertificate({ certificationCourseId: 123 });
 
@@ -768,6 +776,177 @@ describe('Integration | Infrastructure | Repository | Certification', function (
         expect(certificationAttestation).to.deepEqualInstanceOmitting(expectedCertificationAttestation, [
           'resultCompetenceTree',
         ]);
+      });
+    });
+
+    context('when readNewCertificationResults feature toggle is enabled and certification course is V3', function () {
+      beforeEach(async function () {
+        await useFeatureToggle('readNewCertificationResults', true);
+      });
+
+      it('should return a Certificate built from the certification result', async function () {
+        // given
+        const locale = 'en';
+        const competence1 = {
+          id: 'recComp1',
+          index: '1.1',
+          name_i18n: { fr: 'competence 1 en français', en: 'english competence 1 name' },
+        };
+        const competence2 = {
+          id: 'recComp2',
+          index: '1.2',
+          name_i18n: { fr: 'competence 2 en français', en: 'english competence 2 name' },
+        };
+        const area = domainBuilder.buildArea({
+          id: 'recArea1',
+          code: '1',
+          competences: [
+            { ...competence1, name: competence1.name_i18n[locale] },
+            { ...competence2, name: competence2.name_i18n[locale] },
+          ],
+          title: 'titre test',
+          frameworkId: 'Pix',
+        });
+        databaseBuilder.factory.learningContent.build(
+          learningContentBuilder.fromAreas([{ ...area, title_i18n: { fr: area.title } }]),
+        );
+
+        const { id: certificationCourseId } = databaseBuilder.factory.buildCertificationCourse({
+          version: AlgorithmEngineVersion.V3,
+        });
+        const certificationResult = databaseBuilder.factory.buildCertificationResult({
+          status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+          framework: Frameworks.CORE,
+          pixScore: 123,
+          reachedMeshIndex: 1,
+          competenceMarks: [{ competenceId: competence1.id, level: 4 }],
+        });
+        databaseBuilder.factory.buildUserCertificationResult({
+          certificationResultId: certificationResult.id,
+          certificationCourseId,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const certificate = await certificateRepository.getCertificate({ certificationCourseId, locale });
+
+        // then
+        const expectedResultCompetenceTree = domainBuilder.buildResultCompetenceTree({
+          id: `${certificationCourseId}-${certificationResult.id}`,
+          competenceTree: domainBuilder.buildCompetenceTree({ areas: [area] }),
+          competenceMarks: [
+            domainBuilder.buildCompetenceMark({
+              competenceId: competence1.id,
+              competence_code: competence1.index,
+              level: 4,
+              score: 0,
+            }),
+          ],
+        });
+        const expectedCertificate = domainBuilder.certification.results.buildCertificate({
+          id: certificationCourseId,
+          firstName: certificationResult.firstName,
+          lastName: certificationResult.lastName,
+          birthdate: certificationResult.birthdate,
+          birthplace: certificationResult.birthplace,
+          certificationCenter: certificationResult.certificationCenter,
+          deliveredAt: certificationResult.deliveredAt,
+          pixScore: certificationResult.pixScore,
+          reachedMeshIndex: certificationResult.reachedMeshIndex,
+          verificationCode: certificationResult.verificationCode,
+          resultCompetenceTree: expectedResultCompetenceTree,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+          certificationDate: certificationResult.startedAt,
+          certificationFramework: Frameworks.CORE,
+        });
+        expect(certificate).to.deepEqualInstance(expectedCertificate);
+      });
+
+      it('should return the acquired CléA badge as complementary certification', async function () {
+        // given
+        const { id: certificationCourseId } = databaseBuilder.factory.buildCertificationCourse({
+          version: AlgorithmEngineVersion.V3,
+          framework: Frameworks.CLEA,
+        });
+        const cleaBadge = databaseBuilder.factory.buildComplementaryCertificationBadge({
+          label: 'CléA Numérique',
+          imageUrl: 'https://images.pix.fr/clea.svg',
+          stickerUrl: 'https://images.pix.fr/clea-sticker.pdf',
+          certificateMessage: 'CléA certificate message',
+        });
+        const certificationResult = databaseBuilder.factory.buildCertificationResult({
+          status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+          framework: Frameworks.CLEA,
+          hasAcquiredClea: true,
+          cleaBadgeId: cleaBadge.id,
+        });
+        databaseBuilder.factory.buildUserCertificationResult({
+          certificationResultId: certificationResult.id,
+          certificationCourseId,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const certificate = await certificateRepository.getCertificate({ certificationCourseId });
+
+        // then
+        expect(certificate.acquiredComplementaryCertification).to.deepEqualInstance(
+          new CertifiedBadge({
+            label: 'CléA Numérique',
+            imageUrl: 'https://images.pix.fr/clea.svg',
+            stickerUrl: 'https://images.pix.fr/clea-sticker.pdf',
+            isTemporaryBadge: false,
+            message: 'CléA certificate message',
+          }),
+        );
+      });
+
+      it('should return a Certificate with the EDU global level given by the external jury', async function () {
+        // given
+        const { id: certificationCourseId } = databaseBuilder.factory.buildCertificationCourse({
+          version: AlgorithmEngineVersion.V3,
+          framework: Frameworks.EDU_1ER_DEGRE,
+        });
+        const certificationResult = databaseBuilder.factory.buildCertificationResult({
+          status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+          framework: Frameworks.EDU_1ER_DEGRE,
+          pixScore: null,
+          reachedMeshIndex: 1,
+          competenceMarks: [],
+          v3EduExternalJuryResult: PIX_PLUS_EDU_EXTERNAL_LEVELS.EXPERT,
+        });
+        databaseBuilder.factory.buildUserCertificationResult({
+          certificationResultId: certificationResult.id,
+          certificationCourseId,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const certificate = await certificateRepository.getCertificate({ certificationCourseId });
+
+        // then
+        expect(certificate.globalLevel.meshLevel).to.equal(`LEVEL_${PIX_PLUS_EDU_EXTERNAL_LEVELS.EXPERT}`);
+      });
+
+      it('should return null when the certification result is not validated', async function () {
+        // given
+        const { id: certificationCourseId } = databaseBuilder.factory.buildCertificationCourse({
+          version: AlgorithmEngineVersion.V3,
+        });
+        const certificationResult = databaseBuilder.factory.buildCertificationResult({
+          status: CERTIFICATION_RESULT_STATUSES.REJECTED,
+        });
+        databaseBuilder.factory.buildUserCertificationResult({
+          certificationResultId: certificationResult.id,
+          certificationCourseId,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const certificate = await certificateRepository.getCertificate({ certificationCourseId });
+
+        // then
+        expect(certificate).to.be.null;
       });
     });
   });

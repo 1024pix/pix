@@ -4,6 +4,7 @@ import JSZip from 'jszip';
 import sinon from 'sinon';
 
 import { generateCertificateVerificationCode } from '../../../../../src/certification/evaluation/domain/services/verify-certificate-code-service.js';
+import { CERTIFICATION_RESULT_STATUSES } from '../../../../../src/certification/results/domain/constants.ts';
 import {
   CERTIFICATE_STATUSES,
   CERTIFICATE_TYPES,
@@ -20,6 +21,7 @@ import { databaseBuilder } from '../../../../tooling/databases.js';
 import { buildLearningContent as learningContentBuilder } from '../../../../tooling/learning-content-builder/index.js';
 import { getServer } from '../../../../tooling/server/shared-server.js';
 import { generateAuthenticatedUserRequestHeaders } from '../../../../tooling/test-utils/http-server.js';
+import { useFeatureToggle } from '../../../../tooling/test-utils/use-feature-toggle.js';
 
 describe('Certification | Results | Acceptance | Application | Certification', function () {
   let server, options;
@@ -598,48 +600,104 @@ describe('Certification | Results | Acceptance | Application | Certification', f
     });
 
     context('when the certification is V3', function () {
-      it('should return 200 HTTP status code and the certification', async function () {
-        // given
-        const userId = databaseBuilder.factory.buildUser().id;
-        const session = databaseBuilder.factory.buildSession({
-          publishedAt: new Date('2018-12-01T01:02:03Z'),
-          version: AlgorithmEngineVersion.V3,
+      context('FT readNewCertificationResults disabled', function () {
+        beforeEach(async function () {
+          await useFeatureToggle('readNewCertificationResults', false);
         });
-        const v3CertificationCourse = databaseBuilder.factory.buildCertificationCourse({
-          sessionId: session.id,
-          userId,
-          isPublished: true,
-          version: AlgorithmEngineVersion.V3,
-          verificationCode: await generateCertificateVerificationCode(),
-        });
-        const assessment = databaseBuilder.factory.buildAssessment({
-          userId,
-          certificationCourseId: v3CertificationCourse.id,
-          type: Assessment.types.CERTIFICATION,
-          state: Assessment.states.COMPLETED,
-        });
-        databaseBuilder.factory.buildAssessmentResult.last({
-          certificationCourseId: v3CertificationCourse.id,
-          assessmentId: assessment.id,
-          pixScore: 123,
-          reachedMeshIndex: 1,
-          status: AssessmentResult.status.VALIDATED,
-        });
-        await databaseBuilder.commit();
 
-        options = {
-          method: 'POST',
-          url: '/api/shared-certifications',
-          payload: { verificationCode: v3CertificationCourse.verificationCode },
-        };
+        it('should return 200 HTTP status code and the certification', async function () {
+          // given
+          const userId = databaseBuilder.factory.buildUser().id;
+          const session = databaseBuilder.factory.buildSession({
+            publishedAt: new Date('2018-12-01T01:02:03Z'),
+            version: AlgorithmEngineVersion.V3,
+          });
+          const v3CertificationCourse = databaseBuilder.factory.buildCertificationCourse({
+            sessionId: session.id,
+            userId,
+            isPublished: true,
+            version: AlgorithmEngineVersion.V3,
+            verificationCode: await generateCertificateVerificationCode(),
+          });
+          const assessment = databaseBuilder.factory.buildAssessment({
+            userId,
+            certificationCourseId: v3CertificationCourse.id,
+            type: Assessment.types.CERTIFICATION,
+            state: Assessment.states.COMPLETED,
+          });
+          databaseBuilder.factory.buildAssessmentResult.last({
+            certificationCourseId: v3CertificationCourse.id,
+            assessmentId: assessment.id,
+            pixScore: 123,
+            reachedMeshIndex: 1,
+            status: AssessmentResult.status.VALIDATED,
+          });
+          await databaseBuilder.commit();
 
-        // when
-        const response = await server.inject(options);
+          options = {
+            method: 'POST',
+            url: '/api/shared-certifications',
+            payload: { verificationCode: v3CertificationCourse.verificationCode },
+          };
 
-        // then
-        expect(response.statusCode).to.equal(200);
-        expect(response.result.data.type).to.equal('certifications');
-        expect(response.result.data.id).to.equal(`${v3CertificationCourse.id}`);
+          // when
+          const response = await server.inject(options);
+
+          // then
+          expect(response.statusCode).to.equal(200);
+          expect(response.result.data.type).to.equal('certifications');
+          expect(response.result.data.id).to.equal(`${v3CertificationCourse.id}`);
+        });
+      });
+
+      context('FT readNewCertificationResults enabled', function () {
+        beforeEach(async function () {
+          await useFeatureToggle('readNewCertificationResults', true);
+        });
+
+        it('should return 200 HTTP status code and the certification built from the certification result', async function () {
+          // given
+          const userId = databaseBuilder.factory.buildUser().id;
+          const session = databaseBuilder.factory.buildSession({
+            publishedAt: new Date('2018-12-01T01:02:03Z'),
+            version: AlgorithmEngineVersion.V3,
+          });
+          const v3CertificationCourse = databaseBuilder.factory.buildCertificationCourse({
+            sessionId: session.id,
+            userId,
+            isPublished: true,
+            version: AlgorithmEngineVersion.V3,
+            verificationCode: await generateCertificateVerificationCode(),
+          });
+          const certificationResult = databaseBuilder.factory.buildCertificationResult({
+            status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+            framework: Frameworks.CORE,
+            pixScore: 123,
+            reachedMeshIndex: 1,
+          });
+          databaseBuilder.factory.buildUserCertificationResult({
+            certificationResultId: certificationResult.id,
+            userId,
+            sessionId: session.id,
+            certificationCourseId: v3CertificationCourse.id,
+          });
+          await databaseBuilder.commit();
+
+          options = {
+            method: 'POST',
+            url: '/api/shared-certifications',
+            payload: { verificationCode: v3CertificationCourse.verificationCode },
+          };
+
+          // when
+          const response = await server.inject(options);
+
+          // then
+          expect(response.statusCode).to.equal(200);
+          expect(response.result.data.type).to.equal('certifications');
+          expect(response.result.data.id).to.equal(`${v3CertificationCourse.id}`);
+          expect(response.result.data.attributes['pix-score']).to.equal(123);
+        });
       });
     });
 
