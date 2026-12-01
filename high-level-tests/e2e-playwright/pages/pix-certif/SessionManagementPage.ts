@@ -104,8 +104,7 @@ export class SessionManagementPage {
     await this.page.getByRole('radio', { name: 'Code postal' }).check();
     await this.page.getByLabel('Code postal de naissance').fill(postalCode);
     await this.page.getByLabel('Commune de naissance').fill(birthCity);
-    await this.page.getByRole('button', { name: 'Tarification part Pix *' }).click();
-    await this.page.getByRole('option', { name: 'Gratuite' }).click();
+    await this.page.getByRole('radio', { name: 'Gratuite' }).click();
     let choice: string | null;
     switch (enrollFor) {
       case CERTIFICATIONS_DATA.CLEA:
@@ -121,13 +120,11 @@ export class SessionManagementPage {
         choice = 'Pix+ Professionnels de Santé';
         break;
       default:
-        // "Certification Pix" (CORE) is selected by default: no need to open the select
-        choice = null;
+        choice = 'Certification Pix';
         break;
     }
     if (choice) {
-      await this.page.getByRole('button', { name: 'Certification sélectionnée *' }).click();
-      await this.page.getByRole('option', { name: choice, exact: true }).click();
+      await this.page.getByRole('radio', { name: choice, exact: true }).click();
     }
     await this.page.getByRole('button', { name: 'Inscrire le candidat' }).click();
     if (checkForSuccess) {

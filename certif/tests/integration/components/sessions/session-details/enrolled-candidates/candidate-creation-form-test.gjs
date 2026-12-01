@@ -127,12 +127,10 @@ module(
           }),
         );
 
-        await click(screen.getByRole('button', { name: `${t('common.forms.certification-labels.pricing')} *` }));
-        await click(await screen.findByRole('option', { name: t('common.labels.billing-mode.free') }));
+        await click(screen.getByRole('radio', { name: t('common.labels.billing-mode.free') }));
 
-        await click(screen.getByLabelText('Certification sélectionnée *'));
         await click(
-          await screen.findByRole('option', {
+          screen.getByRole('radio', {
             name: 'Certification Pix',
             exact: false,
           }),
@@ -155,7 +153,7 @@ module(
         const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
 
         // then
-        assert.dom(screen.getByRole('button', { name: 'Tarification part Pix *' })).isVisible();
+        assert.dom(screen.getByRole('radio', { name: 'Gratuite' })).isVisible();
       });
 
       test('it should not submit the candidate when no billing mode is selected', async function (assert) {
@@ -174,9 +172,8 @@ module(
         await fillIn(screen.getByLabelText('Date de naissance *'), '1985-08-23');
         await click(screen.getByRole('radio', { name: 'Code INSEE' }));
         await fillIn(screen.getByLabelText('Code INSEE de naissance *'), '59386');
-        await click(screen.getByLabelText('Certification sélectionnée *'));
         await click(
-          await screen.findByRole('option', {
+          screen.getByRole('radio', {
             name: 'Certification Pix',
             exact: false,
           }),
@@ -186,9 +183,6 @@ module(
 
         // then
         assert.true(saveCandidateStub.notCalled);
-        assert
-          .dom(screen.getByText(t('common.api-error-messages.certification-candidate.CANDIDATE_BILLING_MODE_REQUIRED')))
-          .isVisible();
       });
 
       module('when the selected billing mode is PREPAID', function () {
@@ -199,9 +193,7 @@ module(
           // when
           const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
 
-          await click(screen.getByRole('button', { name: `${t('common.forms.certification-labels.pricing')} *` }));
-          await screen.findByRole('listbox');
-          await click(screen.getByRole('option', { name: t('common.labels.billing-mode.prepaid') }));
+          await click(screen.getByRole('radio', { name: t('common.labels.billing-mode.prepaid') }));
 
           // then
           assert
@@ -221,9 +213,7 @@ module(
           // when
           const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
 
-          await click(screen.getByRole('button', { name: `${t('common.forms.certification-labels.pricing')} *` }));
-          await screen.findByRole('listbox');
-          await click(screen.getByRole('option', { name: t('common.labels.billing-mode.paid') }));
+          await click(screen.getByRole('radio', { name: t('common.labels.billing-mode.paid') }));
 
           // then
           assert
@@ -252,23 +242,20 @@ module(
           await fillIn(screen.getByLabelText('Date de naissance *'), '1985-08-23');
           await click(screen.getByRole('radio', { name: 'Code INSEE' }));
           await fillIn(screen.getByLabelText('Code INSEE de naissance *'), '59386');
-          await click(screen.getByLabelText('Certification sélectionnée *'));
           await click(
-            await screen.findByRole('option', {
+            screen.getByRole('radio', {
               name: 'Certification Pix',
               exact: false,
             }),
           );
 
-          await click(screen.getByRole('button', { name: `${t('common.forms.certification-labels.pricing')} *` }));
-          await click(await screen.findByRole('option', { name: t('common.labels.billing-mode.prepaid') }));
+          await click(screen.getByRole('radio', { name: t('common.labels.billing-mode.prepaid') }));
           await fillIn(
             screen.getByRole('textbox', { name: t('common.forms.certification-labels.prepayment-code') }),
             '12345',
           );
 
-          await click(screen.getByRole('button', { name: `${t('common.forms.certification-labels.pricing')} *` }));
-          await click(await screen.findByRole('option', { name: t('common.labels.billing-mode.free') }));
+          await click(screen.getByRole('radio', { name: t('common.labels.billing-mode.free') }));
 
           // when
           await click(screen.getByRole('button', { name: 'Inscrire le candidat' }));
@@ -341,9 +328,8 @@ module(
         );
         await click(screen.getByRole('radio', { name: 'Code INSEE' }));
         await fillIn(screen.getByLabelText('Code INSEE de naissance *'), candidateData.birthInseeCode);
-        await click(screen.getByLabelText('Certification sélectionnée *'));
         await click(
-          await screen.findByRole('option', {
+          screen.getByRole('radio', {
             name: 'Certification Pix',
             exact: false,
           }),
@@ -493,12 +479,10 @@ module(
         // when
         const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
 
-        await click(screen.getByLabelText('Certification sélectionnée *'));
-
         // then
-        assert.dom(await screen.findByRole('option', { name: 'Pix+ Droit', exact: false })).exists();
-        assert.dom(await screen.findByRole('option', { name: 'Pix+ Professionnels de Santé', exact: false })).exists();
-        assert.dom(await screen.findByRole('option', { name: 'Certification Pix', exact: false })).exists();
+        assert.dom(screen.getByRole('radio', { name: 'Pix+ Droit', exact: false })).exists();
+        assert.dom(screen.getByRole('radio', { name: 'Pix+ Professionnels de Santé', exact: false })).exists();
+        assert.dom(screen.getByRole('radio', { name: 'Certification Pix', exact: false })).exists();
       });
     });
   },

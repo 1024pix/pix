@@ -130,23 +130,7 @@ export default class CandidateCreationForm extends Component {
     return this.currentUser.currentAllowedCertificationCenterAccess.hasBillingMode;
   }
 
-  get billingModeError() {
-    if (!this.hasAttemptedSubmit || !this.shouldDisplayPaymentOptions || this.selectedBillingMode) {
-      return null;
-    }
-
-    return this.intl.t('common.api-error-messages.certification-candidate.CANDIDATE_BILLING_MODE_REQUIRED');
-  }
-
-  get subscriptionTypeError() {
-    if (!this.hasAttemptedSubmit || this.selectedSubscriptionType) {
-      return null;
-    }
-
-    return this.intl.t('common.api-error-messages.certification-candidate.CANDIDATE_BILLING_MODE_REQUIRED');
-  }
-
-  get billingModeOptions() {
+  get billingModes() {
     const freeLabel = this.intl.t('common.labels.billing-mode.free');
     const paidLabel = this.intl.t('common.labels.billing-mode.paid');
     const prepaidLabel = this.intl.t('common.labels.billing-mode.prepaid');
@@ -158,18 +142,18 @@ export default class CandidateCreationForm extends Component {
     ];
   }
 
-  get subscriptionTypeOptions() {
-    const options = this.currentUser.currentAllowedCertificationCenterAccess?.habilitations?.map((scope) => {
+  get subscriptionTypes() {
+    const types = this.currentUser.currentAllowedCertificationCenterAccess?.habilitations?.map((scope) => {
       const label = this.intl.t(`common.forms.certification-labels.subscriptions.${scope.key}`);
       return { label, value: scope.key };
     });
-    return [...options, { label: this.intl.t(`common.forms.certification-labels.subscriptions.CORE`), value: 'CORE' }];
+    return [{ label: this.intl.t(`common.forms.certification-labels.subscriptions.CORE`), value: 'CORE' }, ...types];
   }
 
   @action
-  subscritionTypeChange(value) {
-    this.selectedSubscriptionType = value;
-    this.updateField('subscription', value);
+  subscritionTypeChange(event) {
+    this.selectedSubscriptionType = event.target.value;
+    this.updateField('subscription', event.target.value);
   }
 
   @action
@@ -201,9 +185,9 @@ export default class CandidateCreationForm extends Component {
   }
 
   @action
-  updateBillingMode(billingMode) {
-    this.selectedBillingMode = billingMode;
-    this.updateField('billingMode', billingMode);
+  updateBillingMode(event) {
+    this.selectedBillingMode = event.target.value;
+    this.updateField('billingMode', event.target.value);
 
     if (!this.isPrepaidBillingMode) {
       this.updateField('prepaymentCode', '');
@@ -444,7 +428,7 @@ export default class CandidateCreationForm extends Component {
 
       <fieldset class='new-candidate-form__fields-group'>
         <h2 class='new-candidate-form__fields-group__title'>
-          {{t 'common.forms.section-labels.accessibility'}}
+          {{t 'common.forms.section-labels.coordination'}}
         </h2>
         <PixInput
           @id='result-recipient-email'
@@ -472,19 +456,24 @@ export default class CandidateCreationForm extends Component {
           {{t 'common.forms.section-labels.billings'}}
         </h2>
         {{#if this.shouldDisplayPaymentOptions}}
-          <PixSelect
-            @id='billing-mode'
-            @options={{this.billingModeOptions}}
-            @onChange={{this.updateBillingMode}}
-            @value={{this.selectedBillingMode}}
-            @placeholder={{this.billingMenuPlaceholder}}
-            @hideDefaultOption={{true}}
-            @texts={{hash requiredLabel=(t 'common.forms.required')}}
-            @errorMessage={{this.billingModeError}}
-            @validationStatus={{if this.billingModeError 'error'}}
-          >
-            <:label>{{t 'common.forms.certification-labels.pricing'}}</:label>
-          </PixSelect>
+
+          <fieldset class='new-candidate-form__fields-group--inline'>
+            <legend class='label'>
+              <PixLabel @requiredLabel={{t 'common.forms.required'}}>
+                {{t 'common.forms.certification-labels.pricing'}}
+              </PixLabel>
+            </legend>
+            {{#each this.billingModes as |billingMode|}}
+              <PixRadioButton
+                name='billing-mode'
+                required
+                {{on 'change' this.updateBillingMode}}
+                @value={{billingMode.value}}
+              >
+                <:label>{{billingMode.label}}</:label>
+              </PixRadioButton>
+            {{/each}}
+          </fieldset>
 
           {{#if this.isPrepaidBillingMode}}
             <div>
@@ -520,18 +509,23 @@ export default class CandidateCreationForm extends Component {
         {{/if}}
 
         {{#if this.complementaryCertificationsHabilitations.length}}
-          <PixSelect
-            @id='subscription-type'
-            @options={{this.subscriptionTypeOptions}}
-            @onChange={{this.subscritionTypeChange}}
-            @value={{this.selectedSubscriptionType}}
-            @hideDefaultOption={{true}}
-            @texts={{hash requiredLabel=(t 'common.forms.required')}}
-            @errorMessage={{this.subscriptionTypeError}}
-            @validationStatus={{if this.subscriptionTypeError 'error'}}
-          >
-            <:label>{{t 'common.forms.certification-labels.selected-subscriptions'}}</:label>
-          </PixSelect>
+          <fieldset class='new-candidate-form__fields-group--inline'>
+            <legend class='label'>
+              <PixLabel @requiredLabel={{t 'common.forms.required'}}>
+                {{t 'common.forms.certification-labels.selected-subscriptions'}}
+              </PixLabel>
+            </legend>
+            {{#each this.subscriptionTypes as |subscriptionType|}}
+              <PixRadioButton
+                name='subscription-type'
+                required
+                {{on 'change' this.subscritionTypeChange}}
+                @value={{subscriptionType.value}}
+              >
+                <:label>{{subscriptionType.label}}</:label>
+              </PixRadioButton>
+            {{/each}}
+          </fieldset>
         {{/if}}
       </fieldset>
 

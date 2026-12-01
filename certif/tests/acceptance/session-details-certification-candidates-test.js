@@ -1,6 +1,5 @@
 import { visit, within } from '@1024pix/ember-testing-library';
 import { click, currentURL, fillIn, find, settled, triggerEvent } from '@ember/test-helpers';
-import { waitFor } from '@testing-library/dom';
 import { setupApplicationTest } from 'ember-qunit';
 import setupIntl from 'pix-certif/tests/helpers/setup-intl';
 import { setupMirage } from 'pix-certif/tests/test-support/setup-mirage';
@@ -449,9 +448,8 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
           await fillIn(screen.getByLabelText('Identifiant local (numéro étudiant, matricule)'), '44AA3355');
           await fillIn(screen.getByLabelText('Code INSEE de naissance *'), '75100');
           await fillIn(screen.getByLabelText('Temps majoré (%)'), '20');
-          await click(screen.getByLabelText('Tarification part Pix *'));
           await click(
-            await screen.findByRole('option', {
+            screen.getByRole('radio', {
               name: 'Prépayée',
             }),
           );
@@ -472,7 +470,9 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
           assert.strictEqual(screen.getByLabelText('Identifiant local (numéro étudiant, matricule)').value, '');
           assert.strictEqual(screen.getByLabelText('Code INSEE de naissance *').value, '');
           assert.strictEqual(screen.getByLabelText('Temps majoré (%)').value, '');
-          assert.strictEqual(screen.getByLabelText('Tarification part Pix *').value, '');
+          assert.false(screen.getByLabelText('Prépayée').checked);
+          assert.false(screen.getByLabelText('Gratuite').checked);
+          assert.false(screen.getByLabelText('Payante').checked);
           assert.dom(screen.queryByLabelText('Code de prépaiement')).doesNotExist();
           assert.strictEqual(screen.getByLabelText(/E-mail du prescripteur/).value, '');
           assert.strictEqual(screen.getByLabelText(/E-mail de convocation/).value, '');
@@ -623,18 +623,16 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
               await click(screen.getByLabelText('Code INSEE'));
               await fillIn(screen.getByLabelText('Identifiant local (numéro étudiant, matricule)'), '44AA3355');
               await fillIn(screen.getByLabelText('Code INSEE de naissance *'), '75100');
-              await click(screen.getByLabelText('Tarification part Pix *'));
               await click(
-                await screen.findByRole('option', {
+                screen.getByRole('radio', {
                   name: 'Prépayée',
                 }),
               );
 
               await fillIn(screen.getByLabelText('Code de prépaiement'), '12345');
 
-              await click(screen.getByLabelText('Certification sélectionnée *'));
               await click(
-                await screen.findByRole('option', {
+                screen.getByRole('radio', {
                   name: 'Certification Pix',
                 }),
               );
@@ -664,20 +662,12 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
     await fillIn(screen.getByRole('textbox', { name: 'Identifiant local (numéro étudiant, matricule)' }), '44AA3355');
     await fillIn(screen.getByRole('textbox', { name: 'Code INSEE de naissance *' }), '75100');
     await fillIn(screen.getByRole('textbox', { name: 'Temps majoré (%)' }), '20');
-    await click(screen.getByRole('button', { name: 'Tarification part Pix *' }));
-    let paymentOption;
-    await waitFor(async () => {
-      paymentOption = await screen.findByRole('option', {
-        name: 'Gratuite',
-      });
-    });
-    await click(paymentOption);
+    await click(screen.getByRole('radio', { name: 'Gratuite' }));
     await fillIn(screen.getByRole('textbox', { name: /E-mail du prescripteur/ }), 'email.destinataire@example.net');
     await fillIn(screen.getByRole('textbox', { name: /E-mail de convocation/ }), 'email.convocation@example.net');
 
-    await click(screen.getByLabelText('Certification sélectionnée *'));
     await click(
-      await screen.findByRole('option', {
+      screen.getByRole('radio', {
         name: 'Certification Pix',
       }),
     );
