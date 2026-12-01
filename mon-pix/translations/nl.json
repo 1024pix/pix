@@ -463,11 +463,11 @@
     "challenge-actions": {
       "actions": {
         "continue": "Doorgaan",
-        "continue-go-to-next": "Ik ga verder en ga naar de volgende vraag",
-        "skip": "Ik sla deze over",
-        "skip-go-to-next": "Ik sla deze over en ga naar de volgende vraag",
-        "validate": "Ik valideer",
-        "validate-go-to-next": "Ik valideer en ga naar de volgende vraag"
+        "continue-go-to-next": "Doorgaan naar de volgende vraag",
+        "skip": "Overslaan",
+        "skip-go-to-next": "Overslaan en naar de volgende vraag gaan",
+        "validate": "Bevestigen",
+        "validate-go-to-next": "Bevestigen en naar de volgende vraag gaan"
       },
       "notifications": {
         "already-answered": "Je hebt deze vraag al beantwoord",
