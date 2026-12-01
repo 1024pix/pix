@@ -88,7 +88,9 @@ export async function save(certificationAssessment) {
     });
   }
   for (const answer of certificationAssessment.certificationAnswersByDate) {
-    await knexConn('answers').where({ id: answer.id }).update({ result: answer.result.status, updatedAt: knexConn.fn.now() });
+    await knexConn('answers')
+      .where({ id: answer.id })
+      .update({ result: answer.result.status, updatedAt: knexConn.fn.now() });
   }
 
   await knexConn('assessments')
