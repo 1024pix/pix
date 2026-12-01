@@ -13,7 +13,7 @@ let _instance = null;
 async function getInstance() {
   if (!_instance) {
     const environment = getFeatureTogglesEnvironment({
-      isTestEnv: appConfig.environment === 'test',
+      appEnv: appConfig.environment,
       isE2eTests: appConfig.infra.isE2eTests,
       isReviewApp: appConfig.infra.isReviewApp,
     });

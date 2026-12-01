@@ -9,7 +9,7 @@ export function isEnabledByContainerRatio(featureToggleValue) {
 /**
  * @returns {'test' | 'reviewApp' | undefined}
  */
-export function getFeatureTogglesEnvironment({ isTestEnv, isE2eTests, isReviewApp }) {
-  if (isTestEnv || isE2eTests) return 'test';
+export function getFeatureTogglesEnvironment({ appEnv, isE2eTests, isReviewApp }) {
+  if (appEnv === 'test' || isE2eTests) return 'test';
   if (isReviewApp) return 'reviewApp';
 }
