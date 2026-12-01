@@ -6,7 +6,11 @@ import { JobController, JobTeam } from '../../../../../src/shared/application/jo
 describe('Unit | Shared | Application | Jobs | EventHandler', function () {
   it('should be a JobController', function () {
     // when
-    const handler = new EventHandler('jobName', 'eventName', { description: 'description', team: JobTeam.STAFF });
+    const handler = new EventHandler('jobName', 'eventName', {
+      description: 'description',
+      team: JobTeam.STAFF,
+      isIdempotent: true,
+    });
 
     // then
     expect(handler).to.be.instanceOf(JobController);
@@ -14,7 +18,11 @@ describe('Unit | Shared | Application | Jobs | EventHandler', function () {
 
   it('should set the eventName it subscribes to', function () {
     // when
-    const handler = new EventHandler('jobName', 'eventName', { description: 'description', team: JobTeam.STAFF });
+    const handler = new EventHandler('jobName', 'eventName', {
+      description: 'description',
+      team: JobTeam.STAFF,
+      isIdempotent: true,
+    });
 
     // then
     expect(handler.eventName).to.equal('eventName');
@@ -22,7 +30,11 @@ describe('Unit | Shared | Application | Jobs | EventHandler', function () {
 
   it('should enable the dead letter queue by default', function () {
     // when
-    const handler = new EventHandler('jobName', 'eventName', { description: 'description', team: JobTeam.STAFF });
+    const handler = new EventHandler('jobName', 'eventName', {
+      description: 'description',
+      team: JobTeam.STAFF,
+      isIdempotent: true,
+    });
 
     // then
     expect(handler.isDeadLetterQueueEnabled).to.be.true;
@@ -33,6 +45,7 @@ describe('Unit | Shared | Application | Jobs | EventHandler', function () {
     const handler = new EventHandler('jobName', 'eventName', {
       description: 'description',
       team: JobTeam.STAFF,
+      isIdempotent: true,
       isDeadLetterQueueEnabled: false,
     });
 

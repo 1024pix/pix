@@ -7,6 +7,7 @@ export class TestToRegisterEventHandler extends EventHandler {
     super('test.to-register.event-queue', TestEvent.eventName, {
       description: 'Test event handler.',
       team: JobTeam.STAFF,
+      isIdempotent: true,
     });
   }
 
