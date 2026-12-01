@@ -416,6 +416,53 @@ describe('Integration | Services | Organization Learners Management | Delete Org
     });
   });
 
+  describe('OrganizationLearnersDeletedEvent', function () {
+    it('publishes the deleted organization learner ids, in batches', async function () {
+      // given
+      const eventJobPublisherService = { publishEvent: sinon.stub().resolves() };
+
+      // when
+      await services.deleteOrganizationLearnersService({
+        userId: adminUserId,
+        organizationLearners: [organizationLearner1, organizationLearner2],
+        organizationId,
+        learnerToDeleteChunkSize: 1,
+        userRole: 'ORGA_ADMIN',
+        client: 'PIX_ORGA',
+        eventJobPublisherService,
+      });
+
+      // then
+      const publishedEvents = eventJobPublisherService.publishEvent.args.map(([event]) => ({
+        eventName: event.eventName,
+        payload: event.payload,
+      }));
+      expect(publishedEvents).to.deep.equal([
+        { eventName: 'organization-learners.deleted', payload: { organizationLearnerIds: [organizationLearner1.id] } },
+        { eventName: 'organization-learners.deleted', payload: { organizationLearnerIds: [organizationLearner2.id] } },
+      ]);
+    });
+
+    it('does not publish anything on a dry run', async function () {
+      // given
+      const eventJobPublisherService = { publishEvent: sinon.stub().resolves() };
+
+      // when
+      await services.deleteOrganizationLearnersService({
+        userId: adminUserId,
+        organizationLearners: [organizationLearner1],
+        organizationId,
+        userRole: 'ORGA_ADMIN',
+        client: 'PIX_ORGA',
+        disableAuditLogger: true,
+        eventJobPublisherService,
+      });
+
+      // then
+      expect(eventJobPublisherService.publishEvent).to.not.have.been.called;
+    });
+  });
+
   context('when there are badges linked to the campaign participations', function () {
     let badgesAcquisitions;
     let certifiableBadge;

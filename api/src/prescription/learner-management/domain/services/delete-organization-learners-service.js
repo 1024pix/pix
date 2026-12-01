@@ -1,6 +1,7 @@
 import _ from 'lodash';
 
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
+import { OrganizationLearnersDeletedEvent } from '../../../../shared/domain/events/OrganizationLearnersDeletedEvent.ts';
 import { AuditLoggingJob } from '../../../../shared/domain/models/jobs/AuditLoggingJob.js';
 import {
   CampaignParticipationLoggerContext,
@@ -25,6 +26,7 @@ export const deleteOrganizationLearnersService = async function ({
   auditLoggingJobRepository,
   userRecommendedTrainingRepository,
   organizationsProfileRewardRepository,
+  eventJobPublisherService,
 }) {
   if (organizationLearners.length === 0) {
     return;
@@ -105,7 +107,14 @@ export const deleteOrganizationLearnersService = async function ({
     });
   });
 
+  // disableAuditLogger is the flag set by callers on a dry run: the deletion is rolled back, nothing must be published
   if (disableAuditLogger) return;
+
+  for (const deletedLearners of deletedLearnersToLogInBatch) {
+    await eventJobPublisherService.publishEvent(
+      new OrganizationLearnersDeletedEvent({ organizationLearnerIds: deletedLearners.map(({ id }) => id) }),
+    );
+  }
 
   await auditLoggingJobRepository.performManyAsync(auditLoggingJobs);
 };

@@ -6,6 +6,7 @@ import { databaseBuffer } from '../database-buffer.ts';
  * @property {number} userId
  * @property {number | null} sessionId
  * @property {number | null} certificationCourseId
+ * @property {number | null} organizationLearnerId
  * @property {Date} createdAt
  * @property {Date} updatedAt
  */
@@ -18,6 +19,7 @@ import { databaseBuffer } from '../database-buffer.ts';
  * @param {number} params.userId
  * @param {undefined | number | null} params.sessionId
  * @param {undefined | number | null} params.certificationCourseId
+ * @param {undefined | number | null} params.organizationLearnerId
  * @param {undefined | Date} params.createdAt
  * @param {undefined | Date} params.updatedAt
  * @returns {UserCertificationResultRow}
