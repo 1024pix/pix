@@ -138,7 +138,7 @@ Documents liés :
 - **Chargement, une fois :**
   - version : `versionRepository.getById({ id: versionId })` ; la configuration de chaque cellule est construite par la partie A ;
   - questions : `calibratedChallengeRepository.findActiveFlashCompatible({ locale: 'fr-fr', version })` ;
-  - `banque.json` (difficulté, discriminant, compétence, sujet de chaque question) : sert à E2 et, plus tard, à un script hors ligne.
+  - `banque.json` (difficulté et discriminant calibrés, acquis, compétence, sujet de chaque question) : sert à E2, au calcul de θ_seuil de la famille 3 et, plus tard, à un script hors ligne.
 - **Simulation d'une passation :** appel direct de la fonction `simulateFlashAssessmentScenario` (import du fichier du usecase), avec :
   - `versionApi` factice : `{ getById: async () => cellVersion }` (version avec la configuration de la cellule) ;
   - `calibratedChallengeRepository` factice : `{ findActiveFlashCompatible: async () => challenges }` ;
@@ -342,6 +342,8 @@ Décidé le 2026-12-01 :
 
 ## Changelog
 
+- **2026-12-01** : **correction** : le niveau des acquis est retiré de `banque.json` (θ_seuil se calcule sur la difficulté calibrée).
+- **2026-12-01** : `banque.json` enrichi de l'acquis et de son niveau (besoin de θ_seuil, famille 3).
 - **2026-12-01** : UUID par lancement de simulation et par lancement d'analyse ; liens entre lancements par UUID ; manifestes ; rangement du seau par UUID ; rapport des simulations et des résultats (JSON et page HTML) ; paramètres `--fromAnalysisId`, `--resumeSimulationId`, `--kind`, `--simulationIds` (sections 4.2 à 4.6, 5, 6, 7).
 - **2026-12-01** : décisions : `jstat` en `dependencies` de l'API ; garde-fou sur l'aléa ajouté aux tests.
 - **2026-12-01** : vérification finale : statut mis à jour ; deux questions restées sans réponse ajoutées (`jstat`, garde-fou sur l'aléa).
