@@ -6,6 +6,7 @@ import { usecases } from '../../domain/usecases/index.js';
 class SchedulePurgeMigratedUserKnowledgeElementsJobController extends JobScheduleController {
   constructor() {
     super('SchedulePurgeMigratedUserKnowledgeElementsJob', {
+      // @ts-expect-error JobScheduleController is not typed yet
       description:
         'Supprime périodiquement, par lots, les acquis (knowledge elements) des utilisateurs migrés déjà exportés vers le data lake depuis plus longtemps que la durée de rétention. Ne tourne que sur les environnements où un cron est configuré.',
       team: JobTeam.STAFF,
