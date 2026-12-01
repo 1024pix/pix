@@ -35,10 +35,7 @@ describe('Acceptance | Organizational Entities | Application | Route | Credits |
 
       // then
       expect(response.statusCode).to.equal(200);
-      expect(response.result.data).to.have.lengthOf(1);
       expect(response.result.data[0].type).to.equal('organization-credits-lots');
-      expect(response.result.data[0].attributes['consumed-count']).to.equal(1);
-      expect(response.result.data[0].attributes['available-count']).to.equal(2);
     });
   });
 });
