@@ -13,7 +13,11 @@
     background-color: var(--pix-neutral-0);
     border-radius: var(--pix-spacing-4x);
 
-    .pix-input__input, .input, .pix-select-button, .pix-select_list, .pix-select__dropdown  {
+    .pix-input__input,
+    .input,
+    .pix-select-button,
+    .pix-select_list,
+    .pix-select__dropdown {
       width: fit-content;
       min-width: 205px;
     }
@@ -23,14 +27,16 @@
 
       width: 100%;
       padding: var(--pix-spacing-1x) var(--pix-spacing-5x);
-      color: var(--pix-certif-700) ;
-      background-color:var(--pix-certif-50) ;
-      border-radius:var(--pix-spacing-2x);
+      color: var(--pix-certif-700);
+      background-color: var(--pix-certif-50);
+      border-radius: var(--pix-spacing-2x);
     }
 
     &--inline {
       display: flex;
+      flex-wrap: wrap;
       gap: var(--pix-spacing-8x);
+      text-wrap: nowrap;
 
       .pix-radio-button {
         margin-top: unset;
@@ -39,14 +45,13 @@
 
     &__tooltip-label {
       display: flex;
-      gap: var(--pix-spacing-1x)
+      gap: var(--pix-spacing-1x);
     }
-
   }
 
   &__actions {
-     display: flex;
-     gap: var(--pix-spacing-6x);
-     justify-content: flex-end;
-   }
+    display: flex;
+    gap: var(--pix-spacing-6x);
+    justify-content: flex-end;
+  }
 }

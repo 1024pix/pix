@@ -35,17 +35,15 @@ module('Acceptance | Session Add Candidate', function (hooks) {
     await click(screen.getByLabelText('Pays de naissance *'));
     await click(screen.getByText('Portugal'));
     await fillIn(screen.getByLabelText('Commune de naissance *'), 'Paris');
-    await click(screen.getByLabelText('Tarification part Pix *'));
     await click(screen.getByText('Gratuite'));
 
-    await click(screen.getByLabelText('Certification sélectionnée *'));
     await click(
-      await screen.findByRole('option', {
+      screen.getByRole('radio', {
         name: 'Pix+ Droit',
       }),
     );
     await click(
-      await screen.findByRole('option', {
+      screen.getByRole('radio', {
         name: 'Certification Pix',
       }),
     );
@@ -72,7 +70,6 @@ module('Acceptance | Session Add Candidate', function (hooks) {
     await click(screen.getByLabelText('Pays de naissance *'));
     await click(screen.getByText('Portugal'));
     await fillIn(screen.getByLabelText('Commune de naissance *'), 'Paris');
-    await click(screen.getByLabelText('Tarification part Pix *'));
     await click(screen.getByText('Gratuite'));
     await click(screen.getByRole('button', { name: 'Inscrire le candidat' }));
 
@@ -104,12 +101,10 @@ module('Acceptance | Session Add Candidate', function (hooks) {
     await click(screen.getByLabelText('Pays de naissance *'));
     await click(screen.getByText('Portugal'));
     await fillIn(screen.getByLabelText('Commune de naissance *'), 'Paris');
-    await click(screen.getByLabelText('Tarification part Pix *'));
     await click(screen.getByText('Gratuite'));
 
-    await click(screen.getByLabelText('Certification sélectionnée *'));
     await click(
-      await screen.findByRole('option', {
+      screen.getByRole('radio', {
         name: 'Pix+ Droit',
       }),
     );
@@ -144,12 +139,10 @@ module('Acceptance | Session Add Candidate', function (hooks) {
     await click(screen.getByText('Portugal'));
     await fillIn(screen.getByLabelText('Commune de naissance *'), 'Paris');
     await click(screen.getByRole('checkbox', { name: 'Le candidat a besoin d’un aménagement' }));
-    await click(screen.getByLabelText('Tarification part Pix *'));
     await click(screen.getByText('Gratuite'));
 
-    await click(screen.getByLabelText('Certification sélectionnée *'));
     await click(
-      await screen.findByRole('option', {
+      screen.getByRole('radio', {
         name: 'Pix+ Droit',
       }),
     );
