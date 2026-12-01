@@ -952,6 +952,10 @@ describe('Integration | Infrastructure | Repository | Certification', function (
   });
 
   describe('#findByDivisionForScoIsManagingStudentsOrganization', function () {
+    beforeEach(async function () {
+      await useFeatureToggle('readNewCertificationResults', false);
+    });
+
     it('should return an empty array when there are no certification attestations for given organization', async function () {
       // given
       const learningContentObjects = learningContentBuilder.fromAreas(minimalLearningContent);
@@ -1671,6 +1675,160 @@ describe('Integration | Infrastructure | Repository | Certification', function (
       expect(certificationAttestations[0]).to.deepEqualInstanceOmitting(expectedCertificationAttestation, [
         'resultCompetenceTree',
       ]);
+    });
+
+    context('when readNewCertificationResults feature toggle is enabled', function () {
+      beforeEach(async function () {
+        await useFeatureToggle('readNewCertificationResults', true);
+      });
+
+      it('should return certificates built from the certification results, ordered by last name, first name', async function () {
+        // given
+        const locale = 'en';
+        const competence = {
+          id: 'recComp1',
+          index: '1.1',
+          name_i18n: { fr: 'competence 1 en français', en: 'english competence 1 name' },
+        };
+        const area = domainBuilder.buildArea({
+          id: 'recArea1',
+          code: '1',
+          competences: [{ ...competence, name: competence.name_i18n[locale] }],
+          title: 'titre test',
+          frameworkId: 'Pix',
+        });
+        databaseBuilder.factory.learningContent.build(
+          learningContentBuilder.fromAreas([{ ...area, title_i18n: { fr: area.title } }]),
+        );
+        databaseBuilder.factory.buildOrganization({ id: 123, type: 'SCO', isManagingStudents: true });
+
+        const certificationAttestationDataMarsters = {
+          id: 456,
+          firstName: 'James',
+          lastName: 'Marsters',
+          birthdate: '1962-08-20',
+          birthplace: 'Trouville',
+          isPublished: true,
+          userId: 111,
+          date: new Date('2024-01-01'),
+          verificationCode: 'P-SOMEOTHERCODE',
+          deliveredAt: new Date('2024-02-05'),
+          certificationCenter: 'Centre des poules bien dodues',
+          pixScore: 23,
+          reachedMeshIndex: 1,
+          sessionId: 777,
+        };
+        _buildV3CertificationWithCertificationResult({
+          certificationAttestationData: certificationAttestationDataMarsters,
+          organizationId: 123,
+          division: '3emeB',
+          certificationResultData: { pixScore: 345, competenceMarks: [{ competenceId: competence.id, level: 3 }] },
+        });
+
+        const certificationAttestationDataGell = {
+          id: 789,
+          firstName: 'Laura',
+          lastName: 'Gell',
+          birthdate: '1990-01-04',
+          birthplace: 'Torreilles',
+          isPublished: true,
+          userId: 333,
+          date: new Date('2024-01-01'),
+          verificationCode: 'P-YETANOTHERCODE',
+          deliveredAt: new Date('2024-02-05'),
+          certificationCenter: 'Centre Catalan',
+          pixScore: 150,
+          reachedMeshIndex: 1,
+          sessionId: 999,
+        };
+        const certificationResultGell = _buildV3CertificationWithCertificationResult({
+          certificationAttestationData: certificationAttestationDataGell,
+          organizationId: 123,
+          division: '3emeB',
+          certificationResultData: { pixScore: 456, competenceMarks: [{ competenceId: competence.id, level: 4 }] },
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const certificates = await certificateRepository.findByDivisionForScoIsManagingStudentsOrganization({
+          organizationId: 123,
+          division: '3emeB',
+          locale,
+        });
+
+        // then
+        const expectedCertificateGell = domainBuilder.certification.results.buildCertificate({
+          id: certificationAttestationDataGell.id,
+          firstName: certificationResultGell.firstName,
+          lastName: certificationResultGell.lastName,
+          birthdate: certificationResultGell.birthdate,
+          birthplace: certificationResultGell.birthplace,
+          certificationCenter: certificationResultGell.certificationCenter,
+          deliveredAt: certificationResultGell.deliveredAt,
+          pixScore: certificationResultGell.pixScore,
+          reachedMeshIndex: certificationResultGell.reachedMeshIndex,
+          verificationCode: certificationResultGell.verificationCode,
+          resultCompetenceTree: domainBuilder.buildResultCompetenceTree({
+            id: `${certificationAttestationDataGell.id}-${certificationResultGell.id}`,
+            competenceTree: domainBuilder.buildCompetenceTree({ areas: [area] }),
+            competenceMarks: [
+              domainBuilder.buildCompetenceMark({
+                competenceId: competence.id,
+                competence_code: competence.index,
+                level: 4,
+                score: 0,
+              }),
+            ],
+          }),
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+          certificationDate: certificationResultGell.startedAt,
+          certificationFramework: Frameworks.CORE,
+        });
+        expect(certificates.map(({ id }) => id)).to.deep.equal([
+          certificationAttestationDataGell.id,
+          certificationAttestationDataMarsters.id,
+        ]);
+        expect(certificates[0]).to.deepEqualInstance(expectedCertificateGell);
+        expect(certificates[1].pixScore).to.equal(345);
+      });
+
+      it('should not return a V3 certification whose certification result is not validated', async function () {
+        // given
+        databaseBuilder.factory.learningContent.build(learningContentBuilder.fromAreas(minimalLearningContent));
+        databaseBuilder.factory.buildOrganization({ id: 123, type: 'SCO', isManagingStudents: true });
+        const certificationAttestationData = {
+          id: 789,
+          firstName: 'Laura',
+          lastName: 'Gell',
+          birthdate: '1990-01-04',
+          birthplace: 'Torreilles',
+          isPublished: true,
+          userId: 333,
+          date: new Date('2024-01-01'),
+          verificationCode: 'P-YETANOTHERCODE',
+          deliveredAt: new Date('2024-02-05'),
+          certificationCenter: 'Centre Catalan',
+          pixScore: 150,
+          reachedMeshIndex: 1,
+          sessionId: 999,
+        };
+        _buildV3CertificationWithCertificationResult({
+          certificationAttestationData,
+          organizationId: 123,
+          division: '3emeB',
+          certificationResultData: { status: CERTIFICATION_RESULT_STATUSES.REJECTED },
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const certificates = await certificateRepository.findByDivisionForScoIsManagingStudentsOrganization({
+          organizationId: 123,
+          division: '3emeB',
+        });
+
+        // then
+        expect(certificates).to.be.empty;
+      });
     });
   });
 
@@ -3060,6 +3218,36 @@ function _linkCertificationAttestationToOrganization({
     .insertToDB({
       databaseBuilder,
     });
+}
+
+function _buildV3CertificationWithCertificationResult({
+  certificationAttestationData,
+  organizationId,
+  division,
+  certificationResultData,
+}) {
+  const sessionVersion = _buildSession({
+    userId: certificationAttestationData.userId,
+    sessionId: certificationAttestationData.sessionId,
+    publishedAt: certificationAttestationData.deliveredAt,
+    certificationCenter: certificationAttestationData.certificationCenter,
+    version: AlgorithmEngineVersion.V3,
+  });
+  _buildValidCertificationAttestation(certificationAttestationData, false, sessionVersion);
+  _linkCertificationAttestationToOrganization({ certificationAttestationData, organizationId, division });
+  const certificationResult = databaseBuilder.factory.buildCertificationResult({
+    status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+    framework: Frameworks.CORE,
+    firstName: certificationAttestationData.firstName,
+    lastName: certificationAttestationData.lastName,
+    reachedMeshIndex: 1,
+    ...certificationResultData,
+  });
+  databaseBuilder.factory.buildUserCertificationResult({
+    certificationResultId: certificationResult.id,
+    certificationCourseId: certificationAttestationData.id,
+  });
+  return certificationResult;
 }
 
 async function _buildValidPrivateCertificateWithAcquiredAndNotAcquiredBadges({
