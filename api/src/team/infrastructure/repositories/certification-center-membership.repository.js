@@ -275,7 +275,7 @@ const updateRefererStatusByUserIdAndCertificationCenterId = async function ({
   const knexConn = DomainTransaction.getConnection();
   await knexConn(CERTIFICATION_CENTER_MEMBERSHIP_TABLE_NAME)
     .where({ userId, certificationCenterId })
-    .update({ isReferer, updatedAt: new Date() });
+    .update({ isReferer, updatedAt: knexConn.fn.now() });
 };
 
 const getCertificationCenterId = async function (certificationCenterMembershipId) {

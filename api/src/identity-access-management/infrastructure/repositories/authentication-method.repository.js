@@ -157,14 +157,13 @@ const hasIdentityProviderGar = async function ({ userId }) {
 };
 
 const updateLastLoggedAtByIdentityProvider = async function ({ userId, identityProvider }) {
-  const now = new Date();
   const knexConn = DomainTransaction.getConnection();
   return knexConn(AUTHENTICATION_METHODS_TABLE)
     .where({
       userId,
       identityProvider,
     })
-    .update({ lastLoggedAt: now, updatedAt: now });
+    .update({ lastLoggedAt: new Date(), updatedAt: knexConn.fn.now() });
 };
 
 const removeByUserIdAndIdentityProvider = async function ({ userId, identityProvider }) {

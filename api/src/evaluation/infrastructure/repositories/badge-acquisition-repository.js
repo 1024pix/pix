@@ -29,7 +29,7 @@ const createOrUpdate = async function ({ badgeAcquisitionsToCreate = [] }) {
 const deleteUserIdOnNonCertifiableBadgesForCampaignParticipations = async (campaignParticipationIds) => {
   const knexConn = DomainTransaction.getConnection();
   return knexConn(BADGE_ACQUISITIONS_TABLE)
-    .update({ userId: null, updatedAt: new Date() })
+    .update({ userId: null, updatedAt: knexConn.fn.now() })
     .updateFrom(BADGE_TABLE)
     .where(`${BADGE_ACQUISITIONS_TABLE}.badgeId`, knexConn.raw('??', [`${BADGE_TABLE}.id`]))
     .where(`${BADGE_TABLE}.isCertifiable`, '=', false)

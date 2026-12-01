@@ -29,7 +29,7 @@ const updateStatusByUserIdAndCompetenceId = async function ({ userId, competence
   const knexConn = DomainTransaction.getConnection();
   const [competenceEvaluation] = await knexConn('competence-evaluations')
     .where({ userId, competenceId })
-    .update({ status, updatedAt: new Date() })
+    .update({ status, updatedAt: knexConn.fn.now() })
     .returning('*');
 
   return _toDomain({ competenceEvaluation, assessment: null });
@@ -39,7 +39,7 @@ const updateAssessmentId = async function ({ currentAssessmentId, newAssessmentI
   const knexConn = DomainTransaction.getConnection();
   const [competenceEvaluation] = await knexConn('competence-evaluations')
     .where({ assessmentId: currentAssessmentId })
-    .update({ assessmentId: newAssessmentId, updatedAt: new Date() })
+    .update({ assessmentId: newAssessmentId, updatedAt: knexConn.fn.now() })
     .returning('*');
 
   return _toDomain({ competenceEvaluation, assessment: null });

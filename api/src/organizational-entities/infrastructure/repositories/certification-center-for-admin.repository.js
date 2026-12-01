@@ -21,7 +21,7 @@ const update = async function (certificationCenter) {
       name: certificationCenter.name,
       type: certificationCenter.type,
       externalId: certificationCenter.externalId,
-      updatedAt: new Date(),
+      updatedAt: knexConn.fn.now(),
     })
     .where({ id: certificationCenter.id });
 };
