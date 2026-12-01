@@ -57,6 +57,7 @@ describe('Unit | Infrastructure | Feature Toggles | Utils', function () {
       { appEnv: 'production', isE2eTests: true, isReviewApp: true, expected: 'test' },
       { appEnv: 'production', isE2eTests: false, isReviewApp: true, expected: 'reviewApp' },
       { appEnv: 'production', isE2eTests: false, isReviewApp: false, expected: undefined },
+      { appEnv: 'development', isE2eTests: false, isReviewApp: false, expected: 'development' },
     ].forEach(({ appEnv, isE2eTests, isReviewApp, expected }) => {
       it(`returns ${expected} when appEnv=${appEnv}, isE2eTests=${isE2eTests}, isReviewApp=${isReviewApp}`, function () {
         // when
