@@ -17,6 +17,7 @@ export default class ApplicationRoute extends Route {
   @service intl;
   @service dayjsLocaleLoader;
   @service metrics;
+  @service bannerPolling;
 
   constructor() {
     super(...arguments);
@@ -55,7 +56,7 @@ export default class ApplicationRoute extends Route {
   }
 
   async model() {
-    const informationBanner = await this.store.findRecord('information-banner', `${ENV.APP.APPLICATION_NAME}`);
+    const informationBanner = await this.bannerPolling.start();
     return {
       title: this.currentDomain.isFranceDomain ? 'Pix Orga (France)' : 'Pix Orga (hors France)',
       headElement: document.querySelector('head'),
@@ -63,30 +64,13 @@ export default class ApplicationRoute extends Route {
     };
   }
 
-  afterModel() {
-    this.poller = setInterval(async () => {
-      try {
-        this.store.findRecord('information-banner', `${ENV.APP.APPLICATION_NAME}`);
-      } catch {
-        this.#stopPolling();
-      }
-    }, ENV.APP.INFORMATION_BANNER_POLLING_TIME);
-  }
-
   deactivate() {
-    this.#stopPolling();
+    this.bannerPolling.stop();
   }
 
   @action
   error() {
-    this.#stopPolling();
+    this.bannerPolling.stop();
     return true;
-  }
-
-  #stopPolling() {
-    if (this.poller) {
-      clearInterval(this.poller);
-      this.poller = null;
-    }
   }
 }
