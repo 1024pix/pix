@@ -1,6 +1,6 @@
 # Plan de code : famille 1 (estimation de la capacité)
 
-Statut : **en cours de réalisation : étape 1 faite le 2026-12-01** (voir section 7 bis)
+Statut : **en cours de réalisation : étapes 1 et 2 bis (fonctions pures) faites le 2026-12-01** (voir section 7 bis)
 
 - **But :** le code nécessaire au [plan de simulation](plan-simulation-famille-1.md) et au [plan d'analyse](plan-analyse-famille-1.md).
 - Vérifié dans le code le 2026-11-30 (`simulate-flash-assessment-scenario.js`, `scenario-simulator-controller.js`, `pick-answer-status-service.js`, `random.js`, `flash.js`, `version-repository.js`, `calibrated-challenge-repository.js`, `S3ObjectStorageProvider.js`).
@@ -320,14 +320,25 @@ Décidé le 2026-12-01 : JSON et page HTML sur le seau.
   - Code : `api/scripts/simulations/simulate-capacity-estimation/` (`configuration.js`, `seeded-random.js`, `pickers.js`, `cells.js`, `passation-record.js`, `bank-summary.js`, `simulate-passation.js`).
   - Tests : `api/tests/scripts/unit/simulations/simulate-capacity-estimation/`.
   - Plan de simulation de la famille 1 : `plan/configurations/plan-famille-1.json` (avec `questionNumberToPickFromSkillList: null`, pour l'absence de questions imposées).
-- **Écarts au plan** :
+- **Écarts au plan (étape 1)** :
   - **ajout de `simulatePassation`** : une passation = graines, tirages et appel du usecase avec les dépendances factices ; c'est elle que teste le rejeu (avec le garde-fou sur `Math.random`) ;
   - **ajouts de petites fonctions** : `expandRange`, `hashToUint32` (FNV-1a), `buildStreamSeed` (une graine par flux : réponses, choix des questions), `computeSuccessProbability`, `pickBinaryTreeIndex`, `toBankEntry`, `toDifficultyBandStart` ;
   - **`withChallengesConfiguration`** renvoie `{ id, challengesConfiguration }` seulement : la version de `versionApi` garde ses champs en privé, et le usecase ne lit que ces deux-là ;
   - **`initialCapacity`** de la cellule devient `defaultCandidateCapacity` dans la configuration ; `simulatePassation` passe au usecase les valeurs de la configuration de la cellule (départ, `variationPercent`, longueur) ;
   - **`createChallengePicker`** : liste vide → `undefined` sans tirage (l'original tire quand même) ; sans effet, la simulation s'arrête dans les deux cas ;
   - **`toPassationRecord`** reçoit aussi `simulationId`, `planName`, `versionId` (format de la section 4.4).
-- **Prochaine étape** : étape 2 (seau S3, UUID et manifestes) ; attend les noms des variables du seau.
+- **Prochaine étape** : étape 2 (seau S3, UUID, dépôt des manifestes, reprise) ; attend les noms des variables du seau.
+
+- **Étape 2 bis, fonctions pures faites (2026-12-01)** : rapport des simulations, et manifestes dont il dépend (24 tests mocha de plus, lint passé).
+  - `api/scripts/simulations/shared/manifests.js` : `buildSimulationManifest`, `buildAnalysisManifest`, `completeManifest`, `markManifestResumed`, `getRunId` ; partagé par la simulation, l'analyse et le rapport.
+  - `api/scripts/simulations/report-simulations/report.js` : `buildReportIndex` (liens dans les deux sens : lu par, a déclenché, sert de référence à), `findInconsistencies`, `buildReport` (contenu de `rapport/index.json`).
+  - `api/scripts/simulations/report-simulations/report-html.js` : `renderReportHtml` (page autonome, filtres plan / type / statut, ancre par UUID, JSON intégré et protégé).
+  - **Reste à faire** : couche d'effets (lecture des manifestes et dépôt sur le seau), avec l'étape 2.
+- **Écarts au plan (étape 2 bis)** :
+  - **reprise** : le plan cite `resumedFrom`, mais une reprise garde l'UUID d'origine ; remplacé par `resumedAt` (liste des dates de reprise), posé par `markManifestResumed` ;
+  - **incohérences** ajoutées : versions différentes dans une même analyse ; analyse de référence ou analyse intermédiaire de départ absentes ;
+  - **lancement bloqué** : en cours depuis plus de 24 h (paramètre `staleAfterHours`) ;
+  - le test « deux UUID, mêmes passations » est couvert par la graine (indépendante de l'UUID, testée à l'étape 1) ; un test de bout en bout reste à écrire avec l'étape 2.
 
 ## 8. Risques
 
@@ -357,6 +368,7 @@ Décidé le 2026-12-01 :
 
 ## Changelog
 
+- **2026-12-01** : étape 2 bis, fonctions pures (manifestes, rapport, page HTML) ; écarts au plan notés en section 7 bis.
 - **2026-12-01** : étape 1 réalisée (fonctions pures A et B, tests) ; section 7 bis (avancement, écarts au plan) ; statut mis à jour.
 - **2026-12-01** : **correction** : le niveau des acquis est retiré de `banque.json` (θ_seuil se calcule sur la difficulté calibrée).
 - **2026-12-01** : `banque.json` enrichi de l'acquis et de son niveau (besoin de θ_seuil, famille 3).
