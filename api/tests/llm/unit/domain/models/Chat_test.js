@@ -1174,6 +1174,44 @@ describe('LLM | Unit | Domain | Models | Chat', function () {
         });
       });
     });
+
+    context('when configuration has an attachment with ignoreExtension', function () {
+      let chat;
+      beforeEach(function () {
+        chat = new Chat({
+          id: 'some-chat-id',
+          configuration: new Configuration({
+            id: 'some-config-id',
+            attachment: { name: 'Le plan de ma maison.txt', ignoreExtension: true },
+          }),
+          messages: [],
+        });
+      });
+
+      it('returns true when attachment name is OK and extension differs', function () {
+        // when
+        const isAttachmentValid = chat.isAttachmentValid('Le plan de ma maison.jpeg');
+
+        // then
+        expect(isAttachmentValid).to.be.true;
+      });
+
+      it('returns true when attachment name contains the expected name and extension differs', function () {
+        // when
+        const isAttachmentValid = chat.isAttachmentValid('(1) Le plan de ma maison COPIE(2).pdf');
+
+        // then
+        expect(isAttachmentValid).to.be.true;
+      });
+
+      it('returns false when attachment name is wrong, whatever the extension', function () {
+        // when
+        const isAttachmentValid = chat.isAttachmentValid('Le plan de mon jardin.pdf');
+
+        // then
+        expect(isAttachmentValid).to.be.false;
+      });
+    });
   });
 
   describe('#toDTO', function () {
