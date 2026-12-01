@@ -212,6 +212,23 @@ module('Unit | Route | Entrance', function (hooks) {
       assert.ok(true);
     });
 
+    test('should abort campaign participation and redirect to archived-error when api returns NO_CREDIT_AVAILABLE code', async function (assert) {
+      //given
+      campaign = EmberObject.create({
+        code: 'SOMECODE',
+      });
+      campaignParticipationStub.save.rejects({
+        errors: [{ status: 422, code: 'NO_CREDIT_AVAILABLE' }],
+      });
+
+      //when
+      await route.afterModel(campaign);
+
+      sinon.assert.notCalled(route.currentUser.load);
+      sinon.assert.calledWith(route.router.replaceWith, 'campaigns.archived-error', campaign.code);
+      assert.ok(true);
+    });
+
     test('should redirect to profiles-collection when campaign is of type PROFILES COLLECTION', async function (assert) {
       //given
       campaign = EmberObject.create({
