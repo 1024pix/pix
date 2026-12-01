@@ -1,5 +1,38 @@
 # Pix Changelog
 
+# [5.554.0](https://github.com/1024pix/pix/compare/v5.553.0...v5.554.0) (2026-12-01)
+
+### :rocket: Amélioration
+
+- [#19122](https://github.com/1024pix/pix/pull/19122) Afficher l'historique des lots de crédits sur la page d'une organisation (PIX-24744)
+- [#19146](https://github.com/1024pix/pix/pull/19146) Ajouter fr-BE dans les locales de trainings (PIX-25287)
+- [#19170](https://github.com/1024pix/pix/pull/19170) Ajouter la feature d'organisation PARTICIPATION_REMINDER (PIX-25268)
+- [#19171](https://github.com/1024pix/pix/pull/19171) Créer un endpoint destiné à récupérer les participations Explore IA (PIX-25301)
+- [#19021](https://github.com/1024pix/pix/pull/19021) Redesign écrans épreuves - mode focus / mode libre (PIX-24447)
+- [#19172](https://github.com/1024pix/pix/pull/19172) Utiliser la table certification_results pour générer un certificat v3 en PDF (PIX-25239).
+
+### :bug: Correction
+
+- [#19179](https://github.com/1024pix/pix/pull/19179) Correction des traductions néerlandaises
+- [#19166](https://github.com/1024pix/pix/pull/19166) Proposer les épreuves en fr aux utilisateurs fr-BE lors d'une évaluation de compétence (PIX-25324)
+
+### :building_construction: Tech
+
+- [#19173](https://github.com/1024pix/pix/pull/19173) Ajouter le niveau max atteignable pour les certifications V1 et V2 dans la table `certification_results`
+- [#19183](https://github.com/1024pix/pix/pull/19183) Corrige la version typescript utilisée pour le type checking.
+- [#19047](https://github.com/1024pix/pix/pull/19047) Déplacer le code LTI du contrôleur vers les usecases et services (PIX-25183)
+- [#19128](https://github.com/1024pix/pix/pull/19128) Procéder aux détachements des résultats de certification en cas d'anonymisation (compte Pix ou prescrit) (PIX-25238)
+- [#19165](https://github.com/1024pix/pix/pull/19165) Utiliser la nouvelle table certification_results pour le téléchargement de plusieurs CSV de résultats en ZIP (PIX-25285)
+- [#19107](https://github.com/1024pix/pix/pull/19107) Utiliser useFeatureToggle dans les tests API
+
+### :arrow_up: Montée de version
+
+- [#19178](https://github.com/1024pix/pix/pull/19178) Update aws-sdk-js-v3 monorepo to v3.1176.0 (api)
+- [#19168](https://github.com/1024pix/pix/pull/19168) Update dependency @redis/client to v6.4.0 (api)
+- [#19176](https://github.com/1024pix/pix/pull/19176) Update dependency chart.js to v4.6.2 (orga)
+- [#19138](https://github.com/1024pix/pix/pull/19138) Update dependency pdfkit to v0.21.0 (api)
+- [#19177](https://github.com/1024pix/pix/pull/19177) Update linters (api,orga,high-level-tests/e2e-playwright,audit-logger)
+
 # [5.553.0](https://github.com/1024pix/pix/compare/v5.552.0...v5.553.0) (2026-11-30)
 
 ### :rocket: Amélioration
