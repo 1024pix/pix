@@ -54,10 +54,14 @@ export async function getNextChallengeForCampaignAssessment({
 
     const answeredChallengeIds = allAnswers.map(({ challengeId }) => challengeId);
 
-    const currentCalibratedChallenges = await calibratedChallengeRepository.findActiveFlashCompatible({
-      locale,
-      version,
-    });
+    const currentCalibratedChallenges = [];
+    for (const locale of locales) {
+      const calibratedChallenges = await calibratedChallengeRepository.findActiveFlashCompatible({
+        locale,
+        version,
+      });
+      currentCalibratedChallenges.push(...calibratedChallenges);
+    }
 
     const answeredCalibratedChallenges = await calibratedChallengeRepository.getMany({
       ids: answeredChallengeIds,
