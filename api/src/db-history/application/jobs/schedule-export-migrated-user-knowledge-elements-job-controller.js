@@ -9,6 +9,7 @@ class ScheduleExportMigratedUserKnowledgeElementsJobController extends JobSchedu
       description:
         "Exporte périodiquement vers le data lake, en fichiers parquet, les acquis (knowledge elements) des utilisateurs migrés qui n'ont pas encore été exportés. Ne tourne que sur les environnements où un cron est configuré.",
       team: JobTeam.STAFF,
+      isIdempotent: true,
       jobCron: config.features.databaseHistory.scheduleExportMigratedUserKnowledgeElements.cron,
     });
   }

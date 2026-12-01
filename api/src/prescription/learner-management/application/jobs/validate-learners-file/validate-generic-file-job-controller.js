@@ -13,6 +13,9 @@ class ValidateGenericFileJobController extends JobController {
       description:
         "Valide le fichier au format générique déposé pour un import d'organisation et, s'il est valide, planifie son import par ImportFromGenericFileJob.",
       team: JobTeam.PRESCRIPTION,
+      isIdempotent: false,
+      idempotencyDebt:
+        "Chaque exécution planifie un nouvel ImportFromGenericFileJob pour le même import et réécrit la date de mise à jour de l'import.",
     });
     this.#logger = logger;
   }

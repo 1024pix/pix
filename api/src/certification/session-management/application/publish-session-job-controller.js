@@ -8,6 +8,8 @@ export class PublishSessionJobController extends JobController {
       description:
         "Publie une session de certification lors d'une publication en masse de sessions demandée depuis Pix Admin.",
       team: JobTeam.CERTIFICATION,
+      isIdempotent: false,
+      idempotencyDebt: 'Une seconde exécution échoue, car la session est déjà publiée.',
     });
   }
 

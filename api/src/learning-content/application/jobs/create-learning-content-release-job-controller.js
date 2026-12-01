@@ -9,6 +9,8 @@ export class CreateLearningContentReleaseJobController extends JobController {
       description:
         "Crée une nouvelle release du référentiel pédagogique dans le LCMS à la demande de Pix Admin, puis recharge le cache de l'API avec son contenu.",
       team: JobTeam.CONTENU,
+      isIdempotent: false,
+      idempotencyDebt: 'Chaque exécution crée une nouvelle release dans le LCMS.',
     });
   }
 

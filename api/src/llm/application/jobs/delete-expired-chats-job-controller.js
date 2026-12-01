@@ -16,6 +16,7 @@ class DeleteExpiredChatsJobController extends JobScheduleController {
       description:
         "Supprime périodiquement, par lots, les conversations avec l'assistant IA et leurs messages plus anciennes que la durée de conservation configurée. Un mode dry run permet de ne faire que les compter.",
       team: JobTeam.CONTENU,
+      isIdempotent: true,
       jobCron: config.llm.deleteChatsJob.cron,
     });
   }

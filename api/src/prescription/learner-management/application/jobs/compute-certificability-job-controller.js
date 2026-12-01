@@ -10,6 +10,7 @@ export class ComputeCertificabilityJobController extends JobController {
       description:
         'Calcule et enregistre la certificabilité des prescrits dont les identifiants sont fournis. Planifié par lots par ScheduleComputeOrganizationLearnersCertificabilityJob.',
       team: JobTeam.PRESCRIPTION,
+      isIdempotent: true,
     });
   }
 

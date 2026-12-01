@@ -15,6 +15,9 @@ class ImportFromSupJobController extends JobController {
       description:
         "Importe les étudiants d'un fichier SUP préalablement validé par ValidateSupFileJob, pour l'import d'organisation indiqué. En mode remplacement, supprime d'abord les étudiants absents du fichier.",
       team: JobTeam.PRESCRIPTION,
+      isIdempotent: false,
+      idempotencyDebt:
+        "Le fichier est supprimé après l'import : une seconde exécution ne le trouve plus et passe l'import réussi au statut en erreur.",
     });
     this.#logger = logger;
   }

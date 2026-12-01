@@ -13,6 +13,9 @@ class CpfExportSenderJobController extends JobScheduleController {
       description:
         "Envoie périodiquement par email, au destinataire configuré, les liens de téléchargement des fichiers d'export CPF (Compte personnel de formation) générés et non encore transmis.",
       team: JobTeam.CERTIFICATION,
+      isIdempotent: false,
+      idempotencyDebt:
+        'Chaque exécution renvoie par email tous les liens des fichiers prêts à être transmis : rien ne marque un fichier comme déjà envoyé.',
       jobCron: config.cpf.sendEmailJob.cron,
     });
   }

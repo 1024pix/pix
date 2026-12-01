@@ -8,6 +8,7 @@ export class ScoreCertificationJobController extends JobController {
       description:
         "Recalcule le score des certifications V3 d'une version de certification dont la configuration de scoring vient d'être enregistrée depuis Pix Admin.",
       team: JobTeam.CERTIFICATION,
+      isIdempotent: true,
     });
   }
 
