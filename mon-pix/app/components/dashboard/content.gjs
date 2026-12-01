@@ -138,7 +138,7 @@ export default class Content extends Component {
   }
 
   get hasParticipationForExploreIA() {
-    return false;
+    return this.args.model.combinedCourseParticipationsForExploreIA?.length !== 0;
   }
 
   get hasNewInformationToShow() {
