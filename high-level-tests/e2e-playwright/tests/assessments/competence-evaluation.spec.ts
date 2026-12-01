@@ -1,3 +1,5 @@
+import { expect } from '@playwright/test';
+
 import { test } from '../../fixtures/index.ts';
 import { knex, setAssessmentIdSequence } from '../../helpers/db.js';
 import { rightWrongAnswerCycle } from '../../helpers/utils.ts';
@@ -48,6 +50,7 @@ test(
     const loginPage = new LoginPage(page);
     await loginPage.signup('Buffy', 'Summers', `buffy.summers.${globalTestId}@example.net`, 'Coucoulesdevs66');
     await page.getByRole('link', { name: 'Compétences', exact: true }).click();
+    await expect(page).toHaveTitle('Compétences | Pix');
     for (const competenceTitle of [
       COMPETENCE_TITLES[3],
       COMPETENCE_TITLES[12],
@@ -57,10 +60,16 @@ test(
     ]) {
       await test.step(`"${competenceTitle}" assessment started`, async () => {
         await page.getByRole('link', { name: competenceTitle }).first().click();
+        await expect(page).toHaveTitle(`${competenceTitle} | Compétence | Pix`);
         await page.getByRole('link', { name: 'Commencer' }).click();
 
         await test.step(`"${competenceTitle}" answering right or wrong according to pattern`, async () => {
+          let currentQuestionIndex = 0;
           while (!page.url().includes('finalCheckpoint=true')) {
+            await expect(page).toHaveTitle(
+              `Mode libre - Question ${computeQuestionNumber(currentQuestionIndex)} sur 5 | ${competenceTitle} | Pix`,
+            );
+            currentQuestionIndex += 1;
             const challengePage = new ChallengePage(page);
             const challengeImprint = await challengePage.getChallengeImprint();
             snapshotHandler.push('challenge imprint to have value', challengeImprint);
@@ -89,3 +98,7 @@ test(
     await snapshotHandler.expectOrRecord('competence-evaluation.json');
   },
 );
+
+function computeQuestionNumber(currentQuestionIndex: number) {
+  return (currentQuestionIndex % 5) + 1;
+}
