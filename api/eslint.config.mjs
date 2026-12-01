@@ -8,6 +8,13 @@ import nRecommendedConfig from 'eslint-plugin-n';
 import unicorn from 'eslint-plugin-unicorn';
 import tseslint from 'typescript-eslint';
 
+import requireUpdatedAtOnKnexUpdate from './tests/tooling/eslint-rules/require-updated-at-on-knex-update.js';
+
+const pixApiPlugin = {
+  meta: { name: 'pix-api' },
+  rules: { 'require-updated-at-on-knex-update': requireUpdatedAtOnKnexUpdate },
+};
+
 // eslint-plugin-i18n-json is unmaintained and still calls context.getFilename(), removed in ESLint 10
 const i18nJsonPluginCompat = {
   ...i18nJsonPlugin,
@@ -32,7 +39,7 @@ export default defineConfig([
   nRecommendedConfig.configs['flat/recommended'],
   chaiExpect.configs['recommended-flat'],
   // Loads plugins only (rules not applied yet)
-  { plugins: { unicorn, knex } },
+  { plugins: { unicorn, knex, 'pix-api': pixApiPlugin } },
   // Setup global language options
   { languageOptions: { ecmaVersion: 2025, sourceType: 'module' } },
   // Rules for "js" files
@@ -147,6 +154,39 @@ export default defineConfig([
   {
     files: ['src/**/repositories/**/*.{js,ts}', 'src/**/usecases/**/*.{js,ts}'],
     rules: { '@1024pix/no-linear-lookup-in-loop': 'error' },
+  },
+  // Knex updates in production code must keep the updatedAt column in sync
+  {
+    files: ['src/**/*.{js,mjs,ts}'],
+    rules: {
+      'pix-api/require-updated-at-on-knex-update': [
+        'warn',
+        {
+          // Tables without an updatedAt / updated_at column
+          ignoredTables: [
+            'activities',
+            'assessment-results',
+            'badge-criteria',
+            'campaign-features',
+            'campaign-participations',
+            'campaigns',
+            'certification-candidates',
+            'certification_sco_blocked_access_dates',
+            'certification_versions',
+            'complementary-certification-badges',
+            'fct_structures',
+            'knowledge-element-snapshots',
+            'migrated_user_knowledge_elements',
+            'migrated_user_knowledge_elements_export_files',
+            'mission-assessments',
+            'organization-places',
+            'schools',
+            'sessions',
+            'target-profiles',
+          ],
+        },
+      ],
+    },
   },
   // Native Array.prototype methods replace lodash find and map
   {
