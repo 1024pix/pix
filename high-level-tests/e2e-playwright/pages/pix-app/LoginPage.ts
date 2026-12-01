@@ -1,10 +1,15 @@
 import { expect, type Page } from '@playwright/test';
 
 import { HomePage } from './HomePage.ts';
+import { ResetPasswordPage } from './ResetPasswordPage.ts';
 export class LoginPage {
   constructor(public readonly page: Page) {}
 
-  async login(emailOrUsername: string, rawPassword: string, shouldAcceptCgu: boolean = false) {
+  async login(
+    emailOrUsername: string,
+    rawPassword: string,
+    shouldAcceptCgu: boolean = false,
+  ): Promise<HomePage | ResetPasswordPage> {
     await expect(this.page).toHaveTitle('Connexion | Pix');
     await this.page.getByLabel('Adresse e-mail ou identifiant').fill(emailOrUsername);
     await this.page.getByLabel('Mot de passe').fill(rawPassword);
@@ -14,7 +19,11 @@ export class LoginPage {
       await this.page.getByRole('button', { name: 'Accepter et continuer' }).click();
     }
 
-    await this.page.waitForURL(/\/accueil$/);
+    await Promise.race([this.page.waitForURL(/\/accueil$/), this.page.waitForURL(/\/mise-a-jour/)]);
+    const currentUrl = this.page.url();
+    if (currentUrl.includes('mise-a-jour-mot-de-passe')) {
+      return new ResetPasswordPage(this.page);
+    }
     return new HomePage(this.page);
   }
 

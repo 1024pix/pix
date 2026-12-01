@@ -16,6 +16,7 @@ export async function createUserInDB(
     cgu,
     pixCertifTermsOfServiceAccepted,
     mustValidateTermsOfService,
+    shouldChangePassword = false,
     id,
   }: {
     firstName: string;
@@ -25,6 +26,7 @@ export async function createUserInDB(
     cgu: boolean;
     pixCertifTermsOfServiceAccepted: boolean;
     mustValidateTermsOfService: boolean;
+    shouldChangePassword?: boolean;
     id?: number;
   },
   knex: Knex,
@@ -54,7 +56,7 @@ export async function createUserInDB(
     identityProvider: NON_OIDC_IDENTITY_PROVIDERS.PIX.code,
     authenticationComplement: new AuthenticationMethod.PixAuthenticationComplement({
       password: getUserHashedPassword(rawPassword),
-      shouldChangePassword: false,
+      shouldChangePassword: shouldChangePassword,
     }),
     externalIdentifier: undefined,
     createdAt: someDate,

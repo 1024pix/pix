@@ -4,9 +4,10 @@ import type { Page } from '@playwright/test';
 
 import { expect, test } from '../../fixtures/index.ts';
 import { getGarTokenForExistingUser } from '../../helpers/auth.ts';
-import { buildFreshPixAppUser } from '../../helpers/db.js';
+import { buildFreshPixAppUser, knex } from '../../helpers/db.js';
 import { PIX_APP_USER_DATA } from '../../helpers/db-data.ts';
-import { LoginPage } from '../../pages/pix-app/index.js';
+import { createUserInDB } from '../../helpers/db-utils.ts';
+import { LoginPage, ResetPasswordPage } from '../../pages/pix-app/index.js';
 
 let uid: string;
 test.beforeEach(function () {
@@ -64,6 +65,50 @@ test('Accept the new terms of service', async ({ page }: { page: Page }) => {
     await loginPage.login(email, 'Coucoulesdevs66', true);
 
     await expect(page.locator('#main')).toContainText('Bonjour Buffy');
+    await expect(page).toHaveTitle('Accueil | Pix');
+  });
+});
+
+test('Redirects user to update password', async ({ page }: { page: Page }) => {
+  const uid = randomUUID().slice(-8);
+  await createUserInDB(
+    {
+      firstName: 'JeDoisChanger',
+      lastName: 'DeMotDePasse',
+      email: `jedoischanger${uid}@example.net`,
+      rawPassword: 'pix123',
+      cgu: true,
+      shouldChangePassword: true,
+      pixCertifTermsOfServiceAccepted: false,
+      mustValidateTermsOfService: false,
+    },
+    knex,
+  );
+
+  await page.goto(process.env.PIX_APP_URL as string);
+  await test.step('Login and reset password', async () => {
+    const loginPage = new LoginPage(page);
+    const resetPasswordPage = (await loginPage.login(
+      `jedoischanger${uid}@example.net`,
+      'pix123',
+      false,
+    )) as ResetPasswordPage;
+    await resetPasswordPage.resetPassword('Azerty123*');
+
+    await expect(page.getByText('Bonjour JeDoisChanger')).toBeVisible();
+    await expect(page).toHaveTitle('Accueil | Pix');
+  });
+
+  await test.step('Logout and login with new password', async () => {
+    await page.getByRole('button', { name: 'JeDoisChanger' }).click();
+    await page.getByRole('link', { name: 'Se déconnecter' }).click();
+
+    await expect(page).toHaveTitle('Connexion | Pix');
+
+    const loginPage = new LoginPage(page);
+    await loginPage.login(`jedoischanger${uid}@example.net`, 'Azerty123*');
+
+    await expect(page.getByText('Bonjour JeDoisChanger')).toBeVisible();
     await expect(page).toHaveTitle('Accueil | Pix');
   });
 });
