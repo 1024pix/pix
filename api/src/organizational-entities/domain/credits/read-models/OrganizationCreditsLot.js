@@ -35,7 +35,7 @@ export class OrganizationCreditsLot {
   }
 
   get availableCount() {
-    return Math.max(this.count - this.consumedCount, 0);
+    return this.count - this.consumedCount;
   }
 
   get status() {
