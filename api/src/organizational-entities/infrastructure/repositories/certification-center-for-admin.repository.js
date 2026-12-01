@@ -21,6 +21,7 @@ const update = async function (certificationCenter) {
       name: certificationCenter.name,
       type: certificationCenter.type,
       externalId: certificationCenter.externalId,
+      updatedAt: new Date(),
     })
     .where({ id: certificationCenter.id });
 };

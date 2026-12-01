@@ -20,6 +20,7 @@ const rule = {
         type: 'object',
         properties: {
           columns: { type: 'array', items: { type: 'string' }, uniqueItems: true },
+          alternativeColumns: { type: 'array', items: { type: 'string' }, uniqueItems: true },
           ignoredTables: { type: 'array', items: { type: 'string' }, uniqueItems: true },
         },
         additionalProperties: false,
@@ -34,6 +35,8 @@ const rule = {
   create(context) {
     const options = context.options[0] ?? {};
     const columns = options.columns ?? DEFAULT_COLUMNS;
+    // Columns that already record the date of the change (e.g. archivedAt): setting one of them is enough
+    const acceptedColumns = [...columns, ...(options.alternativeColumns ?? [])];
     const ignoredTables = new Set(options.ignoredTables ?? []);
 
     return {
@@ -49,7 +52,7 @@ const rule = {
         const [firstArgument] = node.arguments;
         if (!firstArgument) return;
 
-        if (isSettingUpdatedAt(firstArgument, columns)) return;
+        if (isSettingAcceptedColumn(firstArgument, acceptedColumns)) return;
 
         context.report({
           node,
@@ -146,7 +149,7 @@ function resolveConstInit(name, scope) {
   return null;
 }
 
-function isSettingUpdatedAt(argument, columns) {
+function isSettingAcceptedColumn(argument, columns) {
   // .update('updatedAt', value)
   if (argument.type === 'Literal' && typeof argument.value === 'string') {
     return columns.includes(argument.value);

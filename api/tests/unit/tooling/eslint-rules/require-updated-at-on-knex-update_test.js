@@ -36,6 +36,14 @@ describe('Unit | Tooling | ESLint rules | require-updated-at-on-knex-update', fu
         code: "knex('users').update({ firstName: 'Jean', modifiedAt: new Date() });",
         options: [{ columns: ['modifiedAt'] }],
       },
+      {
+        code: "knex('memberships').update({ disabledAt: new Date() });",
+        options: [{ alternativeColumns: ['archivedAt', 'disabledAt'] }],
+      },
+      {
+        code: "knex('organizations').update('archivedAt', new Date());",
+        options: [{ alternativeColumns: ['archivedAt', 'disabledAt'] }],
+      },
     ],
     invalid: [
       {
@@ -61,6 +69,11 @@ describe('Unit | Tooling | ESLint rules | require-updated-at-on-knex-update', fu
       {
         code: "const TABLE_NAME = 'users'; knex(TABLE_NAME).update({ firstName: 'Jean' });",
         errors: [{ messageId: 'missingUpdatedAt', data: { table: 'users', columns: '"updatedAt" or "updated_at"' } }],
+      },
+      {
+        code: "knex('users').update({ lastLoggedAt: new Date() });",
+        options: [{ alternativeColumns: ['archivedAt', 'disabledAt'] }],
+        errors: [{ messageId: 'missingUpdatedAt' }],
       },
       {
         code: "knex('users').update({ firstName: 'Jean' });",

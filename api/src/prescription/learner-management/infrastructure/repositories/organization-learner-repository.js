@@ -236,6 +236,7 @@ async function updateCertificability(organizationLearner) {
   const result = await knexConn('organization-learners').where({ id: organizationLearner.id }).update({
     isCertifiable: organizationLearner.isCertifiable,
     certifiableAt: organizationLearner.certifiableAt,
+    updatedAt: new Date(),
   });
   if (result === 0) {
     throw new OrganizationLearnerCertificabilityNotUpdatedError(

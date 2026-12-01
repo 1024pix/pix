@@ -160,8 +160,10 @@ export default defineConfig([
     files: ['src/**/*.{js,mjs,ts}'],
     rules: {
       'pix-api/require-updated-at-on-knex-update': [
-        'warn',
+        'error',
         {
+          // Setting one of these columns already records when the row changed: updatedAt is then left untouched
+          alternativeColumns: ['archivedAt', 'disabledAt'],
           // Tables without an updatedAt / updated_at column
           ignoredTables: [
             'activities',

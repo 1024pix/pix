@@ -23,7 +23,7 @@ const ATTRIBUTES_TO_SAVE = [
 
 const updateStudentNumber = async function (studentId, studentNumber) {
   const knexConn = DomainTransaction.getConnection();
-  await knexConn('organization-learners').where('id', studentId).update({ studentNumber });
+  await knexConn('organization-learners').where('id', studentId).update({ studentNumber, updatedAt: new Date() });
 };
 
 const findOneByStudentNumberAndBirthdate = async function ({ organizationId, studentNumber, birthdate }) {
