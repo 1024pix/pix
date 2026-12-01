@@ -1,5 +1,20 @@
 # Pix Changelog
 
+## [5.554.1](https://github.com/1024pix/pix/compare/v5.554.0...v5.554.1) (2026-12-01)
+
+### :bug: Correction
+
+- [#19186](https://github.com/1024pix/pix/pull/19186)  Change les selectbox pour des radio bouton et corrige un titre de section (Pix-25372)
+- [#19189](https://github.com/1024pix/pix/pull/19189) Utiliser la variable pour l'URL de deptrack
+
+### :building_construction: Tech
+
+- [#19180](https://github.com/1024pix/pix/pull/19180) Ajouter une règle de lint imposant la mise à jour de updatedAt lors des update knex
+
+### :arrow_up: Montée de version
+
+- [#19191](https://github.com/1024pix/pix/pull/19191) Update 1024pix/check-dependency-track-action action to v1.1.3 (.github/workflows)
+
 # [5.554.0](https://github.com/1024pix/pix/compare/v5.553.0...v5.554.0) (2026-12-01)
 
 ### :rocket: Amélioration
