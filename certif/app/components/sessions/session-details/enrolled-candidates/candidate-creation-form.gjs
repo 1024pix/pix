@@ -444,7 +444,7 @@ export default class CandidateCreationForm extends Component {
 
       <fieldset class='new-candidate-form__fields-group'>
         <h2 class='new-candidate-form__fields-group__title'>
-          {{t 'common.forms.section-labels.accessibility'}}
+          {{t 'common.forms.section-labels.coordination'}}
         </h2>
         <PixInput
           @id='result-recipient-email'
