@@ -1,7 +1,7 @@
 import { featureToggles } from '../../../shared/infrastructure/feature-toggles/index.js';
 import { getI18nFromRequest } from '../../../shared/infrastructure/i18n/i18n.js';
 import { usecases } from '../domain/usecases/index.js';
-import { serialize } from '../infrastructure/serializers/csv/session-certification-results.ts';
+import { serialize } from '../infrastructure/serializers/csv/certification-results.ts';
 import { getDivisionCertificationResultsCsv } from '../infrastructure/utils/csv/certification-results/get-division-certification-results-csv.js';
 
 async function downloadCertificationResults(request, h, dependencies = { getDivisionCertificationResultsCsv }) {
