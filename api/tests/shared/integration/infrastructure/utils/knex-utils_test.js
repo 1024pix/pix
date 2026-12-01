@@ -815,5 +815,59 @@ describe('Integration | Infrastructure | Utils | Knex utils', function () {
       expect(countUpdated.length).to.equal(50);
       expect(updateQueryCount).to.equal(5);
     });
+
+    context('when the table has an updatedAt column', function () {
+      const initialUpdatedAt = new Date('2020-01-01T00:00:00Z');
+
+      beforeEach(async function () {
+        await knex.schema.createTable('batch_update_with_updated_at_test', (table) => {
+          table.integer('id').primary();
+          table.string('name');
+          table.dateTime('updatedAt');
+        });
+        await knex('batch_update_with_updated_at_test').insert([
+          { id: 1, name: 'row1', updatedAt: initialUpdatedAt },
+          { id: 2, name: 'row2', updatedAt: initialUpdatedAt },
+        ]);
+      });
+
+      afterEach(async function () {
+        await knex.schema.dropTableIfExists('batch_update_with_updated_at_test');
+      });
+
+      it('should set updatedAt to now when rows do not provide it', async function () {
+        // given
+        const before = new Date();
+
+        // when
+        await batchUpdate({
+          tableName: 'batch_update_with_updated_at_test',
+          primaryKeyName: 'id',
+          rows: [{ id: 1, name: 'row1-updated' }],
+        });
+
+        // then
+        const [r1, r2] = await knex('batch_update_with_updated_at_test').orderBy('id');
+        expect(r1.name).to.equal('row1-updated');
+        expect(r1.updatedAt.getTime()).to.be.at.least(before.getTime() - 1000);
+        expect(r2.updatedAt).to.deep.equal(initialUpdatedAt);
+      });
+
+      it('should keep the updatedAt provided by rows', async function () {
+        // given
+        const providedUpdatedAt = new Date('2022-06-15T00:00:00Z');
+
+        // when
+        await batchUpdate({
+          tableName: 'batch_update_with_updated_at_test',
+          primaryKeyName: 'id',
+          rows: [{ id: 1, name: 'row1-updated', updatedAt: providedUpdatedAt }],
+        });
+
+        // then
+        const r1 = await knex('batch_update_with_updated_at_test').where({ id: 1 }).first();
+        expect(r1.updatedAt).to.deep.equal(providedUpdatedAt);
+      });
+    });
   });
 });

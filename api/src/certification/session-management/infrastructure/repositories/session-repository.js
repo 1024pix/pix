@@ -99,6 +99,7 @@ export async function saveCertification({ certificationCourse }) {
   await knexConn('assessments')
     .update({
       state: certificationCourse.assessmentState,
+      updatedAt: knexConn.fn.now(),
     })
     .where({ id: certificationCourse.assessmentId });
 }

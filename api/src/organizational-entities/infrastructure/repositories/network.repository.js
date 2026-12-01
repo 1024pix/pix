@@ -137,7 +137,7 @@ async function update(network) {
 
   const [updatedNetwork] = await knexConn('networks')
     .where({ id: network.id })
-    .update({ name: network.name }, ['id', 'name']);
+    .update({ name: network.name, updated_at: knexConn.fn.now() }, ['id', 'name']);
 
   if (!updatedNetwork) {
     throw new NotFoundError();

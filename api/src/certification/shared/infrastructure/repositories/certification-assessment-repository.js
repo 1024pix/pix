@@ -84,15 +84,18 @@ export async function save(certificationAssessment) {
     await knexConn('certification-challenges').where({ id: challenge.id }).update({
       isNeutralized: challenge.isNeutralized,
       hasBeenSkippedAutomatically: challenge.hasBeenSkippedAutomatically,
+      updatedAt: knexConn.fn.now(),
     });
   }
   for (const answer of certificationAssessment.certificationAnswersByDate) {
-    await knexConn('answers').where({ id: answer.id }).update({ result: answer.result.status });
+    await knexConn('answers')
+      .where({ id: answer.id })
+      .update({ result: answer.result.status, updatedAt: knexConn.fn.now() });
   }
 
   await knexConn('assessments')
     .where({ certificationCourseId: certificationAssessment.certificationCourseId })
-    .update({ state: certificationAssessment.state });
+    .update({ state: certificationAssessment.state, updatedAt: knexConn.fn.now() });
 }
 
 async function _getCertificationChallenges(certificationCourseId, knexConn) {

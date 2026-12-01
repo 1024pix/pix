@@ -163,7 +163,7 @@ const updateLastLoggedAtByIdentityProvider = async function ({ userId, identityP
       userId,
       identityProvider,
     })
-    .update({ lastLoggedAt: new Date() });
+    .update({ lastLoggedAt: new Date(), updatedAt: knexConn.fn.now() });
 };
 
 const removeByUserIdAndIdentityProvider = async function ({ userId, identityProvider }) {
