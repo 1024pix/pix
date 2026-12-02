@@ -35,17 +35,11 @@ export default class CertificationCandidateAdapter extends ApplicationAdapter {
     return url;
   }
 
-  updateRecord({ candidate, sessionId }) {
-    const certificationCandidateId = candidate.id;
-    const payload = {
-      data: {
-        attributes: {
-          'accessibility-adjustment-needed': candidate.accessibilityAdjustmentNeeded,
-        },
-      },
-    };
-    const url = `${this.host}/${this.namespace}/sessions/${sessionId}/certification-candidates/${certificationCandidateId}`;
+  updateRecord(store, type, snapshot) {
+    const { sessionId } = snapshot.adapterOptions;
+    const payload = this.serialize(snapshot);
 
+    const url = `${this.host}/${this.namespace}/sessions/${sessionId}/certification-candidates/${snapshot.id}`;
     return this.ajax(url, 'PATCH', { data: payload });
   }
 }

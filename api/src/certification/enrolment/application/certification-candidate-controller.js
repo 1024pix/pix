@@ -37,9 +37,9 @@ async function deleteCandidate(request, h) {
 }
 
 async function updateEnrolledCandidate(request, h, dependencies = { candidateSerializer }) {
-  const candidateId = request.params.certificationCandidateId;
   const candidate = await dependencies.candidateSerializer.deserialize(request.payload);
-  candidate.id = candidateId;
+  candidate.id = request.params.certificationCandidateId;
+  candidate.sessionId = request.params.sessionId;
 
   await usecases.updateEnrolledCandidate({ candidate });
 

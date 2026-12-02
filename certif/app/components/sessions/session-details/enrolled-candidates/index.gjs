@@ -47,14 +47,19 @@ export default class EnrolledCandidates extends Component {
 
   @action
   updateEditCandidateInStagingFieldFromValue(candidateInStaging, field, event) {
-    candidateInStaging.set(field, event.target.checked);
+    if (this.certificationCandidateInEditModal) {
+      this.certificationCandidateInEditModal[field] = event.target.checked;
+    }
   }
 
   @action
   async updateCandidate() {
     try {
-      const adapter = this.store.adapterFor('certification-candidate');
-      await adapter.updateRecord({ candidate: this.certificationCandidateInEditModal, sessionId: this.args.sessionId });
+      await this.certificationCandidateInEditModal.save({
+        adapterOptions: {
+          sessionId: this.args.sessionId,
+        },
+      });
       this.pixToast.sendSuccessNotification({
         message: this.intl.t('pages.sessions.detail.candidates.edit-modal.notifications.success'),
       });
