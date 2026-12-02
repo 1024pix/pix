@@ -1,5 +1,19 @@
 # Pix Changelog
 
+# [5.556.0](https://github.com/1024pix/pix/compare/v5.555.0...v5.556.0) (2026-12-02)
+
+### :rocket: Amélioration
+
+- [#19187](https://github.com/1024pix/pix/pull/19187) Utiliser la table certification_results pour la génération des certificats de classes (PIX-25373).
+
+### :bug: Correction
+
+- [#19212](https://github.com/1024pix/pix/pull/19212) Mauvais types de colonnes pour les colonnes de commentaires jury sur la table `certification_results`
+
+### :arrow_up: Montée de version
+
+- [#19210](https://github.com/1024pix/pix/pull/19210) Update dependency vitest to v5.1.2 (audit-logger)
+
 # [5.555.0](https://github.com/1024pix/pix/compare/v5.554.1...v5.555.0) (2026-12-02)
 
 ### :rocket: Amélioration

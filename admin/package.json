@@ -1,6 +1,6 @@
 {
   "name": "pix-admin",
-  "version": "5.555.0",
+  "version": "5.556.0",
   "private": false,
   "description": "Interface d'administration pour les membres de Pix.",
   "license": "AGPL-3.0",
