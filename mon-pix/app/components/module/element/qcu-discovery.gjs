@@ -20,12 +20,16 @@ export default class ModuleQcuDiscovery extends ModuleElement {
   @service modulixPreviewMode;
   @service intl;
 
+  get selectedProposal() {
+    return this.proposals().find((proposal) => proposal.id === this.selectedProposalId);
+  }
+
   get selectedProposalFeedback() {
-    return this.element.proposals.find((proposal) => proposal.id === this.selectedProposalId).feedback;
+    return this.selectedProposal.feedback;
   }
 
   get selectedProposalAnswer() {
-    return this.element.proposals.find((proposal) => proposal.id === this.selectedProposalId).content;
+    return this.selectedProposal.content;
   }
 
   @action
@@ -71,6 +75,7 @@ export default class ModuleQcuDiscovery extends ModuleElement {
     const neutralProposal = {
       id: NEUTRAL_PROPOSAL_ID,
       content: this.intl.t('pages.modulix.qcuDiscovery.proposals.neutral'),
+      feedback: this.element.neutralFeedback,
     };
     return [...proposals, neutralProposal];
   }

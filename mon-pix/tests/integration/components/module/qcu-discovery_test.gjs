@@ -107,7 +107,9 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
         isEnabled = true;
       }
       this.owner.register('service:modulixPreviewMode', PreviewModeServiceStub);
-      const qcuDiscoveryElement = _getQcuDiscoveryElement({});
+      const qcuDiscoveryElement = _getQcuDiscoveryElement({
+        neutralFeedback: { diagnosis: "C'est la réponse neutre !" },
+      });
 
       // when
       const screen = await render(<template><ModuleQcuDiscovery @element={{qcuDiscoveryElement}} /></template>);
@@ -133,6 +135,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
           ),
         )
         .exists();
+      assert.dom(screen.getByText("C'est la réponse neutre !")).exists();
     });
   });
 
@@ -223,6 +226,30 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
       // then
       const proposalButtons = screen.getAllByRole('button');
       assert.dom(proposalButtons.at(-1)).hasText('Je ne sais pas');
+    });
+
+    module('when user clicks on the neutral proposal', function () {
+      test('should display the neutral feedback', async function (assert) {
+        // given
+        const passageEventService = this.owner.lookup('service:passageEvents');
+        sinon.stub(passageEventService, 'record');
+        const onAnswerStub = sinon.stub();
+        const qcuDiscoveryElementWithShortProposals = _getQcuDiscoveryElement({
+          neutralFeedback: { diagnosis: "C'est la réponse neutre !" },
+        });
+
+        // when
+        const screen = await render(
+          <template>
+            <ModuleQcuDiscovery @element={{qcuDiscoveryElementWithShortProposals}} @onAnswer={{onAnswerStub}} />
+          </template>,
+        );
+        await click(screen.getByRole('button', { name: 'Je ne sais pas' }));
+        await clock.tickAsync(VERIFY_RESPONSE_DELAY + 10);
+
+        // then
+        assert.dom(screen.getByText("C'est la réponse neutre !")).exists();
+      });
     });
   });
 });
