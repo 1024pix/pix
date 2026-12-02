@@ -57,7 +57,7 @@ export class AnonymizeUsersInBatchScript extends ScriptWithJob {
     this.errorOccured = false;
   }
 
-  async handle({ options, logger, anonymizeUserByAdmin = usecases.anonymizeUserByAdmin, jobClient }) {
+  async handle({ options, logger, anonymizeUser = usecases.anonymizeUser, jobClient }) {
     const { file: streamFile, adminId, force, chunkSize, delayInMilliseconds, dryRun } = options;
 
     await super.handle({ jobClient });
@@ -73,7 +73,7 @@ export class AnonymizeUsersInBatchScript extends ScriptWithJob {
         if (dryRun) continue;
 
         try {
-          await anonymizeUserByAdmin({ userId, updatedByUserId: adminId, force });
+          await anonymizeUser({ userId, updatedByUserId: adminId, force });
           this.successLines++;
         } catch (error) {
           this.errorOccured = true;
