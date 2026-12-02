@@ -1106,12 +1106,15 @@ describe('LLM | Unit | Domain | Models | Chat', function () {
       });
     });
 
-    context('when configuration has an attachment', function () {
+    context('when configuration has an attachment with checkExtension set to true', function () {
       let chat;
       beforeEach(function () {
         chat = new Chat({
           id: 'some-chat-id',
-          configuration: new Configuration({ id: 'some-config-id', attachment: { name: 'Le plan de ma maison.txt' } }),
+          configuration: new Configuration({
+            id: 'some-config-id',
+            attachment: { name: 'Le plan de ma maison.txt', checkExtension: true },
+          }),
           messages: [],
         });
       });
@@ -1175,14 +1178,14 @@ describe('LLM | Unit | Domain | Models | Chat', function () {
       });
     });
 
-    context('when configuration has an attachment with ignoreExtension', function () {
+    context('when configuration has an attachment without checkExtension', function () {
       let chat;
       beforeEach(function () {
         chat = new Chat({
           id: 'some-chat-id',
           configuration: new Configuration({
             id: 'some-config-id',
-            attachment: { name: 'Le plan de ma maison.txt', ignoreExtension: true },
+            attachment: { name: 'Le plan de ma maison.txt' },
           }),
           messages: [],
         });

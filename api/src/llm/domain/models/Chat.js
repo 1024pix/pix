@@ -261,7 +261,7 @@ export class Chat {
     const attachmentFilename = attachmentName.split('.').slice(0, -1).join('');
     const fileExtensionFromConfig = this.configuration.attachmentName.split('.').at(-1);
     const attachmentFilenameFromConfig = this.configuration.attachmentName.split('.').slice(0, -1).join('');
-    if (!this.configuration.ignoreAttachmentExtension && fileExtension !== fileExtensionFromConfig) {
+    if (this.configuration.checkAttachmentExtension && fileExtension !== fileExtensionFromConfig) {
       return false;
     }
     return attachmentFilename.includes(attachmentFilenameFromConfig);

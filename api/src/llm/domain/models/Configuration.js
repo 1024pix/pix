@@ -29,8 +29,8 @@ export class Configuration {
     return this.#dto.attachment?.name;
   }
 
-  get ignoreAttachmentExtension() {
-    return this.#dto.attachment?.ignoreExtension === true;
+  get checkAttachmentExtension() {
+    return this.#dto.attachment?.checkExtension === true;
   }
 
   get attachmentContext() {
@@ -74,5 +74,5 @@ export class Configuration {
  * @typedef {object} Attachment
  * @property {string} name
  * @property {string} context
- * @property {boolean=} ignoreExtension when true, the uploaded file extension is not checked against the configured one
+ * @property {boolean=} checkExtension defaults to false; when true, the uploaded file extension must match the configured one
  */
