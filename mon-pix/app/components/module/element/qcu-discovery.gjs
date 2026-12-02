@@ -68,9 +68,16 @@ export default class ModuleQcuDiscovery extends ModuleElement {
     return new Promise((resolve) => setTimeout(resolve, duration));
   }
 
+  get hasNeutralFeedback() {
+    return Boolean(this.element.neutralFeedback);
+  }
+
   @action
   proposals() {
     const proposals = this.element.proposals;
+    if (!this.hasNeutralFeedback) {
+      return proposals;
+    }
 
     const neutralProposal = {
       id: NEUTRAL_PROPOSAL_ID,
