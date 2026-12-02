@@ -39,6 +39,11 @@ export class CertificationCourse {
     return this.abortReason === ABORT_REASONS.TECHNICAL;
   }
 
+  abort(reason) {
+    this.abortReason = reason;
+    this.updatedAt = new Date();
+  }
+
   endDueToFinalization() {
     if (this.assessmentState === Assessment.states.STARTED) {
       this.assessmentState = Assessment.states.ENDED_DUE_TO_FINALIZATION;

@@ -2,60 +2,72 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { abortCertificationCourse } from '../../../../../../src/certification/session-management/domain/usecases/abort-certification-course.js';
-import { CertificationCourse } from '../../../../../../src/certification/shared/domain/models/CertificationCourse.js';
-import { EntityValidationError } from '../../../../../../src/shared/domain/errors.js';
+import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants/abort-reasons.js';
+import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.js';
 
-describe('Unit | UseCase | abort-certification-course', function () {
-  let sharedCertificationCourseRepository;
+describe('Certification | Session-management | Unit | Domain | UseCases | abort-certification-course', function () {
+  let certificationCourseRepository;
+  let sessionRepository;
+  let clock;
+  const now = new Date('2026-12-02T10:00:00Z');
 
   beforeEach(function () {
-    sharedCertificationCourseRepository = {
+    clock = sinon.useFakeTimers({ now, toFake: ['Date'] });
+    certificationCourseRepository = {
       get: sinon.stub(),
-      update: sinon.stub(),
+    };
+    sessionRepository = {
+      saveCertification: sinon.stub(),
     };
   });
 
-  context('when abort reason is valid', function () {
-    it('should update the certificationCourse with a reason', async function () {
-      // given
-      const abortReason = 'technical';
-      const certificationCourse = domainBuilder.buildCertificationCourse({ abortReason: null });
-      sharedCertificationCourseRepository.get.withArgs({ id: certificationCourse.getId() }).resolves(certificationCourse);
+  afterEach(function () {
+    clock.restore();
+  });
 
-      // when
-      await abortCertificationCourse({
-        sharedCertificationCourseRepository,
-        certificationCourseId: certificationCourse.getId(),
-        abortReason,
-      });
+  it('should abort the certification course and save it', async function () {
+    // given
+    const certificationCourse = domainBuilder.certification.sessionManagement.buildCertificationCourse({
+      id: 123,
+      abortReason: null,
+      updatedAt: new Date('2020-01-01'),
+    });
+    certificationCourseRepository.get.withArgs({ id: 123 }).resolves(certificationCourse);
 
-      // then
-      expect(sharedCertificationCourseRepository.update).to.have.been.calledWithExactly({
-        certificationCourse: new CertificationCourse({
-          ...certificationCourse.toDTO(),
-          abortReason: 'technical',
-        }),
-      });
+    // when
+    await abortCertificationCourse({
+      certificationCourseId: 123,
+      abortReason: ABORT_REASONS.TECHNICAL,
+      certificationCourseRepository,
+      sessionRepository,
     });
 
-    it('should throw an error if abortReason is not provided', async function () {
-      // given
-      const abortReason = null;
-      const certificationCourse = domainBuilder.buildCertificationCourse({ abortReason: null });
-      sharedCertificationCourseRepository.get.withArgs({ id: certificationCourse.getId() }).resolves(certificationCourse);
-
-      // when
-      const err = await catchErr(abortCertificationCourse)({
-        sharedCertificationCourseRepository,
-        certificationCourseId: certificationCourse.getId(),
-        abortReason,
-      });
-
-      // then
-      expect(err).to.be.instanceOf(EntityValidationError);
-      expect(sharedCertificationCourseRepository.update).not.to.have.been.called;
+    // then
+    expect(sessionRepository.saveCertification).to.have.been.calledOnceWithExactly({
+      certificationCourse: domainBuilder.certification.sessionManagement.buildCertificationCourse({
+        id: 123,
+        abortReason: ABORT_REASONS.TECHNICAL,
+        updatedAt: now,
+      }),
     });
+  });
+
+  it('should throw a NotFoundError when the certification course does not exist', async function () {
+    // given
+    certificationCourseRepository.get.withArgs({ id: 123 }).resolves(null);
+
+    // when
+    const error = await catchErr(abortCertificationCourse)({
+      certificationCourseId: 123,
+      abortReason: ABORT_REASONS.TECHNICAL,
+      certificationCourseRepository,
+      sessionRepository,
+    });
+
+    // then
+    expect(error).to.be.instanceOf(NotFoundError);
+    expect(sessionRepository.saveCertification).not.to.have.been.called;
   });
 });

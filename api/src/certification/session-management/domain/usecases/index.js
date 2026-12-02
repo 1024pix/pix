@@ -27,6 +27,7 @@ import * as certificationResultAdapter from '../../infrastructure/adapters/certi
 import * as certificationCandidateRepository from '../../infrastructure/repositories/certification-candidate-repository.js';
 import * as certificationCenterAccessRepository from '../../infrastructure/repositories/certification-center-access-repository.js';
 import * as certificationCompanionAlertRepository from '../../infrastructure/repositories/certification-companion-alert-repository.js';
+import * as certificationCourseRepository from '../../infrastructure/repositories/certification-course-repository.ts';
 import * as certificationOfficerRepository from '../../infrastructure/repositories/certification-officer-repository.js';
 import * as certificationRepository from '../../infrastructure/repositories/certification-repository.js';
 import * as competenceMarkRepository from '../../infrastructure/repositories/competence-mark-repository.js';
@@ -181,6 +182,7 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {invigilatorAccessRepository} InvigilatorAccessRepository
  * @typedef {certificationCenterAccessRepository} CertificationCenterAccessRepository
  * @typedef {complementaryCertificationCourseRepository} ComplementaryCertificationCourseRepository
+ * @typedef {certificationCourseRepository} CertificationCourseRepository
  *
  *
  **/
@@ -208,6 +210,7 @@ const dependencies = {
   certificationCpfCityRepository,
   certificationAssessmentRepository,
   sharedCertificationCourseRepository,
+  certificationCourseRepository,
   certificationEvaluationRepository,
   courseAssessmentResultRepository,
   cpfExportsStorage,
