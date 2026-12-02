@@ -40,4 +40,60 @@ describe('Certification | Session-management | Unit | Domain | Models | Certific
       expect(certificationCourse.updatedAt).to.deep.equal(now);
     });
   });
+
+  describe('#rejectForFraud', function () {
+    let clock: sinon.SinonFakeTimers;
+    const now = new Date('2026-12-02T10:00:00Z');
+
+    beforeEach(function () {
+      clock = sinon.useFakeTimers({ now, toFake: ['Date'] });
+    });
+
+    afterEach(function () {
+      clock.restore();
+    });
+
+    it('should reject the certification course for fraud and set the update date', function () {
+      // given
+      const certificationCourse = certificationDomainBuilder.sessionManagement.buildCertificationCourse({
+        isRejectedForFraud: false,
+        updatedAt: new Date('2020-01-01'),
+      });
+
+      // when
+      certificationCourse.rejectForFraud();
+
+      // then
+      expect(certificationCourse.isRejectedForFraud).to.equal(true);
+      expect(certificationCourse.updatedAt).to.deep.equal(now);
+    });
+  });
+
+  describe('#unrejectForFraud', function () {
+    let clock: sinon.SinonFakeTimers;
+    const now = new Date('2026-12-02T10:00:00Z');
+
+    beforeEach(function () {
+      clock = sinon.useFakeTimers({ now, toFake: ['Date'] });
+    });
+
+    afterEach(function () {
+      clock.restore();
+    });
+
+    it('should unreject the certification course for fraud and set the update date', function () {
+      // given
+      const certificationCourse = certificationDomainBuilder.sessionManagement.buildCertificationCourse({
+        isRejectedForFraud: true,
+        updatedAt: new Date('2020-01-01'),
+      });
+
+      // when
+      certificationCourse.unrejectForFraud();
+
+      // then
+      expect(certificationCourse.isRejectedForFraud).to.equal(false);
+      expect(certificationCourse.updatedAt).to.deep.equal(now);
+    });
+  });
 });

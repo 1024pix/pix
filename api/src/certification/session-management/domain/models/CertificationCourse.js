@@ -3,11 +3,12 @@ import { ABORT_REASONS } from '../../../shared/domain/constants/abort-reasons.js
 import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
 
 export class CertificationCourse {
-  constructor({ id, version, updatedAt, abortReason, assessmentId, assessmentState }) {
+  constructor({ id, version, updatedAt, abortReason, isRejectedForFraud, assessmentId, assessmentState }) {
     this.id = id;
     this.version = version;
     this.updatedAt = updatedAt;
     this.abortReason = abortReason;
+    this.isRejectedForFraud = isRejectedForFraud;
     this.assessmentId = assessmentId;
     this.assessmentState = assessmentState;
   }
@@ -41,6 +42,16 @@ export class CertificationCourse {
 
   abort(reason) {
     this.abortReason = reason;
+    this.updatedAt = new Date();
+  }
+
+  rejectForFraud() {
+    this.isRejectedForFraud = true;
+    this.updatedAt = new Date();
+  }
+
+  unrejectForFraud() {
+    this.isRejectedForFraud = false;
     this.updatedAt = new Date();
   }
 

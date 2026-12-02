@@ -6,6 +6,7 @@ type CertificationCourseRow = {
   version: number;
   updatedAt: Date;
   abortReason: string | null;
+  isRejectedForFraud: boolean;
   assessmentId: number;
   assessmentState: string;
 };
@@ -19,6 +20,7 @@ export async function get({ id }: { id: number }): Promise<CertificationCourse |
       version: 'certification-courses.version',
       updatedAt: 'certification-courses.updatedAt',
       abortReason: 'certification-courses.abortReason',
+      isRejectedForFraud: 'certification-courses.isRejectedForFraud',
       assessmentId: 'assessments.id',
       assessmentState: 'assessments.state',
     })

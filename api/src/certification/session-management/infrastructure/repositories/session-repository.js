@@ -20,6 +20,7 @@ export async function get({ id }) {
       certificationCourseVersion: 'certification-courses.version',
       certificationCourseUpdatedAt: 'certification-courses.updatedAt',
       certificationCourseAbortReason: 'certification-courses.abortReason',
+      certificationCourseIsRejectedForFraud: 'certification-courses.isRejectedForFraud',
       certificationCourseAssessmentId: 'assessments.id',
       certificationCourseAssessmentState: 'assessments.state',
     })
@@ -41,6 +42,7 @@ export async function get({ id }) {
         version: certificationCourseData.certificationCourseVersion,
         updatedAt: certificationCourseData.certificationCourseUpdatedAt,
         abortReason: certificationCourseData.certificationCourseAbortReason,
+        isRejectedForFraud: certificationCourseData.certificationCourseIsRejectedForFraud,
         assessmentId: certificationCourseData.certificationCourseAssessmentId,
         assessmentState: certificationCourseData.certificationCourseAssessmentState,
       });
@@ -93,6 +95,7 @@ export async function saveCertification({ certificationCourse }) {
     .update({
       updatedAt: certificationCourse.updatedAt,
       abortReason: certificationCourse.abortReason,
+      isRejectedForFraud: certificationCourse.isRejectedForFraud,
     })
     .where({ id: certificationCourse.id });
 

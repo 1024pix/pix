@@ -23,6 +23,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       const certificationCourse = databaseBuilder.factory.buildCertificationCourse({
         version: AlgorithmEngineVersion.V3,
         abortReason: ABORT_REASONS.CANDIDATE,
+        isRejectedForFraud: true,
         updatedAt,
       });
       const assessment = databaseBuilder.factory.buildAssessment({
@@ -42,6 +43,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
           version: AlgorithmEngineVersion.V3,
           updatedAt,
           abortReason: ABORT_REASONS.CANDIDATE,
+          isRejectedForFraud: true,
           assessmentId: assessment.id,
           assessmentState: Assessment.states.STARTED,
         }),

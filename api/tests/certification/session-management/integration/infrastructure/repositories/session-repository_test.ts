@@ -2,13 +2,15 @@ import { expect } from 'chai';
 import type { Knex } from 'knex';
 
 import { CertificationCourse } from '../../../../../../src/certification/session-management/domain/models/CertificationCourse.js';
+import { Session } from '../../../../../../src/certification/session-management/domain/models/Session.js';
 import * as sessionRepository from '../../../../../../src/certification/session-management/infrastructure/repositories/session-repository.js';
 import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants/abort-reasons.js';
+import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
-type CertificationCourseRow = { id: number; updatedAt: Date; abortReason: string | null };
+type CertificationCourseRow = { id: number; updatedAt: Date; abortReason: string | null; isRejectedForFraud: boolean };
 type AssessmentRow = { id: number; updatedAt: Date; state: string };
 
 const knexConn = knex as Knex;
@@ -16,16 +18,119 @@ const knexConn = knex as Knex;
 const certificationDomainBuilder = domainBuilder.certification as {
   sessionManagement: {
     buildCertificationCourse: (data?: Partial<CertificationCourse>) => CertificationCourse;
+    buildSession: (data?: Partial<Session>) => Session;
   };
 };
 
 describe('Certification | Session-management | Integration | Infrastructure | Repository | Session', function () {
+  describe('#get', function () {
+    it('should return the session with its certification courses', async function () {
+      // given
+      const finalizedAt = new Date('2026-01-02');
+      const certificationCenter = databaseBuilder.factory.buildCertificationCenter({ name: 'Centre des Anges' });
+      const session = databaseBuilder.factory.buildSession({
+        certificationCenterId: certificationCenter.id,
+        certificationCenter: 'Centre des Anges',
+        finalizedAt,
+        examinerGlobalComment: 'Un commentaire',
+        hasIncident: true,
+        hasJoiningIssue: true,
+        date: '2026-01-01',
+        time: '14:00:00',
+      });
+      const firstCertificationCourseUpdatedAt = new Date('2026-01-03');
+      const firstCertificationCourse = databaseBuilder.factory.buildCertificationCourse({
+        sessionId: session.id,
+        version: AlgorithmEngineVersion.V3,
+        abortReason: ABORT_REASONS.CANDIDATE,
+        isRejectedForFraud: true,
+        updatedAt: firstCertificationCourseUpdatedAt,
+      });
+      const firstAssessment = databaseBuilder.factory.buildAssessment({
+        certificationCourseId: firstCertificationCourse.id,
+        state: Assessment.states.STARTED,
+      });
+      const secondCertificationCourseUpdatedAt = new Date('2026-01-04');
+      const secondCertificationCourse = databaseBuilder.factory.buildCertificationCourse({
+        sessionId: session.id,
+        version: AlgorithmEngineVersion.V2,
+        abortReason: null,
+        updatedAt: secondCertificationCourseUpdatedAt,
+      });
+      const secondAssessment = databaseBuilder.factory.buildAssessment({
+        certificationCourseId: secondCertificationCourse.id,
+        state: Assessment.states.COMPLETED,
+      });
+      const otherSession = databaseBuilder.factory.buildSession();
+      const otherCertificationCourse = databaseBuilder.factory.buildCertificationCourse({ sessionId: otherSession.id });
+      databaseBuilder.factory.buildAssessment({ certificationCourseId: otherCertificationCourse.id });
+      await databaseBuilder.commit();
+
+      // when
+      const result = await sessionRepository.get({ id: session.id });
+
+      // then
+      expect(result).to.deep.equal(
+        certificationDomainBuilder.sessionManagement.buildSession({
+          id: session.id,
+          finalizedAt,
+          examinerGlobalComment: 'Un commentaire',
+          hasIncident: true,
+          hasJoiningIssue: true,
+          certificationCenterName: 'Centre des Anges',
+          date: '2026-01-01',
+          time: '14:00:00',
+          certificationCourses: [
+            certificationDomainBuilder.sessionManagement.buildCertificationCourse({
+              id: firstCertificationCourse.id,
+              version: AlgorithmEngineVersion.V3,
+              updatedAt: firstCertificationCourseUpdatedAt,
+              abortReason: ABORT_REASONS.CANDIDATE,
+              isRejectedForFraud: true,
+              assessmentId: firstAssessment.id,
+              assessmentState: Assessment.states.STARTED,
+            }),
+            certificationDomainBuilder.sessionManagement.buildCertificationCourse({
+              id: secondCertificationCourse.id,
+              version: AlgorithmEngineVersion.V2,
+              updatedAt: secondCertificationCourseUpdatedAt,
+              abortReason: null,
+              assessmentId: secondAssessment.id,
+              assessmentState: Assessment.states.COMPLETED,
+            }),
+          ],
+        }),
+      );
+    });
+
+    it('should return the session without certification courses when none has started', async function () {
+      // given
+      const session = databaseBuilder.factory.buildSession();
+      await databaseBuilder.commit();
+
+      // when
+      const result = await sessionRepository.get({ id: session.id });
+
+      // then
+      expect(result!.certificationCourses).to.deep.equal([]);
+    });
+
+    it('should return null when the session does not exist', async function () {
+      // when
+      const result = await sessionRepository.get({ id: 123456 });
+
+      // then
+      expect(result).to.equal(null);
+    });
+  });
+
   describe('#saveCertification', function () {
     it('should save the certification course and its assessment', async function () {
       // given
       const oldDate = new Date('2020-01-01');
       const certificationCourse = databaseBuilder.factory.buildCertificationCourse({
         abortReason: null,
+        isRejectedForFraud: false,
         updatedAt: oldDate,
       });
       const assessment = databaseBuilder.factory.buildAssessment({
@@ -35,6 +140,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       });
       const otherCertificationCourse = databaseBuilder.factory.buildCertificationCourse({
         abortReason: null,
+        isRejectedForFraud: false,
         updatedAt: oldDate,
       });
       const otherAssessment = databaseBuilder.factory.buildAssessment({
@@ -49,6 +155,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
         id: certificationCourse.id,
         updatedAt: certificationCourseUpdatedAt,
         abortReason: ABORT_REASONS.TECHNICAL,
+        isRejectedForFraud: true,
         assessmentId: assessment.id,
         assessmentState: Assessment.states.ENDED_DUE_TO_FINALIZATION,
       });
@@ -58,11 +165,16 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
 
       // then
       const certificationCourses = await knexConn<CertificationCourseRow>('certification-courses')
-        .select('id', 'updatedAt', 'abortReason')
+        .select('id', 'updatedAt', 'abortReason', 'isRejectedForFraud')
         .orderBy('id');
       expect(certificationCourses).to.deep.equal([
-        { id: certificationCourse.id, updatedAt: certificationCourseUpdatedAt, abortReason: ABORT_REASONS.TECHNICAL },
-        { id: otherCertificationCourse.id, updatedAt: oldDate, abortReason: null },
+        {
+          id: certificationCourse.id,
+          updatedAt: certificationCourseUpdatedAt,
+          abortReason: ABORT_REASONS.TECHNICAL,
+          isRejectedForFraud: true,
+        },
+        { id: otherCertificationCourse.id, updatedAt: oldDate, abortReason: null, isRejectedForFraud: false },
       ]);
 
       const savedAssessment = await knexConn<AssessmentRow>('assessments')

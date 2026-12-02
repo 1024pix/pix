@@ -6,6 +6,7 @@ export function buildCertificationCourse({
   version = 3,
   updatedAt = new Date(),
   abortReason = null,
+  isRejectedForFraud = false,
   assessmentId = 789,
   assessmentState = Assessment.states.STARTED,
 } = {}) {
@@ -14,6 +15,7 @@ export function buildCertificationCourse({
     version,
     updatedAt,
     abortReason,
+    isRejectedForFraud,
     assessmentId,
     assessmentState,
   });
