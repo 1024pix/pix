@@ -1,4 +1,5 @@
 import { buildCellKey } from '../simulate-capacity-estimation/cells.js';
+import { mean } from './statistics.js';
 
 export const SLOPE_QUESTIONS = 10;
 
@@ -35,10 +36,6 @@ export function countCompetenceGapViolations(competenceIds, gap) {
   return competenceIds.filter((competenceId, answerIndex) =>
     competenceIds.slice(Math.max(0, answerIndex - gap), answerIndex).includes(competenceId),
   ).length;
-}
-
-function mean(values) {
-  return values.length === 0 ? null : values.reduce((sum, value) => sum + value, 0) / values.length;
 }
 
 /**

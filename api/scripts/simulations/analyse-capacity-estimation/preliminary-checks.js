@@ -1,6 +1,4 @@
-function round(value, decimals = 4) {
-  return Number(value.toFixed(decimals));
-}
+import { round } from './statistics.js';
 
 function share(count, total) {
   return total === 0 ? 0 : round(count / total);

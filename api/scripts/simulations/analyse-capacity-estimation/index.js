@@ -7,15 +7,12 @@ import { ANALYSIS_STAGES, RUN_STATUSES } from '../shared/manifests.js';
 import { createSimulationStorage, readStorageConfiguration } from '../shared/storage.js';
 import { buildRunKeys } from '../simulate-capacity-estimation/passation-files.js';
 import { assertConsistentRuns, assertNoDuplicatePassations, parseSimulationIds } from './analysis-inputs.js';
-import {
-  buildAnalysisKeys,
-  completeAnalysisRun,
-  readRunPassations,
-  readSimulationManifests,
-  startAnalysisRun,
-} from './analysis-run.js';
+import { completeAnalysisRun, readRunPassations, readSimulationManifests, startAnalysisRun } from './analysis-run.js';
+import { summarizeCells } from './cell-statistics.js';
 import { buildRunConfiguration, toPassationFeatures } from './features.js';
 import { summarizePreliminaryChecks } from './preliminary-checks.js';
+import { buildStageOutputs } from './stage-outputs.js';
+import { CURRENT_SETTING, THRESHOLDS } from './thresholds.js';
 
 // same exception as the scripts at the root of scripts/ (eslint.config.js): bucket variables
 // eslint-disable-next-line n/no-process-env
@@ -76,7 +73,7 @@ export class AnalyseCapacityEstimation extends Script {
       generateId: randomUUID,
       stage: options.stage,
       simulationIds,
-      thresholds: {},
+      thresholds: THRESHOLDS,
     });
     logger.info(
       `Analyse ${manifest.analysisId} (${options.stage}) : lancements ${simulationIds.join(', ')}, plan ${runs.planName}, version ${runs.versionId}`,
@@ -91,23 +88,30 @@ export class AnalyseCapacityEstimation extends Script {
       });
       assertNoDuplicatePassations(passationFeatures);
       const preliminaryChecks = summarizePreliminaryChecks(passationFeatures);
-      const analysisKeys = buildAnalysisKeys(manifest.analysisId);
-      await storage.uploadJson({ key: analysisKeys.preliminaryChecks, value: preliminaryChecks });
-      logger.info({ preliminaryChecks }, `Contrôles préalables déposés (${analysisKeys.preliminaryChecks})`);
+      const cellStatistics = summarizeCells(passationFeatures, {
+        runConfiguration,
+        thresholds: THRESHOLDS,
+      });
+      const { files, summary } = buildStageOutputs({
+        stage: options.stage,
+        manifest,
+        runs,
+        preliminaryChecks,
+        cellStatistics,
+        thresholds: THRESHOLDS,
+        currentSetting: CURRENT_SETTING,
+      });
+      for (const { key, value } of files) {
+        await storage.uploadJson({ key, value });
+      }
+      logger.info({ summary }, `Fichiers déposés : ${files.map(({ key }) => key).join(', ')}`);
 
       await completeAnalysisRun({
         storage,
         now,
         manifest,
         status: RUN_STATUSES.COMPLETED,
-        outputs: {
-          files: [analysisKeys.preliminaryChecks],
-          summary: {
-            numberOfPassations: preliminaryChecks.numberOfPassations,
-            shortPassationShare: preliminaryChecks.shortPassations.share,
-            competenceGapViolationShare: preliminaryChecks.competenceGap.share,
-          },
-        },
+        outputs: { files: files.map(({ key }) => key), summary },
       });
     } catch (analysisError) {
       // the analysis error is kept even when the interrupted manifest cannot be written
