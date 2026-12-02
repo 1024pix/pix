@@ -42,7 +42,6 @@ export class Session {
   }
 
   finalize({ examinerGlobalComment, hasIncident, hasJoiningIssue, certificationReports }) {
-    const now = new Date();
     this.examinerGlobalComment = examinerGlobalComment;
     this.hasIncident = hasIncident;
     this.hasJoiningIssue = hasJoiningIssue;
@@ -54,7 +53,7 @@ export class Session {
       if (!certificationReport) {
         continue;
       }
-      certificationCourse.finalize({ finalizedAt: now, certificationReport });
+      certificationCourse.finalize({ certificationReport });
     }
   }
 }

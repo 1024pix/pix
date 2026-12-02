@@ -73,14 +73,12 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
       const certificationCourseWithLegitAbortReason =
         domainBuilder.certification.sessionManagement.buildCertificationCourse({
           id: 1,
-          updatedAt: new Date(),
           assessmentState: Assessment.states.STARTED,
           abortReason: 'someLegitReason',
         });
       const certificationCourseWithAbortReasonToIgnore =
         domainBuilder.certification.sessionManagement.buildCertificationCourse({
           id: 2,
-          updatedAt: new Date(),
           assessmentState: Assessment.states.COMPLETED,
           abortReason: null,
         });
@@ -117,13 +115,11 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
           certificationCourses: [
             domainBuilder.certification.sessionManagement.buildCertificationCourse({
               id: 1,
-              updatedAt: now,
               assessmentState: Assessment.states.STARTED,
               abortReason: 'someLegitReason',
             }),
             domainBuilder.certification.sessionManagement.buildCertificationCourse({
               id: 2,
-              updatedAt: now,
               assessmentState: Assessment.states.COMPLETED,
               abortReason: null,
             }),

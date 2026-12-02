@@ -38,24 +38,20 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
         date: '2026-01-01',
         time: '14:00:00',
       });
-      const firstCertificationCourseUpdatedAt = new Date('2026-01-03');
       const firstCertificationCourse = databaseBuilder.factory.buildCertificationCourse({
         sessionId: session.id,
         version: AlgorithmEngineVersion.V3,
         abortReason: ABORT_REASONS.CANDIDATE,
         isRejectedForFraud: true,
-        updatedAt: firstCertificationCourseUpdatedAt,
       });
       const firstAssessment = databaseBuilder.factory.buildAssessment({
         certificationCourseId: firstCertificationCourse.id,
         state: Assessment.states.STARTED,
       });
-      const secondCertificationCourseUpdatedAt = new Date('2026-01-04');
       const secondCertificationCourse = databaseBuilder.factory.buildCertificationCourse({
         sessionId: session.id,
         version: AlgorithmEngineVersion.V2,
         abortReason: null,
-        updatedAt: secondCertificationCourseUpdatedAt,
       });
       const secondAssessment = databaseBuilder.factory.buildAssessment({
         certificationCourseId: secondCertificationCourse.id,
@@ -85,7 +81,6 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
               id: firstCertificationCourse.id,
               sessionId: session.id,
               version: AlgorithmEngineVersion.V3,
-              updatedAt: firstCertificationCourseUpdatedAt,
               abortReason: ABORT_REASONS.CANDIDATE,
               isRejectedForFraud: true,
               assessmentId: firstAssessment.id,
@@ -95,7 +90,6 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
               id: secondCertificationCourse.id,
               sessionId: session.id,
               version: AlgorithmEngineVersion.V2,
-              updatedAt: secondCertificationCourseUpdatedAt,
               abortReason: null,
               assessmentId: secondAssessment.id,
               assessmentState: Assessment.states.COMPLETED,
@@ -152,10 +146,8 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       });
       await databaseBuilder.commit();
 
-      const certificationCourseUpdatedAt = new Date('2026-12-02');
       const certificationCourseToSave = certificationDomainBuilder.sessionManagement.buildCertificationCourse({
         id: certificationCourse.id,
-        updatedAt: certificationCourseUpdatedAt,
         abortReason: ABORT_REASONS.TECHNICAL,
         isRejectedForFraud: true,
         assessmentId: assessment.id,
@@ -166,18 +158,29 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       await sessionRepository.saveCertification({ certificationCourse: certificationCourseToSave });
 
       // then
-      const certificationCourses = await knexConn<CertificationCourseRow>('certification-courses')
+      const savedCertificationCourse = await knexConn<CertificationCourseRow>('certification-courses')
         .select('id', 'updatedAt', 'abortReason', 'isRejectedForFraud')
-        .orderBy('id');
-      expect(certificationCourses).to.deep.equal([
-        {
-          id: certificationCourse.id,
-          updatedAt: certificationCourseUpdatedAt,
-          abortReason: ABORT_REASONS.TECHNICAL,
-          isRejectedForFraud: true,
-        },
-        { id: otherCertificationCourse.id, updatedAt: oldDate, abortReason: null, isRejectedForFraud: false },
-      ]);
+        .where({ id: certificationCourse.id })
+        .first();
+      const { updatedAt: savedCertificationCourseUpdatedAt, ...savedCertificationCourseData } =
+        savedCertificationCourse!;
+      expect(savedCertificationCourseData).to.deep.equal({
+        id: certificationCourse.id,
+        abortReason: ABORT_REASONS.TECHNICAL,
+        isRejectedForFraud: true,
+      });
+      expect(savedCertificationCourseUpdatedAt).to.be.above(oldDate);
+
+      const untouchedCertificationCourse = await knexConn<CertificationCourseRow>('certification-courses')
+        .select('id', 'updatedAt', 'abortReason', 'isRejectedForFraud')
+        .where({ id: otherCertificationCourse.id })
+        .first();
+      expect(untouchedCertificationCourse).to.deep.equal({
+        id: otherCertificationCourse.id,
+        updatedAt: oldDate,
+        abortReason: null,
+        isRejectedForFraud: false,
+      });
 
       const savedAssessment = await knexConn<AssessmentRow>('assessments')
         .select('id', 'updatedAt', 'state')

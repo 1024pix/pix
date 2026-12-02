@@ -11,24 +11,17 @@ import { catchErr } from '../../../../../tooling/test-utils/error.js';
 describe('Certification | Session-management | Unit | Domain | UseCases | unreject-certification-course', function () {
   const certificationCourseId = 123;
   const juryId = 456;
-  const now = new Date('2026-12-02T10:00:00Z');
-  let clock;
   let certificationCourseRepository;
   let sessionRepository;
   let certificationEvaluationRepository;
 
   beforeEach(function () {
-    clock = sinon.useFakeTimers({ now, toFake: ['Date'] });
     certificationCourseRepository = { get: sinon.stub() };
     sessionRepository = { saveCertification: sinon.stub() };
     certificationEvaluationRepository = {
       rescoreV2Certification: sinon.stub(),
       rescoreV3Certification: sinon.stub(),
     };
-  });
-
-  afterEach(function () {
-    clock.restore();
   });
 
   [
@@ -43,7 +36,6 @@ describe('Certification | Session-management | Unit | Domain | UseCases | unreje
             id: certificationCourseId,
             version,
             isRejectedForFraud: true,
-            updatedAt: new Date('2020-01-01'),
           }),
         );
 
@@ -62,7 +54,6 @@ describe('Certification | Session-management | Unit | Domain | UseCases | unreje
             id: certificationCourseId,
             version,
             isRejectedForFraud: false,
-            updatedAt: now,
           }),
         });
         expect(certificationEvaluationRepository[rescoreMethod]).to.have.been.calledOnceWithExactly({

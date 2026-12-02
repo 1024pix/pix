@@ -19,7 +19,6 @@ export async function get({ id }) {
       certificationCourseId: 'certification-courses.id',
       certificationCourseSessionId: 'certification-courses.sessionId',
       certificationCourseVersion: 'certification-courses.version',
-      certificationCourseUpdatedAt: 'certification-courses.updatedAt',
       certificationCourseAbortReason: 'certification-courses.abortReason',
       certificationCourseIsRejectedForFraud: 'certification-courses.isRejectedForFraud',
       certificationCourseAssessmentId: 'assessments.id',
@@ -42,7 +41,6 @@ export async function get({ id }) {
         id: certificationCourseData.certificationCourseId,
         sessionId: certificationCourseData.certificationCourseSessionId,
         version: certificationCourseData.certificationCourseVersion,
-        updatedAt: certificationCourseData.certificationCourseUpdatedAt,
         abortReason: certificationCourseData.certificationCourseAbortReason,
         isRejectedForFraud: certificationCourseData.certificationCourseIsRejectedForFraud,
         assessmentId: certificationCourseData.certificationCourseAssessmentId,
@@ -71,9 +69,9 @@ export async function save({ session }) {
 
   const certificationCoursesDataToUpdate = session.certificationCourses.map((certificationCourse) => ({
     id: certificationCourse.id,
-    updatedAt: certificationCourse.updatedAt,
     abortReason: certificationCourse.abortReason,
   }));
+  // batchUpdate sets "updatedAt" = now() since it is not part of the rows
   await batchUpdate({
     tableName: 'certification-courses',
     primaryKeyName: 'id',
@@ -95,9 +93,9 @@ export async function saveCertification({ certificationCourse }) {
   const knexConn = DomainTransaction.getConnection();
   await knexConn('certification-courses')
     .update({
-      updatedAt: certificationCourse.updatedAt,
       abortReason: certificationCourse.abortReason,
       isRejectedForFraud: certificationCourse.isRejectedForFraud,
+      updatedAt: knexConn.fn.now(),
     })
     .where({ id: certificationCourse.id });
 

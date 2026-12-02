@@ -1,8 +1,8 @@
 import { expect } from 'chai';
-import sinon from 'sinon';
 
 import { CertificationCourse } from '../../../../../../src/certification/session-management/domain/models/CertificationCourse.js';
 import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants/abort-reasons.js';
+import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 // domainBuilder.certification is inferred as `any` (builders import the domainBuilder index: circular inference).
@@ -13,23 +13,19 @@ const certificationDomainBuilder = domainBuilder.certification as {
 };
 
 describe('Certification | Session-management | Unit | Domain | Models | CertificationCourse', function () {
+  it('should not hold an update date', function () {
+    // when
+    const certificationCourse = certificationDomainBuilder.sessionManagement.buildCertificationCourse();
+
+    // then
+    expect(certificationCourse).not.to.have.property('updatedAt');
+  });
+
   describe('#abort', function () {
-    let clock: sinon.SinonFakeTimers;
-    const now = new Date('2026-12-02T10:00:00Z');
-
-    beforeEach(function () {
-      clock = sinon.useFakeTimers({ now, toFake: ['Date'] });
-    });
-
-    afterEach(function () {
-      clock.restore();
-    });
-
-    it('should set the abort reason and the update date', function () {
+    it('should set the abort reason', function () {
       // given
       const certificationCourse = certificationDomainBuilder.sessionManagement.buildCertificationCourse({
         abortReason: null,
-        updatedAt: new Date('2020-01-01'),
       });
 
       // when
@@ -37,27 +33,14 @@ describe('Certification | Session-management | Unit | Domain | Models | Certific
 
       // then
       expect(certificationCourse.abortReason).to.equal(ABORT_REASONS.TECHNICAL);
-      expect(certificationCourse.updatedAt).to.deep.equal(now);
     });
   });
 
   describe('#rejectForFraud', function () {
-    let clock: sinon.SinonFakeTimers;
-    const now = new Date('2026-12-02T10:00:00Z');
-
-    beforeEach(function () {
-      clock = sinon.useFakeTimers({ now, toFake: ['Date'] });
-    });
-
-    afterEach(function () {
-      clock.restore();
-    });
-
-    it('should reject the certification course for fraud and set the update date', function () {
+    it('should reject the certification course for fraud', function () {
       // given
       const certificationCourse = certificationDomainBuilder.sessionManagement.buildCertificationCourse({
         isRejectedForFraud: false,
-        updatedAt: new Date('2020-01-01'),
       });
 
       // when
@@ -65,27 +48,14 @@ describe('Certification | Session-management | Unit | Domain | Models | Certific
 
       // then
       expect(certificationCourse.isRejectedForFraud).to.equal(true);
-      expect(certificationCourse.updatedAt).to.deep.equal(now);
     });
   });
 
   describe('#unrejectForFraud', function () {
-    let clock: sinon.SinonFakeTimers;
-    const now = new Date('2026-12-02T10:00:00Z');
-
-    beforeEach(function () {
-      clock = sinon.useFakeTimers({ now, toFake: ['Date'] });
-    });
-
-    afterEach(function () {
-      clock.restore();
-    });
-
-    it('should unreject the certification course for fraud and set the update date', function () {
+    it('should unreject the certification course for fraud', function () {
       // given
       const certificationCourse = certificationDomainBuilder.sessionManagement.buildCertificationCourse({
         isRejectedForFraud: true,
-        updatedAt: new Date('2020-01-01'),
       });
 
       // when
@@ -93,7 +63,34 @@ describe('Certification | Session-management | Unit | Domain | Models | Certific
 
       // then
       expect(certificationCourse.isRejectedForFraud).to.equal(false);
-      expect(certificationCourse.updatedAt).to.deep.equal(now);
+    });
+  });
+
+  describe('#endDueToFinalization', function () {
+    it('should end a started assessment due to finalization', function () {
+      // given
+      const certificationCourse = certificationDomainBuilder.sessionManagement.buildCertificationCourse({
+        assessmentState: Assessment.states.STARTED,
+      });
+
+      // when
+      certificationCourse.endDueToFinalization();
+
+      // then
+      expect(certificationCourse.assessmentState).to.equal(Assessment.states.ENDED_DUE_TO_FINALIZATION);
+    });
+
+    it('should not change an assessment that is not started', function () {
+      // given
+      const certificationCourse = certificationDomainBuilder.sessionManagement.buildCertificationCourse({
+        assessmentState: Assessment.states.ENDED_BY_INVIGILATOR,
+      });
+
+      // when
+      certificationCourse.endDueToFinalization();
+
+      // then
+      expect(certificationCourse.assessmentState).to.equal(Assessment.states.ENDED_BY_INVIGILATOR);
     });
   });
 });

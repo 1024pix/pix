@@ -10,11 +10,8 @@ import { catchErr } from '../../../../../tooling/test-utils/error.js';
 describe('Certification | Session-management | Unit | Domain | UseCases | abort-certification-course', function () {
   let certificationCourseRepository;
   let sessionRepository;
-  let clock;
-  const now = new Date('2026-12-02T10:00:00Z');
 
   beforeEach(function () {
-    clock = sinon.useFakeTimers({ now, toFake: ['Date'] });
     certificationCourseRepository = {
       get: sinon.stub(),
     };
@@ -23,16 +20,11 @@ describe('Certification | Session-management | Unit | Domain | UseCases | abort-
     };
   });
 
-  afterEach(function () {
-    clock.restore();
-  });
-
   it('should abort the certification course and save it', async function () {
     // given
     const certificationCourse = domainBuilder.certification.sessionManagement.buildCertificationCourse({
       id: 123,
       abortReason: null,
-      updatedAt: new Date('2020-01-01'),
     });
     certificationCourseRepository.get.withArgs({ id: 123 }).resolves(certificationCourse);
 
@@ -49,7 +41,6 @@ describe('Certification | Session-management | Unit | Domain | UseCases | abort-
       certificationCourse: domainBuilder.certification.sessionManagement.buildCertificationCourse({
         id: 123,
         abortReason: ABORT_REASONS.TECHNICAL,
-        updatedAt: now,
       }),
     });
   });

@@ -19,12 +19,10 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
   describe('#get', function () {
     it('should return the certification course with its assessment', async function () {
       // given
-      const updatedAt = new Date('2026-01-01');
       const certificationCourse = databaseBuilder.factory.buildCertificationCourse({
         version: AlgorithmEngineVersion.V3,
         abortReason: ABORT_REASONS.CANDIDATE,
         isRejectedForFraud: true,
-        updatedAt,
       });
       const assessment = databaseBuilder.factory.buildAssessment({
         certificationCourseId: certificationCourse.id,
@@ -42,7 +40,6 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
           id: certificationCourse.id,
           sessionId: certificationCourse.sessionId,
           version: AlgorithmEngineVersion.V3,
-          updatedAt,
           abortReason: ABORT_REASONS.CANDIDATE,
           isRejectedForFraud: true,
           assessmentId: assessment.id,
