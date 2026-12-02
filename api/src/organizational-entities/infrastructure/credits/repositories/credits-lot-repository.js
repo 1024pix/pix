@@ -1,6 +1,7 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { CreditsLot } from '../../../domain/credits/models/CreditsLot.js';
 import { CreditsLotBalance } from '../../../domain/credits/models/CreditsLotBalance.js';
+import { CreditsLotConsumption } from '../../../domain/credits/models/CreditsLotConsumption.js';
 import { OrganizationCreditsLotWithConsumptions } from '../../../domain/credits/models/OrganizationCreditsLotWithConsumptions.js';
 
 const findByOrganizationIdForUpdate = async function ({ organizationId }) {
@@ -118,6 +119,7 @@ const findAllWithConsumptionsByOrganizationId = async function ({ organizationId
 
   const consumptions = await knexConn('credits_consumptions')
     .select(
+      'credits_consumptions.id',
       'credits_consumptions.credit_lot_id as creditsLotId',
       'credits_consumptions.organization_learner_id as organizationLearnerId',
       'credits_consumptions.consumed_at as consumedAt',
@@ -132,22 +134,19 @@ const findAllWithConsumptionsByOrganizationId = async function ({ organizationId
     )
     .orderBy([{ column: 'credits_consumptions.consumed_at' }, { column: 'credits_consumptions.id' }]);
 
-  const consumptionsByLotId = Object.groupBy(
-    consumptions.map(({ deletedAt, firstName, lastName, ...consumption }) => ({
-      ...consumption,
-      firstName: deletedAt ? null : firstName,
-      lastName: deletedAt ? null : lastName,
-    })),
-    ({ creditsLotId }) => creditsLotId,
-  );
+  const consumptionsByLotId = Object.groupBy(consumptions, ({ creditsLotId }) => creditsLotId);
 
   return lots.map(
     (lot) =>
       new OrganizationCreditsLotWithConsumptions({
         ...lot,
-        consumptions: consumptionsByLotId[lot.id] ?? [],
+        consumptions: (consumptionsByLotId[lot.id] ?? []).map(_toCreditsLotConsumption),
       }),
   );
 };
+
+function _toCreditsLotConsumption({ id, organizationLearnerId, firstName, lastName, deletedAt, consumedAt }) {
+  return new CreditsLotConsumption({ id, organizationLearnerId, firstName, lastName, deletedAt, consumedAt });
+}
 
 export { create, findAllByStructureId, findAllWithConsumptionsByOrganizationId, findByOrganizationIdForUpdate };

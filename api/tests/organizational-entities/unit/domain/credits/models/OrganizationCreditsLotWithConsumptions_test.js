@@ -1,14 +1,11 @@
 import { expect } from 'chai';
 
 import { OrganizationCreditsLotWithConsumptions } from '../../../../../../src/organizational-entities/domain/credits/models/OrganizationCreditsLotWithConsumptions.js';
+import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Unit | Organizational Entities | Domain | Credits | Models | OrganizationCreditsLotWithConsumptions', function () {
-  const consumption = {
-    organizationLearnerId: 1,
-    firstName: 'Lucie',
-    lastName: 'Fer',
-    consumedAt: new Date('2026-02-01'),
-  };
+  const consumption = domainBuilder.acquisition.buildCreditsLotConsumption({ id: 1, organizationLearnerId: 1 });
+  const otherConsumption = domainBuilder.acquisition.buildCreditsLotConsumption({ id: 2, organizationLearnerId: 2 });
 
   it('computes consumed and available counts from consumptions', function () {
     // given
@@ -18,7 +15,7 @@ describe('Unit | Organizational Entities | Domain | Credits | Models | Organizat
       activationDate: new Date('2026-01-01'),
       expirationDate: new Date('2999-12-31'),
       reference: 'REF',
-      consumptions: [consumption, { ...consumption, organizationLearnerId: 2 }],
+      consumptions: [consumption, otherConsumption],
     });
 
     // then
@@ -34,7 +31,7 @@ describe('Unit | Organizational Entities | Domain | Credits | Models | Organizat
       activationDate: new Date('2026-01-01'),
       expirationDate: new Date('2999-12-31'),
       reference: 'REF',
-      consumptions: [consumption, { ...consumption, organizationLearnerId: 2 }],
+      consumptions: [consumption, otherConsumption],
     });
 
     // then

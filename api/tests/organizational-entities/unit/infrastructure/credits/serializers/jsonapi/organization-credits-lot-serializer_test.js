@@ -14,12 +14,12 @@ describe('Unit | Serializer | Credits | organization-credits-lot-serializer', fu
         expirationDate: new Date('2999-12-31'),
         reference: 'REF-12',
         consumptions: [
-          {
+          domainBuilder.acquisition.buildCreditsLotConsumption({
             organizationLearnerId: 7,
             firstName: 'Lucie',
             lastName: 'Fer',
             consumedAt: new Date('2026-02-01'),
-          },
+          }),
         ],
       });
 

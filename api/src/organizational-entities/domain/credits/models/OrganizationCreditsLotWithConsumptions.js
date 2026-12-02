@@ -8,7 +8,7 @@ export class OrganizationCreditsLotWithConsumptions {
    * @param {Date} params.activationDate
    * @param {Date} params.expirationDate
    * @param {string} params.reference
-   * @param {Array<{organizationLearnerId: number, firstName: string, lastName: string, consumedAt: Date}>} params.consumptions
+   * @param {Array<import('./CreditsLotConsumption.js').CreditsLotConsumption>} params.consumptions
    */
   #validityPeriod;
 
@@ -19,12 +19,7 @@ export class OrganizationCreditsLotWithConsumptions {
     this.expirationDate = expirationDate;
     this.#validityPeriod = new CreditsLotValidityPeriod({ activationDate, expirationDate });
     this.reference = reference;
-    this.consumptions = consumptions.map(({ organizationLearnerId, firstName, lastName, consumedAt }) => ({
-      organizationLearnerId,
-      firstName,
-      lastName,
-      consumedAt,
-    }));
+    this.consumptions = consumptions;
   }
 
   get consumedCount() {

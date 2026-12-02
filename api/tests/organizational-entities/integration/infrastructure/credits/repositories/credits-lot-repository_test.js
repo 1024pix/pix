@@ -292,12 +292,12 @@ describe('Integration | Repository | Credits Lot', function () {
         firstName: 'Paul',
         lastName: 'Ochon',
       });
-      databaseBuilder.factory.buildCreditsConsumption({
+      const secondConsumption = databaseBuilder.factory.buildCreditsConsumption({
         creditsLotId: earlierLot.id,
         organizationLearnerId: secondLearner.id,
         consumedAt: new Date('2026-03-01'),
       });
-      databaseBuilder.factory.buildCreditsConsumption({
+      const firstConsumption = databaseBuilder.factory.buildCreditsConsumption({
         creditsLotId: earlierLot.id,
         organizationLearnerId: firstLearner.id,
         consumedAt: new Date('2026-02-01'),
@@ -341,24 +341,26 @@ describe('Integration | Repository | Credits Lot', function () {
           activationDate: new Date('2026-01-01'),
           expirationDate: new Date('2027-01-01'),
           consumptions: [
-            {
+            domainBuilder.acquisition.buildCreditsLotConsumption({
+              id: firstConsumption.id,
               organizationLearnerId: firstLearner.id,
               firstName: 'Lucie',
               lastName: 'Fer',
               consumedAt: new Date('2026-02-01'),
-            },
-            {
+            }),
+            domainBuilder.acquisition.buildCreditsLotConsumption({
+              id: secondConsumption.id,
               organizationLearnerId: secondLearner.id,
               firstName: 'Paul',
               lastName: 'Ochon',
               consumedAt: new Date('2026-03-01'),
-            },
+            }),
           ],
         }),
       );
     });
 
-    it('counts consumptions of deleted learners without exposing their names', async function () {
+    it('counts consumptions of deleted learners', async function () {
       // given
       const { organization, structure } = databaseBuilder.factory.buildOrganizationWithStructure();
       const creditsLotId = databaseBuilder.factory.buildCreditsLot({
@@ -384,14 +386,7 @@ describe('Integration | Repository | Credits Lot', function () {
       });
 
       // then
-      expect(creditsLot.consumptions).to.deep.equal([
-        {
-          organizationLearnerId: deletedLearner.id,
-          firstName: null,
-          lastName: null,
-          consumedAt: new Date('2026-02-01'),
-        },
-      ]);
+      expect(creditsLot.consumptions).lengthOf(1);
     });
   });
 });

@@ -32,7 +32,7 @@ describe('Integration | Domain | Use Cases | Credits | find-organization-credits
       firstName: 'Lucie',
       lastName: 'Fer',
     });
-    databaseBuilder.factory.buildCreditsConsumption({
+    const consumption = databaseBuilder.factory.buildCreditsConsumption({
       creditsLotId: firstLotId,
       organizationLearnerId: learner.id,
       consumedAt: new Date('2026-02-01'),
@@ -49,12 +49,13 @@ describe('Integration | Domain | Use Cases | Credits | find-organization-credits
         ...firstLot,
         id: firstLotId,
         consumptions: [
-          {
+          domainBuilder.acquisition.buildCreditsLotConsumption({
+            id: consumption.id,
             organizationLearnerId: learner.id,
             firstName: 'Lucie',
             lastName: 'Fer',
             consumedAt: new Date('2026-02-01'),
-          },
+          }),
         ],
       }),
       domainBuilder.acquisition.buildOrganizationCreditsLot({ ...secondLot, id: secondLotId }),
