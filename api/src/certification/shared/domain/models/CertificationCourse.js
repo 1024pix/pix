@@ -237,10 +237,6 @@ export class CertificationCourse {
     return this._createdAt;
   }
 
-  getSessionId() {
-    return this._sessionId;
-  }
-
   getVersion() {
     return this._version;
   }
