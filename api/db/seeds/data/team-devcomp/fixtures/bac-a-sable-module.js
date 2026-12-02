@@ -420,6 +420,9 @@ export const bacASableModule = {
                       ],
                       instruction: "<p>Selon vous, combien y'a t-il de chiens dans la photo ?<br></p>",
                       hasShortProposals: false,
+                      neutralFeedback: {
+                        diagnosis: "C'est pas grave, mon lapin",
+                      },
                     },
                   ],
                 },
@@ -564,6 +567,7 @@ export const bacASableModule = {
                 ],
                 instruction: '<p>Quel est le dessert classique idéal lors d’un goûter&nbsp;?</p>',
                 hasShortProposals: false,
+                neutralFeedback: { diagnosis: "C'est pas grave, mon lapin" },
               },
             },
           ],
@@ -601,16 +605,10 @@ export const bacASableModule = {
                       diagnosis: '<p>Pardon ?</p>',
                     },
                   },
-                  {
-                    id: '4',
-                    content: 'Complète avec poulet',
-                    feedback: {
-                      diagnosis: '<p>Galette, pas crêpe ! Avec la sauce biggy 🤤</p>',
-                    },
-                  },
                 ],
                 instruction: '<p>Quelle est la meilleure crêpe 🥞 ?</p>',
                 hasShortProposals: true,
+                neutralFeedback: { diagnosis: "C'est pas grave, mon lapin" },
               },
             },
             {
@@ -644,6 +642,7 @@ export const bacASableModule = {
                 ],
                 instruction: "<p>Combien de chiens/chats dans l'équipe ?</p>",
                 hasShortProposals: true,
+                neutralFeedback: { diagnosis: '' },
               },
             },
           ],
