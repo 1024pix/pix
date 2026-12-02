@@ -23,11 +23,12 @@ describe('Unit | Application | Use Case | CheckUserIsMemberOfCertificationCenter
   context('When user is member of certification center session', function () {
     it('should return true', async function () {
       // given
-      certificationCourseRepositoryStub.get
-        .withArgs({ id: certificationCourseId })
-        .resolves(
-          domainBuilder.certification.sessionManagement.buildCertificationCourse({ id: certificationCourseId, sessionId }),
-        );
+      certificationCourseRepositoryStub.get.withArgs({ id: certificationCourseId }).resolves(
+        domainBuilder.certification.sessionManagement.buildCertificationCourse({
+          id: certificationCourseId,
+          sessionId,
+        }),
+      );
       sessionRepositoryStub.doesUserHaveCertificationCenterMembershipForSession
         .withArgs({ userId, sessionId })
         .resolves(true);

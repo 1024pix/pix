@@ -15,7 +15,9 @@ import { catchErrSync } from '../../../../../tooling/test-utils/error.js';
 // domainBuilder.certification is inferred as `any` (builders import the domainBuilder index: circular inference).
 const certificationDomainBuilder = domainBuilder.certification as {
   sessionManagement: {
-    buildCertificationCourse: (data?: Partial<CertificationCourseProps> | Record<string, unknown>) => CertificationCourse;
+    buildCertificationCourse: (
+      data?: Partial<CertificationCourseProps> | Record<string, unknown>,
+    ) => CertificationCourse;
   };
 };
 const { buildCertificationCourse } = certificationDomainBuilder.sessionManagement;
@@ -95,7 +97,9 @@ describe('Certification | Session-management | Unit | Domain | Models | Certific
   describe('#endDueToFinalization', function () {
     it('should end a started assessment due to finalization', function () {
       // given
-      const certificationCourse = buildCertificationCourse({ assessmentState: CERTIFICATION_ASSESSMENT_STATES.STARTED });
+      const certificationCourse = buildCertificationCourse({
+        assessmentState: CERTIFICATION_ASSESSMENT_STATES.STARTED,
+      });
 
       // when
       certificationCourse.endDueToFinalization();

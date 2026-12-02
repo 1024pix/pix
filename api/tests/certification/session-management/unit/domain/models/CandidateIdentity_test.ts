@@ -30,7 +30,9 @@ describe('Certification | Session-management | Unit | Domain | Models | Candidat
   };
 
   function correctAndCatch(candidateIdentity: CandidateIdentity, correction: Partial<IdentityCorrection>) {
-    return catchErrSync(() => candidateIdentity.correct({ ...validCorrection, ...correction }))() as EntityValidationError;
+    return catchErrSync(() =>
+      candidateIdentity.correct({ ...validCorrection, ...correction }),
+    )() as EntityValidationError;
   }
 
   describe('#constructor', function () {

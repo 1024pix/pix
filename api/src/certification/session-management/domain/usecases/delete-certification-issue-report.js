@@ -24,7 +24,9 @@ export async function deleteCertificationIssueReport({
     id: certificationIssueReport.certificationCourseId,
   });
   if (!certificationCourse) {
-    throw new NotFoundError(`Certification course of id ${certificationIssueReport.certificationCourseId} does not exist.`);
+    throw new NotFoundError(
+      `Certification course of id ${certificationIssueReport.certificationCourseId} does not exist.`,
+    );
   }
 
   const isFinalized = await sessionManagementRepository.isFinalized({ id: certificationCourse.sessionId });

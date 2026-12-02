@@ -34,15 +34,13 @@ describe('Certification | Session-management | Unit | Domain | UseCases | cancel
     context(`when certification is a V${version}`, function () {
       it(`should cancel the certification by calling ${rescoreMethod}`, async function () {
         // given
-        certificationCourseRepository.get
-          .withArgs({ id: certificationCourseId })
-          .resolves(
-            domainBuilder.certification.sessionManagement.buildCertificationCourse({
-              id: certificationCourseId,
-              sessionId,
-              version,
-            }),
-          );
+        certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
+          domainBuilder.certification.sessionManagement.buildCertificationCourse({
+            id: certificationCourseId,
+            sessionId,
+            version,
+          }),
+        );
         sessionManagementRepository.isFinalized.withArgs({ id: sessionId }).resolves(true);
         courseAssessmentResultRepository.getLatestAssessmentResult
           .withArgs({ certificationCourseId })
@@ -91,11 +89,12 @@ describe('Certification | Session-management | Unit | Domain | UseCases | cancel
   context('when the session is not finalized', function () {
     it('should throw a NotFinalizedSessionError', async function () {
       // given
-      certificationCourseRepository.get
-        .withArgs({ id: certificationCourseId })
-        .resolves(
-          domainBuilder.certification.sessionManagement.buildCertificationCourse({ id: certificationCourseId, sessionId }),
-        );
+      certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
+        domainBuilder.certification.sessionManagement.buildCertificationCourse({
+          id: certificationCourseId,
+          sessionId,
+        }),
+      );
       sessionManagementRepository.isFinalized.withArgs({ id: sessionId }).resolves(false);
 
       // when
@@ -118,11 +117,12 @@ describe('Certification | Session-management | Unit | Domain | UseCases | cancel
   context('when the certification course has no assessment result', function () {
     it('should throw a NotFoundError', async function () {
       // given
-      certificationCourseRepository.get
-        .withArgs({ id: certificationCourseId })
-        .resolves(
-          domainBuilder.certification.sessionManagement.buildCertificationCourse({ id: certificationCourseId, sessionId }),
-        );
+      certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
+        domainBuilder.certification.sessionManagement.buildCertificationCourse({
+          id: certificationCourseId,
+          sessionId,
+        }),
+      );
       sessionManagementRepository.isFinalized.withArgs({ id: sessionId }).resolves(true);
       courseAssessmentResultRepository.getLatestAssessmentResult.withArgs({ certificationCourseId }).resolves(null);
 

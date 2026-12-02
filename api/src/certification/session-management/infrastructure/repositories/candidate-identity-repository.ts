@@ -13,7 +13,11 @@ type CandidateIdentityRow = {
   birthINSEECode: string | null;
 };
 
-export async function get({ certificationCourseId }: { certificationCourseId: number }): Promise<CandidateIdentity | null> {
+export async function get({
+  certificationCourseId,
+}: {
+  certificationCourseId: number;
+}): Promise<CandidateIdentity | null> {
   const knexConn = DomainTransaction.getConnection();
 
   const candidateIdentityRow = await knexConn

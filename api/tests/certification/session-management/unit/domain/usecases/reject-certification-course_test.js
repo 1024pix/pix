@@ -100,7 +100,9 @@ describe('Certification | Session-management | Unit | Domain | UseCases | reject
       // given
       certificationCourseRepository.get
         .withArgs({ id: certificationCourseId })
-        .resolves(domainBuilder.certification.sessionManagement.buildCertificationCourse({ id: certificationCourseId }));
+        .resolves(
+          domainBuilder.certification.sessionManagement.buildCertificationCourse({ id: certificationCourseId }),
+        );
       courseAssessmentResultRepository.getLatestAssessmentResult.withArgs({ certificationCourseId }).resolves(null);
 
       // when

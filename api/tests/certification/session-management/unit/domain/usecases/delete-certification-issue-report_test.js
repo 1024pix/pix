@@ -27,11 +27,12 @@ describe('Certification | Session-management | Unit | Domain | UseCases | delete
   context('when the session is not finalized', function () {
     it('should remove the certification issue report and return the deletion result', async function () {
       // given
-      certificationCourseRepository.get
-        .withArgs({ id: certificationCourseId })
-        .resolves(
-          domainBuilder.certification.sessionManagement.buildCertificationCourse({ id: certificationCourseId, sessionId }),
-        );
+      certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
+        domainBuilder.certification.sessionManagement.buildCertificationCourse({
+          id: certificationCourseId,
+          sessionId,
+        }),
+      );
       sessionManagementRepository.isFinalized.withArgs({ id: sessionId }).resolves(false);
       const deletionResult = Symbol('deletionResult');
       certificationIssueReportRepository.remove.withArgs({ id: certificationIssueReportId }).resolves(deletionResult);
@@ -55,11 +56,12 @@ describe('Certification | Session-management | Unit | Domain | UseCases | delete
   context('when the session is finalized', function () {
     it('should throw a ForbiddenAccess error', async function () {
       // given
-      certificationCourseRepository.get
-        .withArgs({ id: certificationCourseId })
-        .resolves(
-          domainBuilder.certification.sessionManagement.buildCertificationCourse({ id: certificationCourseId, sessionId }),
-        );
+      certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
+        domainBuilder.certification.sessionManagement.buildCertificationCourse({
+          id: certificationCourseId,
+          sessionId,
+        }),
+      );
       sessionManagementRepository.isFinalized.withArgs({ id: sessionId }).resolves(true);
 
       // when
