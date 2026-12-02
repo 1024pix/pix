@@ -34,7 +34,7 @@ import {
 import { organization } from './tooling/index.js';
 import { acceptPixOrgaTermsOfService } from './tooling/legal-documents.js';
 
-async function _createScoOrganization(databaseBuilder) {
+async function _createScoOrganizations(databaseBuilder) {
   const { organizationId: scoSiecleManagingOrganizationId } = await organization.createOrganization({
     databaseBuilder,
     organizationId: SCO_MANAGING_ORGANIZATION_ID,
@@ -90,7 +90,7 @@ async function _createScoOrganization(databaseBuilder) {
   return { scoSiecleManagingOrganizationId, scoNotManagingOrganizationId };
 }
 
-async function _createSupOrganization(databaseBuilder) {
+async function _createSupOrganizations(databaseBuilder) {
   await organization.createOrganization({
     databaseBuilder,
     organizationId: SUP_MANAGING_ORGANIZATION_ID,
@@ -121,7 +121,7 @@ async function _createSupOrganization(databaseBuilder) {
   });
 }
 
-async function _createProOrganization(databaseBuilder) {
+async function _createProOrganizations(databaseBuilder) {
   await organization.createOrganization({
     databaseBuilder,
     organizationId: PRO_ORGANIZATION_ID,
@@ -199,9 +199,9 @@ export async function organizationBuilder({ databaseBuilder }) {
   _createUserAdminForOrganizations(databaseBuilder);
   _createUserMemberForOrganizations(databaseBuilder);
 
-  const scoOrganizationIds = await _createScoOrganization(databaseBuilder);
-  await _createSupOrganization(databaseBuilder);
-  await _createProOrganization(databaseBuilder);
+  const scoOrganizationIds = await _createScoOrganizations(databaseBuilder);
+  await _createSupOrganizations(databaseBuilder);
+  await _createProOrganizations(databaseBuilder);
 
   return scoOrganizationIds;
 }
