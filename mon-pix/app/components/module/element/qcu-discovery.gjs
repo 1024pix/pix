@@ -9,6 +9,8 @@ import { htmlUnsafe } from '../../../helpers/html-unsafe';
 import { VERIFY_RESPONSE_DELAY } from '../component/element';
 import ModuleElement from './module-element';
 
+const NEUTRAL_PROPOSAL_ID = 'idk';
+
 export default class ModuleQcuDiscovery extends ModuleElement {
   @tracked selectedProposalId = null;
   @tracked shouldDisplayFeedback = false;
@@ -16,6 +18,7 @@ export default class ModuleQcuDiscovery extends ModuleElement {
 
   @service passageEvents;
   @service modulixPreviewMode;
+  @service intl;
 
   get selectedProposalFeedback() {
     return this.element.proposals.find((proposal) => proposal.id === this.selectedProposalId).feedback;
@@ -61,6 +64,17 @@ export default class ModuleQcuDiscovery extends ModuleElement {
     return new Promise((resolve) => setTimeout(resolve, duration));
   }
 
+  @action
+  proposals() {
+    const proposals = this.element.proposals;
+
+    const neutralProposal = {
+      id: NEUTRAL_PROPOSAL_ID,
+      content: this.intl.t('pages.modulix.qcuDiscovery.proposals.neutral'),
+    };
+    return [...proposals, neutralProposal];
+  }
+
   <template>
     <form class="element-qcu-discovery" onSubmit={{this.onAnswer}} aria-describedby="instruction-{{this.element.id}}">
       <fieldset>
@@ -74,7 +88,7 @@ export default class ModuleQcuDiscovery extends ModuleElement {
           {{t "pages.modulix.qcuDiscovery.direction"}}
         </p>
         <div class="element-qcu-discovery__{{this.proposalsStyle}}">
-          {{#each this.element.proposals as |proposal|}}
+          {{#each (this.proposals) as |proposal|}}
             <ProposalButton
               @proposal={{proposal}}
               @isDisabled={{this.isAnswered}}

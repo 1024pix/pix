@@ -25,7 +25,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
 
   test('it should display an instruction, a direction and a list of proposals', async function (assert) {
     // given
-    const qcuDiscoveryElement = _getQcuDiscoveryElement();
+    const qcuDiscoveryElement = _getQcuDiscoveryElement({});
     const { proposals } = qcuDiscoveryElement;
 
     // when
@@ -46,7 +46,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
       const passageEventRecordStub = sinon.stub(passageEventService, 'record');
       const onAnswerStub = sinon.stub();
 
-      const qcuDiscoveryElement = _getQcuDiscoveryElement();
+      const qcuDiscoveryElement = _getQcuDiscoveryElement({});
       const { proposals } = qcuDiscoveryElement;
 
       // when
@@ -80,7 +80,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
       sinon.stub(passageEventService, 'record');
       const onAnswerStub = sinon.stub();
 
-      const qcuDiscoveryElement = _getQcuDiscoveryElement();
+      const qcuDiscoveryElement = _getQcuDiscoveryElement({});
       const { proposals } = qcuDiscoveryElement;
 
       // when
@@ -107,7 +107,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
         isEnabled = true;
       }
       this.owner.register('service:modulixPreviewMode', PreviewModeServiceStub);
-      const qcuDiscoveryElement = _getQcuDiscoveryElement();
+      const qcuDiscoveryElement = _getQcuDiscoveryElement({});
 
       // when
       const screen = await render(<template><ModuleQcuDiscovery @element={{qcuDiscoveryElement}} /></template>);
@@ -142,7 +142,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
     sinon.stub(passageEventService, 'record');
     const onAnswerStub = sinon.stub();
 
-    const qcuDiscoveryElement = _getQcuDiscoveryElement();
+    const qcuDiscoveryElement = _getQcuDiscoveryElement({});
     const { proposals } = qcuDiscoveryElement;
 
     // when
@@ -165,7 +165,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
       sinon.stub(passageEventService, 'record');
       const onAnswerStub = sinon.stub();
 
-      const qcuDiscoveryElement = _getQcuDiscoveryElement();
+      const qcuDiscoveryElement = _getQcuDiscoveryElement({});
       const { proposals } = qcuDiscoveryElement;
 
       // when
@@ -193,7 +193,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
     test('should display proposals in a grid', async function (assert) {
       // given
       const hasShortProposals = true;
-      const qcuDiscoveryElementWithShortProposals = _getQcuDiscoveryElement(hasShortProposals);
+      const qcuDiscoveryElementWithShortProposals = _getQcuDiscoveryElement({ hasShortProposals });
       const { proposals } = qcuDiscoveryElementWithShortProposals;
 
       // when
@@ -207,9 +207,27 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
         .hasClass('element-qcu-discovery__short-proposals');
     });
   });
+
+  module('when qcu discovery has neutral feedback', function () {
+    test('should display the neutral feedback as the last proposal', async function (assert) {
+      // given
+      const qcuDiscoveryElementWithShortProposals = _getQcuDiscoveryElement({
+        neutralFeedback: { diagnosis: "C'est la réponse neutre !" },
+      });
+
+      // when
+      const screen = await render(
+        <template><ModuleQcuDiscovery @element={{qcuDiscoveryElementWithShortProposals}} /></template>,
+      );
+
+      // then
+      const proposalButtons = screen.getAllByRole('button');
+      assert.dom(proposalButtons.at(-1)).hasText('Je ne sais pas');
+    });
+  });
 });
 
-function _getQcuDiscoveryElement(hasShortProposals = false) {
+function _getQcuDiscoveryElement({ hasShortProposals = false, neutralFeedback = undefined }) {
   const instruction = '<p>Quel est le dessert classique idéal lors d’un goûter&nbsp;?</p>';
   const solution = '1';
 
@@ -245,5 +263,12 @@ function _getQcuDiscoveryElement(hasShortProposals = false) {
     },
   ];
 
-  return { id: '0c397035-a940-441f-8936-050db7f997af', hasShortProposals, instruction, proposals, solution };
+  return {
+    id: '0c397035-a940-441f-8936-050db7f997af',
+    hasShortProposals,
+    instruction,
+    proposals,
+    solution,
+    neutralFeedback,
+  };
 }
