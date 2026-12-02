@@ -1,7 +1,5 @@
 import { COUNTRY_FRANCE_CODE } from '../constants.js';
 
-export { createOrganization };
-
 /**
  * Fonction générique pour créer une organisation selon une configuration donnée.
  * Retourne l'ID de l'organisation.
@@ -41,7 +39,7 @@ export { createOrganization };
  * @param {number} categoryId
  * @returns {Promise<{organizationId: number}>}
  */
-async function createOrganization({
+export async function createOrganization({
   databaseBuilder,
   organizationId,
   type,

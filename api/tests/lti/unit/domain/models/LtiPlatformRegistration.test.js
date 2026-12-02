@@ -20,4 +20,24 @@ describe('Unit | LTI | Domain | Model | LtiPlatformRegistration', function () {
       expect(ltiPlatformRegistration.platformOpenIdConfig).to.equal(platformOpenIdConfig);
     });
   });
+
+  describe('hasAccessToOrganization', function () {
+    it('returns whether the platform has access to an organization', function () {
+      // given
+      const authorizedOrganizationIds = [123, 456];
+      const ltiPlatformRegistration = domainBuilder.lti.buildLtiPlatformRegistration({
+        platform: domainBuilder.lti.buildLtiPlatform({ organizationIds: authorizedOrganizationIds }),
+      });
+
+      // when
+      const result1 = ltiPlatformRegistration.hasAccessToOrganization({ id: 123 });
+      const result2 = ltiPlatformRegistration.hasAccessToOrganization({ id: 456 });
+      const result3 = ltiPlatformRegistration.hasAccessToOrganization({ id: 789 });
+
+      // then
+      expect(result1).to.be.true;
+      expect(result2).to.be.true;
+      expect(result3).to.be.false;
+    });
+  });
 });

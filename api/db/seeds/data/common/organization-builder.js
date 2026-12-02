@@ -34,8 +34,8 @@ import {
 import { organization } from './tooling/index.js';
 import { acceptPixOrgaTermsOfService } from './tooling/legal-documents.js';
 
-async function _createScoOrganization(databaseBuilder) {
-  await organization.createOrganization({
+async function _createScoOrganizations(databaseBuilder) {
+  const { organizationId: scoSiecleManagingOrganizationId } = await organization.createOrganization({
     databaseBuilder,
     organizationId: SCO_MANAGING_ORGANIZATION_ID,
     type: 'SCO',
@@ -54,7 +54,7 @@ async function _createScoOrganization(databaseBuilder) {
     identityProviderForCampaigns: NON_OIDC_IDENTITY_PROVIDERS.GAR.code,
   });
 
-  await organization.createOrganization({
+  const { organizationId: scoNotManagingOrganizationId } = await organization.createOrganization({
     databaseBuilder,
     organizationId: SCO_ORGANIZATION_ID,
     type: 'SCO',
@@ -86,9 +86,11 @@ async function _createScoOrganization(databaseBuilder) {
     administrationTeamId: ADMINISTRATION_TEAM_ALPHA_ID,
     organizationLearnerTypeId: ORGANIZATION_LEARNER_TYPE_STUDENT_ID,
   });
+
+  return { scoSiecleManagingOrganizationId, scoNotManagingOrganizationId };
 }
 
-async function _createSupOrganization(databaseBuilder) {
+async function _createSupOrganizations(databaseBuilder) {
   await organization.createOrganization({
     databaseBuilder,
     organizationId: SUP_MANAGING_ORGANIZATION_ID,
@@ -119,7 +121,7 @@ async function _createSupOrganization(databaseBuilder) {
   });
 }
 
-async function _createProOrganization(databaseBuilder) {
+async function _createProOrganizations(databaseBuilder) {
   await organization.createOrganization({
     databaseBuilder,
     organizationId: PRO_ORGANIZATION_ID,
@@ -197,7 +199,9 @@ export async function organizationBuilder({ databaseBuilder }) {
   _createUserAdminForOrganizations(databaseBuilder);
   _createUserMemberForOrganizations(databaseBuilder);
 
-  await _createScoOrganization(databaseBuilder);
-  await _createSupOrganization(databaseBuilder);
-  await _createProOrganization(databaseBuilder);
+  const scoOrganizationIds = await _createScoOrganizations(databaseBuilder);
+  await _createSupOrganizations(databaseBuilder);
+  await _createProOrganizations(databaseBuilder);
+
+  return scoOrganizationIds;
 }

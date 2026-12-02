@@ -25,9 +25,7 @@ export async function registerLtiPlatform({
 }) {
   const { ltiPlatform, platformConfiguration } = await ltiService.discoverLtiPlatform(platformConfigurationUrl);
 
-  const isDevelopmentPlatform = platformConfiguration.issuer === DEVELOPMENT_PLATFORM_ISSUER;
-
-  const pixToolConfiguration = ltiService.createPixToolConfiguration({ isDevelopmentPlatform });
+  const pixToolConfiguration = ltiService.createPixToolConfiguration();
 
   const { data: pixToolRegistration, ...registrationResponse } = await httpAgent.post({
     url: platformConfiguration.registration_endpoint,
@@ -43,6 +41,8 @@ export async function registerLtiPlatform({
 
   const { publicKey, privateKey } = await cryptoService.generateJSONWebKeyPair();
   const encryptedPrivateKey = await cryptoService.encrypt(JSON.stringify(privateKey));
+
+  const isDevelopmentPlatform = platformConfiguration.issuer === DEVELOPMENT_PLATFORM_ISSUER;
 
   const savedRegistration = await ltiPlatformRegistrationRepository.create({
     clientId: pixToolRegistration.client_id,

@@ -55,7 +55,7 @@ export const ltiService = {
     return { ltiPlatform, platformConfiguration };
   },
 
-  createPixToolConfiguration({ locale = 'fr-FR', isDevelopmentPlatform = false } = {}, dependencies = { urlService }) {
+  createPixToolConfiguration({ locale = 'fr-FR' } = {}, dependencies = { urlService }) {
     const jwksUrl = dependencies.urlService.getPixAuthUrl(locale, { pathname: '/api/lti/keys' });
     const initiateLoginUrl = dependencies.urlService.getPixAuthUrl(locale, { pathname: '/api/lti/init' });
     const deepLinkingUrl = dependencies.urlService.getPixOrgaUrl(locale, { pathname: '/api/lti/deep-linking' });
@@ -88,11 +88,6 @@ export const ltiService = {
           },
         ],
         claims: ['sub', 'iss', 'name', 'family_name', 'given_name', 'email'],
-        custom_parameters: isDevelopmentPlatform
-          ? {
-              [ORGANIZATION_EXTERNAL_IDS_CUSTOM_CLAIM]: ['SCO_SIECLE_MANAGING', 'SCO_NOT_MANAGING'].join(','),
-            }
-          : {},
       },
     };
   },
