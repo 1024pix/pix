@@ -1,10 +1,4 @@
-import dayjs from 'dayjs';
-
-export const STATUSES = {
-  ACTIVE: 'ACTIVE',
-  PENDING: 'PENDING',
-  EXPIRED: 'EXPIRED',
-};
+import { CreditsLotValidityPeriod } from './CreditsLotValidityPeriod.js';
 
 export class OrganizationCreditsLotWithConsumptions {
   /**
@@ -16,11 +10,14 @@ export class OrganizationCreditsLotWithConsumptions {
    * @param {string} params.reference
    * @param {Array<{organizationLearnerId: number, firstName: string, lastName: string, consumedAt: Date}>} params.consumptions
    */
+  #validityPeriod;
+
   constructor({ id, count, activationDate, expirationDate, reference, consumptions = [] }) {
     this.id = id;
     this.count = count;
     this.activationDate = activationDate;
     this.expirationDate = expirationDate;
+    this.#validityPeriod = new CreditsLotValidityPeriod({ activationDate, expirationDate });
     this.reference = reference;
     this.consumptions = consumptions.map(({ organizationLearnerId, firstName, lastName, consumedAt }) => ({
       organizationLearnerId,
@@ -39,9 +36,6 @@ export class OrganizationCreditsLotWithConsumptions {
   }
 
   get status() {
-    const now = dayjs();
-    if (dayjs(this.expirationDate).isBefore(now)) return STATUSES.EXPIRED;
-    if (dayjs(this.activationDate).isAfter(now)) return STATUSES.PENDING;
-    return STATUSES.ACTIVE;
+    return this.#validityPeriod.statusAt(new Date());
   }
 }

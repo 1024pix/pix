@@ -58,7 +58,7 @@ describe('Unit | Organizational Entities | Domain | Credits | Models | Organizat
   });
 
   context('#status', function () {
-    it('returns ACTIVE when now is between activation and expiration dates', function () {
+    it('returns status computed by value-object CreditsLotValidityPeriod', function () {
       // given
       const lot = new OrganizationCreditsLotWithConsumptions({
         id: 1,
@@ -70,34 +70,6 @@ describe('Unit | Organizational Entities | Domain | Credits | Models | Organizat
 
       // then
       expect(lot.status).to.equal('ACTIVE');
-    });
-
-    it('returns PENDING when activation date is in the future', function () {
-      // given
-      const lot = new OrganizationCreditsLotWithConsumptions({
-        id: 1,
-        count: 1,
-        activationDate: new Date('2998-01-01'),
-        expirationDate: new Date('2999-12-31'),
-        reference: 'REF',
-      });
-
-      // then
-      expect(lot.status).to.equal('PENDING');
-    });
-
-    it('returns EXPIRED when expiration date is in the past', function () {
-      // given
-      const lot = new OrganizationCreditsLotWithConsumptions({
-        id: 1,
-        count: 1,
-        activationDate: new Date('2020-01-01'),
-        expirationDate: new Date('2021-01-01'),
-        reference: 'REF',
-      });
-
-      // then
-      expect(lot.status).to.equal('EXPIRED');
     });
   });
 });
