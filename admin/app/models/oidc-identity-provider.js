@@ -11,8 +11,4 @@ export default class OidcIdentityProvider extends Model {
   @attr() slug;
   @attr() shouldCloseSession;
   @attr() source;
-
-  get contextualizedName() {
-    return `${this.organizationName} – ${this.url.getApplicationHost(this.application, this.applicationTld)}`;
-  }
 }
