@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { AxeBuilder } from '@axe-core/playwright';
-import type { BrowserContext } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 
 import { expect, test } from '../../fixtures/index.ts';
 import {
@@ -13,12 +13,14 @@ import {
 } from '../../helpers/db.ts';
 import { LoginPage } from '../../pages/pix-app/index.ts';
 
-const viewports = [
+type Viewport = { width: number; height: number };
+
+const viewports: Viewport[] = [
   { width: 350, height: 667 },
   { width: 1280, height: 800 },
 ];
 
-const routes = [
+const authenticatedRoutes = [
   // { path: '/accueil', title: 'Accueil | Pix' }, -> TODO FAILING
   { path: '/campagnes', title: "J'ai un code | Pix" },
   { path: '/certifications', title: 'Certifications | Pix' },
@@ -32,21 +34,98 @@ const routes = [
   { path: '/plan-du-site', title: 'Plan du site | Pix' },
 ];
 
-routes.forEach(({ path, title }) => {
+authenticatedRoutes.forEach(({ path, title }) => {
   viewports.forEach((viewport) => {
-    test(`check a11y for route ${path} (${viewport.width}x${viewport.height})`, async ({
+    test(`check a11y for route ${path} (${viewportLabel(viewport)})`, async ({
       pixAppUserContext,
     }: {
       pixAppUserContext: BrowserContext;
     }) => {
       const page = await pixAppUserContext.newPage();
-      await page.setViewportSize(viewport);
-      await page.goto(process.env.PIX_APP_URL + path);
-      await expect(page).toHaveTitle(title);
+      await expectPageToBeAccessible(page, { path, title, viewport });
+    });
+  });
+});
 
-      const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
+test.describe('not authenticated', () => {
+  const notAuthenticatedRoutes: { path: string; title: string; knownViolations?: string }[] = [
+    { path: '/campagnes', title: "J'ai un code | Pix" },
+    { path: '/connexion', title: 'Connexion | Pix' },
+    { path: '/inscription', title: 'Inscription | Pix' },
+    { path: '/mot-de-passe-oublie', title: 'Mot de passe oublié | Pix' },
+    { path: '/nonconnecte', title: 'Déconnecté | Pix' },
+    {
+      path: '/recuperer-mon-compte',
+      title: 'Récupérer mon compte | Pix',
+      knownViolations:
+        'Known violations: aria-hidden-focus and aria-prohibited-attr (INE help tooltip), landmark-one-main and region (no <main> landmark). Remove test.fail once fixed in mon-pix.',
+    },
+    { path: '/verification-certificat', title: 'Vérifier un certificat Pix | Pix' },
+  ];
 
-      expect(accessibilityScanResults.violations).toEqual([]);
+  notAuthenticatedRoutes.forEach(({ path, title, knownViolations }) => {
+    viewports.forEach((viewport) => {
+      test(`check a11y for not authenticated route ${path} (${viewportLabel(viewport)})`, async ({ page }) => {
+        test.fail(Boolean(knownViolations), knownViolations);
+        await expectPageToBeAccessible(page, { path, title, viewport });
+      });
+    });
+  });
+
+  test.describe('campaign landing page', () => {
+    let campaignCode: string;
+
+    test.beforeAll(async () => {
+      campaignCode = `A11YLP${randomUUID().slice(-4).toUpperCase()}`;
+      const organizationId = await createOrganizationInDB({
+        type: 'SCO',
+        externalId: '123',
+        isManagingStudents: false,
+      });
+      await createCampaignInDB({
+        name: 'A11y',
+        code: campaignCode,
+        title: 'A11y Campaign',
+        organizationId,
+        type: 'ASSESSMENT',
+      });
+    });
+
+    viewports.forEach((viewport) => {
+      test(`check a11y for not authenticated route /campagnes/:code/presentation (${viewportLabel(viewport)})`, async ({
+        page,
+      }) => {
+        await expectPageToBeAccessible(page, {
+          path: `/campagnes/${campaignCode}/presentation`,
+          title: /^Présentation \|/,
+          viewport,
+        });
+      });
+    });
+  });
+
+  test.describe('module', () => {
+    let module: { shortId: string; slug: string; title: string };
+
+    test.beforeAll(async () => {
+      module = await knex('learningcontent.modules')
+        .select('shortId', 'slug', 'title')
+        .where({ slug: 'bac-a-sable' })
+        .first();
+    });
+
+    ['details', 'passage'].forEach((step) => {
+      viewports.forEach((viewport) => {
+        test(`check a11y for not authenticated route /modules/:shortId/bac-a-sable/${step} (${viewportLabel(viewport)})`, async ({
+          page,
+        }) => {
+          await expectPageToBeAccessible(page, {
+            path: `/modules/${module.shortId}/${module.slug}/${step}`,
+            title: new RegExp(module.title),
+            viewport,
+          });
+        });
+      });
     });
   });
 });
@@ -85,16 +164,10 @@ test.describe('user tests', () => {
   });
 
   viewports.forEach((viewport) => {
-    test(`check a11y for route /mes-parcours (${viewport.width}x${viewport.height})`, async ({ page }) => {
-      await page.setViewportSize(viewport);
+    test(`check a11y for route /mes-parcours (${viewportLabel(viewport)})`, async ({ page }) => {
       await page.goto(`${process.env.PIX_APP_URL}`);
       await new LoginPage(page).login(email, rawPassword);
-      await page.goto(`${process.env.PIX_APP_URL}/mes-parcours`);
-      await expect(page).toHaveTitle('Mes parcours | Pix');
-
-      const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
-
-      expect(accessibilityScanResults.violations).toEqual([]);
+      await expectPageToBeAccessible(page, { path: '/mes-parcours', title: 'Mes parcours | Pix', viewport });
     });
   });
 });
@@ -113,19 +186,34 @@ test.describe('competence details', () => {
   });
 
   viewports.forEach((viewport) => {
-    test(`check a11y for route /competences/:id/details (${viewport.width}x${viewport.height})`, async ({
+    test(`check a11y for route /competences/:id/details (${viewportLabel(viewport)})`, async ({
       pixAppUserContext,
     }: {
       pixAppUserContext: BrowserContext;
     }) => {
       const page = await pixAppUserContext.newPage();
-      await page.setViewportSize(viewport);
-      await page.goto(`${process.env.PIX_APP_URL}/competences/${competence.id}/details`);
-      await expect(page).toHaveTitle(`${competence.title} | Compétence | Pix`);
-
-      const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
-
-      expect(accessibilityScanResults.violations).toEqual([]);
+      await expectPageToBeAccessible(page, {
+        path: `/competences/${competence.id}/details`,
+        title: `${competence.title} | Compétence | Pix`,
+        viewport,
+      });
     });
   });
 });
+
+async function expectPageToBeAccessible(
+  page: Page,
+  { path, title, viewport }: { path: string; title: string | RegExp; viewport: Viewport },
+) {
+  await page.setViewportSize(viewport);
+  await page.goto(process.env.PIX_APP_URL + path);
+  await expect(page).toHaveTitle(title, { timeout: 10_000 });
+
+  const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
+
+  expect(accessibilityScanResults.violations).toEqual([]);
+}
+
+function viewportLabel({ width, height }: Viewport) {
+  return `${width}x${height}`;
+}

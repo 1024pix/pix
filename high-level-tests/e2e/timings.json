@@ -17,10 +17,6 @@
       "duration": 12984
     },
     {
-      "spec": "cypress/integration/pix-app/a11y-not-authenticated.test.js",
-      "duration": 33985
-    },
-    {
       "spec": "cypress/integration/pix-app/page-title.feature",
       "duration": 13040
     },
