@@ -1,15 +1,7 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
-import { CertificationCourse } from '../../domain/models/CertificationCourse.ts';
+import { CertificationCourse, type CertificationCourseProps } from '../../domain/models/CertificationCourse.ts';
 
-type CertificationCourseRow = {
-  id: number;
-  sessionId: number;
-  version: number;
-  abortReason: string | null;
-  isRejectedForFraud: boolean;
-  assessmentId: number;
-  assessmentState: string;
-};
+type CertificationCourseRow = CertificationCourseProps;
 
 export async function get({ id }: { id: number }): Promise<CertificationCourse | null> {
   const knexConn = DomainTransaction.getConnection();

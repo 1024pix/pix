@@ -5,9 +5,11 @@ import type {
   CertificationCourseProps,
 } from '../../../../../../src/certification/session-management/domain/models/CertificationCourse.ts';
 import * as certificationCourseRepository from '../../../../../../src/certification/session-management/infrastructure/repositories/certification-course-repository.ts';
-import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants.js';
+import {
+  ABORT_REASONS,
+  CERTIFICATION_ASSESSMENT_STATES,
+} from '../../../../../../src/certification/shared/domain/constants.js';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
-import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
@@ -29,7 +31,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       });
       const assessment = databaseBuilder.factory.buildAssessment({
         certificationCourseId: certificationCourse.id,
-        state: Assessment.states.STARTED,
+        state: CERTIFICATION_ASSESSMENT_STATES.STARTED,
       });
       databaseBuilder.factory.buildCertificationCourse();
       await databaseBuilder.commit();
@@ -46,7 +48,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
           abortReason: ABORT_REASONS.CANDIDATE,
           isRejectedForFraud: true,
           assessmentId: assessment.id,
-          assessmentState: Assessment.states.STARTED,
+          assessmentState: CERTIFICATION_ASSESSMENT_STATES.STARTED,
         }),
       );
     });

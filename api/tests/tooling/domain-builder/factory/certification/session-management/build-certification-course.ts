@@ -2,7 +2,7 @@ import {
   CertificationCourse,
   type CertificationCourseProps,
 } from '../../../../../../src/certification/session-management/domain/models/CertificationCourse.ts';
-import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
+import { CERTIFICATION_ASSESSMENT_STATES } from '../../../../../../src/certification/shared/domain/constants.js';
 
 export function buildCertificationCourse({
   id = 456,
@@ -11,7 +11,7 @@ export function buildCertificationCourse({
   abortReason = null,
   isRejectedForFraud = false,
   assessmentId = 789,
-  assessmentState = Assessment.states.STARTED,
+  assessmentState = CERTIFICATION_ASSESSMENT_STATES.STARTED,
 }: Partial<CertificationCourseProps> = {}): CertificationCourse {
   return new CertificationCourse({
     id,

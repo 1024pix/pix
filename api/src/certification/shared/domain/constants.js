@@ -5,6 +5,15 @@ export const ABORT_REASONS = {
   TECHNICAL: 'technical',
 };
 
+// Same as the shared Assessment states, without "aborted" which cannot happen for a certification
+export const CERTIFICATION_ASSESSMENT_STATES = Object.freeze({
+  COMPLETED: 'completed',
+  STARTED: 'started',
+  ENDED_BY_INVIGILATOR: 'endedByInvigilator',
+  ENDED_DUE_TO_FINALIZATION: 'endedDueToFinalization',
+  ENDED_DUE_TO_DURATION_EXCEEDED: 'endedDueToDurationExceeded',
+});
+
 export const SESSION_STATUSES = Object.freeze({
   CREATED: 'created',
   TO_FINALIZE: 'to_finalize',

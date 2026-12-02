@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
+import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants.js';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
@@ -74,7 +75,7 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
         domainBuilder.certification.sessionManagement.buildCertificationCourse({
           id: 1,
           assessmentState: Assessment.states.STARTED,
-          abortReason: 'someLegitReason',
+          abortReason: ABORT_REASONS.CANDIDATE,
         });
       const certificationCourseWithAbortReasonToIgnore =
         domainBuilder.certification.sessionManagement.buildCertificationCourse({
@@ -91,11 +92,11 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
       const certificationReports = [
         {
           certificationCourseId: 1,
-          abortReason: 'someLegitReason',
+          abortReason: ABORT_REASONS.CANDIDATE,
         },
         {
           certificationCourseId: 2,
-          abortReason: 'ignoredAbortReason',
+          abortReason: ABORT_REASONS.TECHNICAL,
         },
       ];
 
@@ -116,7 +117,7 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
             domainBuilder.certification.sessionManagement.buildCertificationCourse({
               id: 1,
               assessmentState: Assessment.states.STARTED,
-              abortReason: 'someLegitReason',
+              abortReason: ABORT_REASONS.CANDIDATE,
             }),
             domainBuilder.certification.sessionManagement.buildCertificationCourse({
               id: 2,

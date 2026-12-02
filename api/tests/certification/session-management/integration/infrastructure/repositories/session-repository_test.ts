@@ -7,9 +7,11 @@ import type {
 } from '../../../../../../src/certification/session-management/domain/models/CertificationCourse.ts';
 import { Session } from '../../../../../../src/certification/session-management/domain/models/Session.js';
 import * as sessionRepository from '../../../../../../src/certification/session-management/infrastructure/repositories/session-repository.js';
-import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants.js';
+import {
+  ABORT_REASONS,
+  CERTIFICATION_ASSESSMENT_STATES,
+} from '../../../../../../src/certification/shared/domain/constants.js';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
-import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
@@ -49,7 +51,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       });
       const firstAssessment = databaseBuilder.factory.buildAssessment({
         certificationCourseId: firstCertificationCourse.id,
-        state: Assessment.states.STARTED,
+        state: CERTIFICATION_ASSESSMENT_STATES.STARTED,
       });
       const secondCertificationCourse = databaseBuilder.factory.buildCertificationCourse({
         sessionId: session.id,
@@ -58,7 +60,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       });
       const secondAssessment = databaseBuilder.factory.buildAssessment({
         certificationCourseId: secondCertificationCourse.id,
-        state: Assessment.states.COMPLETED,
+        state: CERTIFICATION_ASSESSMENT_STATES.COMPLETED,
       });
       const otherSession = databaseBuilder.factory.buildSession();
       const otherCertificationCourse = databaseBuilder.factory.buildCertificationCourse({ sessionId: otherSession.id });
@@ -87,7 +89,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
               abortReason: ABORT_REASONS.CANDIDATE,
               isRejectedForFraud: true,
               assessmentId: firstAssessment.id,
-              assessmentState: Assessment.states.STARTED,
+              assessmentState: CERTIFICATION_ASSESSMENT_STATES.STARTED,
             }),
             certificationDomainBuilder.sessionManagement.buildCertificationCourse({
               id: secondCertificationCourse.id,
@@ -95,7 +97,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
               version: AlgorithmEngineVersion.V2,
               abortReason: null,
               assessmentId: secondAssessment.id,
-              assessmentState: Assessment.states.COMPLETED,
+              assessmentState: CERTIFICATION_ASSESSMENT_STATES.COMPLETED,
             }),
           ],
         }),
@@ -134,7 +136,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       });
       const assessment = databaseBuilder.factory.buildAssessment({
         certificationCourseId: certificationCourse.id,
-        state: Assessment.states.STARTED,
+        state: CERTIFICATION_ASSESSMENT_STATES.STARTED,
         updatedAt: oldDate,
       });
       const otherCertificationCourse = databaseBuilder.factory.buildCertificationCourse({
@@ -144,7 +146,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       });
       const otherAssessment = databaseBuilder.factory.buildAssessment({
         certificationCourseId: otherCertificationCourse.id,
-        state: Assessment.states.STARTED,
+        state: CERTIFICATION_ASSESSMENT_STATES.STARTED,
         updatedAt: oldDate,
       });
       await databaseBuilder.commit();
@@ -154,7 +156,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
         abortReason: ABORT_REASONS.TECHNICAL,
         isRejectedForFraud: true,
         assessmentId: assessment.id,
-        assessmentState: Assessment.states.ENDED_DUE_TO_FINALIZATION,
+        assessmentState: CERTIFICATION_ASSESSMENT_STATES.ENDED_DUE_TO_FINALIZATION,
       });
 
       // when
@@ -189,7 +191,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
         .select('id', 'updatedAt', 'state')
         .where({ id: assessment.id })
         .first();
-      expect(savedAssessment!.state).to.equal(Assessment.states.ENDED_DUE_TO_FINALIZATION);
+      expect(savedAssessment!.state).to.equal(CERTIFICATION_ASSESSMENT_STATES.ENDED_DUE_TO_FINALIZATION);
       expect(savedAssessment!.updatedAt).to.be.above(oldDate);
 
       const untouchedAssessment = await knexConn<AssessmentRow>('assessments')
@@ -199,7 +201,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       expect(untouchedAssessment).to.deep.equal({
         id: otherAssessment.id,
         updatedAt: oldDate,
-        state: Assessment.states.STARTED,
+        state: CERTIFICATION_ASSESSMENT_STATES.STARTED,
       });
     });
   });
