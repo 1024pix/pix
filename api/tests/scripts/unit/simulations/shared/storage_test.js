@@ -152,6 +152,19 @@ describe('Unit | Scripts | Simulations | shared | storage', function () {
       );
     });
 
+    it('fails the upload, and stores nothing, when the records fail midway', async function () {
+      const { fakeS3, storage } = buildStorage();
+      async function* generateFailingRecords() {
+        yield { passationIndex: 0 };
+        throw new Error('simulation failed');
+      }
+
+      const upload = storage.uploadJsonLinesGzip({ key: 'passations.jsonl.gz', records: generateFailingRecords() });
+
+      await expect(upload).to.be.rejectedWith('simulation failed');
+      expect(fakeS3.objects.has('passations.jsonl.gz')).to.be.false;
+    });
+
     it('lists every key under a prefix, across pages', async function () {
       const { storage } = buildStorage({ pageSize: 2 });
       const keys = ['simulations/a/1', 'simulations/a/2', 'simulations/a/3', 'simulations/a/4', 'simulations/a/5'];

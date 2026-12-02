@@ -33,9 +33,9 @@ Fait : étape 1 (fonctions pures A et B) et étape 2 bis (fonctions pures du rap
     - le provider de l'API n'est pas utilisé : il liste 1 000 clés au plus, sans préfixe, et marque tout en `gzip` ;
   - [x] dépôt en flux compressé (`toJsonLines` → `zlib.createGzip` → `Upload`), lecture en flux, listage par préfixe et paginé ;
   - [x] noms des fichiers et découpage en lots (`passation-files.js`) ;
-  - [ ] UUID du lancement (`crypto.randomUUID()`), affiché au démarrage ;
-  - [ ] dépôt du manifeste au démarrage, puis à la fin (`completeManifest`), et en cas d'erreur (`interrompue`) ;
-  - [ ] reprise `--resumeSimulationId` : `listKeys`, lots déjà déposés sautés, `markManifestResumed` ;
+  - [x] UUID du lancement (générateur injecté ; `crypto.randomUUID()` au branchement, étape 3) ;
+  - [x] dépôt du manifeste au démarrage, puis à la fin (`completeManifest`), et en cas d'erreur (`interrompue`) ;
+  - [x] reprise : `listKeys`, lots déjà déposés sautés, `markManifestResumed` (option `--resumeSimulationId` branchée à l'étape 3) ;
   - [ ] test : deux lancements de même plan, UUID différents, mêmes passations.
 - [ ] **Étape 2 bis : effets du rapport** (section 4.6)
   - [ ] `report-simulations/index.js` : lit tous les `manifest.json`, dépose `rapport/index.json` et `rapport/index.html` ;
@@ -488,7 +488,11 @@ Décidé le 2026-12-01 : JSON et page HTML sur le bucket.
 - **Étape 2, sous-étape 2 faite (2026-12-02)** : `simulate-capacity-estimation/passation-files.js`, fonctions pures.
   - `buildRunKeys`, `buildBatchKey` (clés de la section 4.5) ; `planBatches` (un lot par cellule par défaut, `batchSize` réglable) ; `findMissingBatches` (reprise) ; `countPassations`.
   - Plage de passations : `from` inclus, `to` exclu ; plage ou taille de lot invalide refusée.
-- **Prochaine étape** : étape 2, sous-étapes 3 et 4 (`run-lifecycle.js`, test de bout en bout).
+- **Étape 2, sous-étape 3 faite (2026-12-02)** : `simulate-capacity-estimation/run-lifecycle.js`, cycle de vie d'un lancement.
+  - `computePlanHash` (SHA-256) ; `startSimulationRun` (UUID, `plan.json`, `banque.json`, manifeste en cours) ; `resumeSimulationRun` (même UUID, refus d'un lancement terminé) ; `runBatches` (lots manquants seulement, manifeste `terminee` ou `interrompue`, erreur relancée).
+  - Bilan du manifeste (`numberOfPassations`, `files`) recalculé depuis le bucket : juste aussi après une reprise.
+  - **Correction du client du bucket** : `uploadJsonLinesGzip` passe par `pipeline` ; une erreur pendant la production des passations fait échouer le dépôt au lieu de le bloquer.
+- **Prochaine étape** : étape 2, sous-étape 4 (enregistrements d'un lot, test de bout en bout).
 
 - **Étape 2 bis, fonctions pures faites (2026-12-01)** : rapport des simulations, et manifestes dont il dépend (24 tests mocha de plus, lint passé).
   - `api/scripts/simulations/shared/manifests.js` : `buildSimulationManifest`, `buildAnalysisManifest`, `completeManifest`, `markManifestResumed`, `getRunId` ; partagé par la simulation, l'analyse et le rapport.
@@ -529,6 +533,7 @@ Décidé le 2026-12-01 :
 
 ## Changelog
 
+- **2026-12-02** : étape 2, sous-étape 3 : cycle de vie d'un lancement (`run-lifecycle.js`) ; correction du dépôt compressé (`pipeline`).
 - **2026-12-02** : étape 2, sous-étape 2 : noms des fichiers et lots (`passation-files.js`).
 - **2026-12-02** : étape 2, sous-étape 1 : client dédié du bucket (`shared/storage.js`) ; section 0.2 et 7 bis.
 - **2026-12-02** : « seau » remplacé par « bucket ».

@@ -106,7 +106,9 @@ export function createSimulationStorage({ configuration, dependencies = { client
      * @param {{ key: string, records: AsyncIterable<object>|Iterable<object> }} params
      */
     async uploadJsonLinesGzip({ key, records }) {
-      const compressedStream = Readable.from(toJsonLines(records)).pipe(createGzip());
+      const compressedStream = createGzip();
+      // pipeline (not pipe) destroys the compressed stream when the records fail, so the upload fails instead of hanging
+      pipeline(Readable.from(toJsonLines(records)), compressedStream).catch((error) => compressedStream.destroy(error));
       await upload({ key, body: compressedStream, contentType: CONTENT_TYPES.gzip });
     },
 
