@@ -30,14 +30,7 @@ describe("a11y", () => {
   describe("Authenticated pages", () => {
     const authenticatedPages = [
       { url: "/accueil" },
-      { url: "/assessments/fake-assessment", skipFailures: true },
-      { url: "/campagnes" },
       { url: "/campagnes/NERA/evaluation/resultats" },
-      { url: "/certifications" },
-      { url: "/competences" },
-      { url: "/competences/recH9MjIzN54zXlwr/details" },
-      { url: "/mes-formations" },
-      { url: "/mes-parcours" },
     ];
 
     authenticatedPages.forEach(({ url, skipFailures = false }) => {

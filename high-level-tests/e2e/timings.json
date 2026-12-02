@@ -29,10 +29,6 @@
       "duration": 10645
     },
     {
-      "spec": "cypress/integration/pix-app/a11y-authenticated-2.test.js",
-      "duration": 25388
-    },
-    {
       "spec": "cypress/integration/pix-app/campaign-collect-profiles.feature",
       "duration": 27402
     },
