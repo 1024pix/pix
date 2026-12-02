@@ -1,6 +1,6 @@
 # Plan de code : famille 1 (estimation de la capacité)
 
-Statut : **en cours de réalisation : étapes 1 et 2 bis (fonctions pures) faites le 2026-12-01** (voir section 7 bis)
+Statut : **en cours de réalisation : étapes 1 à 4, 6 et 7 faites, simulation complète passée (2026-12-02) ; reste l'étape 8** (voir section 7 bis)
 
 - **But :** le code nécessaire au [plan de simulation](plan-simulation-famille-1.md) et au [plan d'analyse](plan-analyse-famille-1.md).
 - Vérifié dans le code le 2026-11-30 (`simulate-flash-assessment-scenario.js`, `scenario-simulator-controller.js`, `pick-answer-status-service.js`, `random.js`, `flash.js`, `version-repository.js`, `calibrated-challenge-repository.js`, `S3ObjectStorageProvider.js`).
@@ -13,7 +13,7 @@ Documents liés :
 
 ## 0. Reste à faire
 
-Fait : étape 1 (fonctions pures A et B) et étape 2 bis (fonctions pures du rapport) ; détails en section 7 bis.
+Fait : étapes 1 à 4, 6 et 7 ; essai, temps 1, temps 2 et analyse finale passés sur la review app (2026-12-02) ; étape 5 non nécessaire. Reste : étape 8 et décisions sur H1.3 et la règle de choix (section 0.1). Détails en section 7 bis.
 
 ### 0.1 En attente de l'utilisateur
 
@@ -23,7 +23,9 @@ Fait : étape 1 (fonctions pures A et B) et étape 2 bis (fonctions pures du rap
 - [x] PR ouverte : [#19188](https://github.com/1024pix/pix/pull/19188) ; review app `pix-api-review-pr19188` (en marche, vérifié le 2026-12-01).
 - [x] Version du référentiel à simuler : **23** (décidé le 2026-12-02).
 - [x] Transférer la version 23 (version, sujets, questions calibrées) de `pix-api-recette` vers `pix-api-review-pr19188`, avec `scripts/transferer-version.sh` (non versionné).
-- [ ] Déployer la branche sur la review app (prévu à la fin, avant l'essai).
+- [x] Déployer la branche sur la review app (fait le 2026-12-02 ; dernier déploiement : `b8e37b4174`, après la revue de code).
+- [ ] **Règle de H1.3** : à l'analyse finale, la couverture centrale est de 92 à 95 % ; la borne basse de l'IC tombe à ±0,01 de 0,90 : verdict au hasard (voir 7 bis).
+- [ ] **Règle de choix du paramétrage** : une seule cellule limite sur H1.3 coupe la plage tenue ; paramétrage retenu (départ 6, variation 0) non robuste.
 - [x] Coefficient **c** de H1.5 : 0,5, jugée sur la zone |θ − départ| < 5 (décidé le 2026-12-01).
 - [x] Place de H1.5 : informative (décidé le 2026-12-01).
 
@@ -43,15 +45,15 @@ Fait : étape 1 (fonctions pures A et B) et étape 2 bis (fonctions pures du rap
   - [x] `report-simulations/publish-report.js` : lit tous les `manifest.json`, dépose `rapport/index.json` et `rapport/index.html` ; `report-simulations/index.js` pour le relancer à la main ;
   - [x] appel à la fin de chaque lancement de simulation, réussi ou non ; un échec du rapport n'est qu'un avertissement ;
   - [x] appel à la fin de chaque lancement d'analyse (`publishReportSafely`, partagé avec la simulation).
-- [ ] **Étape 3 : script de simulation** (section 4.2) — code écrit le 2026-12-02, essai sur la review app à faire
-  - [x] `simulate-capacity-estimation/index.js` avec `Script` / `ScriptRunner` : `--versionId`, `--plan`, `--kind`, `--from`, `--to`, `--batchSize`, `--fromAnalysisId`, `--resumeSimulationId`, `--smokeTest` (`--workers` : étape 5) ;
+- [x] **Étape 3 : script de simulation** (section 4.2) — faite le 2026-12-02, essai validé
+  - [x] `simulate-capacity-estimation/index.js` avec `Script` / `ScriptRunner` : `--versionId`, `--planKey`, `--kind`, `--from`, `--to`, `--batchSize`, `--fromAnalysisId`, `--resumeSimulationId`, `--smokeTest` (`--workers` : étape 5) ;
   - [x] chargement unique de la version (`versionApi.getById`) et des questions calibrées (`findActiveFlashCompatible`) ; dépôt de `plan.json`, `banque.json` et `banque-resume.json` (étape E2) ;
   - [x] lots cellules × passations, avec `createBatchRecordsGenerator` et `runBatches` (étape 2) ;
   - [x] suivi dans les logs (lot déposé, pourcentage, durée moyenne d'un lot, temps restant) ;
   - [x] empreinte SHA-256 du plan ; commit déployé lu dans `CONTAINER_VERSION` (variable déjà lue par `scalingo-detector.js`) ;
   - [x] reprise : refusée si plan, version, type, plage ou nombre de cellules diffèrent du lancement d'origine ;
   - [x] temps 2 : `analyses/<id>/cellules-a-completer.json` au format `{ "cellKeys": string[] }` (contrat pour l'analyse intermédiaire, étape 6) ;
-  - [ ] essai `--smokeTest` sur `pix-api-review-pr19188` (variables et version 23 en place, noms des variables vérifiés le 2026-12-02 ; reste le déploiement).
+  - [x] essai `--smokeTest` sur `pix-api-review-pr19188` : 0 passation courte, 0 % d'écart de compétences, au moins 5 questions possibles ; environ 0,9 s par lot de 10 passations.
 - [x] **Étape 4 : début de l'analyse** (section 5) — faite le 2026-12-02
   - [x] `analyse-capacity-estimation/index.js` : `--simulationIds`, `--stage` ; lancements terminés, même plan et même version exigés (`analysis-inputs.js`) ;
   - [x] UUID et manifeste de l'analyse, `terminee` ou `interrompue` (`analysis-run.js`) ; rapport régénéré à la fin ;
@@ -61,19 +63,28 @@ Fait : étape 1 (fonctions pures A et B) et étape 2 bis (fonctions pures du rap
     - poste local en Node 25.5.0 (le projet demande 26.13.1) : npm y supprimait les champs `libc` du lockfile ; lockfile restauré, seules les 6 lignes de `jstat` ajoutées (`npm ls jstat` cohérent) ;
   - [ ] contrôle de reproductibilité (rejouer 5 passations depuis leur graine) : reporté, demande la configuration complète de la cellule.
 - [ ] **Étape 5 : parallélisme** : `worker_threads`, un lot de cellules par worker ; chaque worker dépose ses fichiers.
-- [x] **Étape 6 : statistiques et décisions** — code écrit le 2026-12-02 (non poussé : le temps 1 tourne)
+  - Non nécessaire pour la famille 1 (temps 1 en 1 h 25, temps 2 en 1 h 40, sur un cœur) ; gardée pour les familles suivantes.
+- [x] **Étape 6 : statistiques et décisions** — faite le 2026-12-02 ; analyse intermédiaire `61ef71b5-ce03-4145-b556-b408a50b7ced`
   - [x] `thresholds.js`, `statistics.js` (`jstat`), `cell-statistics.js`, `decisions.js` (avec l'écart entre départs, H1.4), `results.js`, `stage-outputs.js` ;
   - [x] analyse intermédiaire → `cellules-a-completer.json` (`{ cellKeys, cells: [{ cellKey, undecidedHypotheses }] }`) ; analyse finale → `resultats.json` ;
   - [x] seuils copiés dans le manifeste de chaque analyse.
-- [ ] **Étape 7 : temps 2** : lecture de `cellules-a-completer.json` sur le bucket (`--fromAnalysisId`), `selectCells`.
+- [x] **Étape 7 : temps 2** — faite le 2026-12-02 (code écrit à l'étape 3 : `--fromAnalysisId`, `resolveRunCells`) ; lancement `631cb81d-1d89-4460-b2b5-2e56f02b60d8` (217 cellules, passations 200 à 500) ; analyse finale `e25a7ec4-dd69-4836-b6d2-fc46371574e2`.
 - [ ] **Étape 8 : résultats** : `chart-data.js`, `resultats.json`, `rapport.html` (Vega-Lite), synthèse dans la fiche de la famille 1.
+  - [x] `resultats.json` (fait à l'étape 6) ;
+  - [x] page HTML des courbes (code écrit le 2026-12-02, non commité) : `results-page.js` (données de la page, fonctions pures), `results-html.js` (rendu) ;
+    - déposée par l'analyse finale : `analyses/<id>/rapport.html` ;
+    - pour une analyse déjà sur le bucket : `render-results-page.js --analysisId <UUID>` ;
+    - en local, sans base ni bucket : `render-results-page-locally.js --results resultats.json --checks controles-prealables.json --output rapport.html` ;
+    - ajout par rapport à l'exemple : bandeau des cellules en échec seulement sur des hypothèses indécises ; contrôles préalables lus dans `controles-prealables.json` ;
+  - [ ] page vérifiée dans un navigateur sur l'analyse `e25a7ec4-dd69-4836-b6d2-fc46371574e2` ;
+  - [ ] synthèse dans la fiche de la famille 1, une fois H1.3 et la règle de choix tranchées.
 
 ### 0.3 À vérifier
 
 - [ ] Scalingo n'installe pas les `devDependencies` en production.
 - [x] Variable d'environnement qui donne le commit déployé : `CONTAINER_VERSION` (lue aussi par `src/shared/infrastructure/open-telemetry/scalingo-detector.js`).
 - [x] Nom de la review app : `pix-api-review-pr19188`.
-- [ ] Taille de conteneur adaptée (durée, mémoire, cœurs), mesurée à l'essai.
+- [x] Taille de conteneur adaptée : `M` a suffi pour tous les lancements (simulations et analyses, 2026-12-02).
 
 ## 0 bis. Commandes à lancer
 
@@ -532,7 +543,24 @@ Décidé le 2026-12-01 : JSON et page HTML sur le bucket.
   - **Écarts au plan** : `departure-effect.js` fondu dans `decisions.js` (`computeDepartureSpreads`) ; `cellules-a-completer.json` donne aussi, par cellule, les hypothèses indécises ; aucun paramétrage retenu si aucun ne tient θ = 0.
   - **À prévoir** : avec les seuils actuels de H1.3 (IC à 95 % inclus dans [90 % ; 98 %]), la plupart des cellules seront indécises à 200 passations (voir `exemples/resultats/README.md`) : temps 2 sur presque toutes les cellules.
   - Tests : `statistics_test.js` (valeurs de référence du plan), `cell-statistics_test.js`, `decisions_test.js`, `stage-outputs_test.js` ; 150 tests au vert, eslint et `knip` OK.
-- **Prochaine étape** : après la fin du temps 1, push (feu vert de l'utilisateur), analyse intermédiaire, puis temps 2 ; étape 8 (page des résultats).
+- **Essai et simulation complète (2026-12-02)** sur `pix-api-review-pr19188`, version 23, plan `plans/20261202/famille-1.json` :
+  - essai : voir étape 3 ; banque de 3 176 questions, difficulté de −4,38 à 9,85 ;
+  - temps 1 `85526fbc-a136-4e06-9186-eab37271f14b` : 290 cellules × 200 passations, environ 1 h 25 ;
+  - analyse intermédiaire `61ef71b5-ce03-4145-b556-b408a50b7ced` : 50 cellules tenues, 217 à compléter, dont environ 130 sur H1.3 seule ;
+  - temps 2 `631cb81d-1d89-4460-b2b5-2e56f02b60d8` : 217 cellules, passations 200 à 500, environ 1 h 40 ;
+  - analyse finale `e25a7ec4-dd69-4836-b6d2-fc46371574e2` : aucun paramétrage acceptable ; retenu départ 6 / variation 0 (plage [−2,5 ; 5]) ;
+    - choix piloté par H1.3 : couverture centrale de 92 à 95 %, `errorRateRatio` de 0,92 à 0,97 ; paramétrage actuel sans plage pour 0,0006 (θ = 0, borne basse 0,8994) ;
+    - écart entre départs (H1.4) sous 0,2 pour |θ| ≤ 4 : les paramétrages sont équivalents au centre ;
+    - échecs H1.1 / H1.2 pour θ ≤ −4,5 et θ ≥ 5,5, quel que soit le paramétrage (bord de la banque côté bas).
+- **Revue de code (2026-12-02)** : 9 corrections et un nettoyage, repliés dans les commits d'origine (historique réécrit, push forcé) :
+  - lecture des passations par `pipeline` (une coupure réseau fait échouer l'analyse au lieu de la bloquer) ;
+  - H1.2 indécise seulement si son verdict (borne basse unilatérale) échoue et que la borne haute atteint 0,8 ;
+  - passations lues deux fois refusées (plages qui se chevauchent entre lancements) ;
+  - `batchSize` et configuration de la version enregistrés dans le manifeste ; `batchSize` comparé à la reprise ; l'analyse lit les réglages version < plan ;
+  - configurations de toutes les cellules validées avant le lancement ; banque enregistrée limitée aux questions accessibles si besoin ;
+  - erreur d'analyse conservée si le manifeste ne peut pas être écrit ; alerte « lancement bloqué » mesurée depuis la dernière reprise ;
+  - nettoyage : `mean` et `round` partagés, `buildSettingKey` supprimé ; 168 tests au vert.
+- **Prochaine étape** : étape 8 (page des résultats) ; décisions sur H1.3 et la règle de choix, puis analyse finale relancée.
 
 - **Étape 2 bis, fonctions pures faites (2026-12-01)** : rapport des simulations, et manifestes dont il dépend (24 tests mocha de plus, lint passé).
   - `api/scripts/simulations/shared/manifests.js` : `buildSimulationManifest`, `buildAnalysisManifest`, `completeManifest`, `markManifestResumed`, `getRunId` ; partagé par la simulation, l'analyse et le rapport.
@@ -573,6 +601,8 @@ Décidé le 2026-12-01 :
 
 ## Changelog
 
+- **2026-12-02** : étape 8 : page HTML des résultats (déposée par l'analyse finale, commande pour une analyse existante, commande locale).
+- **2026-12-02** : avancement mis à jour : essai, temps 1, temps 2 et analyse finale passés ; étapes 3 et 7 faites, étape 5 non nécessaire ; revue de code ; décisions en attente sur H1.3 et la règle de choix.
 - **2026-12-02** : chemin du plan sur le bucket : `plans/20261202/famille-1.json`.
 - **2026-12-02** : le plan n'est plus versionné : déposé sur le bucket, lu avec `--planKey`, chemin enregistré dans les manifestes et affiché dans les rapports.
 - **2026-12-02** : étape 6, code écrit : statistiques, verdicts, cellules à compléter, résultats ; `jstat` ajouté.

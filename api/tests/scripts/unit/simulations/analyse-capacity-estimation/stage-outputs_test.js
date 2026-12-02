@@ -47,13 +47,15 @@ function buildOutputs(stage) {
     cellStatistics: CELL_STATISTICS,
     thresholds: THRESHOLDS,
     currentSetting: CURRENT_SETTING,
+    generatedAt: '2026-12-03T10:00:00.000Z',
   });
 }
 
 describe('Unit | Scripts | Simulations | analyse-capacity-estimation | stage-outputs', function () {
   it('deposits preliminary checks and cells to complete at the intermediate stage', function () {
-    const { files, summary } = buildOutputs('intermediaire');
+    const { files, pages, summary } = buildOutputs('intermediaire');
 
+    expect(pages).to.be.empty;
     expect(files.map(({ key }) => key)).to.deep.equal([
       'analyses/ana-1/controles-prealables.json',
       'analyses/ana-1/cellules-a-completer.json',
@@ -69,9 +71,11 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | stage-out
     });
   });
 
-  it('deposits preliminary checks and results at the final stage', function () {
-    const { files, summary } = buildOutputs('finale');
+  it('deposits preliminary checks, results and the results page at the final stage', function () {
+    const { files, pages, summary } = buildOutputs('finale');
 
+    expect(pages.map(({ key }) => key)).to.deep.equal(['analyses/ana-1/rapport.html']);
+    expect(pages[0].html).to.contain('<!doctype html>').and.to.contain('"analysisId":"ana-1"');
     expect(files.map(({ key }) => key)).to.deep.equal([
       'analyses/ana-1/controles-prealables.json',
       'analyses/ana-1/resultats.json',

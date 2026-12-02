@@ -92,7 +92,7 @@ export class AnalyseCapacityEstimation extends Script {
         runConfiguration,
         thresholds: THRESHOLDS,
       });
-      const { files, summary } = buildStageOutputs({
+      const { files, pages, summary } = buildStageOutputs({
         stage: options.stage,
         manifest,
         runs,
@@ -100,18 +100,23 @@ export class AnalyseCapacityEstimation extends Script {
         cellStatistics,
         thresholds: THRESHOLDS,
         currentSetting: CURRENT_SETTING,
+        generatedAt: now(),
       });
       for (const { key, value } of files) {
         await storage.uploadJson({ key, value });
       }
-      logger.info({ summary }, `Fichiers déposés : ${files.map(({ key }) => key).join(', ')}`);
+      for (const { key, html } of pages) {
+        await storage.uploadHtml({ key, html });
+      }
+      const depositedKeys = [...files, ...pages].map(({ key }) => key);
+      logger.info({ summary }, `Fichiers déposés : ${depositedKeys.join(', ')}`);
 
       await completeAnalysisRun({
         storage,
         now,
         manifest,
         status: RUN_STATUSES.COMPLETED,
-        outputs: { files: files.map(({ key }) => key), summary },
+        outputs: { files: depositedKeys, summary },
       });
     } catch (analysisError) {
       // the analysis error is kept even when the interrupted manifest cannot be written

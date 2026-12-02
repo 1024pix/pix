@@ -1,6 +1,8 @@
 import { buildAnalysisKeys } from './analysis-run.js';
 import { buildCellsToComplete } from './decisions.js';
 import { buildResults } from './results.js';
+import { renderResultsHtml } from './results-html.js';
+import { buildResultsPageData } from './results-page.js';
 
 export const ANALYSIS_STAGE = Object.freeze({ INTERMEDIATE: 'intermediaire', FINAL: 'finale' });
 
@@ -8,7 +10,7 @@ export const ANALYSIS_STAGE = Object.freeze({ INTERMEDIATE: 'intermediaire', FIN
  * Files deposited by an analysis, and the summary of its manifest:
  * - both stages: `controles-prealables.json`;
  * - intermediate stage: `cellules-a-completer.json` (cells undecided on H1.1 to H1.3, read by the second round);
- * - final stage: `resultats.json`.
+ * - final stage: `resultats.json`, and its HTML page `rapport.html` (in `pages`).
  * @param {object} params
  * @param {string} params.stage
  * @param {object} params.manifest - manifest of the analysis run
@@ -17,7 +19,8 @@ export const ANALYSIS_STAGE = Object.freeze({ INTERMEDIATE: 'intermediaire', FIN
  * @param {object[]} params.cellStatistics
  * @param {object} params.thresholds
  * @param {object} params.currentSetting
- * @returns {{ files: { key: string, value: object }[], summary: object }}
+ * @param {string} params.generatedAt - ISO date shown on the results page
+ * @returns {{ files: { key: string, value: object }[], pages: { key: string, html: string }[], summary: object }}
  */
 export function buildStageOutputs({
   stage,
@@ -27,6 +30,7 @@ export function buildStageOutputs({
   cellStatistics,
   thresholds,
   currentSetting,
+  generatedAt,
 }) {
   const analysisKeys = buildAnalysisKeys(manifest.analysisId);
   const preliminaryChecksFile = { key: analysisKeys.preliminaryChecks, value: preliminaryChecks };
@@ -42,6 +46,7 @@ export function buildStageOutputs({
     const cellsToComplete = buildCellsToComplete(cellStatistics);
     return {
       files: [preliminaryChecksFile, { key: analysisKeys.cellsToComplete, value: cellsToComplete }],
+      pages: [],
       summary: { ...commonSummary, cellsToComplete: cellsToComplete.cellKeys.length },
     };
   }
@@ -49,6 +54,12 @@ export function buildStageOutputs({
   const results = buildResults({ manifest, runs, cellStatistics, thresholds, currentSetting });
   return {
     files: [preliminaryChecksFile, { key: analysisKeys.results, value: results }],
+    pages: [
+      {
+        key: analysisKeys.resultsPage,
+        html: renderResultsHtml(buildResultsPageData({ results, preliminaryChecks, generatedAt })),
+      },
+    ],
     summary: {
       ...commonSummary,
       acceptableSettings: results.settings.filter((setting) => setting.acceptable).length,
