@@ -6,12 +6,19 @@ import type { BrowserContext, Page } from '@playwright/test';
 import { expect, test } from '../../fixtures/index.ts';
 import {
   buildExistingOrganizationLearner,
+  buildFreshPixAppUser,
   createCampaignInDB,
   createCampaignParticipationInDB,
   createOrganizationInDB,
   knex,
 } from '../../helpers/db.ts';
-import { LoginPage } from '../../pages/pix-app/index.ts';
+import {
+  ChallengePage,
+  FinalCheckpointPage,
+  IntermediateCheckpointPage,
+  LoginPage,
+  StartCampaignPage,
+} from '../../pages/pix-app/index.ts';
 
 type Viewport = { width: number; height: number };
 
@@ -174,6 +181,88 @@ test.describe('user tests', () => {
       await page.goto(`${process.env.PIX_APP_URL}`);
       await new LoginPage(page).login(email, rawPassword);
       await expectPageToBeAccessible(page, { path: '/mes-parcours', title: 'Mes parcours | Pix', viewport });
+    });
+  });
+});
+
+test.describe('campaign assessment results', () => {
+  let campaignCode: string;
+  let storageState: Awaited<ReturnType<BrowserContext['storageState']>>;
+
+  test.beforeAll(async ({ browser }) => {
+    test.setTimeout(120_000);
+    const uid = randomUUID().slice(-5).toUpperCase();
+    campaignCode = `A11Y${uid}`;
+    const email = `a11y.campaign-results.${uid}@example.net`;
+    const rawPassword = 'Azerty123*';
+
+    await test.step('creates campaign and user', async () => {
+      const organizationId = await createOrganizationInDB({
+        type: 'PRO',
+        externalId: '123',
+        isManagingStudents: false,
+      });
+      const campaignId = await createCampaignInDB({
+        name: 'A11y',
+        code: campaignCode,
+        title: 'A11y Campaign',
+        organizationId,
+        type: 'ASSESSMENT',
+      });
+      const skillIds: string[] = await knex('learningcontent.skills')
+        .pluck('learningcontent.skills.id')
+        .join('target-profile_tubes', 'target-profile_tubes.tubeId', 'learningcontent.skills.tubeId')
+        .join('campaigns', 'campaigns.targetProfileId', 'target-profile_tubes.targetProfileId')
+        .where('campaigns.id', campaignId)
+        .where('learningcontent.skills.status', 'actif')
+        .whereRaw('learningcontent.skills.level <= "target-profile_tubes".level');
+      await test.step(`inserts ${skillIds.length} campaign skills`, async () => {
+        await knex('campaign_skills').insert(skillIds.map((skillId) => ({ campaignId, skillId })));
+      });
+      await buildFreshPixAppUser('Grace', 'Hopper', email, rawPassword, false);
+    });
+
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    await test.step('logs in', async () => {
+      await page.goto(`${process.env.PIX_APP_URL}`);
+      await new LoginPage(page).login(email, rawPassword);
+    });
+    await test.step('starts the campaign', async () => {
+      await page.goto(`${process.env.PIX_APP_URL}/campagnes`);
+      await new StartCampaignPage(page).goToFirstChallenge(campaignCode);
+    });
+    let challengeCount = 0;
+    while (!page.url().includes('finalCheckpoint=true')) {
+      challengeCount += 1;
+      await test.step(`skips challenge ${challengeCount} (${page.url()})`, async () => {
+        await new ChallengePage(page).skip();
+      });
+      if (page.url().includes('/checkpoint') && !page.url().includes('finalCheckpoint=true')) {
+        await test.step('goes through intermediate checkpoint', async () => {
+          await new IntermediateCheckpointPage(page).goNext();
+        });
+      }
+    }
+    await test.step('goes to results', async () => {
+      await new FinalCheckpointPage(page).goToResults();
+    });
+    storageState = await context.storageState();
+    await context.close();
+  });
+
+  viewports.forEach((viewport) => {
+    test(`check a11y for route /campagnes/:code/evaluation/resultats (${viewportLabel(viewport)})`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({ storageState });
+      const page = await context.newPage();
+      await expectPageToBeAccessible(page, {
+        path: `/campagnes/${campaignCode}/evaluation/resultats`,
+        title: /^Résultat \|/,
+        viewport,
+      });
+      await context.close();
     });
   });
 });

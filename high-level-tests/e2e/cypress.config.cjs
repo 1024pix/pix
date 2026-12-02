@@ -58,11 +58,6 @@ async function setupNodeEvents(cypressOn, config) {
           return Promise.all(sequenceUpdatePromises);
         });
     },
-    log(message) {
-      console.log(message);
-
-      return null;
-    },
   });
 
   return config;

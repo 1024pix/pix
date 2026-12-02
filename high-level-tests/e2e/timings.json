@@ -1,10 +1,6 @@
 {
   "durations": [
     {
-      "spec": "cypress/integration/pix-app/a11y-authenticated-1.test.js",
-      "duration": 38098
-    },
-    {
       "spec": "cypress/integration/pix-app/demo.feature",
       "duration": 9173
     },
