@@ -69,7 +69,7 @@ export default class ModuleQcuDiscovery extends ModuleElement {
   }
 
   get hasNeutralFeedback() {
-    return Boolean(this.element.neutralFeedback);
+    return Boolean(this.element.neutralFeedback?.diagnosis?.trim());
   }
 
   @action

@@ -267,6 +267,21 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
       assert.dom(screen.queryByRole('button', { name: 'Je ne sais pas' })).doesNotExist();
     });
   });
+
+  module('when qcu discovery has an empty diagnosis on neutral feedback', function () {
+    test('should only display the existing proposals', async function (assert) {
+      // given
+      const qcuDiscoveryElementWithShortProposals = _getQcuDiscoveryElement({ neutralFeedback: { diagnosis: '' } });
+
+      // when
+      const screen = await render(
+        <template><ModuleQcuDiscovery @element={{qcuDiscoveryElementWithShortProposals}} /></template>,
+      );
+
+      // then
+      assert.dom(screen.queryByRole('button', { name: 'Je ne sais pas' })).doesNotExist();
+    });
+  });
 });
 
 function _getQcuDiscoveryElement({ hasShortProposals = false, neutralFeedback = undefined }) {
