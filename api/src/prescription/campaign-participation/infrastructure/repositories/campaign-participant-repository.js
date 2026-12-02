@@ -5,9 +5,9 @@ import { CAMPAIGN_FEATURES } from '../../../../shared/constants.js';
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import {
   AlreadyExistingCampaignParticipationError,
+  NotFoundError,
   OrganizationLearnersCouldNotBeSavedError,
 } from '../../../../shared/domain/errors.js';
-import { NotFoundError } from '../../../../shared/domain/errors.js';
 import * as knexUtils from '../../../../shared/infrastructure/utils/knex-utils.js';
 import { OrganizationLearnerForStartingParticipation } from '../../../organization-learner/domain/read-models/OrganizationLearnerForStartingParticipation.js';
 import { CampaignParticipant } from '../../domain/models/CampaignParticipant.js';
@@ -123,12 +123,6 @@ async function _createNewCampaignParticipation(campaignParticipation) {
 
     return id;
   } catch (error) {
-    if (error.constraint === 'campaign_participations_campaignid_userid_isimproved_deleted') {
-      throw new AlreadyExistingCampaignParticipationError(
-        `User ${campaignParticipation.userId} has already a campaign participation with campaign ${campaignParticipation.campaignId}`,
-      );
-    }
-
     if (error.constraint === 'one_active_participation_by_learner') {
       throw new AlreadyExistingCampaignParticipationError(
         `learner ${campaignParticipation.organizationLearnerId} has already a campaign participation with campaign ${campaignParticipation.campaignId}`,
