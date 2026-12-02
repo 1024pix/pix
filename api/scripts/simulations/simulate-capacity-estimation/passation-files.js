@@ -5,7 +5,7 @@ const SIMULATIONS_PREFIX = 'simulations';
 /**
  * Keys of the files of a simulation run on the bucket (section 4.5 of the code plan).
  * @param {string} simulationId
- * @returns {{ prefix: string, manifest: string, plan: string, bank: string, passationsPrefix: string }}
+ * @returns {{ prefix: string, manifest: string, plan: string, bank: string, bankSummary: string, passationsPrefix: string }}
  */
 export function buildRunKeys(simulationId) {
   const prefix = `${SIMULATIONS_PREFIX}/${simulationId}/`;
@@ -14,6 +14,7 @@ export function buildRunKeys(simulationId) {
     manifest: `${prefix}manifest.json`,
     plan: `${prefix}plan.json`,
     bank: `${prefix}banque.json`,
+    bankSummary: `${prefix}banque-resume.json`,
     passationsPrefix: `${prefix}passations/`,
   };
 }

@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 
 import {
+  assertValidCellConfigurations,
   buildChallengesConfiguration,
   expandGrid,
   expandRange,
@@ -178,6 +179,24 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | configur
       expect(cellVersion.id).to.equal(12);
       expect(cellVersion.challengesConfiguration).to.equal(cellConfiguration);
       expect(loadedVersion.challengesConfiguration).to.equal(VERSION_CONFIGURATION);
+    });
+  });
+
+  describe('#assertValidCellConfigurations', function () {
+    it('accepts a grid whose cells are all valid', function () {
+      const cells = expandGrid({ variationPercent: [0.5, 0], capacity: [0, 1] });
+
+      expect(() =>
+        assertValidCellConfigurations({ versionConfiguration: VERSION_CONFIGURATION, planOverrides: {}, cells }),
+      ).not.to.throw();
+    });
+
+    it('lists every invalid cell before the run starts', function () {
+      const cells = expandGrid({ variationPercent: [0.5, 2], capacity: [0, 1] });
+
+      expect(() =>
+        assertValidCellConfigurations({ versionConfiguration: VERSION_CONFIGURATION, planOverrides: {}, cells }),
+      ).to.throw(/Invalid cell configurations: capacity=0_variationPercent=2 \(.*\); capacity=1_variationPercent=2 \(/);
     });
   });
 });

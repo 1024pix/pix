@@ -25,14 +25,18 @@ function toBatchKey(simulationId, batch) {
  * @param {object} params.manifestFields - fields of `buildSimulationManifest`, except `simulationId` and `startedAt`
  * @param {object} params.plan - simulation plan, copied as `plan.json`
  * @param {object[]} params.bankEntries - calibrated challenges, copied as `banque.json`
+ * @param {object} [params.bankSummary] - challenges by competence and difficulty band, copied as `banque-resume.json`
  * @returns {Promise<object>} the in-progress manifest
  */
-export async function startSimulationRun({ storage, now, generateId, manifestFields, plan, bankEntries }) {
+export async function startSimulationRun({ storage, now, generateId, manifestFields, plan, bankEntries, bankSummary }) {
   const simulationId = generateId();
   const runKeys = buildRunKeys(simulationId);
   const manifest = buildSimulationManifest({ ...manifestFields, simulationId, startedAt: now() });
   await storage.uploadJson({ key: runKeys.plan, value: plan });
   await storage.uploadJson({ key: runKeys.bank, value: bankEntries });
+  if (bankSummary) {
+    await storage.uploadJson({ key: runKeys.bankSummary, value: bankSummary });
+  }
   await storage.uploadJson({ key: runKeys.manifest, value: manifest });
   return manifest;
 }

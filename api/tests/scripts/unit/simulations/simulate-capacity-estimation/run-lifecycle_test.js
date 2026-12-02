@@ -79,6 +79,7 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | run-life
         manifestFields: MANIFEST_FIELDS,
         plan: { name: 'famille-1' },
         bankEntries: [{ challengeId: 'challenge1' }],
+        bankSummary: { totalChallenges: 1 },
       });
 
       expect(manifest).to.deep.include({
@@ -92,6 +93,9 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | run-life
       expect(await storage.readJson({ key: 'simulations/sim-1/banque.json' })).to.deep.equal([
         { challengeId: 'challenge1' },
       ]);
+      expect(await storage.readJson({ key: 'simulations/sim-1/banque-resume.json' })).to.deep.equal({
+        totalChallenges: 1,
+      });
     });
   });
 

@@ -1,6 +1,7 @@
 import Joi from 'joi';
 
 import { FlashAssessmentAlgorithmConfiguration } from '../../../src/certification/shared/domain/models/FlashAssessmentAlgorithmConfiguration.js';
+import { buildCellKey } from './cells.js';
 
 const ALGORITHM_CONFIGURATION_KEYS = [
   'maximumAssessmentLength',
@@ -131,4 +132,27 @@ export function buildChallengesConfiguration({ versionConfiguration, planOverrid
  */
 export function withChallengesConfiguration(version, challengesConfiguration) {
   return Object.freeze({ id: version.id, challengesConfiguration });
+}
+
+/**
+ * Builds the configuration of every cell up front, so that an invalid plan fails before the run starts
+ * instead of at its first invalid cell, possibly hours later.
+ * @param {object} params
+ * @param {object} params.versionConfiguration
+ * @param {object} params.planOverrides
+ * @param {object[]} params.cells
+ * @throws listing every cell whose configuration is invalid
+ */
+export function assertValidCellConfigurations({ versionConfiguration, planOverrides, cells }) {
+  const invalidCells = cells.flatMap((cell) => {
+    try {
+      buildChallengesConfiguration({ versionConfiguration, planOverrides, cell });
+      return [];
+    } catch (configurationError) {
+      return [`${buildCellKey(cell)} (${configurationError.message})`];
+    }
+  });
+  if (invalidCells.length > 0) {
+    throw new Error(`Invalid cell configurations: ${invalidCells.join('; ')}`);
+  }
 }

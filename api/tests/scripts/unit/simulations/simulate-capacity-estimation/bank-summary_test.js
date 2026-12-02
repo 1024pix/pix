@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 
 import {
+  selectSimulatedChallenges,
   summarizeBank,
   toBankEntry,
   toDifficultyBandStart,
@@ -59,6 +60,23 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | bank-sum
           },
         ],
       });
+    });
+  });
+
+  describe('#selectSimulatedChallenges', function () {
+    const challenges = [
+      { id: 'accessible', isAccessible: true },
+      { id: 'not-accessible', isAccessible: false },
+    ];
+
+    it('keeps every challenge without accessibility adjustment', function () {
+      expect(selectSimulatedChallenges(challenges, { accessibilityAdjustmentNeeded: false })).to.equal(challenges);
+    });
+
+    it('keeps only the accessible challenges with an accessibility adjustment, like the use case', function () {
+      expect(
+        selectSimulatedChallenges(challenges, { accessibilityAdjustmentNeeded: true }).map(({ id }) => id),
+      ).to.deep.equal(['accessible']);
     });
   });
 });

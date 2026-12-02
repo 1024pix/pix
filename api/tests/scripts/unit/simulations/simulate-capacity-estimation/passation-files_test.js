@@ -21,6 +21,7 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | passatio
         manifest: 'simulations/sim-1/manifest.json',
         plan: 'simulations/sim-1/plan.json',
         bank: 'simulations/sim-1/banque.json',
+        bankSummary: 'simulations/sim-1/banque-resume.json',
         passationsPrefix: 'simulations/sim-1/passations/',
       });
     });

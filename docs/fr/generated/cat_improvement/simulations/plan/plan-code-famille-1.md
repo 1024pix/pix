@@ -41,12 +41,15 @@ Fait : étape 1 (fonctions pures A et B) et étape 2 bis (fonctions pures du rap
 - [ ] **Étape 2 bis : effets du rapport** (section 4.6)
   - [ ] `report-simulations/index.js` : lit tous les `manifest.json`, dépose `rapport/index.json` et `rapport/index.html` ;
   - [ ] appel à la fin de chaque lancement de simulation et d'analyse.
-- [ ] **Étape 3 : script de simulation** (section 4.2)
-  - [ ] `simulate-capacity-estimation/index.js` avec `Script` / `ScriptRunner` : `--versionId`, `--plan`, `--from`, `--to`, `--kind`, `--fromAnalysisId`, `--resumeSimulationId`, `--workers`, `--smokeTest` ;
-  - [ ] chargement unique de la version et des questions calibrées ; dépôt de `plan.json` et `banque.json` ;
-  - [ ] boucle cellules × passations, avec `simulatePassation` et `toPassationRecord` ;
-  - [ ] suivi sur la sortie d'erreur (passations faites, durée moyenne, temps restant) ;
-  - [ ] empreinte SHA-256 du plan ; commit déployé (variable fournie par Scalingo : à vérifier).
+- [ ] **Étape 3 : script de simulation** (section 4.2) — code écrit le 2026-12-02, essai sur la review app à faire
+  - [x] `simulate-capacity-estimation/index.js` avec `Script` / `ScriptRunner` : `--versionId`, `--plan`, `--kind`, `--from`, `--to`, `--batchSize`, `--fromAnalysisId`, `--resumeSimulationId`, `--smokeTest` (`--workers` : étape 5) ;
+  - [x] chargement unique de la version (`versionApi.getById`) et des questions calibrées (`findActiveFlashCompatible`) ; dépôt de `plan.json`, `banque.json` et `banque-resume.json` (étape E2) ;
+  - [x] lots cellules × passations, avec `createBatchRecordsGenerator` et `runBatches` (étape 2) ;
+  - [x] suivi dans les logs (lot déposé, pourcentage, durée moyenne d'un lot, temps restant) ;
+  - [x] empreinte SHA-256 du plan ; commit déployé lu dans `CONTAINER_VERSION` (variable déjà lue par `scalingo-detector.js`) ;
+  - [x] reprise : refusée si plan, version, type, plage ou nombre de cellules diffèrent du lancement d'origine ;
+  - [x] temps 2 : `analyses/<id>/cellules-a-completer.json` au format `{ "cellKeys": string[] }` (contrat pour l'analyse intermédiaire, étape 6) ;
+  - [ ] essai `--smokeTest` sur `pix-api-review-pr19188` (demande les variables `DIAG_NEXTGEN_STORAGE_*` posées, la version 23 transférée, la branche déployée).
 - [ ] **Étape 4 : début de l'analyse** (section 5)
   - [ ] `jstat` en `dependencies` de `api/package.json` ;
   - [ ] `analyse-capacity-estimation/index.js` : `--simulationIds`, `--stage` ; vérification même plan et même version ;
@@ -59,7 +62,7 @@ Fait : étape 1 (fonctions pures A et B) et étape 2 bis (fonctions pures du rap
 ### 0.3 À vérifier
 
 - [ ] Scalingo n'installe pas les `devDependencies` en production.
-- [ ] Variable d'environnement qui donne le commit déployé.
+- [x] Variable d'environnement qui donne le commit déployé : `CONTAINER_VERSION` (lue aussi par `src/shared/infrastructure/open-telemetry/scalingo-detector.js`).
 - [x] Nom de la review app : `pix-api-review-pr19188`.
 - [ ] Taille de conteneur adaptée (durée, mémoire, cœurs), mesurée à l'essai.
 
@@ -499,7 +502,11 @@ Décidé le 2026-12-01 : JSON et page HTML sur le bucket.
   - Test de bout en bout (faux S3, banque de test, 2 cellules × 3 passations, lots de 2, garde-fou `Math.random`) : passations de 20 réponses ; UUID différents → mêmes passations ; interruption puis reprise → mêmes passations qu'un lancement sans interruption.
   - Banque et configurations de test regroupées dans `tests/…/helpers/simulation-fixtures.js`.
 - **Étape 2 terminée.**
-- **Prochaine étape** : étape 2 bis (effets du rapport) ou étape 3 (script `index.js`, premier essai sur la review app ; demande les variables `DIAG_NEXTGEN_STORAGE_*` posées et la version 23 transférée).
+- **Étape 3, code écrit (2026-12-02)** : `index.js` (couche d'effets) et `run-parameters.js` (fonctions pures : cellules de l'essai E1, cellules à compléter, plage, contrôles de reprise, avancement).
+  - Essai E1 : départ −3, `variationPercent` 0,5, θ ∈ {−7, 0, 7}, passations 0 à 10 (plan de simulation, section 3).
+  - `process.env` lu une seule fois dans `index.js`, avec une exception ESLint locale (les scripts à la racine de `scripts/` en ont déjà une).
+  - Non vérifiable en local : le script demande Redis (cache du référentiel), absent du poste ; même comportement pour `scripts/refresh-cache.js`.
+- **Prochaine étape** : essai `--smokeTest` sur la review app (section 0 bis).
 
 - **Étape 2 bis, fonctions pures faites (2026-12-01)** : rapport des simulations, et manifestes dont il dépend (24 tests mocha de plus, lint passé).
   - `api/scripts/simulations/shared/manifests.js` : `buildSimulationManifest`, `buildAnalysisManifest`, `completeManifest`, `markManifestResumed`, `getRunId` ; partagé par la simulation, l'analyse et le rapport.
@@ -540,6 +547,7 @@ Décidé le 2026-12-01 :
 
 ## Changelog
 
+- **2026-12-02** : étape 3, code écrit : script `index.js` et `run-parameters.js` ; commit déployé = `CONTAINER_VERSION` ; format de `cellules-a-completer.json`.
 - **2026-12-02** : étape 2, sous-étape 4 : passations d'un lot (`batch-records.js`), test de bout en bout ; étape 2 terminée.
 - **2026-12-02** : étape 2, sous-étape 3 : cycle de vie d'un lancement (`run-lifecycle.js`) ; correction du dépôt compressé (`pipeline`).
 - **2026-12-02** : étape 2, sous-étape 2 : noms des fichiers et lots (`passation-files.js`).

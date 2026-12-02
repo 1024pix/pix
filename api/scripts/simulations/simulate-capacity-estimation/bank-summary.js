@@ -18,6 +18,17 @@ export function toBankEntry(challenge) {
 }
 
 /**
+ * Challenges the simulation actually draws from: only the accessible ones when an accessibility adjustment
+ * is needed, like `simulateFlashAssessmentScenario`.
+ * @param {object[]} challenges - calibrated challenges
+ * @param {{ accessibilityAdjustmentNeeded?: boolean }} options
+ * @returns {object[]}
+ */
+export function selectSimulatedChallenges(challenges, { accessibilityAdjustmentNeeded = false }) {
+  return accessibilityAdjustmentNeeded ? challenges.filter((challenge) => challenge.isAccessible) : challenges;
+}
+
+/**
  * Lower bound of the difficulty band containing a difficulty.
  * @param {number} difficulty
  * @param {number} bandWidth
