@@ -35,8 +35,19 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | analysis-
       ).to.deep.equal({
         planName: 'famille-1',
         planHash: 'hash-1',
+        planKeys: [],
         versionId: 23,
       });
+    });
+
+    it('lists the keys of the plan on the bucket, once', function () {
+      const manifests = [
+        { ...buildManifest({ simulationId: 'sim-1' }), planKey: 'plans/famille-1.json' },
+        { ...buildManifest({ simulationId: 'sim-2' }), planKey: 'plans/famille-1.json' },
+        buildManifest({ simulationId: 'sim-3' }),
+      ];
+
+      expect(assertConsistentRuns(manifests).planKeys).to.deep.equal(['plans/famille-1.json']);
     });
 
     it('refuses runs that are not completed', function () {

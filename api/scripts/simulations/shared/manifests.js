@@ -23,11 +23,14 @@ function assertOneOf(value, allowedValues, fieldName) {
  * @param {string} params.kind - one of SIMULATION_KINDS
  * @param {string} params.planName
  * @param {string} params.planHash - SHA-256 of the simulation plan
+ * @param {string|null} [params.planKey] - key of the simulation plan on the bucket
  * @param {number} params.versionId
  * @param {string|null} [params.deployedCommit]
  * @param {number} params.from - first passation index
  * @param {number} params.to - passation index after the last one
  * @param {number} params.numberOfCells
+ * @param {number|null} [params.batchSize] - passations per batch (null: one batch per cell)
+ * @param {object|null} [params.versionConfiguration] - `challengesConfiguration` of the version, read by the analysis
  * @param {string|null} [params.fromAnalysisId] - intermediate analysis giving the cells to complete
  * @param {string} params.startedAt - ISO date
  * @returns {object}
@@ -37,11 +40,14 @@ export function buildSimulationManifest({
   kind,
   planName,
   planHash,
+  planKey = null,
   versionId,
   deployedCommit = null,
   from,
   to,
   numberOfCells,
+  batchSize = null,
+  versionConfiguration = null,
   fromAnalysisId = null,
   startedAt,
 }) {
@@ -56,9 +62,11 @@ export function buildSimulationManifest({
     resumedAt: [],
     planName,
     planHash,
+    planKey,
     versionId,
     deployedCommit,
-    parameters: { from, to, numberOfCells },
+    versionConfiguration: versionConfiguration === null ? null : structuredClone(versionConfiguration),
+    parameters: { from, to, numberOfCells, batchSize },
     links: { fromAnalysisId },
     outputs: { numberOfPassations: 0, files: [] },
   };

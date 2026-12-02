@@ -13,6 +13,7 @@ const SIMULATION = buildSimulationManifest({
   kind: 'temps-1',
   planName: 'famille-1',
   planHash: 'hash-1',
+  planKey: 'plans/famille-1.json',
   versionId: 12,
   from: 0,
   to: 200,
@@ -57,6 +58,12 @@ describe('Unit | Scripts | Simulations | report-simulations | report-html', func
       expect(html).to.contain(`id="run-${SIMULATION.simulationId}"`);
       expect(html).to.contain(`id="run-${ANALYSIS.analysisId}"`);
       expect(html).to.contain(`href="#run-${SIMULATION.simulationId}"`);
+    });
+
+    it('shows the key of the plan on the bucket, for the simulation and for the analysis that reads it', function () {
+      const html = renderReportHtml(REPORT);
+
+      expect(html.match(/<code>plans\/famille-1\.json<\/code>/g)).to.have.lengthOf(2);
     });
 
     it('lists the inconsistencies', function () {

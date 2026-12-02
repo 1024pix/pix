@@ -57,10 +57,14 @@ Fait : étape 1 (fonctions pures A et B) et étape 2 bis (fonctions pures du rap
   - [x] UUID et manifeste de l'analyse, `terminee` ou `interrompue` (`analysis-run.js`) ; rapport régénéré à la fin ;
   - [x] lecture en flux des `.jsonl.gz` sur le bucket (`readRunPassations`) ; `features.js` (une ligne résumée par passation) ;
   - [x] contrôles préalables (`preliminary-checks.js`) : passations courtes, règle d'écart levée (par θ), questions possibles minimales (par θ), passations par cellule ; déposés dans `controles-prealables.json` ;
-  - [ ] `jstat` en `dependencies` : **reporté à l'étape 6**, où il sert (sinon `knip` signale une dépendance inutilisée) ;
+  - [x] `jstat` en `dependencies` : ajouté à l'étape 6, où il sert (`jstat@1.9.6`, version exacte) ;
+    - poste local en Node 25.5.0 (le projet demande 26.13.1) : npm y supprimait les champs `libc` du lockfile ; lockfile restauré, seules les 6 lignes de `jstat` ajoutées (`npm ls jstat` cohérent) ;
   - [ ] contrôle de reproductibilité (rejouer 5 passations depuis leur graine) : reporté, demande la configuration complète de la cellule.
 - [ ] **Étape 5 : parallélisme** : `worker_threads`, un lot de cellules par worker ; chaque worker dépose ses fichiers.
-- [ ] **Étape 6 : statistiques et décisions** : `statistics.js`, `cell-statistics.js`, `decisions.js`, `departure-effect.js`, `thresholds.js` ; analyse intermédiaire → `cellules-a-completer.json`.
+- [x] **Étape 6 : statistiques et décisions** — code écrit le 2026-12-02 (non poussé : le temps 1 tourne)
+  - [x] `thresholds.js`, `statistics.js` (`jstat`), `cell-statistics.js`, `decisions.js` (avec l'écart entre départs, H1.4), `results.js`, `stage-outputs.js` ;
+  - [x] analyse intermédiaire → `cellules-a-completer.json` (`{ cellKeys, cells: [{ cellKey, undecidedHypotheses }] }`) ; analyse finale → `resultats.json` ;
+  - [x] seuils copiés dans le manifeste de chaque analyse.
 - [ ] **Étape 7 : temps 2** : lecture de `cellules-a-completer.json` sur le bucket (`--fromAnalysisId`), `selectCells`.
 - [ ] **Étape 8 : résultats** : `chart-data.js`, `resultats.json`, `rapport.html` (Vega-Lite), synthèse dans la fiche de la famille 1.
 
@@ -80,7 +84,7 @@ Fait : étape 1 (fonctions pures A et B) et étape 2 bis (fonctions pures du rap
 
 ```bash
 RA=pix-api-review-pr19188                         # PR #19188
-PLAN=scripts/simulations/plans/famille-1.json      # dans le conteneur (racine = api/), déployé avec la branche
+PLAN_KEY=plans/20261202/famille-1.json            # chemin du plan sur le bucket (décidé le 2026-12-02 ; le plan n'est pas versionné)
 SCRIPTS=scripts/simulations                       # chemin dans le conteneur (racine = api/)
 
 # Variables du bucket posées ?
@@ -97,6 +101,9 @@ VERSION_ID=23                                     # décidé le 2026-12-02
 BUCKET=<nom du bucket>
 # endpoint et clés du bucket : profil AWS history-sandbox
 LOCAL=docs/fr/generated/cat_improvement/simulations/resultats/famille-1
+
+# Dépôt du plan sur le bucket (une fois, puis à chaque changement du plan)
+aws s3 cp docs/fr/generated/cat_improvement/simulations/plans/famille-1.json s3://$BUCKET/$PLAN_KEY --profile=history-sandbox
 ```
 
 ### Test (essai, étapes E1 et E2)
@@ -105,7 +112,7 @@ LOCAL=docs/fr/generated/cat_improvement/simulations/resultats/famille-1
 # 1. Essai : 3 cellules × 10 passations, au premier plan pour voir les erreurs
 scalingo --app $RA run --size M \
   node $SCRIPTS/simulate-capacity-estimation/index.js \
-  --versionId $VERSION_ID --plan $PLAN --kind essai --smokeTest
+  --versionId $VERSION_ID --planKey $PLAN_KEY --kind essai --smokeTest
 ESSAI_ID=<UUID affiché au démarrage>
 
 # 2. Contrôles préalables sur l'essai
@@ -131,14 +138,14 @@ aws s3 cp s3://$BUCKET/rapport/ $LOCAL/rapport/ --recursive --profile=history-sa
 # 1. Temps 1 : passations 0 à 200, en arrière-plan
 scalingo --app $RA run --detached --size M \
   node $SCRIPTS/simulate-capacity-estimation/index.js \
-  --versionId $VERSION_ID --plan $PLAN --kind temps-1 --from 0 --to 200
+  --versionId $VERSION_ID --planKey $PLAN_KEY --kind temps-1 --from 0 --to 200
 scalingo --app $RA logs -f                      # UUID du lancement et avancement
 TEMPS_1_ID=<UUID>
 
 # 1 bis. Si le conteneur s'arrête : reprise sous le même UUID
 scalingo --app $RA run --detached --size M \
   node $SCRIPTS/simulate-capacity-estimation/index.js \
-  --versionId $VERSION_ID --plan $PLAN --kind temps-1 --from 0 --to 200 \
+  --versionId $VERSION_ID --planKey $PLAN_KEY --kind temps-1 --from 0 --to 200 \
   --resumeSimulationId $TEMPS_1_ID
 
 # 2. Analyse intermédiaire : cellules indécises
@@ -149,7 +156,7 @@ ANALYSE_INTERMEDIAIRE_ID=<UUID>
 # 3. Temps 2 : complément à 500 passations pour ces cellules seulement
 scalingo --app $RA run --detached --size M \
   node $SCRIPTS/simulate-capacity-estimation/index.js \
-  --versionId $VERSION_ID --plan $PLAN --kind temps-2 --from 200 --to 500 \
+  --versionId $VERSION_ID --planKey $PLAN_KEY --kind temps-2 --from 200 --to 500 \
   --fromAnalysisId $ANALYSE_INTERMEDIAIRE_ID
 TEMPS_2_ID=<UUID>
 
@@ -249,10 +256,12 @@ aws s3 cp s3://$BUCKET/rapport/ $LOCAL/rapport/ --recursive --profile=history-sa
   - Pour retirer `questionNumberToPickFromSkillList` (C20) : `"questionNumberToPickFromSkillList": null` dans le fichier, traduit par « clé supprimée ».
 - `grid` : chaque clé est une liste de valeurs ou un intervalle `{ from, to, step }` ; une clé peut être un paramètre de l'algorithme (ex. `challengesBetweenSameCompetence: [5, 6]`) : plus besoin d'une version par valeur (lève C6).
 - Le numéro de passation (`--from`, `--to`) et l'analyse intermédiaire qui donne les cellules à compléter (`--fromAnalysisId`) restent des paramètres de ligne de commande : le même fichier sert au temps 1 et au temps 2.
-- Sur la review app : `--plan scripts/simulations/plans/famille-1.json` ; le fichier est déployé avec l'API.
-  - **Pas de `--file`** (constaté le 2026-12-02) : Scalingo refuse `--detached` avec `--file` ; le plan est donc versionné dans l'API.
-- Le fichier est versionné dans `api/scripts/simulations/plans/` (déplacé le 2026-12-02, contenu et empreinte inchangés) ; une copie est déposée avec chaque lancement (`plan.json`) et relue par l'analyse.
-  - Un test (`tests/scripts/unit/simulations/plans_test.js`) vérifie qu'il se lit et donne les 290 cellules.
+- **Le plan n'est pas versionné ; il est déposé sur le bucket** (décidé le 2026-12-02) et le script le lit avec `--planKey <chemin sur le bucket>` (pour la famille 1 : `plans/20261202/famille-1.json`).
+  - Copie locale, hors git : `docs/fr/generated/cat_improvement/simulations/plans/famille-1.json` ; dépôt : `aws s3 cp <copie locale> s3://$BUCKET/$PLAN_KEY --profile=history-sandbox`.
+  - Le chemin (`planKey`) est enregistré dans le manifeste de chaque lancement et figure dans les rapports : rapport des lancements (JSON et page) et `resultats.json` (`planKeys`).
+  - L'empreinte SHA-256 est calculée sur le texte lu sur le bucket : pour combiner des lancements (temps 1 et temps 2), le fichier déposé doit être identique octet pour octet.
+  - Historique : `--file` refusé par Scalingo avec `--detached` ; plan versionné dans l'API (`api/scripts/simulations/plans/`) du 2026-12-02 matin jusqu'au passage sur le bucket.
+- Une copie du plan est aussi déposée avec chaque lancement (`simulations/<id>/plan.json`) et relue par l'analyse.
 
 ### 3.2 Fonctions pures
 
@@ -325,7 +334,7 @@ aws s3 cp s3://$BUCKET/rapport/ $LOCAL/rapport/ --recursive --profile=history-sa
   - Un lot interrompu n'est pas déposé : il est recalculé à la reprise.
   - **Reprise** (`--resumeSimulationId`) : le script liste les fichiers déjà déposés sous ce lancement et ne recalcule pas ceux qui existent.
   - `manifest.json`, `plan.json` (copie du fichier de plan) et `banque.json` sont déposés sous `simulations/<simulationId>/`.
-- **Lancement :** `scalingo --app <review app> run --detached --size <taille> node scripts/simulations/simulate-capacity-estimation/index.js --versionId <id> --plan scripts/simulations/plans/famille-1.json --kind temps-1 --from 0 --to 200`.
+- **Lancement :** `scalingo --app <review app> run --detached --size <taille> node scripts/simulations/simulate-capacity-estimation/index.js --versionId <id> --planKey plans/20261202/famille-1.json --kind temps-1 --from 0 --to 200`.
   - Le script affiche l'UUID du lancement dès le démarrage, et le dépose dans le manifeste.
 - **Résultats de l'analyse** : déposés sous `analyses/<analysisId>/` (voir la partie C).
 - **Récupération en local** : téléchargement des seuls fichiers d'analyse (JSON, page HTML) depuis le bucket, avec l'outil de son choix ; copie vers `resultats/famille-1/`.
@@ -484,7 +493,7 @@ Décidé le 2026-12-01 : JSON et page HTML sur le bucket.
 - **Étape 1 faite (2026-12-01)** : fonctions pures des parties A et B, et leurs tests (37 tests mocha, lint passé).
   - Code : `api/scripts/simulations/simulate-capacity-estimation/` (`configuration.js`, `seeded-random.js`, `pickers.js`, `cells.js`, `passation-record.js`, `bank-summary.js`, `simulate-passation.js`).
   - Tests : `api/tests/scripts/unit/simulations/simulate-capacity-estimation/`.
-  - Plan de simulation de la famille 1 : `api/scripts/simulations/plans/famille-1.json` (déplacé le 2026-12-02 ; d'abord `plan/configurations/plan-famille-1.json`) (avec `questionNumberToPickFromSkillList: null`, pour l'absence de questions imposées).
+  - Plan de simulation de la famille 1 : sur le bucket (`plans/20261202/famille-1.json`), copie locale hors git dans `plans/famille-1.json` (d'abord `plan/configurations/plan-famille-1.json`, puis `api/scripts/simulations/plans/famille-1.json`) (avec `questionNumberToPickFromSkillList: null`, pour l'absence de questions imposées).
 - **Écarts au plan (étape 1)** :
   - **ajout de `simulatePassation`** : une passation = graines, tirages et appel du usecase avec les dépendances factices ; c'est elle que teste le rejeu (avec le garde-fou sur `Math.random`) ;
   - **ajouts de petites fonctions** : `expandRange`, `hashToUint32` (FNV-1a), `buildStreamSeed` (une graine par flux : réponses, choix des questions), `computeSuccessProbability`, `pickBinaryTreeIndex`, `toBankEntry`, `toDifficultyBandStart` ;
@@ -518,7 +527,12 @@ Décidé le 2026-12-01 : JSON et page HTML sur le bucket.
   - Pour l'instant, les deux étapes (`intermediaire`, `finale`) ne produisent que `controles-prealables.json` ; `cellules-a-completer.json` et `resultats.json` viennent à l'étape 6.
   - Test de raccord : des passations produites par la vraie simulation passent l'analyse sans anomalie (formats cohérents des deux côtés).
   - **Écarts au plan** : `jstat` reporté à l'étape 6 ; contrôle de reproductibilité reporté.
-- **Prochaine étape** : déploiement de la branche, essai `--smokeTest`, puis analyse de l'essai (section 0 bis).
+- **Étape 6, code écrit (2026-12-02)** : statistiques par cellule, verdicts, cellules indécises, paramétrage retenu.
+  - Modules : `thresholds.js`, `statistics.js`, `cell-statistics.js`, `decisions.js`, `results.js`, `stage-outputs.js` ; `index.js` dépose les fichiers renvoyés par `buildStageOutputs`.
+  - **Écarts au plan** : `departure-effect.js` fondu dans `decisions.js` (`computeDepartureSpreads`) ; `cellules-a-completer.json` donne aussi, par cellule, les hypothèses indécises ; aucun paramétrage retenu si aucun ne tient θ = 0.
+  - **À prévoir** : avec les seuils actuels de H1.3 (IC à 95 % inclus dans [90 % ; 98 %]), la plupart des cellules seront indécises à 200 passations (voir `exemples/resultats/README.md`) : temps 2 sur presque toutes les cellules.
+  - Tests : `statistics_test.js` (valeurs de référence du plan), `cell-statistics_test.js`, `decisions_test.js`, `stage-outputs_test.js` ; 150 tests au vert, eslint et `knip` OK.
+- **Prochaine étape** : après la fin du temps 1, push (feu vert de l'utilisateur), analyse intermédiaire, puis temps 2 ; étape 8 (page des résultats).
 
 - **Étape 2 bis, fonctions pures faites (2026-12-01)** : rapport des simulations, et manifestes dont il dépend (24 tests mocha de plus, lint passé).
   - `api/scripts/simulations/shared/manifests.js` : `buildSimulationManifest`, `buildAnalysisManifest`, `completeManifest`, `markManifestResumed`, `getRunId` ; partagé par la simulation, l'analyse et le rapport.
@@ -559,6 +573,9 @@ Décidé le 2026-12-01 :
 
 ## Changelog
 
+- **2026-12-02** : chemin du plan sur le bucket : `plans/20261202/famille-1.json`.
+- **2026-12-02** : le plan n'est plus versionné : déposé sur le bucket, lu avec `--planKey`, chemin enregistré dans les manifestes et affiché dans les rapports.
+- **2026-12-02** : étape 6, code écrit : statistiques, verdicts, cellules à compléter, résultats ; `jstat` ajouté.
 - **2026-12-02** : plan de la famille 1 déplacé dans `api/scripts/simulations/plans/famille-1.json` (Scalingo refuse `--detached` avec `--file`) ; commandes sans `--file`, taille M.
 - **2026-12-02** : commandes de récupération : profil AWS `history-sandbox` au lieu de `--endpoint-url`.
 - **2026-12-02** : étape 4 faite : lecture des passations, caractéristiques, contrôles préalables, manifeste d'analyse ; `jstat` et reproductibilité reportés.

@@ -91,6 +91,7 @@ function toRunView(run) {
   const isSimulation = run.type === 'simulation';
   return {
     planNames: isSimulation ? [run.planName] : run.planNames,
+    planKeys: (isSimulation ? [run.planKey] : run.planKeys).filter((planKey) => planKey),
     versionIds: isSimulation ? [run.versionId] : run.versionIds,
     volume: isSimulation ? `${run.numberOfPassations} passations` : '',
     links: isSimulation ? renderSimulationLinks(run) : renderAnalysisLinks(run),
@@ -102,7 +103,7 @@ function renderRunRow(run) {
   return `<tr id="run-${escapeHtml(run.id)}" data-type="${escapeHtml(run.type)}" data-status="${escapeHtml(run.status)}" data-plan="${escapeHtml(runView.planNames.join('|'))}">
 <td>${renderRunLink(run.id)}</td>
 <td>${escapeHtml(TYPE_LABELS[run.type])}<div class="muted">${escapeHtml(run.kind)}</div></td>
-<td>${escapeHtml(runView.planNames.join(', '))}</td>
+<td>${escapeHtml(runView.planNames.join(', '))}${runView.planKeys.length === 0 ? '' : `<div class="muted"><code>${escapeHtml(runView.planKeys.join(', '))}</code></div>`}</td>
 <td>${escapeHtml(runView.versionIds.join(', '))}</td>
 <td>${escapeHtml(run.startedAt)}<div class="muted">${escapeHtml(run.endedAt ?? '')}</div></td>
 <td class="status-${escapeHtml(run.status)}">${escapeHtml(run.status)}</td>

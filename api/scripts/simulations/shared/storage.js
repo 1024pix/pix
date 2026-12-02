@@ -134,6 +134,11 @@ export function createSimulationStorage({ configuration, dependencies = { client
       return keys;
     },
 
+    async readText({ key }) {
+      const body = await getBody(key);
+      return body.transformToString();
+    },
+
     async readJson({ key }) {
       const body = await getBody(key);
       return JSON.parse(await body.transformToString());

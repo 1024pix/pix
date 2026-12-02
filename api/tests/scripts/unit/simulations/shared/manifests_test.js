@@ -23,7 +23,15 @@ const SIMULATION_PARAMETERS = {
 describe('Unit | Scripts | Simulations | shared | manifests', function () {
   describe('#buildSimulationManifest', function () {
     it('builds an in-progress simulation manifest', function () {
-      expect(buildSimulationManifest({ ...SIMULATION_PARAMETERS, fromAnalysisId: 'ana-1' })).to.deep.equal({
+      expect(
+        buildSimulationManifest({
+          ...SIMULATION_PARAMETERS,
+          planKey: 'plans/famille-1.json',
+          batchSize: 100,
+          versionConfiguration: { maximumAssessmentLength: 32 },
+          fromAnalysisId: 'ana-1',
+        }),
+      ).to.deep.equal({
         type: 'simulation',
         simulationId: 'sim-1',
         kind: 'temps-1',
@@ -33,9 +41,11 @@ describe('Unit | Scripts | Simulations | shared | manifests', function () {
         resumedAt: [],
         planName: 'famille-1',
         planHash: 'hash-1',
+        planKey: 'plans/famille-1.json',
         versionId: 12,
         deployedCommit: null,
-        parameters: { from: 0, to: 200, numberOfCells: 290 },
+        versionConfiguration: { maximumAssessmentLength: 32 },
+        parameters: { from: 0, to: 200, numberOfCells: 290, batchSize: 100 },
         links: { fromAnalysisId: 'ana-1' },
         outputs: { numberOfPassations: 0, files: [] },
       });

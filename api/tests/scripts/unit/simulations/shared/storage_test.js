@@ -110,6 +110,14 @@ describe('Unit | Scripts | Simulations | shared | storage', function () {
       );
     });
 
+    it('reads back a file as raw text, unchanged', async function () {
+      const { storage } = buildStorage();
+      const planText = '{\n  "name": "famille-1"\n}\n';
+      await storage.uploadHtml({ key: 'plans/famille-1.json', html: planText });
+
+      expect(await storage.readText({ key: 'plans/famille-1.json' })).to.equal(planText);
+    });
+
     it('uploads HTML with an HTML content type', async function () {
       const { fakeS3, storage } = buildStorage();
 

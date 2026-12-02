@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 
 import * as versionApi from '../../../src/certification/configuration/application/api/version-api.js';
 import * as calibratedChallengeRepository from '../../../src/certification/evaluation/infrastructure/repositories/calibrated-challenge-repository.js';
@@ -31,8 +30,11 @@ function now() {
   return new Date().toISOString();
 }
 
-async function loadSimulationPlan(planPath) {
-  const planText = await readFile(planPath, 'utf8');
+// the plan is read on the bucket (not versioned): its key is recorded in the manifest and shown in the reports
+async function loadSimulationPlan(storage, planKey) {
+  const planText = await storage.readText({ key: planKey }).catch((readError) => {
+    throw new Error(`Simulation plan not found on the bucket: ${planKey}`, { cause: readError });
+  });
   return { plan: parseSimulationPlan(JSON.parse(planText)), planHash: computePlanHash(planText) };
 }
 
@@ -59,7 +61,11 @@ export class SimulateCapacityEstimation extends Script {
       permanent: false,
       options: {
         versionId: { type: 'number', demandOption: true, description: 'Version du référentiel (ex. 23)' },
-        plan: { type: 'string', demandOption: true, description: 'Chemin du fichier de plan de simulation (JSON)' },
+        planKey: {
+          type: 'string',
+          demandOption: true,
+          description: 'Chemin du plan de simulation (JSON) sur le bucket, ex. plans/20261202/famille-1.json',
+        },
         kind: { type: 'string', choices: SIMULATION_KINDS, demandOption: true, description: 'Type de lancement' },
         from: { type: 'number', default: 0, description: 'Premier numéro de passation (inclus)' },
         to: { type: 'number', default: 200, description: 'Dernier numéro de passation (exclu)' },
@@ -73,7 +79,7 @@ export class SimulateCapacityEstimation extends Script {
 
   async handle({ options, logger }) {
     const storage = createSimulationStorage({ configuration: readStorageConfiguration(environment) });
-    const { plan, planHash } = await loadSimulationPlan(options.plan);
+    const { plan, planHash } = await loadSimulationPlan(storage, options.planKey);
     const loadedVersion = await loadVersion(options.versionId);
     const challenges = await calibratedChallengeRepository.findActiveFlashCompatible({
       locale: plan.locale,
@@ -122,6 +128,8 @@ export class SimulateCapacityEstimation extends Script {
         manifestFields: {
           ...expectedParameters,
           planName: plan.name,
+          planKey: options.planKey,
+          versionConfiguration: loadedVersion.challengesConfiguration,
           deployedCommit: readDeployedCommit(environment),
           fromAnalysisId: options.fromAnalysisId ?? null,
         },

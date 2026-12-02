@@ -29,6 +29,7 @@ function toSimulationRow(manifest, analysisManifests) {
     endedAt: manifest.endedAt,
     planName: manifest.planName,
     planHash: manifest.planHash,
+    planKey: manifest.planKey ?? null,
     versionId: manifest.versionId,
     numberOfPassations: manifest.outputs.numberOfPassations,
     links: {
@@ -53,6 +54,7 @@ function toAnalysisRow(manifest, simulationManifests, analysisManifests) {
     endedAt: manifest.endedAt,
     planNames: unique(readSimulations.map((simulation) => simulation.planName)),
     planHashes: unique(readSimulations.map((simulation) => simulation.planHash)),
+    planKeys: unique(readSimulations.map((simulation) => simulation.planKey).filter((planKey) => planKey)),
     versionIds: unique(readSimulations.map((simulation) => simulation.versionId)),
     summary: manifest.outputs.summary,
     links: {

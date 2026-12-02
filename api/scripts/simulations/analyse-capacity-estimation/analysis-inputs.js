@@ -23,7 +23,7 @@ export function parseSimulationIds(simulationIdsOption) {
 /**
  * The runs read by one analysis must be completed, with the same plan and the same version.
  * @param {object[]} manifests - manifests of the runs to read
- * @returns {{ planName: string, planHash: string, versionId: number }}
+ * @returns {{ planName: string, planHash: string, planKeys: string[], versionId: number }}
  */
 export function assertConsistentRuns(manifests) {
   const notCompleted = manifests.filter((manifest) => manifest.status !== RUN_STATUSES.COMPLETED);
@@ -42,7 +42,12 @@ export function assertConsistentRuns(manifests) {
     throw new Error(`Runs of different versions: ${[...versionIds].join(', ')}`);
   }
   const [firstManifest] = manifests;
-  return { planName: firstManifest.planName, planHash: firstManifest.planHash, versionId: firstManifest.versionId };
+  return {
+    planName: firstManifest.planName,
+    planHash: firstManifest.planHash,
+    planKeys: [...new Set(manifests.map((manifest) => manifest.planKey).filter((planKey) => planKey))],
+    versionId: firstManifest.versionId,
+  };
 }
 
 /**
