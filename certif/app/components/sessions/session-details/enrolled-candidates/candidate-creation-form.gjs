@@ -457,7 +457,7 @@ export default class CandidateCreationForm extends Component {
         </h2>
         {{#if this.shouldDisplayPaymentOptions}}
 
-          <fieldset class='new-candidate-form__fields-group--inline'>
+          <fieldset class='new-candidate-form__fields-group--stacked'>
             <legend class='label'>
               <PixLabel @requiredLabel={{t 'common.forms.required'}}>
                 {{t 'common.forms.certification-labels.pricing'}}
@@ -509,7 +509,7 @@ export default class CandidateCreationForm extends Component {
         {{/if}}
 
         {{#if this.complementaryCertificationsHabilitations.length}}
-          <fieldset class='new-candidate-form__fields-group--inline'>
+          <fieldset class='new-candidate-form__fields-group--stacked'>
             <legend class='label'>
               <PixLabel @requiredLabel={{t 'common.forms.required'}}>
                 {{t 'common.forms.certification-labels.selected-subscriptions'}}

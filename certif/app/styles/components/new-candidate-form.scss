@@ -32,6 +32,11 @@
       border-radius: var(--pix-spacing-2x);
     }
 
+    &--stacked {
+      display: flex;
+      flex-direction: column;
+    }
+
     &--inline {
       display: flex;
       flex-wrap: wrap;
