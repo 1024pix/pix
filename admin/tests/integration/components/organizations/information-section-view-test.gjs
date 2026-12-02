@@ -111,7 +111,7 @@ module('Integration | Component | organizations/information-section-view', funct
         .hasText('https://pix.fr');
       assert
         .dom(screen.getByText(t('components.organizations.information-section-view.sso')).nextElementSibling)
-        .hasText('super-sso – app.pix.fr');
+        .hasText('super-sso');
       assert
         .dom(
           screen.getByText(t('components.organizations.information-section-view.organization-learner-type'))

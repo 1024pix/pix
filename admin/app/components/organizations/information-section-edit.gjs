@@ -77,7 +77,7 @@ export default class OrganizationInformationSectionEditionMode extends Component
     const oidcIdentityProvidersOptions = this.oidcIdentityProviders.identityProvidersForPixApp.map(
       (identityProvider) => ({
         value: identityProvider.code,
-        label: identityProvider.contextualizedName,
+        label: identityProvider.organizationName,
       }),
     );
     return [this.noIdentityProviderOption, this.garIdentityProviderOption, ...oidcIdentityProvidersOptions];
