@@ -11,60 +11,37 @@ import { CertificateSummary } from '../../domain/models/CertificateSummary.js';
 export async function findByUserId({ userId }) {
   const knexConn = DomainTransaction.getConnection();
 
+  const certificationCourses = await knexConn('certification-courses')
+    .select('id', 'isPublished', 'version')
+    .where({ userId })
+    .orderBy('id', 'ASC');
+
   if (!(await featureToggles.get('readNewCertificationResults'))) {
-    const certificationDatas = await knexConn('certification-courses')
-      .select({
-        id: 'certification-courses.id',
-        algorithmVersion: 'certification-courses.version',
-        verificationCode: 'certification-courses.verificationCode',
-        certificationStartedAt: 'certification-courses.createdAt',
-        isPublished: 'certification-courses.isPublished',
-        certificationVersion: 'certification-courses.version',
-        certificationFramework: 'certification-courses.framework',
-        certificationCenterName: 'sessions.certificationCenter',
-        pixScore: 'assessment-results.pixScore',
-        commentForCandidate: 'assessment-results.commentForCandidate',
-        commentByAutoJury: 'assessment-results.commentByAutoJury',
-        assessmentResultStatus: 'assessment-results.status',
-        reachedMeshIndex: 'assessment-results.reachedMeshIndex',
-        eduV3ExternalJuryResult: 'assessment-results.eduV3ExternalJuryResult',
-      })
-      .join('sessions', 'sessions.id', 'certification-courses.sessionId')
-      .join(
-        'certification-courses-last-assessment-results',
-        'certification-courses-last-assessment-results.certificationCourseId',
-        'certification-courses.id',
-      )
-      .join(
-        'assessment-results',
-        'assessment-results.id',
-        'certification-courses-last-assessment-results.lastAssessmentResultId',
-      )
-      .where('certification-courses.userId', userId)
-      .orderBy('certification-courses.id', 'ASC');
+    return findFromAssessmentResults(
+      knexConn,
+      certificationCourses.map(({ id }) => id),
+    );
+  }
 
-    const certificateSummaries = [];
+  const summariesFromAssessmentResults = await findFromAssessmentResults(
+    knexConn,
+    certificationCourses.filter((certificationCourse) => !isPublishedV3(certificationCourse)).map(({ id }) => id),
+  );
+  const summariesFromCertificationResults = await findFromCertificationResults(
+    knexConn,
+    certificationCourses.filter(isPublishedV3).map(({ id }) => id),
+  );
 
-    for (const certificationData of certificationDatas) {
-      const isDoubleCertification = AlgorithmEngineVersion.isV3(certificationData.certificationVersion)
-        ? certificationData.certificationFramework === Frameworks.CLEA
-        : certificationData.certificationFramework !== Frameworks.CORE;
+  return [...summariesFromAssessmentResults, ...summariesFromCertificationResults].toSorted((a, b) => a.id - b.id);
+}
 
-      let isExtraCertificationAcquired = null;
-      if (isDoubleCertification) {
-        const extraCertificationResult = await _getExtraCertificationResult(certificationData.id, knexConn);
-        isExtraCertificationAcquired = extraCertificationResult.isExtraCertificationAcquired;
-      }
+function isPublishedV3({ isPublished, version }) {
+  return isPublished && AlgorithmEngineVersion.isV3(version);
+}
 
-      certificateSummaries.push(
-        CertificateSummary.buildFrom({
-          ...certificationData,
-          isExtraCertificationAcquired,
-        }),
-      );
-    }
-
-    return certificateSummaries;
+async function findFromAssessmentResults(knexConn, certificationCourseIds) {
+  if (certificationCourseIds.length === 0) {
+    return [];
   }
 
   const certificationDatas = await knexConn('certification-courses')
@@ -95,28 +72,12 @@ export async function findByUserId({ userId }) {
       'assessment-results.id',
       'certification-courses-last-assessment-results.lastAssessmentResultId',
     )
-    .where('certification-courses.userId', userId)
+    .whereIn('certification-courses.id', certificationCourseIds)
     .orderBy('certification-courses.id', 'ASC');
-
-  const publishedV3CertificationCourseIds = certificationDatas
-    .filter(({ isPublished, certificationVersion }) => isPublished && AlgorithmEngineVersion.isV3(certificationVersion))
-    .map(({ id }) => id);
-  const certificationResultsByCertificationCourseId = await findCertificationResultsByCertificationCourseId(
-    knexConn,
-    publishedV3CertificationCourseIds,
-  );
 
   const certificateSummaries = [];
 
   for (const certificationData of certificationDatas) {
-    if (publishedV3CertificationCourseIds.includes(certificationData.id)) {
-      const certificationResult = certificationResultsByCertificationCourseId.get(certificationData.id);
-      if (certificationResult) {
-        certificateSummaries.push(CertificateSummary.buildFrom(certificationResult));
-      }
-      continue;
-    }
-
     const isDoubleCertification = AlgorithmEngineVersion.isV3(certificationData.certificationVersion)
       ? certificationData.certificationFramework === Frameworks.CLEA
       : certificationData.certificationFramework !== Frameworks.CORE;
@@ -138,9 +99,9 @@ export async function findByUserId({ userId }) {
   return certificateSummaries;
 }
 
-async function findCertificationResultsByCertificationCourseId(knexConn, certificationCourseIds) {
+async function findFromCertificationResults(knexConn, certificationCourseIds) {
   if (certificationCourseIds.length === 0) {
-    return new Map();
+    return [];
   }
 
   const certificationResults = await knexConn('certification_results')
@@ -166,16 +127,13 @@ async function findCertificationResultsByCertificationCourseId(knexConn, certifi
     )
     .whereIn('user_certification_results.certificationCourseId', certificationCourseIds);
 
-  return new Map(
-    certificationResults.map(({ hasAcquiredClea, ...certificationResult }) => [
-      certificationResult.id,
-      {
-        ...certificationResult,
-        isPublished: true,
-        isExtraCertificationAcquired:
-          certificationResult.certificationFramework === Frameworks.CLEA ? hasAcquiredClea : null,
-      },
-    ]),
+  return certificationResults.map(({ hasAcquiredClea, ...certificationResult }) =>
+    CertificateSummary.buildFrom({
+      ...certificationResult,
+      isPublished: true,
+      isExtraCertificationAcquired:
+        certificationResult.certificationFramework === Frameworks.CLEA ? hasAcquiredClea : null,
+    }),
   );
 }
 
