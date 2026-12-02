@@ -22,6 +22,12 @@ async function getEnrolledCandidates(request, h, dependencies = { candidateSeria
   return dependencies.candidateSerializer.serialize(enrolledCandidates);
 }
 
+async function getEnrolledCandidate(request, h, dependencies = { candidateSerializer }) {
+  const certificationCandidateId = request.params.certificationCandidateId;
+  const enrolledCandidate = await usecases.getCandidate({ certificationCandidateId });
+  return dependencies.candidateSerializer.serialize(enrolledCandidate);
+}
+
 async function getSessionCandidates(request, h, dependencies = { candidateSerializer }) {
   const sessionId = request.params.sessionId;
   const enrolledCandidates = await usecases.getEnrolledCandidatesInSession({ sessionId });
@@ -79,6 +85,7 @@ async function getTimeline(request, h, dependencies = { timelineSerializer }) {
 export const certificationCandidateController = {
   addCandidate,
   getEnrolledCandidates,
+  getEnrolledCandidate,
   getSessionCandidates,
   getCandidate,
   getTimeline,

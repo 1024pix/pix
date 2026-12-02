@@ -35,6 +35,10 @@ export default class CertificationCandidateAdapter extends ApplicationAdapter {
     return url;
   }
 
+  urlForQueryRecord(params) {
+    return `${this.host}/${this.namespace}/sessions/${params.sessionId}/certification-candidates/${params.id}`;
+  }
+
   updateRecord(store, type, snapshot) {
     const { sessionId } = snapshot.adapterOptions;
     const payload = this.serialize(snapshot);

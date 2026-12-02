@@ -107,6 +107,37 @@ describe('Unit | Controller | certification-candidate-controller', function () {
     });
   });
 
+  describe('#getEnrolledCandidate', function () {
+    it('should return single enrolled candidate', async function () {
+      // given
+      const sessionId = 1;
+      const certificationCandidateId = 1;
+      const enrolledCandidate = 'enrolledCandidate';
+      const enrolledCandidateJsonAPI = 'enrolledCandidateJsonAPI';
+      const request = {
+        params: { sessionId, certificationCandidateId },
+      };
+      sinon.stub(usecases, 'getCandidate');
+      usecases.getCandidate
+        .withArgs({
+          certificationCandidateId,
+        })
+        .resolves(enrolledCandidate);
+      const candidateSerializer = {
+        serialize: sinon.stub(),
+      };
+      candidateSerializer.serialize.resolves([enrolledCandidateJsonAPI]);
+
+      // when
+      const response = await certificationCandidateController.getEnrolledCandidate(request, hFake, {
+        candidateSerializer,
+      });
+
+      // then
+      expect(response).to.deep.equal(enrolledCandidateJsonAPI);
+    });
+  });
+
   describe('#getSessionCandidates', function () {
     it('should return session candidates', async function () {
       // given

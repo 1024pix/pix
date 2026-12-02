@@ -152,6 +152,30 @@ async function register(server) {
       },
     },
     {
+      method: 'GET',
+      path: '/api/sessions/{sessionId}/certification-candidates/{certificationCandidateId}',
+      config: {
+        validate: {
+          params: Joi.object({
+            sessionId: identifiersType.sessionId,
+            certificationCandidateId: identifiersType.certificationCandidateId,
+          }),
+        },
+        pre: [
+          {
+            method: authorization.verifySessionAuthorization,
+            assign: 'authorizationCheck',
+          },
+        ],
+        handler: certificationCandidateController.getEnrolledCandidate,
+        tags: ['api', 'certification-candidates'],
+        notes: [
+          'Cette route est restreinte aux utilisateurs authentifiés',
+          "Elle permet à un membre de centre de certification de récupérer les informations d'un candidat",
+        ],
+      },
+    },
+    {
       method: 'DELETE',
       path: '/api/sessions/{sessionId}/certification-candidates/{certificationCandidateId}',
       config: {

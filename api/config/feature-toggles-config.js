@@ -179,6 +179,6 @@ export default {
     description: 'Enable the new page for edit a candidate in a session',
     defaultValue: false,
     devDefaultValues: { test: true, reviewApp: true },
-    tags: ['team-certification', 'pix-certif'],
+    tags: ['team-certification', 'pix-certif', 'frontend'],
   },
 };
