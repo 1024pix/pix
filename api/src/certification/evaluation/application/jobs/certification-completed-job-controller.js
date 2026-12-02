@@ -8,6 +8,7 @@ export class CertificationCompletedJobController extends JobController {
       description:
         "Calcule le score d'une certification V3 dès que le candidat termine son test, pour que son résultat soit disponible sans attendre la publication de la session.",
       team: JobTeam.CERTIFICATION,
+      isIdempotent: true,
     });
   }
 

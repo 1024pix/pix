@@ -11,6 +11,7 @@ export class RefreshLearningContentJobController extends JobScheduleController {
       description:
         "Recharge périodiquement le cache du référentiel pédagogique de l'API à partir de la dernière release du LCMS.",
       team: JobTeam.CONTENU,
+      isIdempotent: true,
       jobCron: config.lcms.refreshJobCron,
     });
   }

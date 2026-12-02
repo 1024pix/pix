@@ -13,6 +13,9 @@ class ValidateSiecleFileJobController extends JobController {
       description:
         "Valide le fichier SIECLE (collèges et lycées) déposé pour un import d'organisation et, s'il est valide, planifie son import par ImportFromSiecleJob.",
       team: JobTeam.PRESCRIPTION,
+      isIdempotent: false,
+      idempotencyDebt:
+        "Chaque exécution planifie un nouvel ImportFromSiecleJob pour le même import et réécrit la date de mise à jour de l'import.",
     });
     this.#logger = logger;
   }

@@ -10,6 +10,8 @@ export class SendResultsToCleaPrescribersEventHandler extends EventHandler {
       description:
         "À la publication d'une session, envoie par email aux référents CléA des centres concernés les résultats des candidats à la certification CléA numérique.",
       team: JobTeam.CERTIFICATION,
+      isIdempotent: false,
+      idempotencyDebt: "Chaque exécution renvoie l'email de résultats à tous les référents CléA.",
     });
   }
 

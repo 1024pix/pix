@@ -8,6 +8,7 @@ export class ParticipationResultCalculationJobController extends JobController {
       description:
         "Calcule et enregistre les résultats d'une participation à une campagne au moment où le participant envoie ses résultats.",
       team: JobTeam.PRESCRIPTION,
+      isIdempotent: true,
     });
   }
 

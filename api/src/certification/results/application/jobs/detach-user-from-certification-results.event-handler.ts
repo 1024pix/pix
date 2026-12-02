@@ -8,6 +8,7 @@ export class DetachUserFromCertificationResultsEventHandler extends EventHandler
     super('anonymize-user.certification-results.event-queue', AnonymizeUserEvent.eventName, {
       description: "À l'anonymisation d'un compte Pix, détache le compte utilisateur de ses résultats de certification",
       team: JobTeam.CERTIFICATION,
+      isIdempotent: true,
     });
   }
 

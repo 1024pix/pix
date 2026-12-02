@@ -7,6 +7,7 @@ export class TestScheduleComputeOrganizationLearnersCertificabilityJobController
     super('TEST.ScheduleComputeOrganizationLearnersCertificabilityJob', {
       description: 'Test scheduled job with a legacy name.',
       team: JobTeam.STAFF,
+      isIdempotent: true,
       jobCron: config.features.scheduleComputeOrganizationLearnersCertificability.cron,
     });
   }

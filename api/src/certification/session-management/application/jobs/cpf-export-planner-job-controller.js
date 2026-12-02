@@ -21,6 +21,7 @@ export class CpfExportPlannerJobController extends JobScheduleController {
       description:
         'Sélectionne périodiquement les certifications publiées éligibles au CPF (Compte personnel de formation) sur la période de référence, les répartit en lots et planifie un CpfExportBuilderJob par lot.',
       team: JobTeam.CERTIFICATION,
+      isIdempotent: true,
       jobCron: config.cpf.plannerJob.cron,
     });
   }

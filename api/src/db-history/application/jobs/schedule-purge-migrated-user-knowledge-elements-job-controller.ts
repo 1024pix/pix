@@ -9,6 +9,7 @@ class SchedulePurgeMigratedUserKnowledgeElementsJobController extends JobSchedul
       description:
         'Supprime périodiquement, par lots, les acquis (knowledge elements) des utilisateurs migrés déjà exportés vers le data lake depuis plus longtemps que la durée de rétention. Ne tourne que sur les environnements où un cron est configuré.',
       team: JobTeam.STAFF,
+      isIdempotent: true,
       jobCron: config.features.databaseHistory.schedulePurgeMigratedUserKnowledgeElements.cron,
     });
   }

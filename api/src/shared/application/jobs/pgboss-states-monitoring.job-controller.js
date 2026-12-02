@@ -14,6 +14,7 @@ export class PgBossStatesMonitoringJobController extends JobScheduleController {
       description:
         "Journalise périodiquement les statistiques de chaque file pg-boss (jobs en attente, actifs, échoués, temps d'attente et d'exécution) pour alimenter la supervision.",
       team: JobTeam.CAPTAINS,
+      isIdempotent: true,
       jobCron: config.pgBoss.statesMonitoringJobCron,
     });
   }

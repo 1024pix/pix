@@ -3,7 +3,11 @@ import { JobController, JobTeam } from '../../../../../src/shared/application/jo
 
 export class TestToggleableJobController extends JobController {
   constructor() {
-    super('Test.ToggleableJob', { description: 'Test job toggled by configuration.', team: JobTeam.STAFF });
+    super('Test.ToggleableJob', {
+      description: 'Test job toggled by configuration.',
+      team: JobTeam.STAFF,
+      isIdempotent: true,
+    });
   }
 
   get isJobEnabled() {

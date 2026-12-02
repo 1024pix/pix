@@ -14,6 +14,9 @@ class ImportFromFregataJobController extends JobController {
       description:
         "Importe les élèves d'un fichier Fregata (enseignement agricole) préalablement validé par ValidateFregataFileJob, pour l'import d'organisation indiqué.",
       team: JobTeam.PRESCRIPTION,
+      isIdempotent: false,
+      idempotencyDebt:
+        "Le fichier est supprimé après l'import : une seconde exécution ne le trouve plus et passe l'import réussi au statut en erreur.",
     });
     this.#logger = logger;
   }

@@ -10,6 +10,9 @@ export class SendResultsToPrescribersEventHandler extends EventHandler {
       description:
         "À la publication d'une session, envoie par email aux prescripteurs des organisations concernées les résultats de certification de leurs élèves ou étudiants.",
       team: JobTeam.CERTIFICATION,
+      isIdempotent: false,
+      idempotencyDebt:
+        "Chaque exécution renvoie l'email de résultats à tous les prescripteurs, avec un nouveau lien de téléchargement.",
     });
   }
 

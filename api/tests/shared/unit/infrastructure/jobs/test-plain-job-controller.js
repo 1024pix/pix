@@ -2,7 +2,11 @@ import { JobController, JobTeam } from '../../../../../src/shared/application/jo
 
 export class TestPlainJobController extends JobController {
   constructor() {
-    super('Test.PlainJob', { description: 'Test plain job.', team: JobTeam.STAFF });
+    super('Test.PlainJob', {
+      description: 'Test plain job.',
+      team: JobTeam.STAFF,
+      isIdempotent: true,
+    });
   }
 
   async handle() {

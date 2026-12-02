@@ -9,6 +9,8 @@ class UpdateCombinedCourseJobController extends JobController {
       description:
         "Met à jour la progression des parcours combinés d'un utilisateur lorsqu'il termine un passage de module Modulix.",
       team: JobTeam.COMBINIX,
+      isIdempotent: false,
+      idempotencyDebt: "Chaque exécution réécrit la date de fin d'un parcours combiné déjà terminé.",
     });
   }
 
