@@ -196,7 +196,38 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
     test('should display proposals in a grid', async function (assert) {
       // given
       const hasShortProposals = true;
-      const qcuDiscoveryElementWithShortProposals = _getQcuDiscoveryElement({ hasShortProposals });
+      const qcuDiscoveryElementWithShortProposals = {
+        id: '0c397035-a940-441f-8936-050db7f997af',
+        instruction: '<p>Quel est le dessert classique idéal lors d’un goûter&nbsp;?</p>',
+        solution: '1',
+        proposals: [
+          {
+            id: '1',
+            content: 'Des cookies maison tout chauds',
+            feedback: {
+              diagnosis: '<p>Il n’y a rien de plus réconfortant que des cookies tout juste sortis du four !</p>',
+            },
+          },
+          {
+            id: '2',
+            content: 'Des mini-éclairs au chocolat',
+            feedback: {
+              diagnosis:
+                '<p>Les éclairs, c’est un peu l’élégance à l’état pur. Légers, crémeux, et surtout irrésistibles.</p>',
+            },
+          },
+          {
+            id: '3',
+            content: 'Un plateau de fruits frais et de fromage',
+            feedback: {
+              diagnosis: '<p>Parfait pour ceux qui préfèrent un goûter plus léger, mais tout aussi délicieux.</p>',
+            },
+          },
+        ],
+        neutralFeedback: { diagnosis: "C'est la réponse neutre !" },
+        hasShortProposals,
+      };
+
       const { proposals } = qcuDiscoveryElementWithShortProposals;
 
       // when
