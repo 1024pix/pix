@@ -29,7 +29,6 @@ describe("a11y", () => {
 
   describe("Authenticated pages", () => {
     const authenticatedPages = [
-      { url: "/accueil" },
       { url: "/campagnes/NERA/evaluation/resultats" },
     ];
 

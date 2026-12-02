@@ -20,8 +20,13 @@ const viewports: Viewport[] = [
   { width: 1280, height: 800 },
 ];
 
-const authenticatedRoutes = [
-  // { path: '/accueil', title: 'Accueil | Pix' }, -> TODO FAILING
+const authenticatedRoutes: { path: string; title: string; knownViolations?: string }[] = [
+  {
+    path: '/accueil',
+    title: 'Accueil | Pix',
+    knownViolations:
+      'Known violation: heading-order (competence card h4 right after the h2 section title). Remove test.fail once fixed in mon-pix.',
+  },
   { path: '/campagnes', title: "J'ai un code | Pix" },
   { path: '/certifications', title: 'Certifications | Pix' },
   { path: '/competences', title: 'Compétences | Pix' },
@@ -34,13 +39,14 @@ const authenticatedRoutes = [
   { path: '/plan-du-site', title: 'Plan du site | Pix' },
 ];
 
-authenticatedRoutes.forEach(({ path, title }) => {
+authenticatedRoutes.forEach(({ path, title, knownViolations }) => {
   viewports.forEach((viewport) => {
     test(`check a11y for route ${path} (${viewportLabel(viewport)})`, async ({
       pixAppUserContext,
     }: {
       pixAppUserContext: BrowserContext;
     }) => {
+      test.fail(Boolean(knownViolations), knownViolations);
       const page = await pixAppUserContext.newPage();
       await expectPageToBeAccessible(page, { path, title, viewport });
     });
