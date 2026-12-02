@@ -393,6 +393,39 @@ describe('Acceptance | Controller | answer-controller-save', function () {
       });
     });
 
+    context('when the challenge relationship is null', function () {
+      it('should return 400 HTTP status code', async function () {
+        // given
+        const options = {
+          method: 'POST',
+          url: '/api/answers',
+          headers: generateAuthenticatedUserRequestHeaders({ userId }),
+          payload: {
+            data: {
+              type: 'answers',
+              attributes: {
+                value: correctAnswer,
+                result: null,
+                'result-details': null,
+                timeout: null,
+                'focused-out': false,
+              },
+              relationships: {
+                assessment: { data: { type: 'assessments', id: insertedAssessmentId } },
+                challenge: { data: null },
+              },
+            },
+          },
+        };
+
+        // when
+        const response = await server.inject(options);
+
+        // then
+        expect(response.statusCode).to.equal(400);
+      });
+    });
+
     context('when the answer is empty and has timed out', function () {
       beforeEach(async function () {
         // given
