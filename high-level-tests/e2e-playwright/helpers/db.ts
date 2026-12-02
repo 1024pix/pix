@@ -53,6 +53,34 @@ export async function buildFreshPixAppUser(
     knex,
   );
 }
+export async function buildOrganizationLearner({
+  firstName,
+  lastName,
+  nationalStudentId,
+  birthdate,
+  isDisabled = false,
+  organizationId,
+}: {
+  firstName: string;
+  lastName: string;
+  birthdate: string;
+  nationalStudentId: string;
+  isDisabled?: boolean;
+  organizationId: number;
+}) {
+  const organizationLearnerId = await createOrganizationLearnerInDB(
+    {
+      firstName,
+      lastName,
+      nationalStudentId,
+      birthdate,
+      isDisabled,
+      organizationId,
+    },
+    knex,
+  );
+  return organizationLearnerId;
+}
 
 export async function buildExistingOrganizationLearner({
   firstName,
