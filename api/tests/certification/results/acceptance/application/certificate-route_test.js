@@ -931,77 +931,177 @@ describe('Certification | Results | Acceptance | Application | Certification', f
     });
 
     context('when the session version is V3', function () {
-      it('should return HTTP status 200', async function () {
-        // given
-        const adminIsManagingStudent = databaseBuilder.factory.buildUser.withRawPassword();
-
-        const organization = databaseBuilder.factory.buildOrganization({ type: 'SCO', isManagingStudents: true });
-        databaseBuilder.factory.buildMembership({
-          organizationId: organization.id,
-          userId: adminIsManagingStudent.id,
-          organizationRole: Membership.roles.ADMIN,
+      context('FT readNewCertificationResults disabled', function () {
+        beforeEach(async function () {
+          await useFeatureToggle('readNewCertificationResults', false);
         });
 
-        const student = databaseBuilder.factory.buildUser.withRawPassword();
-        const organizationLearner = databaseBuilder.factory.buildOrganizationLearner({
-          organizationId: organization.id,
-          division: 'aDivision',
-          userId: student.id,
+        it('should return HTTP status 200', async function () {
+          // given
+          const adminIsManagingStudent = databaseBuilder.factory.buildUser.withRawPassword();
+
+          const organization = databaseBuilder.factory.buildOrganization({ type: 'SCO', isManagingStudents: true });
+          databaseBuilder.factory.buildMembership({
+            organizationId: organization.id,
+            userId: adminIsManagingStudent.id,
+            organizationRole: Membership.roles.ADMIN,
+          });
+
+          const student = databaseBuilder.factory.buildUser.withRawPassword();
+          const organizationLearner = databaseBuilder.factory.buildOrganizationLearner({
+            organizationId: organization.id,
+            division: 'aDivision',
+            userId: student.id,
+          });
+
+          const session = databaseBuilder.factory.buildSession({
+            version: AlgorithmEngineVersion.V3,
+            publishedAt: new Date(),
+          });
+
+          const candidate = databaseBuilder.factory.buildCertificationCandidate({
+            organizationLearnerId: organizationLearner.id,
+            userId: student.id,
+            sessionId: session.id,
+          });
+
+          const certificationCourse = databaseBuilder.factory.buildCertificationCourse({
+            userId: candidate.userId,
+            sessionId: session.id,
+            isPublished: true,
+          });
+
+          const assessment = databaseBuilder.factory.buildAssessment({
+            userId: candidate.userId,
+            certificationCourseId: certificationCourse.id,
+            type: Assessment.types.CERTIFICATION,
+            state: 'completed',
+          });
+
+          databaseBuilder.factory.buildAssessmentResult.last({
+            certificationCourseId: certificationCourse.id,
+            assessmentId: assessment.id,
+            status: AssessmentResult.status.VALIDATED,
+            pixScore: 123,
+            reachedMeshIndex: 1,
+          });
+
+          await databaseBuilder.commit();
+
+          const server = await getServer();
+
+          const options = {
+            method: 'GET',
+            url: `/api/organizations/${organization.id}/certification-attestations?division=aDivision&isFrenchDomainExtension=true&lang=fr`,
+            headers: generateAuthenticatedUserRequestHeaders({ userId: adminIsManagingStudent.id }),
+          };
+
+          // when
+          const response = await server.inject(options);
+
+          // then
+          expect(response.statusCode).to.equal(200);
+          expect(response.rawPayload).to.be.instanceOf(Buffer);
+          expect(response.headers['content-type']).to.equal('application/pdf');
+          expect(response.headers['content-disposition']).to.equal(
+            `attachment; filename=${organizationLearner.division.toLowerCase()}-certification-pix-${dayjs(session.publishedAt).format('YYYYMMDD')}.pdf`,
+          );
+          expect(response.file).not.to.be.null;
+        });
+      });
+
+      context('FT readNewCertificationResults enabled', function () {
+        beforeEach(async function () {
+          await useFeatureToggle('readNewCertificationResults', true);
         });
 
-        const session = databaseBuilder.factory.buildSession({
-          version: AlgorithmEngineVersion.V3,
-          publishedAt: new Date(),
+        it('should return HTTP status 200 and a PDF built from the certification results', async function () {
+          // given
+          const adminIsManagingStudent = databaseBuilder.factory.buildUser.withRawPassword();
+
+          const organization = databaseBuilder.factory.buildOrganization({ type: 'SCO', isManagingStudents: true });
+          databaseBuilder.factory.buildMembership({
+            organizationId: organization.id,
+            userId: adminIsManagingStudent.id,
+            organizationRole: Membership.roles.ADMIN,
+          });
+
+          const student = databaseBuilder.factory.buildUser.withRawPassword();
+          const organizationLearner = databaseBuilder.factory.buildOrganizationLearner({
+            organizationId: organization.id,
+            division: 'aDivision',
+            userId: student.id,
+          });
+
+          const session = databaseBuilder.factory.buildSession({
+            version: AlgorithmEngineVersion.V3,
+            publishedAt: new Date(),
+          });
+
+          const candidate = databaseBuilder.factory.buildCertificationCandidate({
+            organizationLearnerId: organizationLearner.id,
+            userId: student.id,
+            sessionId: session.id,
+          });
+
+          const certificationCourse = databaseBuilder.factory.buildCertificationCourse({
+            userId: candidate.userId,
+            sessionId: session.id,
+            isPublished: true,
+            version: AlgorithmEngineVersion.V3,
+          });
+
+          const assessment = databaseBuilder.factory.buildAssessment({
+            userId: candidate.userId,
+            certificationCourseId: certificationCourse.id,
+            type: Assessment.types.CERTIFICATION,
+            state: 'completed',
+          });
+
+          databaseBuilder.factory.buildAssessmentResult.last({
+            certificationCourseId: certificationCourse.id,
+            assessmentId: assessment.id,
+            status: AssessmentResult.status.VALIDATED,
+            pixScore: 123,
+            reachedMeshIndex: 1,
+          });
+
+          const certificationResult = databaseBuilder.factory.buildCertificationResult({
+            status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+            framework: Frameworks.CORE,
+            pixScore: 123,
+            reachedMeshIndex: 1,
+            deliveredAt: session.publishedAt,
+          });
+          databaseBuilder.factory.buildUserCertificationResult({
+            certificationResultId: certificationResult.id,
+            userId: student.id,
+            sessionId: session.id,
+            certificationCourseId: certificationCourse.id,
+            organizationLearnerId: organizationLearner.id,
+          });
+
+          await databaseBuilder.commit();
+
+          const server = await getServer();
+
+          const options = {
+            method: 'GET',
+            url: `/api/organizations/${organization.id}/certification-attestations?division=aDivision&isFrenchDomainExtension=true&lang=fr`,
+            headers: generateAuthenticatedUserRequestHeaders({ userId: adminIsManagingStudent.id }),
+          };
+
+          // when
+          const response = await server.inject(options);
+
+          // then
+          expect(response.statusCode).to.equal(200);
+          expect(response.rawPayload).to.be.instanceOf(Buffer);
+          expect(response.headers['content-type']).to.equal('application/pdf');
+          expect(response.headers['content-disposition']).to.equal(
+            `attachment; filename=${organizationLearner.division.toLowerCase()}-certification-pix-${dayjs(session.publishedAt).format('YYYYMMDD')}.pdf`,
+          );
         });
-
-        const candidate = databaseBuilder.factory.buildCertificationCandidate({
-          organizationLearnerId: organizationLearner.id,
-          userId: student.id,
-          sessionId: session.id,
-        });
-
-        const certificationCourse = databaseBuilder.factory.buildCertificationCourse({
-          userId: candidate.userId,
-          sessionId: session.id,
-          isPublished: true,
-        });
-
-        const assessment = databaseBuilder.factory.buildAssessment({
-          userId: candidate.userId,
-          certificationCourseId: certificationCourse.id,
-          type: Assessment.types.CERTIFICATION,
-          state: 'completed',
-        });
-
-        databaseBuilder.factory.buildAssessmentResult.last({
-          certificationCourseId: certificationCourse.id,
-          assessmentId: assessment.id,
-          status: AssessmentResult.status.VALIDATED,
-          pixScore: 123,
-          reachedMeshIndex: 1,
-        });
-
-        await databaseBuilder.commit();
-
-        const server = await getServer();
-
-        const options = {
-          method: 'GET',
-          url: `/api/organizations/${organization.id}/certification-attestations?division=aDivision&isFrenchDomainExtension=true&lang=fr`,
-          headers: generateAuthenticatedUserRequestHeaders({ userId: adminIsManagingStudent.id }),
-        };
-
-        // when
-        const response = await server.inject(options);
-
-        // then
-        expect(response.statusCode).to.equal(200);
-        expect(response.rawPayload).to.be.instanceOf(Buffer);
-        expect(response.headers['content-type']).to.equal('application/pdf');
-        expect(response.headers['content-disposition']).to.equal(
-          `attachment; filename=${organizationLearner.division.toLowerCase()}-certification-pix-${dayjs(session.publishedAt).format('YYYYMMDD')}.pdf`,
-        );
-        expect(response.file).not.to.be.null;
       });
     });
   });

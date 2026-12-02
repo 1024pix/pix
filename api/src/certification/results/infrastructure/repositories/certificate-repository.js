@@ -44,17 +44,28 @@ export async function findByDivisionForScoIsManagingStudentsOrganization({ organ
   const mostRecentCertificationsPerOrganizationLearner =
     _filterMostRecentCertificationCoursePerOrganizationLearner(certificationCourseDTOs);
 
-  return await Promise.all(
-    mostRecentCertificationsPerOrganizationLearner
-      .toSorted((a, b) => {
-        const akey = a.lastName + a.firstName;
-        const bkey = b.lastName + b.firstName;
-        return akey > bkey ? 1 : bkey > akey ? -1 : 0;
-      })
-      .map((certificationCourseDTO) => {
-        return _toDomainForCertificationAttestation({ certificationCourseDTO, competenceTree, certifiedBadges: [] });
-      }),
+  const readNewCertificationResults = await featureToggles.get('readNewCertificationResults');
+  const isV3Context = mostRecentCertificationsPerOrganizationLearner.find(
+    ({ algorithmEngineVersion }) => algorithmEngineVersion === AlgorithmEngineVersion.V3,
   );
+
+  const certificates =
+    readNewCertificationResults && isV3Context
+      ? await _findV3CertificatesFromCertificationResults(knexConn, {
+          certificationCourseIds: mostRecentCertificationsPerOrganizationLearner.map(({ id }) => id),
+          competenceTree,
+        })
+      : await Promise.all(
+          mostRecentCertificationsPerOrganizationLearner.map((certificationCourseDTO) =>
+            _toDomainForCertificationAttestation({ certificationCourseDTO, competenceTree, certifiedBadges: [] }),
+          ),
+        );
+
+  return certificates.toSorted((a, b) => {
+    const akey = a.lastName + a.firstName;
+    const bkey = b.lastName + b.firstName;
+    return akey > bkey ? 1 : bkey > akey ? -1 : 0;
+  });
 }
 
 export async function getCertificate({ certificationCourseId, locale }) {
@@ -73,82 +84,12 @@ export async function getCertificate({ certificationCourseId, locale }) {
     (await featureToggles.get('readNewCertificationResults')) &&
     certificationCourse.version === AlgorithmEngineVersion.V3
   ) {
-    const certificationResult = await knexConn('certification_results')
-      .select(
-        'certification_results.id',
-        'firstName',
-        'lastName',
-        'birthdate',
-        'birthplace',
-        'certificationCenter',
-        'deliveredAt',
-        'pixScore',
-        'reachedMeshIndex',
-        'v3EduExternalJuryResult as eduV3ExternalJuryResult',
-        'verificationCode',
-        'algorithmEngineVersion',
-        'startedAt as certificationDate',
-        'framework as certificationFramework',
-        'hasAcquiredClea',
-        'complementary-certification-badges.label',
-        'complementary-certification-badges.imageUrl',
-        'complementary-certification-badges.stickerUrl',
-        'complementary-certification-badges.certificateMessage',
-      )
-      .innerJoin(
-        'user_certification_results',
-        'user_certification_results.certificationResultId',
-        'certification_results.id',
-      )
-      .leftJoin(
-        'complementary-certification-badges',
-        'complementary-certification-badges.id',
-        'certification_results.cleaBadgeId',
-      )
-      .where('user_certification_results.certificationCourseId', certificationCourseId)
-      .andWhere('certification_results.status', CERTIFICATION_RESULT_STATUSES.VALIDATED)
-      .first();
-
-    if (!certificationResult) {
-      return null;
-    }
-
-    const competenceResults = await knexConn('certification_competence_results')
-      .select('competenceId', 'level')
-      .where({ certificationResultId: certificationResult.id });
-
     const competenceTree = await competenceTreeRepository.get({ locale });
-    const competenceCodeById = new Map(
-      competenceTree.areas.flatMap((area) => area.competences.map((competence) => [competence.id, competence.index])),
-    );
-    const competenceMarks = competenceResults.map(
-      ({ competenceId, level }) =>
-        new CompetenceMark({ competenceId, competence_code: competenceCodeById.get(competenceId), level, score: 0 }),
-    );
-
-    const resultCompetenceTree = ResultCompetenceTree.generateTreeFromCompetenceMarks({
+    const [certificate] = await _findV3CertificatesFromCertificationResults(knexConn, {
+      certificationCourseIds: [certificationCourseId],
       competenceTree,
-      competenceMarks,
-      certificationId: certificationCourseId,
-      assessmentResultId: certificationResult.id,
     });
-
-    const acquiredComplementaryCertification = certificationResult.hasAcquiredClea
-      ? new CertifiedBadge({
-          label: certificationResult.label,
-          imageUrl: certificationResult.imageUrl,
-          stickerUrl: certificationResult.stickerUrl,
-          isTemporaryBadge: false,
-          message: certificationResult.certificateMessage,
-        })
-      : null;
-
-    return new Certificate({
-      ...certificationResult,
-      id: certificationCourseId,
-      resultCompetenceTree,
-      acquiredComplementaryCertification,
-    });
+    return certificate ?? null;
   }
 
   const certificationCourseDTO = await _selectCertificationCourseDTOs(knexConn)
@@ -206,6 +147,98 @@ export async function getShareableCertificate({ certificationCourseId, locale })
   const certifiedBadges = await _getCertifiedBadges(knexConn, shareableCertificateDTO.id);
 
   return _toDomainForShareableCertificate({ shareableCertificateDTO, competenceTree, certifiedBadges });
+}
+
+async function _findV3CertificatesFromCertificationResults(knexConn, { certificationCourseIds, competenceTree }) {
+  if (certificationCourseIds.length === 0) {
+    return [];
+  }
+
+  const certificationResults = await knexConn('certification_results')
+    .select(
+      'certification_results.id',
+      'user_certification_results.certificationCourseId',
+      'firstName',
+      'lastName',
+      'birthdate',
+      'birthplace',
+      'certificationCenter',
+      'deliveredAt',
+      'pixScore',
+      'reachedMeshIndex',
+      'v3EduExternalJuryResult as eduV3ExternalJuryResult',
+      'verificationCode',
+      'algorithmEngineVersion',
+      'startedAt as certificationDate',
+      'framework as certificationFramework',
+      'hasAcquiredClea',
+      'complementary-certification-badges.label',
+      'complementary-certification-badges.imageUrl',
+      'complementary-certification-badges.stickerUrl',
+      'complementary-certification-badges.certificateMessage',
+    )
+    .innerJoin(
+      'user_certification_results',
+      'user_certification_results.certificationResultId',
+      'certification_results.id',
+    )
+    .leftJoin(
+      'complementary-certification-badges',
+      'complementary-certification-badges.id',
+      'certification_results.cleaBadgeId',
+    )
+    .whereIn('user_certification_results.certificationCourseId', certificationCourseIds)
+    .andWhere('certification_results.status', CERTIFICATION_RESULT_STATUSES.VALIDATED);
+
+  if (certificationResults.length === 0) {
+    return [];
+  }
+
+  const competenceResults = await knexConn('certification_competence_results')
+    .select('certificationResultId', 'competenceId', 'level')
+    .whereIn(
+      'certificationResultId',
+      certificationResults.map(({ id }) => id),
+    );
+  const competenceResultsByCertificationResultId = Object.groupBy(
+    competenceResults,
+    ({ certificationResultId }) => certificationResultId,
+  );
+
+  const competenceCodeById = new Map(
+    competenceTree.areas.flatMap((area) => area.competences.map((competence) => [competence.id, competence.index])),
+  );
+
+  return certificationResults.map(({ certificationCourseId, ...certificationResult }) => {
+    const competenceMarks = (competenceResultsByCertificationResultId[certificationResult.id] ?? []).map(
+      ({ competenceId, level }) =>
+        new CompetenceMark({ competenceId, competence_code: competenceCodeById.get(competenceId), level, score: 0 }),
+    );
+
+    const resultCompetenceTree = ResultCompetenceTree.generateTreeFromCompetenceMarks({
+      competenceTree,
+      competenceMarks,
+      certificationId: certificationCourseId,
+      assessmentResultId: certificationResult.id,
+    });
+
+    const acquiredComplementaryCertification = certificationResult.hasAcquiredClea
+      ? new CertifiedBadge({
+          label: certificationResult.label,
+          imageUrl: certificationResult.imageUrl,
+          stickerUrl: certificationResult.stickerUrl,
+          isTemporaryBadge: false,
+          message: certificationResult.certificateMessage,
+        })
+      : null;
+
+    return new Certificate({
+      ...certificationResult,
+      id: certificationCourseId,
+      resultCompetenceTree,
+      acquiredComplementaryCertification,
+    });
+  });
 }
 
 function _selectCertificationCourseDTOs(knexConn) {
