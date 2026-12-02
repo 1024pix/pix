@@ -41,6 +41,9 @@ Documents liés :
 - **Règle d'écart** : % de réponses dont la compétence figure dans les 6 réponses précédentes.
   - Non nul : la règle a été levée faute de questions (C11). À lire selon θ : attendu surtout chez les θ faibles (C22).
 - **Questions possibles** : minimum du nombre de questions possibles, par θ.
+  - **Attention** (vérifié dans `flash.js` le 2026-12-02) : ce nombre est **plafonné à 5** (`MAX_NUMBER_OF_RETURNED_CHALLENGES`) ; l'algorithme ne renvoie que les 5 questions de meilleure information parmi celles qui passent les règles.
+  - Lecture : 5 = normal ; 1 à 4 = moins de 5 questions passaient les règles (banque qui s'épuise pour ce θ) ; 0 = passation arrêtée.
+  - Il ne dit pas si les questions servies sont adaptées au candidat : voir la règle d'écart levée et la banque (questions faciles par compétence).
 - **Reproductibilité** : rejouer 5 passations à partir de leur graine ; résultat identique attendu.
 
 ## 3. Indicateurs et tests
@@ -133,6 +136,7 @@ Après le temps 1 (N = 200), pour décider du complément.
 
 ## Changelog
 
+- **2026-12-02** : contrôle « questions possibles » : nombre plafonné à 5 par l'algorithme ; lecture précisée.
 - **2026-12-02** : livrables : rappel des hypothèses en tête du rapport.
 - **2026-12-01** : livrables : résumé en tête des cellules par nombre d'hypothèses en échec.
 - **2026-12-01** : H1.5 informative (décision de l'utilisateur) : hors de la règle d'acceptation et du choix du paramétrage.

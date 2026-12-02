@@ -80,7 +80,7 @@ Fait : étape 1 (fonctions pures A et B) et étape 2 bis (fonctions pures du rap
 
 ```bash
 RA=pix-api-review-pr19188                         # PR #19188
-PLAN=docs/fr/generated/cat_improvement/simulations/plan/configurations/plan-famille-1.json
+PLAN=scripts/simulations/plans/famille-1.json      # dans le conteneur (racine = api/), déployé avec la branche
 SCRIPTS=scripts/simulations                       # chemin dans le conteneur (racine = api/)
 
 # Variables du bucket posées ?
@@ -95,7 +95,7 @@ VERSION_ID=23                                     # décidé le 2026-12-02
 
 # Pour télécharger depuis le bucket (AWS CLI ou équivalent)
 BUCKET=<nom du bucket>
-ENDPOINT=<url du point d'accès S3>
+# endpoint et clés du bucket : profil AWS history-sandbox
 LOCAL=docs/fr/generated/cat_improvement/simulations/resultats/famille-1
 ```
 
@@ -103,9 +103,9 @@ LOCAL=docs/fr/generated/cat_improvement/simulations/resultats/famille-1
 
 ```bash
 # 1. Essai : 3 cellules × 10 passations, au premier plan pour voir les erreurs
-scalingo --app $RA run --size M --file $PLAN \
+scalingo --app $RA run --size M \
   node $SCRIPTS/simulate-capacity-estimation/index.js \
-  --versionId $VERSION_ID --plan /tmp/uploads/plan-famille-1.json --kind essai --smokeTest
+  --versionId $VERSION_ID --plan $PLAN --kind essai --smokeTest
 ESSAI_ID=<UUID affiché au démarrage>
 
 # 2. Contrôles préalables sur l'essai
@@ -118,9 +118,9 @@ scalingo --app $RA run node $SCRIPTS/report-simulations/index.js
 
 # 4. Récupération : manifeste, banque (E2), rapport
 aws s3 cp s3://$BUCKET/simulations/$ESSAI_ID/ $LOCAL/essai/ --recursive \
-  --exclude "passations/*" --endpoint-url $ENDPOINT
-aws s3 cp s3://$BUCKET/analyses/$ANALYSE_ESSAI_ID/ $LOCAL/essai/analyse/ --recursive --endpoint-url $ENDPOINT
-aws s3 cp s3://$BUCKET/rapport/ $LOCAL/rapport/ --recursive --endpoint-url $ENDPOINT
+  --exclude "passations/*" --profile=history-sandbox
+aws s3 cp s3://$BUCKET/analyses/$ANALYSE_ESSAI_ID/ $LOCAL/essai/analyse/ --recursive --profile=history-sandbox
+aws s3 cp s3://$BUCKET/rapport/ $LOCAL/rapport/ --recursive --profile=history-sandbox
 ```
 
 - **À lire après l'essai** : durée par passation (pour choisir la taille et `--workers`), `banque.json` (questions faciles dans au moins 7 compétences), contrôles préalables, courbes de pente (pour fixer c).
@@ -129,16 +129,16 @@ aws s3 cp s3://$BUCKET/rapport/ $LOCAL/rapport/ --recursive --endpoint-url $ENDP
 
 ```bash
 # 1. Temps 1 : passations 0 à 200, en arrière-plan
-scalingo --app $RA run --detached --size XL --file $PLAN \
+scalingo --app $RA run --detached --size M \
   node $SCRIPTS/simulate-capacity-estimation/index.js \
-  --versionId $VERSION_ID --plan /tmp/uploads/plan-famille-1.json --kind temps-1 --from 0 --to 200
+  --versionId $VERSION_ID --plan $PLAN --kind temps-1 --from 0 --to 200
 scalingo --app $RA logs -f                      # UUID du lancement et avancement
 TEMPS_1_ID=<UUID>
 
 # 1 bis. Si le conteneur s'arrête : reprise sous le même UUID
-scalingo --app $RA run --detached --size XL --file $PLAN \
+scalingo --app $RA run --detached --size M \
   node $SCRIPTS/simulate-capacity-estimation/index.js \
-  --versionId $VERSION_ID --plan /tmp/uploads/plan-famille-1.json --kind temps-1 --from 0 --to 200 \
+  --versionId $VERSION_ID --plan $PLAN --kind temps-1 --from 0 --to 200 \
   --resumeSimulationId $TEMPS_1_ID
 
 # 2. Analyse intermédiaire : cellules indécises
@@ -147,9 +147,9 @@ scalingo --app $RA run --detached --size L \
 ANALYSE_INTERMEDIAIRE_ID=<UUID>
 
 # 3. Temps 2 : complément à 500 passations pour ces cellules seulement
-scalingo --app $RA run --detached --size XL --file $PLAN \
+scalingo --app $RA run --detached --size M \
   node $SCRIPTS/simulate-capacity-estimation/index.js \
-  --versionId $VERSION_ID --plan /tmp/uploads/plan-famille-1.json --kind temps-2 --from 200 --to 500 \
+  --versionId $VERSION_ID --plan $PLAN --kind temps-2 --from 200 --to 500 \
   --fromAnalysisId $ANALYSE_INTERMEDIAIRE_ID
 TEMPS_2_ID=<UUID>
 
@@ -160,8 +160,8 @@ scalingo --app $RA run --detached --size L \
 ANALYSE_FINALE_ID=<UUID>
 
 # 5. Récupération des résultats (JSON, page HTML) et du rapport
-aws s3 cp s3://$BUCKET/analyses/$ANALYSE_FINALE_ID/ $LOCAL/finale/ --recursive --endpoint-url $ENDPOINT
-aws s3 cp s3://$BUCKET/rapport/ $LOCAL/rapport/ --recursive --endpoint-url $ENDPOINT
+aws s3 cp s3://$BUCKET/analyses/$ANALYSE_FINALE_ID/ $LOCAL/finale/ --recursive --profile=history-sandbox
+aws s3 cp s3://$BUCKET/rapport/ $LOCAL/rapport/ --recursive --profile=history-sandbox
 ```
 
 - **Après l'analyse finale** : reporter la synthèse et `ANALYSE_FINALE_ID` dans la fiche de la famille 1 ; la famille 2 citera cet UUID (`referenceAnalysisId`).
@@ -195,7 +195,7 @@ aws s3 cp s3://$BUCKET/rapport/ $LOCAL/rapport/ --recursive --endpoint-url $ENDP
   - questions chargées **une fois** ; pas de requête en base par passation.
 - **Aucun résultat conservé sur la review app** (décidé le 2026-11-30) : ni fichier sur le disque du conteneur, ni table en base.
   - Passations, banque, résultats d'analyse : produits en mémoire et envoyés **en flux** directement sur le bucket S3.
-  - Seule entrée sur le disque : le fichier de plan envoyé par `scalingo run --file` (`/tmp/uploads/`), lu au démarrage.
+  - Seule entrée sur le disque : le fichier de plan, déployé avec l'API (`api/scripts/simulations/plans/`), lu au démarrage.
 - **Aucune écriture de version en base** : la configuration de la famille 1 remplace en mémoire celle de la version chargée (partie A).
   - Le usecase ne se sert de la version que pour sa configuration et son identifiant (questions calibrées) : vérifié.
   - Évite C19 (paramètres perdus par l'admin) et la copie des tables de la version.
@@ -249,8 +249,10 @@ aws s3 cp s3://$BUCKET/rapport/ $LOCAL/rapport/ --recursive --endpoint-url $ENDP
   - Pour retirer `questionNumberToPickFromSkillList` (C20) : `"questionNumberToPickFromSkillList": null` dans le fichier, traduit par « clé supprimée ».
 - `grid` : chaque clé est une liste de valeurs ou un intervalle `{ from, to, step }` ; une clé peut être un paramètre de l'algorithme (ex. `challengesBetweenSameCompetence: [5, 6]`) : plus besoin d'une version par valeur (lève C6).
 - Le numéro de passation (`--from`, `--to`) et l'analyse intermédiaire qui donne les cellules à compléter (`--fromAnalysisId`) restent des paramètres de ligne de commande : le même fichier sert au temps 1 et au temps 2.
-- Sur la review app : `scalingo run --file plan-famille-1.json …` (fichier déposé dans `/tmp/uploads/`).
-- Le fichier est versionné avec les plans (`simulations/plan/configurations/`) et relu par l'analyse pour connaître les cellules attendues.
+- Sur la review app : `--plan scripts/simulations/plans/famille-1.json` ; le fichier est déployé avec l'API.
+  - **Pas de `--file`** (constaté le 2026-12-02) : Scalingo refuse `--detached` avec `--file` ; le plan est donc versionné dans l'API.
+- Le fichier est versionné dans `api/scripts/simulations/plans/` (déplacé le 2026-12-02, contenu et empreinte inchangés) ; une copie est déposée avec chaque lancement (`plan.json`) et relue par l'analyse.
+  - Un test (`tests/scripts/unit/simulations/plans_test.js`) vérifie qu'il se lit et donne les 290 cellules.
 
 ### 3.2 Fonctions pures
 
@@ -323,7 +325,7 @@ aws s3 cp s3://$BUCKET/rapport/ $LOCAL/rapport/ --recursive --endpoint-url $ENDP
   - Un lot interrompu n'est pas déposé : il est recalculé à la reprise.
   - **Reprise** (`--resumeSimulationId`) : le script liste les fichiers déjà déposés sous ce lancement et ne recalcule pas ceux qui existent.
   - `manifest.json`, `plan.json` (copie du fichier de plan) et `banque.json` sont déposés sous `simulations/<simulationId>/`.
-- **Lancement :** `scalingo --app <review app> run --detached --size <taille> --file plan-famille-1.json node scripts/simulations/simulate-capacity-estimation/index.js --versionId <id> --plan /tmp/uploads/plan-famille-1.json --kind temps-1 --from 0 --to 200`.
+- **Lancement :** `scalingo --app <review app> run --detached --size <taille> node scripts/simulations/simulate-capacity-estimation/index.js --versionId <id> --plan scripts/simulations/plans/famille-1.json --kind temps-1 --from 0 --to 200`.
   - Le script affiche l'UUID du lancement dès le démarrage, et le dépose dans le manifeste.
 - **Résultats de l'analyse** : déposés sous `analyses/<analysisId>/` (voir la partie C).
 - **Récupération en local** : téléchargement des seuls fichiers d'analyse (JSON, page HTML) depuis le bucket, avec l'outil de son choix ; copie vers `resultats/famille-1/`.
@@ -482,7 +484,7 @@ Décidé le 2026-12-01 : JSON et page HTML sur le bucket.
 - **Étape 1 faite (2026-12-01)** : fonctions pures des parties A et B, et leurs tests (37 tests mocha, lint passé).
   - Code : `api/scripts/simulations/simulate-capacity-estimation/` (`configuration.js`, `seeded-random.js`, `pickers.js`, `cells.js`, `passation-record.js`, `bank-summary.js`, `simulate-passation.js`).
   - Tests : `api/tests/scripts/unit/simulations/simulate-capacity-estimation/`.
-  - Plan de simulation de la famille 1 : `plan/configurations/plan-famille-1.json` (avec `questionNumberToPickFromSkillList: null`, pour l'absence de questions imposées).
+  - Plan de simulation de la famille 1 : `api/scripts/simulations/plans/famille-1.json` (déplacé le 2026-12-02 ; d'abord `plan/configurations/plan-famille-1.json`) (avec `questionNumberToPickFromSkillList: null`, pour l'absence de questions imposées).
 - **Écarts au plan (étape 1)** :
   - **ajout de `simulatePassation`** : une passation = graines, tirages et appel du usecase avec les dépendances factices ; c'est elle que teste le rejeu (avec le garde-fou sur `Math.random`) ;
   - **ajouts de petites fonctions** : `expandRange`, `hashToUint32` (FNV-1a), `buildStreamSeed` (une graine par flux : réponses, choix des questions), `computeSuccessProbability`, `pickBinaryTreeIndex`, `toBankEntry`, `toDifficultyBandStart` ;
@@ -557,6 +559,8 @@ Décidé le 2026-12-01 :
 
 ## Changelog
 
+- **2026-12-02** : plan de la famille 1 déplacé dans `api/scripts/simulations/plans/famille-1.json` (Scalingo refuse `--detached` avec `--file`) ; commandes sans `--file`, taille M.
+- **2026-12-02** : commandes de récupération : profil AWS `history-sandbox` au lieu de `--endpoint-url`.
 - **2026-12-02** : étape 4 faite : lecture des passations, caractéristiques, contrôles préalables, manifeste d'analyse ; `jstat` et reproductibilité reportés.
 - **2026-12-02** : étape 2 bis faite : rapport déposé sur le bucket, à la main et en fin de lancement de simulation.
 - **2026-12-02** : variables du bucket et version 23 en place sur la review app ; déploiement prévu à la fin.

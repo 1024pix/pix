@@ -73,7 +73,16 @@ Documents liés :
 | E6 | Analyse finale ([plan d'analyse](plan-analyse-famille-1.md)) | — | Résultats de la famille 1 |
 
 - **Identifiants** (décidé le 2026-12-01) : chaque lancement de simulation (E1, E3, E5) et chaque lancement d'analyse (E4, E6) reçoit un UUID ; les étapes se relient par ces UUID (E5 cite l'analyse E4, E6 cite les lancements E3 et E5). Le rapport des simulations et des résultats les liste tous (voir le [plan de code](plan-code-famille-1.md), sections 4.5 et 4.6).
-- **Durée** : estimée à l'étape E1 ; à reporter ici avant E3.
+- **Durée** (mesurée à l'essai E1 le 2026-12-02, lancement `0deea100-722d-44eb-8b94-30dbbb46d40f`, version 23) : 0,8 à 1 s par lot de 10 passations, soit ≈ 87 ms par passation sur un cœur.
+  - Temps 1 (58 000 passations) ≈ 1 h 25 ; temps 2 (≤ 87 000) ≤ 2 h 05 ; sans parallélisme.
+  - Décision proposée : temps 1 lancé sans attendre l'étape 5 (parallélisme), en `--size M`, avec `--batchSize 100` pour limiter la perte en cas d'arrêt.
+- **Résultats de E1 et E2** (2026-12-02, essai `0deea100-722d-44eb-8b94-30dbbb46d40f`, analyse `4e57685a-8fe5-48cc-8ce9-40c833a4a856`) :
+  - E1 : 30 passations, aucune erreur ; 20 réponses partout ; règle d'écart jamais levée ; 5 questions possibles au minimum pour chaque θ ; aucune incohérence dans le rapport.
+  - E2 : banque de la version 23 = 3 176 questions, 16 compétences, difficultés de −4,38 à 9,85 (médiane 1,15).
+    - **Aucune question sous −4,38** : les candidats de θ = −7 à −5 n'ont pas de question à leur niveau ; leur estimation repose sur une suite d'échecs.
+    - **C22 non tenu au sens strict** : questions de difficulté ≤ −3 dans 6 compétences seulement (23 questions) ; ≤ −2 : 133 questions dans 15 compétences. Sans effet visible dans l'essai (règle d'écart jamais levée à θ = −7).
+    - À surveiller au temps 1 : H1.1 et H1.2 pour θ de −7 à −5 (biais possible vers le haut, limite de la banque).
+  - Décision : passage au temps 1 (E3).
 - **Arrêt** : si E1 ou E2 révèle un problème (passations de moins de 20 questions, manque de questions faciles), on revoit la configuration avant E3.
 
 ## 4. Ce qu'on enregistre
@@ -100,6 +109,8 @@ Documents liés :
 
 ## Changelog
 
+- **2026-12-02** : résultats de E1 et E2 ; banque de la version 23 sans question sous −4,38 ; passage au temps 1.
+- **2026-12-02** : durée mesurée à l'essai E1 (≈ 87 ms par passation) ; estimation des temps 1 et 2.
 - **2026-12-02** : « seau » remplacé par « bucket ».
 - **2026-12-01** : zone de H1.5 (|θ − départ| < 5) : filtre de l'analyse, sans changement de la grille.
 - **2026-12-01** : UUID par lancement de simulation et d'analyse ; liens entre étapes par UUID.
