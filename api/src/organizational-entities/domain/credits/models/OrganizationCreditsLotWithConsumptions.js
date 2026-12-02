@@ -6,7 +6,7 @@ export const STATUSES = {
   EXPIRED: 'EXPIRED',
 };
 
-export class OrganizationCreditsLot {
+export class OrganizationCreditsLotWithConsumptions {
   /**
    * @param {Object} params
    * @param {number} params.id

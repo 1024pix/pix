@@ -1,4 +1,4 @@
-import { OrganizationCreditsLot } from '../../../../../src/organizational-entities/domain/credits/read-models/OrganizationCreditsLot.js';
+import { OrganizationCreditsLotWithConsumptions } from '../../../../../src/organizational-entities/domain/credits/models/OrganizationCreditsLotWithConsumptions.js';
 
 const buildOrganizationCreditsLot = function ({
   id = 1234,
@@ -8,7 +8,7 @@ const buildOrganizationCreditsLot = function ({
   reference = 'TEST',
   consumptions = [],
 } = {}) {
-  return new OrganizationCreditsLot({
+  return new OrganizationCreditsLotWithConsumptions({
     id,
     count,
     activationDate,

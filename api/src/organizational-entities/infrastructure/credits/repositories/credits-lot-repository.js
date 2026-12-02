@@ -1,7 +1,7 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { CreditsLot } from '../../../domain/credits/models/CreditsLot.js';
 import { CreditsLotBalance } from '../../../domain/credits/models/CreditsLotBalance.js';
-import { OrganizationCreditsLot } from '../../../domain/credits/read-models/OrganizationCreditsLot.js';
+import { OrganizationCreditsLotWithConsumptions } from '../../../domain/credits/models/OrganizationCreditsLotWithConsumptions.js';
 
 const findByOrganizationIdForUpdate = async function ({ organizationId }) {
   const knexConn = DomainTransaction.getConnection();
@@ -96,7 +96,7 @@ function _toDomain(rawCreditsLot) {
 /**
  * @param {Object} params
  * @param {number} params.organizationId
- * @returns {Promise<Array<OrganizationCreditsLot>>}
+ * @returns {Promise<Array<OrganizationCreditsLotWithConsumptions>>}
  */
 const findAllWithConsumptionsByOrganizationId = async function ({ organizationId }) {
   const knexConn = DomainTransaction.getConnection();
@@ -143,7 +143,7 @@ const findAllWithConsumptionsByOrganizationId = async function ({ organizationId
 
   return lots.map(
     (lot) =>
-      new OrganizationCreditsLot({
+      new OrganizationCreditsLotWithConsumptions({
         ...lot,
         consumptions: consumptionsByLotId[lot.id] ?? [],
       }),
