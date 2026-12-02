@@ -65,6 +65,10 @@ export default class Entrance extends Route {
       const error = get(err, 'errors[0]', {});
       campaignParticipation.deleteRecord();
 
+      if (error.code === 'NO_CREDIT_AVAILABLE') {
+        return this.router.replaceWith('campaigns.archived-error', campaign.code);
+      }
+
       if (error.status == 422) {
         this.campaignStorage.set(campaign.code, 'participantExternalId', null);
         this.campaignStorage.set(campaign.code, 'error', error.detail);
