@@ -6,49 +6,7 @@ import {
   withChallengesConfiguration,
 } from '../../../../../scripts/simulations/simulate-capacity-estimation/configuration.js';
 import { simulatePassation } from '../../../../../scripts/simulations/simulate-capacity-estimation/simulate-passation.js';
-import { CalibratedChallenge } from '../../../../../src/certification/evaluation/domain/models/CalibratedChallenge.js';
-import { CalibratedChallengeSkill } from '../../../../../src/certification/evaluation/domain/models/CalibratedChallengeSkill.js';
-
-const NUMBER_OF_COMPETENCES = 8;
-const CHALLENGES_PER_COMPETENCE = 8;
-
-const FAMILY_1_OVERRIDES = {
-  maximumAssessmentLength: 20,
-  challengesBetweenSameCompetence: 6,
-  limitToOneQuestionPerTube: false,
-  enablePassageByAllCompetences: false,
-  defaultProbabilityToPickChallenge: 51,
-  questionNumberToPickFromSkillList: null,
-};
-
-const VERSION_CONFIGURATION = {
-  maximumAssessmentLength: 32,
-  challengesBetweenSameCompetence: 2,
-  limitToOneQuestionPerTube: true,
-  enablePassageByAllCompetences: true,
-  variationPercent: 0.5,
-  defaultCandidateCapacity: -3,
-  defaultProbabilityToPickChallenge: 51,
-};
-
-function buildChallengeBank() {
-  return Array.from({ length: NUMBER_OF_COMPETENCES * CHALLENGES_PER_COMPETENCE }, (_, challengeIndex) => {
-    const competenceIndex = challengeIndex % NUMBER_OF_COMPETENCES;
-    return new CalibratedChallenge({
-      id: `challenge${challengeIndex}`,
-      difficulty: -6 + (12 * challengeIndex) / (NUMBER_OF_COMPETENCES * CHALLENGES_PER_COMPETENCE),
-      discriminant: 1 + (challengeIndex % 3) * 0.3,
-      blindnessCompatibility: 'OK',
-      colorBlindnessCompatibility: 'OK',
-      skill: new CalibratedChallengeSkill({
-        id: `skill${challengeIndex}`,
-        name: `@skill${challengeIndex}`,
-        competenceId: `competence${competenceIndex}`,
-        tubeId: `tube${challengeIndex}`,
-      }),
-    });
-  });
-}
+import { buildChallengeBank, FAMILY_1_OVERRIDES, VERSION_CONFIGURATION } from '../helpers/simulation-fixtures.js';
 
 function buildCellVersion(cell) {
   const challengesConfiguration = buildChallengesConfiguration({
