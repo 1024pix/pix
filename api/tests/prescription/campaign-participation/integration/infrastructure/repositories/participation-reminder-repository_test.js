@@ -4,6 +4,7 @@ import sinon from 'sinon';
 import { UserToRemind } from '../../../../../../src/prescription/campaign-participation/domain/read-models/UserToRemind.js';
 import * as participationReminderRepository from '../../../../../../src/prescription/campaign-participation/infrastructure/repositories/participation-reminder-repository.js';
 import { CampaignParticipationStatuses } from '../../../../../../src/prescription/shared/domain/constants.ts';
+import { OrganizationLearnerParticipationStatuses } from '../../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
 import { ORGANIZATION_FEATURE } from '../../../../../../src/shared/constants.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 
@@ -285,6 +286,278 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
 
       // when
       const participants = await participationReminderRepository.findCampaignParticipantsToRemind({
+        currentDate: new Date('2026-01-15'),
+      });
+
+      // then
+      expect(participants).to.be.empty;
+    });
+  });
+
+  describe('#findCombinedCourseParticipantsToRemind', function () {
+    let featureId;
+    let organizationId;
+    let user;
+    let organizationLearner;
+    let combinedCourseId;
+
+    beforeEach(async function () {
+      featureId = databaseBuilder.factory.buildFeature(ORGANIZATION_FEATURE.PARTICIPATION_REMINDER).id;
+      organizationId = databaseBuilder.factory.buildOrganization().id;
+      databaseBuilder.factory.buildOrganizationFeature({ organizationId, featureId });
+      user = databaseBuilder.factory.buildUser({ firstName: 'Lili', lastName: 'Lala', email: 'lili@example.net' });
+      organizationLearner = databaseBuilder.factory.buildOrganizationLearner({
+        organizationId,
+        userId: user.id,
+      });
+      combinedCourseId = 1;
+
+      await databaseBuilder.commit();
+
+      sinon.useFakeTimers({
+        now: new Date('2023-01-15'),
+        toFake: ['Date'],
+      });
+    });
+
+    it('should return participants with a started participation created between 5 and 11 days ago in an organization with the feature', async function () {
+      // given
+      databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
+        combinedCourseId,
+        organizationLearnerId: organizationLearner.id,
+        status: OrganizationLearnerParticipationStatuses.STARTED,
+        createdAt: new Date('2026-01-14'),
+      });
+
+      databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
+        combinedCourseId,
+        organizationLearnerId: organizationLearner.id,
+        status: OrganizationLearnerParticipationStatuses.STARTED,
+        createdAt: new Date('2026-01-08'),
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
+        currentDate: new Date('2026-01-15'),
+      });
+
+      // then
+      expect(participants).to.deep.equal([
+        new UserToRemind({ id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email }),
+      ]);
+    });
+
+    it('should not return participants whose participation belongs to an organization without the feature, even if they are learners of another organization with the feature', async function () {
+      // given
+      const userId = databaseBuilder.factory.buildUser().id;
+
+      const organizationWithFeatureId = databaseBuilder.factory.buildOrganization().id;
+      databaseBuilder.factory.buildOrganizationFeature({ organizationId: organizationWithFeatureId, featureId });
+      const withOrgaFeatureLearner = databaseBuilder.factory.buildOrganizationLearner({
+        organizationId: organizationWithFeatureId,
+        userId,
+      });
+      const withOrgaFeatureCampaignId = databaseBuilder.factory.buildCampaign({
+        organizationId: organizationWithFeatureId,
+      }).id;
+      databaseBuilder.factory.buildCampaignParticipation({
+        campaignId: withOrgaFeatureCampaignId,
+        userId,
+        organizationLearnerId: withOrgaFeatureLearner.id,
+        status: CampaignParticipationStatuses.STARTED,
+        createdAt: new Date('2026-01-14'),
+      });
+
+      const organizationWithoutFeatureId = databaseBuilder.factory.buildOrganization().id;
+      const organizationLearnerId = databaseBuilder.factory.buildOrganizationLearner({
+        organizationId: organizationWithoutFeatureId,
+        userId,
+      }).id;
+      const campaignId = databaseBuilder.factory.buildCampaign({ organizationId: organizationWithoutFeatureId }).id;
+      databaseBuilder.factory.buildCampaignParticipation({
+        campaignId,
+        userId,
+        organizationLearnerId,
+        status: CampaignParticipationStatuses.STARTED,
+        createdAt: new Date('2026-01-08'),
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
+        currentDate: new Date('2026-01-15'),
+      });
+
+      // then
+      expect(participants).to.be.empty;
+    });
+
+    it('should not return participants of an organization without the feature', async function () {
+      // given
+      const otherOrganizationId = databaseBuilder.factory.buildOrganization().id;
+      const otherOrganizationLearnerId = databaseBuilder.factory.buildOrganizationLearner({
+        organizationId: otherOrganizationId,
+      }).id;
+      databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
+        combinedCourseId,
+        organizationLearnerId: otherOrganizationLearnerId,
+        status: OrganizationLearnerParticipationStatuses.STARTED,
+        createdAt: new Date('2026-01-08'),
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
+        currentDate: new Date('2026-01-15'),
+      });
+
+      // then
+      expect(participants).to.be.empty;
+    });
+
+    it('should not return participants with a COMPLETED participation', async function () {
+      // given
+      databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
+        combinedCourseId,
+        organizationLearnerId: organizationLearner.id,
+        status: OrganizationLearnerParticipationStatuses.COMPLETED,
+        createdAt: new Date('2026-01-08'),
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
+        currentDate: new Date('2026-01-15'),
+      });
+
+      // then
+      expect(participants).to.be.empty;
+    });
+
+    it('should not return participants with a deleted participation', async function () {
+      // given
+      databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
+        combinedCourseId,
+        organizationLearnerId: organizationLearner.id,
+        status: OrganizationLearnerParticipationStatuses.STARTED,
+        createdAt: new Date('2026-01-08'),
+        deletedAt: new Date(),
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
+        currentDate: new Date('2026-01-15'),
+      });
+
+      // then
+      expect(participants).to.be.empty;
+    });
+
+    it('should not return participants whose organization learner is deleted', async function () {
+      // given
+      const deletedOrganizationLearnerId = databaseBuilder.factory.buildOrganizationLearner({
+        organizationId,
+        deletedAt: new Date(),
+      }).id;
+      databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
+        combinedCourseId,
+        organizationLearnerId: deletedOrganizationLearnerId,
+        status: OrganizationLearnerParticipationStatuses.STARTED,
+        createdAt: new Date('2026-01-08'),
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
+        currentDate: new Date('2026-01-15'),
+      });
+
+      // then
+      expect(participants).to.be.empty;
+    });
+
+    it('should not return participants with a participation created less than 5 days ago', async function () {
+      // given
+      databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
+        combinedCourseId,
+        organizationLearnerId: organizationLearner.id,
+        status: OrganizationLearnerParticipationStatuses.STARTED,
+        createdAt: new Date('2026-01-11'),
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
+        currentDate: new Date('2026-01-15'),
+      });
+
+      // then
+      expect(participants).to.be.empty;
+    });
+
+    it('should not return participants with a participation created more than 11 days ago', async function () {
+      // given
+      databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
+        combinedCourseId,
+        organizationLearnerId: organizationLearner.id,
+        status: OrganizationLearnerParticipationStatuses.STARTED,
+        createdAt: new Date('2026-01-03'),
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
+        currentDate: new Date('2026-01-15'),
+      });
+
+      // then
+      expect(participants).to.be.empty;
+    });
+
+    it('should not return users without email', async function () {
+      // given
+      const userWithoutEmail = databaseBuilder.factory.buildUser({ email: null });
+      const learnerWithoutEmail = databaseBuilder.factory.buildOrganizationLearner({
+        userId: userWithoutEmail.id,
+        organizationId,
+      });
+      databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
+        combinedCourseId,
+        organizationLearnerId: learnerWithoutEmail.id,
+        status: OrganizationLearnerParticipationStatuses.STARTED,
+        createdAt: new Date('2026-01-08'),
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
+        currentDate: new Date('2026-01-15'),
+      });
+
+      // then
+      expect(participants).to.be.empty;
+    });
+
+    it('should not return disabled learners', async function () {
+      // given
+      const otherUser = databaseBuilder.factory.buildUser();
+      const disabledLearner = databaseBuilder.factory.buildOrganizationLearner({
+        userId: otherUser.id,
+        organizationId,
+        isDisabled: true,
+      });
+      databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
+        combinedCourseId,
+        organizationLearnerId: disabledLearner.id,
+        status: OrganizationLearnerParticipationStatuses.STARTED,
+        createdAt: new Date('2026-01-08'),
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
         currentDate: new Date('2026-01-15'),
       });
 
