@@ -7,33 +7,6 @@ import { domainBuilder } from '../../../../../tooling/domain-builder/domain-buil
 import { generateChallengeList } from '../../../fixtures/challenges.js';
 
 describe('Unit | Domain | Models | CertificationCourse', function () {
-  describe('#abort', function () {
-    it('should abort a certification course', function () {
-      // given
-      const certificationCourse = domainBuilder.buildCertificationCourse({
-        abortReason: null,
-      });
-
-      // when
-      certificationCourse.abort('technical');
-
-      // then
-      expect(certificationCourse.toDTO().abortReason).to.equal('technical');
-    });
-
-    it('should fail if abort reason is unknown', function () {
-      // given
-      const certificationCourse = domainBuilder.buildCertificationCourse({
-        abortReason: null,
-      });
-
-      // then
-      expect(() => {
-        certificationCourse.abort('some random stuff');
-      }).to.throw(EntityValidationError);
-    });
-  });
-
   describe('#correctBirthdate', function () {
     ['2000-13-01', null, undefined, '', 'invalid'].forEach((invalidDate) => {
       it(`throws if date is invalid : ${invalidDate}`, function () {

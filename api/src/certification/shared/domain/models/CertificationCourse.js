@@ -150,27 +150,8 @@ export class CertificationCourse {
     });
   }
 
-  rejectForFraud() {
-    this._isRejectedForFraud = true;
-  }
-
-  unrejectForFraud() {
-    this._isRejectedForFraud = false;
-  }
-
   isRejectedForFraud() {
     return this._isRejectedForFraud;
-  }
-
-  abort(reason) {
-    const { error } = Joi.string()
-      .valid(...Object.values(ABORT_REASONS))
-      .validate(reason);
-    if (error)
-      throw new EntityValidationError({
-        invalidAttributes: [{ attribute: 'abortReason', message: error.message }],
-      });
-    this._abortReason = reason;
   }
 
   correctFirstName(modifiedFirstName) {

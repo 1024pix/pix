@@ -1,17 +1,33 @@
-import { ForbiddenAccess } from '../../../../shared/domain/errors.js';
+/**
+ * @typedef {import('./index.js').CertificationIssueReportRepository} CertificationIssueReportRepository
+ * @typedef {import('./index.js').CertificationCourseRepository} CertificationCourseRepository
+ * @typedef {import('./index.js').SessionManagementRepository} SessionManagementRepository
+ */
+import { ForbiddenAccess, NotFoundError } from '../../../../shared/domain/errors.js';
 
+/**
+ * @param {object} params
+ * @param {number} params.certificationIssueReportId
+ * @param {CertificationIssueReportRepository} params.certificationIssueReportRepository
+ * @param {CertificationCourseRepository} params.certificationCourseRepository
+ * @param {SessionManagementRepository} params.sessionManagementRepository
+ */
 export async function deleteCertificationIssueReport({
   certificationIssueReportId,
-  sharedCertificationCourseRepository,
   certificationIssueReportRepository,
+  certificationCourseRepository,
   sessionManagementRepository,
 }) {
   const certificationIssueReport = await certificationIssueReportRepository.get({ id: certificationIssueReportId });
-  const sessionId = await sharedCertificationCourseRepository.getSessionId({
+
+  const certificationCourse = await certificationCourseRepository.get({
     id: certificationIssueReport.certificationCourseId,
   });
-  const isFinalized = await sessionManagementRepository.isFinalized({ id: sessionId });
+  if (!certificationCourse) {
+    throw new NotFoundError(`Certification course of id ${certificationIssueReport.certificationCourseId} does not exist.`);
+  }
 
+  const isFinalized = await sessionManagementRepository.isFinalized({ id: certificationCourse.sessionId });
   if (isFinalized) {
     throw new ForbiddenAccess('Certification issue report deletion forbidden');
   }
