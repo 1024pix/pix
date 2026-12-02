@@ -26,7 +26,8 @@ const register = async function (server) {
             id: identifiersType.organizationId,
           }),
         },
-        handler: (request, h) => organizationCreditsLotController.getOrganizationCreditsLots(request, h),
+        handler: (request, h) =>
+          organizationCreditsLotController.findOrganizationCreditsLotsWithConsumptions(request, h),
         notes: [
           "- **Cette route est restreinte aux membres authentifiés de l'organisation**\n" +
             "- L'organisation doit avoir la feature de crédits activée\n" +

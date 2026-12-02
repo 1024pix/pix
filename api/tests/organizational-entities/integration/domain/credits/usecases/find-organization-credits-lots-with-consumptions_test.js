@@ -4,7 +4,7 @@ import { usecases } from '../../../../../../src/organizational-entities/domain/u
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
-describe('Integration | Domain | Use Cases | Credits | get-organization-credits-lots', function () {
+describe('Integration | Domain | Use Cases | Credits | find-organization-credits-lots-with-consumptions', function () {
   it('returns the organization credits lots with their consumptions', async function () {
     // given
     const { structure, organization } = databaseBuilder.factory.buildOrganizationWithStructure();
@@ -41,7 +41,7 @@ describe('Integration | Domain | Use Cases | Credits | get-organization-credits-
     await databaseBuilder.commit();
 
     // when
-    const creditsLots = await usecases.getOrganizationCreditsLots({ organizationId: organization.id });
+    const creditsLots = await usecases.findOrganizationCreditsLotsWithConsumptions({ organizationId: organization.id });
 
     // then
     expect(creditsLots).to.deep.equal([

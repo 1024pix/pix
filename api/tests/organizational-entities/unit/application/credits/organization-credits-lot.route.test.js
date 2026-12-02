@@ -14,7 +14,7 @@ describe('Unit | Organizational Entities | Application | Route | Credits | Organ
         .stub(securityPreHandlers, 'makeCheckOrganizationHasFeature')
         .returns((request, h) => h.response().code(403).takeover());
       sinon.stub(securityPreHandlers, 'checkUserBelongsToOrganization').callsFake((request, h) => h.response(true));
-      sinon.stub(organizationCreditsLotController, 'getOrganizationCreditsLots').returns('ok');
+      sinon.stub(organizationCreditsLotController, 'findOrganizationCreditsLotsWithConsumptions').returns('ok');
       const httpTestServer = new HttpTestServer();
       await httpTestServer.register(moduleUnderTest);
 
@@ -23,7 +23,7 @@ describe('Unit | Organizational Entities | Application | Route | Credits | Organ
 
       // then
       expect(response.statusCode).to.equal(403);
-      sinon.assert.notCalled(organizationCreditsLotController.getOrganizationCreditsLots);
+      sinon.assert.notCalled(organizationCreditsLotController.findOrganizationCreditsLotsWithConsumptions);
     });
 
     it('returns 403 when the user is not a member of the organization', async function () {
@@ -32,7 +32,7 @@ describe('Unit | Organizational Entities | Application | Route | Credits | Organ
       sinon
         .stub(securityPreHandlers, 'checkUserBelongsToOrganization')
         .callsFake((request, h) => h.response().code(403).takeover());
-      sinon.stub(organizationCreditsLotController, 'getOrganizationCreditsLots').returns('ok');
+      sinon.stub(organizationCreditsLotController, 'findOrganizationCreditsLotsWithConsumptions').returns('ok');
       const httpTestServer = new HttpTestServer();
       await httpTestServer.register(moduleUnderTest);
 
@@ -41,7 +41,7 @@ describe('Unit | Organizational Entities | Application | Route | Credits | Organ
 
       // then
       expect(response.statusCode).to.equal(403);
-      sinon.assert.notCalled(organizationCreditsLotController.getOrganizationCreditsLots);
+      sinon.assert.notCalled(organizationCreditsLotController.findOrganizationCreditsLotsWithConsumptions);
     });
 
     it('returns 400 when the organization id is invalid', async function () {

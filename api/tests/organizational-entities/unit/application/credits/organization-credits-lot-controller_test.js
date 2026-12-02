@@ -6,21 +6,28 @@ import { usecases } from '../../../../../src/organizational-entities/domain/usec
 import { hFake } from '../../../../tooling/mocks/hapi.mock.js';
 
 describe('Unit | Organizational Entities | Application | Controller | organization-credits-lot', function () {
-  describe('#getOrganizationCreditsLots', function () {
+  describe('#findOrganizationCreditsLotsWithConsumptions', function () {
     it('returns the serialized credits lots of the organization from the url', async function () {
       // given
       const creditsLots = Symbol('credits-lots');
       const serialized = Symbol('serialized');
-      sinon.stub(usecases, 'getOrganizationCreditsLots').withArgs({ organizationId: 1 }).resolves(creditsLots);
+      sinon
+        .stub(usecases, 'findOrganizationCreditsLotsWithConsumptions')
+        .withArgs({ organizationId: 1 })
+        .resolves(creditsLots);
       const serialize = sinon.stub();
       serialize.withArgs(creditsLots).returns(serialized);
       const organizationCreditsLotSerializer = { serialize };
       const request = { params: { id: 1 } };
 
       // when
-      const response = await organizationCreditsLotController.getOrganizationCreditsLots(request, hFake, {
-        organizationCreditsLotSerializer,
-      });
+      const response = await organizationCreditsLotController.findOrganizationCreditsLotsWithConsumptions(
+        request,
+        hFake,
+        {
+          organizationCreditsLotSerializer,
+        },
+      );
 
       // then
       expect(response).to.equal(serialized);
