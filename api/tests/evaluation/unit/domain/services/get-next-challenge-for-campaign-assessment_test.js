@@ -88,7 +88,7 @@ describe('Evaluation | Unit | Domain | Services | get-next-challenge-for-campaig
           flashAlgorithmService: flashAlgorithmServiceStub,
           versionRepository: versionRepositoryStub,
           calibratedChallengeRepository: calibratedChallengeRepositoryStub,
-          locale: 'fr',
+          locales: ['fr'],
         });
 
         expect(challengeId).to.be.equal(expectedChallengeId);
@@ -124,7 +124,7 @@ describe('Evaluation | Unit | Domain | Services | get-next-challenge-for-campaig
             flashAlgorithmService: flashAlgorithmServiceStub,
             versionRepository: versionRepositoryStub,
             calibratedChallengeRepository: calibratedChallengeRepositoryStub,
-            locale: 'fr',
+            locales: ['fr'],
           });
 
           expect(error).to.be.instanceOf(AssessmentEndedError);

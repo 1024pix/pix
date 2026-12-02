@@ -311,7 +311,7 @@ describe('Certification | Configuration | Integration | Repository | Version', f
       await databaseBuilder.commit();
 
       // when
-      const result = await versionRepository.getByCampaignId({ id: campaign.id });
+      const result = await versionRepository.getByCampaignId(campaign.id);
 
       // then
       expect(result).to.be.instanceOf(Version);
@@ -323,7 +323,7 @@ describe('Certification | Configuration | Integration | Repository | Version', f
         const campaignId = 99999;
 
         // when
-        const result = await versionRepository.getByCampaignId({ id: campaignId });
+        const result = await versionRepository.getByCampaignId(campaignId);
 
         // then
         expect(result).to.be.null;
@@ -337,7 +337,7 @@ describe('Certification | Configuration | Integration | Repository | Version', f
         databaseBuilder.factory.buildCampaign({ targetProfileId });
 
         // when
-        const result = await versionRepository.getByCampaignId({ id: targetProfileId });
+        const result = await versionRepository.getByCampaignId(targetProfileId);
 
         // then
         expect(result).to.be.null;

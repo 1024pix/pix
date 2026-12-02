@@ -16,6 +16,7 @@ describe('Unit | UseCase | complete-assessment', function () {
 
   beforeEach(function () {
     assessmentRepository = {
+      getWithAnswers: _.noop,
       get: _.noop,
       completeByAssessmentId: _.noop,
     };
@@ -36,7 +37,7 @@ describe('Unit | UseCase | complete-assessment', function () {
         state: 'completed',
         type: 'COMPETENCE_EVALUATION',
       });
-      sinon.stub(assessmentRepository, 'get').withArgs(assessmentId).resolves(completedAssessment);
+      sinon.stub(assessmentRepository, 'getWithAnswers').withArgs(assessmentId).resolves(completedAssessment);
     });
 
     it('should return an AlreadyRatedAssessmentError', async function () {
@@ -56,7 +57,7 @@ describe('Unit | UseCase | complete-assessment', function () {
     [_buildCompetenceEvaluationAssessment(), _buildCampaignAssessment()].forEach((assessment) => {
       context(`common behavior when assessment is of type ${assessment.type}`, function () {
         beforeEach(function () {
-          sinon.stub(assessmentRepository, 'get').withArgs(assessment.id).resolves(assessment);
+          sinon.stub(assessmentRepository, 'getWithAnswers').withArgs(assessment.id).resolves(assessment);
           sinon.stub(assessmentRepository, 'completeByAssessmentId').resolves();
           sinon
             .stub(certificationEvaluationRepository, 'completeCertificationAssessment')
@@ -82,13 +83,9 @@ describe('Unit | UseCase | complete-assessment', function () {
         const assessment = _buildCertificationAssessment();
 
         const expectedCompletedAssessment = Symbol('completedAssessment');
-        sinon
-          .stub(assessmentRepository, 'get')
-          .withArgs(assessment.id)
-          .onFirstCall()
-          .resolves(assessment)
-          .onSecondCall()
-          .resolves(expectedCompletedAssessment);
+        sinon.stub(assessmentRepository, 'getWithAnswers').withArgs(assessment.id).resolves(assessment);
+
+        sinon.stub(assessmentRepository, 'get').withArgs(assessment.id).resolves(expectedCompletedAssessment);
         sinon.stub(assessmentRepository, 'completeByAssessmentId').resolves();
         sinon
           .stub(certificationEvaluationRepository, 'completeCertificationAssessment')
