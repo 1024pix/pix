@@ -3,6 +3,7 @@ import { Assessment } from '../../../../../../src/shared/domain/models/Assessmen
 
 export function buildCertificationCourse({
   id = 456,
+  sessionId = 123,
   version = 3,
   updatedAt = new Date(),
   abortReason = null,
@@ -12,6 +13,7 @@ export function buildCertificationCourse({
 } = {}) {
   return new CertificationCourse({
     id,
+    sessionId,
     version,
     updatedAt,
     abortReason,

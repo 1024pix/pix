@@ -40,6 +40,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       expect(result).to.deep.equal(
         certificationDomainBuilder.sessionManagement.buildCertificationCourse({
           id: certificationCourse.id,
+          sessionId: certificationCourse.sessionId,
           version: AlgorithmEngineVersion.V3,
           updatedAt,
           abortReason: ABORT_REASONS.CANDIDATE,

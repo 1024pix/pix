@@ -83,6 +83,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
           certificationCourses: [
             certificationDomainBuilder.sessionManagement.buildCertificationCourse({
               id: firstCertificationCourse.id,
+              sessionId: session.id,
               version: AlgorithmEngineVersion.V3,
               updatedAt: firstCertificationCourseUpdatedAt,
               abortReason: ABORT_REASONS.CANDIDATE,
@@ -92,6 +93,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
             }),
             certificationDomainBuilder.sessionManagement.buildCertificationCourse({
               id: secondCertificationCourse.id,
+              sessionId: session.id,
               version: AlgorithmEngineVersion.V2,
               updatedAt: secondCertificationCourseUpdatedAt,
               abortReason: null,

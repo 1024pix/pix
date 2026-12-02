@@ -1,6 +1,6 @@
 /**
- * @typedef {import('./index.js').SharedCertificationCourseRepository} SharedCertificationCourseRepository
- * @typedef {import('./index.js').SessionRepository} SessionRepository
+ * @typedef {import('./index.js').CertificationCourseRepository} CertificationCourseRepository
+ * @typedef {import('./index.js').SessionManagementRepository} SessionManagementRepository
  * @typedef {import('./index.js').CertificationEvaluationRepository} CertificationEvaluationRepository
  * @typedef {import('./index.js').CourseAssessmentResultRepository} CourseAssessmentResultRepository
  */
@@ -8,12 +8,12 @@
 import { NotFinalizedSessionError } from '../../../../shared/domain/errors.js';
 import { NotFoundError } from '../../../../shared/domain/errors.js';
 import CertificationCancelled from '../../../../shared/domain/events/deprecated/CertificationCancelled.js';
-import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
 
 /**
  * @param {object} params
  * @param {number} params.certificationCourseId
- * @param {SharedCertificationCourseRepository} params.sharedCertificationCourseRepository
+ * @param {number} params.juryId
+ * @param {CertificationCourseRepository} params.certificationCourseRepository
  * @param {SessionManagementRepository} params.sessionManagementRepository
  * @param {CertificationEvaluationRepository} params.certificationEvaluationRepository
  * @param {CourseAssessmentResultRepository} params.courseAssessmentResultRepository
@@ -21,13 +21,17 @@ import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmE
 export async function cancel({
   certificationCourseId,
   juryId,
-  sharedCertificationCourseRepository,
+  certificationCourseRepository,
   sessionManagementRepository,
   certificationEvaluationRepository,
   courseAssessmentResultRepository,
 }) {
-  const certificationCourse = await sharedCertificationCourseRepository.get({ id: certificationCourseId });
-  const isSessionFinalized = await sessionManagementRepository.isFinalized({ id: certificationCourse.getSessionId() });
+  const certificationCourse = await certificationCourseRepository.get({ id: certificationCourseId });
+  if (!certificationCourse) {
+    throw new NotFoundError(`Certification course of id ${certificationCourseId} does not exist.`);
+  }
+
+  const isSessionFinalized = await sessionManagementRepository.isFinalized({ id: certificationCourse.sessionId });
   if (!isSessionFinalized) {
     throw new NotFinalizedSessionError();
   }
@@ -44,11 +48,11 @@ export async function cancel({
     juryId,
   });
 
-  if (AlgorithmEngineVersion.isV3(certificationCourse.getVersion())) {
+  if (certificationCourse.isV3) {
     await certificationEvaluationRepository.rescoreV3Certification({ event });
   }
 
-  if (AlgorithmEngineVersion.isV2(certificationCourse.getVersion())) {
+  if (certificationCourse.isV2) {
     await certificationEvaluationRepository.rescoreV2Certification({ event });
   }
 }

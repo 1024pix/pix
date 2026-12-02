@@ -3,6 +3,7 @@ import { CertificationCourse } from '../../domain/models/CertificationCourse.js'
 
 type CertificationCourseRow = {
   id: number;
+  sessionId: number;
   version: number;
   updatedAt: Date;
   abortReason: string | null;
@@ -17,6 +18,7 @@ export async function get({ id }: { id: number }): Promise<CertificationCourse |
   const certificationCourseRow = await knexConn
     .select({
       id: 'certification-courses.id',
+      sessionId: 'certification-courses.sessionId',
       version: 'certification-courses.version',
       updatedAt: 'certification-courses.updatedAt',
       abortReason: 'certification-courses.abortReason',

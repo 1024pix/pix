@@ -17,6 +17,7 @@ export async function get({ id }) {
       date: 'sessions.date',
       time: 'sessions.time',
       certificationCourseId: 'certification-courses.id',
+      certificationCourseSessionId: 'certification-courses.sessionId',
       certificationCourseVersion: 'certification-courses.version',
       certificationCourseUpdatedAt: 'certification-courses.updatedAt',
       certificationCourseAbortReason: 'certification-courses.abortReason',
@@ -39,6 +40,7 @@ export async function get({ id }) {
     if (certificationCourseData.certificationCourseId) {
       const certificationCourse = new CertificationCourse({
         id: certificationCourseData.certificationCourseId,
+        sessionId: certificationCourseData.certificationCourseSessionId,
         version: certificationCourseData.certificationCourseVersion,
         updatedAt: certificationCourseData.certificationCourseUpdatedAt,
         abortReason: certificationCourseData.certificationCourseAbortReason,
