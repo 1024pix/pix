@@ -28,13 +28,15 @@ export class OrganizationLearnerIdentity {
   }
 
   generateUsername(generateLastPart?: () => string) {
+    if (this.username) return;
+
     const normalizedFirstName = normalize(this.firstName);
     const normalizedLastName = normalize(this.lastName);
     const [, month, day] = this.birthdate?.split('-') ?? ['', '00', '00'];
 
     const lastPart = generateLastPart?.() ?? `${day}${month}`;
 
-    return `${normalizedFirstName}.${normalizedLastName}${lastPart}`;
+    this.username = `${normalizedFirstName}.${normalizedLastName}${lastPart}`;
   }
 }
 

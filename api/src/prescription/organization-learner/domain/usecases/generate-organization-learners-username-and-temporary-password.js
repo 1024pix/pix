@@ -1,4 +1,5 @@
 import { UserNotAuthorizedToUpdatePasswordError } from '../../../../shared/domain/errors.js';
+import { generateCode } from '../../../../shared/infrastructure/utils/code-generator.js';
 import { OrganizationLearnerPasswordResetDTO } from '../models/OrganizationLearnerPasswordResetDTO.js';
 
 const ORGANIZATION_LEARNER_DOES_NOT_BELONG_TO_ORGANIZATION_CODE =
@@ -11,7 +12,6 @@ export const generateOrganizationLearnersUsernameAndTemporaryPassword = async fu
   userId,
   cryptoService,
   passwordGenerator,
-  userReconciliationService,
   authenticationMethodRepository,
   organizationRepository,
   organizationLearnerIdentityRepository,
@@ -33,11 +33,7 @@ export const generateOrganizationLearnersUsernameAndTemporaryPassword = async fu
   }
 
   if (!organization.hasGarIdentityProvider) {
-    organizationLearnerIdentities = await _generateUsernames({
-      organizationLearnerIdentities,
-      userReconciliationService,
-      userRepository,
-    });
+    organizationLearnerIdentities = await _generateUsernames({ organizationLearnerIdentities, userRepository });
   }
 
   const usersHaveAnUsername = organizationLearnerIdentities.every((student) => student.username);
@@ -62,23 +58,41 @@ export const generateOrganizationLearnersUsernameAndTemporaryPassword = async fu
   });
 };
 
-async function _generateUsernames({ organizationLearnerIdentities, userReconciliationService, userRepository }) {
-  const result = [];
-  for (const organizationLearnerIdentity of organizationLearnerIdentities) {
-    const temporaryOrganizationLearnerIdentity = { ...organizationLearnerIdentity };
-    if (!organizationLearnerIdentity.username) {
-      const username = await userReconciliationService.createUsernameByUser({
-        user: organizationLearnerIdentity,
-        userRepository,
-      });
-      temporaryOrganizationLearnerIdentity.username = username;
-      await userRepository.updateUsername({ id: organizationLearnerIdentity.userId, username });
-    }
+async function _generateUsernames({ organizationLearnerIdentities, userRepository }) {
+  const learnersToProcess = organizationLearnerIdentities.filter((learner) => !learner.username);
+  if (learnersToProcess.length === 0) return organizationLearnerIdentities;
 
-    result.push(temporaryOrganizationLearnerIdentity);
+  for (const learner of learnersToProcess) {
+    learner.generateUsername();
   }
 
-  return result;
+  const reservedUsernames = new Set();
+  let pendingLearners = learnersToProcess;
+
+  while (pendingLearners.length > 0) {
+    const candidates = pendingLearners.map((l) => l.username);
+    const takenInDb = await userRepository.findExistingUsernames(candidates);
+
+    const conflicts = [];
+    for (const learner of pendingLearners) {
+      if (takenInDb.includes(learner.username) || reservedUsernames.has(learner.username)) {
+        conflicts.push(learner);
+      } else {
+        reservedUsernames.add(learner.username);
+      }
+    }
+
+    for (const conflictedLearner of conflicts) {
+      conflictedLearner.username = null;
+      conflictedLearner.generateUsername(() => generateCode(4, 'numeric'));
+    }
+    pendingLearners = conflicts;
+  }
+
+  const userRows = learnersToProcess.map((l) => ({ id: l.userId, username: l.username }));
+  await userRepository.batchUpdateUsernames(userRows);
+
+  return organizationLearnerIdentities;
 }
 
 async function _generateTemporaryPasswords({

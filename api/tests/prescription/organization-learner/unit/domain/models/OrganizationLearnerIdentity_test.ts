@@ -12,9 +12,9 @@ describe('Unit | Domain | Models | OrganizationLearnerIdentity', function () {
         birthdate: '1980-06-01',
       });
 
-      const username = organizationLearnerIdentity.generateUsername();
+      organizationLearnerIdentity.generateUsername();
 
-      expect(username).to.equal('prenom.nom0106');
+      expect(organizationLearnerIdentity.username).to.equal('prenom.nom0106');
     });
 
     it('generates username without birthdate', function () {
@@ -24,9 +24,9 @@ describe('Unit | Domain | Models | OrganizationLearnerIdentity', function () {
         lastName: 'nom',
       });
 
-      const username = organizationLearnerIdentity.generateUsername();
+      organizationLearnerIdentity.generateUsername();
 
-      expect(username).to.equal('prenom.nom0000');
+      expect(organizationLearnerIdentity.username).to.equal('prenom.nom0000');
     });
 
     it('normalizes username', function () {
@@ -37,9 +37,9 @@ describe('Unit | Domain | Models | OrganizationLearnerIdentity', function () {
         birthdate: '1980-06-01',
       });
 
-      const username = organizationLearnerIdentity.generateUsername();
+      organizationLearnerIdentity.generateUsername();
 
-      expect(username).to.equal('prenom.nom0106');
+      expect(organizationLearnerIdentity.username).to.equal('prenom.nom0106');
     });
 
     it('generates username with generated last part', function () {
@@ -50,9 +50,25 @@ describe('Unit | Domain | Models | OrganizationLearnerIdentity', function () {
         birthdate: '1980-06-01',
       });
 
-      const username = organizationLearnerIdentity.generateUsername(() => '9999');
+      organizationLearnerIdentity.generateUsername(() => '9999');
 
-      expect(username).to.equal('prenom.nom9999');
+      expect(organizationLearnerIdentity.username).to.equal('prenom.nom9999');
+    });
+
+    describe('when username already exists', function () {
+      it('does not generate new username', function () {
+        const organizationLearnerIdentity = new OrganizationLearnerIdentity({
+          id: 1,
+          firstName: 'prenom',
+          lastName: 'nom',
+          birthdate: '1980-06-01',
+          username: 'bobby',
+        });
+
+        organizationLearnerIdentity.generateUsername();
+
+        expect(organizationLearnerIdentity.username).to.equal('bobby');
+      });
     });
   });
 });
