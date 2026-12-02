@@ -339,6 +339,7 @@ describe('Certification | Results | Acceptance | Application | Certification', f
   describe('GET /api/certificate-summaries', function () {
     let certificationCenterId;
     beforeEach(async function () {
+      await useFeatureToggle('readNewCertificationResults', false);
       server = await getServer();
       userId = databaseBuilder.factory.buildUser().id;
       certificationCenterId = databaseBuilder.factory.buildCertificationCenter({ name: 'SunnydaleHigh' }).id;
@@ -475,6 +476,126 @@ describe('Certification | Results | Acceptance | Application | Certification', f
             },
           },
         ]);
+      });
+
+      context('when readNewCertificationResults feature toggle is enabled', function () {
+        beforeEach(async function () {
+          await useFeatureToggle('readNewCertificationResults', true);
+        });
+
+        it('should return the published V3 certifications from the certification results and the others as before', async function () {
+          // given
+          const publishedSessionId = databaseBuilder.factory.buildSession({
+            certificationCenterId,
+            certificationCenter: 'SunnydaleHigh',
+            version: AlgorithmEngineVersion.V3,
+          }).id;
+          const publishedCertificationCourseId = databaseBuilder.factory.buildCertificationCourse({
+            sessionId: publishedSessionId,
+            isPublished: true,
+            framework: Frameworks.CORE,
+            verificationCode: 'ABC123',
+            userId,
+            version: AlgorithmEngineVersion.V3,
+          }).id;
+          const publishedLastAssessmentResultId = databaseBuilder.factory.buildAssessmentResult({
+            pixScore: 1,
+            status: AssesmentResult.status.VALIDATED,
+          }).id;
+          databaseBuilder.factory.buildCertificationCourseLastAssessmentResult({
+            certificationCourseId: publishedCertificationCourseId,
+            lastAssessmentResultId: publishedLastAssessmentResultId,
+          });
+          const certificationResultId = databaseBuilder.factory.buildCertificationResult({
+            status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+            framework: Frameworks.CORE,
+            verificationCode: 'ABC123',
+            certificationCenter: 'SunnydaleHigh',
+            startedAt: new Date('2025-05-05'),
+            pixScore: 777,
+            reachedMeshIndex: 3,
+            commentForCandidate: 'COUCOU C MOI',
+          }).id;
+          databaseBuilder.factory.buildUserCertificationResult({
+            certificationResultId,
+            userId,
+            sessionId: publishedSessionId,
+            certificationCourseId: publishedCertificationCourseId,
+          });
+
+          const waitingSessionId = databaseBuilder.factory.buildSession({
+            certificationCenterId,
+            certificationCenter: 'SunnydaleHigh',
+            version: AlgorithmEngineVersion.V3,
+          }).id;
+          const waitingCertificationCourseId = databaseBuilder.factory.buildCertificationCourse({
+            sessionId: waitingSessionId,
+            isPublished: false,
+            framework: Frameworks.CORE,
+            verificationCode: 'DEF456',
+            createdAt: new Date('2025-06-06'),
+            userId,
+            version: AlgorithmEngineVersion.V3,
+          }).id;
+          const waitingLastAssessmentResultId = databaseBuilder.factory.buildAssessmentResult({
+            pixScore: 555,
+            status: AssesmentResult.status.VALIDATED,
+            commentForCandidate: 'Patience',
+          }).id;
+          databaseBuilder.factory.buildCertificationCourseLastAssessmentResult({
+            certificationCourseId: waitingCertificationCourseId,
+            lastAssessmentResultId: waitingLastAssessmentResultId,
+          });
+
+          await databaseBuilder.commit();
+          options = {
+            method: 'GET',
+            url: '/api/certificate-summaries',
+            headers: generateAuthenticatedUserRequestHeaders({ userId }),
+          };
+
+          // when
+          const response = await server.inject(options);
+
+          // then
+          expect(response.statusCode).to.equal(200);
+          expect(response.result.data).to.deep.equal([
+            {
+              type: 'certificate-summaries',
+              id: `${publishedCertificationCourseId}`,
+              attributes: {
+                'verification-code': 'ABC123',
+                'certification-center-name': 'SunnydaleHigh',
+                'certification-framework': Frameworks.CORE,
+                'certification-started-at': new Date('2025-05-05'),
+                comment: 'COUCOU C MOI',
+                'pix-score': 777,
+                'certificate-type': CERTIFICATE_TYPES.CERTIFICATE,
+                status: CERTIFICATE_STATUSES.VALIDATED,
+                'extra-certification-status': EXTRA_CERTIFICATE_STATUSES.NOT_APPLICABLE,
+                'reached-mesh-level': '3',
+                'badge-url': null,
+              },
+            },
+            {
+              type: 'certificate-summaries',
+              id: `${waitingCertificationCourseId}`,
+              attributes: {
+                'verification-code': 'DEF456',
+                'certification-center-name': 'SunnydaleHigh',
+                'certification-framework': Frameworks.CORE,
+                'certification-started-at': new Date('2025-06-06'),
+                comment: 'Patience',
+                'pix-score': 555,
+                'certificate-type': CERTIFICATE_TYPES.CERTIFICATE,
+                status: CERTIFICATE_STATUSES.WAITING_FOR_RESULTS,
+                'extra-certification-status': null,
+                'reached-mesh-level': null,
+                'badge-url': null,
+              },
+            },
+          ]);
+        });
       });
     });
   });

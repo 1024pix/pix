@@ -1,4 +1,5 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
+import { featureToggles } from '../../../../shared/infrastructure/feature-toggles/index.js';
 import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../shared/domain/models/Frameworks.js';
 import { CertificateSummary } from '../../domain/models/CertificateSummary.js';
@@ -9,6 +10,39 @@ import { CertificateSummary } from '../../domain/models/CertificateSummary.js';
  */
 export async function findByUserId({ userId }) {
   const knexConn = DomainTransaction.getConnection();
+
+  const certificationCourses = await knexConn('certification-courses')
+    .select('id', 'isPublished', 'version')
+    .where({ userId })
+    .orderBy('id', 'ASC');
+
+  if (!(await featureToggles.get('readNewCertificationResults'))) {
+    return findFromAssessmentResults(
+      knexConn,
+      certificationCourses.map(({ id }) => id),
+    );
+  }
+
+  const summariesFromAssessmentResults = await findFromAssessmentResults(
+    knexConn,
+    certificationCourses.filter((certificationCourse) => !isPublishedV3(certificationCourse)).map(({ id }) => id),
+  );
+  const summariesFromCertificationResults = await findFromCertificationResults(
+    knexConn,
+    certificationCourses.filter(isPublishedV3).map(({ id }) => id),
+  );
+
+  return [...summariesFromAssessmentResults, ...summariesFromCertificationResults].toSorted((a, b) => a.id - b.id);
+}
+
+function isPublishedV3({ isPublished, version }) {
+  return isPublished && AlgorithmEngineVersion.isV3(version);
+}
+
+async function findFromAssessmentResults(knexConn, certificationCourseIds) {
+  if (certificationCourseIds.length === 0) {
+    return [];
+  }
 
   const certificationDatas = await knexConn('certification-courses')
     .select({
@@ -38,7 +72,7 @@ export async function findByUserId({ userId }) {
       'assessment-results.id',
       'certification-courses-last-assessment-results.lastAssessmentResultId',
     )
-    .where('certification-courses.userId', userId)
+    .whereIn('certification-courses.id', certificationCourseIds)
     .orderBy('certification-courses.id', 'ASC');
 
   const certificateSummaries = [];
@@ -63,6 +97,44 @@ export async function findByUserId({ userId }) {
   }
 
   return certificateSummaries;
+}
+
+async function findFromCertificationResults(knexConn, certificationCourseIds) {
+  if (certificationCourseIds.length === 0) {
+    return [];
+  }
+
+  const certificationResults = await knexConn('certification_results')
+    .select({
+      id: 'user_certification_results.certificationCourseId',
+      algorithmVersion: 'certification_results.algorithmEngineVersion',
+      verificationCode: 'certification_results.verificationCode',
+      certificationStartedAt: 'certification_results.startedAt',
+      certificationFramework: 'certification_results.framework',
+      certificationCenterName: 'certification_results.certificationCenter',
+      pixScore: 'certification_results.pixScore',
+      commentForCandidate: 'certification_results.commentForCandidate',
+      commentByAutoJury: 'certification_results.commentByAutoJury',
+      assessmentResultStatus: 'certification_results.status',
+      reachedMeshIndex: 'certification_results.reachedMeshIndex',
+      eduV3ExternalJuryResult: 'certification_results.v3EduExternalJuryResult',
+      hasAcquiredClea: 'certification_results.hasAcquiredClea',
+    })
+    .innerJoin(
+      'user_certification_results',
+      'user_certification_results.certificationResultId',
+      'certification_results.id',
+    )
+    .whereIn('user_certification_results.certificationCourseId', certificationCourseIds);
+
+  return certificationResults.map(({ hasAcquiredClea, ...certificationResult }) =>
+    CertificateSummary.buildFrom({
+      ...certificationResult,
+      isPublished: true,
+      isExtraCertificationAcquired:
+        certificationResult.certificationFramework === Frameworks.CLEA ? hasAcquiredClea : null,
+    }),
+  );
 }
 
 function _getExtraCertificationResult(certificationId, knexConn) {
