@@ -90,7 +90,9 @@ export default class CombinedCoursePresentation extends Component {
   constructor() {
     super(...arguments);
     if (this.isCompleted) {
-      this.pixMetrics.trackEvent(EVENT_NAMES.COMBINED_COURSE.END_DISPLAY, this.metricsProperties);
+      this.pixMetrics.trackEvent(EVENT_NAMES.COMBINED_COURSE.END_DISPLAY, {
+        combinedCourseCode: this.args.combinedCourse.code,
+      });
     }
   }
 
@@ -98,19 +100,19 @@ export default class CombinedCoursePresentation extends Component {
     return this.args.combinedCourse.status === CombinedCourseStatuses.COMPLETED;
   }
 
-  get metricsProperties() {
-    return { combinedCourseCode: this.args.combinedCourse.code };
-  }
-
   @action
   trackSurveyClick() {
-    this.pixMetrics.trackEvent(EVENT_NAMES.COMBINED_COURSE.END_SURVEY_CLICK, this.metricsProperties);
+    this.pixMetrics.trackEvent(EVENT_NAMES.COMBINED_COURSE.END_SURVEY_CLICK, {
+      combinedCourseCode: this.args.combinedCourse.code,
+    });
   }
 
   @action
   trackQuitClick() {
     if (this.isCompleted) {
-      this.pixMetrics.trackEvent(EVENT_NAMES.COMBINED_COURSE.END_QUIT_CLICK, this.metricsProperties);
+      this.pixMetrics.trackEvent(EVENT_NAMES.COMBINED_COURSE.END_QUIT_CLICK, {
+        combinedCourseCode: this.args.combinedCourse.code,
+      });
     }
   }
 
