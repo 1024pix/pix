@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Page } from '@playwright/test';
+import type { BrowserContext, Page } from '@playwright/test';
 
 import { expect, test } from '../../fixtures/index.ts';
 import { getGarTokenForExistingUser } from '../../helpers/auth.ts';
@@ -50,6 +50,55 @@ test('Login as existing GAR user and logout', async ({ page }) => {
   await page.getByRole('link', { name: 'Se déconnecter' }).click();
 
   await expect(page.locator('main')).toContainText('Vous êtes bien déconnecté(e).');
+});
+
+test('Login as GAR user while another user is already logged in, then logout', async ({
+  pixAppUserContext,
+}: {
+  pixAppUserContext: BrowserContext;
+}) => {
+  const garUserId = await buildFreshPixAppUser(
+    'Willow',
+    'Rosenberg',
+    `willow.rosenberg.${uid}@example.net`,
+    'Coucoulesdevs66',
+    false,
+  );
+  const page = await pixAppUserContext.newPage();
+
+  await test.step('Already logged in as another user', async () => {
+    await page.goto(process.env.PIX_APP_URL + '/accueil');
+    await expect(page.getByRole('button', { name: PIX_APP_USER_DATA.firstName })).toBeVisible();
+  });
+
+  await test.step('Login as GAR user', async () => {
+    const token = getGarTokenForExistingUser(garUserId);
+    await page.goto(process.env.PIX_APP_URL + `/connexion/gar#${token}`);
+
+    await expect(page).toHaveTitle('Accueil | Pix');
+    await expect(page.getByRole('button', { name: 'Willow' })).toBeVisible();
+  });
+
+  await test.step('Logout', async () => {
+    await page.getByRole('button', { name: 'Willow' }).click();
+    await page.getByRole('link', { name: 'Se déconnecter' }).click();
+
+    await expect(page.locator('main')).toContainText('Vous êtes bien déconnecté(e).');
+  });
+});
+
+test('Redirects to login page when the session has expired', async ({ page }) => {
+  const token = getGarTokenForExistingUser(PIX_APP_USER_DATA.id, '4s');
+  await page.goto(process.env.PIX_APP_URL + `/connexion/gar#${token}`);
+
+  await expect(page).toHaveTitle('Accueil | Pix');
+  await expect(page.getByRole('button', { name: PIX_APP_USER_DATA.firstName })).toBeVisible();
+
+  // the token is checked by the API, so the browser clock cannot be used to expire it
+  await page.waitForTimeout(5000);
+  await page.goto(process.env.PIX_APP_URL + '/mes-certifications');
+
+  await expect(page).toHaveTitle('Connexion | Pix');
 });
 
 test('Accept the new terms of service', async ({ page }: { page: Page }) => {

@@ -66,34 +66,6 @@ Cypress.Commands.add('loginExternalPlatformForTheFirstTime', () => {
   });
 });
 
-Cypress.Commands.add('loginExternalPlatformForTheSecondTime', () => {
-  cy.intercept('/api/users/me').as('getCurrentUser');
-  signToken(
-    {
-      user_id: 1,
-      source: 'external',
-      aud: Cypress.env('APP_URL'),
-    },
-    { expiresIn: '1h', header: { typ: 'at+jwt' } }
-  ).then((token) => {
-    cy.visitMonPix(`/connexion/gar#${token}`);
-  });
-  cy.wait(['@getCurrentUser']);
-});
-
-Cypress.Commands.add('loginWithAlmostExpiredToken', () => {
-  cy.intercept('/api/users/me').as('getCurrentUser');
-  signToken({
-    user_id: 1,
-    aud: Cypress.env('APP_URL'),
-  }, {
-    expiresIn: '4s', header: { typ: 'at+jwt' },
-  }).then((token) => {
-    cy.visitMonPix(`/connexion/gar#${token}`);
-  });
-  cy.wait(['@getCurrentUser']);
-});
-
 Cypress.Commands.add('visitMonPix', (url) => {
   return cy.visit(url, { app: 'default' });
 });
