@@ -90,6 +90,7 @@ export default class CurrentSessionService extends SessionService {
   requireAuthenticationAndApprovedTermsOfService(transition, authenticationRoute) {
     const mustRedirectToTos =
       this.session.isAuthenticated &&
+      !this.isAuthenticatedByGar &&
       (this.currentUser.user.pixAppTermsOfServiceStatus === 'requested' ||
         this.currentUser.user.pixAppTermsOfServiceStatus === 'update-requested');
 
