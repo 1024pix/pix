@@ -1,6 +1,9 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
+import { readRunPassations } from '../../../../../scripts/simulations/analyse-capacity-estimation/analysis-run.js';
+import { toPassationFeatures } from '../../../../../scripts/simulations/analyse-capacity-estimation/features.js';
+import { summarizePreliminaryChecks } from '../../../../../scripts/simulations/analyse-capacity-estimation/preliminary-checks.js';
 import { createSimulationStorage } from '../../../../../scripts/simulations/shared/storage.js';
 import { createBatchRecordsGenerator } from '../../../../../scripts/simulations/simulate-capacity-estimation/batch-records.js';
 import {
@@ -179,5 +182,22 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | run end 
     expect(withoutSimulationId(await readPassations(storage, 'sim-c'))).to.deep.equal(
       withoutSimulationId(await readPassations(storage, 'sim-a')),
     );
+  });
+
+  it('gives passations that the analysis reads without anomaly', async function () {
+    const manifest = await startRun({ storage, now, simulationId: 'sim-a' });
+    await runBatches({ storage, now, manifest, batches, generateBatchRecords: buildRecordsGenerator('sim-a') });
+
+    const passationFeatures = [];
+    for await (const passationRecord of readRunPassations({ storage, simulationIds: ['sim-a'] })) {
+      passationFeatures.push(toPassationFeatures(passationRecord, { runConfiguration: FAMILY_1_OVERRIDES }));
+    }
+    const preliminaryChecks = summarizePreliminaryChecks(passationFeatures);
+
+    expect(preliminaryChecks.numberOfPassations).to.equal(6);
+    expect(preliminaryChecks.passationsPerCell).to.deep.equal({ numberOfCells: 2, minimum: 3, maximum: 3 });
+    expect(preliminaryChecks.shortPassations.count).to.equal(0);
+    expect(preliminaryChecks.competenceGap).to.deep.include({ checkedAnswers: 120, violations: 0 });
+    expect(passationFeatures.every((features) => features.slope !== null && features.error !== null)).to.be.true;
   });
 });

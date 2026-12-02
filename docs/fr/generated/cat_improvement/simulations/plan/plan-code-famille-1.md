@@ -23,6 +23,7 @@ Fait : étape 1 (fonctions pures A et B) et étape 2 bis (fonctions pures du rap
 - [x] PR ouverte : [#19188](https://github.com/1024pix/pix/pull/19188) ; review app `pix-api-review-pr19188` (en marche, vérifié le 2026-12-01).
 - [x] Version du référentiel à simuler : **23** (décidé le 2026-12-02).
 - [x] Transférer la version 23 (version, sujets, questions calibrées) de `pix-api-recette` vers `pix-api-review-pr19188`, avec `scripts/transferer-version.sh` (non versionné).
+- [ ] Déployer la branche sur la review app (prévu à la fin, avant l'essai).
 - [x] Coefficient **c** de H1.5 : 0,5, jugée sur la zone |θ − départ| < 5 (décidé le 2026-12-01).
 - [x] Place de H1.5 : informative (décidé le 2026-12-01).
 
@@ -38,9 +39,10 @@ Fait : étape 1 (fonctions pures A et B) et étape 2 bis (fonctions pures du rap
   - [x] reprise : `listKeys`, lots déjà déposés sautés, `markManifestResumed` (option `--resumeSimulationId` branchée à l'étape 3) ;
   - [x] passations d'un lot (`batch-records.js`) : configuration de la cellule, simulation, format enregistré ;
   - [x] test : deux lancements de même plan, UUID différents, mêmes passations ; reprise après interruption, mêmes passations qu'un lancement sans interruption.
-- [ ] **Étape 2 bis : effets du rapport** (section 4.6)
-  - [ ] `report-simulations/index.js` : lit tous les `manifest.json`, dépose `rapport/index.json` et `rapport/index.html` ;
-  - [ ] appel à la fin de chaque lancement de simulation et d'analyse.
+- [x] **Étape 2 bis : effets du rapport** (section 4.6) — faite le 2026-12-02
+  - [x] `report-simulations/publish-report.js` : lit tous les `manifest.json`, dépose `rapport/index.json` et `rapport/index.html` ; `report-simulations/index.js` pour le relancer à la main ;
+  - [x] appel à la fin de chaque lancement de simulation, réussi ou non ; un échec du rapport n'est qu'un avertissement ;
+  - [x] appel à la fin de chaque lancement d'analyse (`publishReportSafely`, partagé avec la simulation).
 - [ ] **Étape 3 : script de simulation** (section 4.2) — code écrit le 2026-12-02, essai sur la review app à faire
   - [x] `simulate-capacity-estimation/index.js` avec `Script` / `ScriptRunner` : `--versionId`, `--plan`, `--kind`, `--from`, `--to`, `--batchSize`, `--fromAnalysisId`, `--resumeSimulationId`, `--smokeTest` (`--workers` : étape 5) ;
   - [x] chargement unique de la version (`versionApi.getById`) et des questions calibrées (`findActiveFlashCompatible`) ; dépôt de `plan.json`, `banque.json` et `banque-resume.json` (étape E2) ;
@@ -49,11 +51,14 @@ Fait : étape 1 (fonctions pures A et B) et étape 2 bis (fonctions pures du rap
   - [x] empreinte SHA-256 du plan ; commit déployé lu dans `CONTAINER_VERSION` (variable déjà lue par `scalingo-detector.js`) ;
   - [x] reprise : refusée si plan, version, type, plage ou nombre de cellules diffèrent du lancement d'origine ;
   - [x] temps 2 : `analyses/<id>/cellules-a-completer.json` au format `{ "cellKeys": string[] }` (contrat pour l'analyse intermédiaire, étape 6) ;
-  - [ ] essai `--smokeTest` sur `pix-api-review-pr19188` (demande les variables `DIAG_NEXTGEN_STORAGE_*` posées, la version 23 transférée, la branche déployée).
-- [ ] **Étape 4 : début de l'analyse** (section 5)
-  - [ ] `jstat` en `dependencies` de `api/package.json` ;
-  - [ ] `analyse-capacity-estimation/index.js` : `--simulationIds`, `--stage` ; vérification même plan et même version ;
-  - [ ] lecture en flux des `.jsonl.gz` sur le bucket ; `features.js` ; contrôles préalables (règle d'écart, longueur).
+  - [ ] essai `--smokeTest` sur `pix-api-review-pr19188` (variables et version 23 en place, noms des variables vérifiés le 2026-12-02 ; reste le déploiement).
+- [x] **Étape 4 : début de l'analyse** (section 5) — faite le 2026-12-02
+  - [x] `analyse-capacity-estimation/index.js` : `--simulationIds`, `--stage` ; lancements terminés, même plan et même version exigés (`analysis-inputs.js`) ;
+  - [x] UUID et manifeste de l'analyse, `terminee` ou `interrompue` (`analysis-run.js`) ; rapport régénéré à la fin ;
+  - [x] lecture en flux des `.jsonl.gz` sur le bucket (`readRunPassations`) ; `features.js` (une ligne résumée par passation) ;
+  - [x] contrôles préalables (`preliminary-checks.js`) : passations courtes, règle d'écart levée (par θ), questions possibles minimales (par θ), passations par cellule ; déposés dans `controles-prealables.json` ;
+  - [ ] `jstat` en `dependencies` : **reporté à l'étape 6**, où il sert (sinon `knip` signale une dépendance inutilisée) ;
+  - [ ] contrôle de reproductibilité (rejouer 5 passations depuis leur graine) : reporté, demande la configuration complète de la cellule.
 - [ ] **Étape 5 : parallélisme** : `worker_threads`, un lot de cellules par worker ; chaque worker dépose ses fichiers.
 - [ ] **Étape 6 : statistiques et décisions** : `statistics.js`, `cell-statistics.js`, `decisions.js`, `departure-effect.js`, `thresholds.js` ; analyse intermédiaire → `cellules-a-completer.json`.
 - [ ] **Étape 7 : temps 2** : lecture de `cellules-a-completer.json` sur le bucket (`--fromAnalysisId`), `selectCells`.
@@ -506,7 +511,12 @@ Décidé le 2026-12-01 : JSON et page HTML sur le bucket.
   - Essai E1 : départ −3, `variationPercent` 0,5, θ ∈ {−7, 0, 7}, passations 0 à 10 (plan de simulation, section 3).
   - `process.env` lu une seule fois dans `index.js`, avec une exception ESLint locale (les scripts à la racine de `scripts/` en ont déjà une).
   - Non vérifiable en local : le script demande Redis (cache du référentiel), absent du poste ; même comportement pour `scripts/refresh-cache.js`.
-- **Prochaine étape** : essai `--smokeTest` sur la review app (section 0 bis).
+- **Étape 2 bis faite (2026-12-02)** : `publish-report.js` (`isManifestKey`, `publishReport`), script `report-simulations/index.js`, appel en fin de lancement de simulation (bloc `finally`, avertissement seulement en cas d'échec).
+- **Étape 4 faite (2026-12-02)** : début de l'analyse (`analyse-capacity-estimation/`).
+  - Pour l'instant, les deux étapes (`intermediaire`, `finale`) ne produisent que `controles-prealables.json` ; `cellules-a-completer.json` et `resultats.json` viennent à l'étape 6.
+  - Test de raccord : des passations produites par la vraie simulation passent l'analyse sans anomalie (formats cohérents des deux côtés).
+  - **Écarts au plan** : `jstat` reporté à l'étape 6 ; contrôle de reproductibilité reporté.
+- **Prochaine étape** : déploiement de la branche, essai `--smokeTest`, puis analyse de l'essai (section 0 bis).
 
 - **Étape 2 bis, fonctions pures faites (2026-12-01)** : rapport des simulations, et manifestes dont il dépend (24 tests mocha de plus, lint passé).
   - `api/scripts/simulations/shared/manifests.js` : `buildSimulationManifest`, `buildAnalysisManifest`, `completeManifest`, `markManifestResumed`, `getRunId` ; partagé par la simulation, l'analyse et le rapport.
@@ -547,6 +557,9 @@ Décidé le 2026-12-01 :
 
 ## Changelog
 
+- **2026-12-02** : étape 4 faite : lecture des passations, caractéristiques, contrôles préalables, manifeste d'analyse ; `jstat` et reproductibilité reportés.
+- **2026-12-02** : étape 2 bis faite : rapport déposé sur le bucket, à la main et en fin de lancement de simulation.
+- **2026-12-02** : variables du bucket et version 23 en place sur la review app ; déploiement prévu à la fin.
 - **2026-12-02** : étape 3, code écrit : script `index.js` et `run-parameters.js` ; commit déployé = `CONTAINER_VERSION` ; format de `cellules-a-completer.json`.
 - **2026-12-02** : étape 2, sous-étape 4 : passations d'un lot (`batch-records.js`), test de bout en bout ; étape 2 terminée.
 - **2026-12-02** : étape 2, sous-étape 3 : cycle de vie d'un lancement (`run-lifecycle.js`) ; correction du dépôt compressé (`pipeline`).
