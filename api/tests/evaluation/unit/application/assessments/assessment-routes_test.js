@@ -54,6 +54,9 @@ describe('Evaluation | Unit | Application | assessment-routes', function () {
           attributes: {
             type: Assessment.types.DEMO,
           },
+          relationships: {
+            course: { data: { type: 'courses', id: 'recCourse123' } },
+          },
         },
       };
 

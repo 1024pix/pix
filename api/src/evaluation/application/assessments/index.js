@@ -3,6 +3,7 @@ import Joi from 'joi';
 import { config } from '../../../../config/config.js';
 import { checkLLMChatIsEnabled } from '../../../llm/application/pre-handlers/index.js';
 import { securityPreHandlers } from '../../../shared/application/security-pre-handlers.js';
+import { Assessment } from '../../../shared/domain/models/Assessment.js';
 import { identifiersType } from '../../../shared/domain/types/identifiers-type.js';
 import { assessmentController } from './assessment-controller.js';
 
@@ -120,6 +121,14 @@ const register = async function (server) {
               attributes: Joi.object({
                 type: Joi.string().required(),
               }).required(),
+              relationships: Joi.when('attributes.type', {
+                is: Assessment.types.DEMO,
+                then: Joi.object({
+                  course: Joi.object({
+                    data: Joi.object({ id: identifiersType.courseId.required() }).required(),
+                  }).required(),
+                }).required(),
+              }),
             }).required(),
           }).required(),
         },
