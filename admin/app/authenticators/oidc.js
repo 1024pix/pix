@@ -12,14 +12,13 @@ export default class OidcAuthenticator extends BaseAuthenticator {
   @service session;
   @service requestManager;
 
-  async authenticate({ code, state, iss, authenticationKey, email, identityProviderSlug }) {
+  async authenticate({ code, state, iss, authenticationKey, identityProviderSlug }) {
     const identityProvider = this.oidcIdentityProviders.findBySlug(identityProviderSlug);
 
     let url = `${ENV.APP.API_HOST}/api/admin/oidc/user/reconcile`;
     let body = {
       identity_provider: identityProvider.code,
       authentication_key: authenticationKey,
-      email,
     };
 
     const isReconciliation = authenticationKey === undefined;

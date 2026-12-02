@@ -81,14 +81,12 @@ module('Unit | Route | login-oidc', function (hooks) {
         await route.afterModel({
           authenticationKey: '123',
           identityProviderSlug: 'super-idp-name',
-          email: 'john@example.net',
         });
 
         // then
         sinon.assert.calledWith(route.session.authenticate, 'authenticator:oidc', {
           authenticationKey: '123',
           identityProviderSlug: 'super-idp-name',
-          email: 'john@example.net',
         });
         assert.ok(true);
       });

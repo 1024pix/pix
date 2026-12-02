@@ -33,13 +33,12 @@ export default class LoginOidcRoute extends Route {
     }
   }
 
-  async afterModel({ shouldUserCreateAnAccount, authenticationKey, identityProviderSlug, email } = {}) {
+  async afterModel({ shouldUserCreateAnAccount, authenticationKey, identityProviderSlug } = {}) {
     if (!shouldUserCreateAnAccount && !authenticationKey) return;
     try {
       await this.session.authenticate('authenticator:oidc', {
         authenticationKey,
         identityProviderSlug,
-        email,
       });
     } catch (response) {
       const apiError = get(response, 'errors[0]');
