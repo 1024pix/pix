@@ -29,11 +29,13 @@ Fait : étape 1 (fonctions pures A et B) et étape 2 bis (fonctions pures du rap
 ### 0.2 Code
 
 - [ ] **Étape 2 : bucket S3, UUID, manifestes, reprise** (sections 4.3, 4.5)
-  - [ ] client S3 construit à partir des variables d'environnement (une seule constante pour leurs noms) ;
-  - [ ] dépôt en flux compressé (`zlib.createGzip` → `startUpload`) d'un fichier par cellule et par lot ;
+  - [x] client S3 **dédié** (`shared/storage.js`, décidé le 2026-12-02) construit à partir des variables `DIAG_NEXTGEN_STORAGE_*` (une seule constante pour leurs noms) ;
+    - le provider de l'API n'est pas utilisé : il liste 1 000 clés au plus, sans préfixe, et marque tout en `gzip` ;
+  - [x] dépôt en flux compressé (`toJsonLines` → `zlib.createGzip` → `Upload`), lecture en flux, listage par préfixe et paginé ;
+  - [ ] noms des fichiers et découpage en lots (`passation-files.js`) ;
   - [ ] UUID du lancement (`crypto.randomUUID()`), affiché au démarrage ;
   - [ ] dépôt du manifeste au démarrage, puis à la fin (`completeManifest`), et en cas d'erreur (`interrompue`) ;
-  - [ ] reprise `--resumeSimulationId` : `listFiles`, lots déjà déposés sautés, `markManifestResumed` ;
+  - [ ] reprise `--resumeSimulationId` : `listKeys`, lots déjà déposés sautés, `markManifestResumed` ;
   - [ ] test : deux lancements de même plan, UUID différents, mêmes passations.
 - [ ] **Étape 2 bis : effets du rapport** (section 4.6)
   - [ ] `report-simulations/index.js` : lit tous les `manifest.json`, dépose `rapport/index.json` et `rapport/index.html` ;
@@ -479,7 +481,11 @@ Décidé le 2026-12-01 : JSON et page HTML sur le bucket.
   - **`initialCapacity`** de la cellule devient `defaultCandidateCapacity` dans la configuration ; `simulatePassation` passe au usecase les valeurs de la configuration de la cellule (départ, `variationPercent`, longueur) ;
   - **`createChallengePicker`** : liste vide → `undefined` sans tirage (l'original tire quand même) ; sans effet, la simulation s'arrête dans les deux cas ;
   - **`toPassationRecord`** reçoit aussi `simulationId`, `planName`, `versionId` (format de la section 4.4).
-- **Prochaine étape** : étape 2 (bucket S3, UUID, dépôt des manifestes, reprise) ; noms des variables connus (`DIAG_NEXTGEN_STORAGE_*`), plus rien n'attend.
+- **Étape 2, sous-étape 1 faite (2026-12-02)** : client du bucket `api/scripts/simulations/shared/storage.js`.
+  - `readStorageConfiguration`, `createSimulationStorage` : `uploadJson`, `uploadHtml`, `uploadJsonLinesGzip`, `listKeys` (préfixe, pagination), `readJson`, `readJsonLinesGzip` ; `forcePathStyle: true` comme les autres buckets.
+  - Faux S3 en mémoire pour les tests : `api/tests/scripts/unit/simulations/helpers/fake-s3.js` (pagination forcée à 2 clés par page).
+  - **Écart au plan** : client dédié au lieu de `S3ObjectStorageProvider` (limite de 1 000 clés, pas de préfixe, type `gzip` pour tout).
+- **Prochaine étape** : étape 2, sous-étapes 2 à 4 (`passation-files.js`, `run-lifecycle.js`, test de bout en bout).
 
 - **Étape 2 bis, fonctions pures faites (2026-12-01)** : rapport des simulations, et manifestes dont il dépend (24 tests mocha de plus, lint passé).
   - `api/scripts/simulations/shared/manifests.js` : `buildSimulationManifest`, `buildAnalysisManifest`, `completeManifest`, `markManifestResumed`, `getRunId` ; partagé par la simulation, l'analyse et le rapport.
@@ -520,6 +526,7 @@ Décidé le 2026-12-01 :
 
 ## Changelog
 
+- **2026-12-02** : étape 2, sous-étape 1 : client dédié du bucket (`shared/storage.js`) ; section 0.2 et 7 bis.
 - **2026-12-02** : « seau » remplacé par « bucket ».
 - **2026-12-02** : bucket : préfixe `DIAG_NEXTGEN` ; variables `DIAG_NEXTGEN_STORAGE_*` (sections 0, 0 bis, 4.3, 9).
 - **2026-12-02** : version du référentiel : 23 (section 0 et commandes).
