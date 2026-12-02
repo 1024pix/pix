@@ -32,7 +32,7 @@ Fait : étape 1 (fonctions pures A et B) et étape 2 bis (fonctions pures du rap
   - [x] client S3 **dédié** (`shared/storage.js`, décidé le 2026-12-02) construit à partir des variables `DIAG_NEXTGEN_STORAGE_*` (une seule constante pour leurs noms) ;
     - le provider de l'API n'est pas utilisé : il liste 1 000 clés au plus, sans préfixe, et marque tout en `gzip` ;
   - [x] dépôt en flux compressé (`toJsonLines` → `zlib.createGzip` → `Upload`), lecture en flux, listage par préfixe et paginé ;
-  - [ ] noms des fichiers et découpage en lots (`passation-files.js`) ;
+  - [x] noms des fichiers et découpage en lots (`passation-files.js`) ;
   - [ ] UUID du lancement (`crypto.randomUUID()`), affiché au démarrage ;
   - [ ] dépôt du manifeste au démarrage, puis à la fin (`completeManifest`), et en cas d'erreur (`interrompue`) ;
   - [ ] reprise `--resumeSimulationId` : `listKeys`, lots déjà déposés sautés, `markManifestResumed` ;
@@ -485,7 +485,10 @@ Décidé le 2026-12-01 : JSON et page HTML sur le bucket.
   - `readStorageConfiguration`, `createSimulationStorage` : `uploadJson`, `uploadHtml`, `uploadJsonLinesGzip`, `listKeys` (préfixe, pagination), `readJson`, `readJsonLinesGzip` ; `forcePathStyle: true` comme les autres buckets.
   - Faux S3 en mémoire pour les tests : `api/tests/scripts/unit/simulations/helpers/fake-s3.js` (pagination forcée à 2 clés par page).
   - **Écart au plan** : client dédié au lieu de `S3ObjectStorageProvider` (limite de 1 000 clés, pas de préfixe, type `gzip` pour tout).
-- **Prochaine étape** : étape 2, sous-étapes 2 à 4 (`passation-files.js`, `run-lifecycle.js`, test de bout en bout).
+- **Étape 2, sous-étape 2 faite (2026-12-02)** : `simulate-capacity-estimation/passation-files.js`, fonctions pures.
+  - `buildRunKeys`, `buildBatchKey` (clés de la section 4.5) ; `planBatches` (un lot par cellule par défaut, `batchSize` réglable) ; `findMissingBatches` (reprise) ; `countPassations`.
+  - Plage de passations : `from` inclus, `to` exclu ; plage ou taille de lot invalide refusée.
+- **Prochaine étape** : étape 2, sous-étapes 3 et 4 (`run-lifecycle.js`, test de bout en bout).
 
 - **Étape 2 bis, fonctions pures faites (2026-12-01)** : rapport des simulations, et manifestes dont il dépend (24 tests mocha de plus, lint passé).
   - `api/scripts/simulations/shared/manifests.js` : `buildSimulationManifest`, `buildAnalysisManifest`, `completeManifest`, `markManifestResumed`, `getRunId` ; partagé par la simulation, l'analyse et le rapport.
@@ -526,6 +529,7 @@ Décidé le 2026-12-01 :
 
 ## Changelog
 
+- **2026-12-02** : étape 2, sous-étape 2 : noms des fichiers et lots (`passation-files.js`).
 - **2026-12-02** : étape 2, sous-étape 1 : client dédié du bucket (`shared/storage.js`) ; section 0.2 et 7 bis.
 - **2026-12-02** : « seau » remplacé par « bucket ».
 - **2026-12-02** : bucket : préfixe `DIAG_NEXTGEN` ; variables `DIAG_NEXTGEN_STORAGE_*` (sections 0, 0 bis, 4.3, 9).
