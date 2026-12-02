@@ -5,15 +5,8 @@
  * @typedef {import('./ComplementaryCertificationCourse.js').ComplementaryCertificationCourse} ComplementaryCertificationCourse
  * @typedef {import('./AlgorithmEngineVersion.js').AlgorithmEngineVersion} AlgorithmEngineVersion
  */
-import { JoiDate } from '@joi/date';
-import BaseJoi from 'joi';
-
-import { EntityValidationError } from '../../../../shared/domain/errors.js';
-import isEmpty from '../../../../shared/infrastructure/utils/is-empty.js';
 import { ABORT_REASONS } from '../constants/abort-reasons.js';
 import { AlgorithmEngineVersion } from './AlgorithmEngineVersion.js';
-
-const Joi = BaseJoi.extend(JoiDate);
 
 export const V3_CERTIFICATION_AVAILABLE_LOCALES = ['fr-fr', 'fr', 'en'];
 
@@ -154,65 +147,6 @@ export class CertificationCourse {
     return this._isRejectedForFraud;
   }
 
-  correctFirstName(modifiedFirstName) {
-    const sanitizedString = _sanitizedString(modifiedFirstName);
-    if (isEmpty(sanitizedString)) {
-      throw new EntityValidationError({
-        invalidAttributes: [{ attribute: 'firstName', message: "Candidate's first name must not be blank or empty" }],
-      });
-    }
-    this._firstName = sanitizedString;
-  }
-
-  correctLastName(modifiedLastName) {
-    const sanitizedString = _sanitizedString(modifiedLastName);
-    if (isEmpty(sanitizedString)) {
-      throw new EntityValidationError({
-        invalidAttributes: [{ attribute: 'lastName', message: "Candidate's last name must not be blank or empty" }],
-      });
-    }
-    this._lastName = sanitizedString;
-  }
-
-  correctBirthplace(modifiedBirthplace) {
-    const sanitizedString = _sanitizedString(modifiedBirthplace);
-    if (!isEmpty(sanitizedString?.trim())) {
-      this._birthplace = sanitizedString;
-    }
-  }
-
-  correctSex(modifiedSex) {
-    const sanitizedString = _sanitizedString(modifiedSex);
-    if (!isEmpty(sanitizedString) && !['M', 'F'].includes(sanitizedString)) {
-      throw new EntityValidationError({
-        invalidAttributes: [{ attribute: 'sex', message: "Candidate's sex must be M or F" }],
-      });
-    }
-    this._sex = sanitizedString;
-  }
-
-  correctBirthInformation({ birthCountry, birthCity, birthPostalCode, birthINSEECode }) {
-    this._birthCountry = birthCountry;
-    this._birthplace = birthCity;
-    this._birthPostalCode = birthPostalCode;
-    this._birthINSEECode = birthINSEECode;
-  }
-
-  correctBirthdate(modifiedBirthdate) {
-    const { error } = Joi.date()
-      .format('YYYY-MM-DD')
-      .greater('1900-01-01')
-      .required()
-      .empty(null)
-      .validate(modifiedBirthdate);
-    if (error) {
-      throw new EntityValidationError({
-        invalidAttributes: [{ attribute: 'birthdate', message: "Candidate's birthdate must be a valid date" }],
-      });
-    }
-    this._birthdate = modifiedBirthdate;
-  }
-
   isAbortReasonCandidateRelated() {
     return this._abortReason === ABORT_REASONS.CANDIDATE;
   }
@@ -308,12 +242,4 @@ export class CertificationCourse {
       lastAnswerAt: this.lastAnswerAt,
     };
   }
-}
-
-function _sanitizedString(string) {
-  const trimmedString = string?.trim();
-  const multipleWhiteSpacesInARow = / +/g;
-  const withUnifiedWithSpaces = trimmedString?.replace(multipleWhiteSpacesInARow, ' ');
-
-  return withUnifiedWithSpaces;
 }

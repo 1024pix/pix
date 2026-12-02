@@ -162,22 +162,6 @@ export async function findAllByUserId({ userId }) {
   });
 }
 
-export async function update({ certificationCourse }) {
-  const knexConn = DomainTransaction.getConnection();
-
-  const certificationCourseData = _extractPropertiesForUpdate(certificationCourse);
-
-  const nbOfUpdatedCertificationCourses = await knexConn('certification-courses')
-    .update(certificationCourseData)
-    .where({ id: certificationCourseData.id });
-
-  if (nbOfUpdatedCertificationCourses === 0) {
-    throw new NotFoundError(`No rows updated for certification course of id ${certificationCourse.getId()}.`);
-  }
-
-  return get({ id: certificationCourseData.id });
-}
-
 export async function isVerificationCodeAvailable({ verificationCode }) {
   const knexConn = DomainTransaction.getConnection();
 
@@ -213,23 +197,5 @@ function _adaptModelToDb(certificationCourse) {
     candidateId: certificationCourseDTO.candidateId,
     versionId: certificationCourseDTO.versionId,
     framework: certificationCourseDTO.framework,
-  };
-}
-
-function _extractPropertiesForUpdate(certificationCourse) {
-  const certificationCourseDTO = certificationCourse.toDTO();
-  return {
-    id: certificationCourseDTO.id,
-    birthdate: certificationCourseDTO.birthdate,
-    birthplace: certificationCourseDTO.birthplace,
-    firstName: certificationCourseDTO.firstName,
-    lastName: certificationCourseDTO.lastName,
-    updatedAt: new Date(),
-    sex: certificationCourseDTO.sex,
-    birthCountry: certificationCourseDTO.birthCountry,
-    birthINSEECode: certificationCourseDTO.birthINSEECode,
-    birthPostalCode: certificationCourseDTO.birthPostalCode,
-    abortReason: certificationCourseDTO.abortReason,
-    isRejectedForFraud: certificationCourseDTO.isRejectedForFraud,
   };
 }

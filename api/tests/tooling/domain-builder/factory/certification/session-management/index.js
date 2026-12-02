@@ -1,5 +1,6 @@
 import { buildAllowedCertificationCenterAccess } from './build-allowed-certification-center-access.js';
 import { candidateAuthorizationInfoBuilder } from './build-candidate-authorization-info.js';
+import { buildCandidateIdentity } from './build-candidate-identity.ts';
 import { buildCertificationCandidate } from './build-certification-candidate.js';
 import { buildCertificationCourse } from './build-certification-course.js';
 import { buildCertificationDetails } from './build-certification-details.js';
@@ -16,6 +17,7 @@ import { supervisedSessionBuilder } from './build-supervised-session.js';
 
 export const builders = {
   buildAllowedCertificationCenterAccess,
+  buildCandidateIdentity,
   buildCertificationCandidate,
   buildCertificationCourse,
   buildCertificationDetails,

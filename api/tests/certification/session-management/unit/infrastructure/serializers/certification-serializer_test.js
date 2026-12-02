@@ -158,7 +158,7 @@ describe('Unit | Serializer | JSONAPI | certification-serializer', function () {
     });
   });
 
-  describe('#serializeFromCertificationCourse', function () {
+  describe('#serializeFromCandidateIdentity', function () {
     const jsonCertification = {
       data: {
         type: 'certifications',
@@ -176,14 +176,13 @@ describe('Unit | Serializer | JSONAPI | certification-serializer', function () {
       },
     };
 
-    const certificationCourse = domainBuilder.buildCertificationCourse({
-      id: 1,
+    const candidateIdentity = domainBuilder.certification.sessionManagement.buildCandidateIdentity({
+      certificationCourseId: 1,
       firstName: 'Freezer',
       lastName: 'The all mighty',
       birthplace: 'Namek',
       birthdate: '1989-10-24',
       sex: 'M',
-      externalId: 'xenoverse2',
       birthINSEECode: '99100',
       birthPostalCode: '75001',
       birthCountry: 'FRANCE',
@@ -191,7 +190,7 @@ describe('Unit | Serializer | JSONAPI | certification-serializer', function () {
 
     it('should serialize', function () {
       // when
-      const serializedCertification = serializer.serializeFromCertificationCourse(certificationCourse);
+      const serializedCertification = serializer.serializeFromCandidateIdentity(candidateIdentity);
       // then
       expect(serializedCertification).to.deep.equal(jsonCertification);
     });

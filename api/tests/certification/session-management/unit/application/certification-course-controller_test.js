@@ -130,7 +130,7 @@ describe('Certification | Session Management | Unit | Application | Controller |
 
     beforeEach(function () {
       certificationSerializer = {
-        serializeFromCertificationCourse: sinon.stub(),
+        serializeFromCandidateIdentity: sinon.stub(),
         deserializeCertificationCandidateModificationCommand: sinon.stub(),
         deserialize: sinon.stub(),
       };
@@ -138,8 +138,8 @@ describe('Certification | Session Management | Unit | Application | Controller |
 
     it('should modify the certification course candidate ', async function () {
       // given
-      const updatedCertificationCourse = domainBuilder.buildCertificationCourse();
-      sinon.stub(usecases, 'correctCandidateIdentityInCertificationCourse').resolves(updatedCertificationCourse);
+      const candidateIdentity = domainBuilder.certification.sessionManagement.buildCandidateIdentity();
+      sinon.stub(usecases, 'correctCandidateIdentityInCertificationCourse').resolves(candidateIdentity);
       certificationSerializer.deserializeCertificationCandidateModificationCommand.resolves({
         firstName: 'Phil',
         lastName: 'Defer',
@@ -152,7 +152,7 @@ describe('Certification | Session Management | Unit | Application | Controller |
         sex: 'M',
         birthINSEECode: '99505',
       });
-      certificationSerializer.serializeFromCertificationCourse.returns('ok');
+      certificationSerializer.serializeFromCandidateIdentity.returns('ok');
 
       // when
       await certificationCourseController.update(options, hFake, { certificationSerializer });
@@ -175,10 +175,10 @@ describe('Certification | Session Management | Unit | Application | Controller |
     });
 
     context('when certification course was modified', function () {
-      it('should serialize and return saved certification course', async function () {
+      it('should serialize and return the corrected candidate identity', async function () {
         // given
-        const updatedCertificationCourse = domainBuilder.buildCertificationCourse();
-        sinon.stub(usecases, 'correctCandidateIdentityInCertificationCourse').resolves(updatedCertificationCourse);
+        const candidateIdentity = domainBuilder.certification.sessionManagement.buildCandidateIdentity();
+        sinon.stub(usecases, 'correctCandidateIdentityInCertificationCourse').resolves(candidateIdentity);
         certificationSerializer.deserializeCertificationCandidateModificationCommand.resolves({
           firstName: 'Phil',
           lastName: 'Defer',
@@ -191,7 +191,7 @@ describe('Certification | Session Management | Unit | Application | Controller |
           sex: 'M',
           birthINSEECode: '99505',
         });
-        certificationSerializer.serializeFromCertificationCourse.returns('ok');
+        certificationSerializer.serializeFromCandidateIdentity.withArgs(candidateIdentity).returns('ok');
 
         // when
         const response = await certificationCourseController.update(options, hFake, { certificationSerializer });

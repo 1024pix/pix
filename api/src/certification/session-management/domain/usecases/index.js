@@ -17,13 +17,13 @@ import * as certificationCpfService from '../../../shared/domain/services/certif
 import * as certificationAssessmentRepository from '../../../shared/infrastructure/repositories/certification-assessment-repository.js';
 import * as certificationCenterRepository from '../../../shared/infrastructure/repositories/certification-center-repository.js';
 import * as certificationChallengeLiveAlertRepository from '../../../shared/infrastructure/repositories/certification-challenge-live-alert-repository.js';
-import * as sharedCertificationCourseRepository from '../../../shared/infrastructure/repositories/certification-course-repository.js';
 import * as certificationIssueReportRepository from '../../../shared/infrastructure/repositories/certification-issue-report-repository.js';
 import * as sharedCompetenceMarkRepository from '../../../shared/infrastructure/repositories/competence-mark-repository.js';
 import * as complementaryCertificationCourseResultRepository from '../../../shared/infrastructure/repositories/complementary-certification-course-result-repository.js';
 import * as issueReportCategoryRepository from '../../../shared/infrastructure/repositories/issue-report-category-repository.js';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
 import * as certificationResultAdapter from '../../infrastructure/adapters/certification-result-adapter.ts';
+import * as candidateIdentityRepository from '../../infrastructure/repositories/candidate-identity-repository.ts';
 import * as certificationCandidateRepository from '../../infrastructure/repositories/certification-candidate-repository.js';
 import * as certificationCenterAccessRepository from '../../infrastructure/repositories/certification-center-access-repository.js';
 import * as certificationCompanionAlertRepository from '../../infrastructure/repositories/certification-companion-alert-repository.js';
@@ -54,7 +54,7 @@ import { assignCertificationOfficerToJurySession } from './assign-certification-
 import { cancel } from './cancel.js';
 import { clearCompanionAlert } from './clear-companion-alert.js';
 import { commentSessionAsJury } from './comment-session-as-jury.js';
-import { correctCandidateIdentityInCertificationCourse } from './correct-candidate-identity-in-certification-course.js';
+import { correctCandidateIdentityInCertificationCourse } from './correct-candidate-identity-in-certification-course.ts';
 import { deleteCertificationIssueReport } from './delete-certification-issue-report.js';
 import { deleteSessionJuryComment } from './delete-session-jury-comment.js';
 import { dismissLiveAlert } from './dismiss-live-alert.js';
@@ -94,7 +94,6 @@ import { uploadCpfFiles } from './upload-cpf-files.js';
 import { validateLiveAlert } from './validate-live-alert.js';
 
 /**
- * @typedef {import('../../../shared/infrastructure/repositories/certification-course-repository.js').CertificationCourseRepository} SharedCertificationCourseRepository
  * @typedef {import('../../infrastructure/repositories/jury-certification-summary-repository.js').JuryCertificationSummaryRepository} JuryCertificationSummaryRepository
  * @typedef {import('../../infrastructure/repositories/invigilator-access-repository.js').InvigilatorAccessRepository} InvigilatorAccessRepository
  * @typedef {import('../../infrastructure/repositories/certification-officer-repository.js').CertificationOfficerRepository} CertificationOfficerRepository
@@ -139,7 +138,6 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {certificationCenterRepository} CertificationCenterRepository
  * @typedef {certificationIssueReportRepository} CertificationIssueReportRepository
  * @typedef {competenceMarkRepository} CompetenceMarkRepository
- * @typedef {sharedCertificationCourseRepository} SharedCertificationCourseRepository
  * @typedef {certificationChallengeLiveAlertRepository} CertificationChallengeLiveAlertRepository
  * @typedef {certificationOfficerRepository} CertificationOfficerRepository
  * @typedef {challengeRepository} ChallengeRepository
@@ -164,7 +162,6 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {certificationCompanionAlertRepository} CertificationCompanionAlertRepository
  * @typedef {userRepository} UserRepository
  * @typedef {CertificationCenterMembershipRepository} CertificationCenterMembershipRepository
- * @typedef {sharedCertificationCourseRepository} SharedCertificationCourseRepository
  * @typedef {certificationEvaluationRepository} CertificationEvaluationRepository
  * @typedef {courseAssessmentResultRepository} CourseAssessmentResultRepository
  * @typedef {certificationAssessmentRepository} CertificationAssessmentRepository
@@ -209,8 +206,8 @@ const dependencies = {
   certificationCpfCountryRepository,
   certificationCpfCityRepository,
   certificationAssessmentRepository,
-  sharedCertificationCourseRepository,
   certificationCourseRepository,
+  candidateIdentityRepository,
   certificationEvaluationRepository,
   courseAssessmentResultRepository,
   cpfExportsStorage,
