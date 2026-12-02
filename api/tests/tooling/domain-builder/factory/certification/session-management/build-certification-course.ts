@@ -1,4 +1,7 @@
-import { CertificationCourse } from '../../../../../../src/certification/session-management/domain/models/CertificationCourse.js';
+import {
+  CertificationCourse,
+  type CertificationCourseProps,
+} from '../../../../../../src/certification/session-management/domain/models/CertificationCourse.ts';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 
 export function buildCertificationCourse({
@@ -9,7 +12,7 @@ export function buildCertificationCourse({
   isRejectedForFraud = false,
   assessmentId = 789,
   assessmentState = Assessment.states.STARTED,
-} = {}) {
+}: Partial<CertificationCourseProps> = {}): CertificationCourse {
   return new CertificationCourse({
     id,
     sessionId,

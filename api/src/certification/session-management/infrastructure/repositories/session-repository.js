@@ -1,6 +1,6 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { batchUpdate } from '../../../../shared/infrastructure/utils/knex-utils.js';
-import { CertificationCourse } from '../../domain/models/CertificationCourse.js';
+import { CertificationCourse } from '../../domain/models/CertificationCourse.ts';
 import { Session } from '../../domain/models/Session.js';
 
 export async function get({ id }) {

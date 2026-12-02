@@ -1,5 +1,5 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
-import { CertificationCourse } from '../../domain/models/CertificationCourse.js';
+import { CertificationCourse } from '../../domain/models/CertificationCourse.ts';
 
 type CertificationCourseRow = {
   id: number;

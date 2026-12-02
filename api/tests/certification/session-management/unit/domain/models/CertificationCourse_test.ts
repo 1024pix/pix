@@ -1,6 +1,9 @@
 import { expect } from 'chai';
 
-import { CertificationCourse } from '../../../../../../src/certification/session-management/domain/models/CertificationCourse.js';
+import type {
+  CertificationCourse,
+  CertificationCourseProps,
+} from '../../../../../../src/certification/session-management/domain/models/CertificationCourse.ts';
 import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants/abort-reasons.js';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
@@ -8,7 +11,7 @@ import { domainBuilder } from '../../../../../tooling/domain-builder/domain-buil
 // domainBuilder.certification is inferred as `any` (builders import the domainBuilder index: circular inference).
 const certificationDomainBuilder = domainBuilder.certification as {
   sessionManagement: {
-    buildCertificationCourse: (data?: Partial<CertificationCourse>) => CertificationCourse;
+    buildCertificationCourse: (data?: Partial<CertificationCourseProps>) => CertificationCourse;
   };
 };
 

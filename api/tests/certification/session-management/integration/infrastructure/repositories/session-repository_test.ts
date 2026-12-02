@@ -1,7 +1,10 @@
 import { expect } from 'chai';
 import type { Knex } from 'knex';
 
-import { CertificationCourse } from '../../../../../../src/certification/session-management/domain/models/CertificationCourse.js';
+import type {
+  CertificationCourse,
+  CertificationCourseProps,
+} from '../../../../../../src/certification/session-management/domain/models/CertificationCourse.ts';
 import { Session } from '../../../../../../src/certification/session-management/domain/models/Session.js';
 import * as sessionRepository from '../../../../../../src/certification/session-management/infrastructure/repositories/session-repository.js';
 import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants/abort-reasons.js';
@@ -17,7 +20,7 @@ const knexConn = knex as Knex;
 // domainBuilder.certification is inferred as `any` (builders import the domainBuilder index: circular inference).
 const certificationDomainBuilder = domainBuilder.certification as {
   sessionManagement: {
-    buildCertificationCourse: (data?: Partial<CertificationCourse>) => CertificationCourse;
+    buildCertificationCourse: (data?: Partial<CertificationCourseProps>) => CertificationCourse;
     buildSession: (data?: Partial<Session>) => Session;
   };
 };
