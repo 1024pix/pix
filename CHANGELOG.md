@@ -1,5 +1,37 @@
 # Pix Changelog
 
+# [5.555.0](https://github.com/1024pix/pix/compare/v5.554.1...v5.555.0) (2026-12-02)
+
+### :rocket: Amélioration
+
+- [#19175](https://github.com/1024pix/pix/pull/19175) Limiter les organisations accessibles pour une plateforme (PIX-25039)
+
+### :bug: Correction
+
+- [#19208](https://github.com/1024pix/pix/pull/19208) Renvoyer une 400 quand une évaluation de démo est créée sans test statique.
+- [#19206](https://github.com/1024pix/pix/pull/19206) Renvoyer une 400 quand une réponse est envoyée sans épreuve.
+
+### :building_construction: Tech
+
+- [#19192](https://github.com/1024pix/pix/pull/19192) Déplacement de certains tests Cypress vers Playwright
+- [#19169](https://github.com/1024pix/pix/pull/19169) Indiquer sur chaque job s'il est idempotent ou non (PIX-25320)
+
+### :arrow_up: Montée de version
+
+- [#19196](https://github.com/1024pix/pix/pull/19196) Update 1024pix/check-dependency-track-action action to v1.2.1 (.github/workflows)
+- [#19200](https://github.com/1024pix/pix/pull/19200) Update aws-sdk-js-v3 monorepo to v3.1177.0 (api)
+- [#19194](https://github.com/1024pix/pix/pull/19194) Update dependency @axe-core/playwright to v4.14.1 (high-level-tests/e2e-playwright)
+- [#19193](https://github.com/1024pix/pix/pull/19193) Update dependency @embroider/compat to v4.1.29 (orga,mon-pix,junior,certif,admin)
+- [#19204](https://github.com/1024pix/pix/pull/19204) Update dependency @types/node to v26.6.10
+- [#19198](https://github.com/1024pix/pix/pull/19198) Update dependency @types/node to v26.6.7
+- [#19202](https://github.com/1024pix/pix/pull/19202) Update dependency @types/node to v26.6.8
+- [#19184](https://github.com/1024pix/pix/pull/19184) Update dependency @typescript/native to v7.1.0-dev.20261124.1 (api)
+- [#19207](https://github.com/1024pix/pix/pull/19207) Update dependency @typescript/native to v7.1.0-dev.20261125.1 (api)
+- [#19197](https://github.com/1024pix/pix/pull/19197) Update dependency babel-plugin-ember-template-compilation to v4.0.2 (orga,mon-pix,junior,certif,admin)
+- [#19195](https://github.com/1024pix/pix/pull/19195) Update dependency eslint-plugin-ember to v13.11.5 (orga,mon-pix,junior,certif,admin)
+- [#19203](https://github.com/1024pix/pix/pull/19203) Update dependency eslint-plugin-n to v18.6.0 (orga,mon-pix,junior,certif,audit-logger,api,admin)
+- [#19199](https://github.com/1024pix/pix/pull/19199) Update dependency hyparquet to v1.33.2 (api)
+
 ## [5.554.1](https://github.com/1024pix/pix/compare/v5.554.0...v5.554.1) (2026-12-01)
 
 ### :bug: Correction
