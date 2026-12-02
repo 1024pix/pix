@@ -5,7 +5,7 @@ import type {
   CertificationCourseProps,
 } from '../../../../../../src/certification/session-management/domain/models/CertificationCourse.ts';
 import * as certificationCourseRepository from '../../../../../../src/certification/session-management/infrastructure/repositories/certification-course-repository.ts';
-import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants/abort-reasons.js';
+import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants.js';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';

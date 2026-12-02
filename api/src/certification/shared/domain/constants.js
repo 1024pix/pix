@@ -1,5 +1,10 @@
 export const UNCERTIFIED_LEVEL = -1;
 
+export const ABORT_REASONS = {
+  CANDIDATE: 'candidate',
+  TECHNICAL: 'technical',
+};
+
 export const SESSION_STATUSES = Object.freeze({
   CREATED: 'created',
   TO_FINALIZE: 'to_finalize',

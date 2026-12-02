@@ -1,5 +1,5 @@
 import { Assessment } from '../../../../shared/domain/models/Assessment.js';
-import { ABORT_REASONS } from '../../../shared/domain/constants/abort-reasons.js';
+import { ABORT_REASONS } from '../../../shared/domain/constants.js';
 import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
 
 export type CertificationCourseProps = {

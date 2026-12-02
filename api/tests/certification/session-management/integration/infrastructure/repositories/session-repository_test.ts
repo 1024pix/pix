@@ -7,7 +7,7 @@ import type {
 } from '../../../../../../src/certification/session-management/domain/models/CertificationCourse.ts';
 import { Session } from '../../../../../../src/certification/session-management/domain/models/Session.js';
 import * as sessionRepository from '../../../../../../src/certification/session-management/infrastructure/repositories/session-repository.js';
-import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants/abort-reasons.js';
+import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants.js';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';

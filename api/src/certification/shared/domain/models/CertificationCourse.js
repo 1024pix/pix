@@ -5,7 +5,7 @@
  * @typedef {import('./ComplementaryCertificationCourse.js').ComplementaryCertificationCourse} ComplementaryCertificationCourse
  * @typedef {import('./AlgorithmEngineVersion.js').AlgorithmEngineVersion} AlgorithmEngineVersion
  */
-import { ABORT_REASONS } from '../constants/abort-reasons.js';
+import { ABORT_REASONS } from '../constants.js';
 import { AlgorithmEngineVersion } from './AlgorithmEngineVersion.js';
 
 export const V3_CERTIFICATION_AVAILABLE_LOCALES = ['fr-fr', 'fr', 'en'];
