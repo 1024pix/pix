@@ -21,7 +21,16 @@ const register = async function (server) {
                 timeout: Joi.number().allow(null),
                 'focused-out': Joi.boolean().allow(null),
               }).required(),
-              relationships: Joi.object().required(),
+              relationships: Joi.object({
+                assessment: Joi.object({
+                  data: Joi.object({ id: identifiersType.assessmentId.required() }).unknown().required(),
+                }).required(),
+                challenge: Joi.object({
+                  data: Joi.object({ id: identifiersType.challengeId.required() }).unknown().required(),
+                }).required(),
+              })
+                .unknown()
+                .required(),
               assessment: Joi.object(),
               challenge: Joi.object(),
               type: Joi.string(),

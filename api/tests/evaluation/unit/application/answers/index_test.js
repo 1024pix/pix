@@ -21,7 +21,10 @@ describe('Unit | Application | Router | answer-router', function () {
             'result-details': null,
             timeout: null,
           },
-          relationships: {},
+          relationships: {
+            assessment: { data: { type: 'assessments', id: 123 } },
+            challenge: { data: { type: 'challenges', id: 'recChallenge123' } },
+          },
           assessment: {},
           challenge: {},
           type: 'answers',
