@@ -1,6 +1,6 @@
 export class ScoreDiagJob {
-  constructor({ assessment, locale }) {
-    this.assessment = assessment;
+  constructor({ assessmentId, locale }) {
+    this.assessmentId = assessmentId;
     this.locale = locale;
   }
 }

@@ -8,7 +8,7 @@ const completeAssessment = async function ({
   certificationEvaluationRepository,
   locale,
 }) {
-  const assessment = await assessmentRepository.getWithAnswers(assessmentId);
+  const assessment = await assessmentRepository.get(assessmentId);
   if (assessment.isCertification()) {
     await certificationEvaluationRepository.completeCertificationAssessment({
       certificationCourseId: assessment.certificationCourseId,
@@ -24,12 +24,7 @@ const completeAssessment = async function ({
   await assessmentRepository.completeByAssessmentId(assessmentId);
 
   if (assessment.isIRT()) {
-    await scoreDiagJobRepository.performAsync(
-      new ScoreDiagJob({
-        assessment,
-        locale,
-      }),
-    );
+    await scoreDiagJobRepository.performAsync(new ScoreDiagJob({ assessmentId, locale }));
     return await assessmentRepository.get(assessmentId);
   }
 

@@ -109,19 +109,29 @@ describe('Integration | Usecases | score diag assessment', function () {
         state: 'started',
       });
 
+      databaseBuilder.factory.buildAnswer({
+        assessmentId: assessmentDTO.id,
+        challengeId: firstChallengeId,
+        result: 'ok',
+      });
+      databaseBuilder.factory.buildAnswer({
+        assessmentId: assessmentDTO.id,
+        challengeId: secondChallengeId,
+        result: 'ok',
+      });
+      databaseBuilder.factory.buildAnswer({
+        assessmentId: assessmentDTO.id,
+        challengeId: thirdChallengeId,
+        result: 'ok',
+      });
+
       await databaseBuilder.commit();
 
       const campaign = domainBuilder.buildCampaign(campaignDTO);
-      const answers = [
-        domainBuilder.buildAnswer({ assessmentId: assessmentDTO.id, challengeId: firstChallengeId }),
-        domainBuilder.buildAnswer({ assessmentId: assessmentDTO.id, challengeId: secondChallengeId }),
-        domainBuilder.buildAnswer({ assessmentId: assessmentDTO.id, challengeId: thirdChallengeId }),
-      ];
 
       const assessment = domainBuilder.buildAssessment({
         ...assessmentDTO,
         campaign,
-        answers,
       });
 
       // when

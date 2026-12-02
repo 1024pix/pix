@@ -8,7 +8,7 @@ export class ScoreDiagJobController extends JobController {
   }
 
   async handle({ data }) {
-    const { assessment, locale } = data;
-    await evaluationUsecases.scoreDiagAssessment({ assessment, locale });
+    const { assessmentId, locale } = data;
+    await evaluationUsecases.scoreDiagAssessment({ assessmentId, locale });
   }
 }
