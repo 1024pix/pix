@@ -79,6 +79,7 @@ export function stubSessionService(owner, sessionData = {}) {
  * @param {boolean} [userData.hasAssessmentParticipations=false] - Indicates if the user has assessment participations.
  * @param {boolean} [userData.shouldSeeDataProtectionPolicyInformationBanner=false] - Indicates if the user should see the data protection policy information banner.
  * @param {string} [userData.codeForLastProfileToShare] - The code for the last profile to share.
+ * @param {string} [userData.hasSeenNewDashboardInfo] - Indicates if the user has already seen and closed the new information banner.
  * @param {boolean} [withStoreStubbed=true] - Indicates to stub the store.
  * @returns {Service} The stubbed current user service.
  */
@@ -96,6 +97,7 @@ export function stubCurrentUserService(owner, userData = {}, { withStoreStubbed 
   const hasAssessmentParticipations = userData.hasAssessmentParticipations || false;
   const shouldSeeDataProtectionPolicyInformationBanner =
     userData.shouldSeeDataProtectionPolicyInformationBanner || false;
+  const hasSeenNewDashboardInfo = userData.hasSeenNewDashboardInfo || false;
 
   const profile = userData.profile
     ? createRecord({ owner, key: 'profile', data: userData.profile, withStoreStubbed })
@@ -131,6 +133,7 @@ export function stubCurrentUserService(owner, userData = {}, { withStoreStubbed 
             hasRecommendedTrainings,
             hasAssessmentParticipations,
             shouldSeeDataProtectionPolicyInformationBanner,
+            hasSeenNewDashboardInfo,
           },
           withStoreStubbed,
         });

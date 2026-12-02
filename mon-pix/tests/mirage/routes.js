@@ -17,6 +17,7 @@ import getCertificationCandidate from './routes/get-certification-candidate';
 import getCertifications from './routes/get-certifications';
 import getChallenge from './routes/get-challenge';
 import getChallenges from './routes/get-challenges';
+import getCombinedCourseExploreIaParticipations from './routes/get-combined-course-explore-ia-participations';
 import getCombinedCourses from './routes/get-combined-courses';
 import getCompetenceEvaluationsByAssessment from './routes/get-competence-evaluations-by-assessment';
 import getFeatureToggles from './routes/get-feature-toggles';
@@ -121,6 +122,7 @@ export default function routes() {
   this.get('/verified-codes/:code', getVerifiedCodes);
   this.patch('/combined-courses/:code/reassess-status', () => new Response(204));
   this.get('/combined-courses', getCombinedCourses);
+  this.get('/combined-course-participations', getCombinedCourseExploreIaParticipations);
 
   this.get('/certifications/:framework/info', (schema, request) => {
     const framework = request.params.framework;
