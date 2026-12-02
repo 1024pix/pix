@@ -5,6 +5,7 @@ import * as versionApi from '../../../src/certification/configuration/applicatio
 import * as calibratedChallengeRepository from '../../../src/certification/evaluation/infrastructure/repositories/calibrated-challenge-repository.js';
 import { Script } from '../../../src/shared/application/scripts/script.js';
 import { ScriptRunner } from '../../../src/shared/application/scripts/script-runner.js';
+import { publishReportSafely } from '../report-simulations/publish-report.js';
 import { SIMULATION_KINDS } from '../shared/manifests.js';
 import { createSimulationStorage, readStorageConfiguration } from '../shared/storage.js';
 import { selectSimulatedChallenges, summarizeBank, toBankEntry } from './bank-summary.js';
@@ -134,32 +135,37 @@ export class SimulateCapacityEstimation extends Script {
     );
 
     const startedAtMilliseconds = Date.now();
-    const completedManifest = await runBatches({
-      storage,
-      now,
-      manifest,
-      batches,
-      generateBatchRecords: createBatchRecordsGenerator({
-        loadedVersion,
-        planOverrides: plan.challengesConfiguration,
-        challenges,
-        locale: plan.locale,
-        accessibilityAdjustmentNeeded: plan.accessibilityAdjustmentNeeded,
-        simulationId: manifest.simulationId,
-        planName: plan.name,
-      }),
-      onBatchDeposited: ({ batch, depositedCount, missingCount }) => {
-        const progress = describeProgress({
-          depositedCount,
-          missingCount,
-          elapsedMilliseconds: Date.now() - startedAtMilliseconds,
-        });
-        logger.info(
-          { progress },
-          `Lot ${depositedCount}/${missingCount} déposé : ${batch.cellKey} (${batch.from}–${batch.to})`,
-        );
-      },
-    });
+    let completedManifest;
+    try {
+      completedManifest = await runBatches({
+        storage,
+        now,
+        manifest,
+        batches,
+        generateBatchRecords: createBatchRecordsGenerator({
+          loadedVersion,
+          planOverrides: plan.challengesConfiguration,
+          challenges,
+          locale: plan.locale,
+          accessibilityAdjustmentNeeded: plan.accessibilityAdjustmentNeeded,
+          simulationId: manifest.simulationId,
+          planName: plan.name,
+        }),
+        onBatchDeposited: ({ batch, depositedCount, missingCount }) => {
+          const progress = describeProgress({
+            depositedCount,
+            missingCount,
+            elapsedMilliseconds: Date.now() - startedAtMilliseconds,
+          });
+          logger.info(
+            { progress },
+            `Lot ${depositedCount}/${missingCount} déposé : ${batch.cellKey} (${batch.from}–${batch.to})`,
+          );
+        },
+      });
+    } finally {
+      await publishReportSafely({ storage, now, logger });
+    }
 
     logger.info(
       { outputs: completedManifest.outputs },
