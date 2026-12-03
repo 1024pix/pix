@@ -111,7 +111,7 @@
     "sinon": "22.1.0",
     "stylelint": "18.1.0",
     "tracked-built-ins": "4.1.2",
-    "vite": "8.3.8",
+    "vite": "8.4.0",
     "xss": "1.0.17"
   },
   "overrides": {
