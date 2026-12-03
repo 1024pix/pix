@@ -23,10 +23,10 @@ describe('Certification | Results | Unit | Domain | Models | Validators | Certif
         externalId: null,
         nationalStudentId: null,
         birthdate: '1981-01-18',
-        birthplace: 'Sunnydale',
+        birthplace: null,
         birthPostalCode: null,
         birthINSEECode: null,
-        birthCountry: null,
+        birthCountry: 'France',
         verificationCode: 'VERIFCODE',
         certificationCenter: 'Centre de certification',
         startedAt: new Date('2025-12-30'),
@@ -53,6 +53,7 @@ describe('Certification | Results | Unit | Domain | Models | Validators | Certif
       // when
       const result = BaseSchema.safeParse({
         ...validData,
+        birthplace: 'ValléeEnsoleillée',
         externalId: 'externalId',
         commentByJury: 'commentByJury',
         commentForOrganization: 'commentForOrganization',
@@ -103,7 +104,6 @@ describe('Certification | Results | Unit | Domain | Models | Validators | Certif
       'nationalStudentId',
       'birthPostalCode',
       'birthINSEECode',
-      'birthCountry',
       'franceCompetencesMinScore',
       'commentByAutoJury',
     ].forEach((field) => {
@@ -121,6 +121,7 @@ describe('Certification | Results | Unit | Domain | Models | Validators | Certif
       'lastName',
       'birthdate',
       'birthplace',
+      'birthCountry',
       'verificationCode',
       'certificationCenter',
       'framework',

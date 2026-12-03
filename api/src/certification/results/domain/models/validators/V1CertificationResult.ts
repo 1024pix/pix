@@ -6,6 +6,10 @@ import { BaseCoreResultsSchema, BaseSchema } from './CertificationResult.ts';
 
 const V1CoreSchema = BaseSchema.extend({
   algorithmEngineVersion: z.literal(AlgorithmEngineVersion.V1),
+  firstName: z.string().nullable(),
+  lastName: z.string().nullable(),
+  birthdate: z.string().nullable(),
+  birthCountry: z.string().nullable(),
   framework: z.literal(Frameworks.CORE),
   results: BaseCoreResultsSchema,
 });

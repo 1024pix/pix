@@ -26,7 +26,6 @@ const V3BaseSchema = BaseSchema.extend({
   nationalStudentId: z.string().nullable(),
   birthPostalCode: z.string().nullable(),
   birthINSEECode: z.string().nullable(),
-  birthCountry: z.string().nullable(),
   franceCompetencesMinScore: z.number().nullable(),
   commentByAutoJury: z.string().nullable(),
 });
