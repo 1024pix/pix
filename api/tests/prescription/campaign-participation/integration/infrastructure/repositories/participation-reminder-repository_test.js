@@ -1,15 +1,14 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { UserToRemind } from '../../../../../../src/prescription/campaign-participation/domain/read-models/UserToRemind.js';
-import * as participationReminderRepository from '../../../../../../src/prescription/campaign-participation/infrastructure/repositories/participation-reminder-repository.js';
+import * as participationReminderRepository from '../../../../../../src/prescription/campaign-participation/infrastructure/repositories/participation-reminder-repository.ts';
 import { CampaignParticipationStatuses } from '../../../../../../src/prescription/shared/domain/constants.ts';
 import { OrganizationLearnerParticipationStatuses } from '../../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
 import { ORGANIZATION_FEATURE } from '../../../../../../src/shared/constants.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 
 describe('Integration | Prescription | Infrastructure | Repository | ParticipationReminder', function () {
-  describe('#findCampaignParticipantsToRemind', function () {
+  describe('#findUsersWithCampaignParticipationToRemind', function () {
     let featureId;
     let organizationId;
     let user;
@@ -56,13 +55,13 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCampaignParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCampaignParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.deep.equal([
-        new UserToRemind({ id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email }),
+        { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, locale: user.locale },
       ]);
     });
 
@@ -103,9 +102,9 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCampaignParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCampaignParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
@@ -128,9 +127,9 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCampaignParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCampaignParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
@@ -148,9 +147,9 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCampaignParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCampaignParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
@@ -169,9 +168,9 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCampaignParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCampaignParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
@@ -193,9 +192,9 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCampaignParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCampaignParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
@@ -213,9 +212,9 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCampaignParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCampaignParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
@@ -233,9 +232,9 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCampaignParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCampaignParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
@@ -259,9 +258,9 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCampaignParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCampaignParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
@@ -285,16 +284,16 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCampaignParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCampaignParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
     });
   });
 
-  describe('#findCombinedCourseParticipantsToRemind', function () {
+  describe('#findUsersWithCombinedCourseParticipationToRemind', function () {
     let featureId;
     let organizationId;
     let user;
@@ -338,13 +337,13 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCombinedCourseParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.deep.equal([
-        new UserToRemind({ id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email }),
+        { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, locale: user.locale },
       ]);
     });
 
@@ -385,9 +384,9 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCombinedCourseParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
@@ -408,9 +407,9 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCombinedCourseParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
@@ -427,9 +426,9 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCombinedCourseParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
@@ -447,9 +446,9 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCombinedCourseParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
@@ -470,9 +469,9 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCombinedCourseParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
@@ -489,9 +488,9 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCombinedCourseParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
@@ -508,9 +507,9 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCombinedCourseParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
@@ -532,9 +531,9 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCombinedCourseParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
@@ -557,9 +556,9 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       await databaseBuilder.commit();
 
       // when
-      const participants = await participationReminderRepository.findCombinedCourseParticipantsToRemind({
-        currentDate: new Date('2026-01-15'),
-      });
+      const participants = await participationReminderRepository.findUsersWithCombinedCourseParticipationToRemind(
+        new Date('2026-01-15'),
+      );
 
       // then
       expect(participants).to.be.empty;
