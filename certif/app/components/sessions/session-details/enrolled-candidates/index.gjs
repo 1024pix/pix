@@ -251,7 +251,6 @@ export default class EnrolledCandidates extends Component {
                       <:tooltip>{{t 'pages.sessions.detail.candidates.list.actions.edit.tooltip'}}</:tooltip>
                     </PixTooltip>
                   {{else}}
-                    {{log this.featureToggles}}
                     {{#if this.featureToggles.featureToggles.isCandidateEditionEnabled}}
                       <PixIconButton
                         @iconName='edit'

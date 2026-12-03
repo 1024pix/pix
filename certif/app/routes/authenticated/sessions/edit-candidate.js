@@ -10,9 +10,15 @@ export default class EditCandidateRoute extends Route {
       sessionId: params.session_id,
     });
 
+    let countries = this.store.peekAll('country');
+    if (countries.length === 0) {
+      countries = await this.store.findAll('country');
+    }
+
     return {
       sessionId: params.session_id,
       candidate,
+      countries,
     };
   }
 }

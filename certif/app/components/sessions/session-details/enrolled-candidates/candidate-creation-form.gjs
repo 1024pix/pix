@@ -16,8 +16,9 @@ import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
+import { eq } from 'ember-truth-helpers';
 
-const FRANCE_INSEE_CODE = '99100';
+const FRANCE_COUNTRY_NAME = 'FRANCE';
 const INSEE_CODE_OPTION = 'insee';
 const POSTAL_CODE_OPTION = 'postal';
 
@@ -26,38 +27,31 @@ export default class CandidateCreationForm extends Component {
   @service intl;
   @service router;
 
-  @tracked selectedBirthGeoCodeOption = INSEE_CODE_OPTION;
-  @tracked selectedCountryInseeCode = FRANCE_INSEE_CODE;
+  @tracked selectedBirthGeoCodeOption = this.args.candidate?.birthPostalCode ? POSTAL_CODE_OPTION : INSEE_CODE_OPTION;
   @tracked isLoading = false;
-  @tracked selectedBillingMode;
   @tracked selectedSubscriptionType = 'CORE';
   @tracked isAccessibilityCheked = false;
   @tracked hasAttemptedSubmit = false;
-  @tracked candidateData;
-
-  constructor() {
-    super(...arguments);
-
-    const billingFields = this.shouldDisplayPaymentOptions ? { billingMode: '', prepaymentCode: '' } : {};
-
-    this.candidateData = {
-      firstName: '',
-      lastName: '',
-      birthdate: '',
-      birthCity: '',
-      birthCountry: 'FRANCE',
-      birthPostalCode: '',
-      birthInseeCode: '',
-      sex: '',
-      email: '',
-      externalId: '',
-      resultRecipientEmail: '',
-      extraTimePercentage: '',
-      subscription: '',
-      accessibilityAdjustmentNeeded: false,
-      ...billingFields,
-    };
-  }
+  @tracked candidateData = {
+    firstName: this.args.candidate?.firstName || null,
+    lastName: this.args.candidate?.lastName || null,
+    birthdate: this.args.candidate?.birthdate || null,
+    birthCity: this.args.candidate?.birthCity || null,
+    birthCountry: this.args.candidate?.birthCountry || FRANCE_COUNTRY_NAME,
+    birthPostalCode: this.args.candidate?.birthPostalCode || null,
+    birthInseeCode: this.args.candidate?.birthInseeCode || null,
+    sex: this.args.candidate?.sex || 'F',
+    email: this.args.candidate?.email || null,
+    externalId: this.args.candidate?.externalId || null,
+    resultRecipientEmail: this.args.candidate?.resultRecipientEmail || null,
+    extraTimePercentage: this.args.candidate?.extraTimePercentage
+      ? this.args.candidate?.extraTimePercentage * 100
+      : null,
+    subscription: this.args.candidate?.subscription || null,
+    accessibilityAdjustmentNeeded: this.args.candidate?.accessibilityAdjustmentNeeded || false,
+    billingMode: this.args.candidate?.billingMode || null,
+    prepaymentCode: this.args.candidate?.prepaymentCode || null,
+  };
 
   get complementaryCertificationsHabilitations() {
     return this.currentUser.currentAllowedCertificationCenterAccess?.habilitations;
@@ -117,12 +111,32 @@ export default class CandidateCreationForm extends Component {
   }
 
   get isPrepaidBillingMode() {
-    return this.selectedBillingMode === 'PREPAID';
+    return this.candidateData.billingMode === 'PREPAID';
+  }
+
+  get billingModeError() {
+    if (!this.hasAttemptedSubmit || !this.shouldDisplayPaymentOptions || this.candidateData.billingMode) {
+      return null;
+    }
+
+    return this.intl.t('common.api-error-messages.certification-candidate.CANDIDATE_BILLING_MODE_REQUIRED');
+  }
+
+  get subscriptionTypeError() {
+    if (
+      !this.hasAttemptedSubmit ||
+      !this.complementaryCertificationsHabilitations?.length ||
+      this.candidateData.subscription
+    ) {
+      return null;
+    }
+
+    return this.intl.t('common.forms.required');
   }
 
   get countryOptions() {
     return this.args.countries?.map((country) => {
-      return { label: country.name, value: country.code };
+      return { label: country.name, value: country.name };
     });
   }
 
@@ -158,8 +172,7 @@ export default class CandidateCreationForm extends Component {
 
   @action
   toggleAccessibilityOption() {
-    this.isAccessibilityCheked = !this.isAccessibilityCheked;
-    this.updateField('accessibilityAdjustmentNeeded', this.isAccessibilityCheked);
+    this.updateField('accessibilityAdjustmentNeeded', !this.candidateData.accessibilityAdjustmentNeeded);
   }
 
   @action
@@ -177,32 +190,30 @@ export default class CandidateCreationForm extends Component {
     this.selectedBirthGeoCodeOption = option;
 
     if (this.isInseeCodeOptionSelected) {
-      this.updateField('birthCity', '');
-      this.updateField('birthPostalCode', '');
+      this.updateField('birthCity', null);
+      this.updateField('birthPostalCode', null);
     } else if (this.isPostalCodeOptionSelected) {
-      this.updateField('birthInseeCode', '');
+      this.updateField('birthInseeCode', null);
     }
   }
 
   @action
   updateBillingMode(event) {
-    this.selectedBillingMode = event.target.value;
     this.updateField('billingMode', event.target.value);
 
     if (!this.isPrepaidBillingMode) {
-      this.updateField('prepaymentCode', '');
+      this.updateField('prepaymentCode', null);
     }
   }
 
   @action
   selectBirthCountry(option) {
-    this.selectedCountryInseeCode = option;
-    this.updateField('birthCountry', this._getCountryName());
-    this.updateField('birthCity', '');
-    this.updateField('birthPostalCode', '');
+    this.updateField('birthCountry', option);
+    this.updateField('birthPostalCode', null);
+    this.updateField('birthCity', null);
 
     if (this._isFranceSelected()) {
-      this.updateField('birthInseeCode', '');
+      this.updateField('birthInseeCode', null);
     } else {
       this.selectBirthGeoCodeOption(INSEE_CODE_OPTION);
       this.updateField('birthInseeCode', '99');
@@ -236,12 +247,7 @@ export default class CandidateCreationForm extends Component {
   }
 
   _isFranceSelected() {
-    return this.selectedCountryInseeCode === FRANCE_INSEE_CODE;
-  }
-
-  _getCountryName() {
-    const country = this.args.countries.find((country) => country.code === this.selectedCountryInseeCode);
-    return country.name;
+    return this.candidateData.birthCountry === FRANCE_COUNTRY_NAME;
   }
 
   <template>
@@ -266,9 +272,11 @@ export default class CandidateCreationForm extends Component {
         <h2 class='new-candidate-form__fields-group__title'>
           {{t 'common.forms.section-labels.personal-data'}}
         </h2>
+        {{this.candidate.lastName}}
         <PixInput
           @id='lastname'
           {{on 'input' (fn this.updateFieldFromEvent 'lastName')}}
+          @value={{this.candidateData.lastName}}
           required
           aria-required={{true}}
           autocomplete='off'
@@ -279,6 +287,7 @@ export default class CandidateCreationForm extends Component {
         <PixInput
           @id='firstname'
           {{on 'input' (fn this.updateFieldFromEvent 'firstName')}}
+          @value={{this.candidateData.firstName}}
           required
           aria-required={{true}}
           autocomplete='off'
@@ -293,10 +302,22 @@ export default class CandidateCreationForm extends Component {
               {{t 'common.labels.candidate.gender.title'}}
             </PixLabel>
           </legend>
-          <PixRadioButton @value='F' name='sex' required {{on 'change' (fn this.updateFieldFromEvent 'sex')}}>
+          <PixRadioButton
+            @value='F'
+            name='sex'
+            checked={{eq this.candidateData.sex 'F'}}
+            required
+            {{on 'change' (fn this.updateFieldFromEvent 'sex')}}
+          >
             <:label>{{t 'common.labels.candidate.gender.woman'}}</:label>
           </PixRadioButton>
-          <PixRadioButton @value='M' name='sex' required {{on 'change' (fn this.updateFieldFromEvent 'sex')}}>
+          <PixRadioButton
+            @value='M'
+            name='sex'
+            checked={{eq this.candidateData.sex 'M'}}
+            required
+            {{on 'change' (fn this.updateFieldFromEvent 'sex')}}
+          >
             <:label>{{t 'common.labels.candidate.gender.man'}}</:label>
           </PixRadioButton>
         </fieldset>
@@ -309,6 +330,7 @@ export default class CandidateCreationForm extends Component {
           type='date'
           placeholder={{t 'common.labels.candidate.birth-date-example'}}
           name='birth-date'
+          value={{this.candidateData.birthdate}}
           class='input input--small'
           {{on 'change' (fn this.updateFieldFromEvent 'birthdate')}}
           required
@@ -319,7 +341,7 @@ export default class CandidateCreationForm extends Component {
           @id='birth-country'
           @options={{this.countryOptions}}
           @onChange={{this.selectBirthCountry}}
-          @value={{this.selectedCountryInseeCode}}
+          @value={{this.candidateData.birthCountry}}
           @hideDefaultOption={{true}}
           @texts={{hash requiredLabel=(t 'common.forms.required')}}
           required
@@ -337,7 +359,7 @@ export default class CandidateCreationForm extends Component {
             <PixRadioButton
               name='birth-geo-code-option'
               @value='insee'
-              checked='checked'
+              checked={{eq this.selectedBirthGeoCodeOption 'insee'}}
               {{on 'change' (fn this.selectBirthGeoCodeOption 'insee')}}
               required
             >
@@ -346,6 +368,7 @@ export default class CandidateCreationForm extends Component {
             <PixRadioButton
               name='birth-geo-code-option'
               @value='postal'
+              checked={{eq this.selectedBirthGeoCodeOption 'postal'}}
               {{on 'change' (fn this.selectBirthGeoCodeOption 'postal')}}
               required
             >
@@ -398,7 +421,12 @@ export default class CandidateCreationForm extends Component {
           </PixInput>
         {{/if}}
 
-        <PixInput @id='external-id' {{on 'input' (fn this.updateFieldFromEvent 'externalId')}} autocomplete='off'>
+        <PixInput
+          @id='external-id'
+          {{on 'input' (fn this.updateFieldFromEvent 'externalId')}}
+          @value={{this.candidateData.externalId}}
+          autocomplete='off'
+        >
           <:label>{{t 'common.forms.certification-labels.local-id'}}</:label>
         </PixInput>
 
@@ -411,6 +439,7 @@ export default class CandidateCreationForm extends Component {
         <PixInput
           @id='extra-time-percentage'
           {{on 'input' (fn this.updateFieldFromEvent 'extraTimePercentage')}}
+          @value={{this.candidateData.extraTimePercentage}}
           autocomplete='off'
         >
           <:label>{{t 'common.forms.certification-labels.extratime-percentage'}}</:label>
@@ -419,7 +448,7 @@ export default class CandidateCreationForm extends Component {
         <PixCheckbox
           @label='Aménagement d’accéssibilité numérique'
           @subLabel="L'aménagement consiste à retirer les questions non accessibles ainsi qu'à permettre l'oralisation de l'énoncé des épreuves."
-          @checked={{this.isAccessibilityCheked}}
+          @checked={{this.candidateData.accessibilityAdjustmentNeeded}}
           {{on 'click' this.toggleAccessibilityOption}}
         >
           <:label>{{t 'common.forms.certification-labels.accessibility-adjustment-needed'}}</:label>
@@ -435,6 +464,7 @@ export default class CandidateCreationForm extends Component {
           {{on 'input' (fn this.updateFieldFromEvent 'resultRecipientEmail')}}
           type='email'
           autocomplete='nope'
+          @value={{this.candidateData.resultRecipientEmail}}
           @subLabel={{t 'pages.sessions.detail.candidates.add-form.info-panel' htmlSafe=true}}
         >
           <:label>{{t 'common.forms.certification-labels.email-results'}}</:label>
@@ -444,6 +474,7 @@ export default class CandidateCreationForm extends Component {
           @id='email'
           {{on 'input' (fn this.updateFieldFromEvent 'email')}}
           type='email'
+          @value={{this.candidateData.email}}
           autocomplete='nope'
           @subLabel={{t 'pages.sessions.detail.candidates.add-form.email-convocation-info' htmlSafe=true}}
         >
@@ -467,6 +498,7 @@ export default class CandidateCreationForm extends Component {
               <PixRadioButton
                 name='billing-mode'
                 required
+                checked={{eq this.candidateData.billingMode billingMode.value}}
                 {{on 'change' this.updateBillingMode}}
                 @value={{billingMode.value}}
               >
@@ -502,7 +534,9 @@ export default class CandidateCreationForm extends Component {
                 @id='prepayment-code'
                 type='text'
                 {{on 'input' (fn this.updateFieldFromEvent 'prepaymentCode')}}
+                @value={{this.candidateData.prepaymentCode}}
                 autocomplete='off'
+                required
               />
             </div>
           {{/if}}
@@ -519,6 +553,7 @@ export default class CandidateCreationForm extends Component {
               <PixRadioButton
                 name='subscription-type'
                 required
+                checked={{eq this.candidateData.subscription subscriptionType.value}}
                 {{on 'change' this.subscritionTypeChange}}
                 @value={{subscriptionType.value}}
               >
