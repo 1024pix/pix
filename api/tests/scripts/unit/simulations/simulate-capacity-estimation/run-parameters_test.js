@@ -45,6 +45,16 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | run-para
       ]);
     });
 
+    it('follows the bounds of a grid taken from the bank', function () {
+      const cells = expandGrid({
+        initialCapacity: [-3],
+        variationPercent: [0.5],
+        capacity: { from: -4, to: 8, step: 0.5 },
+      });
+
+      expect(selectSmokeTestCells(cells).map((cell) => cell.capacity)).to.deep.equal([-4, 0, 8]);
+    });
+
     it('fails when the plan lacks these cells', function () {
       const cells = expandGrid({ initialCapacity: [0], variationPercent: [0.5], capacity: [-7, 0, 7] });
 

@@ -32,6 +32,7 @@ function assertOneOf(value, allowedValues, fieldName) {
  * @param {number|null} [params.batchSize] - passations per batch (null: one batch per cell)
  * @param {object|null} [params.versionConfiguration] - `challengesConfiguration` of the version, read by the analysis
  * @param {string|null} [params.fromAnalysisId] - intermediate analysis giving the cells to complete
+ * @param {object|null} [params.capacityFromBank] - true capacities computed from the bank (see `resolveCapacityGrid`)
  * @param {string} params.startedAt - ISO date
  * @returns {object}
  */
@@ -49,6 +50,7 @@ export function buildSimulationManifest({
   batchSize = null,
   versionConfiguration = null,
   fromAnalysisId = null,
+  capacityFromBank = null,
   startedAt,
 }) {
   assertOneOf(kind, SIMULATION_KINDS, 'simulation kind');
@@ -66,7 +68,13 @@ export function buildSimulationManifest({
     versionId,
     deployedCommit,
     versionConfiguration: versionConfiguration === null ? null : structuredClone(versionConfiguration),
-    parameters: { from, to, numberOfCells, batchSize },
+    parameters: {
+      from,
+      to,
+      numberOfCells,
+      batchSize,
+      capacityFromBank: capacityFromBank === null ? null : { ...capacityFromBank },
+    },
     links: { fromAnalysisId },
     outputs: { numberOfPassations: 0, files: [] },
   };

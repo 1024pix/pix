@@ -565,7 +565,10 @@ Décidé le 2026-12-01 : JSON et page HTML sur le bucket.
   - erreur d'analyse conservée si le manifeste ne peut pas être écrit ; alerte « lancement bloqué » mesurée depuis la dernière reprise ;
   - nettoyage : `mean` et `round` partagés, `buildSettingKey` supprimé ; 168 tests au vert.
 - **Décisions appliquées (2026-12-03)** : `cell-statistics.js` (H1.3 par chevauchement, plus indécise), `decisions.js` (`acceptable` retiré, nouvelle règle de choix), page (bande de validité) ; 192 tests au vert.
-- **Prochaine étape** : relancer l'analyse finale sur le temps 1 et le temps 2, puis synthèse dans la fiche de la famille 1.
+- **θ tirés de la banque (2026-12-03)** : `capacity: { fromBank: { rank: 10 }, step: 0.5 }` dans le plan → θ de floor(10ᵉ difficulté la plus basse) à ceil(10ᵉ la plus haute) ; version 23 : −4 à 8, 25 θ, 250 cellules.
+  - `capacity-grid.js` (`computeBankCapacityRange`, `resolveCapacityGrid`) ; plan résolu enregistré dans `plan.json`, plage calculée dans le manifeste (`parameters.capacityFromBank`) ; 198 tests au vert.
+  - Plan sur le bucket : `plans/20261203/famille-1.json`.
+- **Prochaine étape** : nouvelle simulation (temps 1, analyse intermédiaire, temps 2, analyse finale) sur la grille tirée de la banque, puis synthèse dans la fiche de la famille 1.
 
 - **Étape 2 bis, fonctions pures faites (2026-12-01)** : rapport des simulations, et manifestes dont il dépend (24 tests mocha de plus, lint passé).
   - `api/scripts/simulations/shared/manifests.js` : `buildSimulationManifest`, `buildAnalysisManifest`, `completeManifest`, `markManifestResumed`, `getRunId` ; partagé par la simulation, l'analyse et le rapport.
@@ -606,6 +609,7 @@ Décidé le 2026-12-01 :
 
 ## Changelog
 
+- **2026-12-03** : θ tirés de la banque (10ᵉ difficulté depuis chaque extrémité, pas de 0,5) ; nouveau plan `plans/20261203/famille-1.json`.
 - **2026-12-03** : décisions appliquées : H1.3 en échec seulement si l'IC est entièrement hors de la bande ; bande de validité et nouvelle règle de choix ; info-bulle des graphiques agrandis.
 - **2026-12-03** : page des résultats en 5 onglets ; paramètres fixes et qui varient ; clés de lecture avant chaque graphique.
 - **2026-12-03** : page des résultats : triangles pleins au lieu des losanges, hors zone de H1.5.

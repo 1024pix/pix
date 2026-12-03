@@ -9,6 +9,7 @@ import { SIMULATION_KINDS } from '../shared/manifests.js';
 import { createSimulationStorage, readStorageConfiguration } from '../shared/storage.js';
 import { selectSimulatedChallenges, summarizeBank, toBankEntry } from './bank-summary.js';
 import { createBatchRecordsGenerator } from './batch-records.js';
+import { resolveCapacityGrid } from './capacity-grid.js';
 import { assertValidCellConfigurations, expandGrid, parseSimulationPlan } from './configuration.js';
 import { buildRunKeys, planBatches } from './passation-files.js';
 import { computePlanHash, resumeSimulationRun, runBatches, startSimulationRun } from './run-lifecycle.js';
@@ -79,16 +80,26 @@ export class SimulateCapacityEstimation extends Script {
 
   async handle({ options, logger }) {
     const storage = createSimulationStorage({ configuration: readStorageConfiguration(environment) });
-    const { plan, planHash } = await loadSimulationPlan(storage, options.planKey);
+    const { plan: writtenPlan, planHash } = await loadSimulationPlan(storage, options.planKey);
     const loadedVersion = await loadVersion(options.versionId);
     const challenges = await calibratedChallengeRepository.findActiveFlashCompatible({
-      locale: plan.locale,
+      locale: writtenPlan.locale,
       version: loadedVersion,
     });
     // the use case gets every challenge and filters them itself; the recorded bank is the one actually simulated
     const simulatedChallenges = selectSimulatedChallenges(challenges, {
-      accessibilityAdjustmentNeeded: plan.accessibilityAdjustmentNeeded,
+      accessibilityAdjustmentNeeded: writtenPlan.accessibilityAdjustmentNeeded,
     });
+    const { plan, capacityFromBank } = resolveCapacityGrid(
+      writtenPlan,
+      simulatedChallenges.map((challenge) => challenge.difficulty),
+    );
+    if (capacityFromBank) {
+      logger.info(
+        { capacityFromBank },
+        `θ tirés de la banque : de ${capacityFromBank.from} à ${capacityFromBank.to} par pas de ${capacityFromBank.step} (${capacityFromBank.rank}e difficulté : ${capacityFromBank.lowDifficulty} et ${capacityFromBank.highDifficulty})`,
+      );
+    }
     const bankSummary = summarizeBank(simulatedChallenges);
     logger.info(
       { bankSummary },
@@ -132,6 +143,7 @@ export class SimulateCapacityEstimation extends Script {
           versionConfiguration: loadedVersion.challengesConfiguration,
           deployedCommit: readDeployedCommit(environment),
           fromAnalysisId: options.fromAnalysisId ?? null,
+          capacityFromBank,
         },
         plan,
         bankEntries: simulatedChallenges.map(toBankEntry),

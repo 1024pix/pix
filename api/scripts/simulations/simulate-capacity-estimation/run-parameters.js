@@ -4,7 +4,6 @@ import { buildCellKey, selectCells } from './cells.js';
 export const SMOKE_TEST = Object.freeze({
   initialCapacity: -3,
   variationPercent: 0.5,
-  capacities: Object.freeze([-7, 0, 7]),
   from: 0,
   to: 10,
 });
@@ -12,20 +11,22 @@ export const SMOKE_TEST = Object.freeze({
 const MILLISECONDS_PER_SECOND = 1000;
 
 /**
- * Cells of the smoke test (step E1), taken from the plan grid.
+ * Cells of the smoke test (step E1), taken from the plan grid: lowest true capacity, 0 and highest one
+ * (the grid can come from the bank, so its bounds are not known in advance).
  * @param {object[]} cells - every cell of the plan
  * @returns {object[]}
  */
 export function selectSmokeTestCells(cells) {
-  const smokeTestCells = cells.filter(
+  const settingCells = cells.filter(
     (cell) =>
-      cell.initialCapacity === SMOKE_TEST.initialCapacity &&
-      cell.variationPercent === SMOKE_TEST.variationPercent &&
-      SMOKE_TEST.capacities.includes(cell.capacity),
+      cell.initialCapacity === SMOKE_TEST.initialCapacity && cell.variationPercent === SMOKE_TEST.variationPercent,
   );
-  if (smokeTestCells.length !== SMOKE_TEST.capacities.length) {
+  const settingCapacities = settingCells.map((cell) => cell.capacity);
+  const capacities = [...new Set([Math.min(...settingCapacities), 0, Math.max(...settingCapacities)])];
+  const smokeTestCells = settingCells.filter((cell) => capacities.includes(cell.capacity));
+  if (smokeTestCells.length !== 3) {
     throw new Error(
-      `Smoke test needs the cells initialCapacity=${SMOKE_TEST.initialCapacity}, variationPercent=${SMOKE_TEST.variationPercent}, capacity in [${SMOKE_TEST.capacities.join(', ')}]: ${smokeTestCells.length} found in the plan`,
+      `Smoke test needs the cells initialCapacity=${SMOKE_TEST.initialCapacity}, variationPercent=${SMOKE_TEST.variationPercent} at the lowest capacity, 0 and the highest one: ${smokeTestCells.length} found in the plan`,
     );
   }
   return smokeTestCells;
