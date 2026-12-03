@@ -7,6 +7,13 @@ class ImproveCompetenceEvaluationForbiddenError extends DomainError {
   }
 }
 
+class ImproveCompetenceEvaluationTooSoonError extends DomainError {
+  constructor(message = 'Le délai avant de retenter cette compétence n’est pas écoulé.') {
+    super(message);
+    this.code = 'IMPROVE_COMPETENCE_EVALUATION_TOO_SOON';
+  }
+}
+
 class CompetenceResetError extends DomainError {
   constructor(remainingDaysBeforeReset) {
     super(`Il reste ${remainingDaysBeforeReset} jours avant de pouvoir réinitiliser la compétence.`);
@@ -58,4 +65,5 @@ export {
   CertificationBadgeForbiddenDeletionError,
   CompetenceResetError,
   ImproveCompetenceEvaluationForbiddenError,
+  ImproveCompetenceEvaluationTooSoonError,
 };
