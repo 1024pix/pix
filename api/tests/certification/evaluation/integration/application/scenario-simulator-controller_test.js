@@ -318,6 +318,49 @@ describe('Integration | Application | scenario-simulator-controller', function (
           });
         });
 
+        context('When the route is called with a skill list', function () {
+          it('should call simulateFlashAssessmentScenario usecase with skillIds', async function () {
+            // given
+            const capacity = -3.1;
+            const versionId = 1;
+            const skillIds = ['recSkill1', 'recSkill2'];
+
+            const pickChallengeImplementation = sinon.stub();
+            pickChallengeService.getChallengePicker.returns(pickChallengeImplementation);
+            const pickAnswerStatusFromCapacityImplementation = sinon.stub();
+            pickAnswerStatusService.pickAnswerStatusForCapacity
+              .withArgs(capacity)
+              .returns(pickAnswerStatusFromCapacityImplementation);
+
+            usecases.simulateFlashAssessmentScenario
+              .withArgs({
+                locale: 'en',
+                pickChallenge: pickChallengeImplementation,
+                pickAnswerStatus: pickAnswerStatusFromCapacityImplementation,
+                versionId,
+                skillIds,
+              })
+              .resolves(simulationResults);
+            securityPreHandlers.checkAdminMemberHasRoleSuperAdmin.returns(() => true);
+
+            // when
+            const response = await httpTestServer.request(
+              'POST',
+              '/api/scenario-simulator',
+              {
+                capacity,
+                locale: 'en',
+                versionId,
+                skillIds,
+              },
+              null,
+            );
+
+            // then
+            expect(response.statusCode).to.equal(200);
+          });
+        });
+
         context('When the route is called with a version ID', function () {
           it('should call simulateFlashAssessmentScenario usecase with correct arguments', async function () {
             // given

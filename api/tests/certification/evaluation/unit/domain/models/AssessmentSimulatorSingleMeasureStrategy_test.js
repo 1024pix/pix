@@ -25,11 +25,11 @@ describe('Unit | Domain | Models | AssessmentSimulatorSingleMeasureStrategy', fu
           const pickAnswerStatus = sinon.stub();
 
           algorithm.getPossibleNextChallenges
-            .withArgs({
+            .withArgs(sinon.match({
               assessmentAnswers: [],
               challenges: allChallenges,
               initialCapacity,
-            })
+            }))
             .returns([challenge2, challenge1]);
 
           pickChallenge.withArgs({ possibleChallenges: [challenge2, challenge1] }).returns(challenge2);
@@ -88,11 +88,11 @@ describe('Unit | Domain | Models | AssessmentSimulatorSingleMeasureStrategy', fu
             .returns({ capacity: expectedCapacity, errorRate: expectedErrorRate });
 
           algorithm.getPossibleNextChallenges
-            .withArgs({
+            .withArgs(sinon.match({
               assessmentAnswers: [],
               challenges: allChallenges,
               initialCapacity,
-            })
+            }))
             .returns([challenge2, challenge1]);
 
           pickChallenge.withArgs({ possibleChallenges: [challenge2, challenge1] }).returns(challenge2);
@@ -142,6 +142,34 @@ describe('Unit | Domain | Models | AssessmentSimulatorSingleMeasureStrategy', fu
       });
     });
 
+    context('when skills are provided', function () {
+      it('should pass skills to getPossibleNextChallenges', function () {
+        // given
+        const skills = [{ id: 'skill1' }, { id: 'skill2' }];
+        const challenge1 = domainBuilder.buildChallenge({ id: 'rec1' });
+        const algorithm = {
+          getPossibleNextChallenges: sinon.stub().returns([]),
+          getCapacityAndErrorRate: sinon.stub(),
+          getReward: sinon.stub(),
+        };
+        const pickChallenge = sinon.stub().returns(null);
+        const pickAnswerStatus = sinon.stub();
+
+        // when
+        const strategy = new AssessmentSimulatorSingleMeasureStrategy({
+          algorithm,
+          challenges: [challenge1],
+          pickChallenge,
+          pickAnswerStatus,
+          skills,
+        });
+        strategy.run({ challengesAnswers: [], stepIndex: 0 });
+
+        // then
+        expect(algorithm.getPossibleNextChallenges).to.have.been.calledWithMatch({ skills });
+      });
+    });
+
     context('when a challenge has already been answered', function () {
       context('when there is no available answer', function () {
         it('should return null', function () {
@@ -160,11 +188,11 @@ describe('Unit | Domain | Models | AssessmentSimulatorSingleMeasureStrategy', fu
           const pickAnswerStatus = sinon.stub();
 
           algorithm.getPossibleNextChallenges
-            .withArgs({
+            .withArgs(sinon.match({
               assessmentAnswers: [challengeAnswer],
               challenges: allChallenges,
               initialCapacity: capacityAfterFirstChallenge,
-            })
+            }))
             .returns([challenge1, challenge2]);
 
           pickChallenge.withArgs({ possibleChallenges: [challenge1, challenge2] }).returns(challenge2);
@@ -225,11 +253,11 @@ describe('Unit | Domain | Models | AssessmentSimulatorSingleMeasureStrategy', fu
             .returns({ capacity: expectedCapacity, errorRate: expectedErrorRate });
 
           algorithm.getPossibleNextChallenges
-            .withArgs({
+            .withArgs(sinon.match({
               assessmentAnswers: [challengeAnswer],
               challenges: allChallenges,
               initialCapacity: capacityAfterFirstChallenge,
-            })
+            }))
             .returns([challenge1, challenge2]);
 
           pickChallenge.withArgs({ possibleChallenges: [challenge1, challenge2] }).returns(challenge2);

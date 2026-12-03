@@ -24,6 +24,7 @@ export async function simulateFlashAssessmentScenario({
   accessibilityAdjustmentNeeded,
   stopAtChallenge,
   versionId,
+  skillIds,
   calibratedChallengeRepository,
   versionApi,
 }) {
@@ -40,6 +41,7 @@ export async function simulateFlashAssessmentScenario({
     variationPercent,
     stopAtChallenge,
     version,
+    skillIds,
   });
 }
 
@@ -58,6 +60,7 @@ async function _simulateCertificationScenario({
   accessibilityAdjustmentNeeded,
   stopAtChallenge,
   version,
+  skillIds,
 }) {
   let challenges = await challengeRepository.findActiveFlashCompatible({
     locale,
@@ -77,6 +80,7 @@ async function _simulateCertificationScenario({
     initialCapacity,
     variationPercent,
     stopAtChallenge,
+    skillIds,
   });
 }
 
@@ -89,6 +93,7 @@ function _simulation({
   initialCapacity,
   variationPercent,
   stopAtChallenge,
+  skillIds,
 }) {
   const flashAssessmentAlgorithm = new FlashAssessmentAlgorithm({
     flashAlgorithmImplementation: flashAlgorithmService,
@@ -100,12 +105,15 @@ function _simulation({
     }),
   });
 
+  const skills = skillIds?.map((id) => ({ id }));
+
   const singleMeasureStrategy = new AssessmentSimulatorSingleMeasureStrategy({
     algorithm: flashAssessmentAlgorithm,
     challenges,
     pickChallenge,
     pickAnswerStatus,
     initialCapacity,
+    skills,
   });
 
   const simulator = new AssessmentSimulator({
