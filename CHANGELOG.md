@@ -1,5 +1,36 @@
 # Pix Changelog
 
+# [5.557.0](https://github.com/1024pix/pix/compare/v5.556.0...v5.557.0) (2026-12-03)
+
+### :rocket: Amélioration
+
+- [#19182](https://github.com/1024pix/pix/pull/19182) Ignorer l'extension des fichiers envoyés au LLM pour certaines configs (PIX-25244).
+- [#19181](https://github.com/1024pix/pix/pull/19181) Rediriger vers une page d'erreur en cas d'erreur de crédits (PIX-24831)
+- [#19145](https://github.com/1024pix/pix/pull/19145) Tracker l'écran de fin de parcours apprenant avec le code parcours (PIX-25292)
+
+### :bug: Correction
+
+- [#19205](https://github.com/1024pix/pix/pull/19205) Boucle d'appel dans le front avec une connexion GAR et les CGU
+
+### :building_construction: Tech
+
+- [#19229](https://github.com/1024pix/pix/pull/19229) Amélioration de l'efficacité en crédits de la suite de la recette certification E2E
+- [#19211](https://github.com/1024pix/pix/pull/19211) Utiliser la table `certification_results` pour récupérer certains éléments de la liste des certifications de l'utilisateur (PIX-25385)
+
+### :arrow_up: Montée de version
+
+- [#19220](https://github.com/1024pix/pix/pull/19220) Update aws-sdk-js-v3 monorepo to v3.1178.0 (api)
+- [#19230](https://github.com/1024pix/pix/pull/19230) Update dependency @1024pix/oppsy to v1.1.11 (api)
+- [#19223](https://github.com/1024pix/pix/pull/19223) Update dependency @1024pix/stylelint-config to v6.0.3 (orga,mon-pix,junior,certif,admin)
+- [#19224](https://github.com/1024pix/pix/pull/19224) Update dependency @embroider/vite to v1.8.2 (orga,mon-pix,junior,certif,admin)
+- [#19225](https://github.com/1024pix/pix/pull/19225) Update dependency @formatjs/intl-durationformat to v0.13.2 (mon-pix)
+- [#19221](https://github.com/1024pix/pix/pull/19221) Update dependency @hapi/hapi to v21.4.14 (audit-logger,api)
+- [#19226](https://github.com/1024pix/pix/pull/19226) Update dependency @types/node to v26.6.11
+- [#19231](https://github.com/1024pix/pix/pull/19231) Update dependency @typescript/native to v7.1.0-dev.20261126.1 (api)
+- [#19215](https://github.com/1024pix/pix/pull/19215) Update dependency cron-parser to v5.10.7 (api)
+- [#19222](https://github.com/1024pix/pix/pull/19222) Update dependency eslint-plugin-ember to v13.11.6 (orga,mon-pix,junior,certif,admin)
+- [#19227](https://github.com/1024pix/pix/pull/19227) Update dependency pg-boss to v12.40.0 (api)
+
 # [5.556.0](https://github.com/1024pix/pix/compare/v5.555.0...v5.556.0) (2026-12-02)
 
 ### :rocket: Amélioration
