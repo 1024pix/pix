@@ -227,6 +227,90 @@ export function toPageExposure(exposure) {
   };
 }
 
+// fixed settings shown first, in this order; the others follow in alphabetical order
+const LEADING_FIXED_SETTINGS = Object.freeze(['maximumAssessmentLength', 'enablePassageByAllCompetences']);
+
+const SETTING_LABELS = Object.freeze({
+  maximumAssessmentLength: 'Longueur du test (questions)',
+  enablePassageByAllCompetences: 'Passage par toutes les compétences',
+  challengesBetweenSameCompetence: 'Questions entre deux questions d’une même compétence',
+  limitToOneQuestionPerTube: 'Une seule question par sujet',
+  defaultProbabilityToPickChallenge: 'Probabilité de prendre la meilleure question (%)',
+  defaultCandidateCapacity: 'Capacité de départ',
+  variationPercent: 'Variation maximale de la capacité (variationPercent)',
+  earlyStopConsecutiveFailures: 'Arrêt anticipé : échecs consécutifs',
+  earlyStopMinimumLength: 'Arrêt anticipé : longueur minimale',
+  earlyStopCapacityThreshold: 'Arrêt anticipé : seuil de capacité',
+  earlyStopConfidence: 'Arrêt anticipé : confiance',
+  questionNumberToPickFromSkillList: 'Questions imposées depuis une liste d’acquis',
+  initialCapacity: 'Capacité de départ',
+  capacity: 'Capacité réelle simulée (θ)',
+  locale: 'Langue',
+  accessibilityAdjustmentNeeded: 'Questions accessibles seulement',
+});
+
+function formatSettingValue(value) {
+  if (value === null || value === undefined) {
+    return 'non utilisé';
+  }
+  if (typeof value === 'boolean') {
+    return value ? 'oui' : 'non';
+  }
+  if (Array.isArray(value)) {
+    return value.length === 0 ? 'aucune' : value.join(', ');
+  }
+  return typeof value === 'number' ? value.toLocaleString('fr-FR') : String(value);
+}
+
+function formatGridValues(gridValues) {
+  if (Array.isArray(gridValues)) {
+    return { text: gridValues.map(formatSettingValue).join(' ; '), count: gridValues.length };
+  }
+  const { from, to, step } = gridValues;
+  const count = Math.floor((to - from) / step + CAPACITY_EPSILON) + 1;
+  return {
+    text: `de ${formatSettingValue(from)} à ${formatSettingValue(to)}, pas de ${formatSettingValue(step)}`,
+    count,
+  };
+}
+
+function byLeadingThenName([firstName], [secondName]) {
+  const rank = (name) => (LEADING_FIXED_SETTINGS.includes(name) ? LEADING_FIXED_SETTINGS.indexOf(name) : Infinity);
+  return rank(firstName) - rank(secondName) || firstName.localeCompare(secondName);
+}
+
+/**
+ * Fixed and varying parameters of the run, labelled for the summary tab.
+ * @param {{ locale: string, accessibilityAdjustmentNeeded: boolean, fixed: object, grid: object }|null|undefined} configuration
+ * @returns {{ fixed: object[], varying: object[], numberOfCells: number }|null} null when the configuration is unknown
+ */
+export function toPageConfiguration(configuration) {
+  if (!configuration) {
+    return null;
+  }
+  const fixedSettings = Object.entries(configuration.fixed)
+    .toSorted(byLeadingThenName)
+    .map(([name, value]) => ({ name, label: SETTING_LABELS[name] ?? name, value: formatSettingValue(value) }));
+  const runSettings = [
+    { name: 'locale', label: SETTING_LABELS.locale, value: formatSettingValue(configuration.locale) },
+    {
+      name: 'accessibilityAdjustmentNeeded',
+      label: SETTING_LABELS.accessibilityAdjustmentNeeded,
+      value: formatSettingValue(configuration.accessibilityAdjustmentNeeded),
+    },
+  ];
+  const varying = Object.entries(configuration.grid).map(([name, gridValues]) => ({
+    name,
+    label: SETTING_LABELS[name] ?? name,
+    ...formatGridValues(gridValues),
+  }));
+  return {
+    fixed: [...fixedSettings, ...runSettings],
+    varying,
+    numberOfCells: varying.reduce((product, parameter) => product * parameter.count, 1),
+  };
+}
+
 function toPageSetting(settingSummary) {
   const { settingKey, setting, ...summary } = settingSummary;
   return { key: settingKey, ...setting, ...summary };
@@ -271,6 +355,7 @@ export function buildResultsPageData({ results, preliminaryChecks, generatedAt }
     settings: results.settings.map(toPageSetting),
     departureSpreads: toPageDepartureSpreads(cells),
     preliminaryChecks,
+    configuration: toPageConfiguration(results.configuration),
     exposure: toPageExposure(results.exposure),
     cells,
   };

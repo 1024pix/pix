@@ -8,6 +8,7 @@ import {
   summarizeByFailureCount,
   toCapacityRanges,
   toPageCells,
+  toPageConfiguration,
   toPageDepartureSpreads,
   toPageExposure,
 } from '../../../../../scripts/simulations/analyse-capacity-estimation/results-page.js';
@@ -231,6 +232,49 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | results-p
 
     it('gives null for results computed before the exposure existed', function () {
       expect(toPageExposure(undefined)).to.be.null;
+    });
+  });
+
+  describe('#toPageConfiguration', function () {
+    it('labels the fixed settings, length and passage by all competences first, and describes the varying ones', function () {
+      const configuration = {
+        locale: 'fr-fr',
+        accessibilityAdjustmentNeeded: false,
+        fixed: {
+          challengesBetweenSameCompetence: 6,
+          enablePassageByAllCompetences: false,
+          maximumAssessmentLength: 20,
+          earlyStopConfidence: null,
+        },
+        grid: { initialCapacity: [-6, -3], variationPercent: [0.5, 0], capacity: { from: -7, to: 7, step: 0.5 } },
+      };
+
+      const pageConfiguration = toPageConfiguration(configuration);
+
+      expect(pageConfiguration.fixed.map(({ name, value }) => `${name}=${value}`)).to.deep.equal([
+        'maximumAssessmentLength=20',
+        'enablePassageByAllCompetences=non',
+        'challengesBetweenSameCompetence=6',
+        'earlyStopConfidence=non utilisé',
+        'locale=fr-fr',
+        'accessibilityAdjustmentNeeded=non',
+      ]);
+      expect(pageConfiguration.fixed[0].label).to.equal('Longueur du test (questions)');
+      expect(pageConfiguration.varying).to.deep.equal([
+        { name: 'initialCapacity', label: 'Capacité de départ', text: '-6 ; -3', count: 2 },
+        {
+          name: 'variationPercent',
+          label: 'Variation maximale de la capacité (variationPercent)',
+          text: '0,5 ; 0',
+          count: 2,
+        },
+        { name: 'capacity', label: 'Capacité réelle simulée (θ)', text: 'de -7 à 7, pas de 0,5', count: 29 },
+      ]);
+      expect(pageConfiguration.numberOfCells).to.equal(116);
+    });
+
+    it('gives null when the configuration is unknown', function () {
+      expect(toPageConfiguration(null)).to.be.null;
     });
   });
 });

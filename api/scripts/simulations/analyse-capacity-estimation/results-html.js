@@ -22,6 +22,7 @@ const STYLE = `
   --warning-background: #3a2a12; --warning-text: #f3c27a; } }
 :root[data-theme="dark"] { color-scheme: dark; --background: #15171b; --surface: #1f2228; --text: #e6e8eb; --muted: #a0a6b0;
   --border: #343841; --accent: #8aa8ff; --ok: #6fcf8f; --ko: #ff8a80; --warning-background: #3a2a12; --warning-text: #f3c27a; }
+[hidden] { display: none !important; }
 body { background: var(--background); color: var(--text); font: 14px/1.5 system-ui, sans-serif; margin: 0; padding-inline: max(16px, 3vw); padding-block: 24px; }
 h1 { font-size: 1.4rem; margin: 0 0 4px; } h2 { font-size: 1.15rem; margin: 32px 0 6px; } h3 { font-size: 1rem; margin: 20px 0 4px; }
 code { font-size: 0.85rem; }
@@ -36,6 +37,12 @@ table { border-collapse: collapse; width: 100%; } th, td { padding: 6px 10px; bo
 th { background: var(--surface); } tr.retained td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
 .chart { overflow-x: auto; margin-top: 8px; cursor: zoom-in; } .reading { margin: 4px 0 0; padding-left: 20px; }
 .caption { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 16px; border-bottom: 1px solid var(--border); }
+.tabs button { font: inherit; padding: 8px 14px; border: 1px solid var(--border); border-bottom: none; border-radius: 6px 6px 0 0;
+  background: var(--surface); color: var(--muted); cursor: pointer; }
+.tabs button[aria-selected="true"] { background: var(--background); color: var(--text); font-weight: 600; margin-bottom: -1px; }
+.key { background: var(--surface); border-left: 3px solid var(--accent); border-radius: 4px; padding: 8px 12px; margin-top: 8px; }
+.key ul { margin: 4px 0 0; padding-left: 20px; }
 tr.setting-row td { background: var(--surface); font-weight: 600; white-space: normal; }
 td.count { text-align: right; font-variant-numeric: tabular-nums; }
 dialog.chart-dialog { width: min(96vw, 1800px); max-height: 94vh; border: 1px solid var(--border); border-radius: 8px;
@@ -295,13 +302,46 @@ const chartDialog = document.getElementById('chart-dialog');
 function openChart(id) {
   const chart = document.getElementById(id);
   document.getElementById('dialog-title').textContent = chart.dataset.title || '';
-  document.getElementById('dialog-caption').textContent = chart.nextElementSibling?.classList.contains('caption') ? chart.nextElementSibling.textContent : '';
+  document.getElementById('dialog-caption').textContent = document.getElementById('key-' + id)?.textContent.replace(/\s+/g, ' ').trim() ?? '';
   chartDialog.showModal();
   vegaEmbed('#dialog-chart', enlargedSpec(chartSpecs[id]), { actions: false, renderer: 'svg' });
 }
 document.querySelectorAll('.chart').forEach((chart) => chart.addEventListener('click', () => openChart(chart.id)));
 document.getElementById('dialog-close').addEventListener('click', () => chartDialog.close());
 chartDialog.addEventListener('click', (event) => { if (event.target === chartDialog) chartDialog.close(); });
+
+function renderConfigurationTables() {
+  const configuration = page.configuration;
+  if (!configuration) {
+    const unavailable = '<tbody><tr><td class="muted">Configuration non disponible : régénérer la page avec render-results-page.js (ou --plan en local).</td></tr></tbody>';
+    document.getElementById('fixed-table').innerHTML = unavailable;
+    document.getElementById('varying-table').innerHTML = unavailable;
+    return;
+  }
+  document.getElementById('fixed-table').innerHTML = '<thead><tr><th>Paramètre</th><th>Valeur</th><th>Nom technique</th></tr></thead><tbody>' +
+    configuration.fixed.map((setting) => '<tr><td>' + escapeText(setting.label) + '</td><td><strong>' + escapeText(setting.value) +
+      '</strong></td><td class="muted"><code>' + escapeText(setting.name) + '</code></td></tr>').join('') + '</tbody>';
+  document.getElementById('varying-table').innerHTML = '<thead><tr><th>Paramètre</th><th>Valeurs</th><th>Nombre</th><th>Nom technique</th></tr></thead><tbody>' +
+    configuration.varying.map((parameter) => '<tr><td>' + escapeText(parameter.label) + '</td><td style="white-space:normal">' + escapeText(parameter.text) +
+      '</td><td class="count">' + parameter.count + '</td><td class="muted"><code>' + escapeText(parameter.name) + '</code></td></tr>').join('') +
+    '<tr><td colspan="2"><strong>Cellules</strong> (produit des valeurs)</td><td class="count"><strong>' + configuration.numberOfCells + '</strong></td><td></td></tr></tbody>';
+}
+
+const TABS = ['summary', 'synthesis', 'failures', 'exposure', 'charts'];
+const TABS_WITH_FILTERS = ['exposure', 'charts'];
+let chartsRendered = false;
+function showTab(tab) {
+  const selectedTab = TABS.includes(tab) ? tab : TABS[0];
+  document.querySelectorAll('.tabs button').forEach((button) => button.setAttribute('aria-selected', String(button.dataset.tab === selectedTab)));
+  TABS.forEach((name) => { document.getElementById('tab-' + name).hidden = name !== selectedTab; });
+  document.getElementById('filters').hidden = !TABS_WITH_FILTERS.includes(selectedTab);
+  document.getElementById('filter-capacity-label').hidden = selectedTab !== 'charts';
+  if (selectedTab === 'charts' && !chartsRendered) { chartsRendered = true; render(); }
+  if (location.hash !== '#' + selectedTab) history.replaceState(null, '', '#' + selectedTab);
+}
+document.querySelectorAll('.tabs button').forEach((button) => button.addEventListener('click', () => showTab(button.dataset.tab)));
+
+function renderVisibleCharts() { if (chartsRendered) render(); }
 
 function render() {
   const cells = withFlatIntervals(filteredCells());
@@ -320,15 +360,16 @@ function render() {
 }
 
 [departureSelect, variationSelect].forEach((select) => select.addEventListener('change', renderExposureTable));
-[departureSelect, variationSelect, capacitySelect].forEach((select) => select.addEventListener('change', render));
-matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
+[departureSelect, variationSelect, capacitySelect].forEach((select) => select.addEventListener('change', renderVisibleCharts));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', renderVisibleCharts);
 renderNotice();
 renderHypothesesTable();
 renderFailureSummary();
 renderSettingsTable();
 renderChecksTable();
 renderExposureTable();
-render();
+renderConfigurationTables();
+showTab(location.hash.slice(1));
 `;
 
 /**
@@ -354,33 +395,61 @@ ${scripts}
 <p class="muted" id="subtitle"></p>
 <p class="notice" id="notice"></p>
 
+<nav class="tabs" role="tablist">
+  <button type="button" role="tab" data-tab="summary">1. Résumé</button>
+  <button type="button" role="tab" data-tab="synthesis">2. Synthèse et contrôles</button>
+  <button type="button" role="tab" data-tab="failures">3. Cellules par échecs</button>
+  <button type="button" role="tab" data-tab="exposure">4. Exposition</button>
+  <button type="button" role="tab" data-tab="charts">5. Graphiques</button>
+</nav>
+
+<div class="filters" id="filters">
+  <label>Départ<select id="filter-departure"><option value="">Tous</option></select></label>
+  <label>variationPercent<select id="filter-variation"><option value="">Tous</option></select></label>
+  <label id="filter-capacity-label">θ pour les courbes par question<select id="filter-capacity"></select></label>
+</div>
+
+<section class="tab-panel" id="tab-summary" role="tabpanel">
+<h2>Paramètres fixes</h2>
+<ul class="reading"><li>Réglages communs à toutes les cellules : configuration de la version, remplacée par le plan de simulation.</li></ul>
+<div class="table-wrapper"><table id="fixed-table"></table></div>
+
+<h2>Paramètres qui varient</h2>
+<ul class="reading"><li>Une cellule = une combinaison de ces valeurs ; un paramétrage = (départ, variationPercent), testé sur tous les θ.</li></ul>
+<div class="table-wrapper"><table id="varying-table"></table></div>
+
 <h2>Hypothèses testées</h2>
 <ul class="reading">
   <li>Question : un candidat de capacité θ connue passe un test ; θ̂ à la fin du test est-il une bonne estimation de θ ?</li>
   <li>Une cellule est réussie si H1.1, H1.2 et H1.3 (décisives) le sont ; un paramétrage est acceptable si toutes ses cellules sont réussies.</li>
 </ul>
 <div class="table-wrapper"><table id="hypotheses-table"></table></div>
+</section>
 
-<h2>Résumé : cellules selon le nombre d'hypothèses en échec</h2>
+<section class="tab-panel" id="tab-synthesis" role="tabpanel">
+<h2>Synthèse</h2>
+<p id="retained"></p>
+<ul class="reading">
+  <li>Plage tenue : plus grand intervalle de θ autour de 0 où toutes les cellules du paramétrage sont réussies ; aucune si θ = 0 échoue.</li>
+  <li>Règle de choix : 1. paramétrage actuel s'il est acceptable ; 2. sinon, plus grande plage tenue ; 3. à égalité, plus petite erreur quadratique moyenne (EQM) sur la plage.</li>
+</ul>
+<div class="table-wrapper"><table id="settings-table"></table></div>
+
+<h2>Contrôles préalables</h2>
+<ul class="reading"><li>Anomalies de la simulation, signalées sans correction : passations trop courtes (banque épuisée), règle d'écart entre compétences levée faute de questions, nombre minimal de questions possibles.</li></ul>
+<div class="table-wrapper"><table id="checks-table"></table></div>
+</section>
+
+<section class="tab-panel" id="tab-failures" role="tabpanel">
+<h2>Cellules selon le nombre d'hypothèses en échec</h2>
 <ul class="reading">
   <li>Cellule = (départ, variationPercent, θ réel). Hypothèses comptées : celles jugées sur la cellule (H1.5 seulement si |θ − départ| &lt; ${thresholds.slopeMaxStartDistance}).</li>
   <li>H1.4 et H1.5 sont <em>informatives</em> (marquées ⓘ) : comptées ici, mais sans effet sur l'acceptation ni sur le choix du paramétrage.</li>
 </ul>
 <div id="failure-summary"></div>
+</section>
 
-<div class="filters">
-  <label>Départ<select id="filter-departure"><option value="">Tous</option></select></label>
-  <label>variationPercent<select id="filter-variation"><option value="">Tous</option></select></label>
-  <label>θ pour les courbes par question<select id="filter-capacity"></select></label>
-</div>
-
-<h2>Synthèse</h2>
-<p id="retained"></p>
-<div class="table-wrapper"><table id="settings-table"></table></div>
-
-<h2>Contrôles préalables</h2>
-<div class="table-wrapper"><table id="checks-table"></table></div>
-
+<section class="tab-panel" id="tab-exposure" role="tabpanel">
 <h2>Exposition : questions et compétences</h2>
 <ul class="reading">
   <li>Ligne grisée : par paramétrage, nombre de questions distinctes vues sur l'ensemble des θ simulés.</li>
@@ -388,43 +457,102 @@ ${scripts}
   <li>Colonnes 1.1, 1.2… (index des compétences, ordre croissant) : nombre moyen de fois où la compétence est vue dans une passation (leur somme = longueur moyenne du test) ; plus la case est foncée, plus la compétence est vue. Survol de l'en-tête : identifiant de la compétence. Filtres : départ et variationPercent.</li>
 </ul>
 <div id="exposure-section"></div>
+</section>
+
+<section class="tab-panel" id="tab-charts" role="tabpanel">
+<div class="key">
+  <strong>Lecture commune à tous les graphiques</strong>
+  <ul>
+    <li><strong>Couleur</strong> = capacité de départ ; une <strong>colonne</strong> par valeur de variationPercent ; <strong>axe horizontal</strong> = θ réel du candidat simulé.</li>
+    <li><strong>Point</strong> = valeur moyenne sur les passations de la cellule ; <strong>barre verticale</strong> = intervalle de confiance à ${thresholds.confidence * 100} % (plus elle est courte, plus la valeur est sûre).</li>
+    <li><strong>Bande verte</strong> = zone de réussite ; <strong>ligne rouge pointillée</strong> = seuil à ne pas franchir.</li>
+    <li>Survol d'un point : détail de la cellule (passations, valeur, IC, hypothèses indécises) ; <strong>clic sur un graphique : il s'ouvre en grand</strong>.</li>
+    <li>Filtres en haut : limiter à un départ ou à une valeur de variationPercent.</li>
+  </ul>
+</div>
 
 <h2>I1. Biais (H1.1)</h2>
-<ul class="reading"><li>Biais moyen et IC selon θ ; H1.1 réussie si l'IC reste dans la bande ±${thresholds.bias}.</li></ul>
+<div class="key" id="key-chart-bias">
+  <strong>Clés de lecture</strong>
+  <ul>
+    <li>Point = biais moyen θ̂ − θ : au-dessus de 0, le test surestime le candidat ; en dessous, il le sous-estime.</li>
+    <li>H1.1 réussie si <strong>toute la barre</strong> reste dans la bande verte ±${thresholds.bias}.</li>
+    <li>À surveiller : points qui sortent de la bande aux extrêmes de θ (bord de la banque de questions).</li>
+  </ul>
+</div>
 <div class="chart" id="chart-bias" data-title="I1. Biais (H1.1)"></div>
-<p class="caption">Couleur = départ · point = valeur de la cellule · barre verticale = IC à 95 % · facettes = variationPercent · survol : détail de la cellule · clic : agrandir. Bande verte = ±${thresholds.bias} (H1.1 réussie si toute la barre y reste).</p>
 
 <h2>I2. Erreur (H1.2)</h2>
-<ul class="reading"><li>Points et trait : part observée des |θ̂ − θ| &lt; ${thresholds.precisionError} ; barre : de la borne basse unilatérale jusqu'à la part observée.</li>
-<li>H1.2 réussie si le bas de la barre est au-dessus de la ligne à ${thresholds.precisionShare * 100} %.</li></ul>
+<div class="key" id="key-chart-precision">
+  <strong>Clés de lecture</strong>
+  <ul>
+    <li>Point = part des passations dont l'erreur |θ̂ − θ| est inférieure à ${thresholds.precisionError}.</li>
+    <li>Ici la barre va de la <strong>borne basse unilatérale</strong> (en bas) jusqu'à la part observée (en haut).</li>
+    <li>H1.2 réussie si le <strong>bas de la barre</strong> reste au-dessus de la ligne rouge à ${thresholds.precisionShare * 100} %.</li>
+  </ul>
+</div>
 <div class="chart" id="chart-precision" data-title="I2. Erreur (H1.2)"></div>
-<p class="caption">Couleur = départ · point = valeur de la cellule · barre verticale = IC à 95 % · facettes = variationPercent · survol : détail de la cellule · clic : agrandir. Ici la barre va de la borne basse unilatérale à la part observée ; ligne rouge pointillée = ${thresholds.precisionShare * 100} %.</p>
 
 <h2>I3. Calibration de errorRate (H1.3)</h2>
-<ul class="reading"><li>Couverture de θ̂ ± ${thresholds.coverageMultiplier} × errorRate, avec IC ; H1.3 réussie si l'IC reste dans la bande ${thresholds.coverage[0] * 100}–${thresholds.coverage[1] * 100} %.</li>
-<li>Rapport errorRate moyen / écart-type de θ̂ : 1 si errorRate est juste, &lt; 1 s'il sous-estime l'incertitude.</li></ul>
+<div class="key" id="key-chart-coverage">
+  <strong>Clés de lecture : couverture</strong>
+  <ul>
+    <li>Point = part des passations où θ est dans θ̂ ± ${thresholds.coverageMultiplier} × errorRate ; la cible théorique est 95 %.</li>
+    <li>H1.3 réussie si <strong>toute la barre</strong> reste dans la bande verte ${thresholds.coverage[0] * 100}–${thresholds.coverage[1] * 100} %.</li>
+    <li>Sous la bande : errorRate est trop optimiste (θ̂ annoncé plus précis qu'il ne l'est) ; au-dessus : trop prudent.</li>
+    <li>Une barre qui touche le bord de la bande = verdict incertain : plus de passations pourraient le changer.</li>
+  </ul>
+</div>
 <div class="chart" id="chart-coverage" data-title="I3. Couverture (H1.3)"></div>
-<p class="caption">Couleur = départ · point = valeur de la cellule · barre verticale = IC à 95 % · facettes = variationPercent · survol : détail de la cellule · clic : agrandir. Bande verte = ${thresholds.coverage[0] * 100}–${thresholds.coverage[1] * 100} % (H1.3 réussie si toute la barre y reste).</p>
+<div class="key" id="key-chart-ratio">
+  <strong>Clés de lecture : errorRate / écart-type</strong>
+  <ul>
+    <li>Point = errorRate moyen divisé par l'écart-type réel de θ̂ (pas d'intervalle : une valeur par cellule).</li>
+    <li>Ligne rouge pointillée à 1 : errorRate juste ; <strong>en dessous de 1</strong>, errorRate sous-estime l'incertitude (couverture trop faible) ; au-dessus, il la surestime.</li>
+  </ul>
+</div>
 <div class="chart" id="chart-ratio" data-title="I3. errorRate / écart-type de θ̂"></div>
-<p class="caption">Couleur = départ · facettes = variationPercent · ligne rouge pointillée = 1 (errorRate juste) ; en dessous, errorRate sous-estime l'incertitude · clic : agrandir.</p>
 
 <h2>I4. Effet du départ (H1.4, informative)</h2>
-<ul class="reading"><li>Écart, entre les départs, des biais moyens ; lecture : ≤ ${thresholds.departureSpread}.</li></ul>
+<div class="key" id="key-chart-spread">
+  <strong>Clés de lecture</strong>
+  <ul>
+    <li>Barre = écart entre le plus grand et le plus petit biais moyen des différents départs, pour un θ et une valeur de variationPercent.</li>
+    <li>Petite barre : après le test, θ̂ ne dépend plus du départ. Lecture : écart ≤ ${thresholds.departureSpread} (ligne rouge pointillée).</li>
+    <li>Informative : ne change ni l'acceptation ni le choix du paramétrage.</li>
+  </ul>
+</div>
 <div class="chart" id="chart-spread" data-title="I4. Effet du départ (H1.4)"></div>
-<p class="caption">Barre = écart max − min des biais entre départs, pour un θ · ligne rouge pointillée = ${thresholds.departureSpread} · clic : agrandir.</p>
 
 <h2>I5. Pente initiale (H1.5, informative)</h2>
-<ul class="reading"><li>Pente moyenne de θ̂ sur les questions 1 à ${slopeQuestions}, avec IC ; ligne à c = ${thresholds.slope}.</li>
-<li>Couleur = départ. <strong>Rond</strong> : |θ − départ| &lt; ${thresholds.slopeMaxStartDistance}, H1.5 jugée ; <strong>triangle</strong> : hors zone, pente tracée pour information, sans verdict.</li></ul>
+<div class="key" id="key-chart-slope">
+  <strong>Clés de lecture</strong>
+  <ul>
+    <li>Point = variation moyenne de θ̂ d'une question à l'autre, sur les questions 1 à ${slopeQuestions} : plus elle est forte, plus θ̂ bouge en début de test.</li>
+    <li><strong>Rond</strong> = |θ − départ| &lt; ${thresholds.slopeMaxStartDistance} : H1.5 jugée, échec si la barre dépasse la ligne rouge à c = ${thresholds.slope}.</li>
+    <li><strong>Triangle</strong> = hors zone (départ loin de θ) : pente tracée pour information, sans verdict ; elle est forcément forte, θ̂ devant parcourir au moins |θ − départ|.</li>
+  </ul>
+</div>
 <div class="chart" id="chart-slope" data-title="I5. Pente initiale (H1.5)"></div>
-<p class="caption">Couleur = départ · point = valeur de la cellule · barre verticale = IC à 95 % · facettes = variationPercent · survol : détail de la cellule · clic : agrandir. <strong>Rond</strong> = |θ − départ| &lt; ${thresholds.slopeMaxStartDistance}, H1.5 jugée (échec si la barre dépasse la ligne rouge à ${thresholds.slope}) ; <strong>triangle</strong> = hors zone, pente tracée pour information, sans verdict.</p>
 
 <h2>Évolution au fil des questions</h2>
-<ul class="reading"><li>Pour le θ choisi dans les filtres : pente moyenne Δₜ et erreur moyenne |θ̂ₜ − θ| après chaque question.</li></ul>
+<div class="key" id="key-chart-delta">
+  <strong>Clés de lecture : pente par question</strong>
+  <ul>
+    <li>Pour le θ choisi dans le filtre « θ pour les courbes par question » : variation moyenne |θ̂ₜ − θ̂ₜ₋₁| après chaque question.</li>
+    <li>Zone bleutée = questions 1 à ${slopeQuestions}, celles de H1.5. Une courbe qui retombe vite : θ̂ se stabilise vite.</li>
+  </ul>
+</div>
 <div class="chart" id="chart-delta" data-title="Pente moyenne Δₜ par question"></div>
-<p class="caption">Couleur = départ · facettes = variationPercent · zone bleutée = questions 1 à ${slopeQuestions}, celles de H1.5 · clic : agrandir.</p>
+<div class="key" id="key-chart-absolute-error">
+  <strong>Clés de lecture : erreur par question</strong>
+  <ul>
+    <li>Pour le même θ : erreur moyenne |θ̂ₜ − θ| après chaque question.</li>
+    <li>La courbe part de |départ − θ| et doit descendre ; comparer les départs montre combien de questions coûte un départ éloigné.</li>
+  </ul>
+</div>
 <div class="chart" id="chart-absolute-error" data-title="Erreur moyenne |θ̂ₜ − θ| par question"></div>
-<p class="caption">Couleur = départ · facettes = variationPercent · erreur moyenne après chaque question, pour le θ choisi · clic : agrandir.</p>
+</section>
 
 <dialog class="chart-dialog" id="chart-dialog">
   <div class="dialog-header"><strong id="dialog-title"></strong><button type="button" id="dialog-close">Fermer</button></div>

@@ -37,19 +37,32 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | results-h
     it('shows the thresholds used in the reading notes', function () {
       const html = renderResultsHtml(PAGE_DATA);
 
-      expect(html).to.contain('bande ±0.25');
+      expect(html).to.contain('bande verte ±0.25');
       expect(html).to.contain('90–98 %');
       expect(html).to.contain('questions 1 à 10');
     });
 
-    it('has the exposure section, a caption under each chart and a dialog to enlarge them', function () {
+    it('has five tabs, reading keys before each chart and a dialog to enlarge them', function () {
       const html = renderResultsHtml(PAGE_DATA);
 
+      expect(html.match(/<section class="tab-panel" id="tab-[a-z]+"/g)).to.deep.equal([
+        '<section class="tab-panel" id="tab-summary"',
+        '<section class="tab-panel" id="tab-synthesis"',
+        '<section class="tab-panel" id="tab-failures"',
+        '<section class="tab-panel" id="tab-exposure"',
+        '<section class="tab-panel" id="tab-charts"',
+      ]);
+      expect(html).to.contain('id="fixed-table"').and.to.contain('id="varying-table"');
       expect(html).to.contain('id="exposure-section"');
       expect(html).to.contain('<dialog class="chart-dialog" id="chart-dialog">');
-      expect(html.match(/<div class="chart" id="chart-[a-z-]+" data-title="/g)).to.have.lengthOf(8);
-      expect(html.match(/<div class="chart"[^>]*><\/div>\n<p class="caption">/g)).to.have.lengthOf(8);
-      expect(html).to.contain('<strong>triangle</strong>');
+      const chartIds = [...html.matchAll(/<div class="chart" id="(chart-[a-z-]+)" data-title="/g)].map(
+        ([, chartId]) => chartId,
+      );
+      expect(chartIds).to.have.lengthOf(8);
+      chartIds.forEach((chartId) => {
+        expect(html.indexOf(`id="key-${chartId}"`)).to.be.within(0, html.indexOf(`id="${chartId}"`));
+      });
+      expect(html).to.contain('<strong>Triangle</strong>');
       expect(html).not.to.contain('cercle creux');
     });
   });

@@ -13,6 +13,7 @@ import { summarizeCells } from './cell-statistics.js';
 import { createChallengeExposureCollector, summarizeExposure } from './exposure.js';
 import { buildRunConfiguration, toPassationFeatures } from './features.js';
 import { summarizePreliminaryChecks } from './preliminary-checks.js';
+import { buildSimulationConfiguration } from './simulation-configuration.js';
 import { ANALYSIS_STAGE, buildStageOutputs } from './stage-outputs.js';
 import { CURRENT_SETTING, THRESHOLDS } from './thresholds.js';
 
@@ -117,6 +118,7 @@ export class AnalyseCapacityEstimation extends Script {
         thresholds: THRESHOLDS,
         currentSetting: CURRENT_SETTING,
         generatedAt: now(),
+        configuration: buildSimulationConfiguration({ plan, runConfiguration }),
         exposure: summarizeExposure({
           passationFeatures,
           distinctChallengesByCell: challengeExposure.countByCell(),

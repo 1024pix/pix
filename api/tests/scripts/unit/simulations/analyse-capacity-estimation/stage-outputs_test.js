@@ -48,6 +48,7 @@ function buildOutputs(stage) {
     thresholds: THRESHOLDS,
     currentSetting: CURRENT_SETTING,
     generatedAt: '2026-12-03T10:00:00.000Z',
+    configuration: { locale: 'fr-fr', accessibilityAdjustmentNeeded: false, fixed: {}, grid: {} },
     exposure: { competences: [{ competenceId: 'c1', label: '1.1' }], settings: [], cells: [] },
   });
 }
@@ -89,6 +90,7 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | stage-out
       planName: 'famille-1',
     });
     expect(results.cells).to.have.lengthOf(2);
+    expect(results.configuration).to.deep.include({ locale: 'fr-fr' });
     expect(results.exposure).to.deep.equal({
       competences: [{ competenceId: 'c1', label: '1.1' }],
       settings: [],

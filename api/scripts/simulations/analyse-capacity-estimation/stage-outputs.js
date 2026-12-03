@@ -20,6 +20,7 @@ export const ANALYSIS_STAGE = Object.freeze({ INTERMEDIATE: 'intermediaire', FIN
  * @param {object} params.thresholds
  * @param {object} params.currentSetting
  * @param {string} params.generatedAt - ISO date shown on the results page
+ * @param {object|null} [params.configuration] - fixed settings and grid of the run (final stage), see `buildSimulationConfiguration`
  * @param {object|null} [params.exposure] - exposure of challenges and competences (final stage), see `summarizeExposure`
  * @returns {{ files: { key: string, value: object }[], pages: { key: string, html: string }[], summary: object }}
  */
@@ -33,6 +34,7 @@ export function buildStageOutputs({
   currentSetting,
   generatedAt,
   exposure = null,
+  configuration = null,
 }) {
   const analysisKeys = buildAnalysisKeys(manifest.analysisId);
   const preliminaryChecksFile = { key: analysisKeys.preliminaryChecks, value: preliminaryChecks };
@@ -53,7 +55,7 @@ export function buildStageOutputs({
     };
   }
 
-  const results = buildResults({ manifest, runs, cellStatistics, thresholds, currentSetting, exposure });
+  const results = buildResults({ manifest, runs, cellStatistics, thresholds, currentSetting, exposure, configuration });
   return {
     files: [preliminaryChecksFile, { key: analysisKeys.results, value: results }],
     pages: [
