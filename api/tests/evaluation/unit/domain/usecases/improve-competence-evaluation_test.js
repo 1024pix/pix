@@ -135,7 +135,6 @@ describe('Unit | UseCase | Improve Competence Evaluation', function () {
         competenceEvaluationRepository,
         getCompetenceLevel,
         knowledgeElementRepository,
-      knowledgeElementRepository,
         userId,
         competenceId,
       });
@@ -170,7 +169,6 @@ describe('Unit | UseCase | Improve Competence Evaluation', function () {
         competenceEvaluationRepository,
         getCompetenceLevel,
         knowledgeElementRepository,
-      knowledgeElementRepository,
         userId,
         competenceId,
       });
