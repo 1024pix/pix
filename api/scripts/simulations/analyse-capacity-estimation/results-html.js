@@ -304,9 +304,15 @@ function openChart(id) {
   document.getElementById('dialog-title').textContent = chart.dataset.title || '';
   document.getElementById('dialog-caption').textContent = document.getElementById('key-' + id)?.textContent.replace(/\s+/g, ' ').trim() ?? '';
   chartDialog.showModal();
-  vegaEmbed('#dialog-chart', enlargedSpec(chartSpecs[id]), { actions: false, renderer: 'svg' });
+  vegaEmbed('#dialog-chart', enlargedSpec(chartSpecs[id]), { actions: false, renderer: 'svg' }).then(() => moveTooltipTo(chartDialog));
+}
+// a modal dialog is drawn above the whole page: the Vega tooltip, attached to <body>, must move into it to stay visible
+function moveTooltipTo(container) {
+  const tooltipElement = document.getElementById('vg-tooltip-element');
+  if (tooltipElement && tooltipElement.parentElement !== container) container.appendChild(tooltipElement);
 }
 document.querySelectorAll('.chart').forEach((chart) => chart.addEventListener('click', () => openChart(chart.id)));
+chartDialog.addEventListener('close', () => moveTooltipTo(document.body));
 document.getElementById('dialog-close').addEventListener('click', () => chartDialog.close());
 chartDialog.addEventListener('click', (event) => { if (event.target === chartDialog) chartDialog.close(); });
 
