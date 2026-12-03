@@ -64,13 +64,16 @@ const RESULTS = {
   planKeys: ['plans/20261202/famille-1.json'],
   versionId: 23,
   thresholds: THRESHOLDS,
-  retained: { settingKey: 'initialCapacity=-3_variationPercent=0.5', ruleStep: 2, reason: 'Plus grande plage tenue' },
+  retained: {
+    settingKey: 'initialCapacity=-3_variationPercent=0.5',
+    ruleStep: 1,
+    reason: 'Plus grande bande de validité',
+  },
   settings: [
     {
       settingKey: 'initialCapacity=-3_variationPercent=0.5',
       setting: { initialCapacity: -3, variationPercent: 0.5 },
       isCurrent: true,
-      acceptable: false,
       heldRange: [0, 0],
     },
   ],
@@ -172,7 +175,11 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | results-p
         planKeys: ['plans/20261202/famille-1.json'],
         passationsPerCell: { minimum: 200, maximum: 500 },
         capacityDomain: [0, 0.5],
-        retained: { key: 'initialCapacity=-3_variationPercent=0.5', ruleStep: 2, reason: 'Plus grande plage tenue' },
+        retained: {
+          key: 'initialCapacity=-3_variationPercent=0.5',
+          ruleStep: 1,
+          reason: 'Plus grande bande de validité',
+        },
         preliminaryChecks: { numberOfPassations: 900 },
       });
       expect(pageData.settings[0]).to.deep.include({

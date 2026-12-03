@@ -19,6 +19,11 @@ function isWithin(interval, [low, high]) {
   return interval !== null && interval[0] >= low && interval[1] <= high;
 }
 
+// H1.3 fails only when the interval lies entirely outside the bounds (rule decided on 2026-12-03)
+function overlaps(interval, [low, high]) {
+  return interval !== null && interval[1] >= low && interval[0] <= high;
+}
+
 function contains(interval, value) {
   return interval !== null && interval[0] <= value && value <= interval[1];
 }
@@ -55,26 +60,19 @@ function isPrecisionUndecided({ precisionLowerBound, precisionInterval }, thresh
 }
 
 /**
- * Hypotheses H1.1 to H1.3 that the cell can still pass or fail: the cell is undecided on them
+ * Hypotheses H1.1 and H1.2 that the cell can still pass or fail: the cell is undecided on them
  * (analysis plan, section 5), and is completed in the second round.
  * @param {object} intervals
  * @param {number[]|null} intervals.biasInterval
  * @param {number|null} intervals.precisionLowerBound - one-sided lower bound, used by the H1.2 verdict
  * @param {number[]|null} intervals.precisionInterval - two-sided interval, for its upper bound
- * @param {number[]|null} intervals.coverageInterval
  * @param {object} thresholds
  * @returns {string[]}
  */
-export function findUndecidedHypotheses(
-  { biasInterval, precisionLowerBound, precisionInterval, coverageInterval },
-  thresholds,
-) {
+export function findUndecidedHypotheses({ biasInterval, precisionLowerBound, precisionInterval }, thresholds) {
   return [
     contains(biasInterval, -thresholds.bias) || contains(biasInterval, thresholds.bias) ? 'H1.1' : null,
     isPrecisionUndecided({ precisionLowerBound, precisionInterval }, thresholds) ? 'H1.2' : null,
-    contains(coverageInterval, thresholds.coverage[0]) || contains(coverageInterval, thresholds.coverage[1])
-      ? 'H1.3'
-      : null,
   ].filter((hypothesis) => hypothesis !== null);
 }
 
@@ -116,7 +114,7 @@ export function summarizeCell(passationFeatures, { runConfiguration, thresholds 
   const verdicts = {
     'H1.1': isWithin(biasInterval, [-thresholds.bias, thresholds.bias]),
     'H1.2': precisionLowerBound !== null && precisionLowerBound >= thresholds.precisionShare,
-    'H1.3': isWithin(coverageInterval, thresholds.coverage),
+    'H1.3': overlaps(coverageInterval, thresholds.coverage),
     'H1.5': inSlopeZone && slopeInterval !== null ? slopeInterval[1] < thresholds.slope : null,
   };
 
@@ -137,10 +135,7 @@ export function summarizeCell(passationFeatures, { runConfiguration, thresholds 
     verdicts,
     passed: DECISIVE_HYPOTHESES.every((hypothesis) => verdicts[hypothesis]),
     failedHypotheses: DECISIVE_HYPOTHESES.filter((hypothesis) => !verdicts[hypothesis]),
-    undecidedHypotheses: findUndecidedHypotheses(
-      { biasInterval, precisionLowerBound, precisionInterval, coverageInterval },
-      thresholds,
-    ),
+    undecidedHypotheses: findUndecidedHypotheses({ biasInterval, precisionLowerBound, precisionInterval }, thresholds),
     sdEstimate: round(sdError),
     meanSquaredError: meanError === null || sdError === null ? null : round(meanError ** 2 + sdError ** 2),
     errorRateRatio:

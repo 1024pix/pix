@@ -32,7 +32,6 @@ function buildSettingSummary(overrides) {
   return {
     settingKey: 'setting',
     isCurrent: false,
-    acceptable: false,
     heldRange: null,
     heldRangeWidth: null,
     meanSquaredErrorInRange: null,
@@ -86,7 +85,7 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | decisions
   });
 
   describe('#summarizeSetting', function () {
-    it('summarizes acceptability, held range, failures and H1.5 in its zone', function () {
+    it('summarizes the validity band, failures and H1.5 in its zone', function () {
       const cells = [
         buildCellStatistics({ capacity: -1, passed: false, failedHypotheses: ['H1.3'] }),
         buildCellStatistics({ capacity: 0, inSlopeZone: true, verdicts: { 'H1.5': true }, meanSquaredError: 0.2 }),
@@ -97,7 +96,6 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | decisions
         settingKey: 'initialCapacity=-3_variationPercent=0.5',
         setting: { initialCapacity: -3, variationPercent: 0.5 },
         isCurrent: true,
-        acceptable: false,
         heldRange: [0, 1],
         heldRangeWidth: 1,
         meanSquaredErrorInRange: 0.3,
@@ -108,31 +106,36 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | decisions
   });
 
   describe('#chooseRetainedSetting', function () {
-    it('keeps the current setting when acceptable', function () {
-      const settings = [
-        buildSettingSummary({ settingKey: 'other', acceptable: true, heldRange: [-7, 7], heldRangeWidth: 14 }),
-        buildSettingSummary({
-          settingKey: 'current',
-          isCurrent: true,
-          acceptable: true,
-          heldRange: [-7, 7],
-          heldRangeWidth: 14,
-        }),
-      ];
-
-      expect(chooseRetainedSetting(settings)).to.deep.include({ settingKey: 'current', ruleStep: 1 });
-    });
-
-    it('otherwise takes the largest held range', function () {
+    it('takes the largest validity band, even over the current setting', function () {
       const settings = [
         buildSettingSummary({ settingKey: 'current', isCurrent: true, heldRange: [-2, 2], heldRangeWidth: 4 }),
         buildSettingSummary({ settingKey: 'wider', heldRange: [-5, 6], heldRangeWidth: 11 }),
       ];
 
-      expect(chooseRetainedSetting(settings)).to.deep.include({ settingKey: 'wider', ruleStep: 2 });
+      expect(chooseRetainedSetting(settings)).to.deep.include({ settingKey: 'wider', ruleStep: 1 });
     });
 
-    it('breaks a tie with the smallest mean squared error', function () {
+    it('keeps the current setting on a tie, whatever the mean squared error', function () {
+      const settings = [
+        buildSettingSummary({
+          settingKey: 'other',
+          heldRange: [-4, 5],
+          heldRangeWidth: 9,
+          meanSquaredErrorInRange: 0.1,
+        }),
+        buildSettingSummary({
+          settingKey: 'current',
+          isCurrent: true,
+          heldRange: [-4, 5],
+          heldRangeWidth: 9,
+          meanSquaredErrorInRange: 0.3,
+        }),
+      ];
+
+      expect(chooseRetainedSetting(settings)).to.deep.include({ settingKey: 'current', ruleStep: 2 });
+    });
+
+    it('otherwise breaks a tie with the smallest mean squared error', function () {
       const settings = [
         buildSettingSummary({
           settingKey: 'first',
@@ -146,6 +149,7 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | decisions
           heldRangeWidth: 10,
           meanSquaredErrorInRange: 0.2,
         }),
+        buildSettingSummary({ settingKey: 'current', isCurrent: true, heldRange: [-2, 2], heldRangeWidth: 4 }),
       ];
 
       expect(chooseRetainedSetting(settings)).to.deep.include({ settingKey: 'second', ruleStep: 3 });

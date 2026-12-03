@@ -54,7 +54,7 @@ Calculés pour chaque cellule, avec n passations.
 |---|---|---|---|
 | **I1. Biais** | ē = moyenne des eᵢ | IC à 95 % : ē ± t₀,₉₇₅ × écart-type(e) / √n | H1.1 réussie si IC ⊂ [−0,25 ; 0,25] |
 | **I2. Erreur** | p₁ = % des \|eᵢ\| < 1 | Borne basse unilatérale à 95 % (Clopper-Pearson) | H1.2 réussie si borne basse ≥ 80 % |
-| **I3. Calibration** | p_cov = % des \|eᵢ\| ≤ 1,96 × sᵢ | IC bilatéral à 95 % (Clopper-Pearson) | H1.3 réussie si IC ⊂ [90 % ; 98 %] |
+| **I3. Calibration** | p_cov = % des \|eᵢ\| ≤ 1,96 × sᵢ | IC bilatéral à 95 % (Clopper-Pearson) | H1.3 en échec seulement si l'IC est entièrement hors de [90 % ; 98 %] (décidé le 2026-12-03) |
 | **I4. Départ** | Pour (v, θ) : max − min des ē entre les 5 départs | Différences appariées (même graine) entre départs : moyenne et IC à 95 % | H1.4 : lecture, écart ≤ 0,25 |
 | **I5. Pente initiale** | Par passation : sᵢ = moyenne des Δₜ = \|θ̂ᵢ,ₜ − θ̂ᵢ,ₜ₋₁\| pour t de 1 à 10 (θ̂ᵢ,₀ = départ) ; par cellule : moyenne des sᵢ | IC à 95 % (Student) | H1.5 réussie si borne haute < 0,5, sur les cellules où \|θ − départ\| < 5 (décidé le 2026-12-01) |
 
@@ -70,20 +70,19 @@ Calculés pour chaque cellule, avec n passations.
 ## 4. Règles de décision
 
 - **Cellule réussie** : H1.1, H1.2 et H1.3 réussies.
-- **Paramétrage acceptable** : toutes ses cellules réussies, de θ = −7 à 7.
-  - Test d'intersection-union : chaque cellule doit réussir son propre test au risque de 5 %. Aucune correction pour comparaisons multiples n'est nécessaire, puisqu'on exige que **tous** les tests réussissent.
-- **Sinon**, pour chaque paramétrage :
-  - **plage tenue** : le plus grand intervalle de θ contenant 0 où toutes les cellules réussissent ;
+- **Bande de validité** d'un paramétrage (décidé le 2026-12-03) : le plus grand intervalle de θ contenant 0 où toutes les cellules réussissent ; aucune si θ = 0 échoue.
+  - Les échecs au bord de la banque (θ extrêmes) sont une **limite de la banque**, hors verdict : listés avec leur critère, sans juger le paramétrage sur toute la grille.
+  - Remplace « paramétrage acceptable » (toutes les cellules réussies de θ = −7 à 7).
   - **critère limitant** : H1.1, H1.2 ou H1.3, selon le θ.
-- **H1.4** : lue sur les courbes ; signalée si l'écart dépasse 0,25 pour au moins un θ de la plage tenue.
+- **H1.4** : lue sur les courbes ; signalée si l'écart dépasse 0,25 pour au moins un θ de la bande de validité.
 - **H1.5** : c = 0,5, jugée seulement sur la zone |θ − départ| < 5 (décidé le 2026-12-01) ; **informative** (décidé le 2026-12-01) : hors de la règle d'acceptation et du choix du paramétrage.
   - Hors zone : I5 calculé et tracé, sans verdict.
   - Présentation par départ, zone marquée sur les courbes ; bilan : nombre de cellules de la zone où H1.5 est tenue, par paramétrage.
   - Réserve : au début du test, θ̂ doit bouger pour quitter le départ ; une pente initiale faible pour un départ loin de θ signale plutôt un θ̂ bloqué près du départ. À lire avec I1 et I4.
-- **Choix du paramétrage retenu** (décidé le 2026-11-30, avant de voir les résultats) :
-  1. garder le paramétrage actuel (départ −3, `variationPercent` 0,5) s'il est acceptable ;
-  2. sinon, prendre celui qui a la plus grande plage tenue ;
-  3. à égalité, prendre celui qui a la plus petite erreur moyenne (EQM moyenne sur les θ de la plage tenue).
+- **Choix du paramétrage retenu** (décidé le 2026-12-03, remplace la règle du 2026-11-30) :
+  1. prendre celui qui a la plus grande bande de validité ;
+  2. à égalité, garder le paramétrage actuel (départ −3, `variationPercent` 0,5) s'il en fait partie ;
+  3. sinon, prendre celui qui a la plus petite erreur moyenne (EQM moyenne sur les θ de la bande).
   - Le paramétrage retenu sert de base aux familles 2 et 3.
 
 ## 5. Analyse intermédiaire (cellules indécises)
@@ -93,7 +92,7 @@ Après le temps 1 (N = 200), pour décider du complément.
 - **Cellule indécise** : pour au moins une des hypothèses H1.1 à H1.3, l'intervalle **contient le seuil**.
   - H1.1 : IC du biais à cheval sur −0,25 ou sur 0,25.
   - H1.2 : IC bilatéral à 95 % de p₁ qui contient 80 %.
-  - H1.3 : IC de la couverture qui contient 90 % ou 98 %.
+  - H1.3 : IC de la couverture qui contient 90 % ou 98 % (règle du temps 1 ; depuis le 2026-12-03, H1.3 n'est plus jamais indécise).
 - Les cellules indécises sont complétées à N = 500 ; les autres restent à N = 200.
 - **Sortie** : liste des cellules à compléter, avec le critère en cause.
 
@@ -128,14 +127,14 @@ Après le temps 1 (N = 200), pour décider du complément.
 
 ## 8. Questions ouvertes
 
-- **Si aucun paramétrage n'est acceptable** sur −7 à 7 : la règle de choix (section 4) retient celui qui a la plus grande plage tenue. Revoir les seuils reste possible, mais seulement par décision explicite de l'utilisateur.
-- **Règle de choix** : combinaison complète (priorité à l'actuel), confirmée le 2026-12-01.
+- **Bord de la banque** : tranché le 2026-12-03 ; limite de la banque, hors verdict ; choix sur la bande de validité seule (section 4).
 - Outil d'analyse : Node avec `jstat`, courbes en page HTML (décidé le 2026-11-30) ; voir le [plan de code](plan-code-famille-1.md).
 
 ---
 
 ## Changelog
 
+- **2026-12-03** : H1.3 en échec seulement si l'IC est entièrement hors de [90 % ; 98 %] ; bord de la banque hors verdict ; bande de validité par paramétrage ; nouvelle règle de choix (plus grande bande, puis actuel, puis EQM).
 - **2026-12-02** : contrôle « questions possibles » : nombre plafonné à 5 par l'algorithme ; lecture précisée.
 - **2026-12-02** : livrables : rappel des hypothèses en tête du rapport.
 - **2026-12-01** : livrables : résumé en tête des cellules par nombre d'hypothèses en échec.

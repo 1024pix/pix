@@ -8,7 +8,8 @@ export const THRESHOLDS = Object.freeze({
   // H1.2: lower bound of the share of |error| < precisionError at least precisionShare
   precisionError: 1,
   precisionShare: 0.8,
-  // H1.3: confidence interval of the coverage of θ̂ ± coverageMultiplier × errorRate within coverage
+  // H1.3: confidence interval of the coverage of θ̂ ± coverageMultiplier × errorRate not entirely outside coverage
+  // (an interval overlapping the bounds passes, rule decided on 2026-12-03)
   coverageMultiplier: 1.96,
   coverage: Object.freeze([0.9, 0.98]),
   // H1.4 (read on curves): spread of the mean biases between starting capacities
@@ -20,5 +21,5 @@ export const THRESHOLDS = Object.freeze({
   confidence: 0.95,
 });
 
-// setting kept if acceptable (rule decided on 2026-11-30, confirmed on 2026-12-01)
+// setting kept on a tie of the largest validity band (rule decided on 2026-12-03)
 export const CURRENT_SETTING = Object.freeze({ initialCapacity: -3, variationPercent: 0.5 });

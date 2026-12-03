@@ -66,7 +66,7 @@ export function buildStageOutputs({
     ],
     summary: {
       ...commonSummary,
-      acceptableSettings: results.settings.filter((setting) => setting.acceptable).length,
+      settingsHoldingZero: results.settings.filter((setting) => setting.heldRange !== null).length,
       retained: results.retained,
     },
   };

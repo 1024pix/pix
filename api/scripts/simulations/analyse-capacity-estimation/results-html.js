@@ -92,7 +92,7 @@ function renderNotice() {
   notice.textContent = undecided.cellCount + ' cellules en échec sur ' + undecided.failedCellCount +
     ' le sont seulement sur des hypothèses encore indécises (intervalle qui contient le seuil) : ' +
     undecided.byHypotheses.map((group) => group.hypotheses + ' (' + group.cellCount + ')').join(', ') +
-    '. Leur verdict peut changer avec plus de passations : la plage tenue et le paramétrage retenu en dépendent.';
+    '. Leur verdict peut changer avec plus de passations : la bande de validité et le paramétrage retenu en dépendent.';
 }
 
 function vegaConfig() {
@@ -161,14 +161,14 @@ function renderSettingsTable() {
     return '<tr class="' + (setting.key === page.retained.key ? 'retained' : '') + '">' +
       '<td>' + setting.initialCapacity + (setting.isCurrent ? ' <span class="muted">(actuel)</span>' : '') + '</td>' +
       '<td>' + setting.variationPercent + '</td>' +
-      '<td class="' + (setting.acceptable ? 'ok' : 'ko') + '">' + (setting.acceptable ? 'oui' : 'non') + '</td>' +
-      '<td>' + formatRange(setting.heldRange) + '</td>' +
+      '<td class="' + (setting.heldRange ? '' : 'ko') + '">' + formatRange(setting.heldRange) + '</td>' +
+      '<td>' + (setting.heldRangeWidth ?? '—') + '</td>' +
       '<td>' + (setting.meanSquaredErrorInRange ?? '—') + '</td>' +
       '<td>' + setting.slopeHeld.held + ' / ' + setting.slopeHeld.zone + '</td>' +
       '<td style="white-space:normal">' + failures + '</td></tr>';
   }).join('');
   document.getElementById('settings-table').innerHTML =
-    '<thead><tr><th>Départ</th><th>variationPercent</th><th>Acceptable</th><th>Plage tenue</th><th>EQM moyenne (plage)</th><th>H1.5 tenue (zone)</th><th>Cellules en échec (θ, critère)</th></tr></thead><tbody>' + rows + '</tbody>';
+    '<thead><tr><th>Départ</th><th>variationPercent</th><th>Bande de validité</th><th>Largeur</th><th>EQM moyenne (bande)</th><th>H1.5 tenue (zone)</th><th>Cellules en échec (θ, critère)</th></tr></thead><tbody>' + rows + '</tbody>';
   const retained = page.settings.find((setting) => setting.key === page.retained.key);
   document.getElementById('retained').innerHTML = retained
     ? '<strong>Paramétrage retenu :</strong> départ ' + retained.initialCapacity + ', variationPercent ' + retained.variationPercent +
@@ -427,7 +427,8 @@ ${scripts}
 <h2>Hypothèses testées</h2>
 <ul class="reading">
   <li>Question : un candidat de capacité θ connue passe un test ; θ̂ à la fin du test est-il une bonne estimation de θ ?</li>
-  <li>Une cellule est réussie si H1.1, H1.2 et H1.3 (décisives) le sont ; un paramétrage est acceptable si toutes ses cellules sont réussies.</li>
+  <li>Une cellule est réussie si H1.1, H1.2 et H1.3 (décisives) le sont.</li>
+  <li>Un paramétrage est jugé sur sa bande de validité autour de θ = 0 ; les échecs au bord de la banque sont une limite de la banque, hors verdict.</li>
 </ul>
 <div class="table-wrapper"><table id="hypotheses-table"></table></div>
 </section>
@@ -436,8 +437,9 @@ ${scripts}
 <h2>Synthèse</h2>
 <p id="retained"></p>
 <ul class="reading">
-  <li>Plage tenue : plus grand intervalle de θ autour de 0 où toutes les cellules du paramétrage sont réussies ; aucune si θ = 0 échoue.</li>
-  <li>Règle de choix : 1. paramétrage actuel s'il est acceptable ; 2. sinon, plus grande plage tenue ; 3. à égalité, plus petite erreur quadratique moyenne (EQM) sur la plage.</li>
+  <li>Bande de validité : plus grand intervalle de θ autour de 0 où toutes les cellules du paramétrage sont réussies ; aucune si θ = 0 échoue.</li>
+  <li>Les échecs hors de la bande (bord de la banque) sont listés mais n'entrent pas dans le verdict.</li>
+  <li>Règle de choix : 1. plus grande bande de validité ; 2. à égalité, paramétrage actuel s'il en fait partie ; 3. sinon, plus petite erreur quadratique moyenne (EQM) sur la bande.</li>
 </ul>
 <div class="table-wrapper"><table id="settings-table"></table></div>
 
@@ -504,7 +506,7 @@ ${scripts}
   <strong>Clés de lecture : couverture</strong>
   <ul>
     <li>Point = part des passations où θ est dans θ̂ ± ${thresholds.coverageMultiplier} × errorRate ; la cible théorique est 95 %.</li>
-    <li>H1.3 réussie si <strong>toute la barre</strong> reste dans la bande verte ${thresholds.coverage[0] * 100}–${thresholds.coverage[1] * 100} %.</li>
+    <li>H1.3 en échec seulement si <strong>toute la barre</strong> est hors de la bande verte ${thresholds.coverage[0] * 100}–${thresholds.coverage[1] * 100} % ; une barre qui la touche est réussie.</li>
     <li>Sous la bande : errorRate est trop optimiste (θ̂ annoncé plus précis qu'il ne l'est) ; au-dessus : trop prudent.</li>
     <li>Une barre qui touche le bord de la bande = verdict incertain : plus de passations pourraient le changer.</li>
   </ul>

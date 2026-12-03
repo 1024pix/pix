@@ -44,7 +44,7 @@ export function buildHypothesisDefinitions(thresholds) {
       statement: 'errorRate décrit correctement l’incertitude de θ̂',
       indicator: `I3. Calibration : part des passations où θ est dans θ̂ ± ${formatNumber(thresholds.coverageMultiplier)} × errorRate`,
       criterion: `entre ${formatPercent(thresholds.coverage[0])} et ${formatPercent(thresholds.coverage[1])} pour chaque θ`,
-      validation: `IC à ${confidence} (Clopper-Pearson) inclus dans [${formatPercent(thresholds.coverage[0])} ; ${formatPercent(thresholds.coverage[1])}]`,
+      validation: `IC à ${confidence} (Clopper-Pearson) non entièrement hors de [${formatPercent(thresholds.coverage[0])} ; ${formatPercent(thresholds.coverage[1])}]`,
       role: 'décisive',
     },
     {

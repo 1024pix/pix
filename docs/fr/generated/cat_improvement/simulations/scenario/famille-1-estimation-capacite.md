@@ -135,13 +135,13 @@ Seuils validés par l'utilisateur le 2026-11-30, sur **toute la grille, θ de �
 |---|---|---|---|
 | H1.1 | \|biais\| | ≤ 0,25 pour chaque θ | Statistique : intervalle de confiance à 95 % du biais inclus dans [−0,25 ; 0,25] (test d'équivalence) |
 | H1.2 | % avec \|θ̂ − θ\| < 1 | ≥ 80 % pour chaque θ | Statistique : borne basse unilatérale à 95 % (Clopper-Pearson) ≥ 80 % |
-| H1.3 | Couverture de θ̂ ± 1,96 × `errorRate` | entre 90 % et 98 % pour chaque θ | Statistique : intervalle de confiance à 95 % de la couverture inclus dans [90 % ; 98 %] |
+| H1.3 | Couverture de θ̂ ± 1,96 × `errorRate` | entre 90 % et 98 % pour chaque θ | Statistique : intervalle de confiance à 95 % de la couverture pas entièrement hors de [90 % ; 98 %] (décidé le 2026-12-03) |
 | H1.4 | Écart des θ̂ moyens entre départs | ≤ 0,25 pour chaque θ | Empirique : lecture des courbes par départ |
 | H1.5 | Pente moyenne sur les questions 1 à 10 (I5) | < 0,5 pour chaque cellule où \|θ − départ\| < 5 (décidé le 2026-12-01) | Statistique : borne haute de l'IC à 95 % de I5 < c |
 
-- **Un paramétrage est acceptable** s'il passe H1.1 à H1.3 sur tous les θ.
+- **Bande de validité** d'un paramétrage (décidé le 2026-12-03) : plus grand intervalle de θ autour de 0 où H1.1 à H1.3 passent ; les échecs au bord de la banque sont une limite de la banque, hors verdict.
   - **H1.5 est informative** (décidé le 2026-12-01) : jugée sur la zone \|θ − départ\| < 5 et rapportée, mais hors de cette règle et du choix du paramétrage.
-- **Paramétrage retenu** (décidé le 2026-11-30, confirmé le 2026-12-01) : l'actuel (F1-S1 : départ −3, `variationPercent` 0,5) s'il est acceptable ; sinon la plus grande plage tenue ; à égalité, la plus petite erreur moyenne.
+- **Paramétrage retenu** (décidé le 2026-12-03) : la plus grande bande de validité ; à égalité, l'actuel (F1-S1 : départ −3, `variationPercent` 0,5) s'il en fait partie, sinon la plus petite erreur moyenne.
   - Sert de base aux familles 2 et 3.
 - **À anticiper** (C4 bis) :
   - aux extrêmes (θ ≤ −5 ou ≥ 5), l'a priori recentré (C14) et le manque de questions très faciles ou très dures rendent probable l'échec de H1.1 et H1.2 ;
@@ -155,13 +155,14 @@ _À remplir après les simulations_, en citant l'UUID de l'analyse finale et ceu
 ## 8. Questions ouvertes
 
 - **Banque** : y a-t-il des questions faciles dans au moins 7 compétences (écart de 6, C22) ? Réponse à l'étape E2 ; sinon, revoir l'écart avant de simuler.
-- **Si aucun paramétrage n'est acceptable** sur −7 à 7 : retenir la plage tenue, ou revoir les seuils ?
+- ~~**Si aucun paramétrage n'est acceptable** sur −7 à 7~~ : tranché le 2026-12-03, bande de validité (section 6).
 - **Version du référentiel** à simuler : identifiant à fournir.
 
 ---
 
 ## Changelog
 
+- **2026-12-03** : H1.3 en échec seulement si l'IC est entièrement hors de la bande ; bande de validité par paramétrage, bord de la banque hors verdict ; nouvelle règle de choix.
 - **2026-12-01** : H1.5 informative (décision de l'utilisateur) : hors de la règle d'acceptation et du choix du paramétrage.
 - **2026-12-01** : c passe à 0,5 ; H1.5 jugée seulement sur la zone |θ − départ| < 5 (158 cellules sur 290), sans simulation de plus.
 - **2026-12-01** : c = 0,4 pour H1.5 (décision de l'utilisateur) ; conséquence calculée : H1.5 tenable seulement pour |θ − départ| < 4 ; place de H1.5 toujours à décider.

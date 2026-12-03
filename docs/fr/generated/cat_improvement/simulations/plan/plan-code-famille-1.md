@@ -13,7 +13,7 @@ Documents liés :
 
 ## 0. Reste à faire
 
-Fait : étapes 1 à 4, 6 et 7 ; essai, temps 1, temps 2 et analyse finale passés sur la review app (2026-12-02) ; étape 5 non nécessaire. Reste : étape 8 et décisions sur H1.3 et la règle de choix (section 0.1). Détails en section 7 bis.
+Fait : étapes 1 à 4, 6 et 7 ; essai, temps 1, temps 2 et analyse finale passés sur la review app (2026-12-02) ; étape 5 non nécessaire. Étape 8 faite ; décisions sur H1.3 et la règle de choix appliquées (2026-12-03). Reste : relancer l'analyse finale, puis la synthèse. Détails en section 7 bis.
 
 ### 0.1 En attente de l'utilisateur
 
@@ -24,8 +24,8 @@ Fait : étapes 1 à 4, 6 et 7 ; essai, temps 1, temps 2 et analyse finale passé
 - [x] Version du référentiel à simuler : **23** (décidé le 2026-12-02).
 - [x] Transférer la version 23 (version, sujets, questions calibrées) de `pix-api-recette` vers `pix-api-review-pr19188`, avec `scripts/transferer-version.sh` (non versionné).
 - [x] Déployer la branche sur la review app (fait le 2026-12-02 ; dernier déploiement : `b8e37b4174`, après la revue de code).
-- [ ] **Règle de H1.3** : à l'analyse finale, la couverture centrale est de 92 à 95 % ; la borne basse de l'IC tombe à ±0,01 de 0,90 : verdict au hasard (voir 7 bis).
-- [ ] **Règle de choix du paramétrage** : une seule cellule limite sur H1.3 coupe la plage tenue ; paramétrage retenu (départ 6, variation 0) non robuste.
+- [x] **Règle de H1.3** (décidé le 2026-12-03) : échec seulement si l'IC est entièrement hors de [90 % ; 98 %] ; H1.3 n'est plus indécise.
+- [x] **Règle de choix du paramétrage** (décidé le 2026-12-03) : bord de la banque hors verdict ; plus grande bande de validité, puis actuel à égalité, puis plus petite EQM ; plus de « paramétrage acceptable ».
 - [x] Coefficient **c** de H1.5 : 0,5, jugée sur la zone |θ − départ| < 5 (décidé le 2026-12-01).
 - [x] Place de H1.5 : informative (décidé le 2026-12-01).
 
@@ -564,7 +564,8 @@ Décidé le 2026-12-01 : JSON et page HTML sur le bucket.
   - configurations de toutes les cellules validées avant le lancement ; banque enregistrée limitée aux questions accessibles si besoin ;
   - erreur d'analyse conservée si le manifeste ne peut pas être écrit ; alerte « lancement bloqué » mesurée depuis la dernière reprise ;
   - nettoyage : `mean` et `round` partagés, `buildSettingKey` supprimé ; 168 tests au vert.
-- **Prochaine étape** : étape 8 (page des résultats) ; décisions sur H1.3 et la règle de choix, puis analyse finale relancée.
+- **Décisions appliquées (2026-12-03)** : `cell-statistics.js` (H1.3 par chevauchement, plus indécise), `decisions.js` (`acceptable` retiré, nouvelle règle de choix), page (bande de validité) ; 192 tests au vert.
+- **Prochaine étape** : relancer l'analyse finale sur le temps 1 et le temps 2, puis synthèse dans la fiche de la famille 1.
 
 - **Étape 2 bis, fonctions pures faites (2026-12-01)** : rapport des simulations, et manifestes dont il dépend (24 tests mocha de plus, lint passé).
   - `api/scripts/simulations/shared/manifests.js` : `buildSimulationManifest`, `buildAnalysisManifest`, `completeManifest`, `markManifestResumed`, `getRunId` ; partagé par la simulation, l'analyse et le rapport.
@@ -605,6 +606,7 @@ Décidé le 2026-12-01 :
 
 ## Changelog
 
+- **2026-12-03** : décisions appliquées : H1.3 en échec seulement si l'IC est entièrement hors de la bande ; bande de validité et nouvelle règle de choix ; info-bulle des graphiques agrandis.
 - **2026-12-03** : page des résultats en 5 onglets ; paramètres fixes et qui varient ; clés de lecture avant chaque graphique.
 - **2026-12-03** : page des résultats : triangles pleins au lieu des losanges, hors zone de H1.5.
 - **2026-12-03** : étape 8 : exposition des questions et des compétences dans les résultats ; page : losanges, légendes, agrandissement.

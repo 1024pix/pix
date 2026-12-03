@@ -28,7 +28,7 @@ export function buildCellsToComplete(cellStatistics) {
 }
 
 /**
- * Largest range of true capacities containing 0 where every cell passes; null when the cell θ = 0 fails.
+ * Validity band: largest range of true capacities containing 0 where every cell passes; null when the cell θ = 0 fails.
  * @param {object[]} cellsOfSetting
  * @returns {[number, number]|null}
  */
@@ -46,7 +46,7 @@ export function findHeldCapacityRange(cellsOfSetting) {
 }
 
 /**
- * Summary of one setting: acceptable, held range, limiting hypotheses, mean squared error over the held range.
+ * Summary of one setting: validity band, limiting hypotheses, mean squared error over the band.
  * @param {object[]} cellsOfSetting - statistics of the cells of one setting
  * @param {object} currentSetting
  * @returns {object}
@@ -63,7 +63,6 @@ export function summarizeSetting(cellsOfSetting, currentSetting) {
     settingKey: buildCellKey(setting),
     setting,
     isCurrent: buildCellKey(setting) === buildCellKey(currentSetting),
-    acceptable: cellsOfSetting.every((cell) => cell.passed),
     heldRange,
     heldRangeWidth: heldRange ? heldRange[1] - heldRange[0] : null,
     meanSquaredErrorInRange: meanSquaredErrors.length === 0 ? null : Number(mean(meanSquaredErrors).toFixed(4)),
@@ -91,17 +90,14 @@ export function summarizeSettings(cellStatistics, currentSetting) {
 }
 
 /**
- * Retained setting (rule decided on 2026-11-30, confirmed on 2026-12-01):
- * 1. the current one if acceptable; 2. otherwise the largest held range; 3. on a tie, the smallest mean squared error.
- * No setting is retained when none holds θ = 0.
+ * Retained setting (rule decided on 2026-12-03): the cells at the edge of the bank are a limit of the bank,
+ * outside the verdict, so only the validity band around θ = 0 counts:
+ * 1. the largest validity band; 2. on a tie, the current setting if it is among them;
+ * 3. otherwise, the smallest mean squared error over the band. No setting is retained when none holds θ = 0.
  * @param {object[]} settingSummaries
  * @returns {{ settingKey: string|null, ruleStep: number|null, reason: string }}
  */
 export function chooseRetainedSetting(settingSummaries) {
-  const currentSetting = settingSummaries.find((summary) => summary.isCurrent);
-  if (currentSetting?.acceptable) {
-    return { settingKey: currentSetting.settingKey, ruleStep: 1, reason: 'Paramétrage actuel acceptable' };
-  }
   const settingsWithRange = settingSummaries.filter((summary) => summary.heldRange !== null);
   if (settingsWithRange.length === 0) {
     return { settingKey: null, ruleStep: null, reason: 'Aucun paramétrage ne tient θ = 0 : rien à retenir' };
@@ -109,7 +105,15 @@ export function chooseRetainedSetting(settingSummaries) {
   const largestWidth = Math.max(...settingsWithRange.map((summary) => summary.heldRangeWidth));
   const widestSettings = settingsWithRange.filter((summary) => summary.heldRangeWidth === largestWidth);
   if (widestSettings.length === 1) {
-    return { settingKey: widestSettings[0].settingKey, ruleStep: 2, reason: 'Plus grande plage tenue' };
+    return { settingKey: widestSettings[0].settingKey, ruleStep: 1, reason: 'Plus grande bande de validité' };
+  }
+  const currentSetting = widestSettings.find((summary) => summary.isCurrent);
+  if (currentSetting) {
+    return {
+      settingKey: currentSetting.settingKey,
+      ruleStep: 2,
+      reason: 'Plus grande bande de validité, à égalité : paramétrage actuel',
+    };
   }
   const [bestSetting] = widestSettings.toSorted(
     (first, second) => (first.meanSquaredErrorInRange ?? Infinity) - (second.meanSquaredErrorInRange ?? Infinity),
@@ -117,7 +121,7 @@ export function chooseRetainedSetting(settingSummaries) {
   return {
     settingKey: bestSetting.settingKey,
     ruleStep: 3,
-    reason: 'Plus grande plage tenue, à égalité : plus petite erreur quadratique moyenne',
+    reason: 'Plus grande bande de validité, à égalité : plus petite erreur quadratique moyenne',
   };
 }
 

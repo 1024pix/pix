@@ -98,8 +98,8 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | stage-out
     });
     expect(results.settings).to.have.lengthOf(1);
     // θ = 0 passes, θ = 1 fails: held range [0, 0], retained as the largest held range
-    expect(results.retained).to.deep.include({ settingKey: 'initialCapacity=-3_variationPercent=0.5', ruleStep: 2 });
+    expect(results.retained).to.deep.include({ settingKey: 'initialCapacity=-3_variationPercent=0.5', ruleStep: 1 });
     expect(results.settings[0].heldRange).to.deep.equal([0, 0]);
-    expect(summary).to.deep.include({ acceptableSettings: 0, passedCells: 1 });
+    expect(summary).to.deep.include({ settingsHoldingZero: 1, passedCells: 1 });
   });
 });

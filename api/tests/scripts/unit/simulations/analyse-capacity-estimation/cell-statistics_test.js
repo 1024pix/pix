@@ -55,7 +55,7 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | cell-stat
           },
           THRESHOLDS,
         ),
-      ).to.deep.equal(['H1.1', 'H1.3']);
+      ).to.deep.equal(['H1.1']);
       expect(
         findUndecidedHypotheses(
           {
@@ -110,6 +110,19 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | cell-stat
       expect(statistics.verdicts['H1.5']).to.be.true;
       expect(statistics.meanSquaredError).to.be.closeTo(0.09, 1e-3);
       expect(statistics.meanDeltaByQuestion).to.deep.equal([1, 0.5]);
+    });
+
+    it('passes H1.3 when the coverage interval overlaps the bounds', function () {
+      const cell = { initialCapacity: -3, variationPercent: 0.5, capacity: 0 };
+      const errors = Array.from({ length: 200 }, (_, index) => (index < 176 ? 0 : 2));
+
+      const statistics = summarizeCell(buildCellFeatures({ cell, errors, finalErrorRate: 1 / 1.96 }), CONTEXT);
+
+      expect(statistics.coverage).to.equal(0.88);
+      expect(statistics.coverageInterval[0]).to.be.below(0.9);
+      expect(statistics.coverageInterval[1]).to.be.above(0.9);
+      expect(statistics.verdicts['H1.3']).to.be.true;
+      expect(statistics.undecidedHypotheses).not.to.include('H1.3');
     });
 
     it('fails H1.3 when errorRate overstates the uncertainty (coverage 100 %, above 98 %)', function () {
