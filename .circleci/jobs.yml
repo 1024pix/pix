@@ -1238,7 +1238,7 @@ jobs:
     executor:
       name: playwright-executor-large
     working_directory: ~/pix/high-level-tests/e2e-playwright
-    parallelism: 4
+    parallelism: 2
     steps:
       - attach_workspace:
           at: ~/pix
@@ -1327,7 +1327,7 @@ jobs:
           command: |
             SHARD="$((${CIRCLE_NODE_INDEX}+1))"
             echo "Shard $SHARD of $CIRCLE_NODE_TOTAL"
-            npx playwright test --config playwright.config.certif.ts --shard=${SHARD}/${CIRCLE_NODE_TOTAL}
+            npx playwright test --config playwright.config.certif.ts --workers=2 --shard=${SHARD}/${CIRCLE_NODE_TOTAL}
           max_time: 15m
           environment:
             PIX_API_PORT: 3000
