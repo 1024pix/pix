@@ -22,9 +22,9 @@ export class AnonymizeUsersInBatchScript extends ScriptWithJob {
           demandOption: true,
           coerce: csvFileStreamer(columnSchemas),
         },
-        adminId: {
+        anonymizerId: {
           type: 'number',
-          describe: 'The user id of the admin doing the anonymization',
+          describe: 'The user id of the person doing the anonymization',
           demandOption: true,
         },
         force: {
@@ -58,7 +58,7 @@ export class AnonymizeUsersInBatchScript extends ScriptWithJob {
   }
 
   async handle({ options, logger, anonymizeUser = usecases.anonymizeUser, jobClient }) {
-    const { file: streamFile, adminId, force, chunkSize, delayInMilliseconds, dryRun } = options;
+    const { file: streamFile, anonymizerId, force, chunkSize, delayInMilliseconds, dryRun } = options;
 
     await super.handle({ jobClient });
 
@@ -73,7 +73,7 @@ export class AnonymizeUsersInBatchScript extends ScriptWithJob {
         if (dryRun) continue;
 
         try {
-          await anonymizeUser({ userId, updatedByUserId: adminId, force });
+          await anonymizeUser({ userId, updatedByUserId: anonymizerId, force });
           this.successLines++;
         } catch (error) {
           this.errorOccured = true;

@@ -32,7 +32,7 @@ describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
               await callback(file);
             },
             dryRun: true,
-            adminId: 1234,
+            anonymizerId: 1234,
           },
           logger,
           anonymizeUser,
@@ -57,7 +57,7 @@ describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
               await callback(file);
             },
             dryRun: false,
-            adminId: 1234,
+            anonymizerId: 1234,
           },
           logger,
           anonymizeUser,
@@ -84,7 +84,7 @@ describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
               file: async (callback) => {
                 await callback(file);
               },
-              adminId: 1234,
+              anonymizerId: 1234,
               force: true,
               dryRun: false,
             },
@@ -116,7 +116,7 @@ describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
                   await callback(file);
                 },
                 dryRun: false,
-                adminId: 1234,
+                anonymizerId: 1234,
               },
               logger,
               anonymizeUser,
