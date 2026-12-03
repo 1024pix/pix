@@ -26,6 +26,7 @@ export default class Content extends Component {
         <Banner
           @show={{this.hasNewInformationToShow}}
           @hasSeenNewDashboardInfo={{this.hasSeenNewDashboardInfo}}
+          @shouldDisplayBannerForExploreIA={{this.hasParticipationForExploreIA}}
           @newDashboardInfoLink={{this.newDashboardInfoLink}}
           @closeInformationAboutNewDashboard={{this.closeInformationAboutNewDashboard}}
           @userFirstname={{this.userFirstname}}
@@ -50,6 +51,7 @@ export default class Content extends Component {
           <Banner
             @show={{this.hasNewInformationToShow}}
             @hasSeenNewDashboardInfo={{this.hasSeenNewDashboardInfo}}
+            @shouldDisplayBannerForExploreIA={{this.hasParticipationForExploreIA}}
             @newDashboardInfoLink={{this.newDashboardInfoLink}}
             @closeInformationAboutNewDashboard={{this.closeInformationAboutNewDashboard}}
             @userFirstname={{this.userFirstname}}
@@ -135,8 +137,14 @@ export default class Content extends Component {
     return !this.hasCampaignParticipationOverviews && !this.hasStartedCompetences && !this.hasRecommendedCompetences;
   }
 
+  get hasParticipationForExploreIA() {
+    return this.args.model.combinedCourseParticipationsForExploreIA?.length !== 0;
+  }
+
   get hasNewInformationToShow() {
-    return Boolean(this.codeForLastProfileToShare || !this.hasSeenNewDashboardInfo);
+    return Boolean(
+      this.codeForLastProfileToShare || !this.hasSeenNewDashboardInfo || this.hasParticipationForExploreIA,
+    );
   }
 
   get hasCampaignParticipationOverviews() {
