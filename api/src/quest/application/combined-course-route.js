@@ -196,7 +196,7 @@ const register = async function (server) {
     },
     {
       method: 'GET',
-      path: '/api/combined-course-participations',
+      path: '/api/explore-ia-combined-course-participation-overviews',
       config: {
         auth: {
           strategy: jwtUserAuthenticationStrategyName,

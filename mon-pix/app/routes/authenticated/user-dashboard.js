@@ -14,7 +14,7 @@ export default class UserDashboard extends Route {
     };
     const campaignParticipationOverviews = await this.store.query('campaign-participation-overview', queryParams);
     const combinedCourseParticipationsForExploreIA = await this.store.query(
-      'combined-course-explore-ia-participation',
+      'combined-course-explore-ia-participation-overview',
       {},
     );
 

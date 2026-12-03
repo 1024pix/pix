@@ -194,7 +194,7 @@ ${organizationId};"{""name"":""Combinix"",""content"":[],""description"":""ma de
     });
   });
 
-  describe('GET /api/combined-course-participations/', function () {
+  describe('GET /api/combined-course-participation-overviews/', function () {
     it('should return 200 status code with hasParticipationForExploreIA object response', async function () {
       //given
       const userId = databaseBuilder.factory.buildUser().id;
@@ -203,7 +203,7 @@ ${organizationId};"{""name"":""Combinix"",""content"":[],""description"":""ma de
 
       const options = {
         method: 'GET',
-        url: `/api/combined-course-participations`,
+        url: `/api/combined-course-participation-overviews`,
         headers: generateAuthenticatedUserRequestHeaders({ userId }),
       };
 
@@ -219,7 +219,7 @@ ${organizationId};"{""name"":""Combinix"",""content"":[],""description"":""ma de
       //given
       const options = {
         method: 'GET',
-        url: `/api/combined-course-participations`,
+        url: `/api/combined-course-participation-overviews`,
       };
 
       // when
