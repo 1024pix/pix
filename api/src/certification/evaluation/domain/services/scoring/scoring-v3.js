@@ -18,7 +18,7 @@
 
 import CertificationCancelled from '../../../../../shared/domain/events/deprecated/CertificationCancelled.js';
 import { status as CertificationStatus } from '../../../../../shared/domain/models/AssessmentResult.js';
-import { ABORT_REASONS } from '../../../../shared/domain/constants/abort-reasons.js';
+import { ABORT_REASONS } from '../../../../shared/domain/constants.js';
 import { Frameworks, hasCoreScope } from '../../../../shared/domain/models/Frameworks.js';
 import { DoubleCertificationScoring } from '../../models/DoubleCertificationScoring.js';
 import { ScoringV3Algorithm } from '../../models/ScoringV3Algorithm.js';

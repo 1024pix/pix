@@ -1,15 +1,33 @@
+/**
+ * @typedef {import('./index.js').CertificationCourseRepository} CertificationCourseRepository
+ * @typedef {import('./index.js').SessionRepository} SessionRepository
+ * @typedef {import('./index.js').CourseAssessmentResultRepository} CourseAssessmentResultRepository
+ * @typedef {import('./index.js').CertificationEvaluationRepository} CertificationEvaluationRepository
+ */
 import { NotFoundError } from '../../../../shared/domain/errors.js';
-import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
 import { CertificationCourseRejected } from '../events/CertificationCourseRejected.js';
 
+/**
+ * @param {object} params
+ * @param {number} params.certificationCourseId
+ * @param {number} params.juryId
+ * @param {CertificationCourseRepository} params.certificationCourseRepository
+ * @param {SessionRepository} params.sessionRepository
+ * @param {CourseAssessmentResultRepository} params.courseAssessmentResultRepository
+ * @param {CertificationEvaluationRepository} params.certificationEvaluationRepository
+ */
 export async function rejectCertificationCourse({
   certificationCourseId,
   juryId,
   certificationCourseRepository,
-  certificationEvaluationRepository,
+  sessionRepository,
   courseAssessmentResultRepository,
+  certificationEvaluationRepository,
 }) {
   const certificationCourse = await certificationCourseRepository.get({ id: certificationCourseId });
+  if (!certificationCourse) {
+    throw new NotFoundError(`Certification course of id ${certificationCourseId} does not exist.`);
+  }
 
   const latestAssessmentResult = await courseAssessmentResultRepository.getLatestAssessmentResult({
     certificationCourseId,
@@ -19,15 +37,15 @@ export async function rejectCertificationCourse({
   }
 
   certificationCourse.rejectForFraud();
-  await certificationCourseRepository.update({ certificationCourse });
+  await sessionRepository.saveCertification({ certificationCourse });
 
   const event = new CertificationCourseRejected({ certificationCourseId, juryId });
 
-  if (AlgorithmEngineVersion.isV3(certificationCourse.getVersion())) {
+  if (certificationCourse.isV3) {
     return certificationEvaluationRepository.rescoreV3Certification({ event });
   }
 
-  if (AlgorithmEngineVersion.isV2(certificationCourse.getVersion())) {
+  if (certificationCourse.isV2) {
     return certificationEvaluationRepository.rescoreV2Certification({ event });
   }
 }

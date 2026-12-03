@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
+import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants.js';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
@@ -73,14 +74,12 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
       const certificationCourseWithLegitAbortReason =
         domainBuilder.certification.sessionManagement.buildCertificationCourse({
           id: 1,
-          updatedAt: new Date(),
           assessmentState: Assessment.states.STARTED,
-          abortReason: 'someLegitReason',
+          abortReason: ABORT_REASONS.CANDIDATE,
         });
       const certificationCourseWithAbortReasonToIgnore =
         domainBuilder.certification.sessionManagement.buildCertificationCourse({
           id: 2,
-          updatedAt: new Date(),
           assessmentState: Assessment.states.COMPLETED,
           abortReason: null,
         });
@@ -93,11 +92,11 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
       const certificationReports = [
         {
           certificationCourseId: 1,
-          abortReason: 'someLegitReason',
+          abortReason: ABORT_REASONS.CANDIDATE,
         },
         {
           certificationCourseId: 2,
-          abortReason: 'ignoredAbortReason',
+          abortReason: ABORT_REASONS.TECHNICAL,
         },
       ];
 
@@ -117,13 +116,11 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
           certificationCourses: [
             domainBuilder.certification.sessionManagement.buildCertificationCourse({
               id: 1,
-              updatedAt: now,
               assessmentState: Assessment.states.STARTED,
-              abortReason: 'someLegitReason',
+              abortReason: ABORT_REASONS.CANDIDATE,
             }),
             domainBuilder.certification.sessionManagement.buildCertificationCourse({
               id: 2,
-              updatedAt: now,
               assessmentState: Assessment.states.COMPLETED,
               abortReason: null,
             }),

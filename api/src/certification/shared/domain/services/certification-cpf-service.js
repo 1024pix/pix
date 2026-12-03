@@ -2,12 +2,36 @@ import isEmpty from '../../../../shared/infrastructure/utils/is-empty.js';
 import { normalizeAndSortChars } from '../../../../shared/infrastructure/utils/string-utils.js';
 import { CERTIFICATION_CANDIDATES_ERRORS } from '../constants/certification-candidates-errors.js';
 
+/**
+ * @typedef {import('../models/CertificationCpfCountry.js').CertificationCpfCountry} CertificationCpfCountry
+ * @typedef {import('../models/CertificationCpfCity.js').CertificationCpfCity} CertificationCpfCity
+ */
+
+/**
+ * @typedef {object} CertificationCpfCountryRepository
+ * @property {(params: { matcher: string }) => Promise<CertificationCpfCountry | null>} getByMatcher
+ */
+
+/**
+ * @typedef {object} CertificationCpfCityRepository
+ * @property {(params: { INSEECode: string }) => Promise<Array<CertificationCpfCity>>} findByINSEECode
+ * @property {(params: { postalCode: string }) => Promise<Array<CertificationCpfCity>>} findByPostalCode
+ */
+
 export const CpfValidationStatus = {
   FAILURE: 'FAILURE',
   SUCCESS: 'SUCCESS',
 };
 
 export class CpfBirthInformationValidation {
+  /**
+   * @param {object} [params]
+   * @param {string | null} [params.birthCountry]
+   * @param {string | null} [params.birthINSEECode]
+   * @param {string | null} [params.birthPostalCode]
+   * @param {string | null} [params.birthCity]
+   * @param {Array<{ message: string, code: string }>} [params.errors]
+   */
   constructor({ birthCountry, birthINSEECode, birthPostalCode, birthCity, errors = [] } = { errors: [] }) {
     this.birthCountry = birthCountry;
     this.birthINSEECode = birthINSEECode;
@@ -20,11 +44,23 @@ export class CpfBirthInformationValidation {
     return this.errors.length === 0 ? CpfValidationStatus.SUCCESS : CpfValidationStatus.FAILURE;
   }
 
+  /**
+   * @param {object} params
+   * @param {{ code: string, getMessage: (data?: object) => string }} params.certificationCandidateError
+   * @param {object} [params.data]
+   */
   failure({ certificationCandidateError, data }) {
     const message = certificationCandidateError.getMessage(data);
     this.errors.push({ message, code: certificationCandidateError.code });
   }
 
+  /**
+   * @param {object} params
+   * @param {string | null} params.birthCountry
+   * @param {string | null} params.birthINSEECode
+   * @param {string | null} params.birthPostalCode
+   * @param {string | null} params.birthCity
+   */
   success({ birthCountry, birthINSEECode, birthPostalCode, birthCity }) {
     this.birthCountry = birthCountry;
     this.birthINSEECode = birthINSEECode;
@@ -141,6 +177,19 @@ async function _getBirthInformationByPostalCode({
   }
 }
 
+/**
+ * Checks the candidate's birth information against the CPF referential (countries and cities)
+ * and returns the normalized birth information, or the validation errors.
+ *
+ * @param {object} params
+ * @param {string | null | undefined} params.birthCountry
+ * @param {string | null | undefined} params.birthCity
+ * @param {string | null | undefined} params.birthPostalCode
+ * @param {string | null | undefined} params.birthINSEECode
+ * @param {CertificationCpfCountryRepository} params.certificationCpfCountryRepository
+ * @param {CertificationCpfCityRepository} params.certificationCpfCityRepository
+ * @returns {Promise<CpfBirthInformationValidation>}
+ */
 export async function getBirthInformation({
   birthCountry,
   birthCity,

@@ -18,6 +18,7 @@ describe('Certification | Session Management | Acceptance | Application | Routes
       isPublished: false,
       maxReachableLevelOnCertificationDate: 3,
     }).id;
+    databaseBuilder.factory.buildAssessment({ certificationCourseId });
 
     return databaseBuilder.commit();
   });

@@ -1,12 +1,11 @@
 /**
  * @typedef {import('./index.js').CertificationCourseRepository} CertificationCourseRepository
  * @typedef {import('./index.js').CertificationEvaluationRepository} CertificationEvaluationRepository
- * @typedef {import('./index.js').SessionRepository} SessionRepository
+ * @typedef {import('./index.js').SessionManagementRepository} SessionManagementRepository
  */
 
-import { NotFinalizedSessionError } from '../../../../shared/domain/errors.js';
+import { NotFinalizedSessionError, NotFoundError } from '../../../../shared/domain/errors.js';
 import CertificationUncancelled from '../../../../shared/domain/events/deprecated/CertificationUncancelled.js';
-import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
 
 /**
  * @param {object} params
@@ -24,21 +23,25 @@ export async function uncancel({
   sessionManagementRepository,
 }) {
   const certificationCourse = await certificationCourseRepository.get({ id: certificationCourseId });
-  const isSessionFinalized = await sessionManagementRepository.isFinalized({ id: certificationCourse.getSessionId() });
+  if (!certificationCourse) {
+    throw new NotFoundError(`Certification course of id ${certificationCourseId} does not exist.`);
+  }
+
+  const isSessionFinalized = await sessionManagementRepository.isFinalized({ id: certificationCourse.sessionId });
   if (!isSessionFinalized) {
     throw new NotFinalizedSessionError();
   }
 
   const event = new CertificationUncancelled({
-    certificationCourseId: certificationCourse.getId(),
+    certificationCourseId: certificationCourse.id,
     juryId,
   });
 
-  if (AlgorithmEngineVersion.isV3(certificationCourse.getVersion())) {
+  if (certificationCourse.isV3) {
     return certificationEvaluationRepository.rescoreV3Certification({ event });
   }
 
-  if (AlgorithmEngineVersion.isV2(certificationCourse.getVersion())) {
+  if (certificationCourse.isV2) {
     return certificationEvaluationRepository.rescoreV2Certification({ event });
   }
 }

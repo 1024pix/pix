@@ -19,6 +19,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
   const examinerGlobalComment = 'Le meilleur global comment de tous les temps';
   let sessionId;
   const now = new Date('2026-01-01');
+  const oldDate = new Date('2020-01-01');
 
   beforeEach(function () {
     sinon.useFakeTimers({ now, toFake: ['Date'] });
@@ -102,6 +103,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
             sessionId,
             abortReason: null,
             version: 3,
+            updatedAt: oldDate,
           }).id;
           databaseBuilder.factory.buildAssessment({
             id: 1,
@@ -120,6 +122,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
             sessionId,
             version: 3,
             abortReason: 'candidate',
+            updatedAt: oldDate,
           }).id;
           databaseBuilder.factory.buildAssessment({
             id: 2,
@@ -173,6 +176,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
               sessionId,
               abortReason: 'technical',
               version: 3,
+              updatedAt: oldDate,
             }).id;
             databaseBuilder.factory.buildAssessment({
               id: 3,
@@ -207,27 +211,27 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
                 hasJoiningIssue,
                 certificationCourses: [
                   domainBuilder.certification.sessionManagement.buildCertificationCourse({
+                    sessionId,
                     id: certificationCourseIdForCompleted,
                     abortReason: null,
                     assessmentId: 1,
                     assessmentState: Assessment.states.COMPLETED,
-                    updatedAt: now,
                     version: 3,
                   }),
                   domainBuilder.certification.sessionManagement.buildCertificationCourse({
+                    sessionId,
                     id: certificationCourseIdForNotCompletedWithAbortReason,
                     abortReason: 'candidate',
                     assessmentId: 2,
                     assessmentState: Assessment.states.STARTED,
-                    updatedAt: now,
                     version: 3,
                   }),
                   domainBuilder.certification.sessionManagement.buildCertificationCourse({
+                    sessionId,
                     id: certificationCourseIdToUnabort,
                     abortReason: null,
                     assessmentId: 3,
                     assessmentState: Assessment.states.COMPLETED,
-                    updatedAt: now,
                     version: 3,
                   }),
                 ],
@@ -245,20 +249,12 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
             const certificationCoursesFromDB = await knex('certification-courses')
               .select('updatedAt', 'abortReason')
               .orderBy('id');
-            expect(certificationCoursesFromDB).to.deep.equal([
-              {
-                updatedAt: now,
-                abortReason: null,
-              },
-              {
-                updatedAt: now,
-                abortReason: 'candidate',
-              },
-              {
-                updatedAt: now,
-                abortReason: null,
-              },
+            expect(certificationCoursesFromDB.map(({ abortReason }) => abortReason)).to.deep.equal([
+              null,
+              'candidate',
+              null,
             ]);
+            certificationCoursesFromDB.forEach(({ updatedAt }) => expect(updatedAt).to.be.above(oldDate));
           });
         });
       });

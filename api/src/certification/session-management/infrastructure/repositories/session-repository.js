@@ -1,6 +1,6 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { batchUpdate } from '../../../../shared/infrastructure/utils/knex-utils.js';
-import { CertificationCourse } from '../../domain/models/CertificationCourse.js';
+import { CertificationCourse } from '../../domain/models/CertificationCourse.ts';
 import { Session } from '../../domain/models/Session.js';
 
 export async function get({ id }) {
@@ -17,9 +17,10 @@ export async function get({ id }) {
       date: 'sessions.date',
       time: 'sessions.time',
       certificationCourseId: 'certification-courses.id',
+      certificationCourseSessionId: 'certification-courses.sessionId',
       certificationCourseVersion: 'certification-courses.version',
-      certificationCourseUpdatedAt: 'certification-courses.updatedAt',
       certificationCourseAbortReason: 'certification-courses.abortReason',
+      certificationCourseIsRejectedForFraud: 'certification-courses.isRejectedForFraud',
       certificationCourseAssessmentId: 'assessments.id',
       certificationCourseAssessmentState: 'assessments.state',
     })
@@ -38,9 +39,10 @@ export async function get({ id }) {
     if (certificationCourseData.certificationCourseId) {
       const certificationCourse = new CertificationCourse({
         id: certificationCourseData.certificationCourseId,
+        sessionId: certificationCourseData.certificationCourseSessionId,
         version: certificationCourseData.certificationCourseVersion,
-        updatedAt: certificationCourseData.certificationCourseUpdatedAt,
         abortReason: certificationCourseData.certificationCourseAbortReason,
+        isRejectedForFraud: certificationCourseData.certificationCourseIsRejectedForFraud,
         assessmentId: certificationCourseData.certificationCourseAssessmentId,
         assessmentState: certificationCourseData.certificationCourseAssessmentState,
       });
@@ -67,9 +69,9 @@ export async function save({ session }) {
 
   const certificationCoursesDataToUpdate = session.certificationCourses.map((certificationCourse) => ({
     id: certificationCourse.id,
-    updatedAt: certificationCourse.updatedAt,
     abortReason: certificationCourse.abortReason,
   }));
+  // batchUpdate sets "updatedAt" = now() since it is not part of the rows
   await batchUpdate({
     tableName: 'certification-courses',
     primaryKeyName: 'id',
@@ -91,8 +93,9 @@ export async function saveCertification({ certificationCourse }) {
   const knexConn = DomainTransaction.getConnection();
   await knexConn('certification-courses')
     .update({
-      updatedAt: certificationCourse.updatedAt,
       abortReason: certificationCourse.abortReason,
+      isRejectedForFraud: certificationCourse.isRejectedForFraud,
+      updatedAt: knexConn.fn.now(),
     })
     .where({ id: certificationCourse.id });
 

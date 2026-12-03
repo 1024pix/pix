@@ -9,275 +9,137 @@ import { domainBuilder } from '../../../../../tooling/domain-builder/domain-buil
 import { catchErr } from '../../../../../tooling/test-utils/error.js';
 
 describe('Certification | Session-management | Unit | Domain | UseCases | cancel', function () {
-  describe('when it is a v2 certification', function () {
-    describe('when session is finalized', function () {
-      it('should cancel the certification', async function () {
+  const certificationCourseId = 123;
+  const sessionId = 789;
+  const juryId = 456;
+  let certificationCourseRepository;
+  let sessionManagementRepository;
+  let courseAssessmentResultRepository;
+  let certificationEvaluationRepository;
+
+  beforeEach(function () {
+    certificationCourseRepository = { get: sinon.stub() };
+    sessionManagementRepository = { isFinalized: sinon.stub() };
+    courseAssessmentResultRepository = { getLatestAssessmentResult: sinon.stub() };
+    certificationEvaluationRepository = {
+      rescoreV2Certification: sinon.stub(),
+      rescoreV3Certification: sinon.stub(),
+    };
+  });
+
+  [
+    { version: AlgorithmEngineVersion.V2, rescoreMethod: 'rescoreV2Certification' },
+    { version: AlgorithmEngineVersion.V3, rescoreMethod: 'rescoreV3Certification' },
+  ].forEach(({ version, rescoreMethod }) => {
+    context(`when certification is a V${version}`, function () {
+      it(`should cancel the certification by calling ${rescoreMethod}`, async function () {
         // given
-        const juryId = 123;
-        const session = domainBuilder.certification.sessionManagement.buildSessionManagement({
-          finalizedAt: new Date('2020-01-01'),
-          version: AlgorithmEngineVersion.V2,
-        });
-        const certificationCourse = domainBuilder.buildCertificationCourse({
-          id: 123,
-          sessionId: session.id,
-          version: AlgorithmEngineVersion.V2,
-        });
-        const certificationCourseRepository = {
-          get: sinon.stub(),
-        };
-        const sessionManagementRepository = {
-          isFinalized: sinon.stub(),
-        };
-        const certificationEvaluationRepository = {
-          rescoreV2Certification: sinon.stub(),
-        };
-        const courseAssessmentResultRepository = {
-          getLatestAssessmentResult: sinon.stub(),
-        };
-        certificationCourseRepository.get.withArgs({ id: 123 }).resolves(certificationCourse);
-        certificationEvaluationRepository.rescoreV2Certification.resolves();
-        sessionManagementRepository.isFinalized.withArgs({ id: certificationCourse.getSessionId() }).resolves(true);
-        courseAssessmentResultRepository.getLatestAssessmentResult.resolves(domainBuilder.buildAssessmentResult());
+        certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
+          domainBuilder.certification.sessionManagement.buildCertificationCourse({
+            id: certificationCourseId,
+            sessionId,
+            version,
+          }),
+        );
+        sessionManagementRepository.isFinalized.withArgs({ id: sessionId }).resolves(true);
+        courseAssessmentResultRepository.getLatestAssessmentResult
+          .withArgs({ certificationCourseId })
+          .resolves(domainBuilder.buildAssessmentResult());
 
         // when
         await cancel({
-          certificationCourseId: 123,
+          certificationCourseId,
           juryId,
           certificationCourseRepository,
           sessionManagementRepository,
+          courseAssessmentResultRepository,
           certificationEvaluationRepository,
-          courseAssessmentResultRepository,
         });
 
         // then
-        expect(certificationEvaluationRepository.rescoreV2Certification).to.have.been.calledWithExactly({
-          event: new CertificationCancelled({
-            certificationCourseId: certificationCourse.getId(),
-            juryId,
-          }),
+        expect(certificationEvaluationRepository[rescoreMethod]).to.have.been.calledOnceWithExactly({
+          event: new CertificationCancelled({ certificationCourseId, juryId }),
         });
-      });
-    });
-
-    describe('when session is not finalized', function () {
-      it('should not cancel the certification', async function () {
-        // given
-        const juryId = 123;
-        const session = domainBuilder.certification.sessionManagement.buildSessionManagement({
-          finalizedAt: null,
-          version: AlgorithmEngineVersion.V2,
-        });
-        const certificationCourse = domainBuilder.buildCertificationCourse({
-          id: 123,
-          sessionId: session.id,
-          version: AlgorithmEngineVersion.V2,
-        });
-        const certificationCourseRepository = {
-          get: sinon.stub(),
-        };
-        const sessionManagementRepository = {
-          isFinalized: sinon.stub(),
-        };
-        const courseAssessmentResultRepository = {
-          getLatestAssessmentResult: sinon.stub(),
-        };
-        certificationCourseRepository.get.withArgs({ id: 123 }).resolves(certificationCourse);
-        sessionManagementRepository.isFinalized.withArgs({ id: certificationCourse.getSessionId() }).resolves(false);
-        courseAssessmentResultRepository.getLatestAssessmentResult.resolves(domainBuilder.buildAssessmentResult());
-
-        // when
-        const error = await catchErr(cancel)({
-          certificationCourseId: 123,
-          certificationCourseRepository,
-          sessionManagementRepository,
-          juryId,
-          courseAssessmentResultRepository,
-        });
-
-        // then
-        expect(error).to.be.instanceOf(NotFinalizedSessionError);
-      });
-    });
-    describe('when certification has no previous assessment result', function () {
-      it('should not cancel the certification', async function () {
-        // given
-        const juryId = 123;
-        const session = domainBuilder.certification.sessionManagement.buildSessionManagement({
-          finalizedAt: new Date('2020-01-01'),
-          version: AlgorithmEngineVersion.V2,
-        });
-        const certificationCourse = domainBuilder.buildCertificationCourse({
-          id: 123,
-          sessionId: session.id,
-          version: AlgorithmEngineVersion.V2,
-        });
-        const certificationCourseRepository = {
-          get: sinon.stub(),
-        };
-        const sessionManagementRepository = {
-          isFinalized: sinon.stub(),
-        };
-        const certificationEvaluationRepository = {
-          rescoreV2Certification: sinon.stub(),
-        };
-        const courseAssessmentResultRepository = {
-          getLatestAssessmentResult: sinon.stub(),
-        };
-        certificationCourseRepository.get.withArgs({ id: 123 }).resolves(certificationCourse);
-        certificationEvaluationRepository.rescoreV2Certification.resolves();
-        sessionManagementRepository.isFinalized.withArgs({ id: certificationCourse.getSessionId() }).resolves(true);
-        courseAssessmentResultRepository.getLatestAssessmentResult.resolves(null);
-
-        // when
-        const error = await catchErr(cancel)({
-          certificationCourseId: 123,
-          certificationCourseRepository,
-          sessionManagementRepository,
-          juryId,
-          courseAssessmentResultRepository,
-        });
-
-        // then
-        expect(error).to.be.instanceOf(NotFoundError);
       });
     });
   });
 
-  describe('when it is a v3 certification', function () {
-    describe('when session is finalized', function () {
-      it('should cancel the certification', async function () {
-        // given
-        const juryId = 123;
-        const session = domainBuilder.certification.sessionManagement.buildSessionManagement({
-          finalizedAt: new Date('2020-01-01'),
-          version: AlgorithmEngineVersion.V3,
-        });
-        const certificationCourse = domainBuilder.buildCertificationCourse({
-          id: 123,
-          sessionId: session.id,
-          version: AlgorithmEngineVersion.V3,
-        });
-        const certificationCourseRepository = {
-          get: sinon.stub(),
-        };
-        const sessionManagementRepository = {
-          isFinalized: sinon.stub(),
-        };
-        const certificationEvaluationRepository = {
-          rescoreV3Certification: sinon.stub(),
-        };
-        const courseAssessmentResultRepository = {
-          getLatestAssessmentResult: sinon.stub(),
-        };
-        certificationCourseRepository.get.withArgs({ id: 123 }).resolves(certificationCourse);
-        certificationEvaluationRepository.rescoreV3Certification.resolves();
-        sessionManagementRepository.isFinalized.withArgs({ id: certificationCourse.getSessionId() }).resolves(true);
-        courseAssessmentResultRepository.getLatestAssessmentResult.resolves(domainBuilder.buildAssessmentResult());
-
-        // when
-        await cancel({
-          certificationCourseId: 123,
-          juryId,
-          certificationCourseRepository,
-          sessionManagementRepository,
-          certificationEvaluationRepository,
-          courseAssessmentResultRepository,
-        });
-
-        // then
-        expect(certificationEvaluationRepository.rescoreV3Certification).to.have.been.calledWithExactly({
-          event: new CertificationCancelled({
-            certificationCourseId: certificationCourse.getId(),
-            juryId,
-          }),
-        });
-      });
-    });
-
-    describe('when session is not finalized', function () {
-      it('should not cancel the certification', async function () {
-        // given
-        const juryId = 123;
-        const session = domainBuilder.certification.sessionManagement.buildSessionManagement({
-          finalizedAt: null,
-          version: AlgorithmEngineVersion.V3,
-        });
-        const certificationCourse = domainBuilder.buildCertificationCourse({
-          id: 123,
-          sessionId: session.id,
-          version: AlgorithmEngineVersion.V3,
-        });
-        const certificationCourseRepository = {
-          get: sinon.stub(),
-        };
-        const sessionManagementRepository = {
-          isFinalized: sinon.stub(),
-        };
-        const courseAssessmentResultRepository = {
-          getLatestAssessmentResult: sinon.stub(),
-        };
-        certificationCourseRepository.get.withArgs({ id: 123 }).resolves(certificationCourse);
-        sessionManagementRepository.isFinalized.withArgs({ id: certificationCourse.getSessionId() }).resolves(false);
-        courseAssessmentResultRepository.getLatestAssessmentResult.resolves(null);
-
-        // when
-        const error = await catchErr(cancel)({
-          certificationCourseId: 123,
-          certificationCourseRepository,
-          sessionManagementRepository,
-          juryId,
-          courseAssessmentResultRepository,
-        });
-
-        // then
-        expect(error).to.be.instanceOf(NotFinalizedSessionError);
-      });
-    });
-  });
-  describe('when certification has no previous assessment result', function () {
-    it('should not reject the certification and throw NotFoundError', async function () {
+  context('when the certification course does not exist', function () {
+    it('should throw a NotFoundError', async function () {
       // given
-      const juryId = 123;
-      const session = domainBuilder.certification.sessionManagement.buildSessionManagement({
-        finalizedAt: new Date('2020-01-01'),
-        version: AlgorithmEngineVersion.V3,
-      });
-      const certificationCourse = domainBuilder.buildCertificationCourse({
-        id: 123,
-        sessionId: session.id,
-        version: AlgorithmEngineVersion.V3,
-      });
-      const certificationCourseRepository = {
-        get: sinon.stub(),
-      };
-      const sessionManagementRepository = {
-        isFinalized: sinon.stub(),
-      };
-      const certificationEvaluationRepository = {
-        rescoreV3Certification: sinon.stub(),
-      };
-      const courseAssessmentResultRepository = {
-        getLatestAssessmentResult: sinon.stub(),
-      };
-      certificationCourseRepository.get.withArgs({ id: 123 }).resolves(certificationCourse);
-      certificationEvaluationRepository.rescoreV3Certification.resolves();
-      sessionManagementRepository.isFinalized.withArgs({ id: certificationCourse.getSessionId() }).resolves(true);
-      courseAssessmentResultRepository.getLatestAssessmentResult.resolves(null);
+      certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(null);
 
       // when
       const error = await catchErr(cancel)({
-        certificationCourseId: 123,
+        certificationCourseId,
         juryId,
         certificationCourseRepository,
         sessionManagementRepository,
-        certificationEvaluationRepository,
         courseAssessmentResultRepository,
+        certificationEvaluationRepository,
       });
 
       // then
       expect(error).to.be.instanceOf(NotFoundError);
-      expect(certificationEvaluationRepository.rescoreV3Certification).to.not.have.been.called;
+      expect(certificationEvaluationRepository.rescoreV2Certification).not.to.have.been.called;
+      expect(certificationEvaluationRepository.rescoreV3Certification).not.to.have.been.called;
+    });
+  });
+
+  context('when the session is not finalized', function () {
+    it('should throw a NotFinalizedSessionError', async function () {
+      // given
+      certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
+        domainBuilder.certification.sessionManagement.buildCertificationCourse({
+          id: certificationCourseId,
+          sessionId,
+        }),
+      );
+      sessionManagementRepository.isFinalized.withArgs({ id: sessionId }).resolves(false);
+
+      // when
+      const error = await catchErr(cancel)({
+        certificationCourseId,
+        juryId,
+        certificationCourseRepository,
+        sessionManagementRepository,
+        courseAssessmentResultRepository,
+        certificationEvaluationRepository,
+      });
+
+      // then
+      expect(error).to.be.instanceOf(NotFinalizedSessionError);
+      expect(certificationEvaluationRepository.rescoreV2Certification).not.to.have.been.called;
+      expect(certificationEvaluationRepository.rescoreV3Certification).not.to.have.been.called;
+    });
+  });
+
+  context('when the certification course has no assessment result', function () {
+    it('should throw a NotFoundError', async function () {
+      // given
+      certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
+        domainBuilder.certification.sessionManagement.buildCertificationCourse({
+          id: certificationCourseId,
+          sessionId,
+        }),
+      );
+      sessionManagementRepository.isFinalized.withArgs({ id: sessionId }).resolves(true);
+      courseAssessmentResultRepository.getLatestAssessmentResult.withArgs({ certificationCourseId }).resolves(null);
+
+      // when
+      const error = await catchErr(cancel)({
+        certificationCourseId,
+        juryId,
+        certificationCourseRepository,
+        sessionManagementRepository,
+        courseAssessmentResultRepository,
+        certificationEvaluationRepository,
+      });
+
+      // then
+      expect(error).to.be.instanceOf(NotFoundError);
+      expect(certificationEvaluationRepository.rescoreV2Certification).not.to.have.been.called;
+      expect(certificationEvaluationRepository.rescoreV3Certification).not.to.have.been.called;
     });
   });
 });

@@ -1,10 +1,9 @@
 /**
  * @typedef {import('./index.js').CertificationEvaluationRepository} CertificationEvaluationRepository
- * @typedef {import('./index.js').CertificationCourseRepository} CertificationCourseRepository
  * @typedef {import('./index.js').CertificationAssessmentRepository} CertificationAssessmentRepository
  * @typedef {import('./index.js').SessionRepository} SessionRepository
  * @typedef {import('../models/Session.js').Session} Session
- * @typedef {import('../models/CertificationCourse.js').CertificationCourse} CertificationCourse
+ * @typedef {import('../models/CertificationCourse.ts').CertificationCourse} CertificationCourse
  */
 import { Assessment } from '../../../../shared/domain/models/Assessment.js';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
