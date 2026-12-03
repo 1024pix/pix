@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { PassageEventInstantiationError } from '../../../../../../src/devcomp/domain/errors.js';
 import { PassageEvent } from '../../../../../../src/devcomp/domain/models/passage-events/PassageEvent.js';
 import { DomainError } from '../../../../../../src/shared/domain/errors.js';
-import { catchErrSync } from '../../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Devcomp | Domain | Models | PassageEvent', function () {
   describe('#constructor', function () {

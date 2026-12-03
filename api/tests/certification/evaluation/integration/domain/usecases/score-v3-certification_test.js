@@ -11,7 +11,7 @@ import { FRENCH_SPOKEN } from '../../../../../../src/shared/domain/services/loca
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { buildLearningContent as learningContentBuilder } from '../../../../../tooling/learning-content-builder/index.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 const challengeParams = {
   alpha: 1,

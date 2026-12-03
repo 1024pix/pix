@@ -19,7 +19,7 @@ import { NotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { cryptoService } from '../../../../../src/shared/domain/services/crypto-service.js';
 import { injectDependencies } from '../../../../../src/shared/infrastructure/utils/dependency-injection.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 const { combinedCourseDetailsService: CombinedCourseDetailsService } = injectDependencies(
   { combinedCourseDetailsService },

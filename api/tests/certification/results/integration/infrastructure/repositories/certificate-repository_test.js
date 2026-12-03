@@ -13,7 +13,7 @@ import { AssessmentResult } from '../../../../../../src/shared/domain/models/Ass
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { buildLearningContent as learningContentBuilder } from '../../../../../tooling/learning-content-builder/index.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 import { useFeatureToggle } from '../../../../../tooling/test-utils/use-feature-toggle.js';
 
 describe('Integration | Infrastructure | Repository | Certification', function () {

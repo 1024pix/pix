@@ -7,7 +7,7 @@ import { Membership } from '../../../../../src/shared/domain/models/Membership.j
 import { usecases } from '../../../../../src/team/domain/usecases/index.js';
 import * as membershipRepository from '../../../../../src/team/infrastructure/repositories/membership.repository.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Team | UseCases | update-membership-last-accessed-at', function () {
   const now = new Date('2022-12-01');

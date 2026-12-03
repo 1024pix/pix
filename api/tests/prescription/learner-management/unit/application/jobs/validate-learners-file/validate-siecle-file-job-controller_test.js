@@ -5,7 +5,7 @@ import { config } from '../../../../../../../config/config.js';
 import { ValidateSiecleFileJobController } from '../../../../../../../src/prescription/learner-management/application/jobs/validate-learners-file/validate-siecle-file-job-controller.js';
 import { usecases } from '../../../../../../../src/prescription/learner-management/domain/usecases/index.js';
 import { S3FileDoesNotExistError } from '../../../../../../../src/prescription/learner-management/infrastructure/storage/import-storage.js';
-import { catchErr } from '../../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Prescription | Application | Jobs | ValidateSiecleFileJobController', function () {
   describe('#isJobEnabled', function () {

@@ -5,7 +5,7 @@ import { SessionStartedDeletionError } from '../../../../../../src/certification
 import { deleteSession } from '../../../../../../src/certification/enrolment/domain/usecases/delete-session.js';
 import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | UseCase | delete-session', function () {
   beforeEach(async function () {

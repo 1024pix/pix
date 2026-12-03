@@ -4,7 +4,7 @@ import sinon from 'sinon';
 import { SetHighlightedTrainingsForCampaignScript } from '../../../../src/prescription/scripts/set-highlighted-trainings-for-campaign.js';
 import { CAMPAIGN_FEATURES } from '../../../../src/shared/constants.js';
 import { databaseBuilder, knex } from '../../../tooling/databases.js';
-import { catchErr } from '../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../tooling/test-utils/error.ts';
 
 describe('SetHighlightedTrainingsForCampaignScript', function () {
   describe('Options', function () {

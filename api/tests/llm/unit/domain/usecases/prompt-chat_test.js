@@ -14,7 +14,7 @@ import { Chat, Message } from '../../../../../src/llm/domain/models/Chat.js';
 import { Configuration } from '../../../../../src/llm/domain/models/Configuration.js';
 import { promptChat } from '../../../../../src/llm/domain/usecases/prompt-chat.js';
 import { executeInContext } from '../../../../../src/shared/infrastructure/execution-context-manager.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('LLM | Unit | Domain | Usecases | promptChat', function () {
   const execContext = { default_request_id: 'requete123' };

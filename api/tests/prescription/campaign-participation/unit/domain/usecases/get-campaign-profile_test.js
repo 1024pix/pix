@@ -5,7 +5,7 @@ import { getCampaignProfile } from '../../../../../../src/prescription/campaign-
 import { UserNotAuthorizedToAccessEntityError } from '../../../../../../src/shared/domain/errors.js';
 import { FRENCH_SPOKEN } from '../../../../../../src/shared/domain/services/locale-service.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | UseCase | get-campaign-profile', function () {
   let campaignRepository, campaignProfileRepository;

@@ -5,7 +5,7 @@ import {
   buildCountries,
   checkTransformUnicity,
 } from '../../../../src/certification/scripts/import-certification-cpf-countries.js';
-import { catchErr } from '../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../tooling/test-utils/error.ts';
 
 describe('Unit | Scripts | import-certification-cpf-countries.js', function () {
   let loggerStub;

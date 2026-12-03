@@ -5,7 +5,7 @@ import { expect } from 'chai';
 import iconv from 'iconv-lite';
 
 import { GenericParser } from '../../../../../../../src/prescription/learner-management/infrastructure/serializers/csv/parsers/generic-parser.js';
-import { catchErr } from '../../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Infrastructure | GenericParser', function () {
   context('buildParser', function () {

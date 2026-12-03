@@ -5,7 +5,7 @@ import { SessionAuthorization } from '../../../../../../src/certification/result
 import { getSessionResultsForRecipient } from '../../../../../../src/certification/results/domain/usecases/get-session-results-for-recipient.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr, preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.js';
+import { catchErr, preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Results | Unit | Domain | UseCases | get-session-results-for-recipient', function () {
   let sessionAuthorizationAdapter,

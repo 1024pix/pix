@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { evaluationSecurityPreHandlers } from '../../../../../src/certification/evaluation/application/security-pre-handlers.js';
 import { hFake } from '../../../../tooling/mocks/hapi.mock.js';
-import { preventStubsToBeCalledUnexpectedly } from '../../../../tooling/test-utils/error.js';
+import { preventStubsToBeCalledUnexpectedly } from '../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Unit | Application | Security Pre Handlers | checkUserOwnsCertificationCourse', function () {
   let securityRepository, dependencies;

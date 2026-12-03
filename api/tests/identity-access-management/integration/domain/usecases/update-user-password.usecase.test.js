@@ -10,7 +10,7 @@ import { resetPasswordService } from '../../../../../src/identity-access-managem
 import { usecases } from '../../../../../src/identity-access-management/domain/usecases/index.js';
 import { InvalidTemporaryKeyError, UserNotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Identity Access Management | Domain | UseCase | update-user-password', function () {
   context('when there is no user corresponding to the given email', function () {

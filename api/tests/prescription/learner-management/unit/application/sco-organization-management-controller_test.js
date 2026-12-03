@@ -9,7 +9,7 @@ import { FregataParser } from '../../../../../src/prescription/learner-managemen
 import { FileValidationError } from '../../../../../src/shared/domain/errors.js';
 import { getI18nFromRequest } from '../../../../../src/shared/infrastructure/i18n/i18n.js';
 import { hFake } from '../../../../tooling/mocks/hapi.mock.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Application | Organizations | organization-controller', function () {
   describe('#importorganizationLearnersFromSIECLE', function () {

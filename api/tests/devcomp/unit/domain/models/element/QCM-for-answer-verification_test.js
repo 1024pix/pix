@@ -6,7 +6,7 @@ import { Feedbacks } from '../../../../../../src/devcomp/domain/models/Feedbacks
 import { QcmCorrectionResponse } from '../../../../../../src/devcomp/domain/models/QcmCorrectionResponse.js';
 import { ValidatorQCM } from '../../../../../../src/devcomp/domain/models/validator/ValidatorQCM.js';
 import { EntityValidationError } from '../../../../../../src/shared/domain/errors.js';
-import { catchErrSync } from '../../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Devcomp | Domain | Models | Element | QcmForAnswerVerification', function () {
   describe('#constructor', function () {

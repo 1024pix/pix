@@ -6,7 +6,7 @@ import { stageUsecases } from '../../../../../../src/prescription/stages/domain/
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { buildLearningContent as learningContentBuilder } from '../../../../../tooling/learning-content-builder/index.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 function _buildLearningContent() {
   const learningContent = domainBuilder.buildCampaignLearningContent.withSimpleContent();

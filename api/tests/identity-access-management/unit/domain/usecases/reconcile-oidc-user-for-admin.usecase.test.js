@@ -10,7 +10,7 @@ import { UserAccessToken } from '../../../../../src/identity-access-management/d
 import { reconcileOidcUserForAdmin } from '../../../../../src/identity-access-management/domain/usecases/reconcile-oidc-user-for-admin.usecase.js';
 import { RequestedApplication } from '../../../../../src/shared/infrastructure/utils/network.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Identity Access Management | Domain | UseCase | reconcile-oidc-user-for-admin', function () {
   const identityProvider = 'genericOidcProviderCode';

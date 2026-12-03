@@ -2,7 +2,7 @@ import { expect } from 'chai';
 
 import { deserializeForOrganizationsImport } from '../../../../../../src/organizational-entities/infrastructure/serializers/csv/organizations-csv-serializer.js';
 import { FileValidationError } from '../../../../../../src/shared/domain/errors.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 import { createTempFile, removeTempFile } from '../../../../../tooling/test-utils/file.js';
 
 const HEADER_COLUMNS = [

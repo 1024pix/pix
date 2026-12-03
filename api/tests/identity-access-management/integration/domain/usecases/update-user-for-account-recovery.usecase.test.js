@@ -7,7 +7,7 @@ import { LegalDocumentService } from '../../../../../src/legal-documents/domain/
 import { LegalDocumentType } from '../../../../../src/legal-documents/domain/models/LegalDocumentType.js';
 import { DomainTransaction } from '../../../../../src/shared/domain/DomainTransaction.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 const { PIX_APP } = LegalDocumentService.VALUES;
 const { TOS } = LegalDocumentType.VALUES;

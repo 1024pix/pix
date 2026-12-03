@@ -6,7 +6,7 @@ import { CERTIFICATION_CANDIDATES_ERRORS } from '../../../../../../src/certifica
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { CertificationCandidatesError } from '../../../../../../src/shared/domain/errors.js';
 import { getI18n } from '../../../../../../src/shared/infrastructure/i18n/i18n.js';
-import { catchErr, catchErrSync } from '../../../../../tooling/test-utils/error.js';
+import { catchErr, catchErrSync } from '../../../../../tooling/test-utils/error.ts';
 
 const FIRST_NAME_ERROR_CODE = CERTIFICATION_CANDIDATES_ERRORS.CANDIDATE_FIRST_NAME_REQUIRED.code;
 const LAST_NAME_ERROR_CODE = CERTIFICATION_CANDIDATES_ERRORS.CANDIDATE_LAST_NAME_REQUIRED.code;

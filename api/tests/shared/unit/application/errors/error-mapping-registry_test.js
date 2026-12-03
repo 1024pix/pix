@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import Joi from 'joi';
 
 import { ErrorMappingRegistry } from '../../../../../src/shared/application/errors/error-mapping-registry.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Shared | Unit | Application | ErrorMappingRegistry', function () {
   it('registers and maps the error', async function () {

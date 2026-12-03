@@ -11,7 +11,7 @@ import {
 import { Membership } from '../../../../../src/shared/domain/models/Membership.js';
 import * as membershipRepository from '../../../../../src/team/infrastructure/repositories/membership.repository.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Team | Infrastructure | Repository | membership-repository', function () {
   const now = new Date('2022-12-01');

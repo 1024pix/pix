@@ -6,7 +6,7 @@ import { ArchiveCertificationCentersInBatchError } from '../../../../../src/orga
 import { usecases } from '../../../../../src/organizational-entities/domain/usecases/index.js';
 import { CertificationCenterInvitation } from '../../../../../src/team/domain/models/CertificationCenterInvitation.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Organizational Entities | Domain | UseCase | archive-certification-centers-in-batch', function () {
   it('archives the certification centers and related data', async function () {

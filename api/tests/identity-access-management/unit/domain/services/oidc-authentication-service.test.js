@@ -11,7 +11,7 @@ import { OidcError, OidcMissingFieldsError } from '../../../../../src/shared/dom
 import { AuthenticationSessionContent } from '../../../../../src/shared/domain/models/AuthenticationSessionContent.js';
 import { logger } from '../../../../../src/shared/infrastructure/utils/logger.js';
 import { createOpenIdClientMock, OIDC_PROVIDER_TEST_CONFIG } from '../../../../tooling/mocks/openid-client.mock.js';
-import { catchErr, catchErrSync } from '../../../../tooling/test-utils/error.js';
+import { catchErr, catchErrSync } from '../../../../tooling/test-utils/error.ts';
 
 const uuidV4Regex = /^[0-9A-F]{8}-[0-9A-F]{4}-4[0-9A-F]{3}-[89AB][0-9A-F]{3}-[0-9A-F]{12}$/i;
 

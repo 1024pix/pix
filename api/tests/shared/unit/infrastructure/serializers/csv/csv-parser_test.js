@@ -3,7 +3,7 @@ import iconv from 'iconv-lite';
 
 import { CsvColumn } from '../../../../../../src/shared/infrastructure/serializers/csv/csv-column.js';
 import { CsvParser } from '../../../../../../src/shared/infrastructure/serializers/csv/csv-parser.js';
-import { catchErr, catchErrSync } from '../../../../../tooling/test-utils/error.js';
+import { catchErr, catchErrSync } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Shared | Infrastructure | Serializer | CsvParser', function () {
   context('The header is correctly formed', function () {

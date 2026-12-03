@@ -4,7 +4,7 @@ import sinon from 'sinon';
 import { StageModificationForbiddenForLinkedTargetProfileError } from '../../../../../../src/prescription/stages/domain/errors.js';
 import { createOrUpdateStageCollection } from '../../../../../../src/prescription/stages/domain/usecases/create-or-update-stage-collection.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | UseCase | create or update stage collection', function () {
   context('when the target profile is not linked to a campaign', function () {

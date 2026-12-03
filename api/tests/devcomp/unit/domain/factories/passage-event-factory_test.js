@@ -48,7 +48,7 @@ import {
 } from '../../../../../src/devcomp/domain/models/passage-events/qab-events.js';
 import { StepperNextStepEvent } from '../../../../../src/devcomp/domain/models/passage-events/stepper-events.js';
 import { DomainError } from '../../../../../src/shared/domain/errors.js';
-import { catchErrSync } from '../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Devcomp | Domain | Models | Block | BlockInput', function () {
   describe('#build', function () {

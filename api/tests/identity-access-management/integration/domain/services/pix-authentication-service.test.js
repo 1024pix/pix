@@ -12,7 +12,7 @@ import {
   UserNotFoundError,
 } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 const now = new Date('2024-04-05T03:04:05Z');
 const password = 'Password123';

@@ -5,7 +5,7 @@ import { UserLogin } from '../../../../../src/identity-access-management/domain/
 import * as userLoginRepository from '../../../../../src/identity-access-management/infrastructure/repositories/user-login-repository.js';
 import { NotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 const USER_LOGINS_TABLE_NAME = 'user-logins';
 

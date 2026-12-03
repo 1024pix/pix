@@ -7,7 +7,7 @@ import { usecases } from '../../../../../src/lti/domain/usecases/index.js';
 import { PIX_ORIGIN } from '../../../../../src/shared/constants.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | LTI | Domain | Usecases | startLtiCampaign', function () {
   const platformOrigin = 'https://moodle.example.net';

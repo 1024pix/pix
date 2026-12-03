@@ -5,7 +5,7 @@ import { AlreadyExistingMembershipError } from '../../../../../src/shared/domain
 import { OrganizationInvitedUser } from '../../../../../src/team/domain/models/OrganizationInvitedUser.js';
 import { acceptOrganizationInvitation } from '../../../../../src/team/domain/usecases/accept-organization-invitation.usecase.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Domain | UseCases | accept-organization-invitation', function () {
   let organizationInvitedUserRepository;

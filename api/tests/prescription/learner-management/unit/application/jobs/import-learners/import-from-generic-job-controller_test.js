@@ -5,7 +5,7 @@ import { config } from '../../../../../../../config/config.js';
 import { ImportFromGenericJobController } from '../../../../../../../src/prescription/learner-management/application/jobs/import-learners/import-from-generic-job-controller.js';
 import { usecases } from '../../../../../../../src/prescription/learner-management/domain/usecases/index.js';
 import { OrganizationLearnersCouldNotBeSavedError } from '../../../../../../../src/shared/domain/errors.js';
-import { catchErr } from '../../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Prescription | Application | Jobs | ImportFromGenericJobController', function () {
   describe('#isJobEnabled', function () {

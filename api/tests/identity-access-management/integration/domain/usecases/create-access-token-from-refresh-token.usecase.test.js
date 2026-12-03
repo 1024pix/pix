@@ -8,7 +8,7 @@ import { refreshTokenRepository } from '../../../../../src/identity-access-manag
 import { UnauthorizedError } from '../../../../../src/shared/application/errors/http-errors.js';
 import { temporaryStorage } from '../../../../../src/shared/infrastructure/key-value-storages/index.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 import { useFeatureToggle } from '../../../../tooling/test-utils/use-feature-toggle.js';
 
 const revokedUserAccessTemporaryStorage = temporaryStorage.withPrefix('revoked-user-access:');

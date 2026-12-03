@@ -4,7 +4,7 @@ import { expect } from 'chai';
 
 import { checkCsvHeader } from '../../../../scripts/helpers/csvHelpers.js';
 import { FileValidationError, NotFoundError } from '../../../../src/shared/domain/errors.js';
-import { catchErr } from '../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../tooling/test-utils/error.ts';
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 
 describe('Integration | Scripts | Helpers | csvHelpers.js', function () {

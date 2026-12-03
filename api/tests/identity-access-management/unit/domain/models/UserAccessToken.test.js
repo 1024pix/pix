@@ -4,7 +4,7 @@ import sinon from 'sinon';
 import { config } from '../../../../../config/config.js';
 import { UserAccessToken } from '../../../../../src/identity-access-management/domain/models/UserAccessToken.js';
 import { InvalidInputDataError } from '../../../../../src/shared/domain/errors.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Identity Access Management | Domain | Model | UserAccessToken', function () {
   beforeEach(function () {

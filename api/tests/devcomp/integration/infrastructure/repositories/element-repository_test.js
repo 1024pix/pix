@@ -7,7 +7,7 @@ import * as elementRepository from '../../../../../src/devcomp/infrastructure/re
 import { repositories } from '../../../../../src/devcomp/infrastructure/repositories/index.js';
 import { NotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | DevComp | Repositories | ElementRepository', function () {
   describe('#getByIdForAnswerVerification', function () {

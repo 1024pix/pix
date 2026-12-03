@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { UpdateCombinedCoursesNameScript } from '../../../../src/quest/scripts/update-name-of-combined-courses.js';
 import { DomainTransaction } from '../../../../src/shared/domain/DomainTransaction.js';
-import { catchErr } from '../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../tooling/test-utils/error.ts';
 
 describe('UpdateNameOfCombinedCoursesScript', function () {
   let usecasesStub, logger, domainTransactionStub;

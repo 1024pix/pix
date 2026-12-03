@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { LearningContentInMemoryRepository } from '../../../../../src/shared/infrastructure/repositories/learning-content-inmemory-repository.js';
 import { knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 const SCHEMA_NAME = 'learningcontent';
 const TABLE_NAME = 'entities';

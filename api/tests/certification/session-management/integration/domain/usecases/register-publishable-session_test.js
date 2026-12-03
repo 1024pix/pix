@@ -5,7 +5,7 @@ import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTra
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { buildLearningContent as learningContentBuilder } from '../../../../../tooling/learning-content-builder/index.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Session Management | Integration | Domain | UseCase | register-publishable-session ', function () {
   beforeEach(async function () {

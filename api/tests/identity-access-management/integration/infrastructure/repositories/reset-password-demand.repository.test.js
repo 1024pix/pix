@@ -4,7 +4,7 @@ import { PasswordResetDemandNotFoundError } from '../../../../../src/identity-ac
 import { ResetPasswordDemand } from '../../../../../src/identity-access-management/domain/models/ResetPasswordDemand.js';
 import { resetPasswordDemandRepository } from '../../../../../src/identity-access-management/infrastructure/repositories/reset-password-demand.repository.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Identity Access Management | Infrastructure | Repository | reset-password-demand', function () {
   describe('#create', function () {

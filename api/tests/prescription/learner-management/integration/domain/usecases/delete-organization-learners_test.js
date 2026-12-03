@@ -8,7 +8,7 @@ import { usecases } from '../../../../../../src/prescription/learner-management/
 import { CLIENTS, PIX_ORGA } from '../../../../../../src/shared/constants.js';
 import { logger } from '../../../../../../src/shared/infrastructure/utils/logger.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | UseCase | Learners Management | delete-organization-learners', function () {
   let organizationId;

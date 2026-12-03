@@ -9,7 +9,7 @@ import { OrganizationForAdmin } from '../../../../../src/organizational-entities
 import { OrganizationLearnerType } from '../../../../../src/organizational-entities/domain/models/OrganizationLearnerType.js';
 import { ORGANIZATION_FEATURE } from '../../../../../src/shared/constants.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErrSync } from '../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Organizational Entities | Domain | Model | OrganizationForAdmin', function () {
   describe('constructor', function () {

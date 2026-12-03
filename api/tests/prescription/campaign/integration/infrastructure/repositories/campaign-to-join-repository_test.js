@@ -8,7 +8,7 @@ import { CampaignExternalIdTypes } from '../../../../../../src/prescription/shar
 import { CAMPAIGN_FEATURES } from '../../../../../../src/shared/constants.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Repository | CampaignToJoin', function () {
   let organizationFeatureAPI;

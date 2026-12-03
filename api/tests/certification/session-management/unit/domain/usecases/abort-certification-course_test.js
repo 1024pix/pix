@@ -5,7 +5,7 @@ import { abortCertificationCourse } from '../../../../../../src/certification/se
 import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Session-management | Unit | Domain | UseCases | abort-certification-course', function () {
   let certificationCourseRepository;

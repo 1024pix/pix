@@ -6,7 +6,7 @@ import { ORGANIZATION_FEATURE } from '../../../../../src/shared/constants.js';
 import { NotFoundError } from '../../../../../src/shared/domain/errors.js';
 import * as organizationRepository from '../../../../../src/shared/infrastructure/repositories/organization-repository.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Repository | Organization', function () {
   describe('#get', function () {

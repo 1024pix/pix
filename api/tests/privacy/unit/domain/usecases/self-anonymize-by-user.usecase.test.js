@@ -4,7 +4,7 @@ import sinon from 'sinon';
 import { selfAnonymizeByUser } from '../../../../../src/privacy/domain/usecases/self-anonymize-by-user.usecase.js';
 import { ForbiddenAccess, UserAlreadyAnonymizedError } from '../../../../../src/shared/domain/errors.js';
 import { AnonymizeUserEvent } from '../../../../../src/shared/domain/events/AnonymizeUserEvent.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Privacy | Domain | usecases | self anonymize by user', function () {
   let userRepository, emailRepository, anonymizeServices, eventJobPublisherService, auditLoggingJobRepository;

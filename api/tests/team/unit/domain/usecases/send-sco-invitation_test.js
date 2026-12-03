@@ -8,7 +8,7 @@ import {
 } from '../../../../../src/shared/domain/errors.js';
 import { sendScoInvitation } from '../../../../../src/team/domain/usecases/send-sco-invitation.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Team | Domain | UseCase | send-sco-invitation', function () {
   let organizationRepository, organizationInvitationRepository, organizationInvitationService;

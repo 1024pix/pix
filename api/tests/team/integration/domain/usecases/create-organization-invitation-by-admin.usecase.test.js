@@ -4,7 +4,7 @@ import { Membership } from '../../../../../src/shared/domain/models/Membership.j
 import { OrganizationArchivedError } from '../../../../../src/team/domain/errors.js';
 import { usecases } from '../../../../../src/team/domain/usecases/index.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Team | Domain | UseCase | create-organization-invitation-by-admin', function () {
   it('creates an organizationInvitation', async function () {

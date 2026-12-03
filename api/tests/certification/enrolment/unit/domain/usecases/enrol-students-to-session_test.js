@@ -10,7 +10,7 @@ import { enrolStudentsToSession } from '../../../../../../src/certification/enro
 import { SUBSCRIPTION_TYPES } from '../../../../../../src/certification/shared/domain/constants.js';
 import { ForbiddenAccess, NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr, preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.js';
+import { catchErr, preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Enrolment | Unit | UseCase | enrol-students-to-session', function () {
   let organizationLearnerRepository;

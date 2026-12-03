@@ -4,7 +4,7 @@ import sinon from 'sinon';
 import { securityPreHandlers } from '../../../../src/shared/application/security-pre-handlers.js';
 import { hFake } from '../../../tooling/mocks/hapi.mock.js';
 import { getAdminRoleStub } from '../../../tooling/mocks/security-pre-handlers.mock.js';
-import { catchErrSync } from '../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../tooling/test-utils/error.ts';
 
 describe('Unit | Tooling | Mocks | SecurityPreHandlersHelpers', function () {
   describe('#getAdminRoleStub', function () {

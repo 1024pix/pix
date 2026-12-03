@@ -5,7 +5,7 @@ import * as simulateFlashAssessmentScenarioModule from '../../../../../../src/ce
 import { SCOPES } from '../../../../../../src/certification/shared/domain/models/Scopes.js';
 import { FRENCH_FRANCE } from '../../../../../../src/shared/domain/services/locale-service.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 const { simulateFlashAssessmentScenario } = simulateFlashAssessmentScenarioModule;
 

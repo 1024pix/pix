@@ -4,7 +4,7 @@ import { LearningContentResourceNotFound } from '../../../../../src/shared/domai
 import * as tubeRepository from '../../../../../src/shared/infrastructure/repositories/tube-repository.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Repository | tube-repository', function () {
   const tubeData0 = {

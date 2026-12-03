@@ -12,7 +12,7 @@ import { CombinedCourseBlueprintForCreation } from '../../../../../src/quest/dom
 import { QuestInput } from '../../../../../src/quest/domain/models/combined-course-blueprints/value-objects/QuestInput.js';
 import { Quest, REQUIREMENT_TYPES } from '../../../../../src/quest/domain/models/quests/entities/Quest.js';
 import { EntityValidationError } from '../../../../../src/shared/domain/errors.js';
-import { catchErrSync } from '../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../tooling/test-utils/error.ts';
 
 describe('Quest | Unit | Domain | Models | CombinedCourseBlueprintForCreation ', function () {
   let values;

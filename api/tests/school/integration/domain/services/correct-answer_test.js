@@ -15,7 +15,7 @@ import * as challengeRepository from '../../../../../src/shared/infrastructure/r
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 import * as learningContentBuilder from '../../../../tooling/learning-content-builder/index.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | UseCases | correct-answer', function () {
   context('when there is assessmentId', function () {

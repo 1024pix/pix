@@ -6,7 +6,7 @@ import * as participationsForCampaignManagementRepository from '../../../../../.
 import { CampaignParticipationStatuses } from '../../../../../../src/prescription/shared/domain/constants.ts';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Repository | Participations-For-Campaign-Management', function () {
   describe('#updateParticipantExternalId', function () {

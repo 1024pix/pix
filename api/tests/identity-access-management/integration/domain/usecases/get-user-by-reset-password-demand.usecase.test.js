@@ -9,7 +9,7 @@ import { usecases } from '../../../../../src/identity-access-management/domain/u
 import { UserNotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { InvalidTemporaryKeyError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Identity Access Management | Domain | UseCase | usecases.getUserByResetPasswordDemand', function () {
   const email = 'user@example.net';

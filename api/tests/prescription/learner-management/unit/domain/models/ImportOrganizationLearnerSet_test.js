@@ -4,7 +4,7 @@ import { CommonOrganizationLearner } from '../../../../../../src/prescription/le
 import { ImportOrganizationLearnerSet } from '../../../../../../src/prescription/learner-management/domain/models/ImportOrganizationLearnerSet.js';
 import { VALIDATION_ERRORS } from '../../../../../../src/shared/constants.js';
 import { CsvImportError, ImportLearnerConfigurationError } from '../../../../../../src/shared/domain/errors.js';
-import { catchErr, catchErrSync } from '../../../../../tooling/test-utils/error.js';
+import { catchErr, catchErrSync } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Models | ImportOrganizationLearnerSet', function () {
   const organizationId = 123;

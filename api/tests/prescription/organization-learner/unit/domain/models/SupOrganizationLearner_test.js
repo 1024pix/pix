@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 
 import { SupOrganizationLearner } from '../../../../../../src/prescription/learner-management/domain/models/SupOrganizationLearner.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Domain | Models | SupOrganizationLearner', function () {
   describe('#validate', function () {

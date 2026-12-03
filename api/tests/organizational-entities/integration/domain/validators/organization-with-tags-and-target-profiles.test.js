@@ -4,7 +4,7 @@ import { OrganizationBatchCreationError } from '../../../../../src/organizationa
 import { Organization } from '../../../../../src/organizational-entities/domain/models/Organization.js';
 import { validate } from '../../../../../src/organizational-entities/domain/validators/organization-with-tags-and-target-profiles.js';
 import { getSupportedLocales } from '../../../../../src/shared/domain/services/locale-service.js';
-import { catchErrSync } from '../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../tooling/test-utils/error.ts';
 
 const organizationTypes = [...Object.values(Organization.types)];
 const lowerCaseSupportedLocales = getSupportedLocales().map((supportedLocale) => supportedLocale.toLocaleLowerCase());

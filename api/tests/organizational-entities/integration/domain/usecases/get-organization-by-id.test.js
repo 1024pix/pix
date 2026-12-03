@@ -4,7 +4,7 @@ import { Organization } from '../../../../../src/organizational-entities/domain/
 import { usecases } from '../../../../../src/organizational-entities/domain/usecases/index.js';
 import { NotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | UseCases | get-organization-by-id', function () {
   it('should get the organization by its id', async function () {

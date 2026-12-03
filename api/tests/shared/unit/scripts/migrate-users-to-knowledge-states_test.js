@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { DomainTransaction } from '../../../../src/shared/domain/DomainTransaction.js';
 import { MigrateUsersToKnowledgeStates } from '../../../../src/shared/scripts/migrate-users-to-knowledge-states.js';
-import { catchErr } from '../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../tooling/test-utils/error.ts';
 
 describe('Unit | Shared | Scripts | migrate-users-to-knowledge-states', function () {
   describe('Options', function () {
