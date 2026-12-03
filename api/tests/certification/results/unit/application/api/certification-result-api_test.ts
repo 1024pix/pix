@@ -250,7 +250,7 @@ function buildCertificationItem({
     birthplace: 'Sunnydale',
     birthPostalCode: null,
     birthINSEECode: null,
-    birthCountry: null,
+    birthCountry: 'France',
     verificationCode: 'VERIFCODE',
     certificationCenter: 'Centre certification le meilleur',
     startedAt: new Date('2025-12-30'),

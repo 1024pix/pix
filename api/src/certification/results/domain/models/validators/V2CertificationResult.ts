@@ -18,8 +18,11 @@ export const V2EduResultsSchema = V2PixPlusResultsSchema.extend({
 
 const V2BaseSchema = BaseSchema.extend({
   algorithmEngineVersion: z.literal(AlgorithmEngineVersion.V2),
+  firstName: z.string().nullable(),
+  lastName: z.string().nullable(),
   middleName: z.string().nullable(),
   thirdName: z.string().nullable(),
+  birthdate: z.string().nullable(),
   nationalStudentId: z.string().nullable(),
   birthPostalCode: z.string().nullable(),
   birthINSEECode: z.string().nullable(),
