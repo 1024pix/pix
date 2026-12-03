@@ -123,7 +123,7 @@ function intervalChart({ cells, valueField, lowField, highField, title, layers =
     { field: lowField, title: 'IC bas', format: '.3f' }, { field: highField, title: 'IC haut', format: '.3f' },
     { field: 'undecidedText', title: 'Indécises' }];
   const shape = shapeField
-    ? { shape: { field: shapeField, type: 'nominal', title: 'Zone de H1.5', scale: { domain: [SLOPE_ZONE.inside, SLOPE_ZONE.outside], range: ['circle', 'diamond'] } } }
+    ? { shape: { field: shapeField, type: 'nominal', title: 'Zone de H1.5', scale: { domain: [SLOPE_ZONE.inside, SLOPE_ZONE.outside], range: ['circle', 'triangle-up'] } } }
     : {};
   return {
     $schema: 'https://vega.github.io/schema/vega-lite/v5.json', config: vegaConfig(),
@@ -415,9 +415,9 @@ ${scripts}
 
 <h2>I5. Pente initiale (H1.5, informative)</h2>
 <ul class="reading"><li>Pente moyenne de θ̂ sur les questions 1 à ${slopeQuestions}, avec IC ; ligne à c = ${thresholds.slope}.</li>
-<li>Couleur = départ. <strong>Rond</strong> : |θ − départ| &lt; ${thresholds.slopeMaxStartDistance}, H1.5 jugée ; <strong>losange</strong> : hors zone, pente tracée pour information, sans verdict.</li></ul>
+<li>Couleur = départ. <strong>Rond</strong> : |θ − départ| &lt; ${thresholds.slopeMaxStartDistance}, H1.5 jugée ; <strong>triangle</strong> : hors zone, pente tracée pour information, sans verdict.</li></ul>
 <div class="chart" id="chart-slope" data-title="I5. Pente initiale (H1.5)"></div>
-<p class="caption">Couleur = départ · point = valeur de la cellule · barre verticale = IC à 95 % · facettes = variationPercent · survol : détail de la cellule · clic : agrandir. <strong>Rond</strong> = |θ − départ| &lt; ${thresholds.slopeMaxStartDistance}, H1.5 jugée (échec si la barre dépasse la ligne rouge à ${thresholds.slope}) ; <strong>losange</strong> = hors zone, pente tracée pour information, sans verdict.</p>
+<p class="caption">Couleur = départ · point = valeur de la cellule · barre verticale = IC à 95 % · facettes = variationPercent · survol : détail de la cellule · clic : agrandir. <strong>Rond</strong> = |θ − départ| &lt; ${thresholds.slopeMaxStartDistance}, H1.5 jugée (échec si la barre dépasse la ligne rouge à ${thresholds.slope}) ; <strong>triangle</strong> = hors zone, pente tracée pour information, sans verdict.</p>
 
 <h2>Évolution au fil des questions</h2>
 <ul class="reading"><li>Pour le θ choisi dans les filtres : pente moyenne Δₜ et erreur moyenne |θ̂ₜ − θ| après chaque question.</li></ul>
