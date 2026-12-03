@@ -10,8 +10,8 @@ import type { UserToRemind } from '../../domain/read-models/UserToRemind.ts';
 export const findUsersWithCampaignParticipationToRemind = async function (currentDate: Date): Promise<UserToRemind[]> {
   const knexConn = DomainTransaction.getConnection();
 
-  return knexConn<UserToRemind>('campaign-participations')
-    .select('users.id', 'users.firstName', 'users.lastName', 'users.email', 'users.locale')
+  return await knexConn('campaign-participations')
+    .select<UserToRemind[]>('users.id', 'users.firstName', 'users.lastName', 'users.email', 'users.locale')
     .join(
       'view-active-organization-learners',
       'view-active-organization-learners.id',
@@ -40,8 +40,8 @@ export const findUsersWithCombinedCourseParticipationToRemind = async function (
 ): Promise<UserToRemind[]> {
   const knexConn = DomainTransaction.getConnection();
 
-  return knexConn('organization_learner_participations')
-    .select('users.id', 'users.firstName', 'users.lastName', 'users.email', 'users.locale')
+  return await knexConn('organization_learner_participations')
+    .select<UserToRemind[]>('users.id', 'users.firstName', 'users.lastName', 'users.email', 'users.locale')
     .join(
       'view-active-organization-learners',
       'view-active-organization-learners.id',

@@ -7,7 +7,7 @@ import { OrganizationLearnerParticipationStatuses } from '../../../../../../src/
 import { ORGANIZATION_FEATURE } from '../../../../../../src/shared/constants.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 
-describe('Integration | Prescription | Infrastructure | Repository | ParticipationReminder', function () {
+describe('Integration | Prescription | Campaign Participation | Infrastructure | Repository | ParticipationReminder', function () {
   describe('#findUsersWithCampaignParticipationToRemind', function () {
     let featureId;
     let organizationId;
@@ -27,11 +27,6 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
       campaign = databaseBuilder.factory.buildCampaign({ organizationId });
 
       await databaseBuilder.commit();
-
-      sinon.useFakeTimers({
-        now: new Date('2023-01-15'),
-        toFake: ['Date'],
-      });
     });
 
     it('should return participants with a started participation created between 5 and 11 days ago in an organization with the feature', async function () {
@@ -161,7 +156,7 @@ describe('Integration | Prescription | Infrastructure | Repository | Participati
         campaignId: campaign.id,
         userId: user.id,
         organizationLearnerId: organizationLearner.id,
-        status: CampaignParticipationStatuses.SHARED,
+        status: CampaignParticipationStatuses.STARTED,
         createdAt: new Date('2026-01-08'),
         deletedAt: new Date(),
       });
