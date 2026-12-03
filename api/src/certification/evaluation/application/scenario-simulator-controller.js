@@ -1,9 +1,9 @@
 import { Readable } from 'node:stream';
 
+import pickChallengeService from '../../../irt-engine/domain/services/pick-challenge-service.js';
 import { random } from '../../../shared/infrastructure/utils/random.js';
 import { DEFAULT_PROBABILITY_TO_PICK_CHALLENGE } from '../../shared/domain/constants.js';
 import { pickAnswerStatusService } from '../../shared/domain/services/pick-answer-status-service.js';
-import pickChallengeService from '../domain/services/pick-challenge-service.js';
 import { usecases } from '../domain/usecases/index.js';
 import { scenarioSimulatorBatchSerializer } from '../infrastructure/serializers/scenario-simulator-batch-serializer.js';
 

@@ -6,11 +6,11 @@
  * @typedef {import('../../../../shared/domain/models/FlashAssessmentAlgorithmConfiguration.js').FlashAssessmentAlgorithmConfiguration} FlashAssessmentAlgorithmConfiguration
  */
 
+import pickChallengeService from '../../../../../irt-engine/domain/services/pick-challenge-service.js';
 import { AnswerStatus } from '../../../../../shared/domain/models/AnswerStatus.js';
 import { pickAnswerStatusService } from '../../../../shared/domain/services/pick-answer-status-service.js';
 import { AssessmentSimulator } from '../../models/AssessmentSimulator.js';
 import { AssessmentSimulatorSingleMeasureStrategy } from '../../models/AssessmentSimulatorSingleMeasureStrategy.js';
-import pickChallengeService from '../pick-challenge-service.js';
 
 const PROBABILITY_TO_PICK_THE_MOST_USEFUL_CHALLENGE_FOR_CANDIDATE_EVALUATION = 100;
 

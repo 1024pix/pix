@@ -1,4 +1,4 @@
-import { logger } from '../../../../shared/infrastructure/utils/logger.js';
+import { logger } from '../../../shared/infrastructure/utils/logger.js';
 
 export class FlashAssessmentAlgorithmNonAnsweredSkillsRule {
   static isApplicable({ limitToOneQuestionPerTube }) {

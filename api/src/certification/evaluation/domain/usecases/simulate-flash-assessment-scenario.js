@@ -3,10 +3,10 @@
  * @typedef {import('./index.js').VersionApi} VersionApi
  */
 
-import { FlashAssessmentAlgorithmConfiguration } from '../../../shared/domain/models/FlashAssessmentAlgorithmConfiguration.js';
+import { FlashAssessmentAlgorithm } from '../../../../irt-engine/domain/models/FlashAssessmentAlgorithm.js';
+import { FlashAssessmentAlgorithmConfiguration } from '../../../../irt-engine/domain/models/FlashAssessmentAlgorithmConfiguration.js';
 import { AssessmentSimulator } from '../models/AssessmentSimulator.js';
 import { AssessmentSimulatorSingleMeasureStrategy } from '../models/AssessmentSimulatorSingleMeasureStrategy.js';
-import { FlashAssessmentAlgorithm } from '../models/FlashAssessmentAlgorithm.js';
 
 /**
  * @param {object} params

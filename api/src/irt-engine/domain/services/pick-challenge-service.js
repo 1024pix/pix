@@ -1,4 +1,4 @@
-import { random } from '../../../../shared/infrastructure/utils/random.js';
+import { random } from '../../../shared/infrastructure/utils/random.js';
 
 function getChallengePicker(probabilityToPickChallenge) {
   return ({ possibleChallenges }) => {

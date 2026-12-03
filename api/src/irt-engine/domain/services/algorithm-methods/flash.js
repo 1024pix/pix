@@ -3,7 +3,7 @@
  * @typedef {import('../../../../../evaluation/domain/models/Answer.js').Answer} Answer
  */
 
-import { logger } from '../../../../../shared/infrastructure/utils/logger.js';
+import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 
 const DEFAULT_CAPACITY = 0;
 const START_OF_SAMPLES = -9;

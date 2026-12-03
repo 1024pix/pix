@@ -4,8 +4,8 @@ import {
   DEFAULT_PROBABILITY_TO_PICK_CHALLENGE,
   DEFAULT_SESSION_DURATION_MINUTES,
 } from '../../../../../../src/certification/shared/domain/constants.js';
-import { FlashAssessmentAlgorithmConfiguration } from '../../../../../../src/certification/shared/domain/models/FlashAssessmentAlgorithmConfiguration.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
+import { FlashAssessmentAlgorithmConfiguration } from '../../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithmConfiguration.js';
 import { PIX_COUNT_BY_LEVEL } from '../../../../../../src/shared/constants.js';
 
 /**

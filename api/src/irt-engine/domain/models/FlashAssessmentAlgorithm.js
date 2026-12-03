@@ -1,11 +1,11 @@
 /**
- * @typedef {import('../../../shared/domain/models/FlashAssessmentAlgorithmConfiguration.js').FlashAssessmentAlgorithmConfiguration} FlashAssessmentAlgorithmConfiguration
+ * @typedef {import('./FlashAssessmentAlgorithmConfiguration.js').FlashAssessmentAlgorithmConfiguration} FlashAssessmentAlgorithmConfiguration
  * @typedef {import('./CalibratedChallenge.js').CalibratedChallenge} CalibratedChallenge
  * @typedef {import('../../../../evaluation/domain/models/Answer.js').Answer} Answer
  * @typedef {import('../services/algorithm-methods/flash.js')} FlashAlgorithmImplementation
  */
 
-import { AssessmentLackOfChallengesError } from '../../../../shared/domain/errors.js';
+import { AssessmentLackOfChallengesError } from '../../../shared/domain/errors.js';
 import { FlashAssessmentAlgorithmChallengesBetweenCompetencesRule } from './FlashAssessmentAlgorithmChallengesBetweenCompetencesRule.js';
 import { FlashAssessmentAlgorithmNonAnsweredSkillsRule } from './FlashAssessmentAlgorithmNonAnsweredSkillsRule.js';
 import { FlashAssessmentAlgorithmOneQuestionPerTubeRule } from './FlashAssessmentAlgorithmOneQuestionPerTubeRule.js';

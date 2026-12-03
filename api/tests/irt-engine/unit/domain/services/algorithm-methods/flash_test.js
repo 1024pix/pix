@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 
-import * as flash from '../../../../../../../src/certification/evaluation/domain/services/algorithm-methods/flash.js';
-import { AnswerStatus } from '../../../../../../../src/shared/domain/models/AnswerStatus.js';
-import { domainBuilder } from '../../../../../../tooling/domain-builder/domain-builder.js';
+import * as flash from '../../../../../../src/irt-engine/domain/services/algorithm-methods/flash.js';
+import { AnswerStatus } from '../../../../../../src/shared/domain/models/AnswerStatus.js';
+import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Integration | Domain | Algorithm-methods | Flash', function () {
   describe('#getPossibleNextChallenge', function () {

@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 
-import { FlashAssessmentAlgorithmOneQuestionPerTubeRule } from '../../../../../../src/certification/evaluation/domain/models/FlashAssessmentAlgorithmOneQuestionPerTubeRule.js';
-import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
+import { FlashAssessmentAlgorithmOneQuestionPerTubeRule } from '../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithmOneQuestionPerTubeRule.js';
+import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Unit | Domain | Models | FlashAssessmentAlgorithm | FlashAssessmentAlgorithmOneQuestionPerTubeRule', function () {
   describe('#isApplicable', function () {

@@ -1,6 +1,6 @@
 import Joi from 'joi';
 
-import { EntityValidationError } from '../../../../shared/domain/errors.js';
+import { EntityValidationError } from '../../../shared/domain/errors.js';
 
 export class FlashAssessmentAlgorithmConfiguration {
   static #schema = Joi.object({
