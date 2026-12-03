@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { Script } from '../../../src/shared/application/scripts/script.js';
 import { ScriptRunner } from '../../../src/shared/application/scripts/script-runner.js';
+import * as competenceRepository from '../../../src/shared/infrastructure/repositories/competence-repository.js';
 import { publishReportSafely } from '../report-simulations/publish-report.js';
 import { ANALYSIS_STAGES, RUN_STATUSES } from '../shared/manifests.js';
 import { createSimulationStorage, readStorageConfiguration } from '../shared/storage.js';
@@ -9,9 +10,10 @@ import { buildRunKeys } from '../simulate-capacity-estimation/passation-files.js
 import { assertConsistentRuns, assertNoDuplicatePassations, parseSimulationIds } from './analysis-inputs.js';
 import { completeAnalysisRun, readRunPassations, readSimulationManifests, startAnalysisRun } from './analysis-run.js';
 import { summarizeCells } from './cell-statistics.js';
+import { createChallengeExposureCollector, summarizeExposure } from './exposure.js';
 import { buildRunConfiguration, toPassationFeatures } from './features.js';
 import { summarizePreliminaryChecks } from './preliminary-checks.js';
-import { buildStageOutputs } from './stage-outputs.js';
+import { ANALYSIS_STAGE, buildStageOutputs } from './stage-outputs.js';
 import { CURRENT_SETTING, THRESHOLDS } from './thresholds.js';
 
 // same exception as the scripts at the root of scripts/ (eslint.config.js): bucket variables
@@ -25,13 +27,27 @@ function now() {
 
 async function summarizePassations({ storage, simulationIds, runConfiguration, logger }) {
   const passationFeatures = [];
+  const challengeExposure = createChallengeExposureCollector();
   for await (const passationRecord of readRunPassations({ storage, simulationIds })) {
     passationFeatures.push(toPassationFeatures(passationRecord, { runConfiguration }));
+    challengeExposure.add(passationRecord);
     if (passationFeatures.length % PROGRESS_EVERY_PASSATIONS === 0) {
       logger.info(`${passationFeatures.length} passations lues`);
     }
   }
-  return passationFeatures;
+  return { passationFeatures, challengeExposure };
+}
+
+// competence index (1.1, 1.2…) by id, read in the referential; without it, the page labels competences by id
+async function loadCompetenceIndexes({ passationFeatures, locale, logger }) {
+  const competenceIds = [...new Set(passationFeatures.flatMap((features) => Object.keys(features.competenceCounts)))];
+  try {
+    const competences = await competenceRepository.findByRecordIds({ competenceIds, locale });
+    return new Map(competences.map((competence) => [competence.id, competence.index]));
+  } catch (referentialError) {
+    logger.warn({ err: referentialError }, 'Index des compétences non lus : compétences affichées par identifiant');
+    return new Map();
+  }
 }
 
 export class AnalyseCapacityEstimation extends Script {
@@ -80,7 +96,7 @@ export class AnalyseCapacityEstimation extends Script {
     );
 
     try {
-      const passationFeatures = await summarizePassations({
+      const { passationFeatures, challengeExposure } = await summarizePassations({
         storage,
         simulationIds,
         runConfiguration,
@@ -101,6 +117,15 @@ export class AnalyseCapacityEstimation extends Script {
         thresholds: THRESHOLDS,
         currentSetting: CURRENT_SETTING,
         generatedAt: now(),
+        exposure: summarizeExposure({
+          passationFeatures,
+          distinctChallengesByCell: challengeExposure.countByCell(),
+          distinctChallengesBySetting: challengeExposure.countBySetting(),
+          indexByCompetenceId:
+            options.stage === ANALYSIS_STAGE.FINAL
+              ? await loadCompetenceIndexes({ passationFeatures, locale: plan.locale, logger })
+              : new Map(),
+        }),
       });
       for (const { key, value } of files) {
         await storage.uploadJson({ key, value });

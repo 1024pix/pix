@@ -34,7 +34,16 @@ select { font: inherit; padding: 4px 8px; }
 .table-wrapper { overflow-x: auto; border: 1px solid var(--border); border-radius: 6px; margin-top: 8px; }
 table { border-collapse: collapse; width: 100%; } th, td { padding: 6px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
 th { background: var(--surface); } tr.retained td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
-.chart { overflow-x: auto; margin-top: 8px; } .reading { margin: 4px 0 0; padding-left: 20px; }
+.chart { overflow-x: auto; margin-top: 8px; cursor: zoom-in; } .reading { margin: 4px 0 0; padding-left: 20px; }
+.caption { margin: 2px 0 0; font-size: 0.85rem; color: var(--muted); }
+tr.setting-row td { background: var(--surface); font-weight: 600; white-space: normal; }
+td.count { text-align: right; font-variant-numeric: tabular-nums; }
+dialog.chart-dialog { width: min(96vw, 1800px); max-height: 94vh; border: 1px solid var(--border); border-radius: 8px;
+  background: var(--background); color: var(--text); padding: 12px 16px; }
+dialog.chart-dialog::backdrop { background: rgb(0 0 0 / 55%); }
+.dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+.dialog-header button { font: inherit; padding: 4px 12px; cursor: pointer; }
+#dialog-chart { overflow: auto; }
 `;
 
 // Runs in the browser: reads the embedded JSON, fills the tables, draws the charts with Vega-Lite.
@@ -105,15 +114,17 @@ function ruleLayer(value) {
     encoding: { y: { field: 'value', type: 'quantitative' } } };
 }
 
-function intervalChart({ cells, valueField, lowField, highField, title, layers = [], filledField }) {
+const SLOPE_ZONE = { inside: 'H1.5 jugée (|θ − départ| < ' + thresholds.slopeMaxStartDistance + ')', outside: 'Hors zone, sans verdict' };
+
+function intervalChart({ cells, valueField, lowField, highField, title, layers = [], shapeField }) {
   const tooltip = [
     { field: 'initialCapacity', title: 'Départ' }, { field: 'variationPercent', title: 'variationPercent' },
     { field: 'capacity', title: 'θ' }, { field: 'n', title: 'Passations' }, { field: valueField, title, format: '.3f' },
     { field: lowField, title: 'IC bas', format: '.3f' }, { field: highField, title: 'IC haut', format: '.3f' },
     { field: 'undecidedText', title: 'Indécises' }];
-  const fill = filledField
-    ? { fill: { condition: { test: 'datum.' + filledField, field: 'initialCapacity', type: 'ordinal', scale: { scheme: 'tableau10' } }, value: 'transparent' } }
-    : { fill: departureColor };
+  const shape = shapeField
+    ? { shape: { field: shapeField, type: 'nominal', title: 'Zone de H1.5', scale: { domain: [SLOPE_ZONE.inside, SLOPE_ZONE.outside], range: ['circle', 'diamond'] } } }
+    : {};
   return {
     $schema: 'https://vega.github.io/schema/vega-lite/v5.json', config: vegaConfig(),
     data: { values: cells }, facet: { column: variationFacet },
@@ -121,7 +132,7 @@ function intervalChart({ cells, valueField, lowField, highField, title, layers =
       ...layers,
       { mark: { type: 'errorbar', ticks: false, opacity: 0.6 }, encoding: { x: capacityAxis, y: { field: lowField, type: 'quantitative', title }, y2: { field: highField }, color: departureColor } },
       { mark: { type: 'line', opacity: 0.8 }, encoding: { x: capacityAxis, y: { field: valueField, type: 'quantitative' }, color: departureColor } },
-      { mark: { type: 'point', size: 30 }, encoding: { x: capacityAxis, y: { field: valueField, type: 'quantitative' }, color: departureColor, tooltip, ...fill } },
+      { mark: { type: 'point', size: shapeField ? 60 : 30, filled: true, opacity: 0.9 }, encoding: { x: capacityAxis, y: { field: valueField, type: 'quantitative' }, color: departureColor, tooltip, ...shape } },
     ] },
     resolve: { scale: { y: 'shared' } },
   };
@@ -130,6 +141,7 @@ function intervalChart({ cells, valueField, lowField, highField, title, layers =
 function withFlatIntervals(cells) {
   return cells.map((cell) => ({ ...cell,
     undecidedText: cell.undecidedHypotheses.join(', ') || '—',
+    slopeZone: cell.inSlopeZone ? SLOPE_ZONE.inside : SLOPE_ZONE.outside,
     biasLow: cell.biasInterval?.[0] ?? null, biasHigh: cell.biasInterval?.[1] ?? null,
     coverageLow: cell.coverageInterval?.[0] ?? null, coverageHigh: cell.coverageInterval?.[1] ?? null,
     slopeLow: cell.slopeInterval?.[0] ?? null, slopeHigh: cell.slopeInterval?.[1] ?? null }));
@@ -214,6 +226,42 @@ function renderChecksTable() {
   document.getElementById('checks-table').innerHTML = '<thead><tr><th>Contrôle</th><th>Valeur</th><th>Détail</th></tr></thead><tbody>' + rows + '</tbody>';
 }
 
+function renderExposureTable() {
+  const exposure = page.exposure;
+  const container = document.getElementById('exposure-section');
+  if (!exposure) {
+    container.innerHTML = '<p class="muted">Exposition non disponible : résultats calculés avant son ajout ; relancer l’analyse finale pour l’obtenir.</p>';
+    return;
+  }
+  const maxCount = Math.max(...exposure.cells.flatMap((cell) => cell.meanCompetenceCounts));
+  const accent = cssColor('--accent');
+  const competenceCell = (value) => '<td class="count" style="background: color-mix(in srgb, ' + accent + ' ' +
+    Math.round((value / maxCount) * 45) + '%, transparent)">' + value.toFixed(2) + '</td>';
+  const selectedSettings = exposure.settings
+    .filter((setting) => (departureSelect.value === '' || setting.initialCapacity === Number(departureSelect.value)) &&
+      (variationSelect.value === '' || setting.variationPercent === Number(variationSelect.value)))
+    .sort((first, second) => first.initialCapacity - second.initialCapacity || second.variationPercent - first.variationPercent);
+  const columnCount = 6 + exposure.competences.length;
+  const rows = selectedSettings.map((setting) => {
+    const cellsOfSetting = exposure.cells
+      .filter((cell) => cell.initialCapacity === setting.initialCapacity && cell.variationPercent === setting.variationPercent)
+      .sort((first, second) => first.capacity - second.capacity);
+    return '<tr class="setting-row"><td colspan="' + columnCount + '">Départ ' + setting.initialCapacity + ', variationPercent ' +
+      setting.variationPercent + ' : <strong>' + setting.distinctChallenges + '</strong> questions distinctes vues sur l’ensemble des θ</td></tr>' +
+      cellsOfSetting.map((cell) => '<tr><td class="count">' + cell.capacity + '</td><td class="count">' + cell.n + '</td>' +
+        '<td class="count">' + cell.distinctChallenges + '</td>' +
+        '<td class="count">' + cell.meanDistinctCompetences.toFixed(2) + '</td><td class="count">' + cell.minDistinctCompetences + '</td>' +
+        '<td class="count">' + cell.meanCompetenceCounts.reduce((sum, value) => sum + value, 0).toFixed(1) + '</td>' +
+        cell.meanCompetenceCounts.map(competenceCell).join('') + '</tr>').join('');
+  }).join('');
+  const competenceHeaders = exposure.competences.map((competence) =>
+    '<th title="' + escapeText(competence.competenceId) + '">' + escapeText(competence.label) + '</th>').join('');
+  container.innerHTML =
+    '<div class="table-wrapper"><table><thead><tr><th>θ</th><th>Passations</th><th>Questions distinctes</th>' +
+    '<th>Compétences distinctes (moy.)</th><th>(min.)</th><th>Questions (moy.)</th>' + competenceHeaders + '</tr></thead><tbody>' + rows + '</tbody></table></div>' +
+    '<p class="caption">Compétences : ' + exposure.competences.map((competence) => escapeText(competence.label) + ' = ' + escapeText(competence.competenceId)).join(' · ') + '.</p>';
+}
+
 function questionChart(field, title) {
   const capacity = Number(capacitySelect.value);
   const values = filteredCells().filter((cell) => cell.capacity === capacity)
@@ -230,7 +278,30 @@ function questionChart(field, title) {
           tooltip: [{ field: 'initialCapacity', title: 'Départ' }, { field: 'question', title: 'Question' }, { field: 'value', title, format: '.3f' }] } }] } };
 }
 
-function embed(id, spec) { vegaEmbed('#' + id, spec, { actions: false, renderer: 'svg' }); }
+const chartSpecs = {};
+function embed(id, spec) {
+  chartSpecs[id] = spec;
+  vegaEmbed('#' + id, spec, { actions: false, renderer: 'svg' });
+}
+
+function enlargedSpec(spec) {
+  const numberOfFacets = variationSelect.value === '' ? variations.length : 1;
+  const width = Math.max(380, Math.floor((window.innerWidth * 0.9 - 120 * numberOfFacets) / numberOfFacets));
+  const height = Math.max(240, Math.floor(window.innerHeight * 0.6));
+  return spec.spec ? { ...spec, spec: { ...spec.spec, width, height } } : { ...spec, width, height };
+}
+
+const chartDialog = document.getElementById('chart-dialog');
+function openChart(id) {
+  const chart = document.getElementById(id);
+  document.getElementById('dialog-title').textContent = chart.dataset.title || '';
+  document.getElementById('dialog-caption').textContent = chart.nextElementSibling?.classList.contains('caption') ? chart.nextElementSibling.textContent : '';
+  chartDialog.showModal();
+  vegaEmbed('#dialog-chart', enlargedSpec(chartSpecs[id]), { actions: false, renderer: 'svg' });
+}
+document.querySelectorAll('.chart').forEach((chart) => chart.addEventListener('click', () => openChart(chart.id)));
+document.getElementById('dialog-close').addEventListener('click', () => chartDialog.close());
+chartDialog.addEventListener('click', (event) => { if (event.target === chartDialog) chartDialog.close(); });
 
 function render() {
   const cells = withFlatIntervals(filteredCells());
@@ -243,11 +314,12 @@ function render() {
     facet: { column: variationFacet }, spec: { width: 380, height: 200, layer: [ruleLayer(thresholds.departureSpread),
       { mark: { type: 'bar', color: cssColor('--accent') }, encoding: { x: { field: 'capacity', type: 'ordinal', title: 'θ réel' },
         y: { field: 'spread', type: 'quantitative', title: 'Écart des biais entre départs' }, tooltip: [{ field: 'capacity', title: 'θ' }, { field: 'spread', title: 'Écart', format: '.3f' }] } }] } });
-  embed('chart-slope', intervalChart({ cells, valueField: 'slope', lowField: 'slopeLow', highField: 'slopeHigh', title: 'Pente moyenne (questions 1–' + page.slopeQuestions + ')', layers: [ruleLayer(thresholds.slope)], filledField: 'inSlopeZone' }));
+  embed('chart-slope', intervalChart({ cells, valueField: 'slope', lowField: 'slopeLow', highField: 'slopeHigh', title: 'Pente moyenne (questions 1–' + page.slopeQuestions + ')', layers: [ruleLayer(thresholds.slope)], shapeField: 'slopeZone' }));
   embed('chart-delta', questionChart('meanDeltaByQuestion', 'Pente moyenne Δₜ'));
   embed('chart-absolute-error', questionChart('meanAbsoluteErrorByQuestion', 'Erreur moyenne |θ̂ₜ − θ|'));
 }
 
+[departureSelect, variationSelect].forEach((select) => select.addEventListener('change', renderExposureTable));
 [departureSelect, variationSelect, capacitySelect].forEach((select) => select.addEventListener('change', render));
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', render);
 renderNotice();
@@ -255,6 +327,7 @@ renderHypothesesTable();
 renderFailureSummary();
 renderSettingsTable();
 renderChecksTable();
+renderExposureTable();
 render();
 `;
 
@@ -308,34 +381,56 @@ ${scripts}
 <h2>Contrôles préalables</h2>
 <div class="table-wrapper"><table id="checks-table"></table></div>
 
+<h2>Exposition : questions et compétences</h2>
+<ul class="reading">
+  <li>Ligne grisée : par paramétrage, nombre de questions distinctes vues sur l'ensemble des θ simulés.</li>
+  <li>Par cellule : questions distinctes vues sur toutes ses passations ; nombre moyen (et minimum) de compétences distinctes dans une passation.</li>
+  <li>Colonnes 1.1, 1.2… (index des compétences, ordre croissant) : nombre moyen de fois où la compétence est vue dans une passation (leur somme = longueur moyenne du test) ; plus la case est foncée, plus la compétence est vue. Survol de l'en-tête : identifiant de la compétence. Filtres : départ et variationPercent.</li>
+</ul>
+<div id="exposure-section"></div>
+
 <h2>I1. Biais (H1.1)</h2>
 <ul class="reading"><li>Biais moyen et IC selon θ ; H1.1 réussie si l'IC reste dans la bande ±${thresholds.bias}.</li></ul>
-<div class="chart" id="chart-bias"></div>
+<div class="chart" id="chart-bias" data-title="I1. Biais (H1.1)"></div>
+<p class="caption">Couleur = départ · point = valeur de la cellule · barre verticale = IC à 95 % · facettes = variationPercent · survol : détail de la cellule · clic : agrandir. Bande verte = ±${thresholds.bias} (H1.1 réussie si toute la barre y reste).</p>
 
 <h2>I2. Erreur (H1.2)</h2>
 <ul class="reading"><li>Points et trait : part observée des |θ̂ − θ| &lt; ${thresholds.precisionError} ; barre : de la borne basse unilatérale jusqu'à la part observée.</li>
 <li>H1.2 réussie si le bas de la barre est au-dessus de la ligne à ${thresholds.precisionShare * 100} %.</li></ul>
-<div class="chart" id="chart-precision"></div>
+<div class="chart" id="chart-precision" data-title="I2. Erreur (H1.2)"></div>
+<p class="caption">Couleur = départ · point = valeur de la cellule · barre verticale = IC à 95 % · facettes = variationPercent · survol : détail de la cellule · clic : agrandir. Ici la barre va de la borne basse unilatérale à la part observée ; ligne rouge pointillée = ${thresholds.precisionShare * 100} %.</p>
 
 <h2>I3. Calibration de errorRate (H1.3)</h2>
 <ul class="reading"><li>Couverture de θ̂ ± ${thresholds.coverageMultiplier} × errorRate, avec IC ; H1.3 réussie si l'IC reste dans la bande ${thresholds.coverage[0] * 100}–${thresholds.coverage[1] * 100} %.</li>
 <li>Rapport errorRate moyen / écart-type de θ̂ : 1 si errorRate est juste, &lt; 1 s'il sous-estime l'incertitude.</li></ul>
-<div class="chart" id="chart-coverage"></div>
-<div class="chart" id="chart-ratio"></div>
+<div class="chart" id="chart-coverage" data-title="I3. Couverture (H1.3)"></div>
+<p class="caption">Couleur = départ · point = valeur de la cellule · barre verticale = IC à 95 % · facettes = variationPercent · survol : détail de la cellule · clic : agrandir. Bande verte = ${thresholds.coverage[0] * 100}–${thresholds.coverage[1] * 100} % (H1.3 réussie si toute la barre y reste).</p>
+<div class="chart" id="chart-ratio" data-title="I3. errorRate / écart-type de θ̂"></div>
+<p class="caption">Couleur = départ · facettes = variationPercent · ligne rouge pointillée = 1 (errorRate juste) ; en dessous, errorRate sous-estime l'incertitude · clic : agrandir.</p>
 
 <h2>I4. Effet du départ (H1.4, informative)</h2>
 <ul class="reading"><li>Écart, entre les départs, des biais moyens ; lecture : ≤ ${thresholds.departureSpread}.</li></ul>
-<div class="chart" id="chart-spread"></div>
+<div class="chart" id="chart-spread" data-title="I4. Effet du départ (H1.4)"></div>
+<p class="caption">Barre = écart max − min des biais entre départs, pour un θ · ligne rouge pointillée = ${thresholds.departureSpread} · clic : agrandir.</p>
 
 <h2>I5. Pente initiale (H1.5, informative)</h2>
 <ul class="reading"><li>Pente moyenne de θ̂ sur les questions 1 à ${slopeQuestions}, avec IC ; ligne à c = ${thresholds.slope}.</li>
-<li>Couleur = départ. <strong>Cercle plein</strong> : |θ − départ| &lt; ${thresholds.slopeMaxStartDistance}, H1.5 jugée ; <strong>cercle creux</strong> : hors zone, pente tracée pour information, sans verdict.</li></ul>
-<div class="chart" id="chart-slope"></div>
+<li>Couleur = départ. <strong>Rond</strong> : |θ − départ| &lt; ${thresholds.slopeMaxStartDistance}, H1.5 jugée ; <strong>losange</strong> : hors zone, pente tracée pour information, sans verdict.</li></ul>
+<div class="chart" id="chart-slope" data-title="I5. Pente initiale (H1.5)"></div>
+<p class="caption">Couleur = départ · point = valeur de la cellule · barre verticale = IC à 95 % · facettes = variationPercent · survol : détail de la cellule · clic : agrandir. <strong>Rond</strong> = |θ − départ| &lt; ${thresholds.slopeMaxStartDistance}, H1.5 jugée (échec si la barre dépasse la ligne rouge à ${thresholds.slope}) ; <strong>losange</strong> = hors zone, pente tracée pour information, sans verdict.</p>
 
 <h2>Évolution au fil des questions</h2>
 <ul class="reading"><li>Pour le θ choisi dans les filtres : pente moyenne Δₜ et erreur moyenne |θ̂ₜ − θ| après chaque question.</li></ul>
-<div class="chart" id="chart-delta"></div>
-<div class="chart" id="chart-absolute-error"></div>
+<div class="chart" id="chart-delta" data-title="Pente moyenne Δₜ par question"></div>
+<p class="caption">Couleur = départ · facettes = variationPercent · zone bleutée = questions 1 à ${slopeQuestions}, celles de H1.5 · clic : agrandir.</p>
+<div class="chart" id="chart-absolute-error" data-title="Erreur moyenne |θ̂ₜ − θ| par question"></div>
+<p class="caption">Couleur = départ · facettes = variationPercent · erreur moyenne après chaque question, pour le θ choisi · clic : agrandir.</p>
+
+<dialog class="chart-dialog" id="chart-dialog">
+  <div class="dialog-header"><strong id="dialog-title"></strong><button type="button" id="dialog-close">Fermer</button></div>
+  <div id="dialog-chart"></div>
+  <p class="caption" id="dialog-caption"></p>
+</dialog>
 
 <script type="application/json" id="results-data">${toEmbeddedJson(pageData)}</script>
 <script>${CLIENT_SCRIPT}</script>

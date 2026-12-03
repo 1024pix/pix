@@ -76,7 +76,9 @@ Fait : étapes 1 à 4, 6 et 7 ; essai, temps 1, temps 2 et analyse finale passé
     - pour une analyse déjà sur le bucket : `render-results-page.js --analysisId <UUID>` ;
     - en local, sans base ni bucket : `render-results-page-locally.js --results resultats.json --checks controles-prealables.json --output rapport.html` ;
     - ajout par rapport à l'exemple : bandeau des cellules en échec seulement sur des hypothèses indécises ; contrôles préalables lus dans `controles-prealables.json` ;
-  - [ ] page vérifiée dans un navigateur sur l'analyse `e25a7ec4-dd69-4836-b6d2-fc46371574e2` ;
+  - [x] exposition (2026-12-03, non commitée) : `exposure.js` ; tableau par cellule : questions distinctes (cellule, et par paramétrage sur tous les θ), compétences distinctes par passation (moyenne, minimum), nombre moyen de réponses par compétence (colonnes 1.1, 1.2…, index lu dans le référentiel, ordre croissant) ; demande de relancer l'analyse finale ;
+  - [x] page : losanges pleins hors zone de H1.5 (au lieu de cercles creux), légende sous chaque graphique, clic pour agrandir un graphique ;
+  - [ ] page vérifiée dans un navigateur sur l'analyse finale relancée ;
   - [ ] synthèse dans la fiche de la famille 1, une fois H1.3 et la règle de choix tranchées.
 
 ### 0.3 À vérifier
@@ -601,6 +603,7 @@ Décidé le 2026-12-01 :
 
 ## Changelog
 
+- **2026-12-03** : étape 8 : exposition des questions et des compétences dans les résultats ; page : losanges, légendes, agrandissement.
 - **2026-12-02** : étape 8 : page HTML des résultats (déposée par l'analyse finale, commande pour une analyse existante, commande locale).
 - **2026-12-02** : avancement mis à jour : essai, temps 1, temps 2 et analyse finale passés ; étapes 3 et 7 faites, étape 5 non nécessaire ; revue de code ; décisions en attente sur H1.3 et la règle de choix.
 - **2026-12-02** : chemin du plan sur le bucket : `plans/20261202/famille-1.json`.

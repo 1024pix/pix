@@ -41,5 +41,16 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | results-h
       expect(html).to.contain('90–98 %');
       expect(html).to.contain('questions 1 à 10');
     });
+
+    it('has the exposure section, a caption under each chart and a dialog to enlarge them', function () {
+      const html = renderResultsHtml(PAGE_DATA);
+
+      expect(html).to.contain('id="exposure-section"');
+      expect(html).to.contain('<dialog class="chart-dialog" id="chart-dialog">');
+      expect(html.match(/<div class="chart" id="chart-[a-z-]+" data-title="/g)).to.have.lengthOf(8);
+      expect(html.match(/<div class="chart"[^>]*><\/div>\n<p class="caption">/g)).to.have.lengthOf(8);
+      expect(html).to.contain('<strong>losange</strong>');
+      expect(html).not.to.contain('cercle creux');
+    });
   });
 });

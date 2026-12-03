@@ -48,6 +48,7 @@ function buildOutputs(stage) {
     thresholds: THRESHOLDS,
     currentSetting: CURRENT_SETTING,
     generatedAt: '2026-12-03T10:00:00.000Z',
+    exposure: { competences: [{ competenceId: 'c1', label: '1.1' }], settings: [], cells: [] },
   });
 }
 
@@ -88,6 +89,11 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | stage-out
       planName: 'famille-1',
     });
     expect(results.cells).to.have.lengthOf(2);
+    expect(results.exposure).to.deep.equal({
+      competences: [{ competenceId: 'c1', label: '1.1' }],
+      settings: [],
+      cells: [],
+    });
     expect(results.settings).to.have.lengthOf(1);
     // θ = 0 passes, θ = 1 fails: held range [0, 0], retained as the largest held range
     expect(results.retained).to.deep.include({ settingKey: 'initialCapacity=-3_variationPercent=0.5', ruleStep: 2 });

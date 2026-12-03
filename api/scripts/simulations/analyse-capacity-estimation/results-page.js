@@ -206,6 +206,27 @@ function summarizeUndecidedFailures(pageCells) {
   };
 }
 
+/**
+ * Exposure of `resultats.json` flattened for the page: cell parameters at the top level; competences labelled
+ * by their index (1.1, 1.2…), in ascending order.
+ * @param {{ competences: { competenceId: string, label: string }[], settings: object[], cells: object[] }|null|undefined} exposure
+ * @returns {object|null} null for results computed before the exposure existed
+ */
+export function toPageExposure(exposure) {
+  if (!exposure) {
+    return null;
+  }
+  return {
+    competences: exposure.competences.map(({ competenceId, label }) => ({ competenceId, label })),
+    settings: exposure.settings.map(({ settingKey, setting, distinctChallenges }) => ({
+      key: settingKey,
+      ...setting,
+      distinctChallenges,
+    })),
+    cells: exposure.cells.map(({ cell, ...cellExposure }) => ({ ...cellExposure, ...cell })),
+  };
+}
+
 function toPageSetting(settingSummary) {
   const { settingKey, setting, ...summary } = settingSummary;
   return { key: settingKey, ...setting, ...summary };
@@ -250,6 +271,7 @@ export function buildResultsPageData({ results, preliminaryChecks, generatedAt }
     settings: results.settings.map(toPageSetting),
     departureSpreads: toPageDepartureSpreads(cells),
     preliminaryChecks,
+    exposure: toPageExposure(results.exposure),
     cells,
   };
 }

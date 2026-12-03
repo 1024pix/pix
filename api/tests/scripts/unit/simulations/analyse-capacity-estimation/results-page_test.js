@@ -9,6 +9,7 @@ import {
   toCapacityRanges,
   toPageCells,
   toPageDepartureSpreads,
+  toPageExposure,
 } from '../../../../../scripts/simulations/analyse-capacity-estimation/results-page.js';
 import { THRESHOLDS } from '../../../../../scripts/simulations/analyse-capacity-estimation/thresholds.js';
 
@@ -183,6 +184,53 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | results-p
         byHypotheses: [{ hypotheses: 'H1.3', cellCount: 1 }],
       });
       expect(results).to.deep.equal(RESULTS);
+    });
+  });
+
+  describe('#toPageExposure', function () {
+    it('keeps the competences labelled by index and flattens the cells and settings', function () {
+      const exposure = {
+        competences: [
+          { competenceId: 'recA', label: '1.1' },
+          { competenceId: 'recB', label: '1.2' },
+        ],
+        settings: [
+          {
+            settingKey: 'initialCapacity=-3_variationPercent=0.5',
+            setting: { initialCapacity: -3, variationPercent: 0.5 },
+            distinctChallenges: 9,
+          },
+        ],
+        cells: [
+          {
+            cellKey: 'k',
+            cell: { initialCapacity: -3, variationPercent: 0.5, capacity: 0 },
+            meanCompetenceCounts: [1, 2],
+          },
+        ],
+      };
+
+      expect(toPageExposure(exposure)).to.deep.equal({
+        competences: [
+          { competenceId: 'recA', label: '1.1' },
+          { competenceId: 'recB', label: '1.2' },
+        ],
+        settings: [
+          {
+            key: 'initialCapacity=-3_variationPercent=0.5',
+            initialCapacity: -3,
+            variationPercent: 0.5,
+            distinctChallenges: 9,
+          },
+        ],
+        cells: [
+          { cellKey: 'k', initialCapacity: -3, variationPercent: 0.5, capacity: 0, meanCompetenceCounts: [1, 2] },
+        ],
+      });
+    });
+
+    it('gives null for results computed before the exposure existed', function () {
+      expect(toPageExposure(undefined)).to.be.null;
     });
   });
 });

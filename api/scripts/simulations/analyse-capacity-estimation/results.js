@@ -9,9 +9,10 @@ import { chooseRetainedSetting, computeDepartureSpreads, summarizeSettings } fro
  * @param {object[]} params.cellStatistics
  * @param {object} params.thresholds
  * @param {object} params.currentSetting
+ * @param {object|null} [params.exposure] - see `summarizeExposure`
  * @returns {object}
  */
-export function buildResults({ manifest, runs, cellStatistics, thresholds, currentSetting }) {
+export function buildResults({ manifest, runs, cellStatistics, thresholds, currentSetting, exposure = null }) {
   const settings = summarizeSettings(cellStatistics, currentSetting);
   return {
     analysisId: manifest.analysisId,
@@ -25,5 +26,6 @@ export function buildResults({ manifest, runs, cellStatistics, thresholds, curre
     settings,
     departureSpreads: computeDepartureSpreads(cellStatistics, thresholds),
     cells: cellStatistics,
+    exposure,
   };
 }

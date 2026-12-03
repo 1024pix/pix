@@ -1,4 +1,5 @@
 import { buildCellKey } from '../simulate-capacity-estimation/cells.js';
+import { countCompetences } from './exposure.js';
 import { mean } from './statistics.js';
 
 export const SLOPE_QUESTIONS = 10;
@@ -80,5 +81,6 @@ export function toPassationFeatures(passationRecord, { runConfiguration }) {
           ),
     minimumAvailableChallenges:
       answers.length === 0 ? null : Math.min(...answers.map((answer) => answer.numberOfAvailableChallenges)),
+    competenceCounts: countCompetences(answers.map((answer) => answer.competenceId)),
   };
 }

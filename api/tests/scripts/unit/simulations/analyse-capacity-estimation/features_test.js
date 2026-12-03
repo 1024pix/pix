@@ -93,6 +93,7 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | features'
       expect(features.deltas[0]).to.equal(1);
       expect(features.slope).to.be.closeTo((1 + 1 + 1 + 0.5 + 0.5 + 0 + 0.2 + 0.2 + 0.1 + 0.1) / 10, 1e-9);
       expect(features.absoluteErrors.at(-1)).to.be.closeTo(0.1, 1e-9);
+      expect(Object.keys(features.competenceCounts)).to.have.lengthOf(20);
     });
 
     it('flags a passation shorter than expected, without slope when it has less than 10 answers', function () {
@@ -104,6 +105,7 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | features'
       expect(features.isShort).to.be.true;
       expect(features.slope).to.be.null;
       expect(features.gapViolations).to.equal(1);
+      expect(features.competenceCounts).to.deep.equal({ a: 2, b: 1 });
     });
 
     it('does not check the competence gap when no gap is known', function () {
