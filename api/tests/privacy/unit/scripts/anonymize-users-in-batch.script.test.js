@@ -2,12 +2,14 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { AnonymizeUsersInBatchScript } from '../../../../src/privacy/scripts/anonymize-users-in-batch.script.js';
+import { UserNotFoundError } from '../../../../src/shared/domain/errors.js';
 
 describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
   let script;
   let logger;
   let anonymizeUser;
   let jobClient;
+  let userRepository;
 
   beforeEach(function () {
     script = new AnonymizeUsersInBatchScript();
@@ -17,9 +19,40 @@ describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
     };
     anonymizeUser = sinon.stub();
     jobClient = { initialize: sinon.stub(), stop: sinon.stub() };
+    userRepository = { get: sinon.stub().resolves({ id: 1234 }) };
   });
 
   describe('#handle', function () {
+    context('when the anonymizer user does not exist', function () {
+      it('throws an error and does not anonymize any user', async function () {
+        // given
+        const file = [{ userId: 1 }, { userId: 2 }, { userId: 3 }];
+        const error = new UserNotFoundError('User not found for ID 1234');
+        userRepository.get.withArgs(1234).rejects(error);
+
+        // when // then
+        await expect(
+          script.handle({
+            options: {
+              file: async (callback) => {
+                await callback(file);
+              },
+              dryRun: false,
+              anonymizerId: 1234,
+            },
+            logger,
+            anonymizeUser,
+            userRepository,
+            jobClient,
+            delay: 0,
+          }),
+        ).to.be.rejectedWith(error);
+
+        expect(anonymizeUser).to.not.have.been.called;
+        expect(jobClient.initialize).to.not.have.been.called;
+      });
+    });
+
     context('dryRun mode', function () {
       it('displays the dryRun message', async function () {
         // given
@@ -36,6 +69,7 @@ describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
           },
           logger,
           anonymizeUser,
+          userRepository,
           jobClient,
           delay: 0,
         });
@@ -61,11 +95,13 @@ describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
           },
           logger,
           anonymizeUser,
+          userRepository,
           jobClient,
           delay: 0,
         });
 
         // then
+        expect(userRepository.get).to.have.been.calledOnceWithExactly(1234);
         expect(anonymizeUser.callCount).to.equal(3);
         expect(anonymizeUser).to.have.been.calledWith({ userId: 1, updatedByUserId: 1234, force: undefined });
         expect(anonymizeUser).to.have.been.calledWith({ userId: 2, updatedByUserId: 1234, force: undefined });
@@ -90,6 +126,7 @@ describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
             },
             logger,
             anonymizeUser,
+            userRepository,
             jobClient,
             delay: 0,
           });
@@ -120,6 +157,7 @@ describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
               },
               logger,
               anonymizeUser,
+              userRepository,
               jobClient,
               delay: 0,
             }),

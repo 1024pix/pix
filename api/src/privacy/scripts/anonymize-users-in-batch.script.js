@@ -1,5 +1,6 @@
 import joi from 'joi';
 
+import * as defaultUserRepository from '../../identity-access-management/infrastructure/repositories/user.repository.js';
 import { csvFileStreamer } from '../../shared/application/scripts/parsers.js';
 import { ScriptRunner } from '../../shared/application/scripts/script-runner.js';
 import { ScriptWithJob } from '../../shared/application/scripts/script-with-job.js';
@@ -57,8 +58,16 @@ export class AnonymizeUsersInBatchScript extends ScriptWithJob {
     this.errorOccured = false;
   }
 
-  async handle({ options, logger, anonymizeUser = usecases.anonymizeUser, jobClient }) {
+  async handle({
+    options,
+    logger,
+    anonymizeUser = usecases.anonymizeUser,
+    userRepository = defaultUserRepository,
+    jobClient,
+  }) {
     const { file: streamFile, anonymizerId, force, chunkSize, delayInMilliseconds, dryRun } = options;
+
+    await userRepository.get(anonymizerId);
 
     await super.handle({ jobClient });
 
