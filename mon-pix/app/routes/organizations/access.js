@@ -17,21 +17,14 @@ export default class AccessRoute extends Route {
 
   async beforeModel(transition) {
     const { organizationToJoin, verifiedCode } = this.modelFor('organizations');
-    const organizationToJoinIdentityProviderCode = organizationToJoin.identityProvider;
-    const authenticatedIdentityProviderCode = get(this.session, 'data.authenticated.identityProviderCode');
-    const organizationToJoinIdentityProvider = this.oidcIdentityProviders.findByCode(
-      organizationToJoinIdentityProviderCode,
-    );
-    const identityProviderToVisit =
-      authenticatedIdentityProviderCode != organizationToJoinIdentityProviderCode && organizationToJoinIdentityProvider;
+
+    const transitionToIdentityProvider = this.redirectToIdentityProviderIfNeeded(organizationToJoin, transition);
+    if (transitionToIdentityProvider) return transitionToIdentityProvider;
 
     this.authenticationRoute =
       transition.to.queryParams.authenticationRoute === 'login' ? 'authentication.login' : 'inscription';
 
-    if (identityProviderToVisit) {
-      this.session.setAttemptedTransition(transition);
-      return this.router.replaceWith('authentication.oidc.login-flow', identityProviderToVisit.slug);
-    } else if (this._shouldLoginToAccessSCORestrictedCampaign(organizationToJoin)) {
+    if (this._shouldLoginToAccessSCORestrictedCampaign(organizationToJoin)) {
       this.authenticationRoute = 'organizations.join.student-sco';
     } else if (this._shouldJoinFromMediacentre(organizationToJoin)) {
       this.authenticationRoute = 'organizations.join.sco-mediacentre';
@@ -64,6 +57,21 @@ export default class AccessRoute extends Route {
     } else {
       this.router.replaceWith('organizations.invited', verifiedCode.id);
     }
+  }
+
+  redirectToIdentityProviderIfNeeded(organizationToJoin, transition) {
+    const identityProviderCode = organizationToJoin.identityProvider;
+    if (!identityProviderCode) return undefined;
+
+    const oidcIdentityProvider = this.oidcIdentityProviders.findByCode(identityProviderCode);
+    // To deal with the GAR case, where GAR is an IdentityProvider but presently not an OIDC IdentityProvider
+    if (!oidcIdentityProvider) return undefined;
+
+    const authenticatedIdentityProviderCode = get(this.session, 'data.authenticated.identityProviderCode');
+    if (authenticatedIdentityProviderCode == identityProviderCode) return undefined;
+
+    this.session.setAttemptedTransition(transition);
+    return this.router.replaceWith('authentication.oidc.login-flow', oidcIdentityProvider.slug);
   }
 
   _shouldLoginToAccessSCORestrictedCampaign(organizationToJoin) {
