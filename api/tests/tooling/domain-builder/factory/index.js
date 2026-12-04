@@ -1,5 +1,7 @@
 import { buildCreditsLot } from './acquisition/build-credits-lot.js';
+import { buildCreditsLotConsumption } from './acquisition/build-credits-lot-consumption.js';
 import { buildNetwork } from './acquisition/build-network.js';
+import { buildOrganizationCreditsLot } from './acquisition/build-organization-credits-lot.js';
 import { buildOrganizationLearnerType } from './acquisition/build-organization-learner-type.js';
 import { buildStructure } from './acquisition/build-structure.js';
 import { buildEmptyInformationBanner, buildInformationBanner } from './banner/build-banner-information.js';
@@ -250,8 +252,10 @@ import { buildStageCollection as buildStageCollectionForUserCampaignResults } fr
 
 const acquisition = {
   buildCreditsLot,
+  buildCreditsLotConsumption,
   buildStructure,
   buildNetwork,
+  buildOrganizationCreditsLot,
   buildOrganizationLearnerType,
 };
 
