@@ -1477,6 +1477,10 @@
             "submit": "Erreur lors de la création du lot de place."
           }
         },
+        "information-banner": {
+          "content": "\nLa date d'expiration des nouvelles places créées doit être au maximum la date d'expiration des anciens lots actifs : {maxExpirationDate}.\nAu-delà, il faudra créer un lot de crédits en activant la fonctionnalité 'Gestion des crédits'.",
+          "title": "L'offre Pix Pro évolue :"
+        },
         "statistics": {
           "available-seats-count": {
             "title": "Places disponibles",
