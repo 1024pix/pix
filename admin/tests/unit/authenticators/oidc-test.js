@@ -68,7 +68,6 @@ module('Unit | Authenticator | oidc', function (hooks) {
       const token = await authenticator.authenticate({
         identityProviderSlug,
         authenticationKey: 'key',
-        email: 'user@example.net',
       });
 
       // then
@@ -77,7 +76,6 @@ module('Unit | Authenticator | oidc', function (hooks) {
           attributes: {
             identity_provider: identityProviderCode,
             authentication_key: 'key',
-            email: 'user@example.net',
           },
         },
       });
