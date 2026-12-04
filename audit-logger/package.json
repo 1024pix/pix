@@ -47,7 +47,7 @@
     "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
     "eslint": "10.15.0",
-    "eslint-config-prettier": "10.1.8",
+    "eslint-config-prettier": "10.1.9",
     "eslint-plugin-chai-expect": "4.1.1",
     "eslint-plugin-i18n-json": "4.0.1",
     "eslint-plugin-import-x": "4.18.1",
