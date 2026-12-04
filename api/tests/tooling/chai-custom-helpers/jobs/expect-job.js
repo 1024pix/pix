@@ -95,22 +95,20 @@ async function _checkPayloads(payloads) {
   const jobName = this._obj;
   const actualPayloads = jobs.map((job) => job.data);
 
-  const actualPayloadsWithoutCorrelactionContext = _withoutCorrelactionContext(actualPayloads);
-  const expectedPayloadsWithoutCorrelactionContext = _withoutCorrelactionContext(payloads);
+  const actualPayloadsWithoutCorrelationContext = _withoutCorrelationContext(actualPayloads);
+  const expectedPayloadsWithoutCorrelationContext = _withoutCorrelationContext(payloads);
 
+  assert.exists(actualPayloadsWithoutCorrelationContext, `Payload actualPayloadWithoutCorrelationContext is undefined`);
   assert.exists(
-    actualPayloadsWithoutCorrelactionContext,
-    `Payload actualPayloadWithoutCorreslationContext is undefined`,
-  );
-  assert.exists(
-    expectedPayloadsWithoutCorrelactionContext,
-    `Payload expectedPayloadWithoutCorreslationContext is undefined`,
+    expectedPayloadsWithoutCorrelationContext,
+    `Payload expectedPayloadWithoutCorrelationContext is undefined`,
   );
 
-  const remainingActualPayloads = [...actualPayloadsWithoutCorrelactionContext];
-  const unmatchedPayloads = expectedPayloadsWithoutCorrelactionContext.filter((expectedPayload) => {
-    const matchIndex = remainingActualPayloads.findIndex((actualPayload) =>
-      sinon.match(expectedPayload).test(actualPayload),
+  const remainingActualPayloads = [...actualPayloadsWithoutCorrelationContext];
+  const unmatchedPayloads = expectedPayloadsWithoutCorrelationContext.filter((expectedPayload) => {
+    const matchIndex = remainingActualPayloads.findIndex(
+      (actualPayload) =>
+        sinon.match(expectedPayload).test(actualPayload) && sinon.match(actualPayload).test(expectedPayload),
     );
     if (matchIndex === -1) return true;
 
@@ -127,7 +125,7 @@ async function _checkPayloads(payloads) {
   );
 }
 
-function _withoutCorrelactionContext(payloads) {
+function _withoutCorrelationContext(payloads) {
   const newPayloads = [];
   payloads.forEach((payload) => {
     delete payload.correlationContext;
