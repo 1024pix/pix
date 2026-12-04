@@ -1,5 +1,6 @@
 import joi from 'joi';
 
+import * as defaultUserRepository from '../../identity-access-management/infrastructure/repositories/user.repository.js';
 import { csvFileStreamer } from '../../shared/application/scripts/parsers.js';
 import { ScriptRunner } from '../../shared/application/scripts/script-runner.js';
 import { ScriptWithJob } from '../../shared/application/scripts/script-with-job.js';
@@ -22,9 +23,9 @@ export class AnonymizeUsersInBatchScript extends ScriptWithJob {
           demandOption: true,
           coerce: csvFileStreamer(columnSchemas),
         },
-        adminId: {
+        anonymizerId: {
           type: 'number',
-          describe: 'The user id of the admin doing the anonymization',
+          describe: 'The user id of the person doing the anonymization',
           demandOption: true,
         },
         force: {
@@ -57,8 +58,16 @@ export class AnonymizeUsersInBatchScript extends ScriptWithJob {
     this.errorOccured = false;
   }
 
-  async handle({ options, logger, anonymizeUserByAdmin = usecases.anonymizeUserByAdmin, jobClient }) {
-    const { file: streamFile, adminId, force, chunkSize, delayInMilliseconds, dryRun } = options;
+  async handle({
+    options,
+    logger,
+    anonymizeUser = usecases.anonymizeUser,
+    userRepository = defaultUserRepository,
+    jobClient,
+  }) {
+    const { file: streamFile, anonymizerId, force, chunkSize, delayInMilliseconds, dryRun } = options;
+
+    await userRepository.get(anonymizerId);
 
     await super.handle({ jobClient });
 
@@ -73,7 +82,7 @@ export class AnonymizeUsersInBatchScript extends ScriptWithJob {
         if (dryRun) continue;
 
         try {
-          await anonymizeUserByAdmin({ userId, updatedByUserId: adminId, force });
+          await anonymizeUser({ userId, updatedByUserId: anonymizerId, force });
           this.successLines++;
         } catch (error) {
           this.errorOccured = true;
