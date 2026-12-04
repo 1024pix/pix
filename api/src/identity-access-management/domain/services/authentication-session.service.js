@@ -40,10 +40,10 @@ const save = function (authenticationContent) {
  * @typedef {function} update
  * @param {string} key
  * @param {*} value
- * @return {void|Promise<void>}
+ * @return {Promise<void>}
  */
 const update = function (key, value) {
-  authenticationSessionTemporaryStorage.update(key, value);
+  return authenticationSessionTemporaryStorage.update(key, value);
 };
 
 /**
