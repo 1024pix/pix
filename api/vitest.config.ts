@@ -8,9 +8,14 @@ const SETUP_FILES = {
   acceptance: ['vitest-env.ts', 'globals.ts', 'integration.ts', 'acceptance.ts', 'common.ts'],
 };
 
-const project = (name: string, setupFiles: string[], include: string[]): TestProjectInlineConfiguration => ({
+const project = (
+  name: string,
+  setupFiles: string[],
+  include: string[],
+  overrides: TestProjectInlineConfiguration['test'] = {},
+): TestProjectInlineConfiguration => ({
   extends: true,
-  test: { name, setupFiles: setupFiles.map((file) => `./tests/setup/${file}`), include },
+  test: { name, setupFiles: setupFiles.map((file) => `./tests/setup/${file}`), include, ...overrides },
 });
 
 export default defineConfig({
@@ -33,7 +38,11 @@ export default defineConfig({
     outputFile: { junit: process.env.VITEST_JUNIT_OUTPUT ?? './test-results/test-results.xml' },
 
     projects: [
-      project('unit', SETUP_FILES.unit, ['tests/**/unit/**/*test.{js,ts}']),
+      // Serial on CI: the executor has 1 vCPU but `os.availableParallelism()` reports the host's cores
+      project('unit', SETUP_FILES.unit, ['tests/**/unit/**/*test.{js,ts}'], {
+        fileParallelism: !isCI,
+        maxWorkers: isCI ? 1 : '50%',
+      }),
       project('integration', SETUP_FILES.integration, ['tests/**/integration/**/*test.{js,ts}']),
       project('acceptance', SETUP_FILES.acceptance, ['tests/**/acceptance/**/*test.{js,ts}']),
     ],
