@@ -1,6 +1,6 @@
 import Joi from 'joi';
 
-import { FlashAssessmentAlgorithmConfiguration } from '../../../../irt-engine/domain/models/FlashAssessmentAlgorithmConfiguration.js';
+import { FlashAssessmentAlgorithmConfiguration } from '../../../../irt-engine/domain/models/FlashAssessmentAlgorithmConfiguration.ts';
 import { PIX_COUNT_BY_LEVEL } from '../../../../shared/constants.js';
 import { EntityValidationError } from '../../../../shared/domain/errors.js';
 import {

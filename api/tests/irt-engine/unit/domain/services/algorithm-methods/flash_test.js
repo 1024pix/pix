@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import * as flash from '../../../../../../src/irt-engine/domain/services/algorithm-methods/flash.js';
+import * as flash from '../../../../../../src/irt-engine/domain/services/algorithm-methods/flash.ts';
 import { AnswerStatus } from '../../../../../../src/shared/domain/models/AnswerStatus.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 

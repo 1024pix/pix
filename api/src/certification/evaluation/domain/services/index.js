@@ -1,5 +1,5 @@
 import * as scoringService from '../../../../evaluation/domain/services/scoring/scoring-service.js';
-import * as flashAlgorithmService from '../../../../irt-engine/domain/services/algorithm-methods/flash.js';
+import * as flashAlgorithmService from '../../../../irt-engine/domain/services/algorithm-methods/flash.ts';
 import * as placementProfileService from '../../../../shared/domain/services/placement-profile-service.js';
 import * as answerRepository from '../../../../shared/infrastructure/repositories/answer-repository.js';
 import * as areaRepository from '../../../../shared/infrastructure/repositories/area-repository.js';

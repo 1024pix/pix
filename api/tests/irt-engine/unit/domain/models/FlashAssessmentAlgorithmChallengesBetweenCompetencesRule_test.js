@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { FlashAssessmentAlgorithmChallengesBetweenCompetencesRule } from '../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithmChallengesBetweenCompetencesRule.js';
+import { FlashAssessmentAlgorithmChallengesBetweenCompetencesRule } from '../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithmChallengesBetweenCompetencesRule.ts';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Unit | Domain | Models | FlashAssessmentAlgorithm | FlashAssessmentAlgorithmChallengesBetweenCompetencesRule', function () {

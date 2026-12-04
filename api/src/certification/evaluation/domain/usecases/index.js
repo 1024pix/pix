@@ -1,8 +1,8 @@
 import * as certificationChallengeLiveAlertRepository from '../../../../certification/shared/infrastructure/repositories/certification-challenge-live-alert-repository.js';
 import * as certificationCompanionAlertRepository from '../../../../certification/shared/infrastructure/repositories/certification-companion-alert-repository.js';
 import * as correctionApi from '../../../../evaluation/application/api/correction-api.js';
-import * as flashAlgorithmService from '../../../../irt-engine/domain/services/algorithm-methods/flash.js';
-import pickChallengeService from '../../../../irt-engine/domain/services/pick-challenge-service.js';
+import * as flashAlgorithmService from '../../../../irt-engine/domain/services/algorithm-methods/flash.ts';
+import pickChallengeService from '../../../../irt-engine/domain/services/pick-challenge-service.ts';
 import * as answerRepository from '../../../../shared/infrastructure/repositories/answer-repository.js';
 import * as assessmentRepository from '../../../../shared/infrastructure/repositories/assessment-repository.js';
 import * as assessmentResultRepository from '../../../../shared/infrastructure/repositories/assessment-result-repository.js';

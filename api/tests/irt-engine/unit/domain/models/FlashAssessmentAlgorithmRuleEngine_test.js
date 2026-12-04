@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { FlashAssessmentAlgorithmRuleEngine } from '../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithmRuleEngine.js';
+import { FlashAssessmentAlgorithmRuleEngine } from '../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithmRuleEngine.ts';
 
 const challenge1 = Symbol('challenge1');
 const challenge2 = Symbol('challenge2');

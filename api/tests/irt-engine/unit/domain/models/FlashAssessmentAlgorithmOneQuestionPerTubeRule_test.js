@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { FlashAssessmentAlgorithmOneQuestionPerTubeRule } from '../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithmOneQuestionPerTubeRule.js';
+import { FlashAssessmentAlgorithmOneQuestionPerTubeRule } from '../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithmOneQuestionPerTubeRule.ts';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Unit | Domain | Models | FlashAssessmentAlgorithm | FlashAssessmentAlgorithmOneQuestionPerTubeRule', function () {

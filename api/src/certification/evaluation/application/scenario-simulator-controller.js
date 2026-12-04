@@ -1,6 +1,6 @@
 import { Readable } from 'node:stream';
 
-import pickChallengeService from '../../../irt-engine/domain/services/pick-challenge-service.js';
+import pickChallengeService from '../../../irt-engine/domain/services/pick-challenge-service.ts';
 import { random } from '../../../shared/infrastructure/utils/random.js';
 import { DEFAULT_PROBABILITY_TO_PICK_CHALLENGE } from '../../shared/domain/constants.js';
 import { pickAnswerStatusService } from '../../shared/domain/services/pick-answer-status-service.js';

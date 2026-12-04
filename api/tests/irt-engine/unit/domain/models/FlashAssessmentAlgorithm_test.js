@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { FlashAssessmentAlgorithm } from '../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithm.js';
-import { FlashAssessmentAlgorithmConfiguration } from '../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithmConfiguration.js';
+import { FlashAssessmentAlgorithm } from '../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithm.ts';
+import { FlashAssessmentAlgorithmConfiguration } from '../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithmConfiguration.ts';
 import { AssessmentLackOfChallengesError } from '../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 import { catchErrSync } from '../../../../tooling/test-utils/error.ts';

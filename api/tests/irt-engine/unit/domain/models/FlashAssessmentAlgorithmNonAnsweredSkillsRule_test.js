@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { FlashAssessmentAlgorithmNonAnsweredSkillsRule } from '../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithmNonAnsweredSkillsRule.js';
+import { FlashAssessmentAlgorithmNonAnsweredSkillsRule } from '../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithmNonAnsweredSkillsRule.ts';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Unit | Domain | Models | FlashAssessmentAlgorithm | FlashAssessmentAlgorithmNonAnsweredSkillsRule', function () {

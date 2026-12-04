@@ -6,7 +6,7 @@
  * @typedef {import('../../../../shared/domain/models/FlashAssessmentAlgorithmConfiguration.js').FlashAssessmentAlgorithmConfiguration} FlashAssessmentAlgorithmConfiguration
  */
 
-import pickChallengeService from '../../../../../irt-engine/domain/services/pick-challenge-service.js';
+import pickChallengeService from '../../../../../irt-engine/domain/services/pick-challenge-service.ts';
 import { AnswerStatus } from '../../../../../shared/domain/models/AnswerStatus.js';
 import { pickAnswerStatusService } from '../../../../shared/domain/services/pick-answer-status-service.js';
 import { AssessmentSimulator } from '../../models/AssessmentSimulator.js';

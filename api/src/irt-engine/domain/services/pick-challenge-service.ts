@@ -1,7 +1,8 @@
 import { random } from '../../../shared/infrastructure/utils/random.js';
+import type { Challenge } from '../models/Challenge.ts';
 
-function getChallengePicker(probabilityToPickChallenge) {
-  return ({ possibleChallenges }) => {
+function getChallengePicker(probabilityToPickChallenge: number) {
+  return ({ possibleChallenges }: { possibleChallenges: Challenge[] }): Challenge => {
     const challengeIndex = random.binaryTreeRandom(probabilityToPickChallenge, possibleChallenges.length);
 
     return possibleChallenges[challengeIndex];
