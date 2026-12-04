@@ -126,7 +126,7 @@ describe('Unit | Controller | certification-candidate-controller', function () {
       const candidateSerializer = {
         serialize: sinon.stub(),
       };
-      candidateSerializer.serialize.resolves([enrolledCandidateJsonAPI]);
+      candidateSerializer.serialize.resolves(enrolledCandidateJsonAPI);
 
       // when
       const response = await certificationCandidateController.getEnrolledCandidate(request, hFake, {

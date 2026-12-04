@@ -25,7 +25,7 @@ describe('Certification | Enrolment | Unit | Domain | Models | Candidate', funct
       firstName: 'Jean-Charles',
       lastName: 'Quiberons',
       sex: 'M',
-      birthPostalCode: 'Code postal',
+      birthPostalCode: 'CodeP',
       birthINSEECode: 'Insee code',
       birthCity: 'Ma ville',
       birthProvinceCode: 'Mon département',
@@ -50,7 +50,7 @@ describe('Certification | Enrolment | Unit | Domain | Models | Candidate', funct
       // given
       const birthCountry = 'updatedBirthCountry';
       const birthINSEECode = 'updatedBirthINSEECode';
-      const birthPostalCode = 'updatedBirthPostalCode';
+      const birthPostalCode = 'updPC';
       const birthCity = 'updatedBirthCity';
 
       const candidate = new Candidate(candidateData);
@@ -63,7 +63,7 @@ describe('Certification | Enrolment | Unit | Domain | Models | Candidate', funct
         ...candidateData,
         birthCountry: 'updatedBirthCountry',
         birthINSEECode: 'updatedBirthINSEECode',
-        birthPostalCode: 'updatedBirthPostalCode',
+        birthPostalCode: 'updPC',
         birthCity: 'updatedBirthCity',
       });
       expect(expectedCandidate).to.deepEqualInstance(candidate);
