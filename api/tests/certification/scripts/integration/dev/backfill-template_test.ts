@@ -17,7 +17,7 @@ describe('Certification | Scripts | Integration | Dev | BackfillTemplate', funct
 
   // The template works on a fake "items" table, created for these tests only.
   // An invalid item cannot be updated: it makes the batch containing it fail.
-  before(async function () {
+  beforeAll(async function () {
     await knexConn.schema.createTable('items', (table) => {
       table.increments('id').primary();
       table.boolean('isInvalid').notNullable().defaultTo(false);
@@ -26,7 +26,7 @@ describe('Certification | Scripts | Integration | Dev | BackfillTemplate', funct
     });
   });
 
-  after(async function () {
+  afterAll(async function () {
     await knexConn.schema.dropTable('items');
   });
 
