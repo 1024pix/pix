@@ -6,17 +6,20 @@
  */
 
 import { AssessmentLackOfChallengesError } from '../../../../shared/domain/errors.js';
+import { shouldStopEarly } from '../services/algorithm-methods/early-stop.js';
 import { FlashAssessmentAlgorithmChallengesBetweenCompetencesRule } from './FlashAssessmentAlgorithmChallengesBetweenCompetencesRule.js';
 import { FlashAssessmentAlgorithmNonAnsweredSkillsRule } from './FlashAssessmentAlgorithmNonAnsweredSkillsRule.js';
 import { FlashAssessmentAlgorithmOneQuestionPerTubeRule } from './FlashAssessmentAlgorithmOneQuestionPerTubeRule.js';
 import { FlashAssessmentAlgorithmPassageByAllCompetencesRule } from './FlashAssessmentAlgorithmPassageByAllCompetencesRule.js';
 import { FlashAssessmentAlgorithmRuleEngine } from './FlashAssessmentAlgorithmRuleEngine.js';
+import { FlashAssessmentAlgorithmSomeQuestionFromSkillListRule } from './FlashAssessmentAlgorithmSomeQuestionFromSkillListRule.js';
 
 const availableRules = [
   FlashAssessmentAlgorithmOneQuestionPerTubeRule,
   FlashAssessmentAlgorithmNonAnsweredSkillsRule,
   FlashAssessmentAlgorithmPassageByAllCompetencesRule,
   FlashAssessmentAlgorithmChallengesBetweenCompetencesRule,
+  FlashAssessmentAlgorithmSomeQuestionFromSkillListRule,
 ];
 
 class FlashAssessmentAlgorithm {
@@ -37,6 +40,7 @@ class FlashAssessmentAlgorithm {
       limitToOneQuestionPerTube: configuration.limitToOneQuestionPerTube,
       challengesBetweenSameCompetence: configuration.challengesBetweenSameCompetence,
       enablePassageByAllCompetences: configuration.enablePassageByAllCompetences,
+      questionNumberToPickFromSkillList: configuration.questionNumberToPickFromSkillList,
     });
   }
 
@@ -46,7 +50,7 @@ class FlashAssessmentAlgorithm {
    * @param {CalibratedChallenge[]} params.challenges
    * @param {number} [params.initialCapacity]
    */
-  getPossibleNextChallenges({ assessmentAnswers, challenges, initialCapacity }) {
+  getPossibleNextChallenges({ assessmentAnswers, challenges, initialCapacity, skills }) {
     const maximumAssessmentLength = this._configuration.maximumAssessmentLength;
     if (assessmentAnswers?.length > maximumAssessmentLength) {
       throw new RangeError('User answered more questions than allowed');
@@ -57,13 +61,17 @@ class FlashAssessmentAlgorithm {
     }
 
     const currentCapacity = initialCapacity ?? this._configuration.defaultCandidateCapacity;
-    const { capacity } = this.getCapacityAndErrorRate({
+    const { capacity, errorRate } = this.getCapacityAndErrorRate({
       allAnswers: assessmentAnswers,
       challenges,
       initialCapacity: currentCapacity,
     });
 
-    const challengesAfterRulesApplication = this.#applyChallengeSelectionRules(assessmentAnswers, challenges);
+    if (this.#shouldStopEarly({ assessmentAnswers, capacity, errorRate })) {
+      return [];
+    }
+
+    const challengesAfterRulesApplication = this.#applyChallengeSelectionRules(assessmentAnswers, challenges, skills);
 
     if (challengesAfterRulesApplication?.length === 0) {
       throw new AssessmentLackOfChallengesError({
@@ -92,13 +100,36 @@ class FlashAssessmentAlgorithm {
   }
 
   /**
+   * @param {object} params
+   * @param {Answer[]} params.assessmentAnswers
+   * @param {number} params.capacity
+   * @param {number} params.errorRate
+   */
+  #shouldStopEarly({ assessmentAnswers, capacity, errorRate }) {
+    if (!this._configuration.isEarlyStopEnabled || !assessmentAnswers) {
+      return false;
+    }
+
+    return shouldStopEarly({
+      answers: assessmentAnswers,
+      capacity,
+      errorRate,
+      consecutiveFailures: this._configuration.earlyStopConsecutiveFailures,
+      minimumLength: this._configuration.earlyStopMinimumLength,
+      capacityThreshold: this._configuration.earlyStopCapacityThreshold,
+      confidence: this._configuration.earlyStopConfidence,
+    });
+  }
+
+  /**
    * @param {Answer[]} assessmentAnswers
    * @param {CalibratedChallenge[]} challenges
    */
-  #applyChallengeSelectionRules(assessmentAnswers, challenges) {
+  #applyChallengeSelectionRules(assessmentAnswers, challenges, skills) {
     return this.ruleEngine.execute({
       assessmentAnswers,
       allChallenges: challenges,
+      skills,
     });
   }
 

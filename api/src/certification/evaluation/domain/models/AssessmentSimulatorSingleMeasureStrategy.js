@@ -1,12 +1,13 @@
 import { Answer } from './Answer.js';
 
 export class AssessmentSimulatorSingleMeasureStrategy {
-  constructor({ algorithm, challenges, pickChallenge, pickAnswerStatus, initialCapacity }) {
+  constructor({ algorithm, challenges, pickChallenge, pickAnswerStatus, initialCapacity, skills }) {
     this.algorithm = algorithm;
     this.challenges = challenges;
     this.pickAnswerStatus = pickAnswerStatus;
     this.pickChallenge = pickChallenge;
     this.initialCapacity = initialCapacity;
+    this.skills = skills;
   }
 
   run({ challengesAnswers, stepIndex }) {
@@ -14,6 +15,7 @@ export class AssessmentSimulatorSingleMeasureStrategy {
       assessmentAnswers: challengesAnswers,
       challenges: this.challenges,
       initialCapacity: this.initialCapacity,
+      skills: this.skills,
     });
 
     const nextChallenge = this.pickChallenge({ possibleChallenges });

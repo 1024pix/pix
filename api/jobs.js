@@ -2,6 +2,7 @@ import { certificationEvaluationJobControllers } from './src/certification/evalu
 import { certificationResultsJobControllers } from './src/certification/results/jobs.js';
 import { certificationSessionManagementJobControllers } from './src/certification/session-management/jobs.js';
 import { dbHistoryJobControllers } from './src/db-history/jobs.js';
+import { evaluationJobControllers } from './src/evaluation/jobs.js';
 import { identityAccessManagementJobControllers } from './src/identity-access-management/jobs.js';
 import { learningContentJobControllers } from './src/learning-content/jobs.js';
 import { legalDocumentsJobControllers } from './src/legal-documents/jobs.js';
@@ -23,6 +24,7 @@ export const jobControllersByContext = {
   'certification/session-management': certificationSessionManagementJobControllers,
   'certification/results': certificationResultsJobControllers,
   'db-history': dbHistoryJobControllers,
+  evaluation: evaluationJobControllers,
   'identity-access-management': identityAccessManagementJobControllers,
   'learning-content': learningContentJobControllers,
   'legal-documents': legalDocumentsJobControllers,

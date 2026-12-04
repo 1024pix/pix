@@ -12,7 +12,7 @@ class CampaignAssessment {
     this.method = Assessment.methods.SMART_RANDOM;
     this.hasOngoingChallengeLiveAlert = false;
     this.hasOngoingCompanionLiveAlert = false;
-    this.hasCheckpoints = assessment.campaign?.isAssessment ?? false;
+    this.hasCheckpoints = (assessment.campaign?.isAssessment && !assessment.isIRT()) ?? false;
     this.showChallengeStepper = assessment.campaign?.isAssessment ?? false;
     this.showGlobalProgression = assessment.campaign?.isExam ?? false;
     this.showLevelup = assessment.campaign?.isAssessment ?? false;

@@ -150,6 +150,7 @@ describe('Unit | Domain | Models | Assessment', function () {
       // then
       expect(isForCampaign).to.be.true;
     });
+
     it('should return true when the assessment is for a CAMPAIGN and linked to a participation', function () {
       // given
       const assessment = new Assessment({

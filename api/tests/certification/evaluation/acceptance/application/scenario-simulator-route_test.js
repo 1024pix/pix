@@ -268,6 +268,54 @@ describe('Acceptance | Controller | scenario-simulator-controller', function () 
       });
     });
 
+    describe('when the skillIds parameter is given', function () {
+      it('should only pick challenges from the skill list at configured positions', async function () {
+        // given
+        const { id: adminId } = databaseBuilder.factory.buildUser.withRole({ role: SUPER_ADMIN });
+        const version = domainBuilder.certification.configuration
+          .versionBuilder()
+          .withParameters({
+            scope: SCOPES.CORE,
+            tubeIds: ['tubeA'],
+            challengesConfiguration: {
+              maximumAssessmentLength: 2,
+              challengesBetweenSameCompetence: 2,
+              limitToOneQuestionPerTube: false,
+              enablePassageByAllCompetences: false,
+              variationPercent: 0.5,
+              defaultCandidateCapacity: -3,
+              defaultProbabilityToPickChallenge: 51,
+              questionNumberToPickFromSkillList: [1],
+            },
+          })
+          .insertToDB({ databaseBuilder });
+
+        for (const challengeId of ['challenge1', 'challenge2', 'challenge3', 'challenge4', 'challenge5', 'challenge6']) {
+          databaseBuilder.factory.buildCertificationFrameworksChallenge({
+            challengeId,
+            versionId: version.id,
+          });
+        }
+        await databaseBuilder.commit();
+
+        options.headers = generateAuthenticatedUserRequestHeaders({ userId: adminId });
+        options.payload = {
+          capacity: 4.5,
+          locale: 'fr-fr',
+          versionId: version.id,
+          skillIds: ['skill1', 'skill2'],
+        };
+
+        // when
+        const response = await server.inject(options);
+
+        // then
+        expect(response).to.have.property('statusCode', 200);
+        const parsedResponse = parseNDJSON(response.result);
+        expect(['challenge1', 'challenge2']).to.include(parsedResponse[0].simulationReport[0].challengeId);
+      });
+    });
+
     describe('when there is no connected user', function () {
       it('should return status code 401', async function () {
         // given

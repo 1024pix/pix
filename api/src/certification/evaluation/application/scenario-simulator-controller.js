@@ -27,6 +27,7 @@ async function simulateFlashAssessmentScenario(
     locale,
     stopAtChallenge,
     versionId,
+    skillIds,
   } = request.payload;
 
   const pickAnswerStatus = dependencies.pickAnswerStatusService.pickAnswerStatusForCapacity(capacity);
@@ -44,6 +45,7 @@ async function simulateFlashAssessmentScenario(
         accessibilityAdjustmentNeeded,
         stopAtChallenge,
         versionId,
+        skillIds,
       };
       Object.keys(usecaseParams).forEach((key) => usecaseParams[key] === undefined && delete usecaseParams[key]);
 
