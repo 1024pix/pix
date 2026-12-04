@@ -707,6 +707,7 @@ describe('Acceptance | Controller | assessment-controller', function () {
               locale: FRENCH_FRANCE,
               correlationContext: {
                 jobId: null,
+                handlerName: null,
                 scriptId: null,
                 user_id: certifiableUserId,
                 request_id: sinon.match.string,
