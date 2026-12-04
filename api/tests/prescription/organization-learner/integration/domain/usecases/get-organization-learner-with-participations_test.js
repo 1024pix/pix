@@ -13,9 +13,9 @@ import * as stageAcquisitionComparisonService from '../../../../../../src/prescr
 import * as stageAcquisitionRepository from '../../../../../../src/prescription/stages/infrastructure/repositories/stage-acquisition-repository.js';
 import * as stageRepository from '../../../../../../src/prescription/stages/infrastructure/repositories/stage-repository.js';
 import {
-  OrganizationLearnerParticipationStatuses,
-  OrganizationLearnerParticipationTypes,
-} from '../../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+} from '../../../../../../src/quest/domain/constants.js';
 import * as organizationRepository from '../../../../../../src/shared/infrastructure/repositories/organization-repository.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 
@@ -28,8 +28,8 @@ describe('Integration | UseCases | get-organization-learner-with-participations'
 
     const combinedCourseId = databaseBuilder.factory.buildCombinedCourse().id;
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       organizationLearnerId,
       combinedCourseId,
     });

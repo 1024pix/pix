@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { config } from '../../../../config/config.js';
 import { DeleteInactiveLearnersSinceDateFromNetworkScript } from '../../../../src/prescription/scripts/delete-inactive-learners-since-date-from-network.js';
-import { OrganizationLearnerParticipationStatuses } from '../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+import { ORGANIZATION_LEARNER_PARTICIPATION_STATUSES } from '../../../../src/quest/domain/constants.js';
 import { databaseBuilder, knex } from '../../../tooling/databases.js';
 import { catchErr } from '../../../tooling/test-utils/error.ts';
 
@@ -452,12 +452,12 @@ describe('Script | Prod | Delete Inactive Learners Since Date From Network', fun
         databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
           combinedCourseId,
           organizationLearnerId: learnerWithCombinedCourseParticipation.id,
-          status: OrganizationLearnerParticipationStatuses.COMPLETED,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
         });
         databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
           combinedCourseId,
           organizationLearnerId: learnerWithCombinedCourseParticipation.id,
-          status: OrganizationLearnerParticipationStatuses.STARTED,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         });
 
         await databaseBuilder.commit();
@@ -570,7 +570,7 @@ describe('Script | Prod | Delete Inactive Learners Since Date From Network', fun
         databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
           combinedCourseId,
           organizationLearnerId: learnerWithCombinedCourseParticipation.id,
-          status: OrganizationLearnerParticipationStatuses.STARTED,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         });
 
         databaseBuilder.factory.buildOrganizationLearner({
@@ -626,12 +626,12 @@ describe('Script | Prod | Delete Inactive Learners Since Date From Network', fun
         databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
           combinedCourseId,
           organizationLearnerId: learnerWithCombinedCourseParticipation.id,
-          status: OrganizationLearnerParticipationStatuses.COMPLETED,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
         });
         databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
           combinedCourseId,
           organizationLearnerId: learnerWithCombinedCourseParticipation.id,
-          status: OrganizationLearnerParticipationStatuses.STARTED,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         });
 
         await databaseBuilder.commit();
@@ -884,7 +884,7 @@ describe('Script | Prod | Delete Inactive Learners Since Date From Network', fun
         databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
           combinedCourseId,
           organizationLearnerId: inactiveLearnerWithCampaignParticipation.id,
-          status: OrganizationLearnerParticipationStatuses.COMPLETED,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
         });
 
         const inactiveLearner = databaseBuilder.factory.buildOrganizationLearner({
@@ -894,7 +894,7 @@ describe('Script | Prod | Delete Inactive Learners Since Date From Network', fun
         databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
           combinedCourseId,
           organizationLearnerId: inactiveLearner.id,
-          status: OrganizationLearnerParticipationStatuses.STARTED,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         });
 
         await databaseBuilder.commit();

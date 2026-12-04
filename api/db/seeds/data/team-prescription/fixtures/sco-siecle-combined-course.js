@@ -1,8 +1,7 @@
 import { faker } from '@faker-js/faker';
 
 import { CampaignParticipationStatuses } from '../../../../../src/prescription/shared/domain/constants.ts';
-import { REWARD_TYPES } from '../../../../../src/quest/domain/constants.js';
-import { OrganizationLearnerParticipationStatuses } from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+import { ORGANIZATION_LEARNER_PARTICIPATION_STATUSES, REWARD_TYPES } from '../../../../../src/quest/domain/constants.js';
 import { SCO_MANAGING_ORGANIZATION_ID } from '../../common/constants.js';
 import { CAMPAIGN_SCO_COMBINED_COURSE_ID, SIXTH_GRADE_REWARD_ID } from '../constants.js';
 
@@ -49,7 +48,7 @@ export const SCO_SIECLE_COMBINED_COURSE = {
       division: '6ème',
       nationalStudentId: '123456789KF',
       group: null,
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       campaignStatus: CampaignParticipationStatuses.SHARED,
       masteryRate: faker.number.float({ min: 0, max: 1 }),
     },
@@ -60,7 +59,7 @@ export const SCO_SIECLE_COMBINED_COURSE = {
       division: '6ème',
       nationalStudentId: '123456789LS',
       group: null,
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       campaignStatus: CampaignParticipationStatuses.SHARED,
       masteryRate: faker.number.float({ min: 0, max: 1 }),
     },
@@ -71,7 +70,7 @@ export const SCO_SIECLE_COMBINED_COURSE = {
       division: '5ème',
       nationalStudentId: '123456789MX',
       group: null,
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       campaignStatus: CampaignParticipationStatuses.SHARED,
       masteryRate: faker.number.float({ min: 0, max: 1 }),
     },

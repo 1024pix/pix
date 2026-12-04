@@ -1,12 +1,12 @@
 import _ from 'lodash';
 
-import { OrganizationLearnerParticipationTypes } from '../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+import { ORGANIZATION_LEARNER_PARTICIPATION_TYPES } from '../../../src/quest/domain/constants.js';
 import { databaseBuffer } from '../database-buffer.ts';
 import { buildOrganizationLearner } from './prescription/organization-learners/build-organization-learner.js';
 
 const buildOrganizationLearnerParticipation = function ({
   id = databaseBuffer.getNextId(),
-  type = OrganizationLearnerParticipationTypes.PASSAGE,
+  type = ORGANIZATION_LEARNER_PARTICIPATION_TYPES.PASSAGE,
   createdAt = new Date(),
   updatedAt = new Date(),
   completedAt = null,
@@ -56,7 +56,7 @@ buildOrganizationLearnerParticipation.ofTypePassage = function buildOrganization
 
   const values = {
     id,
-    type: OrganizationLearnerParticipationTypes.PASSAGE,
+    type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.PASSAGE,
     createdAt,
     updatedAt,
     completedAt,
@@ -93,7 +93,7 @@ buildOrganizationLearnerParticipation.ofTypeCombinedCourse =
 
     const values = {
       id,
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
       createdAt,
       updatedAt,
       completedAt,

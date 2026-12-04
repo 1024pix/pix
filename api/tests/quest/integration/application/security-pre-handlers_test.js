@@ -7,9 +7,9 @@ import {
   checkParticipationBelongsToCombinedCourse,
 } from '../../../../src/quest/application/security-pre-handlers.js';
 import {
-  OrganizationLearnerParticipationStatuses,
-  OrganizationLearnerParticipationTypes,
-} from '../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+} from '../../../../src/quest/domain/constants.js';
 import { ORGANIZATION_FEATURE } from '../../../../src/shared/constants.js';
 import { databaseBuilder } from '../../../tooling/databases.js';
 import { HttpTestServer } from '../../../tooling/server/http-test-server.js';
@@ -121,8 +121,8 @@ describe('Quest | Integration | Application | SecurityPreHandlers', function () 
       const { id: combinedCourseId } = databaseBuilder.factory.buildCombinedCourse();
       const { id: participationId } = databaseBuilder.factory.buildOrganizationLearnerParticipation({
         combinedCourseId,
-        type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       });
       await databaseBuilder.commit();
 
@@ -142,8 +142,8 @@ describe('Quest | Integration | Application | SecurityPreHandlers', function () 
       // given
       const { id: combinedCourseId } = databaseBuilder.factory.buildCombinedCourse();
       const { id: participationId } = databaseBuilder.factory.buildOrganizationLearnerParticipation({
-        type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
       });
       await databaseBuilder.commit();
 

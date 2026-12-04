@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { OrganizationLearnerParticipationStatuses } from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+import { ORGANIZATION_LEARNER_PARTICIPATION_STATUSES } from '../../../../../src/quest/domain/constants.js';
 import { usecases } from '../../../../../src/quest/domain/usecases/index.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
@@ -33,7 +33,7 @@ describe('Integration | Combined course | Domain | UseCases | start-combined-cou
 
       expect(participation.referenceId).to.equal(combinedCourseId.toString());
       expect(participation.organizationLearnerId).to.deep.equal(organizationLearner.id);
-      expect(participation.status).to.deep.equal(OrganizationLearnerParticipationStatuses.STARTED);
+      expect(participation.status).to.deep.equal(ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED);
     });
     describe('when organization learner does not exist', function () {
       it('should also create organization learner', async function () {

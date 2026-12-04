@@ -1,8 +1,7 @@
 import { expect } from 'chai';
 
 import { CampaignParticipationStatuses } from '../../../../../src/prescription/shared/domain/constants.ts';
-import { COMBINED_COURSE_ITEM_TYPES } from '../../../../../src/quest/domain/constants.js';
-import { OrganizationLearnerParticipationStatuses } from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+import { COMBINED_COURSE_ITEM_TYPES, ORGANIZATION_LEARNER_PARTICIPATION_STATUSES } from '../../../../../src/quest/domain/constants.js';
 import { combinedCourseParticipationDetailSerializer } from '../../../../../src/quest/infrastructure/serializers/combined-course-participation-detail-serializer.js';
 
 describe('CombinedCourseParticipationSerializer', function () {
@@ -30,7 +29,7 @@ describe('CombinedCourseParticipationSerializer', function () {
           id: 3,
           title: 'Module 1',
           type: COMBINED_COURSE_ITEM_TYPES.MODULE,
-          participationStatus: OrganizationLearnerParticipationStatuses.STARTED,
+          participationStatus: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
           isCompleted: false,
           isLocked: false,
         },
@@ -38,7 +37,7 @@ describe('CombinedCourseParticipationSerializer', function () {
           id: 4,
           title: 'Module 2',
           type: COMBINED_COURSE_ITEM_TYPES.MODULE,
-          participationStatus: OrganizationLearnerParticipationStatuses.NOT_STARTED,
+          participationStatus: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.NOT_STARTED,
           isCompleted: false,
           isLocked: true,
         },
@@ -104,7 +103,7 @@ describe('CombinedCourseParticipationSerializer', function () {
           attributes: {
             'is-completed': false,
             'is-locked': false,
-            'participation-status': OrganizationLearnerParticipationStatuses.STARTED,
+            'participation-status': ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
             title: 'Module 1',
             type: COMBINED_COURSE_ITEM_TYPES.MODULE,
           },
@@ -115,7 +114,7 @@ describe('CombinedCourseParticipationSerializer', function () {
           attributes: {
             'is-completed': false,
             'is-locked': true,
-            'participation-status': OrganizationLearnerParticipationStatuses.NOT_STARTED,
+            'participation-status': ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.NOT_STARTED,
             title: 'Module 2',
             type: COMBINED_COURSE_ITEM_TYPES.MODULE,
           },
