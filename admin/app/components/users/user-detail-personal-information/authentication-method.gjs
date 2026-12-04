@@ -1,4 +1,4 @@
-import { PixButton, PixIcon } from '@1024pix/nebulix-ember';
+import { PixButton } from '@1024pix/nebulix-ember';
 import { fn } from '@ember/helper';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
@@ -97,20 +97,25 @@ export default class AuthenticationMethod extends Component {
   }
 
   get userOidcAuthenticationMethods() {
-    return this.oidcIdentityProviders.list.map((oidcIdentityProvider) => {
-      const userHasThisOidcAuthenticationMethod = this.authenticationMethods.some(
-        (authenticationMethod) => authenticationMethod.identityProvider === oidcIdentityProvider.code,
-      );
+    const authenticationMethodsList = this.authenticationMethods
+      .filter(
+        (authenticationMethod) =>
+          authenticationMethod.identityProvider != 'PIX' && authenticationMethod.identityProvider != 'GAR',
+      )
+      .map((authenticationMethod) => {
+        const authenticationName =
+          this.oidcIdentityProviders.findByCode(authenticationMethod.identityProvider)?.organizationName ??
+          authenticationMethod.identityProvider;
 
-      return {
-        code: oidcIdentityProvider.code,
-        name: oidcIdentityProvider.contextualizedName,
-        userHasThisOidcAuthenticationMethod,
-        canBeRemovedFromUserAuthenticationMethods:
-          userHasThisOidcAuthenticationMethod && this._hasMultipleAuthenticationMethods(),
-        canBeReassignedToAnotherUser: userHasThisOidcAuthenticationMethod,
-      };
-    });
+        return {
+          code: authenticationMethod.identityProvider,
+          name: authenticationName,
+          canBeRemovedFromUserAuthenticationMethods: this._hasMultipleAuthenticationMethods(),
+          canBeReassignedToAnotherUser: true,
+        };
+      });
+
+    return authenticationMethodsList.sort((a, b) => a.name.localeCompare(b.name));
   }
 
   get pixLastLoggedAtAuthenticationMethod() {
@@ -254,148 +259,78 @@ export default class AuthenticationMethod extends Component {
       <caption class="authentication-method-table__caption">Méthodes de connexion</caption>
 
       <tbody>
-        <tr>
-          <td class="authentication-method-table__name-column">Adresse e-mail</td>
-          <td>
-            {{#if this.hasEmailAuthenticationMethod}}
-              <PixIcon
-                @name="checkCircle"
-                @plainIcon={{true}}
-                @ariaHidden={{false}}
-                aria-label="L'utilisateur a une méthode de connexion avec adresse e-mail"
-                class="authentication-method-table__check"
-              />
-
-            {{else}}
-              <PixIcon
-                @name="cancel"
-                @plainIcon={{true}}
-                @ariaHidden={{false}}
-                aria-label="L'utilisateur n'a pas de méthode de connexion avec adresse e-mail"
-                class="authentication-method-table__uncheck"
-              />
-            {{/if}}
-          </td>
-          <td>{{this.pixLastLoggedAtAuthenticationMethod}}</td>
-          <td>
-            {{#if this.accessControl.hasAccessToUsersActionsScope}}
-              {{#if this.isAllowedToRemoveEmailAuthenticationMethod}}
-                <PixButton
-                  class="user-authentication-method__remove-button"
-                  @size="small"
-                  @variant="error"
-                  @triggerAction={{fn @toggleDisplayRemoveAuthenticationMethodModal this.emailAuthenticationMethod}}
-                >Supprimer</PixButton>
-              {{/if}}
-              {{#if this.isAllowedToAddEmailAuthenticationMethod}}
-                <PixButton @triggerAction={{this.toggleAddAuthenticationMethodModal}} @size="small">
-                  Ajouter une adresse e-mail
-                </PixButton>
-              {{/if}}
-            {{/if}}
-          </td>
-        </tr>
-
-        <tr>
-          <td class="authentication-method-table__name-column">Identifiant</td>
-          <td>
-            {{#if this.hasUsernameAuthenticationMethod}}
-              <PixIcon
-                @name="checkCircle"
-                @plainIcon={{true}}
-                @ariaHidden={{false}}
-                aria-label="L'utilisateur a une méthode de connexion avec identifiant"
-                class="authentication-method-table__check"
-              />
-            {{else}}
-              <PixIcon
-                @name="cancel"
-                @plainIcon={{true}}
-                @ariaHidden={{false}}
-                aria-label="L'utilisateur n'a pas de méthode de connexion avec identifiant"
-                class="authentication-method-table__uncheck"
-              />
-            {{/if}}
-          </td>
-          <td>{{this.pixLastLoggedAtAuthenticationMethod}}</td>
-          <td>
-            {{#if this.accessControl.hasAccessToUsersActionsScope}}
-              {{#if this.isAllowedToRemoveUsernameAuthenticationMethod}}
-                <PixButton
-                  class="user-authentication-method__remove-button"
-                  @size="small"
-                  @variant="error"
-                  @triggerAction={{fn @toggleDisplayRemoveAuthenticationMethodModal this.userNameAuthenticationMethod}}
-                >Supprimer</PixButton>
-              {{/if}}
-            {{/if}}
-          </td>
-        </tr>
-
-        <tr>
-          <td class="authentication-method-table__name-column">Médiacentre</td>
-          <td>
-            {{#if this.hasGarAuthenticationMethod}}
-              <PixIcon
-                @name="checkCircle"
-                @plainIcon={{true}}
-                @ariaHidden={{false}}
-                aria-label="L'utilisateur a une méthode de connexion Médiacentre"
-                class="authentication-method-table__check"
-              />
-            {{else}}
-              <PixIcon
-                @name="cancel"
-                @plainIcon={{true}}
-                @ariaHidden={{false}}
-                aria-label="L'utilisateur n'a pas de méthode de connexion Médiacentre"
-                class="authentication-method-table__uncheck"
-              />
-            {{/if}}
-          </td>
-          <td>{{this.garLastLoggedAtAuthenticationMethod}}</td>
-          <td class="authentication-method-table__actions-column">
-            {{#if this.accessControl.hasAccessToUsersActionsScope}}
-              <div>
-                {{#if this.isAllowedToRemoveGarAuthenticationMethod}}
+        {{#if this.hasEmailAuthenticationMethod}}
+          <tr>
+            <td class="authentication-method-table__name-column">Adresse e-mail</td>
+            <td>{{this.pixLastLoggedAtAuthenticationMethod}}</td>
+            <td>
+              {{#if this.accessControl.hasAccessToUsersActionsScope}}
+                {{#if this.isAllowedToRemoveEmailAuthenticationMethod}}
                   <PixButton
+                    class="user-authentication-method__remove-button"
                     @size="small"
                     @variant="error"
-                    @triggerAction={{fn @toggleDisplayRemoveAuthenticationMethodModal this.garAuthenticationMethod}}
+                    @triggerAction={{fn @toggleDisplayRemoveAuthenticationMethodModal this.emailAuthenticationMethod}}
                   >Supprimer</PixButton>
                 {{/if}}
-                {{#if this.hasGarAuthenticationMethod}}
+                {{#if this.isAllowedToAddEmailAuthenticationMethod}}
+                  <PixButton @triggerAction={{this.toggleAddAuthenticationMethodModal}} @size="small">
+                    Ajouter une adresse e-mail
+                  </PixButton>
+                {{/if}}
+              {{/if}}
+            </td>
+          </tr>
+        {{/if}}
+        {{#if this.hasUsernameAuthenticationMethod}}
+          <tr>
+            <td class="authentication-method-table__name-column">Identifiant</td>
+            <td>{{this.pixLastLoggedAtAuthenticationMethod}}</td>
+            <td>
+              {{#if this.accessControl.hasAccessToUsersActionsScope}}
+                {{#if this.isAllowedToRemoveUsernameAuthenticationMethod}}
+                  <PixButton
+                    class="user-authentication-method__remove-button"
+                    @size="small"
+                    @variant="error"
+                    @triggerAction={{fn
+                      @toggleDisplayRemoveAuthenticationMethodModal
+                      this.userNameAuthenticationMethod
+                    }}
+                  >Supprimer</PixButton>
+                {{/if}}
+              {{/if}}
+            </td>
+          </tr>
+        {{/if}}
+        {{#if this.hasGarAuthenticationMethod}}
+          <tr>
+            <td class="authentication-method-table__name-column">Médiacentre</td>
+            <td>{{this.garLastLoggedAtAuthenticationMethod}}</td>
+            <td class="authentication-method-table__actions-column">
+              {{#if this.accessControl.hasAccessToUsersActionsScope}}
+                <div>
+                  {{#if this.isAllowedToRemoveGarAuthenticationMethod}}
+                    <PixButton
+                      @size="small"
+                      @variant="error"
+                      @triggerAction={{fn @toggleDisplayRemoveAuthenticationMethodModal this.garAuthenticationMethod}}
+                    >Supprimer</PixButton>
+                  {{/if}}
+
                   <PixButton @triggerAction={{this.toggleReassignGarAuthenticationMethodModal}} @size="small">
                     Déplacer cette méthode de connexion
                   </PixButton>
-                {{/if}}
-              </div>
-            {{/if}}
-          </td>
-        </tr>
 
-        {{#each this.userOidcAuthenticationMethods as |userOidcAuthenticationMethod|}}
-          <tr>
-            <td class="authentication-method-table__name-column">{{userOidcAuthenticationMethod.name}}</td>
-            <td>
-              {{#if userOidcAuthenticationMethod.userHasThisOidcAuthenticationMethod}}
-                <PixIcon
-                  @name="checkCircle"
-                  @plainIcon={{true}}
-                  @ariaHidden={{false}}
-                  aria-label="L'utilisateur a une méthode de connexion {{userOidcAuthenticationMethod.name}}"
-                  class="authentication-method-table__check"
-                />
-              {{else}}
-                <PixIcon
-                  @name="cancel"
-                  @plainIcon={{true}}
-                  @ariaHidden={{false}}
-                  aria-label="L'utilisateur n'a pas de méthode de connexion {{userOidcAuthenticationMethod.name}}"
-                  class="authentication-method-table__uncheck"
-                />
+                </div>
               {{/if}}
             </td>
+          </tr>
+        {{/if}}
+        {{#each this.userOidcAuthenticationMethods as |userOidcAuthenticationMethod|}}
+
+          <tr>
+            <td class="authentication-method-table__name-column">{{userOidcAuthenticationMethod.name}}</td>
             <td>{{this.oidcLastLoggedAtAuthenticationMethod userOidcAuthenticationMethod}}</td>
             <td class="authentication-method-table__actions-column">
               {{#if this.accessControl.hasAccessToUsersActionsScope}}
@@ -423,6 +358,7 @@ export default class AuthenticationMethod extends Component {
               {{/if}}
             </td>
           </tr>
+
         {{/each}}
       </tbody>
     </table>
