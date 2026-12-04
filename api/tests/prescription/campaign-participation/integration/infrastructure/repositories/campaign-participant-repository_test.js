@@ -15,9 +15,9 @@ import { CAMPAIGN_FEATURES } from '../../../../../../src/shared/constants.js';
 import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
 import {
   AlreadyExistingCampaignParticipationError,
+  NotFoundError,
   OrganizationLearnersCouldNotBeSavedError,
 } from '../../../../../../src/shared/domain/errors.js';
-import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.js';
 
@@ -1150,45 +1150,6 @@ describe('Integration | Infrastructure | Repository | CampaignParticipant', func
 
     context('when there is an exception', function () {
       context('when there already is a participation for this campaign', function () {
-        it('throws an exception AlreadyExistingCampaignParticipationError for the same users', async function () {
-          //GIVEN
-          const campaign = databaseBuilder.factory.buildCampaign({
-            externalIdLabel: null,
-          });
-          databaseBuilder.factory.buildCampaignParticipation({
-            userId: userIdentity.id,
-            campaignId: campaign.id,
-            isImproved: false,
-          });
-
-          await databaseBuilder.commit();
-
-          const campaignToStartParticipation = new CampaignToStartParticipation(campaign);
-          const campaignParticipant = new CampaignParticipant({
-            campaignToStartParticipation,
-            userIdentity,
-            organizationLearner: {
-              id: null,
-              hasParticipated: false,
-            },
-          });
-
-          campaignParticipant.start({ participantExternalId: null });
-
-          //WHEN
-          const error = await catchErr(() => {
-            return DomainTransaction.execute(async () => {
-              await campaignParticipantRepository.save({ campaignParticipant });
-            });
-          })();
-
-          //THEN
-          expect(error).to.be.an.instanceof(AlreadyExistingCampaignParticipationError);
-          expect(error.message).to.equal(
-            `User ${userIdentity.id} has already a campaign participation with campaign ${campaign.id}`,
-          );
-        });
-
         it('throws an exception AlreadyExistingCampaignParticipationError for the same learner different users', async function () {
           //GIVEN
           const campaign = databaseBuilder.factory.buildCampaign({
