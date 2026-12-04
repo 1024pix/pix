@@ -63,11 +63,40 @@ describe('Unit | Infrastructure | FeatureToggles | FeatureTogglesClient', functi
       await featureToggles.init(newConfig);
 
       // then
-      const keys = await storage.keys('*');
-      expect(keys).to.deep.equal(['myToggle1', 'myToggle4', '_config']);
+      expect(await storage.get('myToggle2')).to.not.exist;
+      expect(await storage.get('myToggle3')).to.not.exist;
+      expect(await storage.get('myToggle4')).to.equal(1);
+      expect(await storage.get('_config')).to.deep.equal(newConfig);
 
       const all = await featureToggles.all();
       expect(all).to.deep.equal({ myToggle1: false, myToggle4: 1 });
+    });
+
+    it('keeps values already stored when initialized again', async function () {
+      // given
+      const featureToggles = new FeatureTogglesClient(storage, undefined, topic);
+      await featureToggles.init(config);
+      await featureToggles.set('myToggle1', true);
+      await featureToggles.set('myToggle3', 'bar');
+
+      // when
+      await featureToggles.init(config);
+
+      // then
+      const all = await featureToggles.all();
+      expect(all).to.deep.equal({ myToggle1: true, myToggle2: true, myToggle3: 'bar' });
+    });
+
+    it('does not delete any key when no previous configuration is stored', async function () {
+      // given
+      await storage.save({ key: 'unknownToggle', value: true });
+      const featureToggles = new FeatureTogglesClient(storage, undefined, topic);
+
+      // when
+      await featureToggles.init(config);
+
+      // then
+      expect(await storage.get('unknownToggle')).to.equal(true);
     });
 
     it('throws an error when config is invalid', async function () {
