@@ -30,6 +30,14 @@ const getById = async ({ id }) => {
   return _toDomain(combinedCourse);
 };
 
+const findByIds = async ({ ids }) => {
+  const knexConn = DomainTransaction.getConnection();
+
+  const combinedCourses = await _baseQuery(knexConn).whereIn('combined_courses.id', ids);
+
+  return combinedCourses.map((combinedCourse) => _toDTO(combinedCourse));
+};
+
 const findByOrganizationId = async ({ organizationId, page, size }) => {
   const knexConn = DomainTransaction.getConnection();
 
@@ -219,6 +227,7 @@ const _toDomain = ({
 export {
   deleteCombinedCourses,
   findByCampaignId,
+  findByIds,
   findByModuleIdAndOrganizationIds,
   findByOrganizationId,
   getByCode,
