@@ -94,11 +94,6 @@ class InMemoryKeyValueStorage extends KeyValueStorage {
     fields.forEach((field) => hash.delete(field));
   }
 
-  keys(pattern) {
-    const regex = new RegExp(`^${pattern.replace(/\*/g, '.*')}$`);
-    return Array.from(this.#store.keys()).filter((key) => regex.test(key));
-  }
-
   async flushAll() {
     this.#store.clear();
   }

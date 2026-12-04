@@ -65,10 +65,6 @@ class KeyValueStorage {
     throw new Error('Method hdel(key, ...fields) must be overridden');
   }
 
-  async keys(/* pattern */) {
-    throw new Error('Method #keys(pattern) must be overridden');
-  }
-
   async flushAll() {
     throw new Error('Method #flushAll() must be overridden');
   }
@@ -140,11 +136,6 @@ class KeyValueStorage {
 
       hdel(key, ...fields) {
         return storage.hdel(prefix + key, ...fields);
-      },
-
-      async keys(pattern) {
-        const keys = await storage.keys(prefix + pattern);
-        return keys.map((key) => key.slice(prefix.length));
       },
 
       flushAll() {

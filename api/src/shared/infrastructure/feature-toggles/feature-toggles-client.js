@@ -3,6 +3,8 @@ import Joi from 'joi';
 import { getTopic } from '../pubsub.js';
 import { child } from '../utils/logger.js';
 
+const CONFIG_KEY = '_config';
+
 const logger = child('feature-toggles', { event: 'feature-toggles' });
 
 const ConfigSchema = Joi.object().pattern(
@@ -58,21 +60,22 @@ export class FeatureTogglesClient {
     Joi.assert(config, ConfigSchema);
     this.config = config;
 
-    const currentStoredKeys = await this.storage.keys('*');
-    for (const key of currentStoredKeys) {
+    const previousConfig = (await this.storage.get(CONFIG_KEY)) ?? {};
+    for (const key of Object.keys(previousConfig)) {
       if (!this.config[key]) {
         await this.storage.delete(key);
       }
     }
 
     for (const [key, featureToggle] of Object.entries(this.config)) {
-      if (!currentStoredKeys.includes(key)) {
+      const currentValue = await this.storage.get(key);
+      if (currentValue == null) {
         const defaultValue = this.#getFeatureToggleDefaultValue(featureToggle);
         await this.storage.save({ key, value: defaultValue });
       }
     }
 
-    await this.storage.save({ key: '_config', value: this.config });
+    await this.storage.save({ key: CONFIG_KEY, value: this.config });
 
     this.#topic.subscribe(async (message) => this.#onMessage(message));
 

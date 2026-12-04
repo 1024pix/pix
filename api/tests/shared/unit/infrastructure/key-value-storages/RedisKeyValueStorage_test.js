@@ -24,7 +24,6 @@ describe('Unit | Infrastructure | key-value-storage | RedisKeyValueStorage', fun
       hkeys: sinon.stub(),
       hgetall: sinon.stub(),
       hdel: sinon.stub(),
-      keys: sinon.stub(),
     };
 
     sinon.stub(RedisKeyValueStorage, 'createClient').withArgs(REDIS_URL, 'some-prefix:').returns(clientStub);
@@ -325,21 +324,6 @@ describe('Unit | Infrastructure | key-value-storage | RedisKeyValueStorage', fun
 
       // then
       expect(clientStub.hdel).to.have.been.calledWith(key, ...fields);
-    });
-  });
-
-  describe('#keys', function () {
-    it('should call client keys and return matching keys', async function () {
-      // given
-      const pattern = 'prefix:*';
-      clientStub.keys.withArgs(pattern).resolves(['some-prefix:key1', 'some-prefix:key2']);
-      const redisKeyValueStorage = new RedisKeyValueStorage(REDIS_URL, 'some-prefix:');
-
-      // when
-      const actualKeys = await redisKeyValueStorage.keys(pattern);
-
-      // then
-      expect(actualKeys).to.deep.equal(['key1', 'key2']);
     });
   });
 });

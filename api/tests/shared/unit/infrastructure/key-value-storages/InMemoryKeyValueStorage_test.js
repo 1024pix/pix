@@ -313,34 +313,4 @@ describe('Unit | Infrastructure | key-value-storage | InMemoryKeyValueStorage', 
       });
     });
   });
-
-  describe('#keys', function () {
-    it('should return matching keys', async function () {
-      // given
-      store.set('prefix:key1', true);
-      store.set('prefix:key2', true);
-      store.set('prefix:key3', true);
-      store.set('otherprefix:key4', true);
-
-      // when
-      const values = inMemoryKeyValueStorage.keys('prefix:*');
-
-      // then
-      expect(values).to.deep.equal(['prefix:key1', 'prefix:key2', 'prefix:key3']);
-    });
-
-    it('should return matching keys for all keys', async function () {
-      // given
-      store.set('prefix:key1', true);
-      store.set('prefix:key2', true);
-      store.set('prefix:key3', true);
-      store.set('otherprefix:key4', true);
-
-      // when
-      const values = await inMemoryKeyValueStorage.keys('*');
-
-      // then
-      expect(values).to.deep.equal(['prefix:key1', 'prefix:key2', 'prefix:key3', 'otherprefix:key4']);
-    });
-  });
 });
