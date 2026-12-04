@@ -296,6 +296,8 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
 
       // then
       assert.dom(screen.queryByRole('button', { name: 'Je ne sais pas' })).doesNotExist();
+      const proposalButtons = screen.getAllByRole('button');
+      assert.strictEqual(proposalButtons.length, 4);
     });
   });
 
@@ -311,6 +313,8 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
 
       // then
       assert.dom(screen.queryByRole('button', { name: 'Je ne sais pas' })).doesNotExist();
+      const proposalButtons = screen.getAllByRole('button');
+      assert.strictEqual(proposalButtons.length, 4);
     });
   });
 });

@@ -21,7 +21,7 @@ export default class ModuleQcuDiscovery extends ModuleElement {
   @service intl;
 
   get selectedProposal() {
-    return this.proposals().find((proposal) => proposal.id === this.selectedProposalId);
+    return this.proposals.find((proposal) => proposal.id === this.selectedProposalId);
   }
 
   get selectedProposalFeedback() {
@@ -72,8 +72,7 @@ export default class ModuleQcuDiscovery extends ModuleElement {
     return Boolean(this.element.neutralFeedback?.diagnosis?.trim());
   }
 
-  @action
-  proposals() {
+  get proposals() {
     const proposals = this.element.proposals;
     if (!this.hasNeutralFeedback) {
       return proposals;
@@ -100,7 +99,7 @@ export default class ModuleQcuDiscovery extends ModuleElement {
           {{t "pages.modulix.qcuDiscovery.direction"}}
         </p>
         <div class="element-qcu-discovery__{{this.proposalsStyle}}">
-          {{#each (this.proposals) as |proposal|}}
+          {{#each this.proposals as |proposal|}}
             <ProposalButton
               @proposal={{proposal}}
               @isDisabled={{this.isAnswered}}
