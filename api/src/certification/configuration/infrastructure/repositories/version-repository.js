@@ -3,8 +3,8 @@
  * @typedef {typeof import("../../../shared/domain/models/Scopes.js").SCOPES} SCOPES
  * @typedef {import("../../../../shared/domain/models/Challenge.js").Challenge} Challenge
  */
+import { FlashAssessmentAlgorithmConfiguration } from '../../../../irt-engine/domain/models/FlashAssessmentAlgorithmConfiguration.ts';
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
-import { FlashAssessmentAlgorithmConfiguration } from '../../../shared/domain/models/FlashAssessmentAlgorithmConfiguration.js';
 import { Version, VERSION_STATUSES } from '../../domain/models/Version.js';
 
 /**

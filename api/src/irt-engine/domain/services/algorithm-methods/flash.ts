@@ -1,9 +1,7 @@
-/**
- * @typedef {import('../../models/CalibratedChallenge.js').CalibratedChallenge} CalibratedChallenge
- * @typedef {import('../../../../../evaluation/domain/models/Answer.js').Answer} Answer
- */
-
-import { logger } from '../../../../../shared/infrastructure/utils/logger.js';
+import { logger } from '../../../../shared/infrastructure/utils/logger.js';
+import type { Answer } from '../../models/Answer.ts';
+import type { Challenge } from '../../models/Challenge.ts';
+import type { Skill } from '../../models/Skill.ts';
 
 const DEFAULT_CAPACITY = 0;
 const START_OF_SAMPLES = -9;
@@ -16,9 +14,9 @@ const ERROR_RATE_CLASS_INTERVAL = 9 / 80;
 
 const MAX_NUMBER_OF_RETURNED_CHALLENGES = 5;
 
-function generateSampleArray(start, end, step) {
+function generateSampleArray(start: number, end: number, step: number): number[] {
   let i = start;
-  const resultArray = [];
+  const resultArray: number[] = [];
   while (i < end) {
     resultArray.push(i);
     i += step;
@@ -26,12 +24,13 @@ function generateSampleArray(start, end, step) {
   return resultArray;
 }
 
-/**
- * @param {object} params
- * @param {CalibratedChallenge[]} params.availableChallenges
- * @param {number} [params.capacity=DEFAULT_CAPACITY]
- */
-export function getPossibleNextChallenges({ availableChallenges, capacity = DEFAULT_CAPACITY }) {
+export function getPossibleNextChallenges({
+  availableChallenges,
+  capacity = DEFAULT_CAPACITY,
+}: {
+  availableChallenges: Challenge[];
+  capacity?: number;
+}): Challenge[] {
   const challengesWithReward = availableChallenges.map((challenge) => {
     return {
       challenge,
@@ -46,14 +45,17 @@ export function getPossibleNextChallenges({ availableChallenges, capacity = DEFA
   return _findBestPossibleChallenges(challengesWithReward, capacity);
 }
 
-/**
- * @param {object} params
- * @param {Answer[]} params.allAnswers
- * @param {CalibratedChallenge[]} params.challenges
- * @param {number} [params.capacity=DEFAULT_CAPACITY]
- * @param {number} params.variationPercent
- */
-export function getCapacityAndErrorRate({ allAnswers, challenges, capacity = DEFAULT_CAPACITY, variationPercent }) {
+export function getCapacityAndErrorRate({
+  allAnswers,
+  challenges,
+  capacity = DEFAULT_CAPACITY,
+  variationPercent,
+}: {
+  allAnswers: Answer[];
+  challenges: Challenge[];
+  capacity?: number;
+  variationPercent: number;
+}): { capacity: number; errorRate: number } {
   if (challenges.length === 0 || allAnswers.length === 0) {
     return { capacity, errorRate: DEFAULT_ERROR_RATE };
   }
@@ -65,30 +67,28 @@ export function getCapacityAndErrorRate({ allAnswers, challenges, capacity = DEF
     variationPercent,
   });
 
-  return capacityHistory.at(-1);
+  return capacityHistory.at(-1) as { capacity: number; errorRate: number };
 }
 
-/**
- * @param {object} params
- * @param {Answer[]} params.allAnswers
- * @param {CalibratedChallenge[]} params.challenges
- * @param {number} [params.capacity=DEFAULT_CAPACITY]
- * @param {number} params.variationPercent
- */
 export function getCapacityAndErrorRateHistory({
   allAnswers,
   challenges,
   capacity = DEFAULT_CAPACITY,
   variationPercent,
-}) {
+}: {
+  allAnswers: Answer[];
+  challenges: Challenge[];
+  capacity?: number;
+  variationPercent: number;
+}): { answerId: string; capacity: number; errorRate: number }[] {
   let latestCapacity = capacity;
 
   let likelihood = samples.map(() => DEFAULT_PROBABILITY_TO_ANSWER);
-  let normalizedPosteriori;
+  let normalizedPosteriori: number[];
   let answerIndex = 0;
-  let answer;
+  let answer: Answer;
 
-  const capacityHistory = [];
+  const capacityHistory: { answerId: string; capacity: number; errorRate: number }[] = [];
 
   while (answerIndex < allAnswers.length) {
     answer = allAnswers[answerIndex];
@@ -113,17 +113,19 @@ export function getCapacityAndErrorRateHistory({
   return capacityHistory;
 }
 
-/**
- * @private
- * @param {object} params
- * @param {CalibratedChallenge[]} params.challenges
- * @param {Answer} params.answer
- * @param {number} params.latestCapacity
- * @param {number[]} params.likelihood
- * @param {number} params.variationPercent
- * @returns {{ latestCapacity: number, likelihood: number[], normalizedPosteriori: number[] }}
- */
-function _singleMeasure({ challenges, answer, latestCapacity, likelihood, variationPercent }) {
+function _singleMeasure({
+  challenges,
+  answer,
+  latestCapacity,
+  likelihood,
+  variationPercent,
+}: {
+  challenges: Challenge[];
+  answer: Answer;
+  latestCapacity: number;
+  likelihood: number[];
+  variationPercent: number;
+}): { latestCapacity: number; likelihood: number[]; normalizedPosteriori: number[] } {
   const answeredChallenge = _findChallengeForAnswer(challenges, answer);
 
   const normalizedPrior = _computeNormalizedPrior(latestCapacity);
@@ -140,12 +142,7 @@ function _singleMeasure({ challenges, answer, latestCapacity, likelihood, variat
   };
 }
 
-/**
- * @private
- * @param {number} gaussianMean
- * @returns {number[]}
- */
-function _computeNormalizedPrior(gaussianMean) {
+function _computeNormalizedPrior(gaussianMean: number): number[] {
   return _normalizeDistribution(
     samples.map((sample) =>
       _getGaussianValue({
@@ -156,14 +153,7 @@ function _computeNormalizedPrior(gaussianMean) {
   );
 }
 
-/**
- * @private
- * @param {CalibratedChallenge} answeredChallenge
- * @param {Answer} answer
- * @param {number[]} previousLikelihood
- * @returns {number[]}
- */
-function _computeLikelihood(answeredChallenge, answer, previousLikelihood) {
+function _computeLikelihood(answeredChallenge: Challenge, answer: Answer, previousLikelihood: number[]): number[] {
   return samples.map((sample, index) => {
     let probability = _getProbability(sample, answeredChallenge.discriminant, answeredChallenge.difficulty);
     probability = answer.isOk() ? probability : 1 - probability;
@@ -171,25 +161,13 @@ function _computeLikelihood(answeredChallenge, answer, previousLikelihood) {
   });
 }
 
-/**
- * @param {number[]} likelihood
- * @param {number[]} normalizedGaussian
- * @returns {number[]}
- */
-function _computeNormalizedPosteriori(likelihood, normalizedGaussian) {
+function _computeNormalizedPosteriori(likelihood: number[], normalizedGaussian: number[]): number[] {
   const posteriori = samples.map((_, index) => likelihood[index] * normalizedGaussian[index]);
 
   return _normalizeDistribution(posteriori);
 }
 
-/**
- * @private
- * @param {number} previousCapacity
- * @param {number} variationPercent
- * @param {number[]} normalizedPosteriori
- * @returns {number}
- */
-function _computeCapacity(previousCapacity, variationPercent, normalizedPosteriori) {
+function _computeCapacity(previousCapacity: number, variationPercent: number, normalizedPosteriori: number[]): number {
   const rawCapacities = samples.map((sample, index) => sample * normalizedPosteriori[index]);
   const rawNextCapacity = rawCapacities.reduce((accumulator, capacity) => accumulator + capacity, 0);
 
@@ -198,13 +176,7 @@ function _computeCapacity(previousCapacity, variationPercent, normalizedPosterio
     : rawNextCapacity;
 }
 
-/**
- * @private
- * @param {number} latestCapacity
- * @param {number[]} normalizedPosteriori
- * @returns {number}
- */
-function _computeCorrectedErrorRate(latestCapacity, normalizedPosteriori) {
+function _computeCorrectedErrorRate(latestCapacity: number, normalizedPosteriori: number[]): number {
   const errorRates = samples.map((sample, index) => normalizedPosteriori[index] * (sample - latestCapacity) ** 2);
   const rawErrorRate = errorRates.reduce((accumulator, rate) => accumulator + rate, 0);
 
@@ -212,13 +184,13 @@ function _computeCorrectedErrorRate(latestCapacity, normalizedPosteriori) {
   return Math.sqrt(rawErrorRate - (ERROR_RATE_CLASS_INTERVAL ** 2) / 12.0);
 }
 
-/**
- * @private
- * @param {object} params
- * @param {Answer[]} params.allAnswers
- * @param {CalibratedChallenge[]} params.challenges
- */
-export function getChallengesForNonAnsweredSkills({ allAnswers, challenges }) {
+export function getChallengesForNonAnsweredSkills({
+  allAnswers,
+  challenges,
+}: {
+  allAnswers: Answer[];
+  challenges: Challenge[];
+}): Challenge[] {
   const alreadyAnsweredSkillsIds = allAnswers
     .map((answer) => _findChallengeForAnswer(challenges, answer))
     .map((challenge) => challenge.skill.id);
@@ -230,17 +202,11 @@ export function getChallengesForNonAnsweredSkills({ allAnswers, challenges }) {
   return challengesForNonAnsweredSkills;
 }
 
-function isNonAnsweredSkill(alreadyAnsweredSkillsIds, skill) {
+function isNonAnsweredSkill(alreadyAnsweredSkillsIds: string[], skill: Skill): boolean {
   return !alreadyAnsweredSkillsIds.includes(skill.id);
 }
-/**
- * @private
- * @param {number} previousCapacity
- * @param {number} nextCapacity
- * @param {number} variationPercent
- * @returns {number}
- */
-function _limitCapacityVariation(previousCapacity, nextCapacity, variationPercent) {
+
+function _limitCapacityVariation(previousCapacity: number, nextCapacity: number, variationPercent: number): number {
   const hasSmallCapacity = -variationPercent < previousCapacity && previousCapacity < variationPercent;
 
   const gap = hasSmallCapacity ? variationPercent : Math.abs(previousCapacity * variationPercent);
@@ -250,17 +216,10 @@ function _limitCapacityVariation(previousCapacity, nextCapacity, variationPercen
     : Math.max(nextCapacity, previousCapacity - gap);
 }
 
-/**
- * @private
- * @param {{challenge: CalibratedChallenge, reward: number}[]} challengesWithReward
- * @param {number} capacity
- * @returns {CalibratedChallenge[]}
- */
-function _findBestPossibleChallenges(challengesWithReward) {
-  /**
-   * @param {{challenge: CalibratedChallenge, reward: number}} challengeWithReward
-   * @returns {boolean}
-   */
+function _findBestPossibleChallenges(
+  challengesWithReward: { challenge: Challenge; reward: number }[],
+  _capacity?: number,
+): Challenge[] {
   const orderedChallengesWithReward = challengesWithReward.toSorted((a, b) => {
     return a.reward > b.reward ? -1 : a.reward < b.reward ? 1 : 0;
   });
@@ -270,63 +229,37 @@ function _findBestPossibleChallenges(challengesWithReward) {
   return possibleChallengesWithReward.map((challengeWithReward) => challengeWithReward.challenge);
 }
 
-/**
- * @private
- * @param {CalibratedChallenge[]} challenges
- * @param {Answer} answer
- * @returns {CalibratedChallenge}
- */
-function _findChallengeForAnswer(challenges, answer) {
+function _findChallengeForAnswer(challenges: Challenge[], answer: Answer): Challenge {
   const challengeAssociatedToAnswer = challenges.find((challenge) => challenge.id === answer.challengeId);
   if (!challengeAssociatedToAnswer) {
     logger.warn({ answer }, 'Cannot find a challenge associated to answer.challengeId');
   }
-  return challengeAssociatedToAnswer;
+  return challengeAssociatedToAnswer as Challenge;
 }
 
-/**
- * @param {object} params
- * @param {number} params.capacity
- * @param {number} params.discriminant
- * @param {number} params.difficulty
- */
-export function getReward({ capacity, discriminant, difficulty }) {
+export function getReward({
+  capacity,
+  discriminant,
+  difficulty,
+}: {
+  capacity: number;
+  discriminant: number;
+  difficulty: number;
+}): number {
   const probability = _getProbability(capacity, discriminant, difficulty);
   return probability * (1 - probability) * Math.pow(discriminant, 2);
 }
 
-/**
- * Parameters are not wrapped inside an object for performance reasons.
- * It avoids creating an object before each call which will trigger lots of
- * garbage collection, especially when running simulators.
- * @private
- * @param {number} capacity
- * @param {number} discriminant
- * @param {number} difficulty
- * @returns {number}
- */
-function _getProbability(capacity, discriminant, difficulty) {
+function _getProbability(capacity: number, discriminant: number, difficulty: number): number {
   return 1 / (1 + Math.exp(discriminant * (difficulty - capacity)));
 }
 
-/**
- * @private
- * @param {object} params
- * @param {number} params.gaussianMean
- * @param {number} params.value
- * @returns {number}
- */
-function _getGaussianValue({ gaussianMean, value }) {
+function _getGaussianValue({ gaussianMean, value }: { gaussianMean: number; value: number }): number {
   const variance = 1.5;
   return Math.exp(Math.pow(value - gaussianMean, 2) / (-2 * variance)) / (Math.sqrt(variance) * Math.sqrt(2 * Math.PI));
 }
 
-/**
- * @private
- * @param {number[]} data
- * @returns {number[]}
- */
-function _normalizeDistribution(data) {
+function _normalizeDistribution(data: number[]): number[] {
   const sum = data.reduce((s, d) => s + d, 0);
   return data.map((value) => value / sum);
 }

@@ -10,9 +10,9 @@
  * @typedef {import('../../../../shared/domain/models/Assessment.js').Assessment} Assessment
  */
 
+import { FlashAssessmentAlgorithm } from '../../../../irt-engine/domain/models/FlashAssessmentAlgorithm.ts';
 import { AssessmentEndedError, NotFoundError } from '../../../../shared/domain/errors.js';
 import { CertificationChallenge } from '../../../shared/domain/models/CertificationChallenge.js';
-import { FlashAssessmentAlgorithm } from '../models/FlashAssessmentAlgorithm.js';
 
 /**
  * @param {object} params
