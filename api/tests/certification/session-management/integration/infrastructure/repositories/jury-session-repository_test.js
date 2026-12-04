@@ -508,7 +508,7 @@ describe('Integration | Repository | JurySession', function () {
           beforeEach(function () {
             const now = new Date();
             const expiredDate = now.setDate(now.getDate() - 1);
-            clock = sinon.useFakeTimers({ now: expiredDate });
+            clock = sinon.useFakeTimers({ now: expiredDate, toFake: ['Date'] });
 
             expectedSessionId = databaseBuilder.factory.buildSession({
               createdAt: new Date(),

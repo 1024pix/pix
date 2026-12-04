@@ -174,7 +174,7 @@ describe('Quest | Integration | Application | SecurityPreHandlers', function () 
     });
 
     it('returns 200 when combined courses feature is enabled', async function () {
-      useFeatureToggle('areCombinedCoursesEnabled', true);
+      await useFeatureToggle('areCombinedCoursesEnabled', true);
 
       const { id: userId } = databaseBuilder.factory.buildUser();
       await databaseBuilder.commit();
@@ -191,7 +191,7 @@ describe('Quest | Integration | Application | SecurityPreHandlers', function () 
     });
 
     it('returns error when combined courses feature is disabled', async function () {
-      useFeatureToggle('areCombinedCoursesEnabled', false);
+      await useFeatureToggle('areCombinedCoursesEnabled', false);
 
       const { id: userId } = databaseBuilder.factory.buildUser();
       await databaseBuilder.commit();
