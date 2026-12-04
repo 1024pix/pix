@@ -19,25 +19,23 @@ describe('Unit | Share | Infrastructure | Jobs | MonitoringJobHandler', function
 
       // when
       const monitorJobHandler = new MonitoredJobHandler(handlerMock, loggerMock);
-      await monitorJobHandler.handle('MyJob', jobData);
+      await monitorJobHandler.handle(jobData);
 
       // then
-      expect(loggerMock.info).to.have.been.calledWith(
+      expect(loggerMock.info).to.have.been.calledWithExactly(
         {
           type: 'JOB_LOG',
           jobId: jobData.id,
           data: jobData.data,
-          handlerName: 'MyJob',
         },
         'PGBOSS JOB STARTING',
       );
       expect(handlerMock.handle).to.have.been.calledWith({ data: jobData.data, jobId: jobData.id });
-      expect(loggerMock.info).to.have.been.calledWith(
+      expect(loggerMock.info).to.have.been.calledWithExactly(
         {
           event: 'pg-boss-execution-time',
           type: 'JOB_LOG_EXEC_TIME',
           jobId: jobData.id,
-          handlerName: 'MyJob',
           executionTime: 3600,
           totalTime: 2 * 3600,
         },
@@ -59,30 +57,31 @@ describe('Unit | Share | Infrastructure | Jobs | MonitoringJobHandler', function
 
       // when
       const monitorJobHandler = new MonitoredJobHandler(handlerMock, loggerMock);
-      await expect(monitorJobHandler.handle('MyJob', jobData)).to.be.rejectedWith('error in handler');
+      await expect(monitorJobHandler.handle(jobData)).to.be.rejectedWith('error in handler');
 
       // then
-      expect(loggerMock.info).to.have.been.calledWith(
+      expect(loggerMock.info).to.have.been.calledWithExactly(
         {
           type: 'JOB_LOG',
           jobId: jobData.id,
           data: jobData.data,
-          handlerName: 'MyJob',
         },
         'PGBOSS JOB STARTING',
       );
       expect(handlerMock.handle).to.have.been.calledWith({ data: jobData.data, jobId: jobData.id });
-      expect(loggerMock.error).to.have.been.calledWith({
-        type: 'JOB_LOG_ERROR',
-        message: 'Job failed',
-        jobId: '123',
-        data: { foo: 'bar' },
-        handlerName: 'MyJob',
-        error: 'error in handler',
-        stack: sinon.match('Error: error in handler\n'),
-        executionTime: 3600,
-        totalTime: 7200,
-      });
+      expect(loggerMock.error).to.have.been.calledWithExactly(
+        {
+          type: 'JOB_LOG_ERROR',
+          message: 'Job failed',
+          jobId: '123',
+          data: { foo: 'bar' },
+          error: 'error in handler',
+          stack: sinon.match('Error: error in handler\n'),
+          executionTime: 3600,
+          totalTime: 7200,
+        },
+        'PGBOSS ERROR IN JOB',
+      );
     });
   });
 });

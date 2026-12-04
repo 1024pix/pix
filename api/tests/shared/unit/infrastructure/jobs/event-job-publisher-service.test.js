@@ -51,6 +51,8 @@ describe('Unit | Privacy | Domain | Services | event-job-publisher-service', fun
         data: 456,
         correlationContext: {
           jobId: null,
+          handlerName: null,
+          team: null,
           'pix-metadata': null,
           request_id: null,
           scriptId: null,

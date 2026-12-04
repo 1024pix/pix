@@ -6,32 +6,31 @@ class MonitoredJobHandler {
     this.logger = logger;
   }
 
-  async handle(name, job) {
+  async handle(job) {
     let result;
     try {
-      this.logJobStarting(name, job);
+      this.logJobStarting(job);
       result = await this.handler.handle({ data: job.data, jobId: job.id });
     } catch (error) {
-      this.logJobFailed(name, job, error);
+      this.logJobFailed(job, error);
       throw error;
     }
-    this.logJobCompleted(name, job);
+    this.logJobCompleted(job);
     return result;
   }
 
-  logJobStarting(name, job) {
+  logJobStarting(job) {
     this.logger.info(
       {
         type: 'JOB_LOG',
         jobId: job.id,
         data: job.data,
-        handlerName: name,
       },
       'PGBOSS JOB STARTING',
     );
   }
 
-  logJobCompleted(name, job) {
+  logJobCompleted(job) {
     const createdOn = dayjs(job.createdOn);
     const startedOn = dayjs(job.startedOn);
     const completedOn = dayjs();
@@ -43,7 +42,6 @@ class MonitoredJobHandler {
         event: 'pg-boss-execution-time',
         type: 'JOB_LOG_EXEC_TIME',
         jobId: job.id,
-        handlerName: name,
         executionTime,
         totalTime,
       },
@@ -51,7 +49,7 @@ class MonitoredJobHandler {
     );
   }
 
-  logJobFailed(name, job, error) {
+  logJobFailed(job, error) {
     const createdOn = dayjs(job.createdOn);
     const startedOn = dayjs(job.startedOn);
     const endedOn = dayjs();
@@ -64,7 +62,6 @@ class MonitoredJobHandler {
         message: 'Job failed',
         jobId: job.id,
         data: job.data,
-        handlerName: name,
         error: error?.message,
         stack: error?.stack,
         executionTime,

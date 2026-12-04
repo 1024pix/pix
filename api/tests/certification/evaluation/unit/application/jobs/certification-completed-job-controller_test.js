@@ -5,6 +5,11 @@ import { CertificationCompletedJobController } from '../../../../../../src/certi
 import { CertificationCompletedJob } from '../../../../../../src/certification/evaluation/domain/events/CertificationCompleted.js';
 import { usecases } from '../../../../../../src/certification/evaluation/domain/usecases/index.js';
 import { FRENCH_SPOKEN } from '../../../../../../src/shared/domain/services/locale-service.js';
+import {
+  CORRELATION_METADATA,
+  executeInContext,
+  getInContext,
+} from '../../../../../../src/shared/infrastructure/execution-context-manager.js';
 
 describe('Unit | Certification | Evaluation | Application | jobs | CertificationCompletedJobController', function () {
   let certificationCompletedJobController, data;
@@ -32,5 +37,19 @@ describe('Unit | Certification | Evaluation | Application | jobs | Certification
       certificationCourseId: data.certificationCourseId,
       locale: FRENCH_SPOKEN,
     });
+  });
+
+  it('should add the certificationId as correlation info', async function () {
+    // given
+    let correlationMetadata;
+    sinon.stub(usecases, 'scoreV3Certification').callsFake(async () => {
+      correlationMetadata = getInContext(CORRELATION_METADATA, null);
+    });
+
+    // when
+    await executeInContext({}, () => certificationCompletedJobController.handle({ data }));
+
+    // then
+    expect(correlationMetadata).to.deep.equal({ certificationId: certificationCourseId });
   });
 });

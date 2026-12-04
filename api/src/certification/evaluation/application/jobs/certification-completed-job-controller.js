@@ -1,4 +1,5 @@
 import { JobController, JobTeam } from '../../../../shared/application/jobs/job-controller.js';
+import { addCorrelationInfo } from '../../../../shared/infrastructure/execution-context-manager.js';
 import { CertificationCompletedJob } from '../../domain/events/CertificationCompleted.js';
 import { usecases } from '../../domain/usecases/index.js';
 
@@ -14,6 +15,7 @@ export class CertificationCompletedJobController extends JobController {
 
   async handle({ data }) {
     const { certificationCourseId, locale } = data;
+    addCorrelationInfo('certificationId', certificationCourseId);
     await usecases.scoreV3Certification({ certificationCourseId, locale });
   }
 }

@@ -288,25 +288,27 @@ export class JobClient {
 
     await this.#pgBoss.work(name, { localConcurrency, includeMetadata: true }, async ([job]) => {
       const context = {
-        ...this.#initLogContext(job),
+        ...this.#initLogContext(name, jobHandler.team, job),
         openTelemetryContext: this.#initOpenTelemetryContext(job),
       };
       return executeInContext(
         context,
         async () => {
           const monitoredJobHandler = new MonitoredJobHandler(jobHandler, logger);
-          return monitoredJobHandler.handle(name, job);
+          return monitoredJobHandler.handle(job);
         },
         EXECUTORS.JOB,
       );
     });
   }
 
-  #initLogContext(job) {
+  #initLogContext(name, team, job) {
     const inheritedContext = job.data?.correlationContext ?? {};
     return {
       ...inheritedContext,
       jobId: job.id,
+      handlerName: name,
+      team,
     };
   }
 

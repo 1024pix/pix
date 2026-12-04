@@ -1,4 +1,5 @@
 import { JobController, JobTeam } from '../../../shared/application/jobs/job-controller.js';
+import { addCorrelationInfo } from '../../../shared/infrastructure/execution-context-manager.js';
 import { PublishSessionJob } from '../domain/models/PublishSessionJob.js';
 import { usecases } from '../domain/usecases/index.js';
 
@@ -14,7 +15,7 @@ export class PublishSessionJobController extends JobController {
   }
 
   async handle({ data, dependencies = { usecases } }) {
-    // todo add correlation info with session id
+    addCorrelationInfo('sessionId', data.sessionId);
     await dependencies.usecases.publishSession(data);
   }
 }
