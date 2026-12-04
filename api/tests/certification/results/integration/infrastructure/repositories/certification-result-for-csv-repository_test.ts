@@ -101,6 +101,31 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       ]);
     });
 
+    it('returns birthCountry as birthplace when there is no course birthplace', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      const userId = databaseBuilder.factory.buildUser().id;
+      const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({ sessionId, userId }).id;
+      const certificationResultId = databaseBuilder.factory.buildCertificationResult({
+        birthplace: null,
+        birthCountry: 'FRANCE',
+        competenceMarks: null,
+      }).id;
+      databaseBuilder.factory.buildUserCertificationResult({
+        userId,
+        sessionId,
+        certificationCourseId,
+        certificationResultId,
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const [certificationResult] = await certificationResultForCsvRepository.findBySession({ sessionId });
+
+      // then
+      expect(certificationResult.birthplace).to.equal('FRANCE');
+    });
+
     it('returns an empty array if no certification found for given session', async function () {
       // given
       const sessionId = databaseBuilder.factory.buildSession().id;
@@ -285,6 +310,7 @@ function buildCertificationResult(
     lastName: learnerLastName ?? `lastName ${certificationCourseId}`,
     birthdate: '1990-01-01',
     birthplace: `birthplace ${certificationCourseId}`,
+    birthCountry: `birthCountry ${certificationCourseId}`,
     externalId: `externalId ${certificationCourseId}`,
     framework,
     status: CERTIFICATION_RESULT_STATUSES.REJECTED,
@@ -316,6 +342,7 @@ function buildCertificationResult(
     lastName: data.lastName,
     birthdate: data.birthdate,
     birthplace: data.birthplace,
+    birthCountry: data.birthCountry,
     externalId: data.externalId,
     framework: data.framework,
     status: data.status,

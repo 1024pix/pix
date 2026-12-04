@@ -190,6 +190,24 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       expect(certificationResults).to.be.empty;
     });
 
+    it('should return birthCountry as birthplace when there is no course birthplace', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      databaseBuilder.factory.buildCertificationCourse({
+        sessionId,
+        isPublished: true,
+        birthplace: null,
+        birthCountry: 'FRANCE',
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const [certificationResult] = await certificationResultRepository.findBySessionId({ sessionId });
+
+      // then
+      expect(certificationResult.birthplace).to.equal('FRANCE');
+    });
+
     it(`should return complementary certifications linked to the certifications`, async function () {
       // given
       const sessionId = databaseBuilder.factory.buildSession().id;

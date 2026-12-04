@@ -10,7 +10,8 @@ export class CertificationResult {
    * @param {number} props.id
    * @param {string} props.firstName
    * @param {string} props.lastName
-   * @param {string} props.birthplace
+   * @param {string|null} props.birthplace
+   * @param {string|null} props.birthCountry
    * @param {number} props.externalId
    * @param {Date} props.createdAt
    * @param {number} props.sessionId
@@ -28,6 +29,7 @@ export class CertificationResult {
     firstName,
     lastName,
     birthplace,
+    birthCountry,
     birthdate,
     externalId,
     createdAt,
@@ -44,7 +46,7 @@ export class CertificationResult {
     this.id = id;
     this.firstName = firstName;
     this.lastName = lastName;
-    this.birthplace = birthplace;
+    this.birthplace = birthplace || birthCountry;
     this.birthdate = birthdate;
     this.externalId = externalId;
     this.createdAt = createdAt;
@@ -88,6 +90,7 @@ export class CertificationResult {
       firstName: certificationResultDTO.firstName,
       lastName: certificationResultDTO.lastName,
       birthplace: certificationResultDTO.birthplace,
+      birthCountry: certificationResultDTO.birthCountry,
       birthdate: certificationResultDTO.birthdate,
       externalId: certificationResultDTO.externalId,
       createdAt: certificationResultDTO.createdAt,
