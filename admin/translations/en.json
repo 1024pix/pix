@@ -1469,6 +1469,10 @@
             "submit": "An error occured during places lot creation."
           }
         },
+        "information-banner": {
+          "content": "\nThe expiration date of new seats must be at most the expiration date of the old lots: {maxExpirationDate}.\nAfter which, you must create a new credits lot and activate the new function 'Credits Management.'",
+          "title": "Pix Pro offer is evolving:"
+        },
         "statistics": {
           "available-seats-count": {
             "title": "Seats available",
