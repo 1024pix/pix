@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 
 import { CERTIFICATION_RESULT_STATUSES } from '../../../../../../src/certification/results/domain/constants.ts';
+import { CertificationAttestation } from '../../../../../../src/certification/results/domain/models/CertificationAttestation.js';
 import { CertifiedBadge } from '../../../../../../src/certification/results/domain/read-models/CertifiedBadge.js';
 import * as certificateRepository from '../../../../../../src/certification/results/infrastructure/repositories/certificate-repository.js';
 import { PIX_PLUS_EDU_EXTERNAL_LEVELS } from '../../../../../../src/certification/shared/domain/constants/mesh-configuration.js';
@@ -373,6 +374,38 @@ describe('Integration | Infrastructure | Repository | Certification', function (
           competenceTree: domainBuilder.buildCompetenceTree({ areas: [area1] }),
         });
         expect(certificationAttestation.resultCompetenceTree).to.deepEqualInstance(expectedResultCompetenceTree);
+      });
+
+      context('when there is no course birthplace', function () {
+        it('should return a CertificationAttestation with birthCountry as birthplace', async function () {
+          // given
+          const learningContentObjects = learningContentBuilder.fromAreas(minimalLearningContent);
+          databaseBuilder.factory.learningContent.build(learningContentObjects);
+
+          const certificationAttestationData = {
+            id: 123,
+            birthplace: null,
+            birthCountry: 'FRANCE',
+            isPublished: true,
+            userId: 456,
+            pixScore: 51,
+            sessionId: 789,
+          };
+          const version = _buildSession({
+            userId: certificationAttestationData.userId,
+            sessionId: certificationAttestationData.sessionId,
+            version: AlgorithmEngineVersion.V2,
+          });
+          _buildValidCertificationAttestation(certificationAttestationData, false, version);
+          await databaseBuilder.commit();
+
+          // when
+          const certificationAttestation = await certificateRepository.getCertificate({ certificationCourseId: 123 });
+
+          // then
+          expect(certificationAttestation).to.be.instanceOf(CertificationAttestation);
+          expect(certificationAttestation.birthplace).to.equal('FRANCE');
+        });
       });
 
       context('acquired certifiable badges', function () {
@@ -777,6 +810,38 @@ describe('Integration | Infrastructure | Repository | Certification', function (
           'resultCompetenceTree',
         ]);
       });
+
+      context('when there is no course birthplace', function () {
+        it('should return a Certificate with birthCountry as birthplace', async function () {
+          // given
+          const learningContentObjects = learningContentBuilder.fromAreas(minimalLearningContent);
+          databaseBuilder.factory.learningContent.build(learningContentObjects);
+
+          const certificationAttestationData = {
+            id: 123,
+            birthplace: null,
+            birthCountry: 'FRANCE',
+            isPublished: true,
+            userId: 456,
+            pixScore: 123,
+            reachedMeshIndex: 1,
+            framework: Frameworks.CORE,
+            sessionId: 789,
+          };
+          const version = _buildSession({
+            userId: certificationAttestationData.userId,
+            sessionId: certificationAttestationData.sessionId,
+          });
+          _buildValidCertificationAttestation(certificationAttestationData, true, version);
+          await databaseBuilder.commit();
+
+          // when
+          const certificate = await certificateRepository.getCertificate({ certificationCourseId: 123 });
+
+          // then
+          expect(certificate.birthplace).to.equal('FRANCE');
+        });
+      });
     });
 
     context('when readNewCertificationResults feature toggle is enabled and certification course is V3', function () {
@@ -926,6 +991,29 @@ describe('Integration | Infrastructure | Repository | Certification', function (
 
         // then
         expect(certificate.globalLevel.meshLevel).to.equal(`LEVEL_${PIX_PLUS_EDU_EXTERNAL_LEVELS.EXPERT}`);
+      });
+
+      it('should return a Certificate with birthCountry as birthplace when there is no course birthplace', async function () {
+        // given
+        const { id: certificationCourseId } = databaseBuilder.factory.buildCertificationCourse({
+          version: AlgorithmEngineVersion.V3,
+        });
+        const certificationResult = databaseBuilder.factory.buildCertificationResult({
+          status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+          birthplace: null,
+          birthCountry: 'FRANCE',
+        });
+        databaseBuilder.factory.buildUserCertificationResult({
+          certificationResultId: certificationResult.id,
+          certificationCourseId,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const certificate = await certificateRepository.getCertificate({ certificationCourseId });
+
+        // then
+        expect(certificate.birthplace).to.equal('FRANCE');
       });
 
       it('should return null when the certification result is not validated', async function () {
@@ -2084,6 +2172,28 @@ describe('Integration | Infrastructure | Repository | Certification', function (
       expect(privateCertificate).to.deepEqualInstanceOmitting(expectedPrivateCertificate, ['resultCompetenceTree']);
     });
 
+    context('when there is no course birthplace', function () {
+      it('should return a PrivateCertificate with birthCountry as birthplace', async function () {
+        // given
+        const learningContentObjects = learningContentBuilder.fromAreas(minimalLearningContent);
+        databaseBuilder.factory.learningContent.build(learningContentObjects);
+
+        const userId = databaseBuilder.factory.buildUser().id;
+        const { certificationCourseId } = await _buildValidPrivateCertificate({
+          birthplace: null,
+          birthCountry: 'FRANCE',
+          isPublished: true,
+          userId,
+        });
+
+        // when
+        const privateCertificate = await certificateRepository.getPrivateCertificate(certificationCourseId);
+
+        // then
+        expect(privateCertificate.birthplace).to.equal('FRANCE');
+      });
+    });
+
     context('when the comment for candidate is automatically set', function () {
       it('should return a PrivateCertificate with matching key', async function () {
         // given
@@ -3067,6 +3177,7 @@ async function _buildValidPrivateCertificate(privateCertificateData, buildCompet
     lastName: privateCertificateData.lastName,
     birthdate: privateCertificateData.birthdate,
     birthplace: privateCertificateData.birthplace,
+    birthCountry: privateCertificateData.birthCountry,
     isPublished: privateCertificateData.isPublished,
     createdAt: privateCertificateData.date,
     verificationCode: privateCertificateData.verificationCode,
@@ -3106,6 +3217,7 @@ function _buildValidCertificationAttestation(
     lastName: certificationAttestationData.lastName,
     birthdate: certificationAttestationData.birthdate,
     birthplace: certificationAttestationData.birthplace,
+    birthCountry: certificationAttestationData.birthCountry,
     isPublished: certificationAttestationData.isPublished,
     createdAt: certificationAttestationData.date,
     verificationCode: certificationAttestationData.verificationCode,

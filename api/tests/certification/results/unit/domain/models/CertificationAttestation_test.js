@@ -1,9 +1,40 @@
 import { expect } from 'chai';
 
+import { CertificationAttestation } from '../../../../../../src/certification/results/domain/models/CertificationAttestation.js';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Unit | Domain | Models | CertificationAttestation', function () {
+  context('#constructor', function () {
+    context('when there is a birthplace', function () {
+      it('uses birthplace', function () {
+        // when
+        const certificationAttestation = new CertificationAttestation({
+          birthplace: 'Paris',
+          birthCountry: 'FRANCE',
+          version: AlgorithmEngineVersion.V2,
+        });
+
+        // then
+        expect(certificationAttestation.birthplace).to.equal('Paris');
+      });
+    });
+
+    context('when there is no initial birthplace', function () {
+      it('uses birthCountry as birthplace', function () {
+        // when
+        const certificationAttestation = new CertificationAttestation({
+          birthplace: null,
+          birthCountry: 'FRANCE',
+          version: AlgorithmEngineVersion.V2,
+        });
+
+        // then
+        expect(certificationAttestation.birthplace).to.equal('FRANCE');
+      });
+    });
+  });
+
   context('#setResultCompetenceTree', function () {
     it('should set the resultCompetenceTree on CertificationAttestation model', function () {
       // given
