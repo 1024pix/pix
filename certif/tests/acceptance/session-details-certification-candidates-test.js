@@ -170,12 +170,14 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
       module('common cases', function (hooks) {
         let allowedCertificationCenterAccess;
         let certificationPointOfContact;
+        let candidateWithAccessibility;
         let session;
 
         hooks.beforeEach(async () => {
           server.create('feature-toggle', {
             id: 0,
             isPixPlusCandidateA11yEnabled: false,
+            isCandidateEditionEnabled: true,
           });
 
           allowedCertificationCenterAccess = server.create('allowed-certification-center-access');
@@ -188,12 +190,13 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
           session = server.create('session-enrolment', {
             certificationCenterId: allowedCertificationCenterAccess.id,
           });
-          server.create('certification-candidate', {
+          candidateWithAccessibility = server.create('certification-candidate', {
             firstName: 'John',
             lastName: 'Doe',
             sessionId: session.id,
-            accessibilityAdjustedCertificationNeeded: true,
+            accessibilityAdjustmentNeeded: true,
             subscription: 'CORE',
+            billingMode: 'FREE',
           });
           server.create('session-management', {
             id: session.id,
@@ -218,10 +221,22 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
 
           // when
           await click(screen.getByRole('button', { name: 'Editer le candidat John Doe' }));
-          await click(screen.getByText("Le candidat a besoin d'un aménagement"));
-          await click(screen.getByText('Modifier'));
 
           // then
+          assert.strictEqual(
+            currentURL(),
+            `/sessions/${session.id}/modification-candidat/${candidateWithAccessibility.id}`,
+          );
+          const accessibilityCheckbox = screen.getByRole('checkbox', { name: 'Le candidat a besoin d’un aménagement' });
+          assert.dom(accessibilityCheckbox).isChecked();
+
+          // when
+          await click(accessibilityCheckbox);
+          await click(screen.getByRole('button', { name: 'Modifier' }));
+
+          // then
+          assert.strictEqual(currentURL(), `/sessions/${session.id}/candidats`);
+          assert.dom(screen.getByRole('columnheader', { name: 'Accessibilité' })).exists();
           assert.dom(screen.queryByRole('cell', { name: 'Oui' })).doesNotExist();
         });
       });

@@ -575,7 +575,11 @@ export default class CandidateCreationForm extends Component {
         </PixButtonLink>
 
         <PixButton @type='submit' @isLoading={{this.isLoading}} @isDisabled={{this.isLoading}}>
-          {{t 'pages.sessions.detail.candidates.add-form.actions.enrol-the-candidate'}}
+          {{#if @candidate}}
+            {{t 'common.actions.update'}}
+          {{else}}
+            {{t 'pages.sessions.detail.candidates.add-form.actions.enrol-the-candidate'}}
+          {{/if}}
         </PixButton>
       </div>
     </form>
