@@ -66,27 +66,121 @@ module('Unit | Adapters | certification-candidate', function (hooks) {
     });
   });
 
-  module('#updateRecord', function () {
-    test('should build create url from certification-candidate id', async function (assert) {
-      // given
-      const candidate = { id: 1, accessibilityAdjustmentNeeded: true };
-      const sessionId = 2;
-      const payload = {
-        data: {
-          attributes: {
-            'accessibility-adjustment-needed': candidate.accessibilityAdjustmentNeeded,
-          },
-        },
-      };
-
+  module('#urlForQueryRecord', function () {
+    test('should build url from sessionId and certification-candidate id', async function (assert) {
       // when
-      await adapter.updateRecord({ candidate, sessionId });
+      const url = adapter.urlForQueryRecord({ id: certificationCandidateId, sessionId });
 
       // then
-      const expectedUrl = 'http://localhost:3000/api/sessions/2/certification-candidates/1';
+      assert.true(url.endsWith(`/sessions/${sessionId}/certification-candidates/${certificationCandidateId}`));
+    });
+  });
 
-      sinon.assert.calledWithExactly(adapter.ajax, expectedUrl, 'PATCH', { data: payload });
-      assert.ok(true);
+  module('#updateRecord', function (hooks) {
+    let store;
+    let candidate;
+    const expectedUrl = `http://localhost:3000/api/sessions/${sessionId}/certification-candidates/${certificationCandidateId}`;
+
+    hooks.beforeEach(function () {
+      store = this.owner.lookup('service:store');
+      adapter.ajax.resolves(null);
+
+      store.push({
+        data: {
+          id: `${certificationCandidateId}`,
+          type: 'certification-candidate',
+          attributes: {
+            firstName: 'Lara',
+            lastName: 'Pafromage',
+            birthdate: '1985-08-23',
+            birthCountry: 'FRANCE',
+            birthInseeCode: '59386',
+            sex: 'F',
+            billingMode: 'FREE',
+            subscription: 'CORE',
+            accessibilityAdjustmentNeeded: false,
+            hasStartedTest: false,
+            isLinked: false,
+          },
+        },
+      });
+      candidate = store.peekRecord('certification-candidate', certificationCandidateId);
+    });
+
+    module('when isCandidateEditionEnabled feature toggle is disabled (edit modal)', function () {
+      test('should send a PATCH request including the accessibility adjustment on the session candidate url', async function (assert) {
+        // given
+        candidate.accessibilityAdjustmentNeeded = true;
+
+        // when
+        await candidate.save({ adapterOptions: { sessionId } });
+
+        // then
+        sinon.assert.calledOnce(adapter.ajax);
+        const [url, method, { data }] = adapter.ajax.firstCall.args;
+        assert.strictEqual(url, expectedUrl);
+        assert.strictEqual(method, 'PATCH');
+        assert.true(data.data.attributes['accessibility-adjustment-needed']);
+      });
+    });
+
+    module('when isCandidateEditionEnabled feature toggle is enabled (edit page)', function () {
+      test('should send a PATCH request with all the updated candidate attributes on the session candidate url', async function (assert) {
+        // given
+        candidate.setProperties({
+          firstName: 'Laura',
+          birthPostalCode: '59000',
+          birthCity: 'Lille',
+          birthInseeCode: null,
+          sex: 'M',
+          email: 'laura.pafromage@example.net',
+          extraTimePercentage: 0.2,
+          billingMode: 'PREPAID',
+          prepaymentCode: 'CODE123',
+          subscription: 'DROIT',
+          accessibilityAdjustmentNeeded: true,
+        });
+
+        // when
+        await candidate.save({ adapterOptions: { sessionId } });
+
+        // then
+        sinon.assert.calledOnce(adapter.ajax);
+        const [url, method, { data }] = adapter.ajax.firstCall.args;
+        assert.strictEqual(url, expectedUrl);
+        assert.strictEqual(method, 'PATCH');
+        assert.strictEqual(data.data.type, 'certification-candidates');
+        assert.deepEqual(data.data.attributes, {
+          'first-name': 'Laura',
+          'last-name': 'Pafromage',
+          birthdate: '1985-08-23',
+          'birth-city': 'Lille',
+          'birth-province-code': null,
+          'birth-country': 'FRANCE',
+          'birth-postal-code': '59000',
+          'birth-insee-code': null,
+          email: 'laura.pafromage@example.net',
+          'result-recipient-email': null,
+          'external-id': null,
+          'extra-time-percentage': 0.2,
+          'is-linked': false,
+          'organization-learner-id': null,
+          sex: 'M',
+          'billing-mode': 'PREPAID',
+          'prepayment-code': 'CODE123',
+          'accessibility-adjustment-needed': true,
+          subscription: 'DROIT',
+        });
+      });
+
+      test('should not send has-started-test attribute', async function (assert) {
+        // when
+        await candidate.save({ adapterOptions: { sessionId } });
+
+        // then
+        const [, , { data }] = adapter.ajax.firstCall.args;
+        assert.notOk('has-started-test' in data.data.attributes);
+      });
     });
   });
 });

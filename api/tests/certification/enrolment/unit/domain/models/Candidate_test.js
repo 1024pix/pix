@@ -25,7 +25,7 @@ describe('Certification | Enrolment | Unit | Domain | Models | Candidate', funct
       firstName: 'Jean-Charles',
       lastName: 'Quiberons',
       sex: 'M',
-      birthPostalCode: 'Code postal',
+      birthPostalCode: 'CodeP',
       birthINSEECode: 'Insee code',
       birthCity: 'Ma ville',
       birthProvinceCode: 'Mon département',
@@ -50,7 +50,7 @@ describe('Certification | Enrolment | Unit | Domain | Models | Candidate', funct
       // given
       const birthCountry = 'updatedBirthCountry';
       const birthINSEECode = 'updatedBirthINSEECode';
-      const birthPostalCode = 'updatedBirthPostalCode';
+      const birthPostalCode = 'updPC';
       const birthCity = 'updatedBirthCity';
 
       const candidate = new Candidate(candidateData);
@@ -63,7 +63,7 @@ describe('Certification | Enrolment | Unit | Domain | Models | Candidate', funct
         ...candidateData,
         birthCountry: 'updatedBirthCountry',
         birthINSEECode: 'updatedBirthINSEECode',
-        birthPostalCode: 'updatedBirthPostalCode',
+        birthPostalCode: 'updPC',
         birthCity: 'updatedBirthCity',
       });
       expect(expectedCandidate).to.deepEqualInstance(candidate);
@@ -82,6 +82,105 @@ describe('Certification | Enrolment | Unit | Domain | Models | Candidate', funct
       // then
       expect(candidate.userId).to.equal(userId);
       expect(candidate.reconciledAt).to.be.instanceOf(Date);
+    });
+  });
+
+  context('update', function () {
+    it('should update only listed properties for a candidate', function () {
+      // given
+      const expectedCandidate = new Candidate({
+        ...candidateData,
+        resultRecipientEmail: 'resultRecipientEmail',
+        hasStartedTest: false,
+        doubleCertificationEligibility: 'maybe',
+      });
+
+      const newId = 1234815;
+      const newFirstName = 'prenom2';
+      const newLastName = 'nom2';
+      const newBirthdate = '2000-01-01';
+      const newBirthCity = 'Groland';
+      const newBirthProvinceCode = '012';
+      const newBirthCountry = 'FRANCE 2';
+      const newBirthPostalCode = '44640';
+      const newBirthINSEECode = '75115';
+      const newAccessibilityAdjustmentNeeded = true;
+      const newEmail = 'guybrush.threepwood2@example.net';
+      const newResultRecipientEmail = 'theotherone2@example.net';
+      const newExternalId = '55BB4466';
+      const newExtraTimePercentage = 0.18;
+      const newOrganizationLearnerId = null;
+      const newSex = 'FFF';
+      const newBillingMode = BILLING_MODES.PAID;
+      const newPrepaymentCode = null;
+      const newSubscription = Frameworks.EDU_1ER_DEGRE;
+
+      const candidate = new Candidate({ ...expectedCandidate });
+
+      // when
+      candidate.update({
+        id: newId,
+        firstName: newFirstName,
+        lastName: newLastName,
+        birthdate: newBirthdate,
+        birthCity: newBirthCity,
+        birthProvinceCode: newBirthProvinceCode,
+        birthCountry: newBirthCountry,
+        birthPostalCode: newBirthPostalCode,
+        birthINSEECode: newBirthINSEECode,
+        accessibilityAdjustmentNeeded: newAccessibilityAdjustmentNeeded,
+        email: newEmail,
+        resultRecipientEmail: newResultRecipientEmail,
+        externalId: newExternalId,
+        extraTimePercentage: newExtraTimePercentage,
+        organizationLearnerId: newOrganizationLearnerId,
+        sex: newSex,
+        billingMode: newBillingMode,
+        prepaymentCode: newPrepaymentCode,
+        subscription: newSubscription,
+        createdAt: new Date('1900-01-01'),
+        sessionId: null,
+        hasSeenCertificationInstructions: 'oops',
+        userId: null,
+        hasStartedTest: true,
+        doubleCertificationEligibility: 'never',
+        truc: 'wow',
+      });
+
+      // then
+      expect(candidate).to.instanceOf(Candidate);
+
+      //don't updated
+      expect(candidate.id).equal(expectedCandidate.id);
+      expect(candidate.organizationLearnerId).equal(expectedCandidate.organizationLearnerId);
+      expect(candidate.createdAt).equal(expectedCandidate.createdAt);
+      expect(candidate.sessionId).equal(expectedCandidate.sessionId);
+      expect(candidate.userId).equal(expectedCandidate.userId);
+      expect(candidate.hasSeenCertificationInstructions).equal(expectedCandidate.hasSeenCertificationInstructions);
+      expect(candidate.hasStartedTest).equal(expectedCandidate.hasStartedTest);
+      expect(candidate.doubleCertificationEligibility).equal(expectedCandidate.doubleCertificationEligibility);
+
+      //verif for add random properties
+      expect(candidate.truc).equal(undefined);
+
+      //updated
+      expect(candidate.firstName).equal(newFirstName);
+      expect(candidate.lastName).equal(newLastName);
+      expect(candidate.birthdate).equal(newBirthdate);
+      expect(candidate.birthCity).equal(newBirthCity);
+      expect(candidate.birthProvinceCode).equal(newBirthProvinceCode);
+      expect(candidate.birthCountry).equal(newBirthCountry);
+      expect(candidate.birthPostalCode).equal(newBirthPostalCode);
+      expect(candidate.birthINSEECode).equal(newBirthINSEECode);
+      expect(candidate.accessibilityAdjustmentNeeded).equal(newAccessibilityAdjustmentNeeded);
+      expect(candidate.email).equal(newEmail);
+      expect(candidate.resultRecipientEmail).equal(newResultRecipientEmail);
+      expect(candidate.externalId).equal(newExternalId);
+      expect(candidate.extraTimePercentage).equal(newExtraTimePercentage);
+      expect(candidate.sex).equal(newSex);
+      expect(candidate.billingMode).equal(newBillingMode);
+      expect(candidate.prepaymentCode).equal(newPrepaymentCode);
+      expect(candidate.subscription).equal(newSubscription);
     });
   });
 

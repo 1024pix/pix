@@ -95,8 +95,16 @@ export default function routes() {
     });
   });
 
-  this.patch('/sessions/:id/certification-candidates/:candidateId', function () {
+  this.patch('/sessions/:id/certification-candidates/:candidateId', function (schema, request) {
+    const candidate = schema.certificationCandidates.find(request.params.candidateId);
+    const attrs = this.normalizedRequestAttrs('certification-candidate');
+    candidate.update(attrs);
     return new Response(204);
+  });
+
+  this.get('/sessions/:id/certification-candidates/:candidateId', function (schema, request) {
+    const candidate = schema.certificationCandidates.find(request.params.candidateId);
+    return candidate;
   });
 
   this.post('/certification-reports/:id/certification-issue-reports', function (schema, request) {

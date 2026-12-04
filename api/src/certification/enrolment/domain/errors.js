@@ -29,6 +29,13 @@ export class SessionAlreadyStartedError extends DomainError {
   }
 }
 
+export class ForbidenUpdateCandidateError extends DomainError {
+  constructor(message = 'Les informations du candidat ne peuvent plus etre modifié') {
+    super(message);
+    this.code = 'FORBIDDEN_UPDATE_CANDIDATE_ERROR';
+  }
+}
+
 export class UnknownCountryForStudentEnrolmentError extends DomainError {
   constructor(
     { firstName, lastName },

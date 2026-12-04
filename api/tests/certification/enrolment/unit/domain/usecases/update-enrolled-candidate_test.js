@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
+import { ForbidenUpdateCandidateError } from '../../../../../../src/certification/enrolment/domain/errors.js';
 import { updateEnrolledCandidate } from '../../../../../../src/certification/enrolment/domain/usecases/update-enrolled-candidate.js';
 import { CertificationCandidateNotFoundError } from '../../../../../../src/certification/shared/domain/errors.js';
 import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
@@ -10,16 +11,18 @@ import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | UseCase | update-enrolled-candidate', function () {
   let candidateRepository;
-  let editedCandidate;
-  let createdAt;
+  let candidate;
+  let sessionAuthorizationAdapter;
 
   beforeEach(function () {
+    sessionAuthorizationAdapter = {
+      find: sinon.stub(),
+    };
     candidateRepository = {
       get: sinon.stub(),
       update: sinon.stub(),
     };
-    createdAt = new Date();
-    editedCandidate = domainBuilder.certification.enrolment.buildEditedCandidate({
+    candidate = domainBuilder.certification.enrolment.buildCertificationSessionCandidate({
       id: 123,
       accessibilityAdjustmentNeeded: true,
     });
@@ -35,29 +38,25 @@ describe('Unit | UseCase | update-enrolled-candidate', function () {
       const foundCandidate = domainBuilder.certification.enrolment
         .candidateBuilder()
         .withParameters({
-          accessibilityAdjustmentNeeded: false,
-          createdAt,
+          reconciledAt: null,
+          userId: null,
         })
         .build();
-      candidateRepository.get.withArgs({ certificationCandidateId: editedCandidate.id }).resolves(foundCandidate);
+      candidateRepository.get.withArgs({ certificationCandidateId: candidate.id }).resolves(foundCandidate);
       candidateRepository.update.resolves();
+      sessionAuthorizationAdapter.find
+        .withArgs({ sessionId: candidate.sessionId })
+        .resolves({ canUpdateEnrolledCandidate: true });
 
       // when
       await updateEnrolledCandidate({
-        editedCandidate,
+        candidate,
         candidateRepository,
+        sessionAuthorizationAdapter,
       });
 
       // then
-      const candidate = domainBuilder.certification.enrolment
-        .candidateBuilder()
-        .withParameters({
-          ...foundCandidate,
-          accessibilityAdjustmentNeeded: editedCandidate.accessibilityAdjustmentNeeded,
-        })
-        .build();
-
-      expect(candidateRepository.update).to.have.been.calledOnceWithExactly(candidate);
+      expect(candidateRepository.update).to.have.been.calledOnceWithExactly(foundCandidate);
     });
   });
 
@@ -68,12 +67,39 @@ describe('Unit | UseCase | update-enrolled-candidate', function () {
 
       // when
       const error = await catchErr(updateEnrolledCandidate)({
-        editedCandidate,
+        candidate,
         candidateRepository,
       });
 
       // then
       expect(error).to.be.instanceOf(CertificationCandidateNotFoundError);
+    });
+  });
+
+  context('when the session is not Started or Created', function () {
+    it('should throw a ForbidenUpdateCandidateError', async function () {
+      // given
+      const foundCandidate = domainBuilder.certification.enrolment
+        .candidateBuilder()
+        .withParameters({
+          reconciledAt: null,
+          userId: null,
+        })
+        .build();
+      candidateRepository.get.withArgs({ certificationCandidateId: candidate.id }).resolves(foundCandidate);
+      sessionAuthorizationAdapter.find
+        .withArgs({ sessionId: candidate.sessionId })
+        .resolves({ canUpdateEnrolledCandidate: false });
+
+      // when
+      const error = await catchErr(updateEnrolledCandidate)({
+        candidate,
+        candidateRepository,
+        sessionAuthorizationAdapter,
+      });
+
+      // then
+      expect(error).to.be.instanceOf(ForbidenUpdateCandidateError);
     });
   });
 
@@ -87,15 +113,15 @@ describe('Unit | UseCase | update-enrolled-candidate', function () {
           reconciledAt: new Date('2024-09-25'),
         })
         .withParameters({
-          id: editedCandidate.id,
+          id: candidate.id,
           accessibilityAdjustmentNeeded: false,
         })
         .build();
-      candidateRepository.get.withArgs({ certificationCandidateId: editedCandidate.id }).resolves(foundCandidate);
+      candidateRepository.get.withArgs({ certificationCandidateId: candidate.id }).resolves(foundCandidate);
 
       // when
       const error = await catchErr(updateEnrolledCandidate)({
-        editedCandidate,
+        candidate,
         candidateRepository,
       });
 

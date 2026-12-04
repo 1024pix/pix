@@ -35,6 +35,7 @@ Router.map(function () {
       });
       this.route('add-student', { path: '/:session_id/inscription-eleves' });
       this.route('add-candidate', { path: '/:session_id/inscription-candidat' });
+      this.route('edit-candidate', { path: '/:session_id/modification-candidat/:candidate_id' });
     });
     this.route('team', { path: '/equipe' }, function () {
       this.route('list', { path: '/' }, function () {
