@@ -180,16 +180,16 @@ export const isParticipationOnCombinedCourse = async function ({ combinedCourseI
   return Boolean(count);
 };
 
-export const findByLearnerId = async function ({ organizationLearnerId, combinedCourseId }) {
-  const participation = await findByLearnerIds({
+export const findByLearnerIdAndCombinedCourseIds = async function ({ organizationLearnerId, combinedCourseIds }) {
+  const participation = await findByLearnerIdsAndCombinedCourseIds({
     organizationLearnerIds: [organizationLearnerId],
-    combinedCourseId,
+    combinedCourseIds,
   });
   if (participation.length > 0) return participation[0];
   return null;
 };
 
-export const findByLearnerIds = async function ({ organizationLearnerIds, combinedCourseId }) {
+export const findByLearnerIdsAndCombinedCourseIds = async function ({ organizationLearnerIds, combinedCourseIds }) {
   const knexConnection = DomainTransaction.getConnection();
   const results = await knexConnection('organization_learner_participations')
     .select(
@@ -207,8 +207,8 @@ export const findByLearnerIds = async function ({ organizationLearnerIds, combin
       'organization_learner_participations.organizationLearnerId',
     )
     .whereIn('view-active-organization-learners.id', organizationLearnerIds)
+    .whereIn('organization_learner_participations.referenceId', combinedCourseIds.map(String))
     .where({
-      'organization_learner_participations.referenceId': combinedCourseId.toString(),
       'organization_learner_participations.type': OrganizationLearnerParticipationTypes.COMBINED_COURSE,
     })
     .whereNull('organization_learner_participations.deletedAt')
@@ -282,22 +282,6 @@ export const findByCombinedCourseIds = async ({ combinedCourseIds }) => {
       'organization_learner_participations.referenceId',
       combinedCourseIds.map((combinedCourseId) => combinedCourseId.toString()),
     )
-    .where('organization_learner_participations.type', OrganizationLearnerParticipationTypes.COMBINED_COURSE)
-    .whereNull('organization_learner_participations.deletedAt');
-
-  return results.map((participation) => new OrganizationLearnerParticipation(participation));
-};
-
-export const findByUserId = async ({ userId }) => {
-  const knexConnection = DomainTransaction.getConnection();
-  const results = await knexConnection('organization_learner_participations')
-    .select('organization_learner_participations.status', 'organization_learner_participations.referenceId')
-    .join(
-      'view-active-organization-learners',
-      'view-active-organization-learners.id',
-      'organization_learner_participations.organizationLearnerId',
-    )
-    .where('view-active-organization-learners.userId', userId)
     .where('organization_learner_participations.type', OrganizationLearnerParticipationTypes.COMBINED_COURSE)
     .whereNull('organization_learner_participations.deletedAt');
 

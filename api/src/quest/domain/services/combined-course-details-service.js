@@ -50,9 +50,9 @@ async function getCombinedCourseDetails({
   let participation;
 
   if (organizationLearnerId) {
-    participation = await organizationLearnerParticipationRepository.findByLearnerId({
+    participation = await organizationLearnerParticipationRepository.findByLearnerIdAndCombinedCourseIds({
       organizationLearnerId,
-      combinedCourseId: combinedCourseDetails.id,
+      combinedCourseIds: [combinedCourseDetails.id],
     });
   }
 
@@ -97,9 +97,9 @@ async function getCombinedCourseDetailsForMultipleLearners({
   const organizationLearnerIds = organizationLearners.map((organizationLearner) => organizationLearner.id);
   const userIds = organizationLearners.map((organizationLearner) => organizationLearner.userId);
 
-  const participations = await organizationLearnerParticipationRepository.findByLearnerIds({
+  const participations = await organizationLearnerParticipationRepository.findByLearnerIdsAndCombinedCourseIds({
     organizationLearnerIds,
-    combinedCourseId: combinedCourseDetails.id,
+    combinedCourseIds: [combinedCourseDetails.id],
   });
 
   const organizationLearnersData = await combinedCourseParticipantRepository.findOrganizationLearnersByIds({
