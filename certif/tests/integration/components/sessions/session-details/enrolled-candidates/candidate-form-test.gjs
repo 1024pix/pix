@@ -1,7 +1,7 @@
 import { render } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
 import { click, fillIn } from '@ember/test-helpers';
-import CandidateCreationForm from 'pix-certif/components/sessions/session-details/enrolled-candidates/candidate-creation-form';
+import CandidateForm from 'pix-certif/components/sessions/session-details/enrolled-candidates/candidate-form';
 import { t } from 'pix-certif/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
@@ -9,7 +9,7 @@ import sinon from 'sinon';
 import setupIntlRenderingTest from '../../../../../helpers/setup-intl-rendering';
 
 module(
-  'Integration | Component | Sessions | SessionDetails | EnrolledCandidates | candidate-creation-form',
+  'Integration | Component | Sessions | SessionDetails | EnrolledCandidates | candidate-form',
   function (hooks) {
     setupIntlRenderingTest(hooks);
 
@@ -34,7 +34,7 @@ module(
       const countries = [];
 
       // when
-      const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
+      const screen = await render(<template><CandidateForm @countries={{countries}} /></template>);
 
       // then
       assert.dom(screen.getByRole('textbox', { name: 'Nom de naissance *' })).exists();
@@ -61,7 +61,7 @@ module(
       const countries = [];
 
       // when
-      const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
+      const screen = await render(<template><CandidateForm @countries={{countries}} /></template>);
 
       // then
       assert.dom(screen.getByRole('textbox', { name: 'Nom de naissance *' })).hasAttribute('required');
@@ -110,7 +110,7 @@ module(
         ];
 
         const screen = await render(
-          <template><CandidateCreationForm @countries={{countries}} @saveCandidate={{saveCandidateStub}} /></template>,
+          <template><CandidateForm @countries={{countries}} @saveCandidate={{saveCandidateStub}} /></template>,
         );
 
         await fillIn(screen.getByLabelText('Prénom *'), candidateData.firstName);
@@ -158,7 +158,7 @@ module(
         const countries = [];
 
         // when
-        const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
+        const screen = await render(<template><CandidateForm @countries={{countries}} /></template>);
 
         // then
         assert.dom(screen.getByRole('radio', { name: 'Gratuite' })).isVisible();
@@ -171,7 +171,7 @@ module(
         const countries = [{ id: 1, code: '99100', name: 'FRANCE' }];
 
         const screen = await render(
-          <template><CandidateCreationForm @countries={{countries}} @saveCandidate={{saveCandidateStub}} /></template>,
+          <template><CandidateForm @countries={{countries}} @saveCandidate={{saveCandidateStub}} /></template>,
         );
 
         await fillIn(screen.getByLabelText('Prénom *'), 'Lara');
@@ -199,7 +199,7 @@ module(
           const countries = [];
 
           // when
-          const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
+          const screen = await render(<template><CandidateForm @countries={{countries}} /></template>);
 
           await click(screen.getByRole('radio', { name: t('common.labels.billing-mode.prepaid') }));
 
@@ -219,7 +219,7 @@ module(
           const countries = [];
 
           // when
-          const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
+          const screen = await render(<template><CandidateForm @countries={{countries}} /></template>);
 
           await click(screen.getByRole('radio', { name: t('common.labels.billing-mode.paid') }));
 
@@ -240,7 +240,7 @@ module(
 
           const screen = await render(
             <template>
-              <CandidateCreationForm @countries={{countries}} @saveCandidate={{saveCandidateStub}} />
+              <CandidateForm @countries={{countries}} @saveCandidate={{saveCandidateStub}} />
             </template>,
           );
 
@@ -286,7 +286,7 @@ module(
         const countries = [];
 
         // when
-        const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
+        const screen = await render(<template><CandidateForm @countries={{countries}} /></template>);
 
         // then
         assert
@@ -323,7 +323,7 @@ module(
         const countries = [{ id: 1, code: '99100', name: 'FRANCE' }];
 
         const screen = await render(
-          <template><CandidateCreationForm @countries={{countries}} @saveCandidate={{saveCandidateStub}} /></template>,
+          <template><CandidateForm @countries={{countries}} @saveCandidate={{saveCandidateStub}} /></template>,
         );
 
         await fillIn(screen.getByLabelText('Prénom *'), candidateData.firstName);
@@ -363,7 +363,7 @@ module(
       ];
 
       // when
-      const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
+      const screen = await render(<template><CandidateForm @countries={{countries}} /></template>);
 
       // then
       assert.dom(screen.getByRole('button', { name: 'Pays de naissance *' })).includesText('FRANCE');
@@ -375,7 +375,7 @@ module(
 
       // when
       const screen = await render(
-        <template><CandidateCreationForm @sessionId='123' @countries={{countries}} /></template>,
+        <template><CandidateForm @sessionId='123' @countries={{countries}} /></template>,
       );
 
       // then
@@ -390,7 +390,7 @@ module(
         const countries = [{ code: '99123', name: 'Borduristan' }];
 
         // when
-        const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
+        const screen = await render(<template><CandidateForm @countries={{countries}} /></template>);
 
         await click(screen.getByRole('button', { name: 'Pays de naissance *' }));
 
@@ -415,7 +415,7 @@ module(
           { code: '99345', name: 'Syldavie' },
         ];
 
-        const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
+        const screen = await render(<template><CandidateForm @countries={{countries}} /></template>);
 
         await click(screen.getByRole('button', { name: 'Pays de naissance *' }));
         await click(await screen.findByRole('option', { name: 'Borduristan' }));
@@ -433,7 +433,7 @@ module(
         // given
         const countries = [{ code: '99123', name: 'Borduristan' }];
 
-        const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
+        const screen = await render(<template><CandidateForm @countries={{countries}} /></template>);
 
         await click(screen.getByRole('radio', { name: 'Code postal' }));
         await fillIn(screen.getByLabelText('Commune de naissance *'), 'Lille');
@@ -453,7 +453,7 @@ module(
         const countries = [{ code: '99123', name: 'Borduristan' }];
 
         // when
-        const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
+        const screen = await render(<template><CandidateForm @countries={{countries}} /></template>);
 
         await click(screen.getByRole('radio', { name: 'Code INSEE' }));
 
@@ -470,7 +470,7 @@ module(
         const countries = [{ code: '99123', name: 'Borduristan' }];
 
         // when
-        const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
+        const screen = await render(<template><CandidateForm @countries={{countries}} /></template>);
 
         await click(screen.getByRole('radio', { name: 'Code postal' }));
 
@@ -504,7 +504,7 @@ module(
 
         // when
         const screen = await render(
-          <template><CandidateCreationForm @countries={{countries}} @candidate={{candidate}} /></template>,
+          <template><CandidateForm @countries={{countries}} @candidate={{candidate}} /></template>,
         );
 
         // then
@@ -551,7 +551,7 @@ module(
 
         const screen = await render(
           <template>
-            <CandidateCreationForm
+            <CandidateForm
               @countries={{countries}}
               @candidate={{candidate}}
               @saveCandidate={{saveCandidateStub}}
@@ -584,7 +584,7 @@ module(
         const countries = [{ code: '99123', name: 'Borduristan' }];
 
         // when
-        const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
+        const screen = await render(<template><CandidateForm @countries={{countries}} /></template>);
 
         // then
         assert.dom(screen.getByRole('radio', { name: 'Pix+ Droit', exact: false })).exists();

@@ -22,7 +22,7 @@ const FRANCE_COUNTRY_NAME = 'FRANCE';
 const INSEE_CODE_OPTION = 'insee';
 const POSTAL_CODE_OPTION = 'postal';
 
-export default class CandidateCreationForm extends Component {
+export default class CandidateForm extends Component {
   @service currentUser;
   @service intl;
   @service router;
