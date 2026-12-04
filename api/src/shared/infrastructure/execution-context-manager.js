@@ -13,6 +13,7 @@ import { tracing } from './open-telemetry/helpers.js';
  * @property {string|null} scriptId - Can represent either current scriptId or an inherited scriptId (say when a job is triggered by a script, then the scriptId will hold the parent.scriptId)
  * @property {string|null} jobId
  * @property {string|null} handlerName - Name of the job being handled
+ * @property {string|null} team - Team owning the job being handled
  */
 
 export const CORRELATION_METADATA = 'pix-metadata';
@@ -22,6 +23,7 @@ export const EMPTY_CORRELATION_INFO = {
   scriptId: null,
   jobId: null,
   handlerName: null,
+  team: null,
   [CORRELATION_METADATA]: null,
 };
 
@@ -128,6 +130,7 @@ export function getCorrelationInfo() {
   const scriptId = getInContext('scriptId', null);
   const jobId = getInContext('jobId', null);
   const handlerName = getInContext('handlerName', null);
+  const team = getInContext('team', null);
 
   if (getInContext('executor', null) === EXECUTORS.REQUEST) {
     const request = getInContext('request', null);
@@ -141,6 +144,7 @@ export function getCorrelationInfo() {
     scriptId,
     jobId,
     handlerName,
+    team,
     [CORRELATION_METADATA]: getInContext(CORRELATION_METADATA, null),
   };
 }

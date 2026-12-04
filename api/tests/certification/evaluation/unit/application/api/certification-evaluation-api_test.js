@@ -3,6 +3,12 @@ import sinon from 'sinon';
 
 import * as certificationEvaluationApi from '../../../../../../src/certification/evaluation/application/api/certification-evaluation-api.js';
 import { usecases } from '../../../../../../src/certification/evaluation/domain/usecases/index.js';
+import { JobTeam } from '../../../../../../src/shared/application/jobs/job-controller.js';
+import {
+  CORRELATION_METADATA,
+  executeInContext,
+  getCorrelationInfo,
+} from '../../../../../../src/shared/infrastructure/execution-context-manager.js';
 
 describe('Unit | Application | Certification | Evaluation | API', function () {
   describe('#getAssessmentLiveAlerts', function () {
@@ -32,6 +38,23 @@ describe('Unit | Application | Certification | Evaluation | API', function () {
 
       // then
       expect(usecases.completeCertificationAssessment).to.have.been.calledOnceWith({ locale, certificationCourseId });
+    });
+
+    it('should add the team and the certificationId as correlation info', async function () {
+      // given
+      let correlationInfo;
+      sinon.stub(usecases, 'completeCertificationAssessment').callsFake(async () => {
+        correlationInfo = getCorrelationInfo();
+      });
+
+      // when
+      await executeInContext({}, () =>
+        certificationEvaluationApi.completeCertificationAssessment({ certificationCourseId: 123, locale: 'fr' }),
+      );
+
+      // then
+      expect(correlationInfo.team).to.equal(JobTeam.CERTIFICATION);
+      expect(correlationInfo[CORRELATION_METADATA]).to.deep.equal({ certificationId: 123 });
     });
   });
 });

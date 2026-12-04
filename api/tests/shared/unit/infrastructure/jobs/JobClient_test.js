@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { config } from '../../../../../config/config.js';
-import { JobGroup } from '../../../../../src/shared/application/jobs/job-controller.js';
+import { JobGroup, JobTeam } from '../../../../../src/shared/application/jobs/job-controller.js';
 import { getCorrelationInfo } from '../../../../../src/shared/infrastructure/execution-context-manager.js';
 import { JobExpireIn } from '../../../../../src/shared/infrastructure/jobs/default-config.js';
 import { JobClient } from '../../../../../src/shared/infrastructure/jobs/JobClient.js';
@@ -124,7 +124,7 @@ describe('Unit | JobClient', function () {
       expect(pgBossStub.work).to.have.been.calledWith('Test.PlainJob');
     });
 
-    it('should expose the job id and the handler name as correlation info while handling a job', async function () {
+    it('should expose the job id, the handler name and the team as correlation info while handling a job', async function () {
       // given
       const pgBossStub = new FakePgBoss();
       sinon.stub(pgBossStub, 'work');
@@ -147,6 +147,7 @@ describe('Unit | JobClient', function () {
             request_id: 'parentRequestId',
             jobId: 'parentJobId',
             handlerName: 'ParentJob',
+            team: JobTeam.CERTIFICATION,
           },
         },
       };
@@ -159,6 +160,7 @@ describe('Unit | JobClient', function () {
         request_id: 'parentRequestId',
         jobId: 'myJobId',
         handlerName: 'Test.PlainJob',
+        team: JobTeam.STAFF,
       });
     });
 
