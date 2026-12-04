@@ -7,7 +7,8 @@ type props = {
   firstName: string;
   lastName: string;
   birthdate: string;
-  birthplace: string;
+  birthplace: string | null;
+  birthCountry: string | null;
   externalId: string | null;
   framework: Framework;
   status: CertificationResultStatus;
@@ -32,7 +33,7 @@ export class CertificationResultForCsv {
   readonly firstName: string;
   readonly lastName: string;
   readonly birthdate: string;
-  readonly birthplace: string;
+  readonly birthplace: string | null;
   readonly externalId: string | null;
   readonly framework: Framework;
   readonly status: CertificationResultStatus;
@@ -51,7 +52,7 @@ export class CertificationResultForCsv {
     this.firstName = props.firstName;
     this.lastName = props.lastName;
     this.birthdate = props.birthdate;
-    this.birthplace = props.birthplace;
+    this.birthplace = props.birthplace || props.birthCountry;
     this.externalId = props.externalId;
     this.framework = props.framework;
     this.status = props.status;
