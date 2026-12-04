@@ -7,11 +7,11 @@ export type CertificationDataProps = {
   sessionId: number;
   organizationLearnerId: number | null;
   algorithmEngineVersion: number;
-  firstName: string;
-  lastName: string;
+  firstName: string | null;
+  lastName: string | null;
   externalId: string | null;
-  birthdate: string;
-  birthplace: string;
+  birthdate: string | null;
+  birthplace: string | null;
   birthPostalCode: string | null;
   birthINSEECode: string | null;
   birthCountry: string | null;

@@ -18,14 +18,14 @@ const CertificationResultSchema = z.discriminatedUnion('algorithmEngineVersion',
 type CertificationResultProps = {
   id: UUID;
   algorithmEngineVersion: number;
-  firstName: string;
+  firstName: string | null;
   middleName: string | null;
   thirdName: string | null;
-  lastName: string;
+  lastName: string | null;
   externalId: string | null;
   nationalStudentId: string | null;
-  birthdate: string;
-  birthplace: string;
+  birthdate: string | null;
+  birthplace: string | null;
   birthPostalCode: string | null;
   birthINSEECode: string | null;
   birthCountry: string | null;
@@ -45,14 +45,14 @@ type CertificationResultProps = {
 export class CertificationResult {
   readonly id: UUID;
   readonly algorithmEngineVersion: number;
-  readonly firstName: string;
+  readonly firstName: string | null;
   readonly middleName: string | null;
   readonly thirdName: string | null;
-  readonly lastName: string;
+  readonly lastName: string | null;
   readonly externalId: string | null;
   readonly nationalStudentId: string | null;
-  readonly birthdate: string;
-  readonly birthplace: string;
+  readonly birthdate: string | null;
+  readonly birthplace: string | null;
   readonly birthPostalCode: string | null;
   readonly birthINSEECode: string | null;
   readonly birthCountry: string | null;

@@ -26,14 +26,14 @@ type ResultsColumns = {
 type CertificationResultRow = ResultsColumns & {
   id: UUID;
   algorithmEngineVersion: number;
-  firstName: string;
+  firstName: string | null;
   middleName: string | null;
   thirdName: string | null;
-  lastName: string;
+  lastName: string | null;
   externalId: string | null;
   nationalStudentId: string | null;
-  birthdate: string;
-  birthplace: string;
+  birthdate: string | null;
+  birthplace: string | null;
   birthPostalCode: string | null;
   birthINSEECode: string | null;
   birthCountry: string | null;
