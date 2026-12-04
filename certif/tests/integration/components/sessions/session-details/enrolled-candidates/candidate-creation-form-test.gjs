@@ -69,6 +69,14 @@ module(
       assert.dom(screen.getByLabelText('Date de naissance *')).hasAttribute('required');
       assert.dom(screen.getByRole('radio', { name: 'Femme' })).hasAttribute('required');
       assert.dom(screen.getByRole('textbox', { name: 'Code INSEE de naissance *' })).hasAttribute('required');
+      assert.dom(screen.getByRole('radio', { name: 'Gratuite' })).hasAttribute('required');
+      assert.dom(screen.getByRole('radio', { name: 'Payante' })).hasAttribute('required');
+      assert.dom(screen.getByRole('radio', { name: 'Prépayée' })).hasAttribute('required');
+
+      assert.dom(screen.getByRole('radio', { name: 'Certification Pix' })).hasAttribute('required');
+      assert.dom(screen.getByRole('radio', { name: 'Pix+ Droit' })).hasAttribute('required');
+      assert.dom(screen.getByRole('radio', { name: 'Pix+ Professionnels de Santé' })).hasAttribute('required');
+
     });
 
     module('when the form is filled', function () {
@@ -78,10 +86,10 @@ module(
           firstName: 'Lara',
           lastName: 'Pafromage',
           birthdate: '1985-08-23',
-          birthCity: '',
-          birthCountry: 'France',
+          birthCity: null,
+          birthCountry: 'FRANCE',
           birthInseeCode: '59386',
-          birthPostalCode: '',
+          birthPostalCode: null,
           email: 'lara.pafromage@example.com',
           resultRecipientEmail: 'eddy.thaurial@example.com',
           externalId: '11AA2233',
@@ -89,7 +97,7 @@ module(
           sex: 'F',
           subscription: 'CORE',
           billingMode: 'FREE',
-          prepaymentCode: '',
+          prepaymentCode: null,
           accessibilityAdjustmentNeeded: true,
         };
 
@@ -97,7 +105,7 @@ module(
 
         const countries = [
           { id: 1, code: '99123', name: 'Syldavie' },
-          { id: 2, code: '99100', name: 'France' },
+          { id: 2, code: '99100', name: 'FRANCE' },
           { id: 3, code: '99345', name: 'Botswana' },
         ];
 
@@ -112,7 +120,7 @@ module(
         await click(screen.getByLabelText('Pays de naissance *'));
         await click(
           await screen.findByRole('option', {
-            name: 'France',
+            name: 'FRANCE',
           }),
         );
         await click(screen.getByRole('radio', { name: 'Code INSEE' }));
@@ -160,7 +168,7 @@ module(
         // given
         const saveCandidateStub = sinon.stub();
 
-        const countries = [{ id: 1, code: '99100', name: 'France' }];
+        const countries = [{ id: 1, code: '99100', name: 'FRANCE' }];
 
         const screen = await render(
           <template><CandidateCreationForm @countries={{countries}} @saveCandidate={{saveCandidateStub}} /></template>,
@@ -228,7 +236,7 @@ module(
           // given
           const saveCandidateStub = sinon.stub();
 
-          const countries = [{ id: 1, code: '99100', name: 'France' }];
+          const countries = [{ id: 1, code: '99100', name: 'FRANCE' }];
 
           const screen = await render(
             <template>
@@ -262,8 +270,8 @@ module(
 
           // then
           sinon.assert.calledOnce(saveCandidateStub);
-          assert.deepEqual(saveCandidateStub.firstCall.args[0].billingMode, 'FREE');
-          assert.deepEqual(saveCandidateStub.firstCall.args[0].prepaymentCode, '');
+          assert.strictEqual(saveCandidateStub.firstCall.args[0].billingMode, 'FREE');
+          assert.strictEqual(saveCandidateStub.firstCall.args[0].prepaymentCode, null);
         });
       });
     });
@@ -295,22 +303,24 @@ module(
           firstName: 'Lara',
           lastName: 'Pafromage',
           birthdate: '1985-08-23',
-          birthCity: '',
-          birthCountry: 'France',
+          birthCity: null,
+          birthCountry: 'FRANCE',
           birthInseeCode: '59386',
-          birthPostalCode: '',
-          email: '',
-          resultRecipientEmail: '',
-          externalId: '',
-          extraTimePercentage: '',
+          birthPostalCode: null,
+          email: null,
+          resultRecipientEmail: null,
+          externalId: null,
+          extraTimePercentage: null,
           sex: 'F',
           subscription: 'CORE',
           accessibilityAdjustmentNeeded: false,
+          billingMode: null,
+          prepaymentCode: null,
         };
 
         const saveCandidateStub = sinon.stub();
 
-        const countries = [{ id: 1, code: '99100', name: 'France' }];
+        const countries = [{ id: 1, code: '99100', name: 'FRANCE' }];
 
         const screen = await render(
           <template><CandidateCreationForm @countries={{countries}} @saveCandidate={{saveCandidateStub}} /></template>,
@@ -323,7 +333,7 @@ module(
         await click(screen.getByLabelText('Pays de naissance *'));
         await click(
           await screen.findByRole('option', {
-            name: 'France',
+            name: 'FRANCE',
           }),
         );
         await click(screen.getByRole('radio', { name: 'Code INSEE' }));
@@ -348,7 +358,7 @@ module(
       // given
       const countries = [
         { id: '1', code: '99123', name: 'Syldavie' },
-        { id: '2', code: '99100', name: 'France' },
+        { id: '2', code: '99100', name: 'FRANCE' },
         { id: '3', code: '99345', name: 'Botswana' },
       ];
 
@@ -356,7 +366,7 @@ module(
       const screen = await render(<template><CandidateCreationForm @countries={{countries}} /></template>);
 
       // then
-      assert.dom(screen.getByRole('button', { name: 'Pays de naissance *' })).includesText('France');
+      assert.dom(screen.getByRole('button', { name: 'Pays de naissance *' })).includesText('FRANCE');
     });
 
     test('it shows a link to return to the candidates list', async function (assert) {
@@ -468,6 +478,103 @@ module(
         assert.dom(screen.queryByLabelText('Code INSEE de naissance *')).isNotVisible();
         assert.dom(screen.queryByLabelText('Code postal de naissance *')).isVisible();
         assert.dom(screen.getByLabelText('Commune de naissance *')).isVisible();
+      });
+    });
+
+    module('when a candidate is given (edition mode)', function () {
+      test('it prefills the form with the candidate information', async function (assert) {
+        // given
+        const countries = [{ id: '1', code: '99100', name: 'FRANCE' }];
+        const candidate = {
+          firstName: 'Lara',
+          lastName: 'Pafromage',
+          birthdate: '1985-08-23',
+          birthCountry: 'FRANCE',
+          birthPostalCode: '59000',
+          birthCity: 'Lille',
+          sex: 'M',
+          externalId: '11AA2233',
+          extraTimePercentage: 0.2,
+          email: 'lara.pafromage@example.com',
+          resultRecipientEmail: 'eddy.thaurial@example.com',
+          subscription: 'DROIT',
+          accessibilityAdjustmentNeeded: true,
+          billingMode: 'PAID',
+        };
+
+        // when
+        const screen = await render(
+          <template><CandidateCreationForm @countries={{countries}} @candidate={{candidate}} /></template>,
+        );
+
+        // then
+        assert.dom(screen.getByRole('textbox', { name: 'Prénom *' })).hasValue('Lara');
+        assert.dom(screen.getByRole('textbox', { name: 'Nom de naissance *' })).hasValue('Pafromage');
+        assert.dom(screen.getByRole('radio', { name: 'Homme' })).isChecked();
+        assert.dom(screen.getByLabelText('Date de naissance *')).hasValue('1985-08-23');
+        assert.dom(screen.getByRole('button', { name: 'Pays de naissance *' })).includesText('FRANCE');
+        assert.dom(screen.getByRole('radio', { name: 'Code postal' })).isChecked();
+        assert.dom(screen.getByLabelText('Code postal de naissance *')).hasValue('59000');
+        assert.dom(screen.getByLabelText('Commune de naissance *')).hasValue('Lille');
+        assert.dom(screen.getByLabelText('Identifiant local (numéro étudiant, matricule)')).hasValue('11AA2233');
+        assert.dom(screen.getByLabelText('Temps majoré (%)')).hasValue('20');
+        assert.dom(screen.getByLabelText(/E-mail du prescripteur/)).hasValue('eddy.thaurial@example.com');
+        assert.dom(screen.getByLabelText(/E-mail de convocation/)).hasValue('lara.pafromage@example.com');
+        assert
+          .dom(
+            screen.getByRole('checkbox', {
+              name: t('common.forms.certification-labels.accessibility-adjustment-needed'),
+            }),
+          )
+          .isChecked();
+        assert.dom(screen.getByRole('radio', { name: t('common.labels.billing-mode.paid') })).isChecked();
+        assert.dom(screen.getByRole('radio', { name: 'Pix+ Droit', exact: false })).isChecked();
+        assert.dom(screen.getByRole('button', { name: t('common.actions.update') })).exists();
+        assert.dom(screen.queryByRole('button', { name: 'Inscrire le candidat' })).doesNotExist();
+      });
+
+      test('it submits the updated candidate information', async function (assert) {
+        // given
+        const saveCandidateStub = sinon.stub();
+        const countries = [{ id: '1', code: '99100', name: 'FRANCE' }];
+        const candidate = {
+          firstName: 'Lara',
+          lastName: 'Pafromage',
+          birthdate: '1985-08-23',
+          birthCountry: 'FRANCE',
+          birthInseeCode: '59386',
+          sex: 'F',
+          subscription: 'CORE',
+          accessibilityAdjustmentNeeded: true,
+          billingMode: 'FREE',
+        };
+
+        const screen = await render(
+          <template>
+            <CandidateCreationForm
+              @countries={{countries}}
+              @candidate={{candidate}}
+              @saveCandidate={{saveCandidateStub}}
+            />
+          </template>,
+        );
+
+        // when
+        await fillIn(screen.getByLabelText('Prénom *'), 'Laura');
+        await click(
+          screen.getByRole('checkbox', {
+            name: t('common.forms.certification-labels.accessibility-adjustment-needed'),
+          }),
+        );
+        await click(screen.getByRole('button', { name: t('common.actions.update') }));
+
+        // then
+        sinon.assert.calledOnce(saveCandidateStub);
+        const submittedData = saveCandidateStub.firstCall.args[0];
+        assert.strictEqual(submittedData.firstName, 'Laura');
+        assert.strictEqual(submittedData.lastName, 'Pafromage');
+        assert.strictEqual(submittedData.birthInseeCode, '59386');
+        assert.false(submittedData.accessibilityAdjustmentNeeded);
       });
     });
 
