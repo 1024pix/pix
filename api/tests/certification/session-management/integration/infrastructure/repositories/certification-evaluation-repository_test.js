@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import * as certificationEvaluationRepository from '../../../../../../src/certification/session-management/infrastructure/repositories/certification-evaluation-repository.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import CertificationCancelled from '../../../../../../src/shared/domain/events/deprecated/CertificationCancelled.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Repository | certification-evaluation-repository', function () {
   describe('#rescoreV2Certification', function () {

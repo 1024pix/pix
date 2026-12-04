@@ -4,7 +4,7 @@ import { NoCreditAvailableError } from '../../../../../src/organizational-entiti
 import { usecases } from '../../../../../src/organizational-entities/domain/usecases/index.js';
 import { ORGANIZATION_FEATURE } from '../../../../../src/shared/constants.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Organizational Entities | Domain | UseCase | consume-credit', function () {
   context('when the organization is not in credits mode', function () {

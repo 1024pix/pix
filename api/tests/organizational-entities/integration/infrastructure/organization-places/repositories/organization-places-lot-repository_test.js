@@ -10,7 +10,7 @@ import { PlacesLot } from '../../../../../../src/organizational-entities/domain/
 import * as organizationPlacesLotRepository from '../../../../../../src/organizational-entities/infrastructure/organization-places/repositories/organization-places-lot-repository.js';
 import { DeletedError, NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Repository | Organization Places Lot', function () {
   describe('#findByOrganizationIdWithJoinedUsers', function () {

@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { usecases } from '../../../../../../src/prescription/campaign/domain/usecases/index.js';
 import { UserNotAuthorizedToAccessEntityError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | UseCase | find-paginated-campaign-participant-activities', function () {
   let organizationId;

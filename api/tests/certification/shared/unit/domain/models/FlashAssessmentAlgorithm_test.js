@@ -5,7 +5,7 @@ import { FlashAssessmentAlgorithm } from '../../../../../../src/certification/ev
 import { FlashAssessmentAlgorithmConfiguration } from '../../../../../../src/certification/shared/domain/models/FlashAssessmentAlgorithmConfiguration.js';
 import { AssessmentLackOfChallengesError } from '../../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErrSync } from '../../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../../tooling/test-utils/error.ts';
 
 const baseFlashAssessmentAlgorithmConfig = {
   challengesBetweenSameCompetence: 2,

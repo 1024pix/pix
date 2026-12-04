@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { AcquiredBadgeForbiddenUpdateError } from '../../../../../src/evaluation/domain/errors.js';
 import { updateBadgeCriterion } from '../../../../../src/evaluation/domain/usecases/update-badge-criterion.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Domain | Use Cases | update-badge-criterion', function () {
   context('when badge is not already acquired', function () {

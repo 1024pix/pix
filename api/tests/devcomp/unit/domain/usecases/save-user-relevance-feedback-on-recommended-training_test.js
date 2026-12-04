@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { usecases } from '../../../../../src/devcomp/domain/usecases/index.js';
 import { NotFoundError } from '../../../../../src/shared/domain/errors.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Devcomp | Domain | UseCases | saveUserRelevanceFeedbackOnRecommendedTraining', function () {
   it('it returns NotFoundError when userRecommendedTraining does not exist', async function () {

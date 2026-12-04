@@ -12,8 +12,8 @@ import { CampaignCompetence } from '../../../../../../src/prescription/campaign/
 import { CampaignReport } from '../../../../../../src/prescription/campaign/domain/read-models/CampaignReport.js';
 import { usecases } from '../../../../../../src/prescription/campaign/domain/usecases/index.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
-import { preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
+import { preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | API | Campaigns', function () {
   describe('#save', function () {

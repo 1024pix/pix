@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { UnableToAttachCertificationCenterToOrganization } from '../../../../../src/organizational-entities/domain/errors.js';
 import { Structure } from '../../../../../src/organizational-entities/domain/models/Structure.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErrSync } from '../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Organizational Entities | Domain | Model | Structure', function () {
   describe('constructor', function () {

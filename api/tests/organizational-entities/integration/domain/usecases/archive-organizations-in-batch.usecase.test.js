@@ -5,7 +5,7 @@ import { ArchiveOrganizationsInBatchError } from '../../../../../src/organizatio
 import { usecases } from '../../../../../src/organizational-entities/domain/usecases/index.js';
 import { OrganizationInvitation } from '../../../../../src/team/domain/models/OrganizationInvitation.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Organizational Entities | Domain | UseCase | archive-organizations-in-batch', function () {
   let now;

@@ -5,7 +5,7 @@ import {
   PassageTerminatedEvent,
 } from '../../../../../../src/devcomp/domain/models/passage-events/passage-events.js';
 import { DomainError } from '../../../../../../src/shared/domain/errors.js';
-import { catchErrSync } from '../../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Devcomp | Domain | Models | passage-events | passage-events', function () {
   describe('#PassageStartedEvent', function () {

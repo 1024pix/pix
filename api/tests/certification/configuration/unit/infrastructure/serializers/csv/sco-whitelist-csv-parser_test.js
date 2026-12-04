@@ -2,7 +2,7 @@ import { expect } from 'chai';
 
 import { extractExternalIds } from '../../../../../../../src/certification/configuration/infrastructure/serializers/csv/sco-whitelist-csv-parser.js';
 import { FileValidationError } from '../../../../../../../src/shared/domain/errors.js';
-import { catchErr } from '../../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../../tooling/test-utils/error.ts';
 import { createTempFile, removeTempFile } from '../../../../../../tooling/test-utils/file.js';
 
 describe('Integration | Serializer | CSV | Certification | Configuration | sco-whitelist-csv-parser', function () {

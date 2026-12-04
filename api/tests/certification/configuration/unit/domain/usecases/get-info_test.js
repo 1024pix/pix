@@ -5,7 +5,7 @@ import { ActiveCertificationInfoNotFound } from '../../../../../../src/certifica
 import { getInfo } from '../../../../../../src/certification/configuration/domain/usecases/get-info.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Configuration | Unit | UseCase | get-info', function () {
   let certificationInfoRepository, framework;

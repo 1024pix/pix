@@ -11,7 +11,7 @@ import { CampaignForCreation } from '../../../../../../src/prescription/campaign
 import { CampaignTypes } from '../../../../../../src/prescription/shared/domain/constants.ts';
 import { ORGANIZATION_FEATURE } from '../../../../../../src/shared/constants.js';
 import { EntityValidationError } from '../../../../../../src/shared/domain/errors.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Domain | Models | CampaignCreator', function () {
   let organizationFeatures;

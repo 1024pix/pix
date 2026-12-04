@@ -3,7 +3,7 @@ import { MockAgent, setGlobalDispatcher } from 'undici';
 
 import { ConfigurationNotFoundError, LLMApiError } from '../../../../../src/llm/domain/errors.js';
 import { get } from '../../../../../src/llm/infrastructure/repositories/configuration-repository.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('LLM | Integration | Infrastructure | Repositories | configuration', function () {
   describe('#get', function () {

@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { CantCalculateCampaignParticipationResultError } from '../../../../../../src/prescription/campaign-participation/domain/errors.js';
 import { saveComputedCampaignParticipationResult } from '../../../../../../src/prescription/campaign-participation/domain/usecases/save-computed-campaign-participation-result.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Domain | UseCases | SaveComputedCompaignParticipationResult', function () {
   it('should throw an error if participation is not shared', async function () {

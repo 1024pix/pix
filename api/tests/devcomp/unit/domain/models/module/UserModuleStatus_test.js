@@ -5,7 +5,7 @@ import sinon from 'sinon';
 import { UserModuleStatus } from '../../../../../../src/devcomp/domain/models/module/UserModuleStatus.js';
 import { Passage } from '../../../../../../src/devcomp/domain/models/Passage.js';
 import { DomainError } from '../../../../../../src/shared/domain/errors.js';
-import { catchErrSync } from '../../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Devcomp | Domain | Models | Module | UserModuleStatus', function () {
   let userId, moduleId, passages;

@@ -6,7 +6,7 @@ import { OrganizationImportStatus } from '../../../../../../src/prescription/lea
 import * as organizationImportRepository from '../../../../../../src/prescription/learner-management/infrastructure/repositories/organization-import-repository.js';
 import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Repository | Organization Learner Management | Organization Import', function () {
   describe('#save', function () {

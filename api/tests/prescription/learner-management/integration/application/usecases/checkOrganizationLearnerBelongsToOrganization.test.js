@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { execute } from '../../../../../../src/prescription/learner-management/application/usecases/checkOrganizationLearnerBelongsToOrganization.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Prescription | Learner Management | Application | UseCase | checkOrganizationLearnerBelongsToOrganization', function () {
   describe('#execute', function () {

@@ -9,7 +9,7 @@ import {
   defaultCompetencesScoringConfiguration,
   defaultGlobalScoringConfiguration,
 } from '../../../../../tooling/domain-builder/factory/certification/configuration/build-version.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Configuration | Unit | UseCase | save-scoring-configuration', function () {
   let versionRepository;

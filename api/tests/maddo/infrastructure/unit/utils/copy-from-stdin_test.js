@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { copyFromStdin, encodeCsvLine } from '../../../../../src/maddo/infrastructure/utils/copy-from-stdin.ts';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Maddo | Infrastructure | Utils | Unit | copy-from-stdin', function () {
   describe('#encodeCsvLine', function () {

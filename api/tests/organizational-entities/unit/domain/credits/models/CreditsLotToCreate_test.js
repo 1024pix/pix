@@ -2,7 +2,7 @@ import { expect } from 'chai';
 
 import { CreditsLotToCreate } from '../../../../../../src/organizational-entities/domain/credits/models/CreditsLotToCreate.js';
 import { EntityValidationError } from '../../../../../../src/shared/domain/errors.js';
-import { catchErrSync } from '../../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../../tooling/test-utils/error.ts';
 
 const millisecondBefore = (isoDate) => new Date(new Date(isoDate).getTime() - 1);
 

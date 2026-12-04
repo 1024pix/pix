@@ -10,7 +10,7 @@ import { DomainTransaction } from '../../../../../src/shared/domain/DomainTransa
 import * as migratedUserKnowledgeElementRepository from '../../../../../src/shared/infrastructure/repositories/migrated-user-knowledge-element-repository.ts';
 import { knex } from '../../../../tooling/databases.js';
 import { prepareTestBucket } from '../../../../tooling/storage/s3-test-bucket.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | History-db | Domain | Use-case | export-migrated-user-knowledge-elements', function () {
   const createdAt = new Date('2026-03-01T10:00:00Z');

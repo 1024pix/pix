@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { Center } from '../../../../../../src/certification/configuration/domain/models/Center.js';
 import { CERTIFICATION_CENTER_TYPES } from '../../../../../../src/shared/constants.js';
 import { EntityValidationError } from '../../../../../../src/shared/domain/errors.js';
-import { catchErrSync } from '../../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Certification | Configuration | Domain | Models | Center', function () {
   it('should build a Center', function () {

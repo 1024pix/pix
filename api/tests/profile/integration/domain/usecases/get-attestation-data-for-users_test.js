@@ -7,7 +7,7 @@ import { usecases } from '../../../../../src/profile/domain/usecases/index.js';
 import { normalizeAndRemoveAccents } from '../../../../../src/shared/infrastructure/utils/string-utils.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
 import { mockAttestationStorage } from '../../../../tooling/mocks/attestation-storage.mock.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Profile | Integration | Domain | get-attestation-data-for-users', function () {
   const now = new Date('2022-12-25');

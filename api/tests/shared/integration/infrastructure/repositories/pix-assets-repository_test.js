@@ -3,7 +3,7 @@ import nock from 'nock';
 
 import { PixAssetImageInfos } from '../../../../../src/shared/domain/models/PixAssetImageInfos.js';
 import { getAssetInfos } from '../../../../../src/shared/infrastructure/repositories/pix-assets-repository.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Infrastructure | Repository | PixAssets', function () {
   const fakeAnswerContent = {

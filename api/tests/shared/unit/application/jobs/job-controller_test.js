@@ -8,7 +8,7 @@ import {
 } from '../../../../../src/shared/application/jobs/job-controller.js';
 import { EntityValidationError } from '../../../../../src/shared/domain/errors.js';
 import { JobExpireIn } from '../../../../../src/shared/infrastructure/jobs/default-config.js';
-import { catchErr, catchErrSync } from '../../../../tooling/test-utils/error.js';
+import { catchErr, catchErrSync } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Shared | Application | Jobs | JobController', function () {
   const description = 'Does something, for some reason.';

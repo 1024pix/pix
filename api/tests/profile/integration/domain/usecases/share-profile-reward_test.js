@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { ProfileRewardCantBeSharedError } from '../../../../../src/profile/domain/errors.js';
 import { usecases } from '../../../../../src/profile/domain/usecases/index.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Profile | Integration | Domain | Usecases | share-profile-reward', function () {
   describe('#shareProfileReward', function () {

@@ -6,7 +6,7 @@ import { AlreadyExistingEntityError } from '../../../../../src/shared/domain/err
 import { OrganizationTag } from '../../../../../src/shared/domain/models/OrganizationTag.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 const { omit } = lodash;
 
 describe('Integration | Organizational Entities | Infrastructure | Repository | OrganizationTagRepository', function () {

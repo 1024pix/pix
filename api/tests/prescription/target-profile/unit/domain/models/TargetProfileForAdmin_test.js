@@ -2,7 +2,7 @@ import { expect } from 'chai';
 
 import { DomainError } from '../../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Domain | Models | TargetProfileForAdmin', function () {
   describe('#update', function () {

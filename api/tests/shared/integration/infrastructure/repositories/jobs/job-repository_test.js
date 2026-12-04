@@ -10,7 +10,7 @@ import {
 import { JobExpireIn, JobPriority, JobRetry } from '../../../../../../src/shared/infrastructure/jobs/default-config.js';
 import { JobClient } from '../../../../../../src/shared/infrastructure/jobs/JobClient.js';
 import { JobRepository } from '../../../../../../src/shared/infrastructure/repositories/jobs/job-repository.js';
-import { catchErrSync } from '../../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Infrastructure | Repositories | Jobs | job-repository', function () {
   beforeEach(async function () {

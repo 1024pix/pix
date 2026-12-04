@@ -7,7 +7,7 @@ import { usecases } from '../../../../../../../src/prescription/learner-manageme
 import { FregataParser } from '../../../../../../../src/prescription/learner-management/infrastructure/serializers/csv/parsers/fregata-parser.js';
 import { S3FileDoesNotExistError } from '../../../../../../../src/prescription/learner-management/infrastructure/storage/import-storage.js';
 import { getI18n } from '../../../../../../../src/shared/infrastructure/i18n/i18n.js';
-import { catchErr } from '../../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Prescription | Application | Jobs | ValidateFregataFileJobController', function () {
   describe('#isJobEnabled', function () {

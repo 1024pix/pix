@@ -5,7 +5,7 @@ import { OrganizationLearnerType } from '../../../../../src/organizational-entit
 import { usecases } from '../../../../../src/organizational-entities/domain/usecases/index.js';
 import { NotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Organizational Entities | Domain | UseCase | findChildrenOrganizations', function () {
   it('returns a list of children organizations', async function () {

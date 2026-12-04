@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { Script } from '../../../../../src/shared/application/scripts/script.js';
-import { catchErr, catchErrSync } from '../../../../tooling/test-utils/error.js';
+import { catchErr, catchErrSync } from '../../../../tooling/test-utils/error.ts';
 
 describe('Shared | Unit | Application | Script', function () {
   it('must be implemented with meta information', function () {

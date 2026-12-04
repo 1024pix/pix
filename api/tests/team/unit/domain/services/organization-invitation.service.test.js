@@ -10,7 +10,7 @@ import { EmailingAttempt } from '../../../../../src/shared/mail/domain/models/Em
 import { OrganizationInvitation } from '../../../../../src/team/domain/models/OrganizationInvitation.js';
 import { organizationInvitationService } from '../../../../../src/team/domain/services/organization-invitation.service.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Team | Domain | Service | organization-invitation', function () {
   const userEmailAddress = 'user@example.net';

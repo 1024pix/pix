@@ -8,7 +8,7 @@ import * as campaignAdministrationRepository from '../../../../../../src/prescri
 import { CampaignExternalIdTypes, CampaignTypes } from '../../../../../../src/prescription/shared/domain/constants.ts';
 import { CAMPAIGN_FEATURES } from '../../../../../../src/shared/constants.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Repository | Campaign Administration', function () {
   describe('#findByIds', function () {

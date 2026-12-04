@@ -5,7 +5,7 @@ import { poleEmploiController } from '../../../../../src/prescription/campaign-p
 import { usecases } from '../../../../../src/prescription/campaign-participation/domain/usecases/index.js';
 import { UnprocessableEntityError } from '../../../../../src/shared/application/errors/http-errors.js';
 import { hFake } from '../../../../tooling/mocks/hapi.mock.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Controller | pole-emploi-controller', function () {
   describe('#getSendings', function () {

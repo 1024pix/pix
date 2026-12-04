@@ -5,7 +5,7 @@ import { execute } from '../../../../../src/shared/application/usecases/check-or
 import { ORGANIZATION_FEATURE } from '../../../../../src/shared/constants.js';
 import { ForbiddenAccess } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Shared | Domain | UseCase | check-organization-access', function () {
   context('when all arguments are undefined', function () {

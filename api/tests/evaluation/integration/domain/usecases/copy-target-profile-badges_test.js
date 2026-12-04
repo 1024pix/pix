@@ -6,7 +6,7 @@ import * as badgeRepository from '../../../../../src/evaluation/infrastructure/r
 import { withTransaction } from '../../../../../src/shared/domain/DomainTransaction.js';
 import { SCOPES } from '../../../../../src/shared/domain/models/BadgeDetails.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | UseCases | copy-badges', function () {
   describe('when there are badges to copy for a target profile', function () {

@@ -5,7 +5,7 @@ import { CombinedCourse } from '../../../../../src/quest/application/api/Combine
 import { MultipleQuestFoundError } from '../../../../../src/quest/application/api/errors.js';
 import { CombinedCourseBlueprint } from '../../../../../src/quest/domain/models/combined-course-blueprints/entities/CombinedCourseBlueprint.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Acceptance | Quest | Application | combined-course-api', function () {
   describe('#getByCampaignId', function () {

@@ -6,7 +6,7 @@ import { CertificationCenterInvitation } from '../../../../../src/team/domain/mo
 import { CertificationCenterInvitedUser } from '../../../../../src/team/domain/models/CertificationCenterInvitedUser.js';
 import { acceptCertificationCenterInvitation } from '../../../../../src/team/domain/usecases/accept-certification-center-invitation.usecase.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Team | Domain | UseCase | accept-certification-center-invitation', function () {
   it('throws an error if user is already member of the certification center', async function () {

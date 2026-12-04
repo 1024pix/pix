@@ -8,7 +8,7 @@ import {
 import { NotFoundError } from '../../../../../../src/shared/application/errors/http-errors.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { hFake } from '../../../../../tooling/mocks/hapi.mock.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Pre-handler | Authorization', function () {
   const userId = 1;

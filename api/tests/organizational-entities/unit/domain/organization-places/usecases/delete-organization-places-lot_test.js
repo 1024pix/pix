@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { deleteOrganizationPlacesLot } from '../../../../../../src/organizational-entities/domain/organization-places/usecases/delete-organization-places-lot.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | UseCase | delete-organization-places-lot', function () {
   it('should delete the organization place lot', async function () {

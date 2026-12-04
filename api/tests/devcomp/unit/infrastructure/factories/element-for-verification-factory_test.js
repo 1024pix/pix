@@ -8,7 +8,7 @@ import { QCUForAnswerVerification } from '../../../../../src/devcomp/domain/mode
 import { QROCMForAnswerVerification } from '../../../../../src/devcomp/domain/models/element/QROCM-for-answer-verification.js';
 import { ElementForVerificationFactory } from '../../../../../src/devcomp/infrastructure/factories/element-for-verification-factory.js';
 import { logger } from '../../../../../src/shared/infrastructure/utils/logger.js';
-import { catchErrSync } from '../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Devcomp | Infrastructure | Factories | ElementForVerification', function () {
   describe('#toDomain', function () {

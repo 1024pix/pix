@@ -11,7 +11,7 @@ import { usecases } from '../../../../../src/organizational-entities/domain/usec
 import { ORGANIZATION_FEATURE } from '../../../../../src/shared/constants.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Organizational Entities | Domain | UseCases | update-organization', function () {
   let adminUserId;

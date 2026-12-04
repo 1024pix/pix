@@ -5,7 +5,7 @@ import { SessionAlreadyStartedError } from '../../../../../../src/certification/
 import { updateSession } from '../../../../../../src/certification/enrolment/domain/usecases/update-session.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Enrolment | Unit | UseCase | update-session', function () {
   describe('when session does not exist', function () {

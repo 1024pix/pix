@@ -4,7 +4,7 @@ import sinon from 'sinon';
 import { getPrescriber } from '../../../../../src/deprecated/domain/usecases/get-prescriber.js';
 import { UserHasNoOrganizationMembershipError } from '../../../../../src/team/domain/errors.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Deprecated | Unit | Domain | UseCase | get-prescriber', function () {
   const userId = 1;

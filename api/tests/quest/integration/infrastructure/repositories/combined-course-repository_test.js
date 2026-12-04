@@ -13,7 +13,7 @@ import * as combinedCourseRepository from '../../../../../src/quest/infrastructu
 import * as questRepository from '../../../../../src/quest/infrastructure/repositories/quests/quest-repository.js';
 import { NotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Quest | Integration | Repository | combined-course', function () {
   describe('#getByCode', function () {

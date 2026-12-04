@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { getVerifiedCode } from '../../../../../src/quest/domain/usecases/get-verified-code.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Quest | Unit | Domain | Usecases | getVerifiedCode', function () {
   it('should throw error if not a NotFoundError', async function () {

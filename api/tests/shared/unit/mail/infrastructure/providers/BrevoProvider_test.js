@@ -4,7 +4,7 @@ import sinon from 'sinon';
 import { config } from '../../../../../../config/config.js';
 import { MailingProviderInvalidEmailError } from '../../../../../../src/shared/mail/domain/models/MailingProviderInvalidEmailError.js';
 import { BrevoProvider } from '../../../../../../src/shared/mail/infrastructure/providers/BrevoProvider.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 const { mailing } = config;
 
 describe('Unit | Class | BrevoProvider', function () {

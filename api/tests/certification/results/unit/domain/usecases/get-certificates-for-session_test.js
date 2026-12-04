@@ -8,7 +8,7 @@ import {
   SESSION_STATUSES,
   SessionStatus,
 } from '../../../../../../src/certification/shared/domain/value-objects/SessionStatus.ts';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | UseCase | get-certificates-for-session', function () {
   describe('when there is no session', function () {

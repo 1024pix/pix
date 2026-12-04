@@ -4,7 +4,7 @@ import { OrganizationLearnerIdentityNotFoundError } from '../../../../../src/ide
 import { OrganizationLearnerIdentity } from '../../../../../src/identity-access-management/domain/models/OrganizationLearnerIdentity.js';
 import { organizationLearnerIdentityRepository } from '../../../../../src/identity-access-management/infrastructure/repositories/organization-learner-identity.repository.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Identity Access Management | Infrastructure | Repositories | OrganizationLearnerIdentity', function () {
   describe('#getByIds', function () {

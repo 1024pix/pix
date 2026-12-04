@@ -9,7 +9,7 @@ import {
   PasswordNotMatching,
 } from '../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Usecase | authenticate-application', function () {
   context('when application is not found', function () {

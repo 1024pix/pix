@@ -5,7 +5,7 @@ import { usecases } from '../../../../../../src/certification/configuration/doma
 import { SCOPES } from '../../../../../../src/certification/shared/domain/models/Scopes.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Configuration | Integration | Domain | UseCase | delete-version', function () {
   it('should throw CertificationVersionForbiddenDeletionError when version cannot be found', async function () {

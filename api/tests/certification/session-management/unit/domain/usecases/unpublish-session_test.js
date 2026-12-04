@@ -5,7 +5,7 @@ import { FinalizedSession } from '../../../../../../src/certification/session-ma
 import { unpublishSession } from '../../../../../../src/certification/session-management/domain/usecases/unpublish-session.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Session-Management | Unit | Domain | Use Cases | unpublish-session', function () {
   let certificationRepository;

@@ -11,7 +11,7 @@ import {
 import { tokenService } from '../../../../../../src/shared/domain/services/token-service.js';
 import { RequestedApplication } from '../../../../../../src/shared/infrastructure/utils/network.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | UseCases | create-user-and-reconcile-to-organization-learner-from-external-user', function () {
   let audience, requestedApplication;

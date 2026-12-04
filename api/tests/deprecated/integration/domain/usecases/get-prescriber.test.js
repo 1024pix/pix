@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { usecases } from '../../../../../src/deprecated/domain/usecases/index.js';
 import { UserHasNoOrganizationMembershipError } from '../../../../../src/team/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Deprecated | Integration | Domain | UseCases | get-prescriber', function () {
   context('When prescriber does not have a userOrgaSettings', function () {

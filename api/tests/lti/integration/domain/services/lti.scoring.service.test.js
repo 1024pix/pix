@@ -3,7 +3,7 @@ import nock from 'nock';
 
 import { LtiLineItemsInitializationError } from '../../../../../src/lti/domain/errors.js';
 import { ltiScoringService } from '../../../../../src/lti/domain/services/lti.scoring.service.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | LTI | Domain | Services | LTI Scoring', function () {
   describe('initializeLineItems', function () {

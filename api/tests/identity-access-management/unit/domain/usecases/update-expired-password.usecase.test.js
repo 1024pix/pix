@@ -8,7 +8,7 @@ import { updateExpiredPassword } from '../../../../../src/identity-access-manage
 import { UserNotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { ForbiddenAccess } from '../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Identity Access Management | Domain | UseCase | update-expired-password', function () {
   const passwordExpirationToken = 'PASSWORD_RESET_TOKEN';

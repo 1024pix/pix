@@ -9,7 +9,7 @@ import { Assessment } from '../../../../../../src/shared/domain/models/Assessmen
 import { Challenge } from '../../../../../../src/shared/domain/models/Challenge.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Infrastructure | Repositories | certification-assessment-repository', function () {
   beforeEach(async function () {

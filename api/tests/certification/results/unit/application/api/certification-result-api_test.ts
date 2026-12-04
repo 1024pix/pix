@@ -19,7 +19,7 @@ import { AlgorithmEngineVersion } from '../../../../../../src/certification/shar
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
 import { logger } from '../../../../../../src/shared/infrastructure/utils/logger.js';
-import { preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.js';
+import { preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Results | Unit | application | api | certif results', function () {
   describe('#buildForSession', function () {

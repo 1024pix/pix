@@ -12,7 +12,7 @@ import { Assessment } from '../../../../../../src/shared/domain/models/Assessmen
 import { KnowledgeElement } from '../../../../../../src/shared/domain/models/KnowledgeElement.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Prescription | Shared | Service | KnowledgeElementForParticipationService', function () {
   describe('#save', function () {

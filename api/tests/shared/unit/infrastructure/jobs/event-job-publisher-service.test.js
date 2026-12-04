@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { NotAnEventError } from '../../../../../src/shared/domain/errors.js';
 import { JobRetry } from '../../../../../src/shared/infrastructure/jobs/default-config.js';
 import { publishEvent } from '../../../../../src/shared/infrastructure/jobs/event-job-publisher-service.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 class FakeJobClient {
   static get instance() {

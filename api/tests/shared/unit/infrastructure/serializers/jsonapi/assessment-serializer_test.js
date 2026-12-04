@@ -8,7 +8,7 @@ import { CertificationAssessment } from '../../../../../../src/shared/domain/rea
 import { CompetenceEvaluationAssessment } from '../../../../../../src/shared/domain/read-models/CompetenceEvaluationAssessment.js';
 import { assessmentSerializer } from '../../../../../../src/shared/infrastructure/serializers/jsonapi/assessment-serializer.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErrSync } from '../../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Serializer | JSONAPI | assessment-serializer', function () {
   describe('#serialize', function () {

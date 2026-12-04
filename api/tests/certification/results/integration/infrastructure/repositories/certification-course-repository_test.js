@@ -5,7 +5,7 @@ import * as certificationCourseRepository from '../../../../../../src/certificat
 import { CertificationCourse } from '../../../../../../src/certification/shared/domain/models/CertificationCourse.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Results | Integration | Repository | Certification Course', function () {
   describe('#getByVerificationCode', function () {

@@ -6,7 +6,7 @@ import { UserOrgaSettingsCreationError } from '../../../../../src/shared/domain/
 import { UserOrgaSettings } from '../../../../../src/team/domain/models/UserOrgaSettings.js';
 import { userOrgaSettingsRepository } from '../../../../../src/team/infrastructure/repositories/user-orga-settings-repository.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Team | Infrastructure | Repository | UserOrgaSettings', function () {
   const USER_PICKED_PROPERTIES = [

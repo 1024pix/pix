@@ -16,7 +16,7 @@ import * as answersRepository from '../../../../../src/db-history/infrastructure
 import * as assessmentsRepository from '../../../../../src/db-history/infrastructure/repositories/assessments-repository.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
 import { prepareTestBucket } from '../../../../tooling/storage/s3-test-bucket.js';
-import { catchErr, catchErrSync } from '../../../../tooling/test-utils/error.js';
+import { catchErr, catchErrSync } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | History-db | Domain | Use-case | historize-answers', function () {
   let bucket;

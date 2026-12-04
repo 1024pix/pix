@@ -6,7 +6,7 @@ import { usecases } from '../../../../../src/certification/session-management/do
 import { SessionPublicationBatchError } from '../../../../../src/shared/application/errors/http-errors.js';
 import { logger } from '../../../../../src/shared/infrastructure/utils/logger.js';
 import { hFake } from '../../../../tooling/mocks/hapi.mock.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Session-management | Unit | Application | Controller | Session Publication', function () {
   describe('#publish', function () {

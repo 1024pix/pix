@@ -11,7 +11,7 @@ import { reconcileOidcUserForAdmin } from '../../../../../src/identity-access-ma
 import { OidcError } from '../../../../../src/shared/domain/errors.js';
 import { RequestedApplication } from '../../../../../src/shared/infrastructure/utils/network.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Identity Access Management | Domain | UseCase | reconcile-oidc-user-for-admin', function () {
   const identityProvider = 'genericOidcProviderCode';

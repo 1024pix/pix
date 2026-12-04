@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { usecases } from '../../../../../../src/prescription/learner-management/domain/usecases/index.js';
 import { UserCouldNotBeReconciledError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | UseCases | reconcile-sco-organization-learner-automatically', function () {
   context('When user has no nationalStudentId', function () {

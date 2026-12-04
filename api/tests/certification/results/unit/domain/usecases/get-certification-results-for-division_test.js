@@ -4,7 +4,7 @@ import sinon from 'sinon';
 import { NoCertificationResultForDivision } from '../../../../../../src/certification/results/domain/errors.js';
 import { getCertificationResultsForDivision } from '../../../../../../src/certification/results/domain/usecases/get-certification-results-for-division.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr, preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.js';
+import { catchErr, preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Domain | Use Cases | get-certification-results-for-division', function () {
   let organizationLearnerAdapter, certificationResultForCsvRepository, dependencies;

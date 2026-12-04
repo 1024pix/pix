@@ -9,7 +9,7 @@ import { Campaign } from '../../../../../../src/prescription/campaign/domain/mod
 import { CampaignTypes } from '../../../../../../src/prescription/shared/domain/constants.ts';
 import { ArchivedCampaignError } from '../../../../../../src/prescription/shared/domain/errors.js';
 import { ObjectValidationError } from '../../../../../../src/shared/domain/errors.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Campaign', function () {
   let campaign;

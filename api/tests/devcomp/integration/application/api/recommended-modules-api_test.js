@@ -6,7 +6,7 @@ import { RecommendedModule } from '../../../../../src/devcomp/application/api/mo
 import * as recommendedModulesApi from '../../../../../src/devcomp/application/api/recommended-modules-api.js';
 import { DomainError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Devcomp | Application | Api | RecommendedModules', function () {
   describe('#findByCampaignParticipationIds', function () {

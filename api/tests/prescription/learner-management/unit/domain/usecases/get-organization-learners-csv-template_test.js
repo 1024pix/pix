@@ -7,7 +7,7 @@ import { getOrganizationLearnersCsvTemplate } from '../../../../../../src/prescr
 import { UserNotAuthorizedToAccessEntityError } from '../../../../../../src/shared/domain/errors.js';
 import { getI18n } from '../../../../../../src/shared/infrastructure/i18n/i18n.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | UseCase | get-organization-learners-csv-template', function () {
   let userId, organizationId, membershipRepository, organizationLearnerImportFormatRepository, i18n;

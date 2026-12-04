@@ -5,7 +5,7 @@ import { OrganizationImportStatus } from '../../../../../../../src/prescription/
 import { importLearnersFromFregataFile } from '../../../../../../../src/prescription/learner-management/domain/usecases/import-learners/import-learners-from-fregata-file.js';
 import { FregataParser } from '../../../../../../../src/prescription/learner-management/infrastructure/serializers/csv/parsers/fregata-parser.js';
 import { DomainTransaction } from '../../../../../../../src/shared/domain/DomainTransaction.js';
-import { catchErr } from '../../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | UseCase | importLearnersFromFregataFile', function () {
   let organizationId,

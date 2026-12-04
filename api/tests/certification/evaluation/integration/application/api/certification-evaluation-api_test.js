@@ -6,7 +6,7 @@ import { NextChallengeAlreadyComputingError } from '../../../../../../src/certif
 import { usecases } from '../../../../../../src/certification/evaluation/domain/usecases/index.js';
 import { executeInContext } from '../../../../../../src/shared/infrastructure/execution-context-manager.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 import { wait } from '../../../../../tooling/test-utils/wait.js';
 
 describe('Integration | Application | Certification | Evaluation | API', function () {

@@ -9,7 +9,7 @@ import { TargetProfileCappedTube } from '../../../../../../src/prescription/targ
 import { TargetProfileForSpecifier } from '../../../../../../src/prescription/target-profile/domain/read-models/TargetProfileForSpecifier.js';
 import { usecases } from '../../../../../../src/prescription/target-profile/domain/usecases/index.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | API | TargetProfile', function () {
   describe('#getByIdForAdmin', function () {

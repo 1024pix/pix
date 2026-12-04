@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { OrganizationNotFound } from '../../../../../src/organizational-entities/domain/errors.js';
 import { usecases } from '../../../../../src/organizational-entities/domain/usecases/index.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | UseCases | get-organization-statistics', function () {
   it('should return statistics for a given organization id', async function () {

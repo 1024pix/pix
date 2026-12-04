@@ -5,7 +5,7 @@ import { Assessment } from '../../../../../src/school/domain/models/Assessment.j
 import { NotInProgressAssessmentError } from '../../../../../src/school/domain/school-errors.js';
 import { getCurrentActivity } from '../../../../../src/school/domain/usecases/get-current-activity.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Domain | Use Cases | get-current-activity', function () {
   context('when assessment is completed', function () {

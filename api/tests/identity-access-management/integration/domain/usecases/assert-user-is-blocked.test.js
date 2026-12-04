@@ -4,7 +4,7 @@ import sinon from 'sinon';
 import { usecases } from '../../../../../src/identity-access-management/domain/usecases/index.js';
 import { UserIsBlocked, UserIsTemporaryBlocked } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Identity Access Management | Integration | Domain | UseCase | assert-user-is-blocked', function () {
   const now = new Date('2024-04-05T03:04:05Z');

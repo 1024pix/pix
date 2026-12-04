@@ -9,7 +9,7 @@ import {
 import { OrganizationInvitation } from '../../../../../src/team/domain/models/OrganizationInvitation.js';
 import { getOrganizationInvitation } from '../../../../../src/team/domain/usecases/get-organization-invitation.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Team | Domain | UseCase | get-organization-invitation', function () {
   let organizationInvitationRepository;

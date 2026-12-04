@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { OrganizationFeature } from '../../../../../src/organizational-entities/domain/models/OrganizationFeature.js';
 import { ORGANIZATION_FEATURE } from '../../../../../src/shared/constants.js';
 import { EntityValidationError } from '../../../../../src/shared/domain/errors.js';
-import { catchErrSync } from '../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Organizational Entities | Domain | Model | OrganizationFeature', function () {
   let organizationFeature, featureName, organizationId, params, features;

@@ -5,7 +5,7 @@ import { ForbiddenError } from '../../../../../src/shared/application/errors/htt
 import { NotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { disableCertificationCenterMembershipFromPixCertif } from '../../../../../src/team/domain/usecases/disable-certification-center-membership-from-pix-certif.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | UseCase | disable-certification-center-membership', function () {
   let certificationCenterMembershipRepository;

@@ -6,7 +6,7 @@ import { getSharedCampaignParticipationProfile } from '../../../../../../src/pre
 import { MAX_REACHABLE_LEVEL, MAX_REACHABLE_PIX_SCORE } from '../../../../../../src/shared/constants.js';
 import { NoCampaignParticipationForUserAndCampaign } from '../../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | UseCase | get-shared-campaign-participation-profile', function () {
   const sharedAt = new Date('2020-02-01');

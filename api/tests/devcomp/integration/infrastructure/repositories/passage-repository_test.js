@@ -5,7 +5,7 @@ import { Passage } from '../../../../../src/devcomp/domain/models/Passage.js';
 import * as passageRepository from '../../../../../src/devcomp/infrastructure/repositories/passage-repository.js';
 import { NotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | DevComp | Repositories | PassageRepository', function () {
   describe('#save', function () {

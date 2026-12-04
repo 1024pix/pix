@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { catchErr } from '../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../tooling/test-utils/error.ts';
 
 describe('Unit | Tooling | Test utils | Error', function () {
   describe('#catchErr', function () {
@@ -15,7 +15,7 @@ describe('Unit | Tooling | Test utils | Error', function () {
       const result = await catchErr(functionToTest)();
 
       // then
-      expect(result).to.deepEqualInstance(errorToThrow);
+      expect(result).to.equal(errorToThrow);
     });
 
     it('throws a specific error if no error was thrown', async function () {

@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import * as organizationLearnerFilterRepository from '../../../../../../src/prescription/learner-management/infrastructure/repositories/organization-learner-filter-repository.js';
 import { UnicityConstraintError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Repository | Organization Learner Management | Organization Learner Filter', function () {
   describe('#deleteOrganizationLearnerFiltersFromOrganizationId', function () {

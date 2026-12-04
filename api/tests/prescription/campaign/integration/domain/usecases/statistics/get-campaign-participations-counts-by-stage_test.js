@@ -8,7 +8,7 @@ import {
 } from '../../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../../../tooling/databases.js';
 import { buildLearningContent as learningContentBuilder } from '../../../../../../tooling/learning-content-builder/index.js';
-import { catchErr } from '../../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | UseCase | get-campaign-participations-counts-by-stage', function () {
   let organizationId;

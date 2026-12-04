@@ -7,7 +7,7 @@ import {
 } from '../../../../../../src/shared/domain/errors.js';
 import * as userReconciliationService from '../../../../../../src/shared/domain/services/user-reconciliation-service.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | UseCases | reconcile-sup-organization-learner', function () {
   let userId;
