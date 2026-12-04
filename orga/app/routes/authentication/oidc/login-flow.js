@@ -44,8 +44,7 @@ export default class LoginOidcRoute extends Route {
 
   async model(params, transition) {
     const { code, state, iss } = transition.to.queryParams;
-    const identityProviderSlug = params.identity_provider_slug;
-    const identityProvider = this.oidcIdentityProviders.findBySlug(identityProviderSlug);
+    const identityProvider = this.oidcIdentityProviders.findByCode(code);
 
     const model = await this._handleOidcCallbackRequest({ identityProvider, code, state, iss });
     return model;
