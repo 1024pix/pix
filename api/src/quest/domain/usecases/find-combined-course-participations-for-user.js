@@ -1,48 +1,56 @@
 import { config } from '../../../../config/config.js';
-import { OrganizationLearnerParticipationStatuses } from '../models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
 
 export const findCombinedCourseParticipationsForUser = async ({
   userId,
+  organizationLearnerRepository,
   organizationLearnerParticipationRepository,
+  combinedCourseRepository,
+  combinedCourseBlueprintRepository,
   combinedCourseIdsExploreIA = config.exploreIA.combinedCourseIds,
+  exploreIAOrganizationId = config.exploreIA.organizationId,
 }) => {
   if (
     !combinedCourseIdsExploreIA ||
-    !Array.isArray(combinedCourseIdsExploreIA) ||
+    typeof combinedCourseIdsExploreIA !== 'string' ||
     combinedCourseIdsExploreIA.length === 0
   ) {
     return [];
   }
-  const idsExploreIA = combinedCourseIdsExploreIA.map(String);
+  const idsExploreIA = combinedCourseIdsExploreIA.split(',');
 
-  const participations = await organizationLearnerParticipationRepository.findByUserId({ userId });
-  if (!participations.length) {
-    return [];
-  }
+  const organizationLearners = await organizationLearnerRepository.findByUserId(userId);
 
-  const participationsExploreIA = participations.filter((participation) =>
-    idsExploreIA.includes(participation.referenceId),
-  );
-  if (participationsExploreIA.length === 0) {
-    return [];
-  }
-
-  const participatedCombinedCourseIds = new Set(
-    participationsExploreIA.map((participation) => participation.referenceId),
+  const organizationLearnerForExploreIA = organizationLearners.find(
+    (organizationLearner) => organizationLearner.organizationId === exploreIAOrganizationId,
   );
 
-  for (const idExploreIA of idsExploreIA) {
-    const hasParticipationForCurrentId = participatedCombinedCourseIds.has(idExploreIA);
-    if (!hasParticipationForCurrentId) {
-      return [{ hasExploreIAParticipation: true }];
-    }
+  if (organizationLearnerForExploreIA.length === 0) {
+    return new CombinedCourseExploreIACarousel({ isExploreIaInProgress: false });
   }
 
-  for (const participation of participationsExploreIA) {
-    if (participation.status !== OrganizationLearnerParticipationStatuses.COMPLETED) {
-      return [{ hasExploreIAParticipation: true }];
-    }
+  const participations = await organizationLearnerParticipationRepository.findByLearnerIdAndCombinedCourseIds({
+    organizationLearnerId: organizationLearnerForExploreIA.id,
+    combinedCourseIds: idsExploreIA,
+  });
+
+  if (participations.length === 0) {
+    return new CombinedCourseExploreIACarousel({ isExploreIaInProgress: false });
   }
 
-  return [];
+  const combinedCourses = await combinedCourseRepository.findByIds({ ids: idsExploreIA });
+
+  const combinedCourseBlueprints = await combinedCourseBlueprintRepository.findDurationSpanByCombinedCourseIds({
+    combinedCourseIds: idsExploreIA,
+  });
+
+  if (combinedCourses.length === 0) {
+    return new CombinedCourseExploreIACarousel({ isExploreIaInProgress: false });
+  }
+
+  return new CombinedCourseExploreIACarousel({
+    isExploreIaInProgress: true,
+    combinedCourses,
+    combinedCourseBlueprints,
+    participations,
+  });
 };
