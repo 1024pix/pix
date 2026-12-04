@@ -13,6 +13,7 @@ export class Certificate {
    * @param {string} props.lastName
    * @param {Date} props.birthdate
    * @param {string} props.birthplace
+   * @param {string} props.birthCountry
    * @param {string} props.certificationCenter - center name
    * @param {string} props.pixScore
    * @param {CertificateMeshLevel} props.[globalLevel] - auto calculated
@@ -28,6 +29,7 @@ export class Certificate {
     lastName,
     birthdate,
     birthplace,
+    birthCountry,
     certificationCenter,
     deliveredAt,
     pixScore,
@@ -44,7 +46,7 @@ export class Certificate {
     this.firstName = firstName;
     this.lastName = lastName;
     this.birthdate = birthdate;
-    this.birthplace = birthplace;
+    this.birthplace = birthplace || birthCountry;
     this.deliveredAt = deliveredAt;
     this.certificationCenter = certificationCenter;
     this.pixScore = pixScore;

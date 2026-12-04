@@ -19,7 +19,8 @@ describe('Unit | Domain | Models | PrivateCertificate', function () {
         firstName: 'Jean',
         lastName: 'Bon',
         birthdate: '2000-03-20',
-        birthplace: 'Sarajevo',
+        birthplace: 'Paris',
+        birthCountry: 'France',
         isPublished: true,
         userId: 123,
         date: '2019-01-01',
@@ -114,6 +115,25 @@ describe('Unit | Domain | Models | PrivateCertificate', function () {
         certificateWithAutoJuryCommentData,
       );
       expect(privateCertificate).to.deepEqualInstance(expectedPrivateCertificate);
+    });
+
+    context('when there is no initial birthplace', function () {
+      it('builds PrivateCertificate with birthCountry as certificate birthplace', async function () {
+        // when
+        const privateCertificate = PrivateCertificate.buildFrom({
+          ...commonData,
+          birthplace: null,
+          assessmentResultStatus: assessmentResultStatuses.VALIDATED,
+        });
+
+        // then
+        const expectedPrivateCertificate = domainBuilder.buildPrivateCertificate.validated({
+          ...commonData,
+          birthplace: commonData.birthCountry,
+        });
+        expect(privateCertificate).to.be.instanceOf(PrivateCertificate);
+        expect(privateCertificate).to.deep.equal(expectedPrivateCertificate);
+      });
     });
   });
 
