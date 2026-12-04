@@ -1096,6 +1096,9 @@ describe('Integration | Devcomp | Infrastructure | Factories | Module ', functio
                           },
                         ],
                         solution: '1',
+                        neutralFeedback: {
+                          diagnosis: "C'est pas grave, mon lapin",
+                        },
                       },
                     },
                   ],
@@ -1108,9 +1111,11 @@ describe('Integration | Devcomp | Infrastructure | Factories | Module ', functio
 
         // when
         const module = await ModuleFactory.build(moduleData);
-
         // then
         expect(module.sections[0].grains[0].components[0].element).to.be.an.instanceOf(QCUDiscovery);
+        expect(module.sections[0].grains[0].components[0].element.neutralFeedback).to.deep.equal({
+          diagnosis: "C'est pas grave, mon lapin",
+        });
       });
 
       it('should instantiate a Module with a ComponentElement which contains a QCM Element', async function () {

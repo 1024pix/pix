@@ -44,11 +44,15 @@ export default class ModuleElement extends Component {
     throw new Error('ModuleElement.canValidateElement not implemented');
   }
 
+  get proposals() {
+    return this.element.proposals;
+  }
+
   get proposalsStyle() {
     if (!this.element.hasShortProposals || this.modulixPreviewMode.isEnabled) {
       return 'proposals';
     }
-    const isNumberOfProposalsOdd = this.element.proposals.length === 3;
+    const isNumberOfProposalsOdd = this.proposals.length === 3;
     return isNumberOfProposalsOdd ? '3-short-proposals' : 'short-proposals';
   }
 

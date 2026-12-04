@@ -2021,7 +2021,10 @@
         "direction": "Sélectionnez une seule réponse."
       },
       "qcuDiscovery": {
-        "direction": "Sélectionnez la réponse qui vous semble la plus juste."
+        "direction": "Sélectionnez la réponse qui vous semble la plus juste.",
+        "proposals": {
+          "neutral": "Je ne sais pas"
+        }
       },
       "qrocm": {
         "direction": "Remplissez {count, plural, =1 {le champ} other {les champs}}."

@@ -2021,7 +2021,10 @@
         "direction": "Wähle nur eine Antwort aus."
       },
       "qcuDiscovery": {
-        "direction": "Wähle die Antwort aus, die dir am zutreffendsten erscheint."
+        "direction": "Wähle die Antwort aus, die dir am zutreffendsten erscheint.",
+        "proposals": {
+          "neutral": "Ich weiß es nicht"
+        }
       },
       "qrocm": {
         "direction": "Fülle {count, plural, =1 {das Feld} other {die Felder}} aus."

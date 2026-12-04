@@ -9,6 +9,8 @@ import { htmlUnsafe } from '../../../helpers/html-unsafe';
 import { VERIFY_RESPONSE_DELAY } from '../component/element';
 import ModuleElement from './module-element';
 
+const NEUTRAL_PROPOSAL_ID = 'idk';
+
 export default class ModuleQcuDiscovery extends ModuleElement {
   @tracked selectedProposalId = null;
   @tracked shouldDisplayFeedback = false;
@@ -16,13 +18,18 @@ export default class ModuleQcuDiscovery extends ModuleElement {
 
   @service passageEvents;
   @service modulixPreviewMode;
+  @service intl;
+
+  get selectedProposal() {
+    return this.proposals.find((proposal) => proposal.id === this.selectedProposalId);
+  }
 
   get selectedProposalFeedback() {
-    return this.element.proposals.find((proposal) => proposal.id === this.selectedProposalId).feedback;
+    return this.selectedProposal.feedback;
   }
 
   get selectedProposalAnswer() {
-    return this.element.proposals.find((proposal) => proposal.id === this.selectedProposalId).content;
+    return this.selectedProposal.content;
   }
 
   @action
@@ -61,6 +68,24 @@ export default class ModuleQcuDiscovery extends ModuleElement {
     return new Promise((resolve) => setTimeout(resolve, duration));
   }
 
+  get hasNeutralFeedback() {
+    return Boolean(this.element.neutralFeedback?.diagnosis?.trim());
+  }
+
+  get proposals() {
+    const proposals = this.element.proposals;
+    if (!this.hasNeutralFeedback) {
+      return proposals;
+    }
+
+    const neutralProposal = {
+      id: NEUTRAL_PROPOSAL_ID,
+      content: this.intl.t('pages.modulix.qcuDiscovery.proposals.neutral'),
+      feedback: this.element.neutralFeedback,
+    };
+    return [...proposals, neutralProposal];
+  }
+
   <template>
     <form class="element-qcu-discovery" onSubmit={{this.onAnswer}} aria-describedby="instruction-{{this.element.id}}">
       <fieldset>
@@ -74,7 +99,7 @@ export default class ModuleQcuDiscovery extends ModuleElement {
           {{t "pages.modulix.qcuDiscovery.direction"}}
         </p>
         <div class="element-qcu-discovery__{{this.proposalsStyle}}">
-          {{#each this.element.proposals as |proposal|}}
+          {{#each this.proposals as |proposal|}}
             <ProposalButton
               @proposal={{proposal}}
               @isDisabled={{this.isAnswered}}
