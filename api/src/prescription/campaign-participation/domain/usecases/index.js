@@ -36,11 +36,13 @@ import { participationSharedJobRepository } from '../../infrastructure/repositor
 import { participationStartedJobRepository } from '../../infrastructure/repositories/jobs/participation-started-job-repository.js';
 import * as participantResultRepository from '../../infrastructure/repositories/participant-result-repository.js';
 import { participantResultsSharedRepository } from '../../infrastructure/repositories/participant-results-shared-repository.js';
+import * as participationReminderRepository from '../../infrastructure/repositories/participation-reminder-repository.ts';
 import * as participationsForCampaignManagementRepository from '../../infrastructure/repositories/participations-for-campaign-management-repository.js';
 import * as participationsForUserManagementRepository from '../../infrastructure/repositories/participations-for-user-management-repository.js';
 import * as poleEmploiSendingRepository from '../../infrastructure/repositories/pole-emploi-sending-repository.js';
 import * as userCampaignParticipationRepository from '../../infrastructure/repositories/user-campaign-participation-repository.js';
 
+/** @typedef {typeof dependencies} Dependencies */
 const dependencies = {
   areaRepository,
   improvementService,
@@ -70,6 +72,7 @@ const dependencies = {
   organizationLearnerRepository,
   organizationRepository,
   participantResultRepository,
+  participationReminderRepository,
   participationResultCalculationJobRepository,
   participationsForCampaignManagementRepository,
   participationsForUserManagementRepository,
@@ -92,6 +95,7 @@ import { findCampaignParticipationsForUserManagement } from './find-campaign-par
 import { findPaginatedParticipationsForCampaignManagement } from './find-paginated-participations-for-campaign-management.js';
 import { findUserAnonymisedCampaignAssessments } from './find-user-anonymised-campaign-assessments.js';
 import { findUserCampaignParticipationOverviews } from './find-user-campaign-participation-overviews.js';
+import { findUsersWithParticipationToRemind } from './find-users-with-participation-to-remind.ts';
 import { getCampaignAssessmentParticipation } from './get-campaign-assessment-participation.js';
 import { getCampaignAssessmentParticipationResult } from './get-campaign-assessment-participation-result.js';
 import { getCampaignParticipationStatistics } from './get-campaign-participation-statistics.js';
@@ -119,6 +123,7 @@ const usecasesWithoutInjectedDependencies = {
   findPaginatedParticipationsForCampaignManagement,
   findUserAnonymisedCampaignAssessments,
   findUserCampaignParticipationOverviews,
+  findUsersWithParticipationToRemind,
   getCampaignAssessmentParticipationResult,
   getCampaignAssessmentParticipation,
   getCampaignParticipationsForOrganizationLearner,
