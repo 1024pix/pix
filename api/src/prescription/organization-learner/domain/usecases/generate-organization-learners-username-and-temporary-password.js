@@ -1,5 +1,5 @@
-import { OrganizationLearnerIdentities } from '../../../../identity-access-management/domain/models/OrganizationLearnerIdentities.js';
 import { UserNotAuthorizedToUpdatePasswordError } from '../../../../shared/domain/errors.js';
+import { generateCode } from '../../../../shared/infrastructure/utils/code-generator.js';
 import { OrganizationLearnerPasswordResetDTO } from '../models/OrganizationLearnerPasswordResetDTO.js';
 
 const ORGANIZATION_LEARNER_DOES_NOT_BELONG_TO_ORGANIZATION_CODE =
@@ -12,34 +12,40 @@ export const generateOrganizationLearnersUsernameAndTemporaryPassword = async fu
   userId,
   cryptoService,
   passwordGenerator,
-  userReconciliationService,
   authenticationMethodRepository,
   organizationRepository,
   organizationLearnerIdentityRepository,
   userRepository,
   userLoginRepository,
 }) {
-  const errorMessage = `User ${userId} cannot reset passwords of some students in organization ${organizationId}`;
   const organization = await organizationRepository.get(organizationId);
-  const organizationLearnerIdentities = await _buildOrganizationLearnerIdentities({
-    errorMessage,
-    organization,
-    organizationLearnersId,
-    organizationLearnerIdentityRepository,
-  });
-  let organizationLearnerIdentitiesValues = organizationLearnerIdentities.values;
 
-  if (!organizationLearnerIdentities.hasScoGarIdentityProvider) {
-    organizationLearnerIdentitiesValues = await _generateAndUpdateUsernameForOrganizationLearnerIdentities({
-      organizationLearnerIdentities: organizationLearnerIdentitiesValues,
-      userReconciliationService,
-      userRepository,
-    });
+  let organizationLearnerIdentities = await organizationLearnerIdentityRepository.getByIds(
+    organization.id,
+    organizationLearnersId,
+  );
+
+  if (organizationLearnerIdentities.length !== organizationLearnersId.length) {
+    throw new UserNotAuthorizedToUpdatePasswordError(
+      `User ${userId} cannot reset passwords of some students in organization ${organizationId}`,
+      ORGANIZATION_LEARNER_DOES_NOT_BELONG_TO_ORGANIZATION_CODE,
+    );
   }
 
-  const userIdWithPasswords = await _generateAndUpdateUsersWithTemporaryPassword({
-    errorMessage,
-    organizationLearnerIdentities: organizationLearnerIdentitiesValues,
+  if (!organization.hasGarIdentityProvider) {
+    organizationLearnerIdentities = await _generateUsernames({ organizationLearnerIdentities, userRepository });
+  }
+
+  const usersHaveAnUsername = organizationLearnerIdentities.every((student) => student.username);
+  if (!usersHaveAnUsername) {
+    throw new UserNotAuthorizedToUpdatePasswordError(
+      `User ${userId} cannot reset passwords of some students in organization ${organizationId}`,
+      ORGANIZATION_LEARNER_WITHOUT_USERNAME_CODE,
+    );
+  }
+
+  const userIdWithPasswords = await _generateTemporaryPasswords({
+    organizationLearnerIdentities,
     authenticationMethodRepository,
     cryptoService,
     passwordGenerator,
@@ -47,66 +53,55 @@ export const generateOrganizationLearnersUsernameAndTemporaryPassword = async fu
   });
 
   return _buildOrganizationLearnerPasswordResetDTOs({
-    organizationLearnerIdentities: organizationLearnerIdentitiesValues,
+    organizationLearnerIdentities,
     userIdWithPasswords,
   });
 };
 
-async function _buildOrganizationLearnerIdentities({
-  errorMessage,
-  organization,
-  organizationLearnersId,
-  organizationLearnerIdentityRepository,
-}) {
-  try {
-    const organizationLearnerIdentities = await organizationLearnerIdentityRepository.getByIds(organizationLearnersId);
+async function _generateUsernames({ organizationLearnerIdentities, userRepository }) {
+  const learnersToProcess = organizationLearnerIdentities.filter((learner) => !learner.username);
+  if (learnersToProcess.length === 0) return organizationLearnerIdentities;
 
-    return new OrganizationLearnerIdentities({
-      id: organization.id,
-      hasScoGarIdentityProvider: organization.hasGarIdentityProvider,
-      values: organizationLearnerIdentities,
-    });
-  } catch {
-    throw new UserNotAuthorizedToUpdatePasswordError(
-      errorMessage,
-      ORGANIZATION_LEARNER_DOES_NOT_BELONG_TO_ORGANIZATION_CODE,
-    );
+  for (const learner of learnersToProcess) {
+    learner.generateUsername();
   }
-}
 
-async function _generateAndUpdateUsernameForOrganizationLearnerIdentities({
-  organizationLearnerIdentities,
-  userReconciliationService,
-  userRepository,
-}) {
-  const result = [];
-  for (const organizationLearnerIdentity of organizationLearnerIdentities) {
-    const temporaryOrganizationLearnerIdentity = { ...organizationLearnerIdentity };
-    if (!organizationLearnerIdentity.username) {
-      const username = await userReconciliationService.createUsernameByUser({
-        user: organizationLearnerIdentity,
-        userRepository,
-      });
-      temporaryOrganizationLearnerIdentity.username = username;
-      await userRepository.updateUsername({ id: organizationLearnerIdentity.userId, username });
+  const reservedUsernames = new Set();
+  let pendingLearners = learnersToProcess;
+
+  while (pendingLearners.length > 0) {
+    const candidates = pendingLearners.map((l) => l.username);
+    const takenInDb = await userRepository.findExistingUsernames(candidates);
+
+    const conflicts = [];
+    for (const learner of pendingLearners) {
+      if (takenInDb.includes(learner.username) || reservedUsernames.has(learner.username)) {
+        conflicts.push(learner);
+      } else {
+        reservedUsernames.add(learner.username);
+      }
     }
 
-    result.push(temporaryOrganizationLearnerIdentity);
+    for (const conflictedLearner of conflicts) {
+      conflictedLearner.username = null;
+      conflictedLearner.generateUsername(() => generateCode(4, 'numeric'));
+    }
+    pendingLearners = conflicts;
   }
 
-  return result;
+  const userRows = learnersToProcess.map((l) => ({ id: l.userId, username: l.username }));
+  await userRepository.batchUpdateUsernames(userRows);
+
+  return organizationLearnerIdentities;
 }
 
-async function _generateAndUpdateUsersWithTemporaryPassword({
-  errorMessage,
+async function _generateTemporaryPasswords({
   organizationLearnerIdentities,
   authenticationMethodRepository,
   cryptoService,
   passwordGenerator,
   userLoginRepository,
 }) {
-  _assertAllUsersHasAnUsername({ errorMessage, users: organizationLearnerIdentities });
-
   const userIdWithPasswords = await _generateNewTemporaryPasswordForOrganizationLearnerIdentities({
     organizationLearnerIdentities,
     passwordGenerator,
@@ -119,14 +114,6 @@ async function _generateAndUpdateUsersWithTemporaryPassword({
   await userLoginRepository.batchUnblock(userIds);
 
   return userIdWithPasswords;
-}
-
-function _assertAllUsersHasAnUsername({ errorMessage, users }) {
-  const usersHaveAnUsername = users.every((student) => student.username);
-
-  if (!usersHaveAnUsername) {
-    throw new UserNotAuthorizedToUpdatePasswordError(errorMessage, ORGANIZATION_LEARNER_WITHOUT_USERNAME_CODE);
-  }
 }
 
 async function _generateNewTemporaryPasswordForOrganizationLearnerIdentities({

@@ -1253,6 +1253,44 @@ describe('Integration | Identity Access Management | Infrastructure | Repository
     });
   });
 
+  describe('findExistingUsernames', function () {
+    it('returns existing usernames in the database', async function () {
+      // given
+      databaseBuilder.factory.buildUser({ username: 'joe123' });
+      databaseBuilder.factory.buildUser({ username: 'jane456' });
+      databaseBuilder.factory.buildUser({ username: 'june789' });
+      await databaseBuilder.commit();
+
+      // when
+      const existingUsernames = await userRepository.findExistingUsernames(['joe123', 'jane456', 'bob222']);
+
+      // then
+      expect(existingUsernames.toSorted()).to.deep.equal(['jane456', 'joe123']);
+    });
+  });
+
+  describe('batchUpdateUsernames', function () {
+    it('updates usernames in batch mod', async function () {
+      // given
+      const user1 = databaseBuilder.factory.buildUser();
+      const user2 = databaseBuilder.factory.buildUser();
+      await databaseBuilder.commit();
+
+      // when
+      user1.username = 'joe123';
+      user2.username = 'jane456';
+      await userRepository.batchUpdateUsernames([user1, user2]);
+
+      // then
+      const result = await knex('users').whereIn('id', [user1.id, user2.id]);
+      const actualUser1 = result.find((user) => user.id === user1.id);
+      expect(actualUser1.username).to.equal('joe123');
+
+      const actualUser2 = result.find((user) => user.id === user2.id);
+      expect(actualUser2.username).to.equal('jane456');
+    });
+  });
+
   describe('#updateLastDataProtectionPolicySeenAt', function () {
     it('should update the last data protection policy to now', async function () {
       // given
