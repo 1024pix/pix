@@ -1,5 +1,33 @@
 # Pix Changelog
 
+# [5.558.0](https://github.com/1024pix/pix/compare/v5.557.0...v5.558.0) (2026-12-04)
+
+### :rocket: Amélioration
+
+- [#19219](https://github.com/1024pix/pix/pull/19219) Ajout d'une bannière Explore IA sur le dashboard (PIX-25303)
+- [#19217](https://github.com/1024pix/pix/pull/19217) Ajout de la proposition "Je ne sais pas" à partir du `neutralFeedback` dans le QCU Découverte (PIX-25257)
+
+### :bug: Correction
+
+- [#19216](https://github.com/1024pix/pix/pull/19216) Corriger la sécurité de l’association de compte dans le SSO OIDC de Pix Admin (PIX-25298)
+
+### :building_construction: Tech
+
+- [#18605](https://github.com/1024pix/pix/pull/18605) Améliore le polling des bannières d'information.
+- [#19167](https://github.com/1024pix/pix/pull/19167) Améliorer la clarté de l’intention du code qui gère l’accès à une organisation dans le cas d’un Identity Provider (PIX-25082)
+- [#19234](https://github.com/1024pix/pix/pull/19234) Assouplit les règles de validité des données pour les certifications V1 et V2 lors de la création des résultats de certification (PIX-25439)
+- [#19244](https://github.com/1024pix/pix/pull/19244) Facilite le suivi sur Datadog des logs de l'exécution de jobs
+- [#19235](https://github.com/1024pix/pix/pull/19235) Passer l'utilitaire de test `catchErr` en Typescript
+- [#19201](https://github.com/1024pix/pix/pull/19201) Refacto pour ne plus utiliser le modèle `CertificationCourse` de `shared` dans le bounded-context de `session-management`
+
+### :arrow_up: Montée de version
+
+- [#19241](https://github.com/1024pix/pix/pull/19241) Update dependency @typescript/native to v7.1.0-dev.20261127.1 (api)
+- [#19239](https://github.com/1024pix/pix/pull/19239) Update dependency baseline-browser-mapping to v2.11.40 (high-level-tests/e2e-playwright)
+- [#19242](https://github.com/1024pix/pix/pull/19242) Update dependency eslint-config-prettier to v10.1.9 (orga,mon-pix,junior,high-level-tests/e2e-playwright,certif,audit-logger,admin)
+- [#19246](https://github.com/1024pix/pix/pull/19246) Update dependency postcss to v8.5.34 (orga)
+- [#19233](https://github.com/1024pix/pix/pull/19233) Update dependency vite to v8.4.0 (orga,mon-pix,junior,certif,admin)
+
 # [5.557.0](https://github.com/1024pix/pix/compare/v5.556.0...v5.557.0) (2026-12-03)
 
 ### :rocket: Amélioration
