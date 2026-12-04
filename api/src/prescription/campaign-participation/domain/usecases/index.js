@@ -14,6 +14,7 @@ import { auditLoggingJobRepository } from '../../../../shared/infrastructure/rep
 import * as knowledgeElementRepository from '../../../../shared/infrastructure/repositories/knowledge-element-repository.js';
 import * as organizationRepository from '../../../../shared/infrastructure/repositories/organization-repository.js';
 import { injectDependencies } from '../../../../shared/infrastructure/utils/dependency-injection.js';
+import * as emailRepository from '../../../../shared/mail/infrastructure/repositories/email.repository.js';
 import * as campaignRepository from '../../../campaign/infrastructure/repositories/campaign-repository.js';
 import * as knowledgeElementSnapshotRepository from '../../../campaign/infrastructure/repositories/knowledge-element-snapshot-repository.js';
 import * as organizationLearnerRepository from '../../../organization-learner/infrastructure/repositories/organization-learner-repository.js';
@@ -59,6 +60,7 @@ const dependencies = {
   campaignParticipationResultRepository,
   campaignParticipationStatisticsRepository,
   campaignProfileRepository,
+  emailRepository,
   targetProfileRepository,
   compareStagesAndAcquiredStages,
   competenceEvaluationRepository,

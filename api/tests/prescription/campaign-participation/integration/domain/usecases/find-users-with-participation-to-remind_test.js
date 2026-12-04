@@ -36,9 +36,7 @@ describe('Integration | Prescription | Campaign Participation | UseCase | find-u
       now: new Date('2026-01-15'),
       toFake: ['Date'],
     });
-  });
 
-  it('should return users with a started participation created between 5 and 11 days ago in an organization with the feature', async function () {
     // given
     databaseBuilder.factory.buildCampaignParticipation({
       campaignId: campaign.id,
@@ -73,19 +71,61 @@ describe('Integration | Prescription | Campaign Participation | UseCase | find-u
     });
 
     await databaseBuilder.commit();
+  });
 
+  it('should return as much jobs as users', async function () {
     // when
-    const usersToRemind = await usecases.findUsersWithParticipationToRemind();
+    await usecases.findUsersWithParticipationToRemind();
 
     // then
-    expect(usersToRemind).to.deep.members([
-      { id: user.id, firstName: user.firstName, lastName: user.lastName, email: user.email, locale: user.locale },
+    await expect('SendEmailJob').to.have.been.performed.withJobsCount(2);
+  });
+
+  it('should return users with a started participation created between 5 and 11 days ago in an organization with the feature', async function () {
+    // when
+    await usecases.findUsersWithParticipationToRemind();
+
+    // then
+    await expect('SendEmailJob').to.have.been.performed.withJobPayloads([
       {
-        id: otherUser.id,
-        firstName: otherUser.firstName,
-        lastName: otherUser.lastName,
-        email: otherUser.email,
-        locale: otherUser.locale,
+        template: 'test-participation-reminder-template-id',
+        from: 'ne-pas-repondre+relance@pix.fr',
+        fromName: 'PIX - Ne pas répondre',
+        to: 'lili@example.net',
+        subject: 'Vous avez un parcours à terminer !',
+        variables: {
+          description: '',
+          title: 'Vous avez un parcours à terminer !',
+          hello: `Bonjour Lili`,
+          content:
+            'Bravo ! Vous avez commencé récemment un parcours sur la plateforme Pix.\n' +
+            '\n' +
+            "Vous pouvez reprendre le parcours là où vous l'aviez arrêté et continuer à développer vos compétences numériques !\n" +
+            '\n' +
+            'Cliquez ci-dessous pour accéder à vos parcours en cours :',
+          action: 'Reprendre mon parcours',
+          actionUrl: 'https://app.test.pix.fr/mes-parcours',
+        },
+      },
+      {
+        template: 'test-participation-reminder-template-id',
+        from: 'ne-pas-repondre+relance@pix.fr',
+        fromName: 'PIX - Ne pas répondre',
+        to: 'raph@example.net',
+        subject: 'Vous avez un parcours à terminer !',
+        variables: {
+          description: '',
+          title: 'Vous avez un parcours à terminer !',
+          hello: `Bonjour Raphael`,
+          content:
+            'Bravo ! Vous avez commencé récemment un parcours sur la plateforme Pix.\n' +
+            '\n' +
+            "Vous pouvez reprendre le parcours là où vous l'aviez arrêté et continuer à développer vos compétences numériques !\n" +
+            '\n' +
+            'Cliquez ci-dessous pour accéder à vos parcours en cours :',
+          action: 'Reprendre mon parcours',
+          actionUrl: 'https://app.test.pix.org/mes-parcours?locale=fr-BE',
+        },
       },
     ]);
   });
