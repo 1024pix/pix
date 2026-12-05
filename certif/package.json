@@ -59,7 +59,7 @@
     "@embroider/macros": "1.21.4",
     "@embroider/vite": "1.8.2",
     "@glimmer/component": "2.2.1",
-    "@rollup/plugin-babel": "7.1.0",
+    "@rollup/plugin-babel": "7.2.0",
     "@warp-drive/build-config": "5.9.1",
     "@warp-drive/ember": "5.9.1",
     "@warp-drive/json-api": "5.9.1",
