@@ -1,0 +1,64 @@
+name: Publish jobs documentation
+
+# Generates the documentation of the API jobs from the code and publishes it as the "Jobs" page of the GitHub wiki,
+# so that the page cannot drift from what runs. The page is replaced on each release.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  # The wiki is a git repository next to this one, pushing to it needs write access to the contents
+  contents: write
+
+env:
+  WIKI_PAGE_NAME: Jobs
+
+jobs:
+  publish-jobs-documentation:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: 'api/package.json'
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+
+      - name: Install the API dependencies
+        working-directory: api
+        run: npm ci
+
+      - name: Generate the documentation
+        working-directory: api
+        run: npm run doc:jobs
+
+      # The wiki is checked out last: its credentials stay on disk for the push,
+      # so they must not be there while the dependencies of the API are installed and run
+      - name: Checkout the wiki
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ github.repository }}.wiki
+          path: wiki
+
+      - name: Publish the documentation on the wiki
+        working-directory: wiki
+        env:
+          SOURCE_VERSION: ${{ github.event.release.tag_name || github.ref_name }}
+        run: |
+          cp ../api/JOBS.md "$WIKI_PAGE_NAME.md"
+          git add "$WIKI_PAGE_NAME.md"
+          if git diff --cached --quiet; then
+            echo "The page $WIKI_PAGE_NAME is already up to date"
+            exit 0
+          fi
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit --message "Generate $WIKI_PAGE_NAME from $SOURCE_VERSION"
+          git push
