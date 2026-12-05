@@ -1,7 +1,10 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { ImproveCompetenceEvaluationForbiddenError } from '../../../../../src/evaluation/domain/errors.js';
+import {
+  ImproveCompetenceEvaluationForbiddenError,
+  ImproveCompetenceEvaluationTooSoonError,
+} from '../../../../../src/evaluation/domain/errors.js';
 import { improveCompetenceEvaluation } from '../../../../../src/evaluation/domain/usecases/improve-competence-evaluation.js';
 import { MAX_REACHABLE_LEVEL } from '../../../../../src/shared/constants.js';
 import { Assessment } from '../../../../../src/shared/domain/models/Assessment.js';
@@ -10,7 +13,7 @@ import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | UseCase | Improve Competence Evaluation', function () {
   let competenceEvaluation, userId, competenceEvaluationRepository, assessmentRepository;
-  let getCompetenceLevel;
+  let getCompetenceLevel, knowledgeElementRepository;
   let competenceId;
   let expectedAssessment;
   let createdAssessment;
@@ -46,6 +49,7 @@ describe('Unit | UseCase | Improve Competence Evaluation', function () {
     };
     assessmentRepository = { save: sinon.stub().resolves(createdAssessment) };
     getCompetenceLevel = sinon.stub().resolves(3);
+    knowledgeElementRepository = { findUniqByUserIdAndCompetenceId: sinon.stub().resolves([]) };
   });
 
   it('should retrieve competence evaluation from id', async function () {
@@ -54,6 +58,7 @@ describe('Unit | UseCase | Improve Competence Evaluation', function () {
       assessmentRepository,
       competenceEvaluationRepository,
       getCompetenceLevel,
+      knowledgeElementRepository,
       userId,
       competenceId,
     });
@@ -72,6 +77,7 @@ describe('Unit | UseCase | Improve Competence Evaluation', function () {
       assessmentRepository,
       competenceEvaluationRepository,
       getCompetenceLevel,
+      knowledgeElementRepository,
       userId,
       competenceId,
     });
@@ -86,6 +92,7 @@ describe('Unit | UseCase | Improve Competence Evaluation', function () {
       assessmentRepository,
       competenceEvaluationRepository,
       getCompetenceLevel,
+      knowledgeElementRepository,
       userId,
       competenceId,
     });
@@ -107,6 +114,7 @@ describe('Unit | UseCase | Improve Competence Evaluation', function () {
       assessmentRepository,
       competenceEvaluationRepository,
       getCompetenceLevel,
+      knowledgeElementRepository,
       userId,
       competenceId,
     });
@@ -126,6 +134,7 @@ describe('Unit | UseCase | Improve Competence Evaluation', function () {
         assessmentRepository,
         competenceEvaluationRepository,
         getCompetenceLevel,
+        knowledgeElementRepository,
         userId,
         competenceId,
       });
@@ -159,6 +168,7 @@ describe('Unit | UseCase | Improve Competence Evaluation', function () {
         assessmentRepository,
         competenceEvaluationRepository,
         getCompetenceLevel,
+        knowledgeElementRepository,
         userId,
         competenceId,
       });
@@ -168,6 +178,55 @@ describe('Unit | UseCase | Improve Competence Evaluation', function () {
       expect(competenceEvaluationRepository.updateAssessmentId).to.be.not.called;
 
       expect(result).to.deep.equal(expectedCompetenceEvaluation);
+    });
+  });
+
+  context('when the improvement cooldown has not elapsed', function () {
+    beforeEach(function () {
+      knowledgeElementRepository.findUniqByUserIdAndCompetenceId.resolves([
+        domainBuilder.buildKnowledgeElement({ createdAt: new Date() }),
+      ]);
+    });
+
+    it('should throw a Too Soon error and create no assessment', async function () {
+      // when
+      const error = await catchErr(improveCompetenceEvaluation)({
+        assessmentRepository,
+        competenceEvaluationRepository,
+        getCompetenceLevel,
+        knowledgeElementRepository,
+        userId,
+        competenceId,
+      });
+
+      // then
+      expect(error).to.be.instanceOf(ImproveCompetenceEvaluationTooSoonError);
+      expect(assessmentRepository.save).to.not.have.been.called;
+      expect(competenceEvaluationRepository.updateAssessmentId).to.not.have.been.called;
+    });
+  });
+
+  context('when the improvement cooldown has elapsed', function () {
+    beforeEach(function () {
+      const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000);
+      knowledgeElementRepository.findUniqByUserIdAndCompetenceId.resolves([
+        domainBuilder.buildKnowledgeElement({ createdAt: threeDaysAgo }),
+      ]);
+    });
+
+    it('should create an improving assessment', async function () {
+      // when
+      await improveCompetenceEvaluation({
+        assessmentRepository,
+        competenceEvaluationRepository,
+        getCompetenceLevel,
+        knowledgeElementRepository,
+        userId,
+        competenceId,
+      });
+
+      // then
+      expect(assessmentRepository.save).to.be.calledWith({ assessment: expectedAssessment });
     });
   });
 });
