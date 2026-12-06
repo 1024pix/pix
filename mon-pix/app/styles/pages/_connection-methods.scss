@@ -65,6 +65,11 @@
   margin: 0;
 }
 
+.user-account-panel-item__notice {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 @include breakpoints.device-is('mobile') {
   .user-account-panel__item {
     flex-direction: column;

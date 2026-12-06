@@ -47,6 +47,52 @@ module('Integration | Component | user-account | connection-methods-panel', func
     });
   });
 
+  module('when user email is confirmed', function () {
+    test('displays the verified email notice', async function (assert) {
+      // given
+      const user = { email: 'john.doe@example.net', emailConfirmed: true };
+      const authenticationMethods = [{ identityProvider: 'PIX' }];
+      const accountInfo = { canAddEmailConnectionMethod: false };
+
+      // when
+      const screen = await render(
+        <template>
+          <ConnectionMethodsPanel
+            @user={{user}}
+            @authenticationMethods={{authenticationMethods}}
+            @accountInfo={{accountInfo}}
+          />
+        </template>,
+      );
+
+      // then
+      assert.dom(screen.getByText(t('pages.user-account.email-confirmed'))).exists();
+    });
+  });
+
+  module('when user email is not confirmed', function () {
+    test('does not display the verified email notice', async function (assert) {
+      // given
+      const user = { email: 'john.doe@example.net', emailConfirmed: false };
+      const authenticationMethods = [{ identityProvider: 'PIX' }];
+      const accountInfo = { canAddEmailConnectionMethod: false };
+
+      // when
+      const screen = await render(
+        <template>
+          <ConnectionMethodsPanel
+            @user={{user}}
+            @authenticationMethods={{authenticationMethods}}
+            @accountInfo={{accountInfo}}
+          />
+        </template>,
+      );
+
+      // then
+      assert.dom(screen.queryByText(t('pages.user-account.email-confirmed'))).doesNotExist();
+    });
+  });
+
   module('when user can add an email connection method', function () {
     test('displays an add-email button labelled from the component namespace', async function (assert) {
       // given
