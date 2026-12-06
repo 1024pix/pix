@@ -197,7 +197,7 @@ module('Acceptance | user-account | connection-methods', function (hooks) {
         assert
           .dom(
             screen.getByRole('button', {
-              name: t('pages.user-account.account-add-or-update-email-with-validation.title.add-email'),
+              name: t('pages.user-account.connexion-methods.add-email-button'),
             }),
           )
           .exists();
@@ -278,7 +278,7 @@ module('Acceptance | user-account | connection-methods', function (hooks) {
       // when
       await click(
         screen.getByRole('button', {
-          name: t('pages.user-account.account-add-or-update-email-with-validation.title.add-email'),
+          name: t('pages.user-account.connexion-methods.add-email-button'),
         }),
       );
       await fillIn(screen.getByRole('textbox', { name: 'Adresse e-mail' }), newEmail);

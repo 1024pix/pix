@@ -2660,6 +2660,7 @@
         }
       },
       "connexion-methods": {
+        "add-email-button": "Ajouter une adresse e-mail",
         "authentication-methods": {
           "connection-via": "Connexion via {identityProviderOrganizationName}",
           "gar": "Connexion via ENT/Mediacentre",
