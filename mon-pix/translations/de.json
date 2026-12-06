@@ -2686,6 +2686,7 @@
         }
       },
       "connexion-methods": {
+        "add-email-button": "E-Mail-Adresse hinzufügen",
         "authentication-methods": {
           "connection-via": "Verbindung über {identityProviderOrganizationName}",
           "gar": "Verbindung über ENT/Mediacentre",

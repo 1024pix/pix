@@ -2686,6 +2686,7 @@
         }
       },
       "connexion-methods": {
+        "add-email-button": "Een e-mailadres toevoegen",
         "authentication-methods": {
           "connection-via": "Inloggen via {identityProviderOrganizationName}",
           "gar": "Inloggen via ENT/Mediacentre",
