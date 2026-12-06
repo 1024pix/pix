@@ -17,6 +17,7 @@ export default class ConnectionMethodsPanel extends Component {
             key: 'email',
             labelKey: `${LABELS}.email`,
             value: user.email,
+            noticeKey: user.emailConfirmed ? 'pages.user-account.email-confirmed' : null,
             action: { labelKey: `${LABELS}.edit-email-button`, handler: this.args.onEnableEmailEditionMode },
           },
           user.username && {
@@ -75,10 +76,6 @@ export default class ConnectionMethodsPanel extends Component {
     return items;
   }
 
-  get shouldShowEmailConfirmedBanner() {
-    return !!this.args.user?.emailConfirmed;
-  }
-
   get shouldShowPixAuthenticationMethod() {
     return (this.args.authenticationMethods ?? []).some(({ identityProvider }) => identityProvider === 'PIX');
   }
@@ -108,6 +105,13 @@ export default class ConnectionMethodsPanel extends Component {
                   </PixButton>
                 </dd>
               {{/if}}
+              {{#if item.noticeKey}}
+                <dd class="user-account-panel-item__notice">
+                  <PixNotificationAlert @type="success" @withIcon={{true}}>
+                    {{t item.noticeKey}}
+                  </PixNotificationAlert>
+                </dd>
+              {{/if}}
             </div>
           {{/each}}
         </dl>
@@ -115,12 +119,6 @@ export default class ConnectionMethodsPanel extends Component {
         {{#if @showEmailUpdatedMessage}}
           <PixNotificationAlert @type="success" @withIcon={{true}} class="user-account-panel__success-message">
             {{t "pages.user-account.email-verification.update-successful"}}
-          </PixNotificationAlert>
-        {{/if}}
-
-        {{#if this.shouldShowEmailConfirmedBanner}}
-          <PixNotificationAlert @type="success" @withIcon={{true}} class="user-account-panel__success-message">
-            {{t "pages.user-account.email-confirmed"}}
           </PixNotificationAlert>
         {{/if}}
 
