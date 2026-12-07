@@ -102,6 +102,23 @@ export const findByDivisions = async ({ organizationId, divisions }) => {
   return { organizationLearners: learners.map((learner) => new OrganizationLearnerForCertificationResult(learner)) };
 };
 
+/**
+ * @function
+ * @name findByOrganizationUAI
+ * @description
+ * Récupère les organization-learners actifs des organizations non archivées dont l'UAI (externalId) est celui donné (insensible à la casse).
+ * Un même UAI peut correspondre à plusieurs organizations : les learners de toutes ces organizations sont renvoyés.
+ * Ces organizations-learners sont triés par prénom puis par nom.
+ * @param {object} payload
+ * @param {string} payload.uai
+ * @returns {Promise<{ organizationLearners: Array<OrganizationLearnerForCertificationResult> }>}
+ */
+export const findByOrganizationUAI = async ({ uai }) => {
+  const learners = await usecases.findOrganizationLearnersByOrganizationUAI({ uai });
+
+  return { organizationLearners: learners.map((learner) => new OrganizationLearnerForCertificationResult(learner)) };
+};
+
 function _toAPIModel(input) {
   if (Array.isArray(input)) {
     return input.map((organizationLearner) => new OrganizationLearner(organizationLearner));
