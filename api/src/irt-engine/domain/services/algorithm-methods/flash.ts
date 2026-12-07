@@ -1,7 +1,5 @@
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
-import type { Answer } from '../../models/Answer.ts';
-import type { Challenge } from '../../models/Challenge.ts';
-import type { Skill } from '../../models/Skill.ts';
+import type { Answer, Challenge, Skill } from '../../types.ts';
 
 const DEFAULT_CAPACITY = 0;
 const START_OF_SAMPLES = -9;

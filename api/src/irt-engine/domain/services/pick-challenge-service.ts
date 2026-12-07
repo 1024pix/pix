@@ -1,5 +1,5 @@
 import { random } from '../../../shared/infrastructure/utils/random.js';
-import type { Challenge } from '../models/Challenge.ts';
+import type { Challenge } from '../types.ts';
 
 function getChallengePicker(probabilityToPickChallenge: number) {
   return ({ possibleChallenges }: { possibleChallenges: Challenge[] }): Challenge => {

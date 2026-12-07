@@ -1,5 +1,4 @@
-import type { Answer } from './Answer.ts';
-import type { Challenge } from './Challenge.ts';
+import type { Answer, Challenge } from '../types.ts';
 
 type RuleConfiguration = {
   limitToOneQuestionPerTube: boolean;

@@ -1,6 +1,5 @@
 import { AssessmentLackOfChallengesError } from '../../../shared/domain/errors.js';
-import type { Answer } from './Answer.ts';
-import type { Challenge } from './Challenge.ts';
+import type { Answer, Challenge } from '../types.ts';
 import { FlashAssessmentAlgorithmChallengesBetweenCompetencesRule } from './FlashAssessmentAlgorithmChallengesBetweenCompetencesRule.ts';
 import type { FlashAssessmentAlgorithmConfiguration } from './FlashAssessmentAlgorithmConfiguration.ts';
 import { FlashAssessmentAlgorithmNonAnsweredSkillsRule } from './FlashAssessmentAlgorithmNonAnsweredSkillsRule.ts';

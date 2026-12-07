@@ -1,7 +1,5 @@
 import { logger } from '../../../shared/infrastructure/utils/logger.js';
-import type { Answer } from './Answer.ts';
-import type { Challenge } from './Challenge.ts';
-import type { Skill } from './Skill.ts';
+import type { Answer, Challenge, Skill } from '../types.ts';
 
 export class FlashAssessmentAlgorithmNonAnsweredSkillsRule {
   static isApplicable({ limitToOneQuestionPerTube }: { limitToOneQuestionPerTube: boolean }): boolean {
