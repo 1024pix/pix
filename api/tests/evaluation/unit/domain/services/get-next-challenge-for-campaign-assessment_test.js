@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { getNextChallengeForCampaignAssessment } from '../../../../../src/evaluation/domain/services/get-next-challenge-for-campaign-assessment.js';
-import * as flash from '../../../../../src/irt-engine/domain/services/algorithm-methods/flash.js';
+import * as flash from '../../../../../src/irt-engine/domain/services/algorithm-methods/flash.ts';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Evaluation | Unit | Domain | Services | get-next-challenge-for-campaign-assessment', function () {

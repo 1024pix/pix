@@ -5,7 +5,7 @@
  * @typedef {import('../../../evaluation/domain/usecases/index.js').SessionManagementCertificationChallengeRepository} SessionManagementCertificationChallengeRepository
  * @typedef {import('../../../evaluation/domain/usecases/index.js').VersionApi} VersionApi
  * @typedef {import('../../../evaluation/domain/usecases/index.js').FlashAlgorithmService} FlashAlgorithmService
- * @typedef {typeof import('../services/pick-challenge-service.js').default} PickChallengeService
+ * @typedef {typeof import('../../../../irt-engine/domain/services/pick-challenge-service.js').default} PickChallengeService
  * @typedef {import('../models/CalibratedChallenge.js').CalibratedChallenge} CalibratedChallenge
  * @typedef {import('../../../../shared/domain/models/Assessment.js').Assessment} Assessment
  */

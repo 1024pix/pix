@@ -1,5 +1,5 @@
 /**
- * @typedef {import('./FlashAssessmentAlgorithm.js').FlashAssessmentAlgorithm} FlashAssessmentAlgorithm
+ * @typedef {import('../../../../irt-engine/domain/models/FlashAssessmentAlgorithm.ts').FlashAssessmentAlgorithm} FlashAssessmentAlgorithm
  * @typedef {import('../read-models/ChallengeCalibration.js').ChallengeCalibration} ChallengeCalibration
  * @typedef {import('../../../../evaluation/domain/models/Answer.js').Answer} Answer
  */

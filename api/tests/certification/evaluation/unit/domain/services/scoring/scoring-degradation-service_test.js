@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 
 import { downgradeCapacity } from '../../../../../../../src/certification/evaluation/domain/services/scoring/scoring-degradation-service.js';
-import * as flashAlgorithmService from '../../../../../../../src/irt-engine/domain/services/algorithm-methods/flash.js';
+import * as flashAlgorithmService from '../../../../../../../src/irt-engine/domain/services/algorithm-methods/flash.ts';
 import { domainBuilder } from '../../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Certification | Evaluation | Unit | Domain | services | scoringDegradationService', function () {

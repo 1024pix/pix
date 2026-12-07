@@ -1,6 +1,6 @@
 /**
  * @typedef {import('../../models/Candidate.js')} Candidate
- * @typedef {import('../../models/FlashAssessmentAlgorithm.js')} FlashAssessmentAlgorithm
+ * @typedef {import('../../../../../irt-engine/domain/models/FlashAssessmentAlgorithm.ts')} FlashAssessmentAlgorithm
  * @typedef {import('../../models/V3CertificationScoring.js')} V3CertificationScoring
  * @typedef {import('../../models/CalibratedChallenge.js').CalibratedChallenge} CalibratedChallenge
  * @typedef {import('../../../../../shared/domain/models/AssessmentResult.js')} AssessmentResult

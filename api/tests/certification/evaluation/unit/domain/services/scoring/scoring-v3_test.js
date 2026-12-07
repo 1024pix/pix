@@ -7,7 +7,7 @@ import { createV3AssessmentResult } from '../../../../../../../src/certification
 import { handleV3CertificationScoring } from '../../../../../../../src/certification/evaluation/domain/services/scoring/scoring-v3.js';
 import { CompetenceMark } from '../../../../../../../src/certification/shared/domain/models/CompetenceMark.js';
 import { Frameworks } from '../../../../../../../src/certification/shared/domain/models/Frameworks.js';
-import * as flashAlgorithmService from '../../../../../../../src/irt-engine/domain/services/algorithm-methods/flash.js';
+import * as flashAlgorithmService from '../../../../../../../src/irt-engine/domain/services/algorithm-methods/flash.ts';
 import { DomainTransaction } from '../../../../../../../src/shared/domain/DomainTransaction.js';
 import { AssessmentResult } from '../../../../../../../src/shared/domain/models/AssessmentResult.js';
 import { domainBuilder } from '../../../../../../tooling/domain-builder/domain-builder.js';

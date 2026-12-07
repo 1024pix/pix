@@ -3,7 +3,7 @@ import type { Challenge } from '../models/Challenge.ts';
 
 function getChallengePicker(probabilityToPickChallenge: number) {
   return ({ possibleChallenges }: { possibleChallenges: Challenge[] }): Challenge => {
-    const challengeIndex = random.binaryTreeRandom(probabilityToPickChallenge, possibleChallenges.length);
+    const challengeIndex = random.binaryTreeRandom(probabilityToPickChallenge, possibleChallenges.length) as number;
 
     return possibleChallenges[challengeIndex];
   };
