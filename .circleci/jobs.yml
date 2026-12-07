@@ -1021,7 +1021,6 @@ jobs:
   e2e_test_mon_pix:
     executor:
       name: node-browsers-redis-postgres-docker
-    parallelism: 4
     working_directory: ~/pix/high-level-tests/e2e
     steps:
       - run:
