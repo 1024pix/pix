@@ -1,6 +1,9 @@
 import { expect } from 'chai';
 
-import { CERTIFICATION_RESULT_STATUSES } from '../../../../../../src/certification/results/domain/constants.ts';
+import {
+  CERTIFICATION_RESULT_STATUSES,
+  PENDING_CERTIFICATION_RESULT_STATUS,
+} from '../../../../../../src/certification/results/domain/constants.ts';
 import { CertificationResultForCsv } from '../../../../../../src/certification/results/domain/read-models/CertificationResultForCsv.ts';
 import * as certificationResultForCsvRepository from '../../../../../../src/certification/results/infrastructure/repositories/certification-result-for-csv-repository.ts';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
@@ -53,6 +56,31 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       ]);
     });
 
+    it('ignores pending certification results', async function () {
+      // given
+      const resultRecipientEmail = 'lepatron@example.net';
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      databaseBuilder.factory.learningContent.buildCompetence({ id: 'competenceABC123', index: '1.1', origin: 'Pix' });
+      databaseBuilder.factory.learningContent.buildCompetence({ id: 'competenceDEF456', index: '2.2', origin: 'Pix' });
+      const expectedResultData = buildCertificationResultForSessionAndResultRecipient(
+        1,
+        Frameworks.CORE,
+        sessionId,
+        resultRecipientEmail,
+      );
+      buildCertificationResultForSessionAndResultRecipient(2, Frameworks.CORE, sessionId, resultRecipientEmail, true);
+      await databaseBuilder.commit();
+
+      // when
+      const certificationResults = await certificationResultForCsvRepository.findBySessionAndResultRecipient({
+        sessionId,
+        resultRecipientEmail,
+      });
+
+      // then
+      expect(certificationResults).to.deep.equal([new CertificationResultForCsv(expectedResultData)]);
+    });
+
     it('returns an empty array if no certification found for given session and result recipient email', async function () {
       // given
       const resultRecipientEmail = 'lepatron@example.net';
@@ -101,29 +129,20 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       ]);
     });
 
-    it('returns birthCountry as birthplace when there is no course birthplace', async function () {
+    it('ignores pending certification results', async function () {
       // given
       const sessionId = databaseBuilder.factory.buildSession().id;
-      const userId = databaseBuilder.factory.buildUser().id;
-      const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({ sessionId, userId }).id;
-      const certificationResultId = databaseBuilder.factory.buildCertificationResult({
-        birthplace: null,
-        birthCountry: 'FRANCE',
-        competenceMarks: null,
-      }).id;
-      databaseBuilder.factory.buildUserCertificationResult({
-        userId,
-        sessionId,
-        certificationCourseId,
-        certificationResultId,
-      });
+      databaseBuilder.factory.learningContent.buildCompetence({ id: 'competenceABC123', index: '1.1', origin: 'Pix' });
+      databaseBuilder.factory.learningContent.buildCompetence({ id: 'competenceDEF456', index: '2.2', origin: 'Pix' });
+      const expectedResultData = buildCertificationResultForSession(1, Frameworks.CORE, sessionId);
+      buildCertificationResultForSession(2, Frameworks.CORE, sessionId, true);
       await databaseBuilder.commit();
 
       // when
-      const [certificationResult] = await certificationResultForCsvRepository.findBySession({ sessionId });
+      const certificationResults = await certificationResultForCsvRepository.findBySession({ sessionId });
 
       // then
-      expect(certificationResult.birthplace).to.equal('FRANCE');
+      expect(certificationResults).to.deep.equal([new CertificationResultForCsv(expectedResultData)]);
     });
 
     it('returns an empty array if no certification found for given session', async function () {
@@ -142,6 +161,31 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       // then
       expect(certificationResults).to.deep.equal([]);
     });
+  });
+
+  it('returns birthCountry as birthplace when there is no course birthplace', async function () {
+    // given
+    const sessionId = databaseBuilder.factory.buildSession().id;
+    const userId = databaseBuilder.factory.buildUser().id;
+    const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({ sessionId, userId }).id;
+    const certificationResultId = databaseBuilder.factory.buildCertificationResult({
+      birthplace: null,
+      birthCountry: 'FRANCE',
+      competenceMarks: null,
+    }).id;
+    databaseBuilder.factory.buildUserCertificationResult({
+      userId,
+      sessionId,
+      certificationCourseId,
+      certificationResultId,
+    });
+    await databaseBuilder.commit();
+
+    // when
+    const [certificationResult] = await certificationResultForCsvRepository.findBySession({ sessionId });
+
+    // then
+    expect(certificationResult.birthplace).to.equal('FRANCE');
   });
 
   describe('#findMostRecentByLearners', function () {
@@ -193,6 +237,30 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       ]);
     });
 
+    it('returns the most recent published certification result of a learner, ignoring a more recent pending one', async function () {
+      // given
+      databaseBuilder.factory.learningContent.buildCompetence({ id: 'competenceABC123', index: '1.1', origin: 'Pix' });
+      databaseBuilder.factory.learningContent.buildCompetence({ id: 'competenceDEF456', index: '2.2', origin: 'Pix' });
+      const expectedResultData = buildCertificationResultForLearner(
+        1,
+        Frameworks.CORE,
+        10,
+        'a',
+        'a',
+        new Date('2025-12-31'),
+      );
+      buildCertificationResultForLearner(2, Frameworks.CORE, 10, 'a', 'a', new Date('2026-06-01'), true);
+      await databaseBuilder.commit();
+
+      // when
+      const certificationResults = await certificationResultForCsvRepository.findMostRecentByLearners({
+        learnerIds: [10],
+      });
+
+      // then
+      expect(certificationResults).to.deep.equal([new CertificationResultForCsv(expectedResultData)]);
+    });
+
     it('returns an empty array if no certification found for given learners', async function () {
       // given
       databaseBuilder.factory.learningContent.buildCompetence({ id: 'competenceABC123', index: '1.1', origin: 'Pix' });
@@ -217,6 +285,7 @@ function buildCertificationResultForSessionAndResultRecipient(
   framework: Framework,
   sessionId: number,
   resultRecipientEmail: string,
+  isPending = false,
 ) {
   return buildCertificationResult(
     certificationCourseId,
@@ -227,10 +296,16 @@ function buildCertificationResultForSessionAndResultRecipient(
     null,
     null,
     new Date(),
+    isPending,
   );
 }
 
-function buildCertificationResultForSession(certificationCourseId: number, framework: Framework, sessionId: number) {
+function buildCertificationResultForSession(
+  certificationCourseId: number,
+  framework: Framework,
+  sessionId: number,
+  isPending = false,
+) {
   return buildCertificationResult(
     certificationCourseId,
     framework,
@@ -240,6 +315,7 @@ function buildCertificationResultForSession(certificationCourseId: number, frame
     null,
     null,
     new Date(),
+    isPending,
   );
 }
 
@@ -250,6 +326,7 @@ function buildCertificationResultForLearner(
   learnerFirstName: string | null,
   learnerLastName: string | null,
   startedAt: Date,
+  isPending = false,
 ) {
   const sessionId = databaseBuilder.factory.buildSession().id;
   return buildCertificationResult(
@@ -261,6 +338,7 @@ function buildCertificationResultForLearner(
     learnerFirstName,
     learnerLastName,
     startedAt,
+    isPending,
   );
 }
 
@@ -273,6 +351,7 @@ function buildCertificationResult(
   learnerFirstName: string | null,
   learnerLastName: string | null,
   startedAt: Date,
+  isPending: boolean,
 ) {
   let pixScore: number | null = null;
   let competenceMarks: Array<{ level: number; competenceCode: string }> | null = [];
@@ -345,7 +424,7 @@ function buildCertificationResult(
     birthCountry: data.birthCountry,
     externalId: data.externalId,
     framework: data.framework,
-    status: data.status,
+    status: isPending ? PENDING_CERTIFICATION_RESULT_STATUS : data.status,
     reachedMeshIndex: data.reachedMeshIndex,
     pixScore: data.pixScore,
     competenceMarks: competenceMarksForDBResult,
