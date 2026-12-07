@@ -110,6 +110,30 @@ class PlacesAndCreditsAreExclusive extends DomainError {
   }
 }
 
+class CreditsLotStartsBeforePlacesContractEnd extends DomainError {
+  constructor({
+    code = 'CREDITS_LOT_STARTS_BEFORE_PLACES_CONTRACT_END',
+    message = 'A credits lot can not start before the end of the places contract',
+    meta,
+  } = {}) {
+    super(message);
+    this.code = code;
+    this.meta = meta;
+  }
+}
+
+class PlacesLotExtendsPlacesContractEnd extends DomainError {
+  constructor({
+    code = 'PLACES_LOT_EXTENDS_PLACES_CONTRACT_END',
+    message = 'A places lot can not expire after the end of the places contract',
+    meta,
+  } = {}) {
+    super(message);
+    this.code = code;
+    this.meta = meta;
+  }
+}
+
 class OrganizationLearnerTypeNotFound extends DomainError {
   constructor({
     code = 'ORGANIZATION_LEARNER_TYPE_NOT_FOUND',
@@ -218,6 +242,7 @@ export {
   ArchiveOrganizationError,
   ArchiveOrganizationsInBatchError,
   CountryNotFoundError,
+  CreditsLotStartsBeforePlacesContractEnd,
   DpoEmailInvalid,
   FeatureNotFound,
   FeatureParamsNotProcessable,
@@ -229,6 +254,7 @@ export {
   OrganizationNotFound,
   ParentOrganizationNotInNetworkError,
   PlacesAndCreditsAreExclusive,
+  PlacesLotExtendsPlacesContractEnd,
   StructureCategoryNotFound,
   StructureNotFoundError,
   TagNotFoundError,

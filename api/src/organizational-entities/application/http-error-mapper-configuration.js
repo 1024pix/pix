@@ -5,6 +5,7 @@ import {
   ArchiveOrganizationError,
   ArchiveOrganizationsInBatchError,
   CountryNotFoundError,
+  CreditsLotStartsBeforePlacesContractEnd,
   DpoEmailInvalid,
   FeatureNotFound,
   FeatureParamsNotProcessable,
@@ -16,6 +17,7 @@ import {
   OrganizationNotFound,
   ParentOrganizationNotInNetworkError,
   PlacesAndCreditsAreExclusive,
+  PlacesLotExtendsPlacesContractEnd,
   StructureCategoryNotFound,
   StructureNotFoundError,
   TagNotFoundError,
@@ -111,6 +113,14 @@ const organizationalEntitiesDomainErrorMappingConfiguration = [
   },
   {
     name: NoCreditAvailableError.name,
+    httpErrorFn: (error) => new UnprocessableEntityError(error.message, error.code, error.meta),
+  },
+  {
+    name: CreditsLotStartsBeforePlacesContractEnd.name,
+    httpErrorFn: (error) => new UnprocessableEntityError(error.message, error.code, error.meta),
+  },
+  {
+    name: PlacesLotExtendsPlacesContractEnd.name,
     httpErrorFn: (error) => new UnprocessableEntityError(error.message, error.code, error.meta),
   },
 ];

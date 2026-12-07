@@ -4,10 +4,12 @@ import { organizationalEntitiesDomainErrorMappingConfiguration } from '../../../
 import {
   ArchiveOrganizationError,
   CountryNotFoundError,
+  CreditsLotStartsBeforePlacesContractEnd,
   NetworkAlreadyExistError,
   NoCreditAvailableError,
   ParentOrganizationNotInNetworkError,
   PlacesAndCreditsAreExclusive,
+  PlacesLotExtendsPlacesContractEnd,
   StructureCategoryNotFound,
   StructureNotFoundError,
   TagNotFoundError,
@@ -204,6 +206,44 @@ describe('Unit | Organizational Entities | Application | HttpErrorMapperConfigur
       // then
       expect(error).to.be.instanceOf(UnprocessableEntityError);
       expect(error.message).to.equal('No credit available for this organization');
+    });
+  });
+
+  context('when mapping "CreditsLotStartsBeforePlacesContractEnd"', function () {
+    it('should return a UnprocessableEntityError Http Error', function () {
+      // given
+      const httpErrorMapper = organizationalEntitiesDomainErrorMappingConfiguration.find(
+        (httpErrorMapper) => httpErrorMapper.name === CreditsLotStartsBeforePlacesContractEnd.name,
+      );
+
+      const meta = { organizationId: 1234, placesContractEndDate: new Date('2027-08-31') };
+
+      // when
+      const error = httpErrorMapper.httpErrorFn(new CreditsLotStartsBeforePlacesContractEnd({ meta }));
+
+      // then
+      expect(error).to.be.instanceOf(UnprocessableEntityError);
+      expect(error.message).to.equal('A credits lot can not start before the end of the places contract');
+      expect(error.meta).to.equal(meta);
+    });
+  });
+
+  context('when mapping "PlacesLotExtendsPlacesContractEnd"', function () {
+    it('should return a UnprocessableEntityError Http Error', function () {
+      // given
+      const httpErrorMapper = organizationalEntitiesDomainErrorMappingConfiguration.find(
+        (httpErrorMapper) => httpErrorMapper.name === PlacesLotExtendsPlacesContractEnd.name,
+      );
+
+      const meta = { organizationId: 1234, placesContractEndDate: new Date('2027-08-31') };
+
+      // when
+      const error = httpErrorMapper.httpErrorFn(new PlacesLotExtendsPlacesContractEnd({ meta }));
+
+      // then
+      expect(error).to.be.instanceOf(UnprocessableEntityError);
+      expect(error.message).to.equal('A places lot can not expire after the end of the places contract');
+      expect(error.meta).to.equal(meta);
     });
   });
 
