@@ -32,6 +32,11 @@ function _getTransformationsStruct(translate) {
       transformFn: _toNonZeroValueOrNull,
     },
     {
+      header: translate('candidate-list-template.headers.accessibility-adjustment-needed'),
+      property: 'accessibilityAdjustmentNeeded',
+      transformFn: (cellVal) => cellVal,
+    },
+    {
       header: translate('candidate-list-template.headers.birth-date'),
       property: 'birthdate',
       transformFn: (cellVal) => {
@@ -132,6 +137,5 @@ function _getHeadersFromTransformationStruct(transformationStruct) {
 
 function _toBooleanIfValueEqualsOuiOrNull({ val, translate }) {
   const yesTranslation = translate('candidate-list-template.yes');
-
   return val?.toUpperCase() === yesTranslation.toUpperCase() ? true : null;
 }
