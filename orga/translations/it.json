@@ -547,6 +547,7 @@
       "certifications": "Certificazioni",
       "close": "Chiudere la navigazione",
       "combined-courses": "Percorsi di apprendimento",
+      "credits": "Crediti",
       "documentation": "Documentazione",
       "home": "Casa",
       "missions": "Missioni",
@@ -1198,6 +1199,10 @@
           "participants": "Partecipanti"
         }
       }
+    },
+    "credits": {
+      "before-date": "a",
+      "title": "Crediti"
     },
     "index": {
       "title": "Casa"

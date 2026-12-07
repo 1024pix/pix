@@ -547,6 +547,7 @@
       "certifications": "Certificaciones",
       "close": "Cerrar navegación",
       "combined-courses": "Itinerarios de aprendizaje",
+      "credits": "Créditos",
       "documentation": "Documentación",
       "home": "Inicio",
       "missions": "Misiones",
@@ -1198,6 +1199,10 @@
           "participants": "Participantes"
         }
       }
+    },
+    "credits": {
+      "before-date": "en",
+      "title": "Créditos"
     },
     "index": {
       "title": "Inicio"

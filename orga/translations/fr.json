@@ -547,6 +547,7 @@
       "certifications": "Certifications",
       "close": "Fermer la navigation",
       "combined-courses": "Parcours apprenants",
+      "credits": "Crédits",
       "documentation": "Documentation",
       "home": "Accueil",
       "missions": "Missions",
@@ -1198,6 +1199,10 @@
           "participants": "Participants"
         }
       }
+    },
+    "credits": {
+      "before-date": "au",
+      "title": "Crédits"
     },
     "index": {
       "title": "Accueil"

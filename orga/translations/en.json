@@ -547,6 +547,7 @@
       "certifications": "Certifications",
       "close": "Close navigation",
       "combined-courses": "Learning courses",
+      "credits": "Credits",
       "documentation": "Documentation",
       "home": "Home",
       "missions": "Missions",
@@ -1198,6 +1199,10 @@
           "participants": "Participants"
         }
       }
+    },
+    "credits": {
+      "before-date": "on",
+      "title": "Credits"
     },
     "index": {
       "title": "Home"

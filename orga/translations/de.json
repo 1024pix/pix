@@ -547,6 +547,7 @@
       "certifications": "Zertifizierungen",
       "close": "Navigation schließen",
       "combined-courses": "Lernparcours",
+      "credits": "Leistungspunkte",
       "documentation": "Dokumentation",
       "home": "Startseite",
       "missions": "Missionen",
@@ -1198,6 +1199,10 @@
           "participants": "Teilnehmer:innen"
         }
       }
+    },
+    "credits": {
+      "before-date": "am",
+      "title": "Leistungspunkte"
     },
     "index": {
       "title": "Startseite"

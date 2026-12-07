@@ -547,6 +547,7 @@
       "certifications": "Certificeringen",
       "close": "De navigatie sluiten",
       "combined-courses": "Leertrajecten",
+      "credits": "Credits",
       "documentation": "Documentatie",
       "home": "Home",
       "missions": "Opdrachten",
@@ -1198,6 +1199,10 @@
           "participants": "Deelnemers"
         }
       }
+    },
+    "credits": {
+      "before-date": "op",
+      "title": "Credits"
     },
     "index": {
       "title": "Home"
