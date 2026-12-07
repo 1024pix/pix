@@ -1,6 +1,9 @@
 import { expect } from 'chai';
 
-import { CERTIFICATION_RESULT_STATUSES } from '../../../../../../src/certification/results/domain/constants.ts';
+import {
+  CERTIFICATION_RESULT_STATUSES,
+  PENDING_CERTIFICATION_RESULT_STATUS,
+} from '../../../../../../src/certification/results/domain/constants.ts';
 import {
   CERTIFICATE_STATUSES,
   CERTIFICATE_TYPES,
@@ -491,6 +494,31 @@ describe('Integration | Infrastructure | Repository | Certification summary', fu
         expect(certificateSummary.reachedMeshLevel).to.be.null;
         expect(certificateSummary.juryComment.commentByAutoJury).to.equal('FRAUD');
         expect(certificateSummary.juryComment.context).to.equal(JuryCommentContexts.CANDIDATE);
+      });
+
+      it('should skip a published V3 certification whose certification result is still pending', async function () {
+        // given
+        const userId = databaseBuilder.factory.buildUser().id;
+        buildPublishedV3CertificationWithCertificationResult({
+          userId,
+          certificationResult: {
+            status: PENDING_CERTIFICATION_RESULT_STATUS,
+            deliveredAt: null,
+            franceCompetencesMinScore: null,
+            maxReachableLevel: null,
+            reachedMeshIndex: null,
+            pixScore: null,
+            commentForCandidate: null,
+            competenceMarks: null,
+          },
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const certificateSummaries = await certificateSummaryRepository.findByUserId({ userId });
+
+        // then
+        expect(certificateSummaries).to.deep.equal([]);
       });
 
       it('should keep the legacy source for other certifications, skip published V3 certifications without certification result, and keep the order', async function () {

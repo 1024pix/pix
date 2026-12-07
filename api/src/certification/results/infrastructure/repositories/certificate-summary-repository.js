@@ -2,6 +2,7 @@ import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.j
 import { featureToggles } from '../../../../shared/infrastructure/feature-toggles/index.js';
 import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../shared/domain/models/Frameworks.js';
+import { CERTIFICATION_RESULT_STATUSES } from '../../domain/constants.ts';
 import { CertificateSummary } from '../../domain/models/CertificateSummary.js';
 
 /**
@@ -125,7 +126,8 @@ async function findFromCertificationResults(knexConn, certificationCourseIds) {
       'user_certification_results.certificationResultId',
       'certification_results.id',
     )
-    .whereIn('user_certification_results.certificationCourseId', certificationCourseIds);
+    .whereIn('user_certification_results.certificationCourseId', certificationCourseIds)
+    .whereIn('certification_results.status', Object.values(CERTIFICATION_RESULT_STATUSES));
 
   return certificationResults.map(({ hasAcquiredClea, ...certificationResult }) =>
     CertificateSummary.buildFrom({

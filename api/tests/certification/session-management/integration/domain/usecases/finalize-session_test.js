@@ -9,6 +9,7 @@ import {
 import { usecases } from '../../../../../../src/certification/session-management/domain/usecases/index.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
+import { featureToggles } from '../../../../../../src/shared/infrastructure/feature-toggles/index.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
@@ -255,6 +256,59 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
               null,
             ]);
             certificationCoursesFromDB.forEach(({ updatedAt }) => expect(updatedAt).to.be.above(oldDate));
+          });
+
+          context('when FT writeNewCertificationResults is enabled', function () {
+            it('creates a pending certification result for each certification of the session', async function () {
+              // given
+              await featureToggles.set('writeNewCertificationResults', true);
+              await databaseBuilder.commit();
+
+              // when
+              await usecases.finalizeSession({
+                sessionId,
+                hasIncident,
+                hasJoiningIssue,
+                examinerGlobalComment,
+                certificationReports,
+              });
+
+              // then
+              const pendingResults = await knex('certification_results')
+                .select('certification_results.status', 'user_certification_results.certificationCourseId')
+                .join(
+                  'user_certification_results',
+                  'user_certification_results.certificationResultId',
+                  'certification_results.id',
+                )
+                .where('user_certification_results.sessionId', sessionId)
+                .orderBy('user_certification_results.certificationCourseId');
+              expect(pendingResults).to.deep.equal([
+                { status: 'pending', certificationCourseId: certificationCourseIdForCompleted },
+                { status: 'pending', certificationCourseId: certificationCourseIdForNotCompletedWithAbortReason },
+              ]);
+            });
+          });
+
+          context('when FT writeNewCertificationResults is disabled', function () {
+            it('does not create any certification result', async function () {
+              // given
+              await featureToggles.set('writeNewCertificationResults', false);
+              await databaseBuilder.commit();
+
+              // when
+              await usecases.finalizeSession({
+                sessionId,
+                hasIncident,
+                hasJoiningIssue,
+                examinerGlobalComment,
+                certificationReports,
+              });
+
+              // then
+              const certificationResults = await knex('certification_results').select('id');
+              expect(certificationResults).to.have.lengthOf(0);
+            });
           });
         });
       });

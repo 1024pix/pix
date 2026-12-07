@@ -8,3 +8,5 @@ export const CERTIFICATION_RESULT_STATUSES = {
   CANCELLED: 'cancelled',
   CANCELLED_BY_JURY: 'cancelled_by_jury',
 } as const;
+
+export const PENDING_CERTIFICATION_RESULT_STATUS = 'pending';

@@ -1,3 +1,5 @@
+import type { UUID } from 'node:crypto';
+
 import type { Framework } from '../../../../shared/domain/types.ts';
 import type { CertificationResultStatus } from '../../types.ts';
 
@@ -30,6 +32,7 @@ export type CertificationDataProps = {
   commentForOrganization: string | null;
   commentForCandidate: string | null;
   competenceMarks: Array<CompetenceMarkDataProps>;
+  certificationResultId: UUID | null;
 };
 type CompetenceMarkDataProps = {
   level: number;
@@ -63,6 +66,32 @@ export type CertificationResultSourceData = {
   cleaData: CleaDataProps[];
   pixPlusV2VoletPixData: PixPlusV2VoletPixDataProps[];
   pixPlusV2VoletExterneData: PixPlusV2VoletExterneDataProps[];
+};
+
+export type PendingCertificationDataProps = {
+  certificationCourseId: number;
+  userId: number | null;
+  sessionId: number;
+  organizationLearnerId: number | null;
+  algorithmEngineVersion: number;
+  firstName: string | null;
+  lastName: string | null;
+  externalId: string | null;
+  birthdate: string | null;
+  birthplace: string | null;
+  birthPostalCode: string | null;
+  birthINSEECode: string | null;
+  birthCountry: string | null;
+  verificationCode: string;
+  certificationCenter: string;
+  startedAt: Date;
+  framework: Framework;
+  certificationResultId: UUID | null;
+};
+
+export type PendingCertificationResultSourceData = {
+  certificationData: PendingCertificationDataProps[];
+  learnerData: LearnerDataProps[];
 };
 
 export type FullCertificationData = {

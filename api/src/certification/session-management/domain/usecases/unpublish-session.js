@@ -21,7 +21,7 @@ export async function unpublishSession({
 
   await _updateFinalizedSession(finalizedSessionRepository, sessionId);
 
-  await certificationResultAdapter.deleteCertificationResults({ sessionId });
+  await certificationResultAdapter.resetCertificationResultsToPending({ sessionId });
 
   return sessionManagementRepository.get({ id: sessionId });
 }

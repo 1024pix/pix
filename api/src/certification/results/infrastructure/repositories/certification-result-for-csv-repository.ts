@@ -1,6 +1,7 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import * as competenceRepository from '../../../../shared/infrastructure/repositories/competence-repository.js';
 import type { AutoJuryCommentKey, Framework } from '../../../shared/domain/types.ts';
+import { CERTIFICATION_RESULT_STATUSES } from '../../domain/constants.ts';
 import type { CompetenceMark } from '../../domain/read-models/CertificationResultForCsv.ts';
 import { CertificationResultForCsv } from '../../domain/read-models/CertificationResultForCsv.ts';
 import type { CertificationResultStatus } from '../../domain/types.ts';
@@ -126,6 +127,7 @@ function baseQuery() {
       'certification_results.id',
     )
     .join('user_certification_results', 'user_certification_results.certificationResultId', 'certification_results.id')
+    .whereIn('certification_results.status', Object.values(CERTIFICATION_RESULT_STATUSES))
     .groupBy('certification_results.id', 'user_certification_results.certificationResultId');
 }
 
