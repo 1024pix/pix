@@ -1,5 +1,54 @@
 # Pix Changelog
 
+# [5.559.0](https://github.com/1024pix/pix/compare/v5.558.0...v5.559.0) (2026-12-07)
+
+### :rocket: Amélioration
+
+- [#19249](https://github.com/1024pix/pix/pull/19249) Ajoute une bannière d'informations sur l'onglet Places d'une orga (PIX-25296)
+- [#19152](https://github.com/1024pix/pix/pull/19152) Autorise la modification d'un candidat de certification avant que la session démarre (PIX-24619)
+- [#19127](https://github.com/1024pix/pix/pull/19127) Créer une route qui remonte les détails des crédits d'une Orga (PIX-24932)
+- [#19236](https://github.com/1024pix/pix/pull/19236) Récupérer les utilisateurs à relancer pour leurs participations en cours (PIX-25274).
+- [#19248](https://github.com/1024pix/pix/pull/19248) Utiliser le pays de naissance en repli de la ville pour les résultats de certif (PIX-25438).
+
+### :bug: Correction
+
+- [#19245](https://github.com/1024pix/pix/pull/19245) Promesse non awaité sur `authenticationSessionService.update`
+
+### :building_construction: Tech
+
+- [#19251](https://github.com/1024pix/pix/pull/19251) Ajout d'ombre sur les groupe d'input dans le formulaire d'inscription/update d'un candidat (PIX-25467)
+- [#19190](https://github.com/1024pix/pix/pull/19190) Ajout d'une valeur par défaut aux features-toggles en développement
+- [#19255](https://github.com/1024pix/pix/pull/19255) Corriger de la flakiness dans les test d'API
+- [#19228](https://github.com/1024pix/pix/pull/19228) Déplacement des tests E2E d'accessibilité de Cypress vers Playwright
+- [#19247](https://github.com/1024pix/pix/pull/19247) Ne plus parcourir tout Redis au démarrage pour initialiser les feature toggles
+- [#19254](https://github.com/1024pix/pix/pull/19254) Publier la documentation des jobs de l'API sur le wiki GitHub (PIX-25278).
+
+### :arrow_up: Montée de version
+
+- [#19259](https://github.com/1024pix/pix/pull/19259) Update aws-sdk-js-v3 monorepo to v3.1179.0 (api)
+- [#19272](https://github.com/1024pix/pix/pull/19272) Update aws-sdk-js-v3 monorepo to v3.1180.0 (api)
+- [#19274](https://github.com/1024pix/pix/pull/19274) Update aws-sdk-js-v3 monorepo to v3.1181.0 (api)
+- [#19258](https://github.com/1024pix/pix/pull/19258) Update babel monorepo to v7.29.16 (certif,orga)
+- [#19252](https://github.com/1024pix/pix/pull/19252) Update dependency @1024pix/nebulix-ember to v1.6.0 (orga,mon-pix,junior,certif,admin)
+- [#19265](https://github.com/1024pix/pix/pull/19265) Update dependency @ember/test-helpers to v5.8.1 (orga,mon-pix,junior,certif,admin)
+- [#19250](https://github.com/1024pix/pix/pull/19250) Update dependency @embroider/compat to v4.1.30 (orga,mon-pix,junior,certif,admin)
+- [#19263](https://github.com/1024pix/pix/pull/19263) Update dependency @rollup/plugin-babel to v7.2.0 (orga,mon-pix,junior,certif,admin)
+- [#19256](https://github.com/1024pix/pix/pull/19256) Update dependency @types/lodash to v4.17.28 (orga,audit-logger)
+- [#19264](https://github.com/1024pix/pix/pull/19264) Update dependency @typescript/native to v7.1.0-dev.20261128.1 (api)
+- [#19269](https://github.com/1024pix/pix/pull/19269) Update dependency @typescript/native to v7.1.0-dev.20261129.1 (api)
+- [#19271](https://github.com/1024pix/pix/pull/19271) Update dependency baseline-browser-mapping to v2.11.41 (high-level-tests/e2e-playwright)
+- [#19257](https://github.com/1024pix/pix/pull/19257) Update dependency eslint to v10.16.0 (high-level-tests/e2e-playwright,audit-logger,api)
+- [#19266](https://github.com/1024pix/pix/pull/19266) Update dependency eslint-plugin-ember to v13.11.7 (orga,mon-pix,junior,certif,admin)
+- [#19240](https://github.com/1024pix/pix/pull/19240) Update dependency hyparquet-writer to v0.18.1 (api)
+- [#19261](https://github.com/1024pix/pix/pull/19261) Update dependency js-base64 to v3.9.8 (admin)
+- [#19260](https://github.com/1024pix/pix/pull/19260) Update dependency knip to v6.49.0 (api)
+- [#19268](https://github.com/1024pix/pix/pull/19268) Update dependency lru-cache to v11.5.4 (api)
+- [#19267](https://github.com/1024pix/pix/pull/19267) Update dependency nock to v15.0.7 (api)
+- [#19270](https://github.com/1024pix/pix/pull/19270) Update dependency node-stream-zip to v1.17.0 (api)
+- [#19276](https://github.com/1024pix/pix/pull/19276) Update dependency nodemailer to v10.6.2 (api)
+- [#19262](https://github.com/1024pix/pix/pull/19262) Update dependency undici to v8.14.0 (api)
+- [#19273](https://github.com/1024pix/pix/pull/19273) Update Node.js to v26.14.0
+
 # [5.558.0](https://github.com/1024pix/pix/compare/v5.557.0...v5.558.0) (2026-12-04)
 
 ### :rocket: Amélioration
