@@ -1,5 +1,5 @@
 import { config } from '../../../../config/config.js';
-import { OrganizationLearnerParticipationStatuses } from '../models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+import { ORGANIZATION_LEARNER_PARTICIPATION_STATUSES } from '../constants.js';
 
 export const findCombinedCourseParticipationsForUser = async ({
   userId,
@@ -39,7 +39,7 @@ export const findCombinedCourseParticipationsForUser = async ({
   }
 
   for (const participation of participationsExploreIA) {
-    if (participation.status !== OrganizationLearnerParticipationStatuses.COMPLETED) {
+    if (participation.status !== ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED) {
       return [{ hasExploreIAParticipation: true }];
     }
   }

@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import * as participationReminderRepository from '../../../../../../src/prescription/campaign-participation/infrastructure/repositories/participation-reminder-repository.ts';
 import { CampaignParticipationStatuses } from '../../../../../../src/prescription/shared/domain/constants.ts';
-import { OrganizationLearnerParticipationStatuses } from '../../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+import { ORGANIZATION_LEARNER_PARTICIPATION_STATUSES } from '../../../../../../src/quest/domain/constants.js';
 import { ORGANIZATION_FEATURE } from '../../../../../../src/shared/constants.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 
@@ -319,14 +319,14 @@ describe('Integration | Prescription | Campaign Participation | Infrastructure |
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
         combinedCourseId,
         organizationLearnerId: organizationLearner.id,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         createdAt: new Date('2026-01-14'),
       });
 
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
         combinedCourseId,
         organizationLearnerId: organizationLearner.id,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         createdAt: new Date('2026-01-08'),
       });
       await databaseBuilder.commit();
@@ -396,7 +396,7 @@ describe('Integration | Prescription | Campaign Participation | Infrastructure |
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
         combinedCourseId,
         organizationLearnerId: otherOrganizationLearnerId,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         createdAt: new Date('2026-01-08'),
       });
       await databaseBuilder.commit();
@@ -415,7 +415,7 @@ describe('Integration | Prescription | Campaign Participation | Infrastructure |
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
         combinedCourseId,
         organizationLearnerId: organizationLearner.id,
-        status: OrganizationLearnerParticipationStatuses.COMPLETED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
         createdAt: new Date('2026-01-08'),
       });
       await databaseBuilder.commit();
@@ -434,7 +434,7 @@ describe('Integration | Prescription | Campaign Participation | Infrastructure |
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
         combinedCourseId,
         organizationLearnerId: organizationLearner.id,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         createdAt: new Date('2026-01-08'),
         deletedAt: new Date(),
       });
@@ -458,7 +458,7 @@ describe('Integration | Prescription | Campaign Participation | Infrastructure |
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
         combinedCourseId,
         organizationLearnerId: deletedOrganizationLearnerId,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         createdAt: new Date('2026-01-08'),
       });
       await databaseBuilder.commit();
@@ -477,7 +477,7 @@ describe('Integration | Prescription | Campaign Participation | Infrastructure |
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
         combinedCourseId,
         organizationLearnerId: organizationLearner.id,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         createdAt: new Date('2026-01-11'),
       });
       await databaseBuilder.commit();
@@ -496,7 +496,7 @@ describe('Integration | Prescription | Campaign Participation | Infrastructure |
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
         combinedCourseId,
         organizationLearnerId: organizationLearner.id,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         createdAt: new Date('2026-01-03'),
       });
       await databaseBuilder.commit();
@@ -520,7 +520,7 @@ describe('Integration | Prescription | Campaign Participation | Infrastructure |
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
         combinedCourseId,
         organizationLearnerId: learnerWithoutEmail.id,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         createdAt: new Date('2026-01-08'),
       });
       await databaseBuilder.commit();
@@ -545,7 +545,7 @@ describe('Integration | Prescription | Campaign Participation | Infrastructure |
       databaseBuilder.factory.buildOrganizationLearnerParticipation.ofTypeCombinedCourse({
         combinedCourseId,
         organizationLearnerId: disabledLearner.id,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         createdAt: new Date('2026-01-08'),
       });
       await databaseBuilder.commit();

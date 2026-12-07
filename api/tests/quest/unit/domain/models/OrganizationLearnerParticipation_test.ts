@@ -3,10 +3,10 @@ import sinon from 'sinon';
 
 import { StatusesEnumValues } from '../../../../../src/devcomp/domain/models/module/UserModuleStatus.js';
 import {
-  OrganizationLearnerParticipation,
-  OrganizationLearnerParticipationStatuses,
-  OrganizationLearnerParticipationTypes,
-} from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+} from '../../../../../src/quest/domain/constants.js';
+import { OrganizationLearnerParticipation } from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.ts';
 
 describe('Quest | Unit | Domain | Models | OrganizationLearnerParticipation', function () {
   describe('#buildFromPassage', function () {
@@ -28,12 +28,12 @@ describe('Quest | Unit | Domain | Models | OrganizationLearnerParticipation', fu
       expect(organizationLearnerParticipation).instanceOf(OrganizationLearnerParticipation);
       expect(organizationLearnerParticipation.id).to.equal(12);
       expect(organizationLearnerParticipation.organizationLearnerId).to.equal(15);
-      expect(organizationLearnerParticipation.createdAt).deep.to.equal(new Date('2024-01-01'));
-      expect(organizationLearnerParticipation.updatedAt).deep.to.equal(new Date('2025-01-01'));
-      expect(organizationLearnerParticipation.completedAt).deep.to.equal(new Date('2025-02-01'));
-      expect(organizationLearnerParticipation.deletedAt).deep.to.equal(new Date('2025-03-01'));
+      expect(organizationLearnerParticipation.createdAt).to.deep.equal(new Date('2024-01-01'));
+      expect(organizationLearnerParticipation.updatedAt).to.deep.equal(new Date('2025-01-01'));
+      expect(organizationLearnerParticipation.completedAt).to.deep.equal(new Date('2025-02-01'));
+      expect(organizationLearnerParticipation.deletedAt).to.deep.equal(new Date('2025-03-01'));
       expect(organizationLearnerParticipation.deletedBy).to.equal(13);
-      expect(organizationLearnerParticipation.type).to.equal(OrganizationLearnerParticipationTypes.PASSAGE);
+      expect(organizationLearnerParticipation.type).to.equal(ORGANIZATION_LEARNER_PARTICIPATION_TYPES.PASSAGE);
       expect(organizationLearnerParticipation.referenceId).deep.equal('abcdef-42');
     });
 
@@ -41,31 +41,48 @@ describe('Quest | Unit | Domain | Models | OrganizationLearnerParticipation', fu
       it('should map IN_PROGRESS to STARTED status on OrganizationLearnerParticipation', function () {
         // given && when
         const organizationLearnerParticipation = OrganizationLearnerParticipation.buildFromPassage({
+          organizationLearnerId: 15,
+          createdAt: new Date('2024-01-01'),
+          updatedAt: new Date('2025-01-01'),
+          terminatedAt: null,
           status: StatusesEnumValues.IN_PROGRESS,
+          moduleId: 'abcdef-42',
         });
 
         // then
-        expect(organizationLearnerParticipation.status).to.equal(OrganizationLearnerParticipationStatuses.STARTED);
+        expect(organizationLearnerParticipation.status).to.equal(ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED);
       });
 
       it('should map modules status COMPLETED to OrganizationLearnerParticipation COMPLETED status on OrganizationLearnerParticipation', function () {
         // given && when
         const organizationLearnerParticipation = OrganizationLearnerParticipation.buildFromPassage({
+          organizationLearnerId: 15,
+          createdAt: new Date('2024-01-01'),
+          updatedAt: new Date('2025-01-01'),
+          terminatedAt: new Date('2025-02-01'),
           status: StatusesEnumValues.COMPLETED,
+          moduleId: 'abcdef-42',
         });
 
         // then
-        expect(organizationLearnerParticipation.status).to.equal(OrganizationLearnerParticipationStatuses.COMPLETED);
+        expect(organizationLearnerParticipation.status).to.equal(ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED);
       });
 
       it('should map modules status NOT_STARTED to OrganizationLearnerParticipation NOT_STARTED status on OrganizationLearnerParticipation', function () {
         // given && when
         const organizationLearnerParticipation = OrganizationLearnerParticipation.buildFromPassage({
+          organizationLearnerId: 15,
+          createdAt: new Date('2024-01-01'),
+          updatedAt: new Date('2025-01-01'),
+          terminatedAt: null,
           status: StatusesEnumValues.NOT_STARTED,
+          moduleId: 'abcdef-42',
         });
 
         // then
-        expect(organizationLearnerParticipation.status).to.equal(OrganizationLearnerParticipationStatuses.NOT_STARTED);
+        expect(organizationLearnerParticipation.status).to.equal(
+          ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.NOT_STARTED,
+        );
       });
     });
   });
@@ -80,7 +97,7 @@ describe('Quest | Unit | Domain | Models | OrganizationLearnerParticipation', fu
         updatedAt: new Date('2025-01-01'),
         deletedAt: new Date('2025-03-01'),
         deletedBy: 13,
-        status: OrganizationLearnerParticipationStatuses.COMPLETED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
         combinedCourseId: 666,
       });
 
@@ -88,13 +105,13 @@ describe('Quest | Unit | Domain | Models | OrganizationLearnerParticipation', fu
       expect(organizationLearnerParticipation).instanceOf(OrganizationLearnerParticipation);
       expect(organizationLearnerParticipation.id).to.equal(12);
       expect(organizationLearnerParticipation.organizationLearnerId).to.equal(15);
-      expect(organizationLearnerParticipation.createdAt).deep.to.equal(new Date('2024-01-01'));
-      expect(organizationLearnerParticipation.updatedAt).deep.to.equal(new Date('2025-01-01'));
-      expect(organizationLearnerParticipation.completedAt).deep.to.equal(new Date('2025-01-01'));
-      expect(organizationLearnerParticipation.deletedAt).deep.to.equal(new Date('2025-03-01'));
+      expect(organizationLearnerParticipation.createdAt).to.deep.equal(new Date('2024-01-01'));
+      expect(organizationLearnerParticipation.updatedAt).to.deep.equal(new Date('2025-01-01'));
+      expect(organizationLearnerParticipation.completedAt).to.deep.equal(new Date('2025-01-01'));
+      expect(organizationLearnerParticipation.deletedAt).to.deep.equal(new Date('2025-03-01'));
       expect(organizationLearnerParticipation.deletedBy).to.equal(13);
-      expect(organizationLearnerParticipation.status).to.equal(OrganizationLearnerParticipationStatuses.COMPLETED);
-      expect(organizationLearnerParticipation.type).to.equal(OrganizationLearnerParticipationTypes.COMBINED_COURSE);
+      expect(organizationLearnerParticipation.status).to.equal(ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED);
+      expect(organizationLearnerParticipation.type).to.equal(ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE);
       expect(organizationLearnerParticipation.referenceId).deep.equal('666');
     });
 
@@ -107,12 +124,12 @@ describe('Quest | Unit | Domain | Models | OrganizationLearnerParticipation', fu
         updatedAt: new Date('2025-01-01'),
         deletedAt: new Date('2025-03-01'),
         deletedBy: 13,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
         combinedCourseId: 666,
       });
 
       // then
-      expect(organizationLearnerParticipation.completedAt).null;
+      expect(organizationLearnerParticipation.completedAt).to.equal(null);
     });
   });
 
@@ -122,8 +139,8 @@ describe('Quest | Unit | Domain | Models | OrganizationLearnerParticipation', fu
       const organizationLearnerParticipation = new OrganizationLearnerParticipation({
         id: 12,
         organizationLearnerId: 15,
-        status: OrganizationLearnerParticipationStatuses.COMPLETED,
-        type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
+        type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
         referenceId: '666',
         createdAt: new Date('2024-01-01'),
         updatedAt: new Date('2025-01-01'),
@@ -136,7 +153,7 @@ describe('Quest | Unit | Domain | Models | OrganizationLearnerParticipation', fu
       // then
       expect(expectedFieldToUpdate).to.deep.equal({
         id: 12,
-        status: OrganizationLearnerParticipationStatuses.COMPLETED,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
         updatedAt: new Date('2025-01-01'),
         completedAt: new Date('2025-01-01'),
       });
@@ -155,8 +172,8 @@ describe('Quest | Unit | Domain | Models | OrganizationLearnerParticipation', fu
       const organizationLearnerParticipation = new OrganizationLearnerParticipation({
         id: 12,
         organizationLearnerId: 15,
-        status: OrganizationLearnerParticipationStatuses.STARTED,
-        type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+        status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
+        type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
         referenceId: '666',
         createdAt: new Date('2024-01-01'),
         updatedAt: new Date('2025-01-01'),
@@ -167,7 +184,7 @@ describe('Quest | Unit | Domain | Models | OrganizationLearnerParticipation', fu
       organizationLearnerParticipation.complete();
 
       // then
-      expect(organizationLearnerParticipation.status).to.equal(OrganizationLearnerParticipationStatuses.COMPLETED);
+      expect(organizationLearnerParticipation.status).to.equal(ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED);
       expect(organizationLearnerParticipation.updatedAt).to.deep.equal(now);
       expect(organizationLearnerParticipation.completedAt).to.deep.equal(now);
     });
@@ -175,9 +192,9 @@ describe('Quest | Unit | Domain | Models | OrganizationLearnerParticipation', fu
 
   describe('isCompleted', function () {
     [
-      { status: OrganizationLearnerParticipationStatuses.COMPLETED, expected: true },
-      { status: OrganizationLearnerParticipationStatuses.NOT_STARTED, expected: false },
-      { status: OrganizationLearnerParticipationStatuses.STARTED, expected: false },
+      { status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED, expected: true },
+      { status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.NOT_STARTED, expected: false },
+      { status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED, expected: false },
     ].forEach(({ status, expected }) => {
       it(`should return ${expected} if status is ${status}`, function () {
         // given && when
@@ -185,7 +202,7 @@ describe('Quest | Unit | Domain | Models | OrganizationLearnerParticipation', fu
           id: 12,
           organizationLearnerId: 15,
           status,
-          type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+          type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
           referenceId: '666',
           createdAt: new Date('2024-01-01'),
           updatedAt: new Date('2025-01-01'),
