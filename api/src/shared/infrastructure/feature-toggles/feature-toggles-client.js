@@ -16,6 +16,7 @@ const ConfigSchema = Joi.object().pattern(
     devDefaultValues: Joi.object({
       test: Joi.any().optional(),
       reviewApp: Joi.any().optional(),
+      development: Joi.any().optional(),
     }).optional(),
     tags: Joi.array().items(Joi.string()),
   }),
@@ -40,7 +41,7 @@ export class FeatureTogglesClient {
   /**
    * Create a feature toggles client.
    * @param {KeyValueStorage} storage - A KeyValueStorage instance.
-   * @param {'test' | 'reviewApp'} [environment] - environment (test or reviewApp)
+   * @param {'test' | 'reviewApp' | 'development'} [environment] - environment (test, reviewApp or development)
    * @param {import('../pubsub.js').Topic} topic - PubSub topic object
    */
   constructor(storage, environment, topic = getTopic('feature-toggles')) {
@@ -174,15 +175,7 @@ export class FeatureTogglesClient {
   }
 
   #getFeatureToggleDefaultValue(featureToggle) {
-    if (this.environment === 'test' && featureToggle.devDefaultValues?.test !== undefined) {
-      return featureToggle.devDefaultValues.test;
-    }
-
-    if (this.environment === 'reviewApp' && featureToggle.devDefaultValues?.reviewApp !== undefined) {
-      return featureToggle.devDefaultValues.reviewApp;
-    }
-
-    return featureToggle.defaultValue;
+    return featureToggle.devDefaultValues?.[this.environment] ?? featureToggle.defaultValue;
   }
 
   /**
