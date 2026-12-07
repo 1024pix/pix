@@ -9,10 +9,13 @@ export type SessionAuthorizationDTO = {
   certificationCenterArchived: boolean;
 };
 
+export type SessionAuthorizationApi = {
+  findBySessionId: (params: { sessionId: number }) => Promise<SessionAuthorizationDTO | null>;
+};
+
 type SessionAuthorizationInfoRepository = {
   findBySessionId: ({ sessionId }: { sessionId: number }) => Promise<SessionAuthorizationDTO | null>;
 };
-
 type Dependencies = {
   sessionAuthorizationInfoRepository: SessionAuthorizationInfoRepository;
 };
@@ -39,3 +42,6 @@ export async function findBySessionId({
     certificationCenterArchived: sessionAuthorizationInfo.certificationCenterArchived,
   };
 }
+
+// Compile-time check that this module implements its published interface.
+({ findBySessionId }) satisfies SessionAuthorizationApi;

@@ -1,57 +1,213 @@
 import { expect } from 'chai';
 
-import { findBySessionId } from '../../../../../../src/certification/session-management/application/api/session-authorization-api.ts';
-import type { SessionStatus } from '../../../../../../src/certification/shared/domain/value-objects/SessionStatus.ts';
+import * as sessionAuthorizationApi from '../../../../../../src/certification/session-management/application/api/session-authorization-api.ts';
+import {
+  SESSION_STATUSES,
+  SessionStatus,
+} from '../../../../../../src/certification/shared/domain/value-objects/SessionStatus.ts';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
-import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-
-// domainBuilder.certification is inferred as `any` (builders import the domainBuilder index: circular inference).
-const certificationDomainBuilder = domainBuilder.certification as {
-  shared: {
-    sessionStatusBuilder: () => { created: () => { build: () => SessionStatus } };
-  };
-};
-// The builder's inferred signature types `archivedAt` from its `null` default.
-const buildCertificationCenter = databaseBuilder.factory.buildCertificationCenter as unknown as (data: {
-  archivedAt: Date;
-}) => { id: number };
+import * as sessionAuthorizationApiFake from '../../../tooling/session-authorization-api.fake.ts';
 
 describe('Certification | Session Management | Integration | Application | Api | Session Authorization', function () {
-  describe('#findBySessionId', function () {
-    it('returns null when no session found for given sessionId', async function () {
-      // given
-      databaseBuilder.factory.buildSession({ id: 111 });
-      await databaseBuilder.commit();
+  let fake: ReturnType<typeof sessionAuthorizationApiFake.getFake>;
 
+  beforeEach(function () {
+    fake = sessionAuthorizationApiFake.getFake();
+  });
+
+  describe('#findBySessionId', function () {
+    it('returns null when the session does not exist', async function () {
       // when
-      const sessionAuth = await findBySessionId({ sessionId: 3 });
+      const realResult = await sessionAuthorizationApi.findBySessionId({ sessionId: 1 });
+      const fakeResult = await fake.findBySessionId({ sessionId: 1 });
 
       // then
-      expect(sessionAuth).to.equal(null);
+      expect(realResult).to.equal(null);
+      expect(fakeResult).to.equal(null);
     });
 
-    it('returns the session authorization DTO when found for given sessionId', async function () {
+    it('returns the authorization of a created session in an archived certification center', async function () {
       // given
-      const certificationCenterId = buildCertificationCenter({ archivedAt: new Date() }).id;
-      const sessionId = databaseBuilder.factory.buildSession({
-        certificationCenterId,
-        finalizedAt: null,
-        publishedAt: null,
-        assignedCertificationOfficerId: null,
-      }).id;
+      const { id, certificationCenterId } = fake.given.session({
+        id: 123,
+        status: SESSION_STATUSES.CREATED,
+        isCertificationCenterArchived: true,
+        isCertificationCenterRelatedToScoManagingStudentsOrga: false,
+      });
+      databaseBuilder.factory.buildCertificationCenter({ id: certificationCenterId, archivedAt: new Date() });
+      databaseBuilder.factory.buildSession({ id, certificationCenterId, publishedAt: null, finalizedAt: null });
       await databaseBuilder.commit();
 
       // when
-      const sessionAuthorizationDTO = await findBySessionId({ sessionId });
+      const realResult = await sessionAuthorizationApi.findBySessionId({ sessionId: 123 });
+      const fakeResult = await fake.findBySessionId({ sessionId: 123 });
 
       // then
-      expect(sessionAuthorizationDTO).to.deep.equal({
-        id: sessionId,
-        sessionStatus: certificationDomainBuilder.shared.sessionStatusBuilder().created().build(),
-        scoIsManagingStudentsOrganizationId: null,
+      expect(realResult).to.deep.equal({
+        id: 123,
+        sessionStatus: new SessionStatus({ status: SESSION_STATUSES.CREATED }),
         certificationCenterId,
         certificationCenterArchived: true,
+        scoIsManagingStudentsOrganizationId: null,
+      });
+      expect(realResult).to.deep.equal(fakeResult);
+      expect(realResult?.sessionStatus.status).to.equal(SESSION_STATUSES.CREATED);
+      expect(fakeResult?.sessionStatus.status).to.equal(SESSION_STATUSES.CREATED);
+    });
+
+    it('returns the authorization of a created session in a certification center linked to a SCO managing students organization', async function () {
+      // given
+      const { id, certificationCenterId, organizationId } = fake.given.session({
+        id: 123,
+        status: SESSION_STATUSES.CREATED,
+        isCertificationCenterArchived: false,
+        isCertificationCenterRelatedToScoManagingStudentsOrga: true,
+      });
+      databaseBuilder.factory.buildCertificationCenter({
+        id: certificationCenterId,
+        archivedAt: null,
+        type: 'SCO',
+        externalId: 'ABC123',
+      });
+      databaseBuilder.factory.buildOrganization({
+        id: organizationId as number,
+        type: 'SCO',
+        isManagingStudents: true,
+        externalId: 'ABC123',
+      });
+      databaseBuilder.factory.buildSession({
+        id,
+        certificationCenterId,
+        publishedAt: null,
+        finalizedAt: null,
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const realResult = await sessionAuthorizationApi.findBySessionId({ sessionId: 123 });
+      const fakeResult = await fake.findBySessionId({ sessionId: 123 });
+
+      // then
+      expect(realResult).to.deep.equal({
+        id: 123,
+        sessionStatus: new SessionStatus({ status: SESSION_STATUSES.CREATED }),
+        certificationCenterId,
+        certificationCenterArchived: false,
+        scoIsManagingStudentsOrganizationId: organizationId,
+      });
+      expect(realResult).to.deep.equal(fakeResult);
+      expect(realResult?.sessionStatus.status).to.equal(SESSION_STATUSES.CREATED);
+      expect(fakeResult?.sessionStatus.status).to.equal(SESSION_STATUSES.CREATED);
+    });
+
+    [
+      {
+        status: SESSION_STATUSES.CREATED,
+        buildSessionInDatabase: ({ id, certificationCenterId }: { id: number; certificationCenterId: number }) => {
+          databaseBuilder.factory.buildSession({
+            id,
+            certificationCenterId,
+            finalizedAt: null,
+            assignedCertificationOfficerId: null,
+            publishedAt: null,
+          });
+        },
+      },
+      {
+        status: SESSION_STATUSES.STARTED,
+        buildSessionInDatabase: ({ id, certificationCenterId }: { id: number; certificationCenterId: number }) => {
+          databaseBuilder.factory.buildSession({
+            id,
+            certificationCenterId,
+            finalizedAt: null,
+            assignedCertificationOfficerId: null,
+            publishedAt: null,
+          });
+          databaseBuilder.factory.buildCertificationCourse({ sessionId: id, createdAt: hoursAgo(1) });
+        },
+      },
+      {
+        status: SESSION_STATUSES.TO_FINALIZE,
+        buildSessionInDatabase: ({ id, certificationCenterId }: { id: number; certificationCenterId: number }) => {
+          databaseBuilder.factory.buildSession({
+            id,
+            certificationCenterId,
+            finalizedAt: null,
+            assignedCertificationOfficerId: null,
+            publishedAt: null,
+          });
+          databaseBuilder.factory.buildCertificationCourse({ sessionId: id, createdAt: hoursAgo(48) });
+        },
+      },
+      {
+        status: SESSION_STATUSES.FINALIZED,
+        buildSessionInDatabase: ({ id, certificationCenterId }: { id: number; certificationCenterId: number }) => {
+          databaseBuilder.factory.buildSession({
+            id,
+            certificationCenterId,
+            finalizedAt: new Date(),
+            assignedCertificationOfficerId: null,
+            publishedAt: null,
+          });
+        },
+      },
+      {
+        status: SESSION_STATUSES.IN_PROCESS,
+        buildSessionInDatabase: ({ id, certificationCenterId }: { id: number; certificationCenterId: number }) => {
+          databaseBuilder.factory.buildSession({
+            id,
+            certificationCenterId,
+            finalizedAt: new Date(),
+            assignedCertificationOfficerId: databaseBuilder.factory.buildUser().id,
+            publishedAt: null,
+          });
+        },
+      },
+      {
+        status: SESSION_STATUSES.PROCESSED,
+        buildSessionInDatabase: ({ id, certificationCenterId }: { id: number; certificationCenterId: number }) => {
+          databaseBuilder.factory.buildSession({
+            id,
+            certificationCenterId,
+            finalizedAt: new Date(),
+            assignedCertificationOfficerId: null,
+            publishedAt: new Date(),
+          });
+        },
+      },
+    ].forEach(({ status, buildSessionInDatabase }) => {
+      it(`returns the authorization of a "${status}" session in an active certification center`, async function () {
+        // given
+        const { id, certificationCenterId } = fake.given.session({
+          id: 123,
+          status,
+          isCertificationCenterArchived: false,
+          isCertificationCenterRelatedToScoManagingStudentsOrga: false,
+        });
+        databaseBuilder.factory.buildCertificationCenter({ id: certificationCenterId });
+        buildSessionInDatabase({ id, certificationCenterId });
+        await databaseBuilder.commit();
+
+        // when
+        const realResult = await sessionAuthorizationApi.findBySessionId({ sessionId: 123 });
+        const fakeResult = await fake.findBySessionId({ sessionId: 123 });
+
+        // then
+        expect(realResult).to.deep.equal({
+          id: 123,
+          sessionStatus: new SessionStatus({ status }),
+          certificationCenterId,
+          certificationCenterArchived: false,
+          scoIsManagingStudentsOrganizationId: null,
+        });
+        expect(realResult).to.deep.equal(fakeResult);
+        expect(realResult?.sessionStatus.status).to.equal(status);
+        expect(fakeResult?.sessionStatus.status).to.equal(status);
       });
     });
   });
 });
+
+function hoursAgo(hours: number) {
+  return new Date(Date.now() - hours * 60 * 60 * 1000);
+}
