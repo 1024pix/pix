@@ -1,4 +1,6 @@
+import { scoreDiagJobRepository } from '../../infrastructure/repositories/jobs/score-diag-job-repository.js';
 import { AlreadyRatedAssessmentError } from '../errors.js';
+import { ScoreDiagJob } from '../events/ScoreDiag.js';
 
 const completeAssessment = async function ({
   assessmentId,
@@ -20,6 +22,12 @@ const completeAssessment = async function ({
   }
 
   await assessmentRepository.completeByAssessmentId(assessmentId);
+
+  if (assessment.isIRT()) {
+    await scoreDiagJobRepository.performAsync(new ScoreDiagJob({ assessmentId, locale }));
+    return await assessmentRepository.get(assessmentId);
+  }
+
   return assessment;
 };
 

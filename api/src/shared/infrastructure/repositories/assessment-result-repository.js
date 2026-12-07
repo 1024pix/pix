@@ -81,10 +81,12 @@ const save = async function ({ certificationCourseId, assessmentResult }) {
     })
     .returning('*');
 
-  await knexConn('certification-courses-last-assessment-results')
-    .insert({ certificationCourseId, lastAssessmentResultId: savedAssessmentResultData.id })
-    .onConflict('certificationCourseId')
-    .merge(['lastAssessmentResultId']);
+  if (certificationCourseId) {
+    await knexConn('certification-courses-last-assessment-results')
+      .insert({ certificationCourseId, lastAssessmentResultId: savedAssessmentResultData.id })
+      .onConflict('certificationCourseId')
+      .merge(['lastAssessmentResultId']);
+  }
 
   return _toDomain({ assessmentResultDTO: savedAssessmentResultData, competencesMarksDTO: [] });
 };

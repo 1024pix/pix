@@ -1,3 +1,7 @@
+import * as versionRepository from '../../../certification/configuration/infrastructure/repositories/version-repository.js';
+import * as flashAlgorithmService from '../../../certification/evaluation/domain/services/algorithm-methods/flash.js';
+import * as calibratedChallengeRepository from '../../../certification/evaluation/infrastructure/repositories/calibrated-challenge-repository.js';
+import * as scoringConfigurationRepository from '../../../certification/evaluation/infrastructure/repositories/scoring-configuration-repository.js';
 import * as complementaryCertificationBadgeRepository from '../../../evaluation/infrastructure/repositories/complementary-certification-badge-repository.js';
 import * as llmApi from '../../../llm/application/api/llm-api.js';
 import * as campaignRepository from '../../../prescription/campaign/infrastructure/repositories/campaign-repository.js';
@@ -8,6 +12,7 @@ import * as targetProfileRepository from '../../../prescription/target-profile/i
 import * as answerRepository from '../../../shared/infrastructure/repositories/answer-repository.js';
 import * as areaRepository from '../../../shared/infrastructure/repositories/area-repository.js';
 import * as assessmentRepository from '../../../shared/infrastructure/repositories/assessment-repository.js';
+import * as assessmentResultRepository from '../../../shared/infrastructure/repositories/assessment-result-repository.js';
 import * as badgeForCalculationRepository from '../../../shared/infrastructure/repositories/badge-for-calculation-repository.js';
 import * as challengeRepository from '../../../shared/infrastructure/repositories/challenge-repository.js';
 import * as competenceRepository from '../../../shared/infrastructure/repositories/competence-repository.js';
@@ -58,6 +63,7 @@ import { saveAndCorrectAnswerForCompetenceEvaluation } from './save-and-correct-
 import { saveAndCorrectAnswerForDemoAndPreview } from './save-and-correct-answer-for-demo-and-preview.js';
 import { saveAutonomousCourse } from './save-autonomous-course.js';
 import { saveFeedback } from './save-feedback.js';
+import { scoreDiagAssessment } from './score-diag-assessment.js';
 import { startEmbedLlmChat } from './start-embed-llm-chat.js';
 import { startOrResumeCompetenceEvaluation } from './start-or-resume-competence-evaluation.js';
 import { updateAssessmentWithNextChallenge } from './update-assessment-with-next-challenge.js';
@@ -71,6 +77,7 @@ const dependencies = {
   correctionRepository: repositories.correctionRepository,
   areaRepository,
   assessmentRepository,
+  assessmentResultRepository,
   autonomousCourseRepository: repositories.autonomousCourseRepository,
   autonomousCourseTargetProfileRepository: repositories.autonomousCourseTargetProfileRepository,
   certificationEvaluationRepository: repositories.certificationEvaluationRepository,
@@ -99,11 +106,15 @@ const dependencies = {
   scorecardService,
   skillRepository,
   smartRandomService,
+  flashAlgorithmService,
   targetProfileAdministrationRepository,
   targetProfileRepository,
   userRepository: repositories.userRepository,
   knowledgeElementForParticipationService,
   challengeToPlayRepository,
+  versionRepository,
+  scoringConfigurationRepository,
+  calibratedChallengeRepository,
 };
 
 const usecasesWithoutInjectedDependencies = {
@@ -142,6 +153,7 @@ const usecasesWithoutInjectedDependencies = {
   updateBadgeCriterion,
   updateBadge,
   updateLastQuestionState,
+  scoreDiagAssessment,
 };
 
 const evaluationUsecases = injectDependencies(usecasesWithoutInjectedDependencies, dependencies, boundedContext);

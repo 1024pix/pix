@@ -34,6 +34,7 @@ const methods = {
   COURSE_DETERMINED: 'COURSE_DETERMINED',
   CHOSEN: 'CHOSEN',
   PIX1D: 'PIX1D',
+  IRT: 'IRT',
 };
 
 const statesOfLastQuestion = {
@@ -147,6 +148,10 @@ class Assessment {
 
   isSmartRandom() {
     return this.method === methods.SMART_RANDOM;
+  }
+
+  isIRT() {
+    return this.method === methods.IRT;
   }
 
   attachLiveAlerts({ challengeLiveAlerts, companionLiveAlerts }) {
