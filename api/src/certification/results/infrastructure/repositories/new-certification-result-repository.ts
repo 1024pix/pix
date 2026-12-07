@@ -203,6 +203,7 @@ export async function getByCertificationCourseId(certificationCourseId: number):
     .select('certification_results.*')
     .join('user_certification_results', 'user_certification_results.certificationResultId', 'certification_results.id')
     .where('user_certification_results.certificationCourseId', certificationCourseId)
+    .whereIn('certification_results.status', Object.values(CERTIFICATION_RESULT_STATUSES))
     .first<CertificationResultRow | undefined>();
 
   if (!certificationResultDTO) return null;

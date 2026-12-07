@@ -769,6 +769,34 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       );
     });
 
+    it('returns null when the certification result of the certification course is pending', async function () {
+      // given
+      const certificationCourse = databaseBuilder.factory.buildCertificationCourse();
+      const certificationResult = databaseBuilder.factory.buildCertificationResult({
+        status: 'pending',
+        deliveredAt: null,
+        franceCompetencesMinScore: null,
+        maxReachableLevel: null,
+        reachedMeshIndex: null,
+        pixScore: null,
+        competenceMarks: null,
+      });
+      databaseBuilder.factory.buildUserCertificationResult({
+        certificationResultId: certificationResult.id,
+        certificationCourseId: certificationCourse.id,
+        userId: certificationCourse.userId,
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const foundCertificationResult = await newCertificationResultRepository.getByCertificationCourseId(
+        certificationCourse.id,
+      );
+
+      // then
+      expect(foundCertificationResult).to.equal(null);
+    });
+
     it('returns null when the certification course has no certification result', async function () {
       // given
       const certificationCourseWithoutResult = databaseBuilder.factory.buildCertificationCourse();
