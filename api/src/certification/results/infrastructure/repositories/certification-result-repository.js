@@ -56,6 +56,7 @@ function _selectCertificationResults() {
       lastName: 'certification-courses.lastName',
       birthdate: 'certification-courses.birthdate',
       birthplace: 'certification-courses.birthplace',
+      birthCountry: 'certification-courses.birthCountry',
       externalId: 'certification-courses.externalId',
       createdAt: 'certification-courses.createdAt',
       sessionId: 'certification-courses.sessionId',

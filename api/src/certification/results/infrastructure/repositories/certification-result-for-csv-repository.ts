@@ -15,7 +15,8 @@ type Row = {
   firstName: string;
   lastName: string;
   birthdate: string;
-  birthplace: string;
+  birthplace: string | null;
+  birthCountry: string | null;
   externalId: string | null;
   framework: Framework;
   status: CertificationResultStatus;
@@ -102,6 +103,7 @@ function baseQuery() {
       lastName: 'certification_results.lastName',
       birthdate: 'certification_results.birthdate',
       birthplace: 'certification_results.birthplace',
+      birthCountry: 'certification_results.birthCountry',
       externalId: 'certification_results.externalId',
       framework: 'certification_results.framework',
       status: 'certification_results.status',

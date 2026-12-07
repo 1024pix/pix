@@ -16,6 +16,7 @@ describe('Unit | Domain | Models | Certification | Results | Certificate v3', fu
           lastName: 'Bon',
           birthdate: '1992-06-12',
           birthplace: 'Paris',
+          birthCountry: 'FRANCE',
           certificationCenter: 'L\u2019universit\u00e9 du Pix',
           deliveredAt: new Date('2025-10-30T01:02:03Z'),
           pixScore: 63,
@@ -41,6 +42,7 @@ describe('Unit | Domain | Models | Certification | Results | Certificate v3', fu
           lastName: 'Bon',
           birthdate: '1992-06-12',
           birthplace: 'Paris',
+          birthCountry: 'FRANCE',
           certificationCenter: 'L\u2019universit\u00e9 du Pix',
           deliveredAt: new Date('2025-10-30T01:02:03Z'),
           pixScore: 63,
@@ -64,6 +66,7 @@ describe('Unit | Domain | Models | Certification | Results | Certificate v3', fu
           lastName: 'Bon',
           birthdate: '1992-06-12',
           birthplace: 'Paris',
+          birthCountry: 'FRANCE',
           certificationCenter: 'L\u2019universit\u00e9 du Pix',
           deliveredAt: new Date('2025-10-30T01:02:03Z'),
           pixScore: 63,
@@ -118,6 +121,7 @@ describe('Unit | Domain | Models | Certification | Results | Certificate v3', fu
           lastName: 'Bon',
           birthdate: '1992-06-12',
           birthplace: 'Paris',
+          birthCountry: 'FRANCE',
           certificationCenter: 'L\u2019universit\u00e9 du Pix',
           deliveredAt: new Date('2025-10-30T01:02:03Z'),
           pixScore: 63,
@@ -129,6 +133,30 @@ describe('Unit | Domain | Models | Certification | Results | Certificate v3', fu
 
         // then
         expect(certificate.globalLevel.meshLevel).to.equal('LEVEL_ADMISSIBLE');
+      });
+    });
+
+    describe('when there is no initial birthplace', function () {
+      it('builds model with birthCountry as certificate birthplace', async function () {
+        // given & when
+        const certificate = new Certificate({
+          id: 1,
+          firstName: 'Jean',
+          lastName: 'Bon',
+          birthdate: '1992-06-12',
+          birthplace: null,
+          birthCountry: 'FRANCE',
+          certificationCenter: 'L\u2019universit\u00e9 du Pix',
+          deliveredAt: new Date('2025-10-30T01:02:03Z'),
+          pixScore: 63,
+          verificationCode: 'P-SOMECODE',
+          resultCompetenceTree: [Symbol('competence')],
+          reachedMeshIndex: 1,
+          certificationFramework: Frameworks.CORE,
+        });
+
+        // then
+        expect(certificate.birthplace).to.equal('FRANCE');
       });
     });
   });

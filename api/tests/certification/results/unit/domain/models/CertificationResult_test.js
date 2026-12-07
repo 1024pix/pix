@@ -130,6 +130,23 @@ describe('Unit | Domain | Models | CertificationResult', function () {
       });
     });
 
+    context('when there is no initial birthplace', function () {
+      it('should build a CertificationResult with birthCountry as birthplace', function () {
+        // given
+        const certificationResultDTO = {
+          ...certificationResultData,
+          birthplace: null,
+          birthCountry: 'FRANCE',
+        };
+
+        // when
+        const certificationResult = CertificationResult.from({ certificationResultDTO });
+
+        // then
+        expect(certificationResult.birthplace).to.equal('FRANCE');
+      });
+    });
+
     context('status', function () {
       [
         {
