@@ -33,6 +33,10 @@ export default class CurrentUserService extends Service {
     return this.isAdminInOrganization && this.prescriber.placesManagement;
   }
 
+  get canAccessCreditsPage() {
+    return this.isAdminInOrganization && this.prescriber.creditsManagement;
+  }
+
   get canAccessMissionsPage() {
     return this.prescriber.missionsManagement;
   }

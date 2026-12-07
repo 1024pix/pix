@@ -51,6 +51,10 @@ export default class Prescriber extends Model {
     return this.features?.['PLACES_MANAGEMENT']?.active;
   }
 
+  get creditsManagement(): boolean | undefined {
+    return this.features?.['CREDITS_MANAGEMENT']?.active;
+  }
+
   get attestationsManagement(): boolean | undefined {
     return this.features?.['ATTESTATIONS_MANAGEMENT']?.active;
   }

@@ -358,6 +358,35 @@ module('Unit | Service | current-user', function (hooks) {
       });
     });
 
+    module('#canAccessCreditsPage', function () {
+      test('should return true if user is admin and organization has feature activated', function (assert) {
+        currentUserService.isAdminInOrganization = true;
+        currentUserService.prescriber = {
+          creditsManagement: true,
+        };
+
+        assert.true(currentUserService.canAccessCreditsPage);
+      });
+
+      test('should return false if user is admin and organization does not have feature activated', function (assert) {
+        currentUserService.isAdminInOrganization = true;
+        currentUserService.prescriber = {
+          creditsManagement: false,
+        };
+
+        assert.false(currentUserService.canAccessCreditsPage);
+      });
+
+      test('should return false if user is not admin', function (assert) {
+        currentUserService.isAdminInOrganization = false;
+        currentUserService.prescriber = {
+          creditsManagement: true,
+        };
+
+        assert.false(currentUserService.canAccessCreditsPage);
+      });
+    });
+
     module('#canAccessAttestationsPage', function () {
       test('should return true if user is admin and organization has feature activated', function (assert) {
         currentUserService.isAdminInOrganization = true;
