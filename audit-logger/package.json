@@ -34,7 +34,7 @@
   },
   "private": true,
   "engines": {
-    "node": "^26.13.1"
+    "node": "^26.14.0"
   },
   "type": "module",
   "devDependencies": {
