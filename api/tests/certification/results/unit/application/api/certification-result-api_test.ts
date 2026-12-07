@@ -22,7 +22,14 @@ import { AlgorithmEngineVersion } from '../../../../../../src/certification/shar
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
 import { logger } from '../../../../../../src/shared/infrastructure/utils/logger.js';
+import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.ts';
+
+const resultsDomainBuilder = (
+  domainBuilder.certification as {
+    results: { buildNewCertificationResult: (data: Record<string, unknown>) => CertificationResult };
+  }
+).results;
 
 describe('Certification | Results | Unit | application | api | certif results', function () {
   describe('#buildForSession', function () {
@@ -31,10 +38,6 @@ describe('Certification | Results | Unit | application | api | certif results', 
       save: SinonStub<
         [{ certificationResults: CertificationResult[]; userCertificationResults: UserCertificationResult[] }],
         Promise<void>
-      >;
-      findIdsBySession: SinonStub<
-        [number],
-        Promise<Array<{ certificationCourseId: number; certificationResultId: UUID }>>
       >;
     };
     let certificationResultSourceDataRepository: { findBySessionId: SinonStub };
@@ -56,7 +59,6 @@ describe('Certification | Results | Unit | application | api | certif results', 
       uuidGenerator = () => '00000000-0000-4000-8000-000000000001';
       newCertificationResultRepository = {
         save: sinon.stub(),
-        findIdsBySession: sinon.stub(),
       };
       certificationResultSourceDataRepository = {
         findBySessionId: sinon.stub(),
@@ -64,12 +66,10 @@ describe('Certification | Results | Unit | application | api | certif results', 
       featureToggles = { get: sinon.stub() };
       preventStubsToBeCalledUnexpectedly([
         newCertificationResultRepository.save,
-        newCertificationResultRepository.findIdsBySession,
         certificationResultSourceDataRepository.findBySessionId,
         featureToggles.get,
       ]);
       newCertificationResultRepository.save.resolves();
-      newCertificationResultRepository.findIdsBySession.withArgs(sessionId).resolves([]);
       sinon.useFakeTimers({ now: new Date('2024-11-23'), toFake: ['Date'] });
       dependencies = {
         newCertificationResultRepository,
@@ -160,34 +160,6 @@ describe('Certification | Results | Unit | application | api | certif results', 
               organizationLearnerId: null,
               certificationResultId: '00000000-0000-4000-8000-000000000001',
             }),
-          ]);
-        });
-      });
-
-      context('when some certification results already exist for the session (pending ones)', function () {
-        it('reuses their ids so that they get updated', async function () {
-          // given
-          const otherCertificationItem = buildCertificationItem({ certificationCourseId: 3, userId: 33, sessionId });
-          certificationResultSourceDataRepository.findBySessionId
-            .withArgs(sessionId)
-            .resolves(buildSourceData([validCertificationItem, otherCertificationItem]));
-          newCertificationResultRepository.findIdsBySession
-            .withArgs(sessionId)
-            .resolves([{ certificationCourseId: 3, certificationResultId: '00000000-0000-4000-8000-000000000003' }]);
-
-          // when
-          await certificationResultApi.buildForSession({ sessionId, dependencies });
-
-          // then
-          const [{ certificationResults, userCertificationResults }] =
-            newCertificationResultRepository.save.firstCall.args;
-          expect(certificationResults.map(({ id }) => id)).to.deep.equal([
-            '00000000-0000-4000-8000-000000000001',
-            '00000000-0000-4000-8000-000000000003',
-          ]);
-          expect(userCertificationResults.map(({ certificationResultId }) => certificationResultId)).to.deep.equal([
-            '00000000-0000-4000-8000-000000000001',
-            '00000000-0000-4000-8000-000000000003',
           ]);
         });
       });
@@ -317,6 +289,76 @@ describe('Certification | Results | Unit | application | api | certif results', 
     });
   });
 
+  describe('#resetToPendingForSession', function () {
+    const sessionId = 7402;
+    let newCertificationResultRepository: {
+      findPublishedBySessionId: SinonStub<[number], Promise<CertificationResult[]>>;
+      savePending: SinonStub<
+        [
+          {
+            pendingCertificationResults: PendingCertificationResult[];
+            userCertificationResults: UserCertificationResult[];
+          },
+        ],
+        Promise<void>
+      >;
+    };
+    let executeStub: SinonStub;
+
+    beforeEach(function () {
+      executeStub = sinon.stub(DomainTransaction, 'execute').callsFake((lambda: () => unknown) => lambda());
+      newCertificationResultRepository = { findPublishedBySessionId: sinon.stub(), savePending: sinon.stub() };
+      preventStubsToBeCalledUnexpectedly([
+        newCertificationResultRepository.findPublishedBySessionId,
+        newCertificationResultRepository.savePending,
+      ]);
+      newCertificationResultRepository.savePending.resolves();
+    });
+
+    it('turns the published certification results of the session back to pending, within a transaction', async function () {
+      // given
+      const firstCertificationResult = resultsDomainBuilder.buildNewCertificationResult({
+        id: '00000000-0000-4000-8000-000000000001',
+      });
+      const secondCertificationResult = resultsDomainBuilder.buildNewCertificationResult({
+        id: '00000000-0000-4000-8000-000000000002',
+      });
+      newCertificationResultRepository.findPublishedBySessionId
+        .withArgs(sessionId)
+        .resolves([firstCertificationResult, secondCertificationResult]);
+
+      // when
+      await certificationResultApi.resetToPendingForSession({
+        sessionId,
+        dependencies: { newCertificationResultRepository },
+      });
+
+      // then
+      sinon.assert.calledOnce(executeStub);
+      sinon.assert.calledOnceWithExactly(newCertificationResultRepository.savePending, {
+        pendingCertificationResults: [
+          firstCertificationResult.backToPending(),
+          secondCertificationResult.backToPending(),
+        ],
+        userCertificationResults: [],
+      });
+    });
+
+    it('does not save anything when the session has no published certification result', async function () {
+      // given
+      newCertificationResultRepository.findPublishedBySessionId.withArgs(sessionId).resolves([]);
+
+      // when
+      await certificationResultApi.resetToPendingForSession({
+        sessionId,
+        dependencies: { newCertificationResultRepository },
+      });
+
+      // then
+      sinon.assert.notCalled(newCertificationResultRepository.savePending);
+    });
+  });
+
   describe('#deleteForSession', function () {
     it('deletes the certification results of the session within a transaction', async function () {
       // given
@@ -425,6 +467,7 @@ function buildPendingCertificationItem({
     certificationCenter: pendingIdentity.certificationCenter,
     startedAt: pendingIdentity.startedAt,
     framework: pendingIdentity.framework,
+    certificationResultId: null,
   };
 }
 
@@ -476,5 +519,6 @@ function buildCertificationItem({
     commentForOrganization: null,
     commentForCandidate: null,
     competenceMarks: [],
+    certificationResultId: null,
   };
 }

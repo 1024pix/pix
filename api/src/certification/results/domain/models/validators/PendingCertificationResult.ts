@@ -4,8 +4,6 @@ import { AlgorithmEngineVersion } from '../../../../shared/domain/models/Algorit
 import { Frameworks } from '../../../../shared/domain/models/Frameworks.js';
 import { PENDING_CERTIFICATION_RESULT_STATUS } from '../../constants.ts';
 
-// Built at session finalization, before any result is known: V2 sessions can still be finalized,
-// so the identity fields are as permissive as in V2.
 export const PendingCertificationResultSchema = z.strictObject({
   id: z.string().uuid(),
   algorithmEngineVersion: z.enum({

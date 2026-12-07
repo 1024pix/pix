@@ -1,3 +1,5 @@
+import type { UUID } from 'node:crypto';
+
 import { expect } from 'chai';
 import type { Knex } from 'knex';
 
@@ -529,6 +531,87 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       expect(actualCompetenceResults).to.have.lengthOf(0);
     });
 
+    it('turns an already existing certification result back to pending, clearing its results', async function () {
+      // given
+      const oldDate = new Date('2020-01-01');
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      const otherSessionId = databaseBuilder.factory.buildSession().id;
+      const resultId = buildResultInSession(sessionId, {
+        id: '10000001-1001-4001-8001-100000000001',
+        status: 'validated',
+        hasAcquiredClea: true,
+        cleaBadgeId: 12,
+        v3EduExternalJuryResult: 'APPROVED',
+        commentByAutoJury: 'commentByAutoJury',
+        commentByJury: 'commentByJury',
+        commentForCandidate: 'commentForCandidate',
+        commentForOrganization: 'commentForOrganization',
+        createdAt: oldDate,
+        updatedAt: oldDate,
+      });
+      const otherResultId = buildResultInSession(otherSessionId, { status: 'validated', updatedAt: oldDate });
+      await databaseBuilder.commit();
+      const [userCertificationResultBefore] = await knexConn<UserCertificationResultRow>(
+        'user_certification_results',
+      ).where({ certificationResultId: resultId });
+      const [otherResultBefore] = await knexConn<Row>('certification_results').where({ id: otherResultId });
+      const pendingCertificationResult = certificationDomainBuilder.results.buildPendingCertificationResult({
+        id: resultId as UUID,
+        framework: Frameworks.CLEA,
+      });
+
+      // when
+      await newCertificationResultRepository.savePending({
+        pendingCertificationResults: [pendingCertificationResult],
+        userCertificationResults: [
+          new UserCertificationResult({
+            certificationResultId: resultId as UUID,
+            userId: userCertificationResultBefore.userId,
+            sessionId,
+            certificationCourseId: userCertificationResultBefore.certificationCourseId,
+            organizationLearnerId: null,
+          }),
+        ],
+      });
+
+      // then
+      const [resultAfter] = await knexConn<Row>('certification_results').where({ id: resultId });
+      expect(withoutTimestamps([resultAfter])).to.deep.equal([
+        {
+          ...pendingCertificationResult,
+          deliveredAt: null,
+          franceCompetencesMinScore: null,
+          commentByAutoJury: null,
+          commentByJury: null,
+          commentForCandidate: null,
+          commentForOrganization: null,
+          maxReachableLevel: null,
+          reachedMeshIndex: null,
+          pixScore: null,
+          v3EduExternalJuryResult: null,
+          hasAcquiredClea: null,
+          cleaBadgeId: null,
+          v2ComplementaryVoletPixBadgeId: null,
+          v2ComplementaryVoletPixAcquired: null,
+          v2EduVoletExterneBadgeId: null,
+          v2EduVoletExterneAcquired: null,
+        },
+      ]);
+      expect(resultAfter.createdAt).to.deep.equal(oldDate);
+      expect(resultAfter.updatedAt).to.be.above(oldDate);
+      expect(await knexConn<Row>('certification_results').where({ id: otherResultId })).to.deep.equal([
+        otherResultBefore,
+      ]);
+      expect(await knexConn('certification_competence_results').pluck('certificationResultId')).to.deep.equal([
+        otherResultId,
+      ]);
+      const [userCertificationResultAfter] = await knexConn<UserCertificationResultRow>(
+        'user_certification_results',
+      ).where({ certificationResultId: resultId });
+      expect(userCertificationResultAfter.organizationLearnerId).to.equal(null);
+      expect(userCertificationResultAfter.updatedAt).to.be.above(userCertificationResultBefore.updatedAt);
+    });
+
     it('does nothing when nothing to save', async function () {
       // when
       await newCertificationResultRepository.savePending({
@@ -541,49 +624,6 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       expect(actualCertificationResults).to.have.lengthOf(0);
       const actualUserCertificationResults = await knexConn('user_certification_results').select('*');
       expect(actualUserCertificationResults).to.have.lengthOf(0);
-    });
-  });
-
-  describe('#findIdsBySession', function () {
-    it('returns the certification result id of each certification of the given session', async function () {
-      // given
-      const sessionId = databaseBuilder.factory.buildSession().id;
-      const otherSessionId = databaseBuilder.factory.buildSession().id;
-      const ids = [
-        { certificationCourseId: 1001, certificationResultId: '10000001-1001-4001-8001-100000000001' },
-        { certificationCourseId: 1002, certificationResultId: '20000002-2002-4002-8002-200000000002' },
-      ];
-      for (const { certificationCourseId, certificationResultId } of ids) {
-        const userId = databaseBuilder.factory.buildUser().id;
-        databaseBuilder.factory.buildCertificationCourse({ id: certificationCourseId, sessionId, userId });
-        databaseBuilder.factory.buildCertificationResult({ id: certificationResultId });
-        databaseBuilder.factory.buildUserCertificationResult({
-          certificationResultId,
-          userId,
-          sessionId,
-          certificationCourseId,
-        });
-      }
-      buildResultInSession(otherSessionId);
-      await databaseBuilder.commit();
-
-      // when
-      const actualIds = await newCertificationResultRepository.findIdsBySession(sessionId);
-
-      // then
-      expect(actualIds).to.deep.equal(ids);
-    });
-
-    it('returns an empty array when the session has no certification result', async function () {
-      // given
-      const sessionId = databaseBuilder.factory.buildSession().id;
-      await databaseBuilder.commit();
-
-      // when
-      const actualIds = await newCertificationResultRepository.findIdsBySession(sessionId);
-
-      // then
-      expect(actualIds).to.deep.equal([]);
     });
   });
 
@@ -632,6 +672,69 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       ]);
     });
   });
+
+  describe('#findPublishedBySessionId', function () {
+    it('returns the published certification results of the given session only', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      const otherSessionId = databaseBuilder.factory.buildSession().id;
+      const validatedResult = buildPublishedResultInSession(sessionId, {
+        status: 'validated',
+        competenceMarks: [
+          { competenceId: 'competenceDEF456', level: 5 },
+          { competenceId: 'competenceABC123', level: 2 },
+        ],
+      });
+      const cancelledResult = buildPublishedResultInSession(sessionId, {
+        status: 'cancelled',
+        competenceMarks: [{ competenceId: 'competenceGHI789', level: 1 }],
+      });
+      buildResultInSession(sessionId, {
+        status: 'pending',
+        deliveredAt: null,
+        franceCompetencesMinScore: null,
+        maxReachableLevel: null,
+        reachedMeshIndex: null,
+        pixScore: null,
+        competenceMarks: null,
+      });
+      buildResultInSession(otherSessionId);
+      await databaseBuilder.commit();
+
+      // when
+      const certificationResults = await newCertificationResultRepository.findPublishedBySessionId(sessionId);
+
+      // then
+      expect(certificationResults).to.have.deep.members([
+        certificationDomainBuilder.results.buildNewCertificationResult({
+          ...validatedResult,
+          competenceMarks: [
+            { competenceId: 'competenceABC123', level: 2 },
+            { competenceId: 'competenceDEF456', level: 5 },
+          ],
+        }),
+        certificationDomainBuilder.results.buildNewCertificationResult({
+          ...cancelledResult,
+          competenceMarks: [{ competenceId: 'competenceGHI789', level: 1 }],
+        }),
+      ]);
+    });
+
+    it('returns an empty array when the session has no published certification result', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      const otherSessionId = databaseBuilder.factory.buildSession().id;
+      buildResultInSession(otherSessionId);
+      await databaseBuilder.commit();
+
+      // when
+      const certificationResults = await newCertificationResultRepository.findPublishedBySessionId(sessionId);
+
+      // then
+      expect(certificationResults).to.deep.equal([]);
+    });
+  });
+
   describe('#getByCertificationCourseId', function () {
     it('returns the certification result of the given certification course', async function () {
       // given
@@ -867,10 +970,11 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
   });
 });
 
-function buildResultInSession(sessionId: number): string {
+function buildResultInSession(sessionId: number, certificationResultAttributes: Row = {}): string {
   const certificationCourse = databaseBuilder.factory.buildCertificationCourse({ sessionId });
   const certificationResultId = databaseBuilder.factory.buildCertificationResult({
     competenceMarks: [{ competenceId: 'competenceABC123', level: 2 }],
+    ...certificationResultAttributes,
   }).id;
   databaseBuilder.factory.buildUserCertificationResult({
     certificationResultId,
@@ -879,6 +983,18 @@ function buildResultInSession(sessionId: number): string {
     certificationCourseId: certificationCourse.id,
   });
   return certificationResultId;
+}
+
+function buildPublishedResultInSession(sessionId: number, certificationResultAttributes: Row = {}): Row {
+  const certificationCourse = databaseBuilder.factory.buildCertificationCourse({ sessionId });
+  const certificationResult = databaseBuilder.factory.buildCertificationResult(certificationResultAttributes);
+  databaseBuilder.factory.buildUserCertificationResult({
+    certificationResultId: certificationResult.id,
+    userId: certificationCourse.userId,
+    sessionId,
+    certificationCourseId: certificationCourse.id,
+  });
+  return certificationResult;
 }
 
 function withoutTimestamps(rows: unknown[]): Row[] {

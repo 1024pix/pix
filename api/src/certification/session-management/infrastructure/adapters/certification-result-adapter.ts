@@ -22,6 +22,16 @@ export async function buildPendingCertificationResults({
   await dependencies.certificationResultApi.buildPendingForSession({ sessionId });
 }
 
+export async function resetCertificationResultsToPending({
+  sessionId,
+  dependencies = { certificationResultApi },
+}: {
+  sessionId: number;
+  dependencies?: { certificationResultApi: Pick<CertificationResultApi, 'resetToPendingForSession'> };
+}): Promise<void> {
+  await dependencies.certificationResultApi.resetToPendingForSession({ sessionId });
+}
+
 export async function deleteCertificationResults({
   sessionId,
   dependencies = { certificationResultApi },

@@ -15,7 +15,7 @@ export class PendingCertificationResultFactory {
       const learnerItem = certificationItem.organizationLearnerId
         ? learnerItemByLearnerId.get(certificationItem.organizationLearnerId)
         : undefined;
-      const id = uuidGenerator();
+      const id = certificationItem.certificationResultId ?? uuidGenerator();
       const pendingCertificationResult = new PendingCertificationResult({
         id,
         algorithmEngineVersion: certificationItem.algorithmEngineVersion,

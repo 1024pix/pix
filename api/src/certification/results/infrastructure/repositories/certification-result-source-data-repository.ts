@@ -62,9 +62,15 @@ export async function findPendingBySessionId(sessionId: number): Promise<Pending
       certificationCenter: 'sessions.certificationCenter',
       startedAt: 'certification-courses.createdAt',
       framework: 'certification-courses.framework',
+      certificationResultId: 'user_certification_results.certificationResultId',
     })
     .from('certification-courses')
     .join('sessions', 'sessions.id', 'certification-courses.sessionId')
+    .leftJoin(
+      'user_certification_results',
+      'user_certification_results.certificationCourseId',
+      'certification-courses.id',
+    )
     .leftJoin('certification-candidates', 'certification-candidates.id', 'certification-courses.candidateId')
     .leftJoin('organization-learners', 'organization-learners.id', 'certification-candidates.organizationLearnerId')
     .leftJoin('users', 'users.id', 'certification-courses.userId')
@@ -182,6 +188,7 @@ async function findCertificationData(applyFilter: QueryFilter): Promise<Certific
           json_build_object('level', "competence-marks".level, 'competenceId', "competence-marks"."competenceId")
           ORDER BY "competence-marks"."competenceId" asc
         )`),
+      certificationResultId: 'user_certification_results.certificationResultId',
     })
     .where('certification-courses.isPublished', true)
     .from('certification-courses')
@@ -201,6 +208,11 @@ async function findCertificationData(applyFilter: QueryFilter): Promise<Certific
       'certification-courses-last-assessment-results.lastAssessmentResultId',
     )
     .leftJoin('competence-marks', 'competence-marks.assessmentResultId', 'assessment-results.id')
+    .leftJoin(
+      'user_certification_results',
+      'user_certification_results.certificationCourseId',
+      'certification-courses.id',
+    )
     .groupBy(
       'certification-courses.id',
       'sessions.id',
@@ -209,6 +221,7 @@ async function findCertificationData(applyFilter: QueryFilter): Promise<Certific
       'certification_versions.id',
       'organization-learners.id',
       'users.id',
+      'user_certification_results.certificationResultId',
     )
     .orderBy('certification-courses.id');
   applyFilter(query);

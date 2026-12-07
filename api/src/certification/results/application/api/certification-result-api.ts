@@ -24,7 +24,7 @@ export async function buildForSession({
   sessionId: number;
   dependencies?: {
     certificationResultSourceDataRepository: Pick<CertificationResultSourceDataRepository, 'findBySessionId'>;
-    newCertificationResultRepository: Pick<NewCertificationResultRepository, 'save' | 'findIdsBySession'>;
+    newCertificationResultRepository: Pick<NewCertificationResultRepository, 'save'>;
     uuidGenerator: () => UUID;
     featureToggles: { get: (name: string) => Promise<boolean> };
   };
@@ -34,16 +34,9 @@ export async function buildForSession({
     return;
   }
   const sourceData = await dependencies.certificationResultSourceDataRepository.findBySessionId(sessionId);
-  const existingIds = await dependencies.newCertificationResultRepository.findIdsBySession(sessionId);
   const { certificationResults, userCertificationResults, errors } = CertificationResultFactory.buildAll(
     sourceData,
     dependencies.uuidGenerator,
-    new Map(
-      existingIds.map(({ certificationCourseId, certificationResultId }) => [
-        certificationCourseId,
-        certificationResultId,
-      ]),
-    ),
   );
   if (Object.keys(errors).length > 0) {
     logger.error(`Errors encountered when generating certification results: ${JSON.stringify(errors)}`);
@@ -88,6 +81,33 @@ export async function buildPendingForSession({
     return dependencies.newCertificationResultRepository.savePending({
       pendingCertificationResults,
       userCertificationResults,
+    });
+  });
+}
+
+export async function resetToPendingForSession({
+  sessionId,
+  dependencies = { newCertificationResultRepository },
+}: {
+  sessionId: number;
+  dependencies?: {
+    newCertificationResultRepository: Pick<
+      NewCertificationResultRepository,
+      'findPublishedBySessionId' | 'savePending'
+    >;
+  };
+}): Promise<void> {
+  await DomainTransaction.execute(async () => {
+    const certificationResults =
+      await dependencies.newCertificationResultRepository.findPublishedBySessionId(sessionId);
+    if (certificationResults.length === 0) {
+      return;
+    }
+    await dependencies.newCertificationResultRepository.savePending({
+      pendingCertificationResults: certificationResults.map((certificationResult) =>
+        certificationResult.backToPending(),
+      ),
+      userCertificationResults: [],
     });
   });
 }

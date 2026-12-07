@@ -101,6 +101,31 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Pending
       expect(errors).to.deep.equal({});
     });
 
+    it('reuses the existing id of a certification and generates one for the others', function () {
+      // given
+      const existingId: UUID = '00000000-0000-4000-8000-000000000112';
+      const certificationData = [
+        buildPendingCertificationItem({ certificationCourseId: 111, userId: 222, organizationLearnerId: null }),
+        {
+          ...buildPendingCertificationItem({ certificationCourseId: 112, userId: 223, organizationLearnerId: null }),
+          certificationResultId: existingId,
+        },
+      ];
+
+      // when
+      const { pendingCertificationResults, userCertificationResults } = PendingCertificationResultFactory.buildAll(
+        { certificationData, learnerData: [] },
+        uuidGenerator,
+      );
+
+      // then
+      expect(pendingCertificationResults.map(({ id }) => id)).to.deep.equal([uuids[0], existingId]);
+      expect(userCertificationResults.map(({ certificationResultId }) => certificationResultId)).to.deep.equal([
+        uuids[0],
+        existingId,
+      ]);
+    });
+
     it('puts an invalid pending certification result in errors and builds the others', function () {
       // given
       const certificationData = [
@@ -151,5 +176,6 @@ function buildPendingCertificationItem({
     certificationCenter: 'Centre certification le meilleur',
     startedAt: new Date('2025-12-30'),
     framework: Frameworks.CORE,
+    certificationResultId: null,
   };
 }

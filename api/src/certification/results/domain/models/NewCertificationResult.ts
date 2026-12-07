@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { Framework } from '../../../shared/domain/types.ts';
 import { type CertificationResultStatus } from '../types.ts';
 import type { Results } from './NewCertificationResult.schema.ts';
+import { PendingCertificationResult } from './PendingCertificationResult.ts';
 import { CertificationResultV1Schema } from './validators/V1CertificationResult.ts';
 import { CertificationResultV2Schema } from './validators/V2CertificationResult.ts';
 import { CertificationResultV3Schema } from './validators/V3CertificationResult.ts';
@@ -101,6 +102,28 @@ export class CertificationResult {
     const { success, error } = CertificationResultSchema.safeParse(this);
     if (success) return null;
     return JSON.stringify(z.flattenError(error));
+  }
+
+  backToPending(): PendingCertificationResult {
+    return new PendingCertificationResult({
+      id: this.id,
+      algorithmEngineVersion: this.algorithmEngineVersion,
+      firstName: this.firstName,
+      middleName: this.middleName,
+      thirdName: this.thirdName,
+      lastName: this.lastName,
+      externalId: this.externalId,
+      nationalStudentId: this.nationalStudentId,
+      birthdate: this.birthdate,
+      birthplace: this.birthplace,
+      birthPostalCode: this.birthPostalCode,
+      birthINSEECode: this.birthINSEECode,
+      birthCountry: this.birthCountry,
+      verificationCode: this.verificationCode,
+      certificationCenter: this.certificationCenter,
+      startedAt: this.startedAt,
+      framework: this.framework,
+    });
   }
 
   get competenceResults() {

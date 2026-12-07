@@ -4,6 +4,7 @@ import type { Knex } from 'knex';
 
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import type { Framework } from '../../../shared/domain/types.ts';
+import { CERTIFICATION_RESULT_STATUSES } from '../../domain/constants.ts';
 import type { Results } from '../../domain/models/NewCertificationResult.schema.ts';
 import { CertificationResult, type UserCertificationResult } from '../../domain/models/NewCertificationResult.ts';
 import type { PendingCertificationResult } from '../../domain/models/PendingCertificationResult.ts';
@@ -58,10 +59,6 @@ type SaveParams = {
   userCertificationResults: UserCertificationResult[];
 };
 
-/**
- * Inserts the certification results, or updates them when they already exist (pending ones).
- * Temporary upsert: sessions finalized before pending results existed have no row yet.
- */
 export async function save({ certificationResults, userCertificationResults }: SaveParams): Promise<void> {
   const knexConn = DomainTransaction.getConnection();
   const { certificationResultsData, certificationCompetenceResultsData, userCertificationResultsData } = toDB({
@@ -85,16 +82,6 @@ export async function save({ certificationResults, userCertificationResults }: S
   }
 }
 
-export async function findIdsBySession(
-  sessionId: number,
-): Promise<Array<{ certificationCourseId: number; certificationResultId: UUID }>> {
-  const knexConn = DomainTransaction.getConnection();
-  return knexConn('user_certification_results')
-    .select('certificationCourseId', 'certificationResultId')
-    .where({ sessionId })
-    .orderBy('certificationCourseId');
-}
-
 export async function savePending({
   pendingCertificationResults,
   userCertificationResults,
@@ -103,7 +90,6 @@ export async function savePending({
   userCertificationResults: UserCertificationResult[];
 }): Promise<void> {
   const knexConn = DomainTransaction.getConnection();
-  // Only the known columns are written: results, comments and deliveredAt are left NULL until publication.
   const pendingCertificationResultsData = pendingCertificationResults.map((pendingCertificationResult) => ({
     id: pendingCertificationResult.id,
     algorithmEngineVersion: pendingCertificationResult.algorithmEngineVersion,
@@ -123,13 +109,35 @@ export async function savePending({
     startedAt: pendingCertificationResult.startedAt,
     status: pendingCertificationResult.status,
     framework: pendingCertificationResult.framework,
+    deliveredAt: null,
+    franceCompetencesMinScore: null,
+    commentByAutoJury: null,
+    commentByJury: null,
+    commentForCandidate: null,
+    commentForOrganization: null,
+    maxReachableLevel: null,
+    reachedMeshIndex: null,
+    pixScore: null,
+    v3EduExternalJuryResult: null,
+    hasAcquiredClea: null,
+    cleaBadgeId: null,
+    v2ComplementaryVoletPixBadgeId: null,
+    v2ComplementaryVoletPixAcquired: null,
+    v2EduVoletExterneBadgeId: null,
+    v2EduVoletExterneAcquired: null,
   }));
   const userCertificationResultsData = toUserCertificationResultRows(userCertificationResults);
   if (pendingCertificationResultsData.length > 0) {
-    await insertInBatch(knexConn, 'certification_results', pendingCertificationResultsData);
+    await upsertInBatch(knexConn, 'certification_results', 'id', pendingCertificationResultsData);
+    await knexConn('certification_competence_results')
+      .whereIn(
+        'certificationResultId',
+        pendingCertificationResultsData.map(({ id }) => id),
+      )
+      .delete();
   }
   if (userCertificationResultsData.length > 0) {
-    await insertInBatch(knexConn, 'user_certification_results', userCertificationResultsData);
+    await upsertInBatch(knexConn, 'user_certification_results', 'certificationResultId', userCertificationResultsData);
   }
 }
 
@@ -149,6 +157,43 @@ export async function deleteBySession(sessionId: number): Promise<void> {
   );
   await knexConn('certification_competence_results').whereIn('certificationResultId', certificationResultIds).delete();
   await knexConn('certification_results').whereIn('id', certificationResultIds).delete();
+}
+
+export async function findPublishedBySessionId(sessionId: number): Promise<CertificationResult[]> {
+  const knexConn = DomainTransaction.getConnection();
+
+  const certificationResultDTOs = await knexConn('certification_results')
+    .select<CertificationResultRow[]>('certification_results.*')
+    .join('user_certification_results', 'user_certification_results.certificationResultId', 'certification_results.id')
+    .where('user_certification_results.sessionId', sessionId)
+    .whereIn('certification_results.status', Object.values(CERTIFICATION_RESULT_STATUSES))
+    .orderBy('certification_results.id');
+
+  if (certificationResultDTOs.length === 0) return [];
+
+  const competenceMarks = await knexConn<CompetenceMarkRow & { certificationResultId: UUID }>(
+    'certification_competence_results',
+  )
+    .select('certificationResultId', 'competenceId', 'level')
+    .whereIn(
+      'certificationResultId',
+      certificationResultDTOs.map(({ id }) => id),
+    )
+    .orderBy('competenceId');
+
+  const competenceMarksByCertificationResultId = Map.groupBy(
+    competenceMarks,
+    ({ certificationResultId }) => certificationResultId,
+  );
+
+  return certificationResultDTOs.map((certificationResultDTO) =>
+    toDomain({
+      certificationResultDTO,
+      competenceMarks: (competenceMarksByCertificationResultId.get(certificationResultDTO.id) ?? []).map(
+        ({ competenceId, level }) => ({ competenceId, level }),
+      ),
+    }),
+  );
 }
 
 export async function getByCertificationCourseId(certificationCourseId: number): Promise<CertificationResult | null> {
@@ -329,7 +374,6 @@ function toDomain({
   });
 }
 
-// Same chunk size as knex batchInsert: keeps each query under the PostgreSQL bound parameters limit.
 const UPSERT_CHUNK_SIZE = 1000;
 
 async function upsertInBatch(knexConn: Knex, tableName: string, conflictColumn: string, rows: readonly object[]) {

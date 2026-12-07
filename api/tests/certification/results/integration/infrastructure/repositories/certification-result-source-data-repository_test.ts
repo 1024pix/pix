@@ -262,6 +262,32 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
     });
 
+    context('when a certification result already exists for the certification', function () {
+      it('returns its id', async function () {
+        // given
+        const sessionId = factory.buildSession({ publishedAt: new Date('2026-01-03') }).id;
+        const certificationResultId = '10000001-1001-4001-8001-100000000001';
+        const existingResultData = buildCertificateData({
+          framework: Frameworks.CORE,
+          sessionId,
+          withOrgaLearner: false,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+          certificationResultId,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const sourceData = await certificationResultSourceDataRepository.findByCertificationCourseIds([
+          existingResultData.certificationData.certificationCourseId,
+        ]);
+
+        // then
+        expect(sourceData.certificationData.map((item) => item.certificationResultId)).to.deep.equal([
+          certificationResultId,
+        ]);
+      });
+    });
+
     context('when the user has been anonymised', function () {
       it('returns certification data without userId', async function () {
         // given
@@ -365,6 +391,30 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
     });
 
+    context('when a certification result already exists for the certification', function () {
+      it('returns its id', async function () {
+        // given
+        const sessionId = factory.buildSession({ finalizedAt: new Date('2026-01-02') }).id;
+        const certificationResultId = '10000001-1001-4001-8001-100000000001';
+        buildPendingCertificateData({
+          framework: Frameworks.CORE,
+          sessionId,
+          withOrgaLearner: false,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+          certificationResultId,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const sourceData = await certificationResultSourceDataRepository.findPendingBySessionId(sessionId);
+
+        // then
+        expect(sourceData.certificationData.map((item) => item.certificationResultId)).to.deep.equal([
+          certificationResultId,
+        ]);
+      });
+    });
+
     context('when the user has been anonymised', function () {
       it('returns certification data without userId', async function () {
         // given
@@ -412,6 +462,21 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
   });
 });
 
+function buildLinkedCertificationResult({
+  certificationResultId,
+  userId,
+  sessionId,
+  certificationCourseId,
+}: {
+  certificationResultId: string;
+  userId: number;
+  sessionId: number;
+  certificationCourseId: number;
+}) {
+  factory.buildCertificationResult({ id: certificationResultId });
+  factory.buildUserCertificationResult({ certificationResultId, userId, sessionId, certificationCourseId });
+}
+
 function buildPendingCertificateData({
   framework,
   sessionId,
@@ -419,6 +484,7 @@ function buildPendingCertificateData({
   algorithmEngineVersion,
   hasUserBeenAnonymised = false,
   hasLearnerBeenDeleted = false,
+  certificationResultId = null,
 }: {
   framework: Framework;
   sessionId: number;
@@ -426,6 +492,7 @@ function buildPendingCertificateData({
   algorithmEngineVersion: number;
   hasUserBeenAnonymised?: boolean;
   hasLearnerBeenDeleted?: boolean;
+  certificationResultId?: string | null;
 }) {
   const userId = factory.buildUser({ hasBeenAnonymised: hasUserBeenAnonymised }).id;
 
@@ -467,10 +534,14 @@ function buildPendingCertificateData({
     createdAt: startedAt,
     ...certificationCourseAttributes,
   }).id;
+  if (certificationResultId) {
+    buildLinkedCertificationResult({ certificationResultId, userId, sessionId, certificationCourseId });
+  }
 
   return {
     certificationData: {
       certificationCourseId,
+      certificationResultId,
       userId: hasUserBeenAnonymised ? null : userId,
       sessionId,
       organizationLearnerId: hasLearnerBeenDeleted ? null : organizationLearnerId,
@@ -497,6 +568,7 @@ function buildCertificateData({
   complementaryCertificationBadgeId,
   hasUserBeenAnonymised = false,
   hasLearnerBeenDeleted = false,
+  certificationResultId = null,
 }: {
   framework: Framework;
   sessionId: number;
@@ -508,6 +580,7 @@ function buildCertificateData({
   complementaryCertificationBadgeId?: number;
   hasUserBeenAnonymised?: boolean;
   hasLearnerBeenDeleted?: boolean;
+  certificationResultId?: string | null;
 }) {
   const isClea = framework === Frameworks.CLEA;
   const isEdu = framework === Frameworks.EDU_1ER_DEGRE;
@@ -559,6 +632,9 @@ function buildCertificateData({
     maxReachableLevelOnCertificationDate,
     ...certificationCourseAttributes,
   }).id;
+  if (certificationResultId) {
+    buildLinkedCertificationResult({ certificationResultId, userId, sessionId, certificationCourseId });
+  }
 
   if (isClea || isEdu) {
     const complementaryCertificationCourseId = factory.buildComplementaryCertificationCourse({
@@ -619,6 +695,7 @@ function buildCertificateData({
 
   const expectedCertificationData = {
     certificationCourseId,
+    certificationResultId,
     userId,
     sessionId,
     organizationLearnerId,

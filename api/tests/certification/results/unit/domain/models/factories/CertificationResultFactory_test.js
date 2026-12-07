@@ -155,11 +155,11 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
               ...baseCertificationData,
               ...baseResults,
               certificationCourseId: 112,
+              certificationResultId: '00000000-0000-4000-8000-000000000112',
               algorithmEngineVersion: AlgorithmEngineVersion.V3,
               framework: Frameworks.CORE,
             },
           ];
-          const existingIdsByCertificationCourseId = new Map([[112, '00000000-0000-4000-8000-000000000112']]);
 
           // when
           const { certificationResults, userCertificationResults } = CertificationResultFactory.buildAll(
@@ -171,7 +171,6 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
               pixPlusV2VoletExterneData: [],
             },
             uuidGenerator,
-            existingIdsByCertificationCourseId,
           );
 
           // then

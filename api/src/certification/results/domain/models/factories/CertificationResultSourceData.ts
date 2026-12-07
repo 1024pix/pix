@@ -1,3 +1,5 @@
+import type { UUID } from 'node:crypto';
+
 import type { Framework } from '../../../../shared/domain/types.ts';
 import type { CertificationResultStatus } from '../../types.ts';
 
@@ -30,6 +32,7 @@ export type CertificationDataProps = {
   commentForOrganization: string | null;
   commentForCandidate: string | null;
   competenceMarks: Array<CompetenceMarkDataProps>;
+  certificationResultId: UUID | null;
 };
 type CompetenceMarkDataProps = {
   level: number;
@@ -83,6 +86,7 @@ export type PendingCertificationDataProps = {
   certificationCenter: string;
   startedAt: Date;
   framework: Framework;
+  certificationResultId: UUID | null;
 };
 
 export type PendingCertificationResultSourceData = {

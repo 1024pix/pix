@@ -26,10 +26,6 @@ type PendingCertificationResultProps = {
   framework: Framework;
 };
 
-/**
- * A certification result, from session finalization until publication.
- * Nothing coming from the scoring (assessment result) nor from the publication is known yet.
- */
 export class PendingCertificationResult {
   readonly id: UUID;
   readonly algorithmEngineVersion: number;
