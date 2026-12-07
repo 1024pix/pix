@@ -32,6 +32,10 @@ describe('Certification | Results | Unit | application | api | certif results', 
         [{ certificationResults: CertificationResult[]; userCertificationResults: UserCertificationResult[] }],
         Promise<void>
       >;
+      findIdsBySession: SinonStub<
+        [number],
+        Promise<Array<{ certificationCourseId: number; certificationResultId: UUID }>>
+      >;
     };
     let certificationResultSourceDataRepository: { findBySessionId: SinonStub };
     let uuidGenerator: () => UUID;
@@ -52,6 +56,7 @@ describe('Certification | Results | Unit | application | api | certif results', 
       uuidGenerator = () => '00000000-0000-4000-8000-000000000001';
       newCertificationResultRepository = {
         save: sinon.stub(),
+        findIdsBySession: sinon.stub(),
       };
       certificationResultSourceDataRepository = {
         findBySessionId: sinon.stub(),
@@ -59,10 +64,12 @@ describe('Certification | Results | Unit | application | api | certif results', 
       featureToggles = { get: sinon.stub() };
       preventStubsToBeCalledUnexpectedly([
         newCertificationResultRepository.save,
+        newCertificationResultRepository.findIdsBySession,
         certificationResultSourceDataRepository.findBySessionId,
         featureToggles.get,
       ]);
       newCertificationResultRepository.save.resolves();
+      newCertificationResultRepository.findIdsBySession.withArgs(sessionId).resolves([]);
       sinon.useFakeTimers({ now: new Date('2024-11-23'), toFake: ['Date'] });
       dependencies = {
         newCertificationResultRepository,
@@ -153,6 +160,34 @@ describe('Certification | Results | Unit | application | api | certif results', 
               organizationLearnerId: null,
               certificationResultId: '00000000-0000-4000-8000-000000000001',
             }),
+          ]);
+        });
+      });
+
+      context('when some certification results already exist for the session (pending ones)', function () {
+        it('reuses their ids so that they get updated', async function () {
+          // given
+          const otherCertificationItem = buildCertificationItem({ certificationCourseId: 3, userId: 33, sessionId });
+          certificationResultSourceDataRepository.findBySessionId
+            .withArgs(sessionId)
+            .resolves(buildSourceData([validCertificationItem, otherCertificationItem]));
+          newCertificationResultRepository.findIdsBySession
+            .withArgs(sessionId)
+            .resolves([{ certificationCourseId: 3, certificationResultId: '00000000-0000-4000-8000-000000000003' }]);
+
+          // when
+          await certificationResultApi.buildForSession({ sessionId, dependencies });
+
+          // then
+          const [{ certificationResults, userCertificationResults }] =
+            newCertificationResultRepository.save.firstCall.args;
+          expect(certificationResults.map(({ id }) => id)).to.deep.equal([
+            '00000000-0000-4000-8000-000000000001',
+            '00000000-0000-4000-8000-000000000003',
+          ]);
+          expect(userCertificationResults.map(({ certificationResultId }) => certificationResultId)).to.deep.equal([
+            '00000000-0000-4000-8000-000000000001',
+            '00000000-0000-4000-8000-000000000003',
           ]);
         });
       });

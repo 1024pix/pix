@@ -58,6 +58,10 @@ type SaveParams = {
   userCertificationResults: UserCertificationResult[];
 };
 
+/**
+ * Inserts the certification results, or updates them when they already exist (pending ones).
+ * Temporary upsert: sessions finalized before pending results existed have no row yet.
+ */
 export async function save({ certificationResults, userCertificationResults }: SaveParams): Promise<void> {
   const knexConn = DomainTransaction.getConnection();
   const { certificationResultsData, certificationCompetenceResultsData, userCertificationResultsData } = toDB({
@@ -65,14 +69,30 @@ export async function save({ certificationResults, userCertificationResults }: S
     userCertificationResults,
   });
   if (certificationResultsData.length > 0) {
-    await insertInBatch(knexConn, 'certification_results', certificationResultsData);
+    await upsertInBatch(knexConn, 'certification_results', 'id', certificationResultsData);
+    await knexConn('certification_competence_results')
+      .whereIn(
+        'certificationResultId',
+        certificationResultsData.map(({ id }) => id),
+      )
+      .delete();
   }
   if (certificationCompetenceResultsData.length > 0) {
     await insertInBatch(knexConn, 'certification_competence_results', certificationCompetenceResultsData);
   }
   if (userCertificationResultsData.length > 0) {
-    await insertInBatch(knexConn, 'user_certification_results', userCertificationResultsData);
+    await upsertInBatch(knexConn, 'user_certification_results', 'certificationResultId', userCertificationResultsData);
   }
+}
+
+export async function findIdsBySession(
+  sessionId: number,
+): Promise<Array<{ certificationCourseId: number; certificationResultId: UUID }>> {
+  const knexConn = DomainTransaction.getConnection();
+  return knexConn('user_certification_results')
+    .select('certificationCourseId', 'certificationResultId')
+    .where({ sessionId })
+    .orderBy('certificationCourseId');
 }
 
 export async function savePending({
@@ -222,16 +242,16 @@ function toDB({ certificationResults, userCertificationResults }: SaveParams) {
       commentByJury: certificationResult.commentByJury,
       commentForOrganization: certificationResult.commentForOrganization,
       commentForCandidate: certificationResult.commentForCandidate,
-      maxReachableLevel: results.maxReachableLevel,
-      reachedMeshIndex: results.reachedMeshIndex,
-      pixScore: results.pixScore,
-      v3EduExternalJuryResult: results.v3EduExternalJuryResult,
-      hasAcquiredClea: results.hasAcquiredClea,
-      cleaBadgeId: results.cleaBadgeId,
-      v2ComplementaryVoletPixBadgeId: results.v2ComplementaryVoletPixBadgeId,
-      v2ComplementaryVoletPixAcquired: results.v2ComplementaryVoletPixAcquired,
-      v2EduVoletExterneBadgeId: results.v2EduVoletExterneBadgeId,
-      v2EduVoletExterneAcquired: results.v2EduVoletExterneAcquired,
+      maxReachableLevel: results.maxReachableLevel ?? null,
+      reachedMeshIndex: results.reachedMeshIndex ?? null,
+      pixScore: results.pixScore ?? null,
+      v3EduExternalJuryResult: results.v3EduExternalJuryResult ?? null,
+      hasAcquiredClea: results.hasAcquiredClea ?? null,
+      cleaBadgeId: results.cleaBadgeId ?? null,
+      v2ComplementaryVoletPixBadgeId: results.v2ComplementaryVoletPixBadgeId ?? null,
+      v2ComplementaryVoletPixAcquired: results.v2ComplementaryVoletPixAcquired ?? null,
+      v2EduVoletExterneBadgeId: results.v2EduVoletExterneBadgeId ?? null,
+      v2EduVoletExterneAcquired: results.v2EduVoletExterneAcquired ?? null,
     };
   });
 
@@ -307,6 +327,16 @@ function toDomain({
       v2EduVoletExterneAcquired: certificationResultDTO.v2EduVoletExterneAcquired,
     } as Results,
   });
+}
+
+// Same chunk size as knex batchInsert: keeps each query under the PostgreSQL bound parameters limit.
+const UPSERT_CHUNK_SIZE = 1000;
+
+async function upsertInBatch(knexConn: Knex, tableName: string, conflictColumn: string, rows: readonly object[]) {
+  for (let start = 0; start < rows.length; start += UPSERT_CHUNK_SIZE) {
+    const chunk = rows.slice(start, start + UPSERT_CHUNK_SIZE).map((row) => ({ ...row, updatedAt: knexConn.fn.now() }));
+    await knexConn(tableName).insert(chunk).onConflict(conflictColumn).merge();
+  }
 }
 
 async function insertInBatch(knexConn: Knex, tableName: string, rows: readonly object[]) {

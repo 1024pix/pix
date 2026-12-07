@@ -345,6 +345,86 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       expect(withoutTimestamps(actualCompetenceResults)).to.deep.equal(expectedCompetenceResults);
     });
 
+    it('updates an already existing certification result, its links and its competence results', async function () {
+      // given
+      const existingId = '50000005-5005-4005-8005-500000000005';
+      const otherId = '60000006-6006-4006-8006-600000000006';
+      const oldDate = new Date('2020-01-01');
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({ sessionId }).id;
+      const formerUserId = databaseBuilder.factory.buildUser().id;
+      const newUserId = databaseBuilder.factory.buildUser().id;
+      databaseBuilder.factory.buildCertificationResult({
+        id: existingId,
+        status: 'pending',
+        competenceMarks: [{ competenceId: 'staleCompetence', level: 1 }],
+        createdAt: oldDate,
+        updatedAt: oldDate,
+      });
+      databaseBuilder.factory.buildUserCertificationResult({
+        certificationResultId: existingId,
+        userId: formerUserId,
+        sessionId,
+        certificationCourseId,
+        createdAt: oldDate,
+        updatedAt: oldDate,
+      });
+      const otherCertificationResult = databaseBuilder.factory.buildCertificationResult({
+        id: otherId,
+        competenceMarks: [{ competenceId: 'otherCompetence', level: 5 }],
+        updatedAt: oldDate,
+      });
+      const otherUserCertificationResult = databaseBuilder.factory.buildUserCertificationResult({
+        certificationResultId: otherId,
+        userId: formerUserId,
+        updatedAt: oldDate,
+      });
+      await databaseBuilder.commit();
+      const publishedCertificationResultData = { ...certificationResultData1, id: existingId };
+      const publishedUserCertificationResultData = {
+        certificationResultId: existingId,
+        userId: newUserId,
+        sessionId,
+        certificationCourseId,
+        organizationLearnerId: null,
+      } as const;
+
+      // when
+      await newCertificationResultRepository.save({
+        certificationResults: [
+          certificationDomainBuilder.results.buildNewCertificationResult(publishedCertificationResultData),
+        ],
+        userCertificationResults: [new UserCertificationResult(publishedUserCertificationResultData)],
+      });
+
+      // then
+      const [actualCertificationResult] = await knexConn<Row>('certification_results').where({ id: existingId });
+      const expectedColumns: CertificationResultData = { ...publishedCertificationResultData };
+      delete expectedColumns.competenceMarks;
+      expect(withoutTimestamps([actualCertificationResult])).to.deep.equal([expectedColumns]);
+      expect(actualCertificationResult.createdAt).to.deep.equal(oldDate);
+      expect(actualCertificationResult.updatedAt).to.be.above(oldDate);
+      const [actualUserCertificationResult] = await knexConn<Row>('user_certification_results').where({
+        certificationResultId: existingId,
+      });
+      expect(withoutTimestamps([actualUserCertificationResult])).to.deep.equal([publishedUserCertificationResultData]);
+      expect(actualUserCertificationResult.updatedAt).to.be.above(oldDate);
+      const actualCompetenceResults = await knexConn('certification_competence_results')
+        .select('certificationResultId', 'competenceId', 'level')
+        .orderBy(['certificationResultId', 'competenceId']);
+      expect(actualCompetenceResults).to.deep.equal([
+        { certificationResultId: existingId, competenceId: 'competenceABC123', level: 1 },
+        { certificationResultId: existingId, competenceId: 'competenceDEF456', level: 7 },
+        { certificationResultId: otherId, competenceId: 'otherCompetence', level: 5 },
+      ]);
+      const [untouchedCertificationResult] = await knexConn<Row>('certification_results').where({ id: otherId });
+      expect(untouchedCertificationResult.updatedAt).to.deep.equal(otherCertificationResult.updatedAt);
+      const [untouchedUserCertificationResult] = await knexConn<Row>('user_certification_results').where({
+        certificationResultId: otherId,
+      });
+      expect(untouchedUserCertificationResult.updatedAt).to.deep.equal(otherUserCertificationResult.updatedAt);
+    });
+
     it('does nothing when nothing to save', async function () {
       await newCertificationResultRepository.save({
         certificationResults: [],
@@ -461,6 +541,49 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       expect(actualCertificationResults).to.have.lengthOf(0);
       const actualUserCertificationResults = await knexConn('user_certification_results').select('*');
       expect(actualUserCertificationResults).to.have.lengthOf(0);
+    });
+  });
+
+  describe('#findIdsBySession', function () {
+    it('returns the certification result id of each certification of the given session', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      const otherSessionId = databaseBuilder.factory.buildSession().id;
+      const ids = [
+        { certificationCourseId: 1001, certificationResultId: '10000001-1001-4001-8001-100000000001' },
+        { certificationCourseId: 1002, certificationResultId: '20000002-2002-4002-8002-200000000002' },
+      ];
+      for (const { certificationCourseId, certificationResultId } of ids) {
+        const userId = databaseBuilder.factory.buildUser().id;
+        databaseBuilder.factory.buildCertificationCourse({ id: certificationCourseId, sessionId, userId });
+        databaseBuilder.factory.buildCertificationResult({ id: certificationResultId });
+        databaseBuilder.factory.buildUserCertificationResult({
+          certificationResultId,
+          userId,
+          sessionId,
+          certificationCourseId,
+        });
+      }
+      buildResultInSession(otherSessionId);
+      await databaseBuilder.commit();
+
+      // when
+      const actualIds = await newCertificationResultRepository.findIdsBySession(sessionId);
+
+      // then
+      expect(actualIds).to.deep.equal(ids);
+    });
+
+    it('returns an empty array when the session has no certification result', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      await databaseBuilder.commit();
+
+      // when
+      const actualIds = await newCertificationResultRepository.findIdsBySession(sessionId);
+
+      // then
+      expect(actualIds).to.deep.equal([]);
     });
   });
 

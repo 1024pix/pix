@@ -24,7 +24,7 @@ export async function buildForSession({
   sessionId: number;
   dependencies?: {
     certificationResultSourceDataRepository: Pick<CertificationResultSourceDataRepository, 'findBySessionId'>;
-    newCertificationResultRepository: Pick<NewCertificationResultRepository, 'save'>;
+    newCertificationResultRepository: Pick<NewCertificationResultRepository, 'save' | 'findIdsBySession'>;
     uuidGenerator: () => UUID;
     featureToggles: { get: (name: string) => Promise<boolean> };
   };
@@ -34,9 +34,16 @@ export async function buildForSession({
     return;
   }
   const sourceData = await dependencies.certificationResultSourceDataRepository.findBySessionId(sessionId);
+  const existingIds = await dependencies.newCertificationResultRepository.findIdsBySession(sessionId);
   const { certificationResults, userCertificationResults, errors } = CertificationResultFactory.buildAll(
     sourceData,
     dependencies.uuidGenerator,
+    new Map(
+      existingIds.map(({ certificationCourseId, certificationResultId }) => [
+        certificationCourseId,
+        certificationResultId,
+      ]),
+    ),
   );
   if (Object.keys(errors).length > 0) {
     logger.error(`Errors encountered when generating certification results: ${JSON.stringify(errors)}`);

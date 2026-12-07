@@ -17,14 +17,18 @@ import { buildV3Results } from './V3Results.ts';
 const FRANCE_COMPETENCES_MIN_SCORE = 120;
 
 export class CertificationResultFactory {
-  static buildAll(sourceData: CertificationResultSourceData, uuidGenerator: () => UUID) {
+  static buildAll(
+    sourceData: CertificationResultSourceData,
+    uuidGenerator: () => UUID,
+    existingIdsByCertificationCourseId: Map<number, UUID> = new Map(),
+  ) {
     const errors: Record<number, string> = {};
     const certificationResults: CertificationResult[] = [];
     const userCertificationResults: UserCertificationResult[] = [];
 
     for (const fullCertificationData of this.#joinByCertificationCourseId(sourceData)) {
       const { certificationItem, learnerItem } = fullCertificationData;
-      const id = uuidGenerator();
+      const id = existingIdsByCertificationCourseId.get(certificationItem.certificationCourseId) ?? uuidGenerator();
       const certificationResult = this.#buildCertificationResult(id, fullCertificationData);
       const validationError = certificationResult.validate();
       if (validationError) {
