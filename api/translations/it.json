@@ -562,6 +562,15 @@
     },
     "subject": "Invito a partecipare a Pix Orga"
   },
+  "participation-reminder-email": {
+    "params": {
+      "action": "Riprendi il mio percorso",
+      "content": "Bravo! Hai iniziato di recente un percorso sulla piattaforma Pix.\n\nPuoi riprendere il percorso da dove l'avevi interrotto e continuare a sviluppare le tue competenze digitali!\n\nClicca qui sotto per accedere ai tuoi percorsi in corso:",
+      "hello": "Ciao {firstName}",
+      "title": "Hai un percorso da completare!"
+    },
+    "subject": "Hai un percorso da completare!"
+  },
   "pix-account-creation-email": {
     "params": {
       "askForHelp": "Hai bisogno di aiuto? Contattaci",

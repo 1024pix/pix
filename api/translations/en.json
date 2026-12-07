@@ -692,6 +692,15 @@
     },
     "subject": "Invitation to join Pix Orga"
   },
+  "participation-reminder-email": {
+    "params": {
+      "action": "Resume my course",
+      "content": "Well done! You recently started a course on the Pix platform.\n\nYou can pick up the course where you left off and keep developing your digital skills!\n\nClick below to access your ongoing courses:",
+      "hello": "Hello {firstName}",
+      "title": "You have a course to finish!"
+    },
+    "subject": "You have a course to finish!"
+  },
   "pix-account-creation-email": {
     "params": {
       "askForHelp": "Any questions? We’re here to help, contact us",

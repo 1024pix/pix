@@ -1,3 +1,5 @@
+import type { I18n } from 'i18n';
+
 import { getPixAppUrl } from '../../../../shared/domain/services/url-service.js';
 import { EmailFactory } from '../../../../shared/mail/domain/models/EmailFactory.js';
 import { mailer } from '../../../../shared/mail/infrastructure/services/mailer.js';
@@ -21,27 +23,22 @@ const findUsersWithParticipationToRemind = async function ({
 
   for (const [locale, users] of usersPerLocale.entries()) {
     const factory = new EmailFactory({ app: 'pix-app', locale });
+    const i18n = factory.i18n as I18n;
     for (const user of users) {
       const email = factory.buildEmail({
         template: mailer.participationReminderTemplateId as string,
         from: 'ne-pas-repondre+relance@pix.fr',
         to: user.email,
-        subject: 'Vous avez un parcours à terminer !',
+        subject: i18n.__('participation-reminder-email.subject'),
         variables: {
           description: '',
-          title: 'Vous avez un parcours à terminer !',
-          hello: `Bonjour ${user.firstName}`,
-          content:
-            'Bravo ! Vous avez commencé récemment un parcours sur la plateforme Pix.\n' +
-            '\n' +
-            "Vous pouvez reprendre le parcours là où vous l'aviez arrêté et continuer à développer vos compétences numériques !\n" +
-            '\n' +
-            'Cliquez ci-dessous pour accéder à vos parcours en cours :',
-          action: 'Reprendre mon parcours',
+          title: i18n.__('participation-reminder-email.params.title'),
+          hello: i18n.__('participation-reminder-email.params.hello', { firstName: user.firstName }),
+          content: i18n.__('participation-reminder-email.params.content'),
+          action: i18n.__('participation-reminder-email.params.action'),
           actionUrl: getPixAppUrl(user.locale, { pathname: '/mes-parcours' }),
         },
       });
-      // eslint-disable-next-line @typescript-eslint/no-unsafe-call,@typescript-eslint/no-unsafe-member-access
       await emailRepository.sendEmailAsync(email);
     }
   }

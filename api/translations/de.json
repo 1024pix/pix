@@ -562,6 +562,15 @@
     },
     "subject": "Einladung, sich Pix Orga anzuschließen"
   },
+  "participation-reminder-email": {
+    "params": {
+      "action": "Meinen Parcours fortsetzen",
+      "content": "Bravo! Sie haben vor Kurzem einen Parcours auf der Pix-Plattform begonnen.\n\nSie können den Parcours dort fortsetzen, wo Sie aufgehört haben, und Ihre digitalen Kompetenzen weiterentwickeln!\n\nKlicken Sie unten, um auf Ihre laufenden Parcours zuzugreifen:",
+      "hello": "Hallo {firstName}",
+      "title": "Sie haben einen Parcours abzuschließen!"
+    },
+    "subject": "Sie haben einen Parcours abzuschließen!"
+  },
   "pix-account-creation-email": {
     "params": {
       "askForHelp": "Brauchen Sie Hilfe, kontaktieren Sie uns",

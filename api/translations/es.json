@@ -548,6 +548,15 @@
     },
     "subject": "Invitación a unirse a Pix Orga"
   },
+  "participation-reminder-email": {
+    "params": {
+      "action": "Retomar mi recorrido",
+      "content": "¡Enhorabuena! Has empezado recientemente un recorrido en la plataforma Pix.\n\n¡Puedes retomar el recorrido donde lo dejaste y seguir desarrollando tus competencias digitales!\n\nHaz clic a continuación para acceder a tus recorridos en curso:",
+      "hello": "Hola {firstName}",
+      "title": "¡Tienes un recorrido por terminar!"
+    },
+    "subject": "¡Tienes un recorrido por terminar!"
+  },
   "pix-account-creation-email": {
     "params": {
       "askForHelp": "¿Necesitas ayuda? Ponte en contacto con nosotros",
