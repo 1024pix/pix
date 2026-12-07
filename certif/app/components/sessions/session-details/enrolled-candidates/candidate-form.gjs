@@ -261,8 +261,13 @@ export default class CandidateForm extends Component {
       {{t 'pages.sessions.detail.candidates.add-form.actions.back'}}
     </PixButtonLink>
 
-    <h1 class='page-title'>{{t 'pages.sessions.detail.candidates.add-form.title'}}</h1>
-
+    <h1 class='page-title'>
+      {{#if @candidate}}
+        {{t 'pages.sessions.detail.candidates.edit-form.title'}}
+      {{else}}
+        {{t 'pages.sessions.detail.candidates.add-form.title'}}
+      {{/if}}
+    </h1>
     <form class='new-candidate-form' {{on 'submit' this.onFormSubmit}}>
       <p class='new-candidate-form__required-fields-mention'>
         {{t 'common.forms.mandatory-fields' htmlSafe=true}}

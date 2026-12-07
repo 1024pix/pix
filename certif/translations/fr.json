@@ -687,6 +687,10 @@
             },
             "title": "Détail du candidat"
           },
+          "edit-form": {
+            "page-title": "Modification d'un candidat",
+            "title": "Modification d'un candidat"
+          },
           "edit-modal": {
             "accessibility-adjustment": {
               "details": "L'aménagement consiste à <b>retirer les questions non accessibles</b> ainsi qu'à <b>permettre l'oralisation de l'énoncé des épreuves</b>.",

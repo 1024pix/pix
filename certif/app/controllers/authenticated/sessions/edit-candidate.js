@@ -12,7 +12,7 @@ export default class EditCandidateController extends Controller {
   @service store;
 
   get pageTitle() {
-    return `${this.intl.t(`${TRANSLATE_PREFIX}.add-form.page-title`)} | Session ${this.model.sessionId} | Pix Certif`;
+    return `${this.intl.t(`${TRANSLATE_PREFIX}.edit-form.page-title`)} | Session ${this.model.sessionId} | Pix Certif`;
   }
 
   @action

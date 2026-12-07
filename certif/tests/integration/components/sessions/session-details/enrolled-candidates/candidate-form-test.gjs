@@ -475,6 +475,35 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
   });
 
   module('when a candidate is given (edition mode)', function () {
+    test('it should display conditionnal traduction', async function (assert) {
+      // given
+      const countries = [{ id: '1', code: '99100', name: 'FRANCE' }];
+      const candidate = {
+        firstName: 'Lara',
+        lastName: 'Pafromage',
+        birthdate: '1985-08-23',
+        birthCountry: 'FRANCE',
+        birthPostalCode: '59000',
+        birthCity: 'Lille',
+        sex: 'M',
+        externalId: '11AA2233',
+        extraTimePercentage: 0.2,
+        email: 'lara.pafromage@example.com',
+        resultRecipientEmail: 'eddy.thaurial@example.com',
+        subscription: 'DROIT',
+        accessibilityAdjustmentNeeded: true,
+        billingMode: 'PAID',
+      };
+
+      // when
+      const screen = await render(
+        <template><CandidateForm @countries={{countries}} @candidate={{candidate}} /></template>,
+      );
+
+      // then
+      assert.dom(screen.getByRole('heading', { name: "Modification d'un candidat" })).exists();
+      assert.dom(screen.getByRole('button', { name: 'Modifier' })).exists();
+    });
     test('it prefills the form with the candidate information', async function (assert) {
       // given
       const countries = [{ id: '1', code: '99100', name: 'FRANCE' }];
