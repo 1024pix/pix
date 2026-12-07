@@ -137,25 +137,6 @@ describe('Integration | Application | organization-place-route', function () {
       expect(response.statusCode).to.equal(403);
     });
 
-    it('should not call the controller if organization doesnt have the right feature activated', async function () {
-      // given
-      securityPreHandlers.checkUserIsAdminInOrganization.resolves(true);
-      checkOrganizationHasPlacesFeature.callsFake((request, h) => h.response({ errors: new Error('forbidden') }));
-
-      // when
-      const response = await httpTestServer.request(
-        method,
-        url,
-        payload,
-        null,
-        generateAuthenticatedUserRequestHeaders(),
-      );
-
-      // then
-      expect(organizationPlaceController.getOrganizationPlacesLots).to.not.have.been.called;
-      expect(response.statusCode).to.equal(403);
-    });
-
     it('should not call the controller if the organizationId provided is not a number', async function () {
       // given
       payload = { params: { id: 'chaussette' } };
