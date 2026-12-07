@@ -460,6 +460,62 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
     });
   });
+
+  describe('#findPendingByCertificationCourseIds', function () {
+    context('when given an empty list', function () {
+      it('returns empty source data', async function () {
+        // when
+        const sourceData = await certificationResultSourceDataRepository.findPendingByCertificationCourseIds([]);
+
+        // then
+        expect(sourceData).to.deep.equal({ certificationData: [], learnerData: [] });
+      });
+    });
+
+    context('when given certification course ids', function () {
+      it('returns the source data of the given certifications only', async function () {
+        // given
+        const sessionId = factory.buildSession({
+          certificationCenterId: null,
+          certificationCenter: 'Nom du centre au moment de la session',
+          finalizedAt: new Date('2026-01-02'),
+          publishedAt: null,
+        }).id;
+        const expectedCoreV3Data = buildPendingCertificateData({
+          framework: Frameworks.CORE,
+          sessionId,
+          withOrgaLearner: true,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+        });
+        const expectedEduV2Data = buildPendingCertificateData({
+          framework: Frameworks.EDU_1ER_DEGRE,
+          sessionId,
+          withOrgaLearner: false,
+          algorithmEngineVersion: AlgorithmEngineVersion.V2,
+        });
+        // NOISE
+        buildPendingCertificateData({
+          framework: Frameworks.CORE,
+          sessionId,
+          withOrgaLearner: true,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const sourceData = await certificationResultSourceDataRepository.findPendingByCertificationCourseIds([
+          expectedCoreV3Data.certificationData.certificationCourseId,
+          expectedEduV2Data.certificationData.certificationCourseId,
+        ]);
+
+        // then
+        expect(sourceData).to.deep.equal({
+          certificationData: [expectedCoreV3Data.certificationData, expectedEduV2Data.certificationData],
+          learnerData: [expectedCoreV3Data.learnerData],
+        });
+      });
+    });
+  });
 });
 
 function buildLinkedCertificationResult({
