@@ -8,11 +8,14 @@ import { CERTIFICATION_RESULT_STATUSES } from '../../../../../../src/certificati
 import type {
   CertificationDataProps,
   CertificationResultSourceData,
+  PendingCertificationDataProps,
+  PendingCertificationResultSourceData,
 } from '../../../../../../src/certification/results/domain/models/factories/CertificationResultSourceData.ts';
 import {
   CertificationResult,
   UserCertificationResult,
 } from '../../../../../../src/certification/results/domain/models/NewCertificationResult.ts';
+import { PendingCertificationResult } from '../../../../../../src/certification/results/domain/models/PendingCertificationResult.ts';
 import { usecases } from '../../../../../../src/certification/results/domain/usecases/index.js';
 import { PIX_PLUS_EDU_EXTERNAL_LEVELS } from '../../../../../../src/certification/shared/domain/constants/mesh-configuration.js';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
@@ -156,6 +159,129 @@ describe('Certification | Results | Unit | application | api | certif results', 
     });
   });
 
+  describe('#buildPendingForSession', function () {
+    const sessionId = 7402;
+    let newCertificationResultRepository: {
+      savePending: SinonStub<
+        [
+          {
+            pendingCertificationResults: PendingCertificationResult[];
+            userCertificationResults: UserCertificationResult[];
+          },
+        ],
+        Promise<void>
+      >;
+    };
+    let certificationResultSourceDataRepository: {
+      findPendingBySessionId: SinonStub<[number], Promise<PendingCertificationResultSourceData>>;
+    };
+    let featureToggles: { get: SinonStub };
+    let executeStub: SinonStub;
+    let logErrorSpy: SinonSpy;
+    let dependencies: {
+      newCertificationResultRepository: typeof newCertificationResultRepository;
+      certificationResultSourceDataRepository: typeof certificationResultSourceDataRepository;
+      featureToggles: typeof featureToggles;
+      uuidGenerator: () => UUID;
+    };
+
+    beforeEach(function () {
+      executeStub = sinon.stub(DomainTransaction, 'execute').callsFake((lambda: () => unknown) => lambda());
+      newCertificationResultRepository = { savePending: sinon.stub() };
+      certificationResultSourceDataRepository = { findPendingBySessionId: sinon.stub() };
+      featureToggles = { get: sinon.stub() };
+      preventStubsToBeCalledUnexpectedly([
+        newCertificationResultRepository.savePending,
+        certificationResultSourceDataRepository.findPendingBySessionId,
+        featureToggles.get,
+      ]);
+      newCertificationResultRepository.savePending.resolves();
+      logErrorSpy = sinon.spy(logger, 'error');
+      dependencies = {
+        newCertificationResultRepository,
+        certificationResultSourceDataRepository,
+        featureToggles,
+        uuidGenerator: () => '00000000-0000-4000-8000-000000000001',
+      };
+    });
+
+    context('when FT writeNewCertificationResults is disabled', function () {
+      it('does nothing', async function () {
+        // given
+        featureToggles.get.withArgs('writeNewCertificationResults').resolves(false);
+
+        // when
+        await certificationResultApi.buildPendingForSession({ sessionId, dependencies });
+
+        // then
+        sinon.assert.notCalled(newCertificationResultRepository.savePending);
+      });
+    });
+
+    context('when FT writeNewCertificationResults is enabled', function () {
+      beforeEach(function () {
+        featureToggles.get.withArgs('writeNewCertificationResults').resolves(true);
+      });
+
+      it('saves the pending certification results of the session within a transaction', async function () {
+        // given
+        certificationResultSourceDataRepository.findPendingBySessionId.withArgs(sessionId).resolves({
+          certificationData: [buildPendingCertificationItem({ certificationCourseId: 1, userId: 11, sessionId })],
+          learnerData: [],
+        });
+
+        // when
+        await certificationResultApi.buildPendingForSession({ sessionId, dependencies });
+
+        // then
+        sinon.assert.notCalled(logErrorSpy);
+        sinon.assert.calledOnce(executeStub);
+        sinon.assert.calledOnceWithExactly(newCertificationResultRepository.savePending, {
+          pendingCertificationResults: [
+            new PendingCertificationResult({
+              id: '00000000-0000-4000-8000-000000000001',
+              ...pendingIdentity,
+            }),
+          ],
+          userCertificationResults: [
+            new UserCertificationResult({
+              certificationCourseId: 1,
+              userId: 11,
+              sessionId,
+              organizationLearnerId: null,
+              certificationResultId: '00000000-0000-4000-8000-000000000001',
+            }),
+          ],
+        });
+      });
+
+      it('logs the errors but saves the successfully built ones anyway', async function () {
+        // given
+        certificationResultSourceDataRepository.findPendingBySessionId.withArgs(sessionId).resolves({
+          certificationData: [
+            buildPendingCertificationItem({ certificationCourseId: 1, userId: 11, sessionId }),
+            {
+              ...buildPendingCertificationItem({ certificationCourseId: 2, userId: 22, sessionId }),
+              algorithmEngineVersion: AlgorithmEngineVersion.V1,
+            },
+          ],
+          learnerData: [],
+        });
+
+        // when
+        await certificationResultApi.buildPendingForSession({ sessionId, dependencies });
+
+        // then
+        expect(logErrorSpy).to.have.been.calledOnceWith(
+          sinon.match('Errors encountered when generating pending certification results: {"2":'),
+        );
+        sinon.assert.calledOnce(newCertificationResultRepository.savePending);
+        const [{ pendingCertificationResults }] = newCertificationResultRepository.savePending.firstCall.args;
+        expect(pendingCertificationResults).to.have.lengthOf(1);
+      });
+    });
+  });
+
   describe('#deleteForSession', function () {
     it('deletes the certification results of the session within a transaction', async function () {
       // given
@@ -217,6 +343,55 @@ describe('Certification | Results | Unit | application | api | certif results', 
     });
   });
 });
+
+const pendingIdentity = {
+  algorithmEngineVersion: AlgorithmEngineVersion.V3,
+  firstName: 'Buffy',
+  middleName: null,
+  thirdName: null,
+  lastName: 'Summers',
+  externalId: null,
+  nationalStudentId: null,
+  birthdate: '1981-01-18',
+  birthplace: 'Sunnydale',
+  birthPostalCode: null,
+  birthINSEECode: null,
+  birthCountry: 'France',
+  verificationCode: 'VERIFCODE',
+  certificationCenter: 'Centre certification le meilleur',
+  startedAt: new Date('2025-12-30'),
+  framework: Frameworks.CORE,
+};
+
+function buildPendingCertificationItem({
+  certificationCourseId,
+  userId,
+  sessionId,
+}: {
+  certificationCourseId: number;
+  userId: number;
+  sessionId: number;
+}): PendingCertificationDataProps {
+  return {
+    certificationCourseId,
+    userId,
+    sessionId,
+    organizationLearnerId: null,
+    algorithmEngineVersion: pendingIdentity.algorithmEngineVersion,
+    firstName: pendingIdentity.firstName,
+    lastName: pendingIdentity.lastName,
+    externalId: pendingIdentity.externalId,
+    birthdate: pendingIdentity.birthdate,
+    birthplace: pendingIdentity.birthplace,
+    birthPostalCode: pendingIdentity.birthPostalCode,
+    birthINSEECode: pendingIdentity.birthINSEECode,
+    birthCountry: pendingIdentity.birthCountry,
+    verificationCode: pendingIdentity.verificationCode,
+    certificationCenter: pendingIdentity.certificationCenter,
+    startedAt: pendingIdentity.startedAt,
+    framework: pendingIdentity.framework,
+  };
+}
 
 function buildSourceData(certificationData: CertificationDataProps[]): CertificationResultSourceData {
   return {

@@ -13,6 +13,7 @@ import {
  * @param {object} params
  * @param {SessionRepository} params.sessionRepository
  * @param {CertificationReportRepository} params.certificationReportRepository
+ * @param {CertificationResultAdapter} params.certificationResultAdapter
  * @return {Promise<Session>}
  */
 const finalizeSession = withTransaction(async function ({
@@ -22,6 +23,7 @@ const finalizeSession = withTransaction(async function ({
   hasIncident,
   hasJoiningIssue,
   sessionRepository,
+  certificationResultAdapter,
 }) {
   const session = await sessionRepository.get({ id: sessionId });
   if (!session) {
@@ -56,6 +58,7 @@ const finalizeSession = withTransaction(async function ({
   });
 
   await sessionRepository.save({ session });
+  await certificationResultAdapter.buildPendingCertificationResults({ sessionId });
 
   return session;
 });

@@ -4,6 +4,7 @@ import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.j
 import { featureToggles } from '../../../../shared/infrastructure/feature-toggles/index.js';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import { CertificationResultFactory } from '../../domain/models/factories/CertificationResultFactory.ts';
+import { PendingCertificationResultFactory } from '../../domain/models/factories/PendingCertificationResultFactory.ts';
 import { usecases } from '../../domain/usecases/index.js';
 import * as certificationResultSourceDataRepository from '../../infrastructure/repositories/certification-result-source-data-repository.ts';
 import * as newCertificationResultRepository from '../../infrastructure/repositories/new-certification-result-repository.ts';
@@ -43,6 +44,44 @@ export async function buildForSession({
 
   await DomainTransaction.execute(() => {
     return dependencies.newCertificationResultRepository.save({ certificationResults, userCertificationResults });
+  });
+}
+
+export async function buildPendingForSession({
+  sessionId,
+  dependencies = {
+    certificationResultSourceDataRepository,
+    newCertificationResultRepository,
+    uuidGenerator: randomUUID,
+    featureToggles,
+  },
+}: {
+  sessionId: number;
+  dependencies?: {
+    certificationResultSourceDataRepository: Pick<CertificationResultSourceDataRepository, 'findPendingBySessionId'>;
+    newCertificationResultRepository: Pick<NewCertificationResultRepository, 'savePending'>;
+    uuidGenerator: () => UUID;
+    featureToggles: { get: (name: string) => Promise<boolean> };
+  };
+}): Promise<void> {
+  const writeNewCertificationResults = await dependencies.featureToggles.get('writeNewCertificationResults');
+  if (!writeNewCertificationResults) {
+    return;
+  }
+  const sourceData = await dependencies.certificationResultSourceDataRepository.findPendingBySessionId(sessionId);
+  const { pendingCertificationResults, userCertificationResults, errors } = PendingCertificationResultFactory.buildAll(
+    sourceData,
+    dependencies.uuidGenerator,
+  );
+  if (Object.keys(errors).length > 0) {
+    logger.error(`Errors encountered when generating pending certification results: ${JSON.stringify(errors)}`);
+  }
+
+  await DomainTransaction.execute(() => {
+    return dependencies.newCertificationResultRepository.savePending({
+      pendingCertificationResults,
+      userCertificationResults,
+    });
   });
 }
 

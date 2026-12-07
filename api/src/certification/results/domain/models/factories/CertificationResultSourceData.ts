@@ -65,6 +65,31 @@ export type CertificationResultSourceData = {
   pixPlusV2VoletExterneData: PixPlusV2VoletExterneDataProps[];
 };
 
+export type PendingCertificationDataProps = {
+  certificationCourseId: number;
+  userId: number | null;
+  sessionId: number;
+  organizationLearnerId: number | null;
+  algorithmEngineVersion: number;
+  firstName: string | null;
+  lastName: string | null;
+  externalId: string | null;
+  birthdate: string | null;
+  birthplace: string | null;
+  birthPostalCode: string | null;
+  birthINSEECode: string | null;
+  birthCountry: string | null;
+  verificationCode: string;
+  certificationCenter: string;
+  startedAt: Date;
+  framework: Framework;
+};
+
+export type PendingCertificationResultSourceData = {
+  certificationData: PendingCertificationDataProps[];
+  learnerData: LearnerDataProps[];
+};
+
 export type FullCertificationData = {
   certificationItem: CertificationDataProps;
   learnerItem: LearnerDataProps | null;

@@ -6,6 +6,7 @@ import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.j
 import type { Framework } from '../../../shared/domain/types.ts';
 import type { Results } from '../../domain/models/NewCertificationResult.schema.ts';
 import { CertificationResult, type UserCertificationResult } from '../../domain/models/NewCertificationResult.ts';
+import type { PendingCertificationResult } from '../../domain/models/PendingCertificationResult.ts';
 import type { CertificationResultStatus } from '../../domain/types.ts';
 
 // Each Results variant only has its own fields, so TS refuses e.g. `results.pixScore`
@@ -68,6 +69,44 @@ export async function save({ certificationResults, userCertificationResults }: S
   }
   if (certificationCompetenceResultsData.length > 0) {
     await insertInBatch(knexConn, 'certification_competence_results', certificationCompetenceResultsData);
+  }
+  if (userCertificationResultsData.length > 0) {
+    await insertInBatch(knexConn, 'user_certification_results', userCertificationResultsData);
+  }
+}
+
+export async function savePending({
+  pendingCertificationResults,
+  userCertificationResults,
+}: {
+  pendingCertificationResults: PendingCertificationResult[];
+  userCertificationResults: UserCertificationResult[];
+}): Promise<void> {
+  const knexConn = DomainTransaction.getConnection();
+  // Only the known columns are written: results, comments and deliveredAt are left NULL until publication.
+  const pendingCertificationResultsData = pendingCertificationResults.map((pendingCertificationResult) => ({
+    id: pendingCertificationResult.id,
+    algorithmEngineVersion: pendingCertificationResult.algorithmEngineVersion,
+    firstName: pendingCertificationResult.firstName,
+    middleName: pendingCertificationResult.middleName,
+    thirdName: pendingCertificationResult.thirdName,
+    lastName: pendingCertificationResult.lastName,
+    externalId: pendingCertificationResult.externalId,
+    nationalStudentId: pendingCertificationResult.nationalStudentId,
+    birthdate: pendingCertificationResult.birthdate,
+    birthplace: pendingCertificationResult.birthplace,
+    birthPostalCode: pendingCertificationResult.birthPostalCode,
+    birthINSEECode: pendingCertificationResult.birthINSEECode,
+    birthCountry: pendingCertificationResult.birthCountry,
+    verificationCode: pendingCertificationResult.verificationCode,
+    certificationCenter: pendingCertificationResult.certificationCenter,
+    startedAt: pendingCertificationResult.startedAt,
+    status: pendingCertificationResult.status,
+    framework: pendingCertificationResult.framework,
+  }));
+  const userCertificationResultsData = toUserCertificationResultRows(userCertificationResults);
+  if (pendingCertificationResultsData.length > 0) {
+    await insertInBatch(knexConn, 'certification_results', pendingCertificationResultsData);
   }
   if (userCertificationResultsData.length > 0) {
     await insertInBatch(knexConn, 'user_certification_results', userCertificationResultsData);
@@ -204,19 +243,21 @@ function toDB({ certificationResults, userCertificationResults }: SaveParams) {
     })),
   );
 
-  const userCertificationResultsData = userCertificationResults.map((userCertificationResult) => ({
+  return {
+    certificationResultsData,
+    userCertificationResultsData: toUserCertificationResultRows(userCertificationResults),
+    certificationCompetenceResultsData,
+  };
+}
+
+function toUserCertificationResultRows(userCertificationResults: UserCertificationResult[]) {
+  return userCertificationResults.map((userCertificationResult) => ({
     certificationResultId: userCertificationResult.certificationResultId,
     userId: userCertificationResult.userId,
     sessionId: userCertificationResult.sessionId,
     certificationCourseId: userCertificationResult.certificationCourseId,
     organizationLearnerId: userCertificationResult.organizationLearnerId,
   }));
-
-  return {
-    certificationResultsData,
-    userCertificationResultsData,
-    certificationCompetenceResultsData,
-  };
 }
 
 function toDomain({

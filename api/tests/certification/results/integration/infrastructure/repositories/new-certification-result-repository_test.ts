@@ -11,6 +11,7 @@ import { AlgorithmEngineVersion } from '../../../../../../src/certification/shar
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
+import type { buildPendingCertificationResult } from '../../../../../tooling/domain-builder/factory/certification/results/build-pending-certification-result.ts';
 
 type Row = Record<string, unknown>;
 type CertificationResultData = Row & { competenceMarks?: unknown };
@@ -28,7 +29,10 @@ type UserCertificationResultRow = {
 const knexConn = knex as Knex;
 // domainBuilder.certification is inferred as `any` (builders import the domainBuilder index: circular inference).
 const certificationDomainBuilder = domainBuilder.certification as {
-  results: { buildNewCertificationResult: (data: CertificationResultData) => CertificationResult };
+  results: {
+    buildNewCertificationResult: (data: CertificationResultData) => CertificationResult;
+    buildPendingCertificationResult: typeof buildPendingCertificationResult;
+  };
 };
 
 describe('Certification | Results | Integration | Infrastructure | Repository | New Certification Result', function () {
@@ -355,6 +359,108 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       expect(actualCertificationResults).to.have.lengthOf(0);
       const actualCertificationCompetenceResults = await knexConn('certification_competence_results').select('*');
       expect(actualCertificationCompetenceResults).to.have.lengthOf(0);
+    });
+  });
+
+  describe('#savePending', function () {
+    it('saves the pending certification results with their links, without any result', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      const userId = databaseBuilder.factory.buildUser().id;
+      const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({ sessionId, userId }).id;
+      const organizationLearnerId = databaseBuilder.factory.buildOrganizationLearner().id;
+      await databaseBuilder.commit();
+      const pendingCertificationResult = certificationDomainBuilder.results.buildPendingCertificationResult({
+        id: '10000001-1001-4001-8001-100000000001',
+        algorithmEngineVersion: AlgorithmEngineVersion.V3,
+        firstName: 'Buffy',
+        middleName: 'Anne',
+        thirdName: null,
+        lastName: 'Summers',
+        externalId: 'the_slayer',
+        nationalStudentId: '123456789AB',
+        birthdate: '1981-01-18',
+        birthplace: 'Sunnydale',
+        birthPostalCode: null,
+        birthINSEECode: '99001',
+        birthCountry: 'États-Unis',
+        verificationCode: 'VERIFCODE',
+        certificationCenter: 'Centre certification le meilleur',
+        startedAt: new Date('2025-12-30'),
+        framework: Frameworks.CORE,
+      });
+      const userCertificationResultData = {
+        certificationResultId: '10000001-1001-4001-8001-100000000001',
+        userId,
+        sessionId,
+        certificationCourseId,
+        organizationLearnerId,
+      } as const;
+
+      // when
+      await newCertificationResultRepository.savePending({
+        pendingCertificationResults: [pendingCertificationResult],
+        userCertificationResults: [new UserCertificationResult(userCertificationResultData)],
+      });
+
+      // then
+      const actualCertificationResults = await knexConn('certification_results').select('*');
+      expect(withoutTimestamps(actualCertificationResults)).to.deep.equal([
+        {
+          id: '10000001-1001-4001-8001-100000000001',
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+          firstName: 'Buffy',
+          middleName: 'Anne',
+          thirdName: null,
+          lastName: 'Summers',
+          externalId: 'the_slayer',
+          nationalStudentId: '123456789AB',
+          birthdate: '1981-01-18',
+          birthplace: 'Sunnydale',
+          birthPostalCode: null,
+          birthINSEECode: '99001',
+          birthCountry: 'États-Unis',
+          verificationCode: 'VERIFCODE',
+          certificationCenter: 'Centre certification le meilleur',
+          startedAt: new Date('2025-12-30'),
+          deliveredAt: null,
+          status: 'pending',
+          framework: Frameworks.CORE,
+          franceCompetencesMinScore: null,
+          commentByAutoJury: null,
+          commentByJury: null,
+          commentForOrganization: null,
+          commentForCandidate: null,
+          maxReachableLevel: null,
+          pixScore: null,
+          reachedMeshIndex: null,
+          v3EduExternalJuryResult: null,
+          hasAcquiredClea: null,
+          cleaBadgeId: null,
+          v2EduVoletExterneAcquired: null,
+          v2EduVoletExterneBadgeId: null,
+          v2ComplementaryVoletPixAcquired: null,
+          v2ComplementaryVoletPixBadgeId: null,
+        },
+      ]);
+      const actualUserCertificationResults = await knexConn('user_certification_results').select('*');
+      expect(withoutTimestamps(actualUserCertificationResults)).to.deep.equal([userCertificationResultData]);
+      const actualCompetenceResults = await knexConn('certification_competence_results').select('*');
+      expect(actualCompetenceResults).to.have.lengthOf(0);
+    });
+
+    it('does nothing when nothing to save', async function () {
+      // when
+      await newCertificationResultRepository.savePending({
+        pendingCertificationResults: [],
+        userCertificationResults: [],
+      });
+
+      // then
+      const actualCertificationResults = await knexConn('certification_results').select('*');
+      expect(actualCertificationResults).to.have.lengthOf(0);
+      const actualUserCertificationResults = await knexConn('user_certification_results').select('*');
+      expect(actualUserCertificationResults).to.have.lengthOf(0);
     });
   });
 

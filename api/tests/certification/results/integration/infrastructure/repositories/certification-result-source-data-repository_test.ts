@@ -311,7 +311,178 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
     });
   });
+
+  describe('#findPendingBySessionId', function () {
+    context('when the session has no certification', function () {
+      it('returns empty source data', async function () {
+        // when
+        const sourceData = await certificationResultSourceDataRepository.findPendingBySessionId(123);
+
+        // then
+        expect(sourceData).to.deep.equal({ certificationData: [], learnerData: [] });
+      });
+    });
+
+    context('when the session has certifications', function () {
+      it('returns the source data of every certification of the session, scored or not', async function () {
+        // given
+        const sessionId = factory.buildSession({
+          certificationCenterId: null,
+          certificationCenter: 'Nom du centre au moment de la session',
+          finalizedAt: new Date('2026-01-02'),
+          publishedAt: null,
+        }).id;
+        const expectedCoreV3Data = buildPendingCertificateData({
+          framework: Frameworks.CORE,
+          sessionId,
+          withOrgaLearner: true,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+        });
+        const expectedEduV2Data = buildPendingCertificateData({
+          framework: Frameworks.EDU_1ER_DEGRE,
+          sessionId,
+          withOrgaLearner: false,
+          algorithmEngineVersion: AlgorithmEngineVersion.V2,
+        });
+        // NOISE
+        const anotherSessionId = factory.buildSession({ finalizedAt: new Date('2026-01-02') }).id;
+        buildPendingCertificateData({
+          framework: Frameworks.CORE,
+          sessionId: anotherSessionId,
+          withOrgaLearner: true,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const sourceData = await certificationResultSourceDataRepository.findPendingBySessionId(sessionId);
+
+        // then
+        expect(sourceData).to.deep.equal({
+          certificationData: [expectedCoreV3Data.certificationData, expectedEduV2Data.certificationData],
+          learnerData: [expectedCoreV3Data.learnerData],
+        });
+      });
+    });
+
+    context('when the user has been anonymised', function () {
+      it('returns certification data without userId', async function () {
+        // given
+        const sessionId = factory.buildSession({ finalizedAt: new Date('2026-01-02') }).id;
+        buildPendingCertificateData({
+          framework: Frameworks.CORE,
+          sessionId,
+          withOrgaLearner: false,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+          hasUserBeenAnonymised: true,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const sourceData = await certificationResultSourceDataRepository.findPendingBySessionId(sessionId);
+
+        // then
+        expect(sourceData.certificationData).to.have.lengthOf(1);
+        expect(sourceData.certificationData[0].userId).to.equal(null);
+      });
+    });
+
+    context('when the organization learner has been deleted', function () {
+      it('returns certification data without organizationLearnerId and no learner data', async function () {
+        // given
+        const sessionId = factory.buildSession({ finalizedAt: new Date('2026-01-02') }).id;
+        buildPendingCertificateData({
+          framework: Frameworks.CORE,
+          sessionId,
+          withOrgaLearner: true,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+          hasLearnerBeenDeleted: true,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const sourceData = await certificationResultSourceDataRepository.findPendingBySessionId(sessionId);
+
+        // then
+        expect(sourceData.certificationData).to.have.lengthOf(1);
+        expect(sourceData.certificationData[0].organizationLearnerId).to.equal(null);
+        expect(sourceData.learnerData).to.deep.equal([]);
+      });
+    });
+  });
 });
+
+function buildPendingCertificateData({
+  framework,
+  sessionId,
+  withOrgaLearner,
+  algorithmEngineVersion,
+  hasUserBeenAnonymised = false,
+  hasLearnerBeenDeleted = false,
+}: {
+  framework: Framework;
+  sessionId: number;
+  withOrgaLearner: boolean;
+  algorithmEngineVersion: number;
+  hasUserBeenAnonymised?: boolean;
+  hasLearnerBeenDeleted?: boolean;
+}) {
+  const userId = factory.buildUser({ hasBeenAnonymised: hasUserBeenAnonymised }).id;
+
+  let expectedLearnerData = null;
+  if (withOrgaLearner) {
+    const learnerAttributes = {
+      middleName: `Ann_${framework}`,
+      thirdName: `Joan_${framework}`,
+      nationalStudentId: `xXSlayerXx_${framework}`,
+    };
+    const organizationLearnerId = factory.buildOrganizationLearner({
+      ...learnerAttributes,
+      deletedAt: hasLearnerBeenDeleted ? new Date('2026-02-01') : null,
+    }).id;
+    expectedLearnerData = { organizationLearnerId, ...learnerAttributes };
+  }
+  const organizationLearnerId = expectedLearnerData?.organizationLearnerId ?? null;
+
+  const candidateId = factory.buildCertificationCandidate({ organizationLearnerId, sessionId }).id;
+  const certificationCourseAttributes = {
+    firstName: `Buffy_${framework}`,
+    lastName: `Summers_${framework}`,
+    externalId: `externalID_${framework}`,
+    birthdate: '1981-01-18',
+    birthplace: `Sunnydale_${framework}`,
+    birthPostalCode: `birthPostalCode_${framework}`,
+    birthINSEECode: `birthINSEECode_${framework}`,
+    birthCountry: `birthCountry_${framework}`,
+    verificationCode: `CODEVERIF_${userId}`,
+  };
+  const startedAt = new Date('2026-01-01');
+  const certificationCourseId = factory.buildCertificationCourse({
+    userId,
+    candidateId,
+    framework,
+    sessionId,
+    isPublished: false,
+    version: algorithmEngineVersion,
+    createdAt: startedAt,
+    ...certificationCourseAttributes,
+  }).id;
+
+  return {
+    certificationData: {
+      certificationCourseId,
+      userId: hasUserBeenAnonymised ? null : userId,
+      sessionId,
+      organizationLearnerId: hasLearnerBeenDeleted ? null : organizationLearnerId,
+      algorithmEngineVersion,
+      ...certificationCourseAttributes,
+      certificationCenter: 'Nom du centre au moment de la session',
+      startedAt,
+      framework,
+    },
+    learnerData: expectedLearnerData,
+  };
+}
 
 type ExpectedData = ReturnType<typeof buildCertificateData>;
 
