@@ -107,6 +107,30 @@ module('Integration | Component | Layout::Sidebar', function (hooks) {
       assert.notOk(screen.queryByText(t('navigation.main.places')));
     });
 
+    test('should display Credits menu if canAccessCreditsPage is true', async function (assert) {
+      class CurrentUserStub extends Service {
+        organization = Object.create({ id: '1' });
+        canAccessCreditsPage = true;
+      }
+      this.owner.register('service:current-user', CurrentUserStub);
+
+      const screen = await render(<template><Sidebar /></template>);
+
+      assert.ok(screen.getByText(t('navigation.main.credits')));
+    });
+
+    test('should not display Credits menu if canAccessCreditsPage is false', async function (assert) {
+      class CurrentUserStub extends Service {
+        organization = Object.create({ id: '1' });
+        canAccessCreditsPage = false;
+      }
+      this.owner.register('service:current-user', CurrentUserStub);
+
+      const screen = await render(<template><Sidebar /></template>);
+
+      assert.notOk(screen.queryByText(t('navigation.main.credits')));
+    });
+
     test('should display support menu for all org types', async function (assert) {
       class CurrentUserStub extends Service {
         organization = Object.create({ id: 5, type: 'PRO' });
