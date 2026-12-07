@@ -138,7 +138,7 @@
     "braces": "3.0.3",
     "ember-cli-htmlbars": "$ember-cli-htmlbars",
     "eslint": "$eslint",
-    "flatted": "3.4.4",
+    "flatted": "3.5.0",
     "handlebars": "4.7.10",
     "mktemp": "2.0.4"
   },
