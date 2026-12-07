@@ -1,9 +1,11 @@
 import { setupTest } from 'ember-qunit';
+import setupIntl, { t } from 'pix-admin/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
 
 module('Unit | Controller | authenticated/organizations/places/new', function (hooks) {
   setupTest(hooks);
+  setupIntl(hooks);
   let controller;
 
   hooks.beforeEach(function () {
@@ -71,6 +73,50 @@ module('Unit | Controller | authenticated/organizations/places/new', function (h
           message: 'Erreur lors de la création du lot de place.',
         });
         assert.strictEqual(controller.errors, model.errors);
+      });
+    });
+
+    module('when the places lot expires after the places contract', function () {
+      test('it displays an error notification holding the contract end date', async function (assert) {
+        // given
+        const notifications = {
+          sendErrorNotification: sinon.stub(),
+        };
+        const router = {
+          transitionTo: sinon.stub(),
+        };
+        const model = {
+          organizationId: 11,
+          setProperties: sinon.stub(),
+          save: sinon.stub().rejects({
+            errors: [
+              {
+                code: 'PLACES_LOT_EXTENDS_PLACES_CONTRACT_END',
+                meta: { placesContractEndDate: '2027-08-31' },
+              },
+            ],
+          }),
+          errors: Symbol('error'),
+        };
+        const attributes = {
+          count: 12,
+        };
+
+        controller.set('model', model);
+        controller.set('pixToast', notifications);
+        controller.set('router', router);
+
+        // when
+        await controller.create(attributes);
+
+        // then
+        sinon.assert.calledWith(notifications.sendErrorNotification, {
+          message: t(
+            'components.organizations.places.creation.notifications.errors.PLACES_LOT_EXTENDS_PLACES_CONTRACT_END',
+            { placesContractEndDate: '31/08/2027' },
+          ),
+        });
+        assert.ok(true);
       });
     });
   });
