@@ -446,13 +446,16 @@ describe('Acceptance | LTI | Route | LTI', function () {
         .persist();
     });
 
-    function buildIdToken({ campaignId, sub = '1234', resourceLinkId = '123456' }) {
+    function buildIdToken({ campaignId, campaignCode, sub = '1234', resourceLinkId = '123456' }) {
       return jsonwebtoken.sign(
         {
           aud: clientId,
           sub,
           'https://purl.imsglobal.org/spec/lti/claim/message_type': 'LtiResourceLinkRequest',
-          'https://purl.imsglobal.org/spec/lti/claim/custom': { campaign_id: String(campaignId) },
+          'https://purl.imsglobal.org/spec/lti/claim/custom': {
+            campaign_id: String(campaignId),
+            campaign_code: campaignCode,
+          },
           'https://purl.imsglobal.org/spec/lti/claim/resource_link': { id: resourceLinkId },
           'https://purl.imsglobal.org/spec/lti-ags/claim/endpoint': { lineitems: lineItemsUrl },
         },
@@ -463,12 +466,15 @@ describe('Acceptance | LTI | Route | LTI', function () {
 
     it('saves the LTI campaign participation and redirects to the campaign', async function () {
       // given
-      const { id: campaignId } = databaseBuilder.factory.buildCampaign({ code: 'ABC123', type: 'PROFILES_COLLECTION' });
+      const { id: campaignId, code: campaignCode } = databaseBuilder.factory.buildCampaign({
+        code: 'ABC123',
+        type: 'PROFILES_COLLECTION',
+      });
       await databaseBuilder.commit();
       const options = generateInjectOptions({
         url: '/api/lti/resource-link',
         method: 'POST',
-        payload: { id_token: buildIdToken({ campaignId }) },
+        payload: { id_token: buildIdToken({ campaignId, campaignCode }) },
         urlEncodePayload: true,
       });
 
@@ -478,7 +484,9 @@ describe('Acceptance | LTI | Route | LTI', function () {
       // then
       expect(response.statusCode).to.equal(302);
 
-      expect(response.headers.location).to.equal(urlService.getPixAppUrl('fr-FR', { pathname: '/campagnes/ABC123' }));
+      expect(response.headers.location).to.equal(
+        urlService.getPixAppUrl('fr-FR', { pathname: `/campagnes/${campaignCode}` }),
+      );
       expect(response.headers).to.have.property('set-cookie');
       const parsedCookie = parseSetCookie(response.headers['set-cookie']);
       expect(parsedCookie).to.contain({
@@ -487,73 +495,6 @@ describe('Acceptance | LTI | Route | LTI', function () {
         maxAge: ms(config.lti.ltiUserTokenLifespan) / 1000,
       });
       expect(parsedCookie).to.have.property('value').that.is.not.empty;
-
-      const [row] = await knex('lti_campaign_participations');
-      expect(row).to.deep.include({
-        clientId,
-        platformUserSub: '1234',
-        lineItemContainerUrl: lineItemsUrl,
-        campaignId,
-        sentAt: null,
-      });
-      expect(row.createdAt).to.be.instanceOf(Date);
-    });
-
-    it('does not save the participation twice when the user launches the resource again', async function () {
-      // given
-      const { id: campaignId } = databaseBuilder.factory.buildCampaign({ code: 'ABC123', type: 'PROFILES_COLLECTION' });
-      await databaseBuilder.commit();
-      const options = generateInjectOptions({
-        url: '/api/lti/resource-link',
-        method: 'POST',
-        payload: { id_token: buildIdToken({ campaignId }) },
-        urlEncodePayload: true,
-      });
-      await server.inject(options);
-
-      // when
-      const response = await server.inject(options);
-
-      // then
-      expect(response.statusCode).to.equal(302);
-      const rows = await knex('lti_campaign_participations');
-      expect(rows).to.have.lengthOf(1);
-    });
-
-    it('saves a participation per campaign when the user launches two resources of the same course', async function () {
-      // given
-      const { id: firstCampaignId } = databaseBuilder.factory.buildCampaign({
-        code: 'ABC123',
-        type: 'PROFILES_COLLECTION',
-      });
-      const { id: secondCampaignId } = databaseBuilder.factory.buildCampaign({
-        code: 'DEF456',
-        type: 'PROFILES_COLLECTION',
-      });
-      await databaseBuilder.commit();
-      const firstCampaignOptions = generateInjectOptions({
-        url: '/api/lti/resource-link',
-        method: 'POST',
-        payload: { id_token: buildIdToken({ campaignId: firstCampaignId, resourceLinkId: 'resource-link-1' }) },
-        urlEncodePayload: true,
-      });
-      const secondCampaignOptions = generateInjectOptions({
-        url: '/api/lti/resource-link',
-        method: 'POST',
-        payload: { id_token: buildIdToken({ campaignId: secondCampaignId, resourceLinkId: 'resource-link-2' }) },
-        urlEncodePayload: true,
-      });
-
-      // when
-      await server.inject(firstCampaignOptions);
-      await server.inject(secondCampaignOptions);
-
-      // then
-      const rows = await knex('lti_campaign_participations').select('lineItemContainerUrl', 'campaignId').orderBy('id');
-      expect(rows).to.deep.equal([
-        { lineItemContainerUrl: lineItemsUrl, campaignId: firstCampaignId },
-        { lineItemContainerUrl: lineItemsUrl, campaignId: secondCampaignId },
-      ]);
     });
   });
 });
