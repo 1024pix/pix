@@ -1,7 +1,7 @@
 import { visit, visit as visitScreen } from '@1024pix/ember-testing-library';
 import { click, currentURL } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
-import { TO_FINALIZE } from 'pix-certif/models/session-management';
+import { PROCESSED, TO_FINALIZE } from 'pix-certif/models/session';
 import { setupMirage } from 'pix-certif/tests/test-support/setup-mirage';
 import { module, test } from 'qunit';
 
@@ -16,10 +16,7 @@ module('Acceptance | Session Details', function (hooks) {
   module('when certificationPointOfContact is not logged in', function () {
     test('it should not be accessible by an unauthenticated certificationPointOfContact', async function (assert) {
       // given
-      const session = server.create('session-enrolment');
-      server.create('session-management', {
-        id: session.id,
-      });
+      const session = server.create('session');
 
       // when
       await visit(`/sessions/${session.id}`);
@@ -32,8 +29,7 @@ module('Acceptance | Session Details', function (hooks) {
   module('when certificationPointOfContact is logged in', function (hooks) {
     let allowedCertificationCenterAccess;
     let certificationPointOfContact;
-    let sessionEnrolment;
-    let sessionManagement;
+    let session;
 
     hooks.beforeEach(async () => {
       allowedCertificationCenterAccess = server.create('allowed-certification-center-access', {
@@ -48,11 +44,8 @@ module('Acceptance | Session Details', function (hooks) {
         allowedCertificationCenterAccesses: [allowedCertificationCenterAccess],
         pixCertifTermsOfServiceStatus: 'accepted',
       });
-      sessionEnrolment = server.create('session-enrolment', {
+      session = server.create('session', {
         certificationCenterId: allowedCertificationCenterAccess.id,
-      });
-      sessionManagement = server.create('session-management', {
-        id: sessionEnrolment.id,
       });
       await authenticateSession(certificationPointOfContact.id);
     });
@@ -63,7 +56,7 @@ module('Acceptance | Session Details', function (hooks) {
         allowedCertificationCenterAccess.update({ isAccessBlockedCollege: true });
 
         // when
-        await visit(`/sessions/${sessionEnrolment.id}`);
+        await visit(`/sessions/${session.id}`);
 
         // then
         assert.strictEqual(currentURL(), '/espace-ferme');
@@ -72,7 +65,7 @@ module('Acceptance | Session Details', function (hooks) {
 
     test('it should redirect to session list on click on return button', async function (assert) {
       // when
-      const screen = await visitScreen(`/sessions/${sessionEnrolment.id}`);
+      const screen = await visitScreen(`/sessions/${session.id}`);
       await click(screen.getByRole('link', { name: 'Revenir à la liste des sessions' }));
 
       // then
@@ -81,10 +74,10 @@ module('Acceptance | Session Details', function (hooks) {
 
     test('it should show the number of candidates on tab', async function (assert) {
       // given
-      server.createList('certification-candidate', 4, { sessionId: sessionEnrolment.id });
+      server.createList('certification-candidate', 4, { sessionId: session.id });
 
       // when
-      const screen = await visit(`/sessions/${sessionEnrolment.id}`);
+      const screen = await visit(`/sessions/${session.id}`);
 
       // then
       assert.dom(screen.getByRole('link', { name: 'Candidats (4)' })).exists();
@@ -93,7 +86,7 @@ module('Acceptance | Session Details', function (hooks) {
     module('when looking at the header', function () {
       test('it should display session details', async function (assert) {
         // given
-        server.create('session-enrolment', {
+        server.create('session', {
           id: 123,
           date: '2019-02-18',
           time: '14:00:00',
@@ -101,9 +94,6 @@ module('Acceptance | Session Details', function (hooks) {
           room: 'Salle 101',
           examiner: 'Winston',
           accessCode: 'ABC123',
-        });
-        server.create('session-management', {
-          id: 123,
           status: TO_FINALIZE,
         });
 
@@ -129,12 +119,8 @@ module('Acceptance | Session Details', function (hooks) {
       module('when session is V2', function () {
         test('it should show the V2 issue report sheet download button', async function (assert) {
           // given
-          const sessionWithCandidates = server.create('session-enrolment');
+          const sessionWithCandidates = server.create('session', { version: 2 });
           server.createList('certification-candidate', 3, { isLinked: true, sessionId: 1234321 });
-          server.create('session-management', {
-            id: sessionWithCandidates.id,
-            version: 2,
-          });
 
           // when
           const screen = await visit(`/sessions/${sessionWithCandidates.id}`);
@@ -149,12 +135,8 @@ module('Acceptance | Session Details', function (hooks) {
       module('when session is V3', function () {
         test('it should show the V3 issue report sheet download button', async function (assert) {
           // given
-          const sessionWithCandidates = server.create('session-enrolment');
+          const sessionWithCandidates = server.create('session', { version: 3 });
           server.createList('certification-candidate', 3, { isLinked: true, sessionId: 1234321 });
-          server.create('session-management', {
-            id: sessionWithCandidates.id,
-            version: 3,
-          });
 
           // when
           const screen = await visit(`/sessions/${sessionWithCandidates.id}`);
@@ -168,11 +150,8 @@ module('Acceptance | Session Details', function (hooks) {
 
       test('it should show attendance sheet download button when there is one or more candidate', async function (assert) {
         // given
-        const sessionWithCandidates = server.create('session-enrolment');
+        const sessionWithCandidates = server.create('session');
         server.createList('certification-candidate', 3, { isLinked: true, sessionId: sessionWithCandidates.id });
-        server.create('session-management', {
-          id: sessionWithCandidates.id,
-        });
 
         // when
         const screen = await visit(`/sessions/${sessionWithCandidates.id}`);
@@ -183,10 +162,7 @@ module('Acceptance | Session Details', function (hooks) {
 
       test('it should not show download attendance sheet button where there is no candidate', async function (assert) {
         // given
-        const sessionWithoutCandidate = server.create('session-enrolment');
-        server.create('session-management', {
-          id: sessionWithoutCandidate.id,
-        });
+        const sessionWithoutCandidate = server.create('session');
 
         // when
         const screen = await visit(`/sessions/${sessionWithoutCandidate.id}`);
@@ -200,10 +176,10 @@ module('Acceptance | Session Details', function (hooks) {
       module('when session has clea results and session is published', function () {
         test('it should show the clea result download section', async function (assert) {
           // given
-          sessionManagement.update({ publishedAt: '2022-01-01', hasSomeCleaAcquired: true });
+          session.update({ status: PROCESSED, hasSomeCleaAcquired: true });
 
           // when
-          const screen = await visit(`/sessions/${sessionEnrolment.id}`);
+          const screen = await visit(`/sessions/${session.id}`);
 
           // then
           assert.dom(screen.getByText(t('pages.sessions.detail.panel-clea.title'))).exists();

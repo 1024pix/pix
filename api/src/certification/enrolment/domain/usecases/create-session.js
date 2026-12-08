@@ -12,9 +12,10 @@
  * @param {string} params.date
  * @param {string} params.time
  * @param {string} params.examiner
- * @param {string} params.description
+ * @param {string | null} [params.description]
  * @param {SessionRepository} params.sessionRepository
  * @param {SessionCodeService} params.sessionCodeService
+ * @returns {Promise<number>}
  */
 export async function createSession({
   userId,

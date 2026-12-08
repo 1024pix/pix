@@ -11,13 +11,11 @@ export default class AuthenticatedSessionsAddCandidateRoute extends Route {
   }
 
   async model(params) {
-    const sessionManagement = await this.store.findRecord('session-management', params.session_id);
+    const session = await this.store.findRecord('session', params.session_id);
 
-    if (sessionManagement.hasExpired) {
+    if (!session.canEnrolCandidates) {
       return this.router.replaceWith('authenticated.sessions');
     }
-
-    const session = await this.store.findRecord('session-enrolment', params.session_id);
 
     let countries = this.store.peekAll('country');
     if (countries.length === 0) {

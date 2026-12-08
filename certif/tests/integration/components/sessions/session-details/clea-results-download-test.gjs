@@ -1,5 +1,6 @@
 import { render } from '@1024pix/ember-testing-library';
 import SessionDetailsCleaResultsDownload from 'pix-certif/components/sessions/session-details/clea-results-download';
+import { PROCESSED } from 'pix-certif/models/session';
 import { t } from 'pix-certif/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
 
@@ -12,10 +13,10 @@ module('Integration | Component | sessions | session-details | clea-results-down
     test('it should display a button to download the candidate results', async function (assert) {
       // given
       const store = this.owner.lookup('service:store');
-      const sessionId = store.createRecord('session-management', {
+      const sessionId = store.createRecord('session', {
         id: '123',
         hasSomeCleaAcquired: true,
-        publishedAt: '2022-01-01',
+        status: PROCESSED,
       }).id;
 
       // when
