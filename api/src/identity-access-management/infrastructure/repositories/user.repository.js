@@ -5,7 +5,7 @@ import {
   AlreadyRegisteredUsernameError,
   UserNotFoundError,
 } from '../../../shared/domain/errors.js';
-import { fetchPage, isUniqConstraintViolated } from '../../../shared/infrastructure/utils/knex-utils.js';
+import { batchUpdate, fetchPage, isUniqConstraintViolated } from '../../../shared/infrastructure/utils/knex-utils.js';
 import { NON_OIDC_IDENTITY_PROVIDERS } from '../../domain/constants/identity-providers.js';
 import { QUERY_TYPES } from '../../domain/constants/user-query.js';
 import { User } from '../../domain/models/User.js';
@@ -183,6 +183,12 @@ const isUsernameAvailable = async function (username) {
   return username;
 };
 
+const findExistingUsernames = async function (usernames = []) {
+  if (usernames.length === 0) return [];
+  const knexConn = DomainTransaction.getConnection();
+  return knexConn('users').select('username').whereIn('username', usernames).pluck('username');
+};
+
 const updateUsername = async function ({ id, username }) {
   const knexConn = DomainTransaction.getConnection();
   const [updatedUsername] = await knexConn('users')
@@ -191,6 +197,11 @@ const updateUsername = async function ({ id, username }) {
     .returning('*');
   if (!updatedUsername) throw new UserNotFoundError(`User not found for ID ${id}`);
   return new User(updatedUsername);
+};
+
+const batchUpdateUsernames = async function (users) {
+  const rows = users.map((user) => ({ id: user.id, username: user.username }));
+  return batchUpdate({ tableName: 'users', primaryKeyName: 'id', rows });
 };
 
 const findByExternalIdentifier = async function ({ externalIdentityId, identityProvider }) {
@@ -278,11 +289,13 @@ const updateLastDataProtectionPolicySeenAt = async function ({ userId }) {
  */
 
 export {
+  batchUpdateUsernames,
   checkIfEmailIsAvailable,
   findAnotherUserByEmail,
   findAnotherUserByUsername,
   findByExternalIdentifier,
   findById,
+  findExistingUsernames,
   findPaginatedFiltered,
   get,
   getByEmail,
