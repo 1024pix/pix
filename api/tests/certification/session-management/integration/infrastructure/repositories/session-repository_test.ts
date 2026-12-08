@@ -5,7 +5,7 @@ import type {
   CertificationCourse,
   CertificationCourseProps,
 } from '../../../../../../src/certification/session-management/domain/models/CertificationCourse.ts';
-import { Session } from '../../../../../../src/certification/session-management/domain/models/Session.js';
+import { Session } from '../../../../../../src/certification/session-management/domain/models/Session.ts';
 import * as sessionRepository from '../../../../../../src/certification/session-management/infrastructure/repositories/session-repository.js';
 import {
   ABORT_REASONS,
@@ -17,6 +17,21 @@ import { domainBuilder } from '../../../../../tooling/domain-builder/domain-buil
 
 type CertificationCourseRow = { id: number; updatedAt: Date; abortReason: string | null; isRejectedForFraud: boolean };
 type AssessmentRow = { id: number; updatedAt: Date; state: string };
+type SessionRow = {
+  id: number;
+  createdBy: number;
+  certificationCenterId: number;
+  certificationCenter: string;
+  address: string;
+  room: string;
+  date: string;
+  time: string;
+  examiner: string;
+  description: string | null;
+  accessCode: string;
+  invigilatorPassword: string;
+  version: number;
+};
 
 const knexConn = knex as Knex;
 // domainBuilder.certification is inferred as `any` (builders import the domainBuilder index: circular inference).
@@ -32,11 +47,25 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
     it('should return the session with its certification courses', async function () {
       // given
       const finalizedAt = new Date('2026-01-02');
+      const publishedAt = new Date('2026-01-03');
+      const firstCertificationStartedAt = new Date('2026-01-01T14:05:00Z');
+      const creatorId = databaseBuilder.factory.buildUser().id;
+      const certificationOfficerId = databaseBuilder.factory.buildUser().id;
       const certificationCenter = databaseBuilder.factory.buildCertificationCenter({ name: 'Centre des Anges' });
       const session = databaseBuilder.factory.buildSession({
         certificationCenterId: certificationCenter.id,
         certificationCenter: 'Centre des Anges',
+        createdBy: creatorId,
+        address: '1 rue des lauriers',
+        room: 'Salle 2B',
+        examiner: 'Louise',
+        description: 'Une description',
+        accessCode: 'BCDF23',
+        invigilatorPassword: 'Y722GA',
+        version: AlgorithmEngineVersion.V3,
         finalizedAt,
+        publishedAt,
+        assignedCertificationOfficerId: certificationOfficerId,
         examinerGlobalComment: 'Un commentaire',
         hasIncident: true,
         hasJoiningIssue: true,
@@ -48,6 +77,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
         version: AlgorithmEngineVersion.V3,
         abortReason: ABORT_REASONS.CANDIDATE,
         isRejectedForFraud: true,
+        createdAt: firstCertificationStartedAt,
       });
       const firstAssessment = databaseBuilder.factory.buildAssessment({
         certificationCourseId: firstCertificationCourse.id,
@@ -57,6 +87,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
         sessionId: session.id,
         version: AlgorithmEngineVersion.V2,
         abortReason: null,
+        createdAt: new Date('2026-01-01T14:10:00Z'),
       });
       const secondAssessment = databaseBuilder.factory.buildAssessment({
         certificationCourseId: secondCertificationCourse.id,
@@ -74,11 +105,23 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       expect(result).to.deep.equal(
         certificationDomainBuilder.sessionManagement.buildSession({
           id: session.id,
+          certificationCenterId: certificationCenter.id,
+          certificationCenterName: 'Centre des Anges',
+          createdBy: creatorId,
+          address: '1 rue des lauriers',
+          room: 'Salle 2B',
+          examiner: 'Louise',
+          description: 'Une description',
+          accessCode: 'BCDF23',
+          invigilatorPassword: 'Y722GA',
+          version: AlgorithmEngineVersion.V3,
           finalizedAt,
+          publishedAt,
+          assignedCertificationOfficerId: certificationOfficerId,
+          firstCertificationStartedAt,
           examinerGlobalComment: 'Un commentaire',
           hasIncident: true,
           hasJoiningIssue: true,
-          certificationCenterName: 'Centre des Anges',
           date: '2026-01-01',
           time: '14:00:00',
           certificationCourses: [
@@ -203,6 +246,118 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
         updatedAt: oldDate,
         state: CERTIFICATION_ASSESSMENT_STATES.STARTED,
       });
+    });
+  });
+
+  describe('#create', function () {
+    it('should insert the session with the certification center name and return its id', async function () {
+      // given
+      const userId = databaseBuilder.factory.buildUser().id;
+      const certificationCenterId = databaseBuilder.factory.buildCertificationCenter({ name: 'Mon centre stylé' }).id;
+      databaseBuilder.factory.buildCertificationCenter({ name: 'Un autre centre' });
+      await databaseBuilder.commit();
+
+      // when
+      const sessionId = await sessionRepository.create({
+        session: certificationDomainBuilder.sessionManagement.buildSession({
+          id: null,
+          certificationCenterId,
+          certificationCenterName: null,
+          createdBy: userId,
+          address: '1 rue des lauriers',
+          room: '2B',
+          date: '2021-01-01',
+          time: '14:00',
+          examiner: 'Louise',
+          description: 'coucou',
+          accessCode: 'BCDF23',
+          invigilatorPassword: 'INVIGI',
+          version: AlgorithmEngineVersion.V3,
+        }),
+      });
+
+      // then
+      const sessionRow = await knexConn<SessionRow>('sessions')
+        .select(
+          'id',
+          'createdBy',
+          'certificationCenterId',
+          'certificationCenter',
+          'address',
+          'room',
+          'date',
+          'time',
+          'examiner',
+          'description',
+          'accessCode',
+          'invigilatorPassword',
+          'version',
+        )
+        .where({ id: sessionId })
+        .first();
+      expect(sessionRow).to.deep.equal({
+        id: sessionId,
+        createdBy: userId,
+        certificationCenterId,
+        certificationCenter: 'Mon centre stylé',
+        address: '1 rue des lauriers',
+        room: '2B',
+        date: '2021-01-01',
+        time: '14:00:00',
+        examiner: 'Louise',
+        description: 'coucou',
+        accessCode: 'BCDF23',
+        invigilatorPassword: 'INVIGI',
+        version: AlgorithmEngineVersion.V3,
+      });
+    });
+  });
+
+  describe('#save', function () {
+    it('should save the session information', async function () {
+      // given
+      const session = databaseBuilder.factory.buildSession({
+        address: 'Ancienne adresse',
+        room: 'Ancienne salle',
+        date: '2020-01-01',
+        time: '10:00:00',
+        examiner: 'Ancien surveillant',
+        description: 'Ancienne description',
+      });
+      const otherSession = databaseBuilder.factory.buildSession({ address: 'Adresse intacte' });
+      await databaseBuilder.commit();
+
+      // when
+      await sessionRepository.save({
+        session: certificationDomainBuilder.sessionManagement.buildSession({
+          id: session.id,
+          address: 'Nouvelle adresse',
+          room: 'Nouvelle salle',
+          date: '2027-03-04',
+          time: '09:30',
+          examiner: 'Nouveau surveillant',
+          description: null,
+        }),
+      });
+
+      // then
+      const savedSession = await knexConn<SessionRow>('sessions')
+        .select('address', 'room', 'date', 'time', 'examiner', 'description')
+        .where({ id: session.id })
+        .first();
+      expect(savedSession).to.deep.equal({
+        address: 'Nouvelle adresse',
+        room: 'Nouvelle salle',
+        date: '2027-03-04',
+        time: '09:30:00',
+        examiner: 'Nouveau surveillant',
+        description: null,
+      });
+      const untouchedSession = await knexConn<SessionRow>('sessions')
+        .select('address')
+        .where({ id: otherSession.id })
+        .first();
+      expect(untouchedSession).to.deep.equal({ address: 'Adresse intacte' });
     });
   });
 });

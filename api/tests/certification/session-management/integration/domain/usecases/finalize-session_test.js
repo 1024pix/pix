@@ -60,16 +60,27 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
 
     context('when session is not finalized yet', function () {
       let sessionData;
+      let certificationCenterId;
       beforeEach(function () {
         sessionData = {
           examinerGlobalComment: null,
           hasIncident: false,
           hasJoiningIssue: false,
           certificationCenterName: 'Some certification center name',
+          createdBy: null,
+          address: '1 rue des lauriers',
+          room: 'Salle 2B',
           date: '2017-12-08',
           time: '14:30:00',
+          examiner: 'Louise',
+          description: 'Une description',
+          accessCode: 'BCDF23',
+          invigilatorPassword: 'Y722GA',
+          version: 3,
+          publishedAt: null,
+          assignedCertificationOfficerId: null,
         };
-        const certificationCenterId = databaseBuilder.factory.buildCertificationCenter({
+        certificationCenterId = databaseBuilder.factory.buildCertificationCenter({
           name: sessionData.certificationCenterName,
         }).id;
         sessionId = databaseBuilder.factory.buildSession({
@@ -206,6 +217,8 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
               domainBuilder.certification.sessionManagement.buildSession({
                 ...sessionData,
                 id: sessionId,
+                certificationCenterId,
+                firstCertificationStartedAt: new Date('2022-01-01'),
                 finalizedAt: now,
                 examinerGlobalComment,
                 hasIncident,

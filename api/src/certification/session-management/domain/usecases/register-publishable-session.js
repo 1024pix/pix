@@ -1,5 +1,5 @@
 /**
- * @typedef {import('../models/Session.js').Session} Session
+ * @typedef {import('../models/Session.ts').Session} Session
  *  @typedef {import('./index.js').JuryCertificationSummaryRepository} JuryCertificationSummaryRepository
  *  @typedef {import('./index.js').FinalizedSessionRepository} FinalizedSessionRepository
  */

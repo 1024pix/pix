@@ -172,23 +172,6 @@ export async function create({
  * @function
  * @param {object} params
  * @param {number} params.id
- * @param {string} params.address
- * @param {string} params.room
- * @param {string} params.date
- * @param {string} params.time
- * @param {string} params.examiner
- * @param {string} params.description
- * @returns {Promise<void>}
- */
-export async function updateInfo({ id, address, room, examiner, date, time, description }) {
-  const knexConn = DomainTransaction.getConnection();
-  await knexConn('sessions').where({ id }).update({ address, room, examiner, date, time, description });
-}
-
-/**
- * @function
- * @param {object} params
- * @param {number} params.id
  * @returns {Promise<number|null>} the number of deleted sessions, or null when no session was found
  */
 export async function remove({ id }) {

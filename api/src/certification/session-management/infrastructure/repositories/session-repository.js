@@ -1,21 +1,40 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { batchUpdate } from '../../../../shared/infrastructure/utils/knex-utils.js';
 import { CertificationCourse } from '../../domain/models/CertificationCourse.ts';
-import { Session } from '../../domain/models/Session.js';
+import { Session } from '../../domain/models/Session.ts';
 
 export async function get({ id }) {
   const knexConn = DomainTransaction.getConnection();
 
+  const firstCertificationStartedAt = knexConn
+    .select('first-certification-course.createdAt')
+    .from({ 'first-certification-course': 'certification-courses' })
+    .where('first-certification-course.sessionId', knexConn.ref('sessions.id'))
+    .orderBy('first-certification-course.createdAt', 'asc')
+    .limit(1);
+
   const sessionData = await knexConn
     .select({
       id: 'sessions.id',
+      certificationCenterId: 'sessions.certificationCenterId',
+      certificationCenterName: 'sessions.certificationCenter',
+      createdBy: 'sessions.createdBy',
+      address: 'sessions.address',
+      room: 'sessions.room',
+      date: 'sessions.date',
+      time: 'sessions.time',
+      examiner: 'sessions.examiner',
+      description: 'sessions.description',
+      accessCode: 'sessions.accessCode',
+      invigilatorPassword: 'sessions.invigilatorPassword',
+      version: 'sessions.version',
       finalizedAt: 'sessions.finalizedAt',
+      publishedAt: 'sessions.publishedAt',
+      assignedCertificationOfficerId: 'sessions.assignedCertificationOfficerId',
+      firstCertificationStartedAt,
       examinerGlobalComment: 'sessions.examinerGlobalComment',
       hasIncident: 'sessions.hasIncident',
       hasJoiningIssue: 'sessions.hasJoiningIssue',
-      certificationCenterName: 'sessions.certificationCenter',
-      date: 'sessions.date',
-      time: 'sessions.time',
       certificationCourseId: 'certification-courses.id',
       certificationCourseSessionId: 'certification-courses.sessionId',
       certificationCourseVersion: 'certification-courses.version',
@@ -60,6 +79,12 @@ export async function save({ session }) {
   const knexConn = DomainTransaction.getConnection();
 
   const sessionDataToUpdate = {
+    address: session.address,
+    room: session.room,
+    date: session.date,
+    time: session.time,
+    examiner: session.examiner,
+    description: session.description,
     examinerGlobalComment: session.examinerGlobalComment,
     hasIncident: session.hasIncident,
     hasJoiningIssue: session.hasJoiningIssue,
@@ -87,6 +112,34 @@ export async function save({ session }) {
     primaryKeyName: 'id',
     rows: assessmentsDataToUpdate,
   });
+}
+
+/**
+ * @param {object} params
+ * @param {Session} params.session
+ * @returns {Promise<number>}
+ */
+export async function create({ session }) {
+  const knexConn = DomainTransaction.getConnection();
+  const [{ id }] = await knexConn('sessions')
+    .insert({
+      createdBy: session.createdBy,
+      certificationCenterId: session.certificationCenterId,
+      certificationCenter: knexConn('certification-centers')
+        .select('name')
+        .where({ id: session.certificationCenterId }),
+      address: session.address,
+      room: session.room,
+      date: session.date,
+      time: session.time,
+      examiner: session.examiner,
+      description: session.description,
+      accessCode: session.accessCode,
+      invigilatorPassword: session.invigilatorPassword,
+      version: session.version,
+    })
+    .returning('id');
+  return id;
 }
 
 export async function saveCertification({ certificationCourse }) {
