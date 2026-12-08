@@ -418,17 +418,6 @@ export default function routes() {
     });
   });
 
-  this.post('/user-orga-settings', (schema, request) => {
-    const requestBody = JSON.parse(request.requestBody);
-    const userId = requestBody.data.relationships.user.data.id;
-    const organizationId = requestBody.data.relationships.organization.data.id;
-
-    const user = schema.users.find(userId);
-    const organization = schema.organizations.find(organizationId);
-
-    return schema.userOrgaSettings.create({ user, organization });
-  });
-
   this.put('/user-orga-settings/:id', (schema, request) => {
     const requestBody = JSON.parse(request.requestBody);
     const userOrgaSettingsId = request.params.id;
