@@ -1,14 +1,14 @@
 import { expect } from 'chai';
 
-import { CombinedCourseDetails } from '../../../../../src/quest/domain/models/combined-course-participations/aggregates/CombinedCourseDetails.js';
 import {
-  OrganizationLearnerParticipationStatuses,
-  OrganizationLearnerParticipationTypes,
-} from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+} from '../../../../../src/quest/domain/constants.js';
+import { CombinedCourseDetails } from '../../../../../src/quest/domain/models/combined-course-participations/aggregates/CombinedCourseDetails.js';
 import { usecases } from '../../../../../src/quest/domain/usecases/index.js';
 import { NotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Quest | Integration | Domain | Usecases | getCombinedCourseParticipationById', function () {
   it('should return participation details with given id', async function () {
@@ -19,8 +19,8 @@ describe('Quest | Integration | Domain | Usecases | getCombinedCourseParticipati
     const { id: participationId } = databaseBuilder.factory.buildOrganizationLearnerParticipation({
       organizationLearnerId,
       combinedCourseId,
-      status: OrganizationLearnerParticipationStatuses.STARTED,
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
     });
     await databaseBuilder.commit();
 

@@ -174,6 +174,42 @@ describe('Unit | API | Organization Learner', function () {
     });
   });
 
+  describe('#findByOrganizationUAI', function () {
+    it('returns the learners of the organizations with the given UAI', async function () {
+      // given
+      const uai = '0123456A';
+      const organizationLearner1 = {
+        id: 1242,
+        userId: 12,
+        firstName: 'Paul',
+        lastName: 'Henri',
+        division: '3A',
+        organizationId: 3,
+      };
+      const organizationLearner2 = {
+        id: 1243,
+        userId: 13,
+        firstName: 'Pierre',
+        lastName: 'Jacques',
+        division: '3B',
+        organizationId: 4,
+      };
+      sinon
+        .stub(usecases, 'findOrganizationLearnersByOrganizationUAI')
+        .withArgs({ uai })
+        .resolves([organizationLearner1, organizationLearner2]);
+
+      // when
+      const { organizationLearners } = await organizationLearnersApi.findByOrganizationUAI({ uai });
+
+      // then
+      expect(organizationLearners).to.deep.equal([
+        new OrganizationLearnerForCertificationResult(organizationLearner1),
+        new OrganizationLearnerForCertificationResult(organizationLearner2),
+      ]);
+    });
+  });
+
   describe('#get', function () {
     it('should return the learner corresponding to the id', async function () {
       const organizationLearner = {

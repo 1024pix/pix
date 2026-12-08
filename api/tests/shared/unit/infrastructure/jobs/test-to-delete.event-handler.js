@@ -7,6 +7,7 @@ export class TestToDeleteEventHandler extends EventHandler {
     super('test.to-delete.event-queue', TestEvent.eventName, {
       description: 'Test disabled event handler.',
       team: JobTeam.STAFF,
+      isIdempotent: true,
     });
   }
 

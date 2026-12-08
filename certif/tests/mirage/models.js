@@ -16,7 +16,7 @@ import featureToggle from './models/feature-toggle.js';
 import informationBanner from './models/information-banner.js';
 import invigilatorAuthentication from './models/invigilator-authentication.js';
 import member from './models/member.js';
-import sessionEnrolment from './models/session-enrolment.js';
+import session from './models/session.js';
 import sessionForSupervising from './models/session-for-supervising.js';
 import sessionManagement from './models/session-management.js';
 import sessionSummary from './models/session-summary.js';
@@ -41,7 +41,7 @@ export default {
   informationBanner,
   invigilatorAuthentication,
   member,
-  sessionEnrolment,
+  session,
   sessionForSupervising,
   sessionManagement,
   sessionSummary,

@@ -214,6 +214,7 @@ describe('Acceptance | Identity Access Management | Route | Admin | oidc-provide
         userInfo: {
           firstName: 'Brice',
           lastName: 'Glace',
+          email: user.email,
           externalIdentityId: 'some-user-unique-id',
         },
       });
@@ -231,7 +232,6 @@ describe('Acceptance | Identity Access Management | Route | Admin | oidc-provide
             attributes: {
               identity_provider: 'OIDC_EXAMPLE_NET',
               authentication_key: userAuthenticationKey,
-              email: user.email,
             },
           },
         },
@@ -304,6 +304,7 @@ describe('Acceptance | Identity Access Management | Route | Admin | oidc-provide
           userInfo: {
             firstName: 'Brice',
             lastName: 'Glace',
+            email: user.email,
             externalIdentityId: 'some-user-unique-id',
           },
         });
@@ -321,7 +322,6 @@ describe('Acceptance | Identity Access Management | Route | Admin | oidc-provide
               attributes: {
                 identity_provider: 'OIDC_EXAMPLE_NET-ADMIN',
                 authentication_key: userAuthenticationKey,
-                email: user.email,
               },
             },
           },

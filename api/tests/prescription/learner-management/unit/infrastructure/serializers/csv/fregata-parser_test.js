@@ -6,7 +6,7 @@ import { FregataHeader } from '../../../../../../../src/prescription/learner-man
 import { FregataParser } from '../../../../../../../src/prescription/learner-management/infrastructure/serializers/csv/parsers/fregata-parser.js';
 import { CsvImportError } from '../../../../../../../src/shared/domain/errors.js';
 import { getI18n } from '../../../../../../../src/shared/infrastructure/i18n/i18n.js';
-import { catchErr } from '../../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../../tooling/test-utils/error.ts';
 
 const i18n = getI18n();
 

@@ -6,7 +6,7 @@ import { getPresentationSteps } from '../../../../../../src/prescription/campaig
 import { ArchivedCampaignError } from '../../../../../../src/prescription/shared/domain/errors.js';
 import { CampaignCodeError, UserNotAuthorizedToAccessEntityError } from '../../../../../../src/shared/domain/errors.js';
 import { FRENCH_SPOKEN } from '../../../../../../src/shared/domain/services/locale-service.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Domain | Use Cases | get-presentation-steps', function () {
   let badgeRepository;

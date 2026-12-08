@@ -17,7 +17,7 @@ import { chatRepository, promptRepository } from '../../../../../src/llm/infrast
 import { LLMResponseHandler } from '../../../../../src/llm/infrastructure/streaming/llm-response-handler.js';
 import { redisMutex } from '../../../../../src/shared/infrastructure/mutex/RedisMutex.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 import { waitForStreamFinalizationToBeDone } from '../../../../tooling/test-utils/wait.js';
 
 describe('LLM | Integration | Domain | UseCases | prompt-chat', function () {

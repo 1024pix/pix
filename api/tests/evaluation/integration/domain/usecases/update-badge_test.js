@@ -4,7 +4,7 @@ import { Badge } from '../../../../../src/evaluation/domain/models/Badge.js';
 import { updateBadge } from '../../../../../src/evaluation/domain/usecases/update-badge.js';
 import * as badgeRepository from '../../../../../src/evaluation/infrastructure/repositories/badge-repository.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | UseCases | create-badge', function () {
   let targetProfileId;

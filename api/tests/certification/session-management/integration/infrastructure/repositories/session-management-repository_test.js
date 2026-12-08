@@ -5,7 +5,7 @@ import * as sessionManagementRepository from '../../../../../../src/certificatio
 import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | SessionManagement | Integration | Infrastructure | Repository | session-management', function () {
   describe('#get', function () {

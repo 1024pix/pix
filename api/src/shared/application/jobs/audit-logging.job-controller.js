@@ -8,6 +8,8 @@ export class AuditLoggingJobController extends JobController {
       description:
         "Envoie au service d'audit (audit-logger) les événements d'actions sensibles réalisées sur des utilisateurs (anonymisation, changement d'email, suppression de participations…), un événement par utilisateur ciblé.",
       team: JobTeam.ACCES,
+      isIdempotent: false,
+      idempotencyDebt: "Chaque exécution renvoie les événements au service d'audit, qui les enregistre à nouveau.",
     });
   }
 

@@ -9,7 +9,7 @@ import {
   handleV2CertificationScoring,
 } from '../../../../../../../src/certification/evaluation/domain/services/scoring/scoring-v2.js';
 import { CertificationAssessment } from '../../../../../../../src/certification/session-management/domain/models/CertificationAssessment.js';
-import { ABORT_REASONS } from '../../../../../../../src/certification/shared/domain/constants/abort-reasons.js';
+import { ABORT_REASONS } from '../../../../../../../src/certification/shared/domain/constants.js';
 import { CertificationCandidateNotFoundError } from '../../../../../../../src/certification/shared/domain/errors.js';
 import { AutoJuryCommentKeys } from '../../../../../../../src/certification/shared/domain/models/JuryComment.js';
 import * as scoringService from '../../../../../../../src/evaluation/domain/services/scoring/scoring-service.js';
@@ -17,7 +17,7 @@ import CertificationCancelled from '../../../../../../../src/shared/domain/event
 import { Assessment } from '../../../../../../../src/shared/domain/models/Assessment.js';
 import { AssessmentResult, status } from '../../../../../../../src/shared/domain/models/AssessmentResult.js';
 import { domainBuilder } from '../../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../../tooling/test-utils/error.ts';
 
 function _buildUserCompetence(competence, pixScore, estimatedLevel) {
   return domainBuilder.buildUserCompetence({ ...competence, estimatedLevel, pixScore });

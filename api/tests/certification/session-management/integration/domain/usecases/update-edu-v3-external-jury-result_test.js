@@ -8,7 +8,7 @@ import { Frameworks } from '../../../../../../src/certification/shared/domain/mo
 import { featureToggles } from '../../../../../../src/shared/infrastructure/feature-toggles/index.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Session Management | Integration | Domain | UseCase | Update Edu v3 External Jury result', function () {
   context('when certification is does not exist', function () {

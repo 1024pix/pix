@@ -10,7 +10,7 @@ import {
 import { superviseSession } from '../../../../../../src/certification/session-management/domain/usecases/supervise-session.js';
 import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr, preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.js';
+import { catchErr, preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | SessionManagement | Unit | UseCase | supervise-session', function () {
   let invigilatorAccessRepository, certificationCenterAccessRepository, sessionAuthorizationInfoRepository;

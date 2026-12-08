@@ -7,7 +7,7 @@ import { databaseBuilder, knex } from '../../../tooling/databases.js';
 
 const currentDirectory = url.fileURLToPath(new URL('.', import.meta.url));
 import { AttachCertificationCentersToOrganizationsScript } from '../../../../src/organizational-entities/scripts/attach-certification-centers-to-organizations.js';
-import { catchErr } from '../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../tooling/test-utils/error.ts';
 
 describe('Integration | Organizational Entities | Scripts | Attach certification centers to organizations', function () {
   it('parses CSV file correctly', async function () {

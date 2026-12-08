@@ -5,7 +5,7 @@ import { PassageStartedEvent } from '../../../../../src/devcomp/domain/models/pa
 import * as passageEventRepository from '../../../../../src/devcomp/infrastructure/repositories/passage-event-repository.js';
 import { DomainError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | DevComp | Repositories | PassageEventRepository', function () {
   describe('#record', function () {

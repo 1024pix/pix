@@ -7,7 +7,7 @@ import { User } from '../../../../../src/profile/domain/models/User.js';
 import { usecases } from '../../../../../src/profile/domain/usecases/index.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
 import { buildAttestationUserDetail } from '../../../../tooling/domain-builder/factory/index.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Profile | Integration | Domain | get-shared-attestations-user-detail-by-organization-id', function () {
   const now = new Date('2022-12-25');

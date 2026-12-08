@@ -29,7 +29,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
 
     const model = {
       campaignParticipationOverviews: [],
-      campaignParticipations: [],
+      combinedCourseParticipationsForExploreIA: [],
       scorecards: [],
     };
 
@@ -56,7 +56,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
 
     const model = {
       campaignParticipationOverviews: [],
-      campaignParticipations: [],
+      combinedCourseParticipationsForExploreIA: [],
       scorecards: [],
     };
 
@@ -93,7 +93,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
       });
       const model = {
         campaignParticipationOverviews: [campaignParticipationOverview],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards: [],
       };
 
@@ -109,7 +109,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
       // given
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards: [],
       };
 
@@ -142,7 +142,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
       const scorecard = { isNotStarted: true };
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards: [scorecard],
       };
 
@@ -160,7 +160,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
       // given
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards: [],
       };
 
@@ -168,6 +168,9 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
       const screen = await render(<template><Content @model={{model}} /></template>);
 
       // then
+      assert
+        .dom(screen.queryByRole('link', { name: t('pages.dashboard.recommended-competences.extra-information') }))
+        .doesNotExist();
       assert
         .dom(screen.queryByRole('heading', { name: t('pages.dashboard.recommended-competences.title') }))
         .doesNotExist();
@@ -188,7 +191,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
       ];
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards,
       };
 
@@ -224,7 +227,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
       const scorecard = { isImprovable: true };
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards: [scorecard],
       };
 
@@ -239,7 +242,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
       // given
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards: [],
       };
 
@@ -262,7 +265,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
       ];
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards,
       };
 
@@ -306,7 +309,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
       const scorecard = { isStarted: true };
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards: [scorecard],
       };
 
@@ -321,7 +324,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
       // given
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards: [],
       };
 
@@ -346,7 +349,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
       ];
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards,
       };
 
@@ -377,18 +380,15 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
       stubCurrentUserService(
         this.owner,
         {
-          firstName: 'Banana',
-          lastName: 'Split',
-          email: 'banana.split@example.net',
-          hasSeenNewDashboardInfo: false,
           profile: { pixScore },
+          hasSeenNewDashboardInfo: false,
         },
         { withStoreStubbed: false },
       );
 
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards: [],
       };
 
@@ -404,18 +404,15 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
       stubCurrentUserService(
         this.owner,
         {
-          firstName: 'Banana',
-          lastName: 'Split',
-          email: 'banana.split@example.net',
-          hasSeenNewDashboardInfo: true,
           profile: { pixScore },
+          hasSeenNewDashboardInfo: true,
         },
         { withStoreStubbed: false },
       );
 
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards: [],
       };
 
@@ -423,9 +420,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
       const screen = await render(<template><Content @model={{model}} /></template>);
 
       // then
-      assert
-        .dom(screen.queryByRole('heading', { name: 'Bonjour Banana, découvrez votre tableau de bord.' }))
-        .doesNotExist();
+      assert.dom(screen.queryByRole('heading', { name: 'Bonjour, découvrez votre tableau de bord.' })).doesNotExist();
     });
 
     test('should display link on new dashboard banner when domain is pix.fr', async function (assert) {
@@ -447,7 +442,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
 
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards: [],
       };
 
@@ -462,6 +457,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
 
     test('should hide link on new dashboard banner when domain is pix.org', async function (assert) {
       // given
+      sinon.stub(this.owner.lookup('service:currentDomain'), 'getExtension').returns('org');
       stubCurrentUserService(
         this.owner,
         {
@@ -476,7 +472,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
 
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards: [],
       };
 
@@ -486,6 +482,56 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
       // then
       assert.dom(screen.getByRole('heading', { name: 'Bonjour, découvrez votre tableau de bord.' })).exists();
       assert.dom(screen.queryByRole('link', { name: t('pages.dashboard.presentation.link.text') })).doesNotExist();
+    });
+  });
+
+  module('exploreIA info rendering', function () {
+    test('should display ExploreIA info on dashboard if user has exploreIA participations', async function (assert) {
+      // given
+      const currentUser = stubCurrentUserService(
+        this.owner,
+        {
+          profile: { pixScore },
+        },
+        { withStoreStubbed: false },
+      );
+      currentUser.user.hasSeenNewDashboardInfo = true;
+
+      const model = {
+        campaignParticipationOverviews: [],
+        combinedCourseParticipationsForExploreIA: [Symbol('exploreIAParticipation')],
+        scorecards: [],
+      };
+
+      // when
+      const screen = await render(<template><Content @model={{model}} /></template>);
+
+      // then
+      assert.true(screen.getAllByText('Bonjour Explore IA').length > 0);
+    });
+
+    test('should not display ExploreIA info on dashboard if user has no exploreIA participations', async function (assert) {
+      // given
+      const currentUser = stubCurrentUserService(
+        this.owner,
+        {
+          profile: { pixScore },
+        },
+        { withStoreStubbed: false },
+      );
+      currentUser.user.hasSeenNewDashboardInfo = true;
+
+      const model = {
+        campaignParticipationOverviews: [],
+        combinedCourseParticipationsForExploreIA: [],
+        scorecards: [],
+      };
+
+      // when
+      const screen = await render(<template><Content @model={{model}} /></template>);
+
+      // then
+      assert.dom(screen.queryByText('Bonjour Explore IA')).doesNotExist();
     });
   });
 
@@ -506,7 +552,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
 
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards: [],
       };
 
@@ -535,7 +581,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
 
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards: [
           { id: '1', index: '1.1', isStarted: true },
           { id: '2', index: '1.2', isStarted: true },
@@ -572,7 +618,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
 
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards: [],
       };
 
@@ -603,7 +649,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
 
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards: [],
       };
 
@@ -630,7 +676,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
 
       const model = {
         campaignParticipationOverviews: [],
-        campaignParticipations: [],
+        combinedCourseParticipationsForExploreIA: [],
         scorecards: [],
       };
 

@@ -124,7 +124,7 @@ import t from 'ember-intl/helpers/t';
 
     <div class='session-details-buttons'>
       {{#if @controller.sessionHasStartedCertification}}
-        {{#if @controller.sessionManagement.isFinalized}}
+        {{#if @controller.session.isFinalized}}
           <p class='session-details-row__session-finalized-warning'>
             {{t 'pages.sessions.detail.parameters.finalization-info'}}
           </p>

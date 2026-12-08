@@ -4,7 +4,7 @@ import * as complementaryCertificationForTargetProfileAttachmentRepository from 
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Repository | complementary-certification-for-target-profile-attachment-repository', function () {
   describe('#getById', function () {

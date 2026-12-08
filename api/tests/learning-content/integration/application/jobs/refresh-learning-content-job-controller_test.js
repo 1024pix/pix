@@ -3,7 +3,7 @@ import nock from 'nock';
 
 import { RefreshLearningContentJobController } from '../../../../../src/learning-content/application/jobs/refresh-learning-content-job-controller.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Learning Content | Integration | Application | Jobs | Refresh', function () {
   let controller;

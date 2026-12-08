@@ -10,6 +10,7 @@ export class ReplicationJobController extends JobController {
       description:
         "Exécute, à la demande de l'API Maddo, une réplication nommée de données de l'entrepôt (datawarehouse) vers le datamart. Tourne sur le worker du groupe maddo.",
       team: JobTeam.ACCES,
+      isIdempotent: true,
       jobGroup: JobGroup.MADDO,
     });
   }

@@ -21,6 +21,7 @@ export class CpfExportBuilderJobController extends JobController {
       description:
         "Génère le fichier XML compressé des résultats de certification d'un lot planifié par CpfExportPlannerJob, le dépose sur le stockage objet et marque les certifications comme exportées vers le CPF (Compte personnel de formation).",
       team: JobTeam.CERTIFICATION,
+      isIdempotent: true,
     });
   }
 

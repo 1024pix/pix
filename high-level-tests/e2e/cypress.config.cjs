@@ -5,7 +5,6 @@ const browserify = require("@cypress/browserify-preprocessor");
 const {
   preprendTransformerToOptions,
 } = require("@badeball/cypress-cucumber-preprocessor/browserify");
-const cypressSplit = require("cypress-split");
 
 const SEQUENCE_RESTART_AT_NUMBER = 10000000;
 
@@ -13,8 +12,6 @@ async function setupNodeEvents(cypressOn, config) {
   config.env.AUTH_SECRET = process.env.AUTH_SECRET;
 
   const on = require("cypress-on-fix")(cypressOn);
-
-  cypressSplit(on, config);
 
   await preprocessor.addCucumberPreprocessorPlugin(on, config);
   on(
@@ -57,11 +54,6 @@ async function setupNodeEvents(cypressOn, config) {
           });
           return Promise.all(sequenceUpdatePromises);
         });
-    },
-    log(message) {
-      console.log(message);
-
-      return null;
     },
   });
 

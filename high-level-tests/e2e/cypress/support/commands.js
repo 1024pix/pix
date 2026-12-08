@@ -66,34 +66,6 @@ Cypress.Commands.add('loginExternalPlatformForTheFirstTime', () => {
   });
 });
 
-Cypress.Commands.add('loginExternalPlatformForTheSecondTime', () => {
-  cy.intercept('/api/users/me').as('getCurrentUser');
-  signToken(
-    {
-      user_id: 1,
-      source: 'external',
-      aud: Cypress.env('APP_URL'),
-    },
-    { expiresIn: '1h', header: { typ: 'at+jwt' } }
-  ).then((token) => {
-    cy.visitMonPix(`/connexion/gar#${token}`);
-  });
-  cy.wait(['@getCurrentUser']);
-});
-
-Cypress.Commands.add('loginWithAlmostExpiredToken', () => {
-  cy.intercept('/api/users/me').as('getCurrentUser');
-  signToken({
-    user_id: 1,
-    aud: Cypress.env('APP_URL'),
-  }, {
-    expiresIn: '4s', header: { typ: 'at+jwt' },
-  }).then((token) => {
-    cy.visitMonPix(`/connexion/gar#${token}`);
-  });
-  cy.wait(['@getCurrentUser']);
-});
-
 Cypress.Commands.add('visitMonPix', (url) => {
   return cy.visit(url, { app: 'default' });
 });
@@ -114,26 +86,3 @@ Cypress.Commands.overwrite('visit', (originalFn, url, options) => {
 
   return originalFn(url, options);
 });
-
-Cypress.Commands.add('checkA11yAndShowViolations', ({ context = {}, options = {}, url, skipFailures = false }) => {
-  const logViolations = (violations) => {
-    cy.task(
-      'log',
-      `${violations.length} accessibility violation${violations.length === 1 ? '' : 's'} ${violations.length === 1 ? 'was' : 'were'} detected on ${url}`
-    )
-
-    const violationData = violations.map(
-      ({ id, impact, description, nodes, help, helpUrl }) => ({
-        id,
-        impact,
-        description,
-        help,
-        helpUrl,
-        nodes: nodes.map(({ target }) => target).join(','),
-      })
-    )
-    cy.task('log', violationData)
-  }
-
-  return cy.checkA11y(context, options, logViolations, skipFailures);
-})

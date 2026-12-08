@@ -6,7 +6,7 @@ import sinon from 'sinon';
 
 import { logger as defaultLogger } from '../../../../../../src/shared/infrastructure/utils/logger.js';
 import { createZipStream } from '../../../../../../src/shared/infrastructure/utils/zip/create-zip-stream.ts';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Shared | Unit | Utils | Zip | create zip stream', function () {
   let logger, dependencies, callbackFnc, callbackArgs;

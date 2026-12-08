@@ -4,7 +4,7 @@ import type { Knex } from 'knex';
 import { executeInTransaction } from '../../../../../src/certification/scripts/tooling/transaction.ts';
 import { DomainTransaction } from '../../../../../src/shared/domain/DomainTransaction.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Scripts | Integration | Tooling | Transaction', function () {
   const knexConn = knex as Knex;
@@ -56,10 +56,10 @@ describe('Certification | Scripts | Integration | Tooling | Transaction', functi
         const expectedError = new Error('Boom');
 
         // when
-        const error = (await catchErr(executeInTransaction)({ dryRun: false }, async () => {
+        const error = await catchErr(executeInTransaction)({ dryRun: false }, async () => {
           await renameUser();
           throw expectedError;
-        })) as Error;
+        });
 
         // then
         expect(error).to.equal(expectedError);
@@ -73,14 +73,14 @@ describe('Certification | Scripts | Integration | Tooling | Transaction', functi
         let hasBeenCalled = false;
 
         // when
-        const error = (await catchErr(() =>
+        const error = await catchErr(() =>
           DomainTransaction.execute(() =>
             executeInTransaction({ dryRun: true }, () => {
               hasBeenCalled = true;
               return Promise.resolve();
             }),
           ),
-        )()) as Error;
+        )();
 
         // then
         expect(error).to.be.instanceOf(Error);

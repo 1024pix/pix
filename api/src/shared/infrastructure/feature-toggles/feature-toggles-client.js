@@ -3,6 +3,8 @@ import Joi from 'joi';
 import { getTopic } from '../pubsub.js';
 import { child } from '../utils/logger.js';
 
+const CONFIG_KEY = '_config';
+
 const logger = child('feature-toggles', { event: 'feature-toggles' });
 
 const ConfigSchema = Joi.object().pattern(
@@ -14,6 +16,7 @@ const ConfigSchema = Joi.object().pattern(
     devDefaultValues: Joi.object({
       test: Joi.any().optional(),
       reviewApp: Joi.any().optional(),
+      development: Joi.any().optional(),
     }).optional(),
     tags: Joi.array().items(Joi.string()),
   }),
@@ -38,7 +41,7 @@ export class FeatureTogglesClient {
   /**
    * Create a feature toggles client.
    * @param {KeyValueStorage} storage - A KeyValueStorage instance.
-   * @param {'test' | 'reviewApp'} [environment] - environment (test or reviewApp)
+   * @param {'test' | 'reviewApp' | 'development'} [environment] - environment (test, reviewApp or development)
    * @param {import('../pubsub.js').Topic} topic - PubSub topic object
    */
   constructor(storage, environment, topic = getTopic('feature-toggles')) {
@@ -58,21 +61,22 @@ export class FeatureTogglesClient {
     Joi.assert(config, ConfigSchema);
     this.config = config;
 
-    const currentStoredKeys = await this.storage.keys('*');
-    for (const key of currentStoredKeys) {
+    const previousConfig = (await this.storage.get(CONFIG_KEY)) ?? {};
+    for (const key of Object.keys(previousConfig)) {
       if (!this.config[key]) {
         await this.storage.delete(key);
       }
     }
 
     for (const [key, featureToggle] of Object.entries(this.config)) {
-      if (!currentStoredKeys.includes(key)) {
+      const currentValue = await this.storage.get(key);
+      if (currentValue == null) {
         const defaultValue = this.#getFeatureToggleDefaultValue(featureToggle);
         await this.storage.save({ key, value: defaultValue });
       }
     }
 
-    await this.storage.save({ key: '_config', value: this.config });
+    await this.storage.save({ key: CONFIG_KEY, value: this.config });
 
     this.#topic.subscribe(async (message) => this.#onMessage(message));
 
@@ -171,15 +175,7 @@ export class FeatureTogglesClient {
   }
 
   #getFeatureToggleDefaultValue(featureToggle) {
-    if (this.environment === 'test' && featureToggle.devDefaultValues?.test !== undefined) {
-      return featureToggle.devDefaultValues.test;
-    }
-
-    if (this.environment === 'reviewApp' && featureToggle.devDefaultValues?.reviewApp !== undefined) {
-      return featureToggle.devDefaultValues.reviewApp;
-    }
-
-    return featureToggle.defaultValue;
+    return featureToggle.devDefaultValues?.[this.environment] ?? featureToggle.defaultValue;
   }
 
   /**

@@ -10,6 +10,7 @@ export class AnonymizeCertificationCenterMembershipEventHandler extends EventHan
       description:
         "À l'anonymisation d'un utilisateur, généralise la date de dernier accès de ses rattachements à des centres de certification et les désactive.",
       team: JobTeam.ACQUISITION,
+      isIdempotent: true,
     });
   }
 

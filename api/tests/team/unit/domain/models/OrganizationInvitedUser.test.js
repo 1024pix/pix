@@ -4,7 +4,7 @@ import { AlreadyExistingMembershipError, NotFoundError } from '../../../../../sr
 import { AlreadyAcceptedOrCancelledInvitationError } from '../../../../../src/team/domain/errors.js';
 import { OrganizationInvitedUser } from '../../../../../src/team/domain/models/OrganizationInvitedUser.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Team | Domain | Model | OrganizationInvitedUser', function () {
   describe('#acceptInvitation', function () {

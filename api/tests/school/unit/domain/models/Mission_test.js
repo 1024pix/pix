@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { Activity } from '../../../../../src/school/domain/models/Activity.js';
 import { ActivityInfo } from '../../../../../src/school/domain/models/ActivityInfo.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErrSync } from '../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Domain | School', function () {
   describe('#getChallengeId', function () {

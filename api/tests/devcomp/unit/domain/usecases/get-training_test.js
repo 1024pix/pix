@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { getTraining } from '../../../../../src/devcomp/domain/usecases/get-training.js';
 import { NotFoundError } from '../../../../../src/shared/domain/errors.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Devcomp | Domain | UseCases | get-training', function () {
   let trainingRepository;

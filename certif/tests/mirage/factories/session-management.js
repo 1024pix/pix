@@ -1,5 +1,5 @@
 import { Factory } from 'miragejs';
-import { CREATED } from 'pix-certif/models/session-management';
+import { CREATED } from 'pix-certif/models/session';
 
 export default Factory.extend({
   status() {

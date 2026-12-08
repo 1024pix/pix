@@ -1,7 +1,7 @@
 /**
  * @typedef {import('./CalibratedChallenge.js').CalibratedChallenge} CalibratedChallenge
  * @typedef {import('../../../../evaluation/domain/models/Answer.js').Answer} Answer
- * @typedef {import('./FlashAssessmentAlgorithm.js').FlashAssessmentAlgorithm} FlashAssessmentAlgorithm
+ * @typedef {import('../../../../irt-engine/domain/models/FlashAssessmentAlgorithm.ts').FlashAssessmentAlgorithm} FlashAssessmentAlgorithm
  * @typedef {import('./V3CertificationScoring.js').V3CertificationScoring} V3CertificationScoring
  * @typedef {import('../../../shared/domain/models/CompetenceMark.js').CompetenceMark} CompetenceMark
  */

@@ -29,6 +29,7 @@ describe('Acceptance | Shared | Application | Controller | feature-toggle', func
             'is-self-account-deletion-enabled': true,
             'is-text-to-speech-button-enabled': true,
             'is-pix-plus-candidate-a11y-enabled': false,
+            'is-candidate-edition-enabled': true,
             'are-module-short-id-urls-enabled': false,
             'are-combined-courses-enabled': true,
             'is-session-logout-enabled': false,

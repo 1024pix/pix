@@ -1,21 +1,27 @@
 import { setupTest } from 'ember-qunit';
+import ENV from 'pix-orga/config/environment';
 import { module, test } from 'qunit';
+import sinon from 'sinon';
 
 module('Unit | Adapters | organization-place-statistic', function (hooks) {
   setupTest(hooks);
 
-  module('#urlForQueryRecord', function () {
-    test('should build update url from organization-place-statistic wit organizationId', async function (assert) {
+  module('#queryRecord', function () {
+    test('should request the organization place statistics endpoint and strip organizationId from the query', async function (assert) {
       // given
       const adapter = this.owner.lookup('adapter:organization-place-statistic');
-
-      const organizationId = 777;
+      const ajaxStub = sinon.stub(adapter, 'ajax').resolves();
+      const query = { organizationId: '777' };
 
       // when
-      const url = await adapter.urlForQueryRecord({ organizationId });
+      await adapter.queryRecord(null, { modelName: 'organization-place-statistic' }, query);
 
       // then
-      assert.true(url.endsWith(`/organizations/${organizationId}/place-statistics`));
+      const [url, method, options] = ajaxStub.firstCall.args;
+      assert.strictEqual(url, `${ENV.APP.API_HOST}/api/organizations/777/place-statistics`);
+      assert.strictEqual(method, 'GET');
+      assert.deepEqual(options, { data: {} });
+      assert.deepEqual(query, { organizationId: '777' });
     });
   });
 });

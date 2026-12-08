@@ -54,8 +54,23 @@ describe('LLM | Unit | Domain | Models | Configuration', function () {
           hasAttachment: true,
           attachmentName: 'some-attachment-name',
           attachmentContext: 'some-attachment-context',
+          checkAttachmentExtension: false,
           context: 'modulix',
         });
+      });
+
+      it('returns true for checkAttachmentExtension when attachment has checkExtension set to true', function () {
+        // given
+        const configuration = new Configuration({
+          attachment: {
+            name: 'some-attachment-name',
+            context: 'some-attachment-context',
+            checkExtension: true,
+          },
+        });
+
+        // then
+        expect(configuration.checkAttachmentExtension).to.be.true;
       });
     });
 
@@ -76,6 +91,7 @@ describe('LLM | Unit | Domain | Models | Configuration', function () {
           hasAttachment: false,
           attachmentName: undefined,
           attachmentContext: undefined,
+          checkAttachmentExtension: false,
           context: undefined,
         });
       });

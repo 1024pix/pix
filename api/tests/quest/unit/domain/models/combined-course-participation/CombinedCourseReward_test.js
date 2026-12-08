@@ -1,13 +1,13 @@
 import { expect } from 'chai';
 
 import {
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+} from '../../../../../../src/quest/domain/constants.js';
+import {
   CombinedCourseReward,
   CombinedCourseRewardStatuses,
 } from '../../../../../../src/quest/domain/models/combined-course-participations/aggregates/CombinedCourseReward.js';
-import {
-  OrganizationLearnerParticipationStatuses,
-  OrganizationLearnerParticipationTypes,
-} from '../../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Quest | Unit | Domain | Models | CombinedCourseReward', function () {
@@ -109,8 +109,8 @@ describe('Quest | Unit | Domain | Models | CombinedCourseReward', function () {
       combinedCourseDetails.setDataAndGenerateItems({
         dataForQuest,
         participation: domainBuilder.buildOrganizationLearnerParticipation({
-          status: OrganizationLearnerParticipationStatuses.STARTED,
-          type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
+          type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
         }),
       });
 
@@ -139,8 +139,8 @@ describe('Quest | Unit | Domain | Models | CombinedCourseReward', function () {
       combinedCourseDetails.setDataAndGenerateItems({
         dataForQuest,
         participation: domainBuilder.buildOrganizationLearnerParticipation({
-          status: OrganizationLearnerParticipationStatuses.STARTED,
-          type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
+          type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
         }),
       });
 
@@ -169,8 +169,8 @@ describe('Quest | Unit | Domain | Models | CombinedCourseReward', function () {
       combinedCourseDetails.setDataAndGenerateItems({
         dataForQuest,
         participation: domainBuilder.buildOrganizationLearnerParticipation({
-          status: OrganizationLearnerParticipationStatuses.COMPLETED,
-          type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
+          type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
         }),
       });
 
@@ -199,8 +199,8 @@ describe('Quest | Unit | Domain | Models | CombinedCourseReward', function () {
       combinedCourseDetails.setDataAndGenerateItems({
         dataForQuest,
         participation: domainBuilder.buildOrganizationLearnerParticipation({
-          status: OrganizationLearnerParticipationStatuses.COMPLETED,
-          type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
+          type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
         }),
       });
 

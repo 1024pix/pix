@@ -2021,7 +2021,10 @@
         "direction": "Een enkel antwoord selecteren"
       },
       "qcuDiscovery": {
-        "direction": "Selecteer het antwoord dat je het meest passend lijkt."
+        "direction": "Selecteer het antwoord dat je het meest passend lijkt.",
+        "proposals": {
+          "neutral": "Ik weet het niet"
+        }
       },
       "qrocm": {
         "direction": "Vul {count, plural, =1 {het veld} other {de velden}} in."

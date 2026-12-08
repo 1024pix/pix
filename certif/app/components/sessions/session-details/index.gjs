@@ -3,7 +3,7 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { t } from 'ember-intl';
-import { CREATED, FINALIZED, PROCESSED, TO_FINALIZE } from 'pix-certif/models/session-management';
+import { CREATED, FINALIZED, PROCESSED, TO_FINALIZE } from 'pix-certif/models/session';
 
 import SessionDetailsCleaResultsDownload from './clea-results-download';
 import SessionDetailsControlsLinks from './controls-links';
@@ -22,7 +22,7 @@ export default class SessionDetails extends Component {
   async fetchInvigilatorKit() {
     try {
       const token = this.session.data.authenticated.access_token;
-      await this.fileSaver.save({ url: this.args.model.sessionManagement.urlToDownloadInvigilatorKitPdf, token });
+      await this.fileSaver.save({ url: this.args.model.session.urlToDownloadInvigilatorKitPdf, token });
     } catch {
       this.pixToast.sendErrorNotification({ message: this.intl.t('common.api-error-messages.internal-server-error') });
     }
@@ -39,7 +39,7 @@ export default class SessionDetails extends Component {
   }
 
   get sessionStatusLabel() {
-    const status = this.args.model.sessionManagement.status;
+    const status = this.args.model.session.status;
     if (status === FINALIZED) return this.intl.t(`pages.sessions.detail.status.${FINALIZED}`);
     if (status === TO_FINALIZE) return this.intl.t(`pages.sessions.detail.status.${TO_FINALIZE}`);
     if (status === PROCESSED) return this.intl.t(`pages.sessions.detail.status.${PROCESSED}`);
@@ -47,11 +47,11 @@ export default class SessionDetails extends Component {
   }
 
   get sessionStatusVariant() {
-    const status = this.args.model.sessionManagement.status;
-    if (status === FINALIZED) return 'tertiary';
+    const status = this.args.model.session.status;
+    if (status === FINALIZED) return 'success';
     if (status === TO_FINALIZE) return 'error';
-    if (status === PROCESSED) return 'secondary';
-    return 'success';
+    if (status === PROCESSED) return 'success-light';
+    return 'tertiary';
   }
 
   get certificationCandidatesCount() {
@@ -73,7 +73,7 @@ export default class SessionDetails extends Component {
   }
 
   get urlToDownloadSessionIssueReportSheet() {
-    if (this.args.model.sessionManagement.version === 3) {
+    if (this.args.model.session.version === 3) {
       return this.url.urlToDownloadSessionV3IssueReportSheet;
     }
     return this.url.urlToDownloadSessionIssueReportSheet;
@@ -96,8 +96,8 @@ export default class SessionDetails extends Component {
       @sessionStatusVariant={{this.sessionStatusVariant}}
     />
 
-    {{#if @model.sessionManagement.shouldDisplayCleaResultDownloadSection}}
-      <SessionDetailsCleaResultsDownload @sessionId={{@model.sessionManagement.id}} />
+    {{#if @model.session.hasSomeCleaAcquired}}
+      <SessionDetailsCleaResultsDownload @sessionId={{@model.session.id}} />
     {{/if}}
 
     <div class='session-details__controls'>

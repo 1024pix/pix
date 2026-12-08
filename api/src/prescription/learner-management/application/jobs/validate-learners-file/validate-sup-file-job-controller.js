@@ -15,6 +15,9 @@ class ValidateSupFileJobController extends JobController {
       description:
         "Valide le fichier SUP déposé pour un import d'organisation et, s'il est valide, planifie son import par ImportFromSupJob.",
       team: JobTeam.PRESCRIPTION,
+      isIdempotent: false,
+      idempotencyDebt:
+        "Chaque exécution planifie un nouvel ImportFromSupJob pour le même import et réécrit la date de mise à jour de l'import.",
     });
     this.#logger = logger;
   }

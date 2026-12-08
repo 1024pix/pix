@@ -1,6 +1,7 @@
 import { visit } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
 import { setupIntl } from 'ember-intl/test-support';
+import { pollTaskFor } from 'ember-lifeline/test-support';
 import { setupApplicationTest } from 'ember-qunit';
 import ENV from 'pix-orga/config/environment';
 import PlausibleAdapter from 'pix-orga/metrics-adapters/plausible-adapter';
@@ -178,6 +179,28 @@ module('Application', function (hooks) {
 
       // when
       const screen = await visit(`/`);
+
+      // then
+      assert.dom(screen.getByRole('alert')).exists();
+    });
+  });
+
+  module('When an information banner is published after the first load', function () {
+    test('it should display it on the next poll', async function (assert) {
+      // given
+      const informationBanner = server.create('information-banner', 'withoutBanners', { id: 'pix-orga-local' });
+      const screen = await visit(`/`);
+      assert.dom(screen.queryByRole('alert')).doesNotExist();
+
+      const banner = server.create('banner', {
+        id: 'pix-orga-local:1',
+        severity: 'info',
+        message: '[en]some text[/en][fr]du texte[/fr]',
+      });
+      informationBanner.update({ banners: [banner] });
+
+      // when
+      await pollTaskFor(this.owner.lookup('service:banner-polling').pollToken);
 
       // then
       assert.dom(screen.getByRole('alert')).exists();

@@ -8,6 +8,14 @@ import { buildComplementaryCertification } from './build-complementary-certifica
 import { buildComplementaryCertificationBadge } from './build-complementary-certification-badge.js';
 import { buildComplementaryCertificationCourse } from './build-complementary-certification-course.js';
 
+/**
+ * @param {object} params
+ * @param {number} [params.id]
+ * @param {number} [params.complementaryCertificationCourseId]
+ * @param {number} [params.complementaryCertificationBadgeId]
+ * @param {string} [params.source]
+ * @param {boolean} [params.acquired]
+ */
 const buildComplementaryCertificationCourseResult = function ({
   id,
   complementaryCertificationCourseId,

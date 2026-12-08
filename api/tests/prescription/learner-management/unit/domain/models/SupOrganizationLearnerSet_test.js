@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { SupOrganizationLearnerSet } from '../../../../../../src/prescription/learner-management/domain/models/SupOrganizationLearnerSet.js';
 import { DomainError, EntityValidationError } from '../../../../../../src/shared/domain/errors.js';
 import { getI18n } from '../../../../../../src/shared/infrastructure/i18n/i18n.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Models | SupOrganizationLearnerSet', function () {
   let i18n, learnerSet;

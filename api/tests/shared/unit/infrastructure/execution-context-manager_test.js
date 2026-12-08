@@ -25,6 +25,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
               request: { headers: { 'x-request-id': 'myRequestId' }, auth: { credentials: { userId: 123 } } },
               scriptId: 'efcde830-e562-41d6-a721-4157ba9a9b02',
               jobId: 'myJobId',
+              handlerName: 'MyJob',
+              team: 'myTeam',
               default_request_id: 'fallbackRequestId',
             };
             const correlationContext = await executeInContext(context, () => getCorrelationInfo(), EXECUTORS.JOB);
@@ -34,6 +36,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
               request_id: null,
               scriptId: 'efcde830-e562-41d6-a721-4157ba9a9b02',
               jobId: 'myJobId',
+              handlerName: 'MyJob',
+              team: 'myTeam',
               [CORRELATION_METADATA]: null,
             });
           });
@@ -43,6 +47,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
               request: { headers: { 'x-request-id': 'myRequestId' }, auth: { credentials: { userId: 123 } } },
               scriptId: 'efcde830-e562-41d6-a721-4157ba9a9b02',
               jobId: 'myJobId',
+              handlerName: 'MyJob',
+              team: 'myTeam',
               request_id: 'myContextRequestId',
               user_id: 456,
             };
@@ -53,6 +59,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
               request_id: 'myContextRequestId',
               scriptId: 'efcde830-e562-41d6-a721-4157ba9a9b02',
               jobId: 'myJobId',
+              handlerName: 'MyJob',
+              team: 'myTeam',
               [CORRELATION_METADATA]: null,
             });
           });
@@ -63,6 +71,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
               request: { headers: { 'x-request-id': 'myRequestId' }, auth: { credentials: { userId: 123 } } },
               scriptId: 'efcde830-e562-41d6-a721-4157ba9a9b02',
               jobId: 'myJobId',
+              handlerName: 'MyJob',
+              team: 'myTeam',
               default_request_id: 'fallbackRequestId',
             };
             const correlationContext = await executeInContext(context, () => getCorrelationInfo(), EXECUTORS.SCRIPT);
@@ -72,6 +82,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
               request_id: null,
               scriptId: 'efcde830-e562-41d6-a721-4157ba9a9b02',
               jobId: 'myJobId',
+              handlerName: 'MyJob',
+              team: 'myTeam',
               [CORRELATION_METADATA]: null,
             });
           });
@@ -81,6 +93,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
               request: { headers: { 'x-request-id': 'myRequestId' }, auth: { credentials: { userId: 123 } } },
               scriptId: 'efcde830-e562-41d6-a721-4157ba9a9b02',
               jobId: 'myJobId',
+              handlerName: 'MyJob',
+              team: 'myTeam',
               request_id: 'myContextRequestId',
               user_id: 456,
             };
@@ -91,6 +105,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
               request_id: 'myContextRequestId',
               scriptId: 'efcde830-e562-41d6-a721-4157ba9a9b02',
               jobId: 'myJobId',
+              handlerName: 'MyJob',
+              team: 'myTeam',
               [CORRELATION_METADATA]: null,
             });
           });
@@ -101,6 +117,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
               request: { headers: { 'x-request-id': 'myRequestId' }, auth: { credentials: { userId: 123 } } },
               scriptId: 'efcde830-e562-41d6-a721-4157ba9a9b02',
               jobId: 'myJobId',
+              handlerName: 'MyJob',
+              team: 'myTeam',
               request_id: 'myContextRequestId',
               user_id: 456,
             };
@@ -111,6 +129,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
               request_id: 'myRequestId',
               scriptId: 'efcde830-e562-41d6-a721-4157ba9a9b02',
               jobId: 'myJobId',
+              handlerName: 'MyJob',
+              team: 'myTeam',
               [CORRELATION_METADATA]: null,
             });
           });
@@ -127,6 +147,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
               request_id: 'fallbackRequestId',
               scriptId: null,
               jobId: null,
+              handlerName: null,
+              team: null,
               [CORRELATION_METADATA]: null,
             });
           });
@@ -136,6 +158,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
               request: { headers: { foo: 'bar' }, auth: { credentials: { foo: 'bar' } } },
               scriptId: 'efcde830-e562-41d6-a721-4157ba9a9b02',
               jobId: 'myJobId',
+              handlerName: 'MyJob',
+              team: 'myTeam',
               request_id: 'myRequestId',
               user_id: 'myUserId',
             };
@@ -146,6 +170,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
               request_id: 'myRequestId',
               scriptId: 'efcde830-e562-41d6-a721-4157ba9a9b02',
               jobId: 'myJobId',
+              handlerName: 'MyJob',
+              team: 'myTeam',
               [CORRELATION_METADATA]: null,
             });
           });
@@ -163,6 +189,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
           request_id: null,
           scriptId: null,
           jobId: null,
+          handlerName: null,
+          team: null,
           [CORRELATION_METADATA]: null,
         });
       });
@@ -171,6 +199,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
         const context = {
           scriptId: 'efcde830-e562-41d6-a721-4157ba9a9b02',
           jobId: 'myJobId',
+          handlerName: 'MyJob',
+          team: 'myTeam',
           request_id: 'myContextRequestId',
           user_id: 456,
           [CORRELATION_METADATA]: {
@@ -184,6 +214,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
           request_id: 'myContextRequestId',
           scriptId: 'efcde830-e562-41d6-a721-4157ba9a9b02',
           jobId: 'myJobId',
+          handlerName: 'MyJob',
+          team: 'myTeam',
           [CORRELATION_METADATA]: {
             sessionId: 789,
           },
@@ -209,6 +241,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
         request_id: null,
         user_id: null,
         jobId: null,
+        handlerName: null,
+        team: null,
         scriptId: null,
         [CORRELATION_METADATA]: {
           sessionId: 456,
@@ -233,6 +267,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
         request_id: null,
         user_id: null,
         jobId: null,
+        handlerName: null,
+        team: null,
         scriptId: null,
         [CORRELATION_METADATA]: {
           sessionId: 789,
@@ -256,6 +292,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
         request_id: null,
         user_id: null,
         jobId: null,
+        handlerName: null,
+        team: null,
         scriptId: null,
         [CORRELATION_METADATA]: null,
       });
@@ -306,6 +344,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
         request_id: null,
         user_id: null,
         jobId: null,
+        handlerName: null,
+        team: null,
         scriptId: null,
         [CORRELATION_METADATA]: {
           sessionId: 456,
@@ -337,6 +377,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
         request_id: null,
         user_id: null,
         jobId: null,
+        handlerName: null,
+        team: null,
         scriptId: null,
         [CORRELATION_METADATA]: {
           sessionId: 111,
@@ -365,6 +407,8 @@ describe('Shared | Unit | Infrastructure | execution-context-manager', function 
         request_id: null,
         user_id: null,
         jobId: null,
+        handlerName: null,
+        team: null,
         scriptId: null,
         [CORRELATION_METADATA]: null,
       });

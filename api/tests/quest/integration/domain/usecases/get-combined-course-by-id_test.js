@@ -5,7 +5,7 @@ import { CombinedCourseDetails } from '../../../../../src/quest/domain/models/co
 import { usecases } from '../../../../../src/quest/domain/usecases/index.js';
 import { NotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Quest | Integration | Domain | Usecases | getCombinedCourseById', function () {
   it('should return a CombinedCourseDetails instance with quest and combined course data', async function () {

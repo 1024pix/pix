@@ -6,7 +6,7 @@ import { ImportFromSupJobController } from '../../../../../../../src/prescriptio
 import { usecases } from '../../../../../../../src/prescription/learner-management/domain/usecases/index.js';
 import { DomainTransaction } from '../../../../../../../src/shared/domain/DomainTransaction.js';
 import { OrganizationLearnersCouldNotBeSavedError } from '../../../../../../../src/shared/domain/errors.js';
-import { catchErr } from '../../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Prescription | Application | Jobs | ImportFromSupJobController', function () {
   describe('#isJobEnabled', function () {

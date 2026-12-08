@@ -7,7 +7,7 @@ import { expect } from 'chai';
 import { usecases } from '../../../../../../src/prescription/learner-management/domain/usecases/index.js';
 import { EntityValidationError, FileValidationError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 // Get __dirname in ESM
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));

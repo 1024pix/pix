@@ -25,7 +25,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
 
   test('it should display an instruction, a direction and a list of proposals', async function (assert) {
     // given
-    const qcuDiscoveryElement = _getQcuDiscoveryElement();
+    const qcuDiscoveryElement = _getQcuDiscoveryElement({});
     const { proposals } = qcuDiscoveryElement;
 
     // when
@@ -46,7 +46,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
       const passageEventRecordStub = sinon.stub(passageEventService, 'record');
       const onAnswerStub = sinon.stub();
 
-      const qcuDiscoveryElement = _getQcuDiscoveryElement();
+      const qcuDiscoveryElement = _getQcuDiscoveryElement({});
       const { proposals } = qcuDiscoveryElement;
 
       // when
@@ -80,7 +80,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
       sinon.stub(passageEventService, 'record');
       const onAnswerStub = sinon.stub();
 
-      const qcuDiscoveryElement = _getQcuDiscoveryElement();
+      const qcuDiscoveryElement = _getQcuDiscoveryElement({});
       const { proposals } = qcuDiscoveryElement;
 
       // when
@@ -107,7 +107,9 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
         isEnabled = true;
       }
       this.owner.register('service:modulixPreviewMode', PreviewModeServiceStub);
-      const qcuDiscoveryElement = _getQcuDiscoveryElement();
+      const qcuDiscoveryElement = _getQcuDiscoveryElement({
+        neutralFeedback: { diagnosis: "C'est la réponse neutre !" },
+      });
 
       // when
       const screen = await render(<template><ModuleQcuDiscovery @element={{qcuDiscoveryElement}} /></template>);
@@ -133,6 +135,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
           ),
         )
         .exists();
+      assert.dom(screen.getByText("C'est la réponse neutre !")).exists();
     });
   });
 
@@ -142,7 +145,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
     sinon.stub(passageEventService, 'record');
     const onAnswerStub = sinon.stub();
 
-    const qcuDiscoveryElement = _getQcuDiscoveryElement();
+    const qcuDiscoveryElement = _getQcuDiscoveryElement({});
     const { proposals } = qcuDiscoveryElement;
 
     // when
@@ -165,7 +168,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
       sinon.stub(passageEventService, 'record');
       const onAnswerStub = sinon.stub();
 
-      const qcuDiscoveryElement = _getQcuDiscoveryElement();
+      const qcuDiscoveryElement = _getQcuDiscoveryElement({});
       const { proposals } = qcuDiscoveryElement;
 
       // when
@@ -193,7 +196,38 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
     test('should display proposals in a grid', async function (assert) {
       // given
       const hasShortProposals = true;
-      const qcuDiscoveryElementWithShortProposals = _getQcuDiscoveryElement(hasShortProposals);
+      const qcuDiscoveryElementWithShortProposals = {
+        id: '0c397035-a940-441f-8936-050db7f997af',
+        instruction: '<p>Quel est le dessert classique idéal lors d’un goûter&nbsp;?</p>',
+        solution: '1',
+        proposals: [
+          {
+            id: '1',
+            content: 'Des cookies maison tout chauds',
+            feedback: {
+              diagnosis: '<p>Il n’y a rien de plus réconfortant que des cookies tout juste sortis du four !</p>',
+            },
+          },
+          {
+            id: '2',
+            content: 'Des mini-éclairs au chocolat',
+            feedback: {
+              diagnosis:
+                '<p>Les éclairs, c’est un peu l’élégance à l’état pur. Légers, crémeux, et surtout irrésistibles.</p>',
+            },
+          },
+          {
+            id: '3',
+            content: 'Un plateau de fruits frais et de fromage',
+            feedback: {
+              diagnosis: '<p>Parfait pour ceux qui préfèrent un goûter plus léger, mais tout aussi délicieux.</p>',
+            },
+          },
+        ],
+        neutralFeedback: { diagnosis: "C'est la réponse neutre !" },
+        hasShortProposals,
+      };
+
       const { proposals } = qcuDiscoveryElementWithShortProposals;
 
       // when
@@ -207,9 +241,85 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
         .hasClass('element-qcu-discovery__short-proposals');
     });
   });
+
+  module('when qcu discovery has neutral feedback', function () {
+    test('should display the neutral feedback as the last proposal', async function (assert) {
+      // given
+      const qcuDiscoveryElementWithShortProposals = _getQcuDiscoveryElement({
+        neutralFeedback: { diagnosis: "C'est la réponse neutre !" },
+      });
+
+      // when
+      const screen = await render(
+        <template><ModuleQcuDiscovery @element={{qcuDiscoveryElementWithShortProposals}} /></template>,
+      );
+
+      // then
+      const proposalButtons = screen.getAllByRole('button');
+      assert.dom(proposalButtons.at(-1)).hasText('Je ne sais pas');
+    });
+
+    module('when user clicks on the neutral proposal', function () {
+      test('should display the neutral feedback', async function (assert) {
+        // given
+        const passageEventService = this.owner.lookup('service:passageEvents');
+        sinon.stub(passageEventService, 'record');
+        const onAnswerStub = sinon.stub();
+        const qcuDiscoveryElementWithShortProposals = _getQcuDiscoveryElement({
+          neutralFeedback: { diagnosis: "C'est la réponse neutre !" },
+        });
+
+        // when
+        const screen = await render(
+          <template>
+            <ModuleQcuDiscovery @element={{qcuDiscoveryElementWithShortProposals}} @onAnswer={{onAnswerStub}} />
+          </template>,
+        );
+        await click(screen.getByRole('button', { name: 'Je ne sais pas' }));
+        await clock.tickAsync(VERIFY_RESPONSE_DELAY + 10);
+
+        // then
+        assert.dom(screen.getByText("C'est la réponse neutre !")).exists();
+      });
+    });
+  });
+
+  module('when qcu discovery has no neutral feedback', function () {
+    test('should only display the existing proposals', async function (assert) {
+      // given
+      const qcuDiscoveryElementWithShortProposals = _getQcuDiscoveryElement({});
+
+      // when
+      const screen = await render(
+        <template><ModuleQcuDiscovery @element={{qcuDiscoveryElementWithShortProposals}} /></template>,
+      );
+
+      // then
+      assert.dom(screen.queryByRole('button', { name: 'Je ne sais pas' })).doesNotExist();
+      const proposalButtons = screen.getAllByRole('button');
+      assert.strictEqual(proposalButtons.length, 4);
+    });
+  });
+
+  module('when qcu discovery has an empty diagnosis on neutral feedback', function () {
+    test('should only display the existing proposals', async function (assert) {
+      // given
+      const qcuDiscoveryElementWithShortProposals = _getQcuDiscoveryElement({ neutralFeedback: { diagnosis: '' } });
+
+      // when
+      const screen = await render(
+        <template><ModuleQcuDiscovery @element={{qcuDiscoveryElementWithShortProposals}} /></template>,
+      );
+
+      // then
+      assert.dom(screen.queryByRole('button', { name: 'Je ne sais pas' })).doesNotExist();
+      const proposalButtons = screen.getAllByRole('button');
+      assert.strictEqual(proposalButtons.length, 4);
+    });
+  });
 });
 
-function _getQcuDiscoveryElement(hasShortProposals = false) {
+function _getQcuDiscoveryElement({ hasShortProposals = false, neutralFeedback = undefined }) {
   const instruction = '<p>Quel est le dessert classique idéal lors d’un goûter&nbsp;?</p>';
   const solution = '1';
 
@@ -245,5 +355,12 @@ function _getQcuDiscoveryElement(hasShortProposals = false) {
     },
   ];
 
-  return { id: '0c397035-a940-441f-8936-050db7f997af', hasShortProposals, instruction, proposals, solution };
+  return {
+    id: '0c397035-a940-441f-8936-050db7f997af',
+    hasShortProposals,
+    instruction,
+    proposals,
+    solution,
+    neutralFeedback,
+  };
 }

@@ -7,7 +7,7 @@ import { Membership } from '../../../../../src/shared/domain/models/Membership.j
 import { OrganizationInvitation } from '../../../../../src/team/domain/models/OrganizationInvitation.js';
 import { organizationInvitationRepository } from '../../../../../src/team/infrastructure/repositories/organization-invitation.repository.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Team | Infrastructure | Repository | organization-invitation', function () {
   const now = new Date('2021-01-02');

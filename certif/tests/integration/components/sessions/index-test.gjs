@@ -2,7 +2,7 @@ import { render } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
 import { click, fillIn } from '@ember/test-helpers';
 import Sessions from 'pix-certif/components/sessions/index';
-import { CREATED, FINALIZED } from 'pix-certif/models/session-management';
+import { CREATED, FINALIZED } from 'pix-certif/models/session';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
 

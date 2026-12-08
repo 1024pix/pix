@@ -4,7 +4,7 @@ import { CommonOrganizationLearner } from '../../../../../../src/prescription/le
 import { ImportOrganizationLearnerSet } from '../../../../../../src/prescription/learner-management/domain/models/ImportOrganizationLearnerSet.js';
 import { VALIDATION_ERRORS } from '../../../../../../src/shared/constants.js';
 import { CsvImportError, ImportLearnerConfigurationError } from '../../../../../../src/shared/domain/errors.js';
-import { catchErr, catchErrSync } from '../../../../../tooling/test-utils/error.js';
+import { catchErr, catchErrSync } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Models | ImportOrganizationLearnerSet', function () {
   const organizationId = 123;
@@ -60,6 +60,27 @@ describe('Unit | Models | ImportOrganizationLearnerSet', function () {
         expect(learners.list).to.lengthOf(1);
         expect(learners.list[0]).to.be.an.instanceOf(CommonOrganizationLearner);
         expect(learners.list).to.deep.equal([
+          new CommonOrganizationLearner({
+            firstName: 'Tomie',
+            lastName: 'Katana',
+            organizationId,
+            "nom d'usage": 'Yolo',
+            group: 'Solo',
+          }),
+        ]);
+      });
+
+      it('should add a learner once if there is duplicate lines', async function () {
+        // given
+        const learnerSet = ImportOrganizationLearnerSet.buildSet({ organizationId, importFormat });
+
+        // when
+        learnerSet.addLearners([learnerAttributes, learnerAttributes]);
+
+        //then
+        expect(learnerSet.learners.list).lengthOf(1);
+        expect(learnerSet.learners.list[0]).to.be.an.instanceOf(CommonOrganizationLearner);
+        expect(learnerSet.learners.list).to.deep.equal([
           new CommonOrganizationLearner({
             firstName: 'Tomie',
             lastName: 'Katana',
@@ -407,13 +428,13 @@ describe('Unit | Models | ImportOrganizationLearnerSet', function () {
           expect(errors[0].code).equal(VALIDATION_ERRORS.UNICITY_COLUMNS_REQUIRED);
         });
 
-        it('should throw unicity errors if learner has same unicity value', async function () {
+        it('should throw unicity errors if learner has same unicity value but different values', async function () {
           const learnerSet = ImportOrganizationLearnerSet.buildSet({ organizationId, importFormat });
 
           const errors = await catchErr(
             learnerSet.addLearners,
             learnerSet,
-          )([learnerAttributes, { ...learnerAttributes }]);
+          )([{ ...learnerAttributes }, { ...learnerAttributes, nom: 'Paul' }]);
 
           expect(errors).lengthOf(1);
           expect(errors[0]).instanceOf(CsvImportError);
@@ -422,7 +443,18 @@ describe('Unit | Models | ImportOrganizationLearnerSet', function () {
           expect(errors[0].code).to.equal('PROPERTY_NOT_UNIQ');
         });
 
-        it('should not throw unicity errors when all unicity attributes are differents', async function () {
+        it('should not throw unicity errors if learner has same unicity value but different values for extra columns from format', async function () {
+          const learnerSet = ImportOrganizationLearnerSet.buildSet({ organizationId, importFormat });
+
+          expect(() =>
+            learnerSet.addLearners([
+              { ...learnerAttributes, extraColumn: 'value_1' },
+              { ...learnerAttributes, extraColumn: 'value_2' },
+            ]),
+          ).to.not.throw();
+        });
+
+        it('should not throw unicity errors when all unicity attributes are different', async function () {
           importFormat.config.unicityColumns = ['prénom', 'group'];
 
           const learnerSet = ImportOrganizationLearnerSet.buildSet({ organizationId, importFormat });
@@ -968,8 +1000,8 @@ describe('Unit | Models | ImportOrganizationLearnerSet', function () {
       const learnerSet = ImportOrganizationLearnerSet.buildSet({ organizationId, importFormat });
 
       expect(() => learnerSet.addLearner(learnerAttributes)).to.not.throw();
-      expect(() => learnerSet.addLearner({ ...learnerAttributes })).to.not.throw();
-      expect(() => learnerSet.addLearner({ ...learnerAttributes })).to.not.throw();
+      expect(() => learnerSet.addLearner({ ...learnerAttributes, nom: 'Paul' })).to.not.throw();
+      expect(() => learnerSet.addLearner({ ...learnerAttributes, nom: 'Pierre' })).to.not.throw();
 
       const errors = catchErrSync(() => learnerSet.throwIfErrors())();
 
@@ -984,7 +1016,7 @@ describe('Unit | Models | ImportOrganizationLearnerSet', function () {
       const learnerSet = ImportOrganizationLearnerSet.buildSet({ organizationId, importFormat });
 
       learnerSet.addLearners([learnerAttributes]);
-      const errors = catchErrSync(() => learnerSet.addLearners([{ ...learnerAttributes }]))();
+      const errors = catchErrSync(() => learnerSet.addLearners([{ ...learnerAttributes, nom: 'Paul' }]))();
 
       expect(errors).lengthOf(1);
       expect(errors[0].meta.line).to.equal(3);

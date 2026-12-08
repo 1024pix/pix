@@ -18,6 +18,7 @@ const TRANSLATE_PREFIX = 'pages.sessions.detail.candidates';
 export default class EnrolledCandidates extends Component {
   @service store;
   @service intl;
+  @service router;
   @service pixToast;
   @service featureToggles;
   @tracked shouldDisplayCertificationCandidateDetails = false;
@@ -35,6 +36,11 @@ export default class EnrolledCandidates extends Component {
   }
 
   @action
+  goToEditPage(candidateId, sessionId) {
+    this.router.transitionTo('authenticated.sessions.edit-candidate', sessionId, candidateId);
+  }
+
+  @action
   formattedCandidateExtratimePercentage(value) {
     return value ? formatPercentage([value]) : '-';
   }
@@ -47,14 +53,19 @@ export default class EnrolledCandidates extends Component {
 
   @action
   updateEditCandidateInStagingFieldFromValue(candidateInStaging, field, event) {
-    candidateInStaging.set(field, event.target.checked);
+    if (this.certificationCandidateInEditModal) {
+      this.certificationCandidateInEditModal[field] = event.target.checked;
+    }
   }
 
   @action
   async updateCandidate() {
     try {
-      const adapter = this.store.adapterFor('certification-candidate');
-      await adapter.updateRecord({ candidate: this.certificationCandidateInEditModal, sessionId: this.args.sessionId });
+      await this.certificationCandidateInEditModal.save({
+        adapterOptions: {
+          sessionId: this.args.sessionId,
+        },
+      });
       this.pixToast.sendSuccessNotification({
         message: this.intl.t('pages.sessions.detail.candidates.edit-modal.notifications.success'),
       });
@@ -240,14 +251,25 @@ export default class EnrolledCandidates extends Component {
                       <:tooltip>{{t 'pages.sessions.detail.candidates.list.actions.edit.tooltip'}}</:tooltip>
                     </PixTooltip>
                   {{else}}
-                    <PixIconButton
-                      @iconName='edit'
-                      @plainIcon={{true}}
-                      {{on 'click' (fn this.openEditCertificationCandidateDetailsModal candidate)}}
-                      @ariaLabel='{{t
-                        "pages.sessions.detail.candidates.list.actions.edit.extra-information"
-                      }} {{candidate.firstName}} {{candidate.lastName}}'
-                    />
+                    {{#if this.featureToggles.featureToggles.isCandidateEditionEnabled}}
+                      <PixIconButton
+                        @iconName='edit'
+                        @plainIcon={{true}}
+                        {{on 'click' (fn this.goToEditPage candidate.id @sessionId)}}
+                        @ariaLabel='{{t
+                          "pages.sessions.detail.candidates.list.actions.edit.extra-information"
+                        }} {{candidate.firstName}} {{candidate.lastName}}'
+                      />
+                    {{else}}
+                      <PixIconButton
+                        @iconName='edit'
+                        @plainIcon={{true}}
+                        {{on 'click' (fn this.openEditCertificationCandidateDetailsModal candidate)}}
+                        @ariaLabel='{{t
+                          "pages.sessions.detail.candidates.list.actions.edit.extra-information"
+                        }} {{candidate.firstName}} {{candidate.lastName}}'
+                      />
+                    {{/if}}
                   {{/if}}
                 {{/if}}
                 {{#if candidate.isLinked}}

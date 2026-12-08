@@ -132,6 +132,30 @@ async function findPaginatedLearnersByOrganizationId({ organizationId, page, fil
   return { learners, pagination };
 }
 
+async function findByOrganizationUAI({ uai }) {
+  const knexConn = DomainTransaction.getConnection();
+
+  const rows = await knexConn
+    .select(
+      'view-active-organization-learners.id',
+      'view-active-organization-learners.userId',
+      'view-active-organization-learners.firstName',
+      'view-active-organization-learners.lastName',
+      'view-active-organization-learners.organizationId',
+      'view-active-organization-learners.division',
+      'view-active-organization-learners.attributes',
+    )
+    .from('view-active-organization-learners')
+    .innerJoin('organizations', 'organizations.id', 'view-active-organization-learners.organizationId')
+    .where({ 'view-active-organization-learners.isDisabled': false, 'organizations.archivedAt': null })
+    .whereRaw('LOWER("organizations"."externalId") = ?', uai.toLowerCase())
+    .orderByRaw('LOWER("view-active-organization-learners"."firstName") ASC')
+    .orderByRaw('LOWER("view-active-organization-learners"."lastName") ASC')
+    .orderBy('view-active-organization-learners.id');
+
+  return rows.map((row) => new OrganizationLearner(row));
+}
+
 async function findPaginatedLearnersForAdmin({ page, filter, sort }) {
   const knexConn = DomainTransaction.getConnection();
 
@@ -566,6 +590,7 @@ export {
   findByOrganizationIdAndBirthdate,
   findByOrganizationIdAndUpdatedAtOrderByDivision,
   findByOrganizationsWhichNeedToComputeCertificability,
+  findByOrganizationUAI,
   findByUserId,
   findIdByUserIdAndOrganizationId,
   findPaginatedAttestationStatusForOrganizationLearnersAndKey,

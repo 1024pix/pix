@@ -5,7 +5,7 @@ import { OrganizationFeatureItem } from '../../../../../src/organizational-entit
 import * as organizationFeatureRepository from '../../../../../src/organizational-entities/infrastructure/repositories/organization-feature-repository.js';
 import { ORGANIZATION_FEATURE } from '../../../../../src/shared/constants.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Repository | Organization-for-admin', function () {
   describe('#saveInBatch', function () {

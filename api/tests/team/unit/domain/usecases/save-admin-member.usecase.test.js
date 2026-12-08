@@ -7,7 +7,7 @@ import { AlreadyExistingAdminMemberError } from '../../../../../src/team/domain/
 import { AdminMember } from '../../../../../src/team/domain/models/AdminMember.js';
 import { saveAdminMember } from '../../../../../src/team/domain/usecases/save-admin-member.usecase.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 const { ROLES } = PIX_ADMIN;
 

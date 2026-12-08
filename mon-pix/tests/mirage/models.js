@@ -20,6 +20,7 @@ import certificationCourse from './models/certification-course.js';
 import certificationInfo from './models/certification-info.js';
 import challenge from './models/challenge.js';
 import combinedCourse from './models/combined-course.js';
+import combinedCourseExploreIaParticipation from './models/combined-course-explore-ia-participation.js';
 import combinedCourseItem from './models/combined-course-item.js';
 import combinedCourseReward from './models/combined-course-reward.js';
 import competence from './models/competence.js';
@@ -88,6 +89,7 @@ export default {
   certificationInfo,
   challenge,
   combinedCourse,
+  combinedCourseExploreIaParticipation,
   combinedCourseItem,
   combinedCourseReward,
   competence,

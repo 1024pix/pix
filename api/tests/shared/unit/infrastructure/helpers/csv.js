@@ -9,7 +9,7 @@ import {
   serializeLine,
 } from '../../../../../src/shared/infrastructure/helpers/csv.js';
 import { logger } from '../../../../../src/shared/infrastructure/utils/logger.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 const { isEmpty } = lodash;
 

@@ -5,7 +5,7 @@ import { CombinedCourseBlueprint } from '../../../../../src/quest/domain/models/
 import { usecases } from '../../../../../src/quest/domain/usecases/index.js';
 import { CsvImportError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Combined course | Domain | UseCases | create-combined-courses', function () {
   it('should create combined course for given payload', async function () {

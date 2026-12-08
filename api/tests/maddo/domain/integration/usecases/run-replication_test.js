@@ -6,7 +6,7 @@ import { DatabaseConnection } from '../../../../../db/database-connection.js';
 import { runReplication } from '../../../../../src/maddo/domain/usecases/run-replication.ts';
 import { executeInContext, EXECUTORS } from '../../../../../src/shared/infrastructure/execution-context-manager.js';
 import { datamartKnex, datawarehouseKnex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Maddo | Domain | Usecases | Integration | run-replication', function () {
   const dropTables = async () => {

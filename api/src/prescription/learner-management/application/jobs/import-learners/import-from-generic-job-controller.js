@@ -13,6 +13,9 @@ class ImportFromGenericJobController extends JobController {
       description:
         "Importe les prescrits d'un fichier au format générique préalablement validé par ValidateGenericFileJob, pour l'import d'organisation indiqué.",
       team: JobTeam.PRESCRIPTION,
+      isIdempotent: false,
+      idempotencyDebt:
+        "Le fichier est supprimé après l'import : une seconde exécution ne le trouve plus et passe l'import réussi au statut en erreur.",
     });
     this.#logger = logger;
   }

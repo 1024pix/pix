@@ -6,7 +6,7 @@ import { OrganizationInvitation } from '../../../../../src/team/domain/models/Or
 import { OrganizationInvitedUser } from '../../../../../src/team/domain/models/OrganizationInvitedUser.js';
 import { organizationInvitedUserRepository } from '../../../../../src/team/infrastructure/repositories/organization-invited-user.repository.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Team | Infrastructure | Repository | OrganizationInvitedUserRepository', function () {
   describe('#get', function () {

@@ -5,7 +5,7 @@ import { AnswerStatus } from '../../../../../src/shared/domain/models/AnswerStat
 import * as answerRepository from '../../../../../src/shared/infrastructure/repositories/answer-repository.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Repository | answerRepository', function () {
   describe('#get', function () {

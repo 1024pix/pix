@@ -7,6 +7,8 @@ import { PIX_PLUS_EDU_EXTERNAL_LEVELS } from '../../../../../../src/certificatio
 describe('Certification | SessionManagement | Unit | Adapter | certification result', function () {
   let certificationResultApi: {
     buildForSession: SinonStub<[{ sessionId: number }], Promise<void>>;
+    buildPendingForSession: SinonStub<[{ sessionId: number }], Promise<void>>;
+    resetToPendingForSession: SinonStub<[{ sessionId: number }], Promise<void>>;
     deleteForSession: SinonStub<[{ sessionId: number }], Promise<void>>;
     updateEduV3ExternalJuryResult: SinonStub<
       [{ certificationCourseId: number; v3EduExternalJuryResult: string | null }],
@@ -28,11 +30,15 @@ describe('Certification | SessionManagement | Unit | Adapter | certification res
   beforeEach(function () {
     certificationResultApi = {
       buildForSession: sinon.stub(),
+      buildPendingForSession: sinon.stub(),
+      resetToPendingForSession: sinon.stub(),
       deleteForSession: sinon.stub(),
       updateEduV3ExternalJuryResult: sinon.stub(),
       updateEduV2ExternalJuryResult: sinon.stub(),
     };
     certificationResultApi.buildForSession.resolves();
+    certificationResultApi.buildPendingForSession.resolves();
+    certificationResultApi.resetToPendingForSession.resolves();
     certificationResultApi.deleteForSession.resolves();
     certificationResultApi.updateEduV3ExternalJuryResult.resolves();
     certificationResultApi.updateEduV2ExternalJuryResult.resolves();
@@ -49,6 +55,32 @@ describe('Certification | SessionManagement | Unit | Adapter | certification res
       });
 
       sinon.assert.calledOnceWithExactly(certificationResultApi.buildForSession, {
+        sessionId: 123,
+      });
+    });
+  });
+
+  context('#buildPendingCertificationResults', function () {
+    it('triggers building pending certification results by passing the session id', async function () {
+      await certificationResultAdapter.buildPendingCertificationResults({
+        sessionId: 123,
+        dependencies,
+      });
+
+      sinon.assert.calledOnceWithExactly(certificationResultApi.buildPendingForSession, {
+        sessionId: 123,
+      });
+    });
+  });
+
+  context('#resetCertificationResultsToPending', function () {
+    it('triggers resetting certification results to pending by passing the session id', async function () {
+      await certificationResultAdapter.resetCertificationResultsToPending({
+        sessionId: 123,
+        dependencies,
+      });
+
+      sinon.assert.calledOnceWithExactly(certificationResultApi.resetToPendingForSession, {
         sessionId: 123,
       });
     });

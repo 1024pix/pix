@@ -7,7 +7,7 @@ import { usecases } from '../../../../../../src/prescription/campaign/domain/use
 import { CampaignTypes } from '../../../../../../src/prescription/shared/domain/constants.ts';
 import { CAMPAIGN_FEATURES, ORGANIZATION_FEATURE } from '../../../../../../src/shared/constants.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Prescription | Campaign | UseCases | create-campaign', function () {
   let userId;

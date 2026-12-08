@@ -9,7 +9,7 @@ import { S3UploadError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 import { AttestationTemplateFixture } from '../../../../tooling/fixtures/index.js';
 import { mockAttestationStorageUpload } from '../../../../tooling/mocks/attestation-storage.mock.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Quest | Integration | Repository | attestation', function () {
   describe('#save', function () {

@@ -12,14 +12,14 @@ describe('Certification | Results | Unit | Domain | Models | Validators | V1Cert
       validData = {
         id: '7c56d60d-27e7-410b-9228-0e81192fb7ec',
         algorithmEngineVersion: AlgorithmEngineVersion.V1,
-        firstName: 'Buffy',
+        firstName: null,
         middleName: null,
         thirdName: null,
-        lastName: 'Summers',
+        lastName: null,
         externalId: null,
         nationalStudentId: null,
-        birthdate: '1981-01-18',
-        birthplace: 'Sunnydale',
+        birthdate: null,
+        birthplace: null,
         birthPostalCode: null,
         birthINSEECode: null,
         birthCountry: null,
@@ -45,6 +45,20 @@ describe('Certification | Results | Unit | Domain | Models | Validators | V1Cert
     it('should accept a valid V1 CORE certification result', function () {
       // when
       const result = CertificationResultV1Schema.safeParse(validData);
+
+      // then
+      expect(result.success).to.equal(true);
+    });
+
+    it('should accept non null nullable string fields', function () {
+      // when
+      const result = CertificationResultV1Schema.safeParse({
+        ...validData,
+        firstName: 'Buffy',
+        lastName: 'Summers',
+        birthdate: '1990-01-04',
+        birthCountry: 'USA',
+      });
 
       // then
       expect(result.success).to.equal(true);

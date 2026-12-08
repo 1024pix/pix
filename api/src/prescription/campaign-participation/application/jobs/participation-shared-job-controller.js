@@ -8,6 +8,8 @@ export class ParticipationSharedJobController extends JobController {
       description:
         "Envoie à France Travail (Pôle emploi) les résultats d'une participation à une campagne lorsque le participant les envoie, si l'organisation est France Travail.",
       team: JobTeam.PRESCRIPTION,
+      isIdempotent: false,
+      idempotencyDebt: 'Chaque exécution enregistre un nouvel envoi à France Travail pour la même participation.',
     });
   }
 

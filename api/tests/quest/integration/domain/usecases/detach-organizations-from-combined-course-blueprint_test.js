@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { usecases } from '../../../../../src/quest/domain/usecases/index.js';
 import { NotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Combined course | Domain | UseCases | detach-organizations-from-combined-course-blueprint', function () {
   it('should return duplicated ids and detached ids for a given combined course blueprint', async function () {

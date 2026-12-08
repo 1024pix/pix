@@ -12,6 +12,7 @@
     padding: var(--pix-spacing-3x) var(--pix-spacing-6x) var(--pix-spacing-6x) var(--pix-spacing-3x);
     background-color: var(--pix-neutral-0);
     border-radius: var(--pix-spacing-4x);
+    box-shadow: 0 2px 5px 0 rgb(24 127 125 / 25%), 0 -2px 5px 0 rgb(24 127 125 / 15%) inset, 0 1px 1px 0 rgb(255 255 255 / 10%) inset, 0 3px 4px 0 rgb(232 242 242 / 10%) inset;
 
     .pix-input__input,
     .input,

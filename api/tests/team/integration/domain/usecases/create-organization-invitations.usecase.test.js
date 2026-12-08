@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { OrganizationArchivedError } from '../../../../../src/team/domain/errors.js';
 import { usecases } from '../../../../../src/team/domain/usecases/index.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Team | Domain | UseCase | create-organization-invitations', function () {
   it('creates multiple organizationInvitations with trimmed and deduplicated emails', async function () {

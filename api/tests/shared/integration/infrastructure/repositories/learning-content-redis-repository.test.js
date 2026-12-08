@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { LearningContentRedisRepository } from '../../../../../src/shared/infrastructure/repositories/learning-content-redis-repository.js';
 import { knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 const SCHEMA_NAME = 'learningcontent';
 const TABLE_NAME = 'entities';

@@ -29,6 +29,10 @@ export class Configuration {
     return this.#dto.attachment?.name;
   }
 
+  get checkAttachmentExtension() {
+    return this.#dto.attachment?.checkExtension === true;
+  }
+
   get attachmentContext() {
     return this.#dto.attachment?.context;
   }
@@ -70,4 +74,5 @@ export class Configuration {
  * @typedef {object} Attachment
  * @property {string} name
  * @property {string} context
+ * @property {boolean=} checkExtension defaults to false; when true, the uploaded file extension must match the configured one
  */

@@ -7,7 +7,7 @@ import { OrganizationImportStatus } from '../../../../../../../src/prescription/
 import { importLearnersFromSupFile } from '../../../../../../../src/prescription/learner-management/domain/usecases/import-learners/import-learners-from-sup-file.js';
 import { SupHeader } from '../../../../../../../src/prescription/learner-management/infrastructure/serializers/csv/headers/sup-header.js';
 import { getI18n } from '../../../../../../../src/shared/infrastructure/i18n/i18n.js';
-import { catchErr } from '../../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../../tooling/test-utils/error.ts';
 
 const i18n = getI18n();
 

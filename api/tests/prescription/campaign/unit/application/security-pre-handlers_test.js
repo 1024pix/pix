@@ -6,7 +6,7 @@ import { CampaignBelongsToCombinedCourseError } from '../../../../../src/prescri
 import { tokenService } from '../../../../../src/shared/domain/services/token-service.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 import { hFake } from '../../../../tooling/mocks/hapi.mock.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Prescription | Campaign | Unit | Application | SecurityPreHandlers', function () {
   describe('#checkCampaignBelongsToCombinedCourse', function () {

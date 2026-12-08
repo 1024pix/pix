@@ -1,8 +1,24 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
+import { SessionAlreadyStartedError } from '../../../../../../src/certification/session-management/domain/errors.js';
+import { Session } from '../../../../../../src/certification/session-management/domain/models/Session.ts';
+import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants.js';
+import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
+import { SESSION_STATUSES } from '../../../../../../src/certification/shared/domain/value-objects/SessionStatus.ts';
+import { EntityValidationError } from '../../../../../../src/shared/domain/errors.js';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
+import { catchErrSync } from '../../../../../tooling/test-utils/error.ts';
+
+const sessionInfo = {
+  address: '2 avenue des roses',
+  room: 'Salle 3C',
+  date: '2027-03-04',
+  time: '09:30',
+  examiner: 'Paul',
+  description: 'Une description',
+};
 
 describe('Certification | SessionManagement | Unit | Domain | Models | Session', function () {
   context('#get isFinalized', function () {
@@ -61,6 +77,128 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
     });
   });
 
+  context('#get status', function () {
+    it('returns created when the session has not started yet', function () {
+      const session = domainBuilder.certification.sessionManagement.buildSession({
+        firstCertificationStartedAt: null,
+        finalizedAt: null,
+        publishedAt: null,
+        assignedCertificationOfficerId: null,
+      });
+      expect(session.status.status).to.equal(SESSION_STATUSES.CREATED);
+    });
+
+    it('returns started when a certification has just started', function () {
+      const session = domainBuilder.certification.sessionManagement.buildSession({
+        firstCertificationStartedAt: new Date(),
+      });
+      expect(session.status.status).to.equal(SESSION_STATUSES.STARTED);
+    });
+
+    it('returns processed when the session is published', function () {
+      const session = domainBuilder.certification.sessionManagement.buildSession({
+        finalizedAt: new Date('2026-01-02'),
+        publishedAt: new Date('2026-01-03'),
+      });
+      expect(session.status.status).to.equal(SESSION_STATUSES.PROCESSED);
+    });
+  });
+
+  context('#static create', function () {
+    it('creates a new V3 session, not saved yet', function () {
+      // when
+      const session = Session.create({
+        certificationCenterId: 456,
+        createdBy: 789,
+        ...sessionInfo,
+        accessCode: 'BCDF23',
+        invigilatorPassword: 'Y722GA',
+      });
+
+      // then
+      expect(session).to.deepEqualInstance(
+        domainBuilder.certification.sessionManagement.buildSession({
+          id: null,
+          certificationCenterId: 456,
+          certificationCenterName: null,
+          createdBy: 789,
+          ...sessionInfo,
+          accessCode: 'BCDF23',
+          invigilatorPassword: 'Y722GA',
+          version: AlgorithmEngineVersion.V3,
+          finalizedAt: null,
+          publishedAt: null,
+          assignedCertificationOfficerId: null,
+          firstCertificationStartedAt: null,
+          examinerGlobalComment: null,
+          hasIncident: false,
+          hasJoiningIssue: false,
+          certificationCourses: [],
+        }),
+      );
+      expect(session.status.status).to.equal(SESSION_STATUSES.CREATED);
+    });
+
+    it('throws an EntityValidationError when the information is invalid', function () {
+      // when
+      const error = catchErrSync(Session.create)({
+        certificationCenterId: 456,
+        createdBy: 789,
+        ...sessionInfo,
+        time: '25:00',
+        accessCode: 'BCDF23',
+        invigilatorPassword: 'Y722GA',
+      });
+
+      // then
+      expect(error).to.be.instanceOf(EntityValidationError);
+    });
+  });
+
+  context('#update', function () {
+    it('updates the session information when the session has not started yet', function () {
+      // given
+      const session = domainBuilder.certification.sessionManagement.buildSession({ firstCertificationStartedAt: null });
+
+      // when
+      session.update(sessionInfo);
+
+      // then
+      expect(session).to.deepEqualInstance(
+        domainBuilder.certification.sessionManagement.buildSession({
+          firstCertificationStartedAt: null,
+          ...sessionInfo,
+        }),
+      );
+    });
+
+    it('throws a SessionAlreadyStartedError and keeps the information when the session has started', function () {
+      // given
+      const firstCertificationStartedAt = new Date();
+      const session = domainBuilder.certification.sessionManagement.buildSession({ firstCertificationStartedAt });
+
+      // when
+      const error = catchErrSync(session.update, session)(sessionInfo);
+
+      // then
+      expect(error).to.be.instanceOf(SessionAlreadyStartedError);
+      expect(session).to.deepEqualInstance(
+        domainBuilder.certification.sessionManagement.buildSession({ firstCertificationStartedAt }),
+      );
+    });
+
+    it('throws an EntityValidationError when the information is invalid', function () {
+      // given
+      const session = domainBuilder.certification.sessionManagement.buildSession();
+
+      // when
+      const error = catchErrSync(session.update, session)({ ...sessionInfo, address: '' });
+
+      // then
+      expect(error).to.be.instanceOf(EntityValidationError);
+    });
+  });
+
   context('#finalize', function () {
     let now;
 
@@ -73,14 +211,12 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
       const certificationCourseWithLegitAbortReason =
         domainBuilder.certification.sessionManagement.buildCertificationCourse({
           id: 1,
-          updatedAt: new Date(),
           assessmentState: Assessment.states.STARTED,
-          abortReason: 'someLegitReason',
+          abortReason: ABORT_REASONS.CANDIDATE,
         });
       const certificationCourseWithAbortReasonToIgnore =
         domainBuilder.certification.sessionManagement.buildCertificationCourse({
           id: 2,
-          updatedAt: new Date(),
           assessmentState: Assessment.states.COMPLETED,
           abortReason: null,
         });
@@ -93,11 +229,11 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
       const certificationReports = [
         {
           certificationCourseId: 1,
-          abortReason: 'someLegitReason',
+          abortReason: ABORT_REASONS.CANDIDATE,
         },
         {
           certificationCourseId: 2,
-          abortReason: 'ignoredAbortReason',
+          abortReason: ABORT_REASONS.TECHNICAL,
         },
       ];
 
@@ -117,13 +253,11 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
           certificationCourses: [
             domainBuilder.certification.sessionManagement.buildCertificationCourse({
               id: 1,
-              updatedAt: now,
               assessmentState: Assessment.states.STARTED,
-              abortReason: 'someLegitReason',
+              abortReason: ABORT_REASONS.CANDIDATE,
             }),
             domainBuilder.certification.sessionManagement.buildCertificationCourse({
               id: 2,
-              updatedAt: now,
               assessmentState: Assessment.states.COMPLETED,
               abortReason: null,
             }),

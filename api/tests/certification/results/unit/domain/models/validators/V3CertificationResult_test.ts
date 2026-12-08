@@ -240,6 +240,14 @@ describe('Certification | Results | Unit | Domain | Models | Validators | V3Cert
       expect(result.success).to.equal(false);
     });
 
+    it('should reject a null birthCountry', function () {
+      // when
+      const result = CertificationResultV3Schema.safeParse({ ...baseData, birthCountry: null, results: coreResults });
+
+      // then
+      expect(result.success).to.equal(false);
+    });
+
     [AlgorithmEngineVersion.V1, AlgorithmEngineVersion.V2].forEach((version) => {
       it(`should reject algorithmEngineVersion ${version}`, function () {
         // when

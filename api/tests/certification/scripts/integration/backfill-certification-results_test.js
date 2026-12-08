@@ -8,7 +8,7 @@ import { AlgorithmEngineVersion } from '../../../../src/certification/shared/dom
 import { Frameworks } from '../../../../src/certification/shared/domain/models/Frameworks.js';
 import { SCOPES } from '../../../../src/certification/shared/domain/models/Scopes.js';
 import { databaseBuilder, knex } from '../../../tooling/databases.js';
-import { catchErr } from '../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../tooling/test-utils/error.ts';
 
 describe('Certification | Scripts | Integration | BackfillCertificationResults', function () {
   let script, logger, sleep, sessionId, versionId;

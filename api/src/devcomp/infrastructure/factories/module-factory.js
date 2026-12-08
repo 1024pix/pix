@@ -372,6 +372,7 @@ export class ModuleFactory {
         });
       }),
       solution: element.solution,
+      neutralFeedback: element.neutralFeedback,
     });
   }
 

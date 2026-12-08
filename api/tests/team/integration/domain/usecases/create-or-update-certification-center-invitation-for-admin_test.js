@@ -11,7 +11,7 @@ import { EmailingAttempt } from '../../../../../src/shared/mail/domain/models/Em
 import { CertificationCenterInvitation } from '../../../../../src/team/domain/models/CertificationCenterInvitation.js';
 import { usecases } from '../../../../../src/team/domain/usecases/index.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Team | UseCase | create-or-update-certification-center-invitation-for-admin', function () {
   const now = new Date('2022-09-25');

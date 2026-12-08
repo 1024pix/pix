@@ -1,6 +1,6 @@
 import { faker } from '@faker-js/faker';
 
-import { OrganizationLearnerParticipationStatuses } from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+import { ORGANIZATION_LEARNER_PARTICIPATION_STATUSES } from '../../../../../src/quest/domain/constants.js';
 import { PRO_ORGANIZATION_ID } from '../../common/constants.js';
 
 export const COMBINED_COURSE_WITHOUT_CAMPAIGN = {
@@ -18,7 +18,7 @@ export const COMBINED_COURSE_WITHOUT_CAMPAIGN = {
       firstName: faker.person.firstName(),
       lastName: faker.person.lastName(),
       email: faker.internet.exampleEmail(),
-      status: OrganizationLearnerParticipationStatuses.STARTED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
     },
   ],
 };

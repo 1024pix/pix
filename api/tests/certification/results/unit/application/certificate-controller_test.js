@@ -8,6 +8,12 @@ import { CERTIFICATE_LABEL_CONTEXTS } from '../../../../../src/certification/res
 import { CertificationCourseVersion } from '../../../../../src/certification/results/domain/read-models/CertificationCourseVersion.js';
 import { usecases } from '../../../../../src/certification/results/domain/usecases/index.js';
 import { AlgorithmEngineVersion } from '../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
+import { JobTeam } from '../../../../../src/shared/application/jobs/job-controller.js';
+import {
+  CORRELATION_METADATA,
+  executeInContext,
+  getCorrelationInfo,
+} from '../../../../../src/shared/infrastructure/execution-context-manager.js';
 import { getI18nFromRequest } from '../../../../../src/shared/infrastructure/i18n/i18n.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 import { hFake } from '../../../../tooling/mocks/hapi.mock.js';
@@ -86,6 +92,28 @@ describe('Certification | Results | Unit | Application | certificate-controller'
         });
         expect(usecases.getCertificate).to.not.have.been.calledOnce;
       });
+    });
+
+    it('should add the team and the hashed verification code as correlation info', async function () {
+      // given
+      const request = { payload: { verificationCode: 'P-123456BB' } };
+      let correlationInfo;
+      sinon.stub(usecases, 'getCertificationCourseByVerificationCode').callsFake(async () => {
+        correlationInfo = getCorrelationInfo();
+        return domainBuilder.buildCertificationCourse({ version: AlgorithmEngineVersion.V3 });
+      });
+      sinon.stub(usecases, 'getCertificate').resolves(Symbol('certificate'));
+
+      // when
+      await executeInContext({}, () =>
+        certificateController.getCertificateByVerificationCode(request, hFake, {
+          certificateSerializer: { serialize: sinon.stub() },
+        }),
+      );
+
+      // then
+      expect(correlationInfo.team).to.equal(JobTeam.CERTIFICATION);
+      expect(correlationInfo[CORRELATION_METADATA]).to.have.all.keys('hashedVerificationCode');
     });
   });
 

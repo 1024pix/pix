@@ -9,7 +9,7 @@ import * as certificationCourseRepository from '../../../../../../src/certificat
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Shared | Integration | Repository | Certification Course', function () {
   describe('#save', function () {
@@ -254,100 +254,6 @@ describe('Certification | Shared | Integration | Repository | Certification Cour
         // then
         expect(certificationCourse.toDTO().createdAt).to.deep.equal(createdAtLater);
       });
-    });
-  });
-
-  describe('#update', function () {
-    let certificationCourse, certificationCourseData;
-
-    beforeEach(async function () {
-      // given
-      const userId = databaseBuilder.factory.buildUser({}).id;
-      certificationCourseData = databaseBuilder.factory.buildCertificationCourse({
-        userId,
-        updatedAt: new Date('2020-12-01'),
-      });
-      certificationCourse = domainBuilder.buildCertificationCourse(certificationCourseData);
-      await databaseBuilder.commit();
-    });
-
-    it('should not add row in table "certification-courses"', async function () {
-      // given
-      const countCertificationCoursesBeforeUpdate = await knex('certification-courses').count();
-
-      // when
-      await certificationCourseRepository.update({ certificationCourse });
-
-      // then
-      const countCertificationCoursesAfterUpdate = await knex('certification-courses').count();
-      expect(countCertificationCoursesAfterUpdate).to.deep.equal(countCertificationCoursesBeforeUpdate);
-    });
-
-    it('should update whitelisted values in database', async function () {
-      // given
-      const unpersistedUpdatedCertificationCourse = new CertificationCourse({
-        ...certificationCourse.toDTO(),
-        firstName: 'Jean-Pix',
-        lastName: 'Compétan',
-        birthdate: '2000-01-01',
-        birthplace: 'Paris',
-        birthINSEECode: '01091',
-        birthPostalCode: '01200',
-        birthCountry: 'Kazakhstan',
-        sex: 'M',
-        isRejectedForFraud: true,
-      });
-
-      // when
-      await certificationCourseRepository.update({ certificationCourse: unpersistedUpdatedCertificationCourse });
-
-      // then
-      const unpersistedUpdatedCertificationCourseDTO = unpersistedUpdatedCertificationCourse.toDTO();
-      const updatedCertificationCourse = await knex('certification-courses')
-        .where('id', unpersistedUpdatedCertificationCourse.getId())
-        .first();
-      expect(updatedCertificationCourse.id).to.equal(unpersistedUpdatedCertificationCourse.getId());
-      expect(updatedCertificationCourse.firstName).to.equal(unpersistedUpdatedCertificationCourseDTO.firstName);
-      expect(updatedCertificationCourse.lastName).to.equal(unpersistedUpdatedCertificationCourseDTO.lastName);
-      expect(updatedCertificationCourse.birthdate).to.equal(unpersistedUpdatedCertificationCourseDTO.birthdate);
-      expect(updatedCertificationCourse.birthplace).to.equal(unpersistedUpdatedCertificationCourseDTO.birthplace);
-      expect(updatedCertificationCourse.birthPostalCode).to.equal(
-        unpersistedUpdatedCertificationCourseDTO.birthPostalCode,
-      );
-      expect(updatedCertificationCourse.birthINSEECode).to.equal(
-        unpersistedUpdatedCertificationCourseDTO.birthINSEECode,
-      );
-      expect(updatedCertificationCourse.birthCountry).to.equal(unpersistedUpdatedCertificationCourseDTO.birthCountry);
-      expect(updatedCertificationCourse.sex).to.equal(unpersistedUpdatedCertificationCourseDTO.sex);
-      expect(updatedCertificationCourse.isRejectedForFraud).to.be.true;
-      expect(updatedCertificationCourse.updatedAt).to.be.greaterThan(certificationCourseData.updatedAt);
-    });
-
-    it('should prevent other values to be updated', async function () {
-      // given
-      certificationCourse.version = 1;
-
-      // when
-      await certificationCourseRepository.update({ certificationCourse });
-
-      // then
-      const certificationCourseUpdated = await certificationCourseRepository.get({ id: certificationCourse.getId() });
-
-      expect(certificationCourseUpdated.toDTO().version).to.equal(2);
-    });
-
-    it('should return a NotFoundError when ID doesnt exist', function () {
-      // given
-      const certificationCourseToBeUpdated = new CertificationCourse({
-        ...certificationCourse,
-        id: certificationCourse.getId() + 1,
-      });
-
-      // when
-      const promise = certificationCourseRepository.update({ certificationCourse: certificationCourseToBeUpdated });
-
-      // then
-      return expect(promise).to.be.rejectedWith(NotFoundError);
     });
   });
 

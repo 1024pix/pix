@@ -4,8 +4,10 @@ import type { Knex } from 'knex';
 
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import type { Framework } from '../../../shared/domain/types.ts';
+import { CERTIFICATION_RESULT_STATUSES } from '../../domain/constants.ts';
 import type { Results } from '../../domain/models/NewCertificationResult.schema.ts';
 import { CertificationResult, type UserCertificationResult } from '../../domain/models/NewCertificationResult.ts';
+import type { PendingCertificationResult } from '../../domain/models/PendingCertificationResult.ts';
 import type { CertificationResultStatus } from '../../domain/types.ts';
 
 // Each Results variant only has its own fields, so TS refuses e.g. `results.pixScore`
@@ -26,14 +28,14 @@ type ResultsColumns = {
 type CertificationResultRow = ResultsColumns & {
   id: UUID;
   algorithmEngineVersion: number;
-  firstName: string;
+  firstName: string | null;
   middleName: string | null;
   thirdName: string | null;
-  lastName: string;
+  lastName: string | null;
   externalId: string | null;
   nationalStudentId: string | null;
-  birthdate: string;
-  birthplace: string;
+  birthdate: string | null;
+  birthplace: string | null;
   birthPostalCode: string | null;
   birthINSEECode: string | null;
   birthCountry: string | null;
@@ -64,13 +66,78 @@ export async function save({ certificationResults, userCertificationResults }: S
     userCertificationResults,
   });
   if (certificationResultsData.length > 0) {
-    await insertInBatch(knexConn, 'certification_results', certificationResultsData);
+    await upsertInBatch(knexConn, 'certification_results', 'id', certificationResultsData);
+    await knexConn('certification_competence_results')
+      .whereIn(
+        'certificationResultId',
+        certificationResultsData.map(({ id }) => id),
+      )
+      .delete();
   }
   if (certificationCompetenceResultsData.length > 0) {
     await insertInBatch(knexConn, 'certification_competence_results', certificationCompetenceResultsData);
   }
   if (userCertificationResultsData.length > 0) {
-    await insertInBatch(knexConn, 'user_certification_results', userCertificationResultsData);
+    await upsertInBatch(knexConn, 'user_certification_results', 'certificationResultId', userCertificationResultsData);
+  }
+}
+
+export async function savePending({
+  pendingCertificationResults,
+  userCertificationResults,
+}: {
+  pendingCertificationResults: PendingCertificationResult[];
+  userCertificationResults: UserCertificationResult[];
+}): Promise<void> {
+  const knexConn = DomainTransaction.getConnection();
+  const pendingCertificationResultsData = pendingCertificationResults.map((pendingCertificationResult) => ({
+    id: pendingCertificationResult.id,
+    algorithmEngineVersion: pendingCertificationResult.algorithmEngineVersion,
+    firstName: pendingCertificationResult.firstName,
+    middleName: pendingCertificationResult.middleName,
+    thirdName: pendingCertificationResult.thirdName,
+    lastName: pendingCertificationResult.lastName,
+    externalId: pendingCertificationResult.externalId,
+    nationalStudentId: pendingCertificationResult.nationalStudentId,
+    birthdate: pendingCertificationResult.birthdate,
+    birthplace: pendingCertificationResult.birthplace,
+    birthPostalCode: pendingCertificationResult.birthPostalCode,
+    birthINSEECode: pendingCertificationResult.birthINSEECode,
+    birthCountry: pendingCertificationResult.birthCountry,
+    verificationCode: pendingCertificationResult.verificationCode,
+    certificationCenter: pendingCertificationResult.certificationCenter,
+    startedAt: pendingCertificationResult.startedAt,
+    status: pendingCertificationResult.status,
+    framework: pendingCertificationResult.framework,
+    deliveredAt: null,
+    franceCompetencesMinScore: null,
+    commentByAutoJury: null,
+    commentByJury: null,
+    commentForCandidate: null,
+    commentForOrganization: null,
+    maxReachableLevel: null,
+    reachedMeshIndex: null,
+    pixScore: null,
+    v3EduExternalJuryResult: null,
+    hasAcquiredClea: null,
+    cleaBadgeId: null,
+    v2ComplementaryVoletPixBadgeId: null,
+    v2ComplementaryVoletPixAcquired: null,
+    v2EduVoletExterneBadgeId: null,
+    v2EduVoletExterneAcquired: null,
+  }));
+  const userCertificationResultsData = toUserCertificationResultRows(userCertificationResults);
+  if (pendingCertificationResultsData.length > 0) {
+    await upsertInBatch(knexConn, 'certification_results', 'id', pendingCertificationResultsData);
+    await knexConn('certification_competence_results')
+      .whereIn(
+        'certificationResultId',
+        pendingCertificationResultsData.map(({ id }) => id),
+      )
+      .delete();
+  }
+  if (userCertificationResultsData.length > 0) {
+    await upsertInBatch(knexConn, 'user_certification_results', 'certificationResultId', userCertificationResultsData);
   }
 }
 
@@ -92,6 +159,43 @@ export async function deleteBySession(sessionId: number): Promise<void> {
   await knexConn('certification_results').whereIn('id', certificationResultIds).delete();
 }
 
+export async function findPublishedBySessionId(sessionId: number): Promise<CertificationResult[]> {
+  const knexConn = DomainTransaction.getConnection();
+
+  const certificationResultDTOs = await knexConn('certification_results')
+    .select<CertificationResultRow[]>('certification_results.*')
+    .join('user_certification_results', 'user_certification_results.certificationResultId', 'certification_results.id')
+    .where('user_certification_results.sessionId', sessionId)
+    .whereIn('certification_results.status', Object.values(CERTIFICATION_RESULT_STATUSES))
+    .orderBy('certification_results.id');
+
+  if (certificationResultDTOs.length === 0) return [];
+
+  const competenceMarks = await knexConn<CompetenceMarkRow & { certificationResultId: UUID }>(
+    'certification_competence_results',
+  )
+    .select('certificationResultId', 'competenceId', 'level')
+    .whereIn(
+      'certificationResultId',
+      certificationResultDTOs.map(({ id }) => id),
+    )
+    .orderBy('competenceId');
+
+  const competenceMarksByCertificationResultId = Map.groupBy(
+    competenceMarks,
+    ({ certificationResultId }) => certificationResultId,
+  );
+
+  return certificationResultDTOs.map((certificationResultDTO) =>
+    toDomain({
+      certificationResultDTO,
+      competenceMarks: (competenceMarksByCertificationResultId.get(certificationResultDTO.id) ?? []).map(
+        ({ competenceId, level }) => ({ competenceId, level }),
+      ),
+    }),
+  );
+}
+
 export async function getByCertificationCourseId(certificationCourseId: number): Promise<CertificationResult | null> {
   const knexConn = DomainTransaction.getConnection();
 
@@ -99,6 +203,7 @@ export async function getByCertificationCourseId(certificationCourseId: number):
     .select('certification_results.*')
     .join('user_certification_results', 'user_certification_results.certificationResultId', 'certification_results.id')
     .where('user_certification_results.certificationCourseId', certificationCourseId)
+    .whereIn('certification_results.status', Object.values(CERTIFICATION_RESULT_STATUSES))
     .first<CertificationResultRow | undefined>();
 
   if (!certificationResultDTO) return null;
@@ -183,16 +288,16 @@ function toDB({ certificationResults, userCertificationResults }: SaveParams) {
       commentByJury: certificationResult.commentByJury,
       commentForOrganization: certificationResult.commentForOrganization,
       commentForCandidate: certificationResult.commentForCandidate,
-      maxReachableLevel: results.maxReachableLevel,
-      reachedMeshIndex: results.reachedMeshIndex,
-      pixScore: results.pixScore,
-      v3EduExternalJuryResult: results.v3EduExternalJuryResult,
-      hasAcquiredClea: results.hasAcquiredClea,
-      cleaBadgeId: results.cleaBadgeId,
-      v2ComplementaryVoletPixBadgeId: results.v2ComplementaryVoletPixBadgeId,
-      v2ComplementaryVoletPixAcquired: results.v2ComplementaryVoletPixAcquired,
-      v2EduVoletExterneBadgeId: results.v2EduVoletExterneBadgeId,
-      v2EduVoletExterneAcquired: results.v2EduVoletExterneAcquired,
+      maxReachableLevel: results.maxReachableLevel ?? null,
+      reachedMeshIndex: results.reachedMeshIndex ?? null,
+      pixScore: results.pixScore ?? null,
+      v3EduExternalJuryResult: results.v3EduExternalJuryResult ?? null,
+      hasAcquiredClea: results.hasAcquiredClea ?? null,
+      cleaBadgeId: results.cleaBadgeId ?? null,
+      v2ComplementaryVoletPixBadgeId: results.v2ComplementaryVoletPixBadgeId ?? null,
+      v2ComplementaryVoletPixAcquired: results.v2ComplementaryVoletPixAcquired ?? null,
+      v2EduVoletExterneBadgeId: results.v2EduVoletExterneBadgeId ?? null,
+      v2EduVoletExterneAcquired: results.v2EduVoletExterneAcquired ?? null,
     };
   });
 
@@ -204,19 +309,21 @@ function toDB({ certificationResults, userCertificationResults }: SaveParams) {
     })),
   );
 
-  const userCertificationResultsData = userCertificationResults.map((userCertificationResult) => ({
+  return {
+    certificationResultsData,
+    userCertificationResultsData: toUserCertificationResultRows(userCertificationResults),
+    certificationCompetenceResultsData,
+  };
+}
+
+function toUserCertificationResultRows(userCertificationResults: UserCertificationResult[]) {
+  return userCertificationResults.map((userCertificationResult) => ({
     certificationResultId: userCertificationResult.certificationResultId,
     userId: userCertificationResult.userId,
     sessionId: userCertificationResult.sessionId,
     certificationCourseId: userCertificationResult.certificationCourseId,
     organizationLearnerId: userCertificationResult.organizationLearnerId,
   }));
-
-  return {
-    certificationResultsData,
-    userCertificationResultsData,
-    certificationCompetenceResultsData,
-  };
 }
 
 function toDomain({
@@ -266,6 +373,15 @@ function toDomain({
       v2EduVoletExterneAcquired: certificationResultDTO.v2EduVoletExterneAcquired,
     } as Results,
   });
+}
+
+const UPSERT_CHUNK_SIZE = 1000;
+
+async function upsertInBatch(knexConn: Knex, tableName: string, conflictColumn: string, rows: readonly object[]) {
+  for (let start = 0; start < rows.length; start += UPSERT_CHUNK_SIZE) {
+    const chunk = rows.slice(start, start + UPSERT_CHUNK_SIZE).map((row) => ({ ...row, updatedAt: knexConn.fn.now() }));
+    await knexConn(tableName).insert(chunk).onConflict(conflictColumn).merge();
+  }
 }
 
 async function insertInBatch(knexConn: Knex, tableName: string, rows: readonly object[]) {

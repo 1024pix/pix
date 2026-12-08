@@ -9,6 +9,7 @@ export class AnonymizeLearnersAndCampaignParticipationsEventHandler extends Even
       description:
         "À l'anonymisation d'un utilisateur, anonymise ses prescrits (organization learners) et ses participations aux campagnes.",
       team: JobTeam.PRESCRIPTION,
+      isIdempotent: true,
     });
   }
 

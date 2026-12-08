@@ -1,5 +1,5 @@
 {
   "name": "certification/configuration",
-  "dependsOn": ["certification/shared", "shared"],
+  "dependsOn": ["irt-engine", "certification/shared", "shared"],
   "circular": "forbidden"
 }

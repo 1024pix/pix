@@ -4,7 +4,7 @@ import { usecases } from '../../../../../../../src/prescription/campaign/domain/
 import { CampaignParticipationStatuses } from '../../../../../../../src/prescription/shared/domain/constants.ts';
 import { UserNotAuthorizedToAccessEntityError } from '../../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../../tooling/test-utils/error.ts';
 
 const { STARTED } = CampaignParticipationStatuses;
 

@@ -9,9 +9,10 @@ import {
 import { usecases } from '../../../../../../src/certification/session-management/domain/usecases/index.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
+import { featureToggles } from '../../../../../../src/shared/infrastructure/feature-toggles/index.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Session Management | Integration | Domain | UseCase | Finalize Session ', function () {
   const hasIncident = true;
@@ -19,6 +20,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
   const examinerGlobalComment = 'Le meilleur global comment de tous les temps';
   let sessionId;
   const now = new Date('2026-01-01');
+  const oldDate = new Date('2020-01-01');
 
   beforeEach(function () {
     sinon.useFakeTimers({ now, toFake: ['Date'] });
@@ -58,16 +60,27 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
 
     context('when session is not finalized yet', function () {
       let sessionData;
+      let certificationCenterId;
       beforeEach(function () {
         sessionData = {
           examinerGlobalComment: null,
           hasIncident: false,
           hasJoiningIssue: false,
           certificationCenterName: 'Some certification center name',
+          createdBy: null,
+          address: '1 rue des lauriers',
+          room: 'Salle 2B',
           date: '2017-12-08',
           time: '14:30:00',
+          examiner: 'Louise',
+          description: 'Une description',
+          accessCode: 'BCDF23',
+          invigilatorPassword: 'Y722GA',
+          version: 3,
+          publishedAt: null,
+          assignedCertificationOfficerId: null,
         };
-        const certificationCenterId = databaseBuilder.factory.buildCertificationCenter({
+        certificationCenterId = databaseBuilder.factory.buildCertificationCenter({
           name: sessionData.certificationCenterName,
         }).id;
         sessionId = databaseBuilder.factory.buildSession({
@@ -102,6 +115,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
             sessionId,
             abortReason: null,
             version: 3,
+            updatedAt: oldDate,
           }).id;
           databaseBuilder.factory.buildAssessment({
             id: 1,
@@ -120,6 +134,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
             sessionId,
             version: 3,
             abortReason: 'candidate',
+            updatedAt: oldDate,
           }).id;
           databaseBuilder.factory.buildAssessment({
             id: 2,
@@ -173,6 +188,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
               sessionId,
               abortReason: 'technical',
               version: 3,
+              updatedAt: oldDate,
             }).id;
             databaseBuilder.factory.buildAssessment({
               id: 3,
@@ -201,33 +217,35 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
               domainBuilder.certification.sessionManagement.buildSession({
                 ...sessionData,
                 id: sessionId,
+                certificationCenterId,
+                firstCertificationStartedAt: new Date('2022-01-01'),
                 finalizedAt: now,
                 examinerGlobalComment,
                 hasIncident,
                 hasJoiningIssue,
                 certificationCourses: [
                   domainBuilder.certification.sessionManagement.buildCertificationCourse({
+                    sessionId,
                     id: certificationCourseIdForCompleted,
                     abortReason: null,
                     assessmentId: 1,
                     assessmentState: Assessment.states.COMPLETED,
-                    updatedAt: now,
                     version: 3,
                   }),
                   domainBuilder.certification.sessionManagement.buildCertificationCourse({
+                    sessionId,
                     id: certificationCourseIdForNotCompletedWithAbortReason,
                     abortReason: 'candidate',
                     assessmentId: 2,
                     assessmentState: Assessment.states.STARTED,
-                    updatedAt: now,
                     version: 3,
                   }),
                   domainBuilder.certification.sessionManagement.buildCertificationCourse({
+                    sessionId,
                     id: certificationCourseIdToUnabort,
                     abortReason: null,
                     assessmentId: 3,
                     assessmentState: Assessment.states.COMPLETED,
-                    updatedAt: now,
                     version: 3,
                   }),
                 ],
@@ -245,20 +263,65 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
             const certificationCoursesFromDB = await knex('certification-courses')
               .select('updatedAt', 'abortReason')
               .orderBy('id');
-            expect(certificationCoursesFromDB).to.deep.equal([
-              {
-                updatedAt: now,
-                abortReason: null,
-              },
-              {
-                updatedAt: now,
-                abortReason: 'candidate',
-              },
-              {
-                updatedAt: now,
-                abortReason: null,
-              },
+            expect(certificationCoursesFromDB.map(({ abortReason }) => abortReason)).to.deep.equal([
+              null,
+              'candidate',
+              null,
             ]);
+            certificationCoursesFromDB.forEach(({ updatedAt }) => expect(updatedAt).to.be.above(oldDate));
+          });
+
+          context('when FT writeNewCertificationResults is enabled', function () {
+            it('creates a pending certification result for each certification of the session', async function () {
+              // given
+              await featureToggles.set('writeNewCertificationResults', true);
+              await databaseBuilder.commit();
+
+              // when
+              await usecases.finalizeSession({
+                sessionId,
+                hasIncident,
+                hasJoiningIssue,
+                examinerGlobalComment,
+                certificationReports,
+              });
+
+              // then
+              const pendingResults = await knex('certification_results')
+                .select('certification_results.status', 'user_certification_results.certificationCourseId')
+                .join(
+                  'user_certification_results',
+                  'user_certification_results.certificationResultId',
+                  'certification_results.id',
+                )
+                .where('user_certification_results.sessionId', sessionId)
+                .orderBy('user_certification_results.certificationCourseId');
+              expect(pendingResults).to.deep.equal([
+                { status: 'pending', certificationCourseId: certificationCourseIdForCompleted },
+                { status: 'pending', certificationCourseId: certificationCourseIdForNotCompletedWithAbortReason },
+              ]);
+            });
+          });
+
+          context('when FT writeNewCertificationResults is disabled', function () {
+            it('does not create any certification result', async function () {
+              // given
+              await featureToggles.set('writeNewCertificationResults', false);
+              await databaseBuilder.commit();
+
+              // when
+              await usecases.finalizeSession({
+                sessionId,
+                hasIncident,
+                hasJoiningIssue,
+                examinerGlobalComment,
+                certificationReports,
+              });
+
+              // then
+              const certificationResults = await knex('certification_results').select('id');
+              expect(certificationResults).to.have.lengthOf(0);
+            });
           });
         });
       });

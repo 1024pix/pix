@@ -7,6 +7,8 @@ export class SendEmailJobController extends JobController {
     super('SendEmailJob', {
       description: "Envoie un email via le fournisseur configuré. Tous les emails de l'API transitent par cette file.",
       team: JobTeam.STAFF,
+      isIdempotent: false,
+      idempotencyDebt: "Chaque exécution renvoie l'email.",
     });
   }
 

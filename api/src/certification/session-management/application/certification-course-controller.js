@@ -63,9 +63,9 @@ async function update(request, h, dependencies = { certificationSerializer }) {
     userId,
   );
 
-  const updatedCertificationCourse = await usecases.correctCandidateIdentityInCertificationCourse({ command });
+  const candidateIdentity = await usecases.correctCandidateIdentityInCertificationCourse({ command });
 
-  return dependencies.certificationSerializer.serializeFromCertificationCourse(updatedCertificationCourse);
+  return dependencies.certificationSerializer.serializeFromCandidateIdentity(candidateIdentity);
 }
 
 async function updateEduV3ExternalJuryResult(request, h, dependencies = { juryCertificationSerializer }) {

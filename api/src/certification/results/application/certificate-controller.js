@@ -1,10 +1,10 @@
 import dayjs from 'dayjs';
 
 import { config } from '../../../../config/config.js';
-import { addCorrelationInfos } from '../../../shared/infrastructure/execution-context-manager.js';
+import { JobTeam } from '../../../shared/application/jobs/job-controller.js';
+import { addCorrelationInfo, setInContext } from '../../../shared/infrastructure/execution-context-manager.js';
 import { getI18nFromRequest } from '../../../shared/infrastructure/i18n/i18n.js';
 import { generateHash } from '../../../shared/infrastructure/utils/crypto.js';
-import { SCOPES } from '../../../shared/infrastructure/utils/logger.js';
 import { getChallengeLocale } from '../../../shared/infrastructure/utils/request-response-utils.js';
 import { normalizeAndRemoveAccents } from '../../../shared/infrastructure/utils/string-utils.js';
 import { createZipStream } from '../../../shared/infrastructure/utils/zip/create-zip-stream.ts';
@@ -24,12 +24,13 @@ async function getCertificateByVerificationCode(request, h, dependencies = { cer
 
   let certificate;
   const verificationCode = request.payload.verificationCode;
-  addCorrelationInfos({
-    hashedVerificationCode: generateHash(verificationCode, {
+  setInContext('team', JobTeam.CERTIFICATION);
+  addCorrelationInfo(
+    'hashedVerificationCode',
+    generateHash(verificationCode, {
       salt: config.logging.certificationVerificationCodeLogHashSecret,
     }),
-    scope: SCOPES.CERTIFICATION,
-  });
+  );
 
   const certificationCourse = await usecases.getCertificationCourseByVerificationCode({ verificationCode });
 

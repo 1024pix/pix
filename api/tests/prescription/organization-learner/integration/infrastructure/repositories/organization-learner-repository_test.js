@@ -10,7 +10,7 @@ import { User } from '../../../../../../src/profile/domain/models/User.js';
 import { NotFoundError, OrganizationLearnerNotFound } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { mockAttestationStorage } from '../../../../../tooling/mocks/attestation-storage.mock.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 const { organizationLearnerRepository } = repositories;
 
@@ -737,6 +737,126 @@ describe('Integration | Infrastructure | Repository | Organization Learner', fun
           expect(result.learners[0].id).to.equal(learnerInDivision.id);
         });
       });
+    });
+  });
+
+  describe('#findByOrganizationUAI', function () {
+    const uai = '0123456A';
+
+    it('returns active learners of the organizations with the given UAI regardless of its case', async function () {
+      // given
+      const organizationId = databaseBuilder.factory.buildOrganization({ externalId: uai }).id;
+      const otherOrganizationIdWithSameUai = databaseBuilder.factory.buildOrganization({ externalId: uai }).id;
+      const userId = databaseBuilder.factory.buildUser().id;
+      const learner = databaseBuilder.factory.prescription.organizationLearners.buildOrganizationLearner({
+        organizationId,
+        userId,
+        firstName: 'Alice',
+        lastName: 'Martin',
+        division: '3A',
+      });
+      const learnerOfOtherOrganization =
+        databaseBuilder.factory.prescription.organizationLearners.buildOrganizationLearner({
+          organizationId: otherOrganizationIdWithSameUai,
+          firstName: 'Bob',
+        });
+      await databaseBuilder.commit();
+
+      // when
+      const learners = await organizationLearnerRepository.findByOrganizationUAI({ uai: '0123456a' });
+
+      // then
+      expect(learners).to.have.lengthOf(2);
+      expect(learners[0]).to.be.instanceOf(OrganizationLearner);
+      expect(learners[0]).to.deep.include({
+        id: learner.id,
+        userId,
+        firstName: 'Alice',
+        lastName: 'Martin',
+        division: '3A',
+        organizationId,
+      });
+      expect(learners[1].id).to.equal(learnerOfOtherOrganization.id);
+    });
+
+    it('returns learners ordered by first name then last name, regardless of their case', async function () {
+      // given
+      const organizationId = databaseBuilder.factory.buildOrganization({ externalId: uai }).id;
+      const thirdLearner = databaseBuilder.factory.prescription.organizationLearners.buildOrganizationLearner({
+        organizationId,
+        firstName: 'bob',
+        lastName: 'Zola',
+      });
+      const firstLearner = databaseBuilder.factory.prescription.organizationLearners.buildOrganizationLearner({
+        organizationId,
+        firstName: 'Alice',
+        lastName: 'Zola',
+      });
+      const secondLearner = databaseBuilder.factory.prescription.organizationLearners.buildOrganizationLearner({
+        organizationId,
+        firstName: 'Bob',
+        lastName: 'albert',
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const learners = await organizationLearnerRepository.findByOrganizationUAI({ uai });
+
+      // then
+      expect(learners.map(({ id }) => id)).to.deep.equal([firstLearner.id, secondLearner.id, thirdLearner.id]);
+    });
+
+    it('does not return disabled or deleted learners', async function () {
+      // given
+      const organizationId = databaseBuilder.factory.buildOrganization({ externalId: uai }).id;
+      const deletedBy = databaseBuilder.factory.buildUser().id;
+      databaseBuilder.factory.prescription.organizationLearners.buildOrganizationLearner({
+        organizationId,
+        isDisabled: true,
+      });
+      databaseBuilder.factory.prescription.organizationLearners.buildOrganizationLearner({
+        organizationId,
+        deletedAt: new Date(),
+        deletedBy,
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const learners = await organizationLearnerRepository.findByOrganizationUAI({ uai });
+
+      // then
+      expect(learners).to.be.empty;
+    });
+
+    it('does not return learners of archived organizations with the given UAI', async function () {
+      // given
+      const archivedOrganizationId = databaseBuilder.factory.buildOrganization({
+        externalId: uai,
+        archivedAt: new Date('2024-08-31'),
+      }).id;
+      databaseBuilder.factory.prescription.organizationLearners.buildOrganizationLearner({
+        organizationId: archivedOrganizationId,
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const learners = await organizationLearnerRepository.findByOrganizationUAI({ uai });
+
+      // then
+      expect(learners).to.be.empty;
+    });
+
+    it('does not return learners of organizations with another UAI', async function () {
+      // given
+      const organizationId = databaseBuilder.factory.buildOrganization({ externalId: '9876543Z' }).id;
+      databaseBuilder.factory.prescription.organizationLearners.buildOrganizationLearner({ organizationId });
+      await databaseBuilder.commit();
+
+      // when
+      const learners = await organizationLearnerRepository.findByOrganizationUAI({ uai });
+
+      // then
+      expect(learners).to.be.empty;
     });
   });
 

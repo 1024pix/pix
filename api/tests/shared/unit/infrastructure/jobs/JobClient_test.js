@@ -2,7 +2,8 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { config } from '../../../../../config/config.js';
-import { JobGroup } from '../../../../../src/shared/application/jobs/job-controller.js';
+import { JobGroup, JobTeam } from '../../../../../src/shared/application/jobs/job-controller.js';
+import { getCorrelationInfo } from '../../../../../src/shared/infrastructure/execution-context-manager.js';
 import { JobExpireIn } from '../../../../../src/shared/infrastructure/jobs/default-config.js';
 import { JobClient } from '../../../../../src/shared/infrastructure/jobs/JobClient.js';
 import { TestCpfExportSenderJobController } from './test-cpf-export-sender-job-controller.js';
@@ -121,6 +122,46 @@ describe('Unit | JobClient', function () {
 
       // then
       expect(pgBossStub.work).to.have.been.calledWith('Test.PlainJob');
+    });
+
+    it('should expose the job id, the handler name and the team as correlation info while handling a job', async function () {
+      // given
+      const pgBossStub = new FakePgBoss();
+      sinon.stub(pgBossStub, 'work');
+      sinon.stub(TestPlainJobController.prototype, 'handle').callsFake(async () => getCorrelationInfo());
+      const jobClient = new JobClient();
+      await jobClient.initialize(
+        {
+          jobGroups: [JobGroup.DEFAULT],
+          isTestOnly: false,
+          worker: true,
+          jobControllers,
+        },
+        () => pgBossStub,
+      );
+      const worker = pgBossStub.work.withArgs('Test.PlainJob').firstCall.args[2];
+      const job = {
+        id: 'myJobId',
+        data: {
+          correlationContext: {
+            request_id: 'parentRequestId',
+            jobId: 'parentJobId',
+            handlerName: 'ParentJob',
+            team: JobTeam.CERTIFICATION,
+          },
+        },
+      };
+
+      // when
+      const correlationInfo = await worker([job]);
+
+      // then
+      expect(correlationInfo).to.include({
+        request_id: 'parentRequestId',
+        jobId: 'myJobId',
+        handlerName: 'Test.PlainJob',
+        team: JobTeam.STAFF,
+      });
     });
 
     it('should enable LISTEN/NOTIFY on registered queues according to configuration', async function () {

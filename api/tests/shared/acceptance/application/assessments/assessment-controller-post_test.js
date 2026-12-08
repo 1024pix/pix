@@ -81,6 +81,24 @@ describe('Acceptance | API | Assessments POST', function () {
       });
     });
 
+    describe('when a DEMO assessment has no course relationship', function () {
+      it('should return 400 HTTP status code', async function () {
+        // given
+        const optionsWithoutRelationships = {
+          method: 'POST',
+          url: '/api/assessments',
+          payload: { data: { type: 'assessments', attributes: { type: 'DEMO' } } },
+          headers: generateAuthenticatedUserRequestHeaders({ userId }),
+        };
+
+        // when
+        const response = await server.inject(optionsWithoutRelationships);
+
+        // then
+        expect(response.statusCode).to.equal(400);
+      });
+    });
+
     describe('when the user is authenticated', function () {
       it('should save user_id in the database', async function () {
         // given

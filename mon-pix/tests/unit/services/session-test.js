@@ -163,6 +163,24 @@ module('Unit | Services | session', function (hooks) {
         assert.ok(true);
       });
     });
+
+    module('when user is authenticated by GAR and has terms of service status set at Update Requested', function () {
+      test('should not redirect user to terms of service page', async function (assert) {
+        // given
+        const transition = { from: 'campaigns.campaign-landing-page' };
+        sessionService.setup();
+        sessionService.session.isAuthenticated = true;
+        sessionService.externalUserTokenFromGar = '134';
+        sessionService.currentUser.user = { pixAppTermsOfServiceStatus: 'update-requested' };
+
+        // when
+        await sessionService.requireAuthenticationAndApprovedTermsOfService(transition);
+
+        // then
+        sinon.assert.neverCalledWith(routerService.transitionTo, 'terms-of-service');
+        assert.ok(true);
+      });
+    });
   });
 
   module('#setAttemptedTransition', function () {

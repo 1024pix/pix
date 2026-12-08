@@ -6,7 +6,7 @@ import {
   ForbiddenAccess,
 } from '../../../../shared/domain/errors.js';
 import { Assessment } from '../../../../shared/domain/models/Assessment.js';
-import { ABORT_REASONS } from '../../../shared/domain/constants/abort-reasons.js';
+import { ABORT_REASONS } from '../../../shared/domain/constants.js';
 import { CertificationDurationExceededError, CertificationTestEndedError } from '../errors.js';
 
 export const STATES = Assessment.states;

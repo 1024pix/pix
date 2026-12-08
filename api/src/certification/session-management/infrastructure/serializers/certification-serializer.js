@@ -7,9 +7,12 @@ import { isValidDate } from '../../../../shared/infrastructure/utils/date-utils.
 import { CertificationCourse } from '../../../shared/domain/models/CertificationCourse.js';
 import { NO_EXAMINER_COMMENT } from '../../../shared/domain/models/CertificationReport.js';
 
-export function serializeFromCertificationCourse(certificationCourse) {
+/**
+ * @param {import('../../domain/models/CandidateIdentity.ts').CandidateIdentity} candidateIdentity
+ */
+export function serializeFromCandidateIdentity(candidateIdentity) {
   return new Serializer('certifications', {
-    transform: (certificationCourse) => certificationCourse.toDTO(),
+    transform: ({ certificationCourseId, ...identity }) => ({ id: certificationCourseId, ...identity }),
     attributes: [
       'firstName',
       'lastName',
@@ -20,7 +23,7 @@ export function serializeFromCertificationCourse(certificationCourse) {
       'birthPostalCode',
       'birthCountry',
     ],
-  }).serialize(certificationCourse);
+  }).serialize(candidateIdentity);
 }
 
 export async function deserializeCertificationCandidateModificationCommand(json, certificationCourseId, userId) {

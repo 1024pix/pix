@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { DomainTransaction, withTransaction } from '../../../../src/shared/domain/DomainTransaction.js';
-import { catchErr } from '../../../../tests/tooling/test-utils/error.js';
+import { catchErr } from '../../../../tests/tooling/test-utils/error.ts';
 import { knex } from '../../../tooling/databases.js';
 
 describe('Shared | Integration | Domain | DomainTransaction', function () {

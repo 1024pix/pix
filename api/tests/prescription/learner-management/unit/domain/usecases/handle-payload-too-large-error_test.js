@@ -4,7 +4,7 @@ import sinon from 'sinon';
 import { OrganizationImportStatus } from '../../../../../../src/prescription/learner-management/domain/models/OrganizationImportStatus.js';
 import { handlePayloadTooLargeError } from '../../../../../../src/prescription/learner-management/domain/usecases/handle-payload-too-large-error.js';
 import { PayloadTooLargeError } from '../../../../../../src/shared/application/errors/http-errors.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | UseCase | Organization Learners Management | Handle Payload Too Large Error', function () {
   let organizationImportRepository;

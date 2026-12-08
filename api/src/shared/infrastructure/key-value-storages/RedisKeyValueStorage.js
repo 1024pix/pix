@@ -9,11 +9,8 @@ const EXPIRATION_PARAMETER = 'ex';
 const KEEPTTL_PARAMETER = 'keepttl';
 
 class RedisKeyValueStorage extends KeyValueStorage {
-  #prefix;
-
   constructor(redisUrl, prefix) {
     super();
-    this.#prefix = prefix;
     this._client = RedisKeyValueStorage.createClient(redisUrl, prefix);
   }
 
@@ -101,11 +98,6 @@ class RedisKeyValueStorage extends KeyValueStorage {
 
   async hdel(key, ...fields) {
     return this._client.hdel(key, ...fields);
-  }
-
-  async keys(pattern) {
-    const keys = await this._client.keys(pattern);
-    return keys.map((key) => key.slice(this.#prefix.length));
   }
 
   async flushAll() {

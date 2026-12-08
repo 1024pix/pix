@@ -15,6 +15,9 @@ class ValidateFregataFileJobController extends JobController {
       description:
         "Valide le fichier Fregata (enseignement agricole) déposé pour un import d'organisation et, s'il est valide, planifie son import par ImportFromFregataJob.",
       team: JobTeam.PRESCRIPTION,
+      isIdempotent: false,
+      idempotencyDebt:
+        "Chaque exécution planifie un nouvel ImportFromFregataJob pour le même import et réécrit la date de mise à jour de l'import.",
     });
     this.#logger = logger;
   }

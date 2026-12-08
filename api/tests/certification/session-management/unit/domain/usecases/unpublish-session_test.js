@@ -5,7 +5,7 @@ import { FinalizedSession } from '../../../../../../src/certification/session-ma
 import { unpublishSession } from '../../../../../../src/certification/session-management/domain/usecases/unpublish-session.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Session-Management | Unit | Domain | Use Cases | unpublish-session', function () {
   let certificationRepository;
@@ -27,7 +27,7 @@ describe('Certification | Session-Management | Unit | Domain | Use Cases | unpub
     };
     sessionManagementRepository.flagResultsAsSentToPrescriber = sinon.stub();
     certificationResultAdapter = {
-      deleteCertificationResults: sinon.stub().resolves(),
+      resetCertificationResultsToPending: sinon.stub().resolves(),
     };
   });
 
@@ -46,7 +46,7 @@ describe('Certification | Session-Management | Unit | Domain | Use Cases | unpub
 
     // then
     expect(error).to.deepEqualInstance(new NotFoundError("La session n'existe pas ou son accès est restreint"));
-    expect(certificationResultAdapter.deleteCertificationResults).to.not.have.been.called;
+    expect(certificationResultAdapter.resetCertificationResultsToPending).to.not.have.been.called;
   });
 
   it('should return the session', async function () {
@@ -79,7 +79,9 @@ describe('Certification | Session-Management | Unit | Domain | Use Cases | unpub
     });
     expect(finalizedSession.publishedAt).to.be.null;
     expect(finalizedSessionRepository.save).to.be.calledWith({ finalizedSession });
-    expect(certificationResultAdapter.deleteCertificationResults).to.have.been.calledOnceWithExactly({ sessionId });
+    expect(certificationResultAdapter.resetCertificationResultsToPending).to.have.been.calledOnceWithExactly({
+      sessionId,
+    });
     expect(actualSession).to.deep.equal({
       ...expectedSession,
       publishedAt: null,

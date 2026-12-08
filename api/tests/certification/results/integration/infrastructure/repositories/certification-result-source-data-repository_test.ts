@@ -262,6 +262,32 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
     });
 
+    context('when a certification result already exists for the certification', function () {
+      it('returns its id', async function () {
+        // given
+        const sessionId = factory.buildSession({ publishedAt: new Date('2026-01-03') }).id;
+        const certificationResultId = '10000001-1001-4001-8001-100000000001';
+        const existingResultData = buildCertificateData({
+          framework: Frameworks.CORE,
+          sessionId,
+          withOrgaLearner: false,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+          certificationResultId,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const sourceData = await certificationResultSourceDataRepository.findByCertificationCourseIds([
+          existingResultData.certificationData.certificationCourseId,
+        ]);
+
+        // then
+        expect(sourceData.certificationData.map((item) => item.certificationResultId)).to.deep.equal([
+          certificationResultId,
+        ]);
+      });
+    });
+
     context('when the user has been anonymised', function () {
       it('returns certification data without userId', async function () {
         // given
@@ -311,7 +337,279 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
     });
   });
+
+  describe('#findPendingBySessionId', function () {
+    context('when the session has no certification', function () {
+      it('returns empty source data', async function () {
+        // when
+        const sourceData = await certificationResultSourceDataRepository.findPendingBySessionId(123);
+
+        // then
+        expect(sourceData).to.deep.equal({ certificationData: [], learnerData: [] });
+      });
+    });
+
+    context('when the session has certifications', function () {
+      it('returns the source data of every certification of the session, scored or not', async function () {
+        // given
+        const sessionId = factory.buildSession({
+          certificationCenterId: null,
+          certificationCenter: 'Nom du centre au moment de la session',
+          finalizedAt: new Date('2026-01-02'),
+          publishedAt: null,
+        }).id;
+        const expectedCoreV3Data = buildPendingCertificateData({
+          framework: Frameworks.CORE,
+          sessionId,
+          withOrgaLearner: true,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+        });
+        const expectedEduV2Data = buildPendingCertificateData({
+          framework: Frameworks.EDU_1ER_DEGRE,
+          sessionId,
+          withOrgaLearner: false,
+          algorithmEngineVersion: AlgorithmEngineVersion.V2,
+        });
+        // NOISE
+        const anotherSessionId = factory.buildSession({ finalizedAt: new Date('2026-01-02') }).id;
+        buildPendingCertificateData({
+          framework: Frameworks.CORE,
+          sessionId: anotherSessionId,
+          withOrgaLearner: true,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const sourceData = await certificationResultSourceDataRepository.findPendingBySessionId(sessionId);
+
+        // then
+        expect(sourceData).to.deep.equal({
+          certificationData: [expectedCoreV3Data.certificationData, expectedEduV2Data.certificationData],
+          learnerData: [expectedCoreV3Data.learnerData],
+        });
+      });
+    });
+
+    context('when a certification result already exists for the certification', function () {
+      it('returns its id', async function () {
+        // given
+        const sessionId = factory.buildSession({ finalizedAt: new Date('2026-01-02') }).id;
+        const certificationResultId = '10000001-1001-4001-8001-100000000001';
+        buildPendingCertificateData({
+          framework: Frameworks.CORE,
+          sessionId,
+          withOrgaLearner: false,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+          certificationResultId,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const sourceData = await certificationResultSourceDataRepository.findPendingBySessionId(sessionId);
+
+        // then
+        expect(sourceData.certificationData.map((item) => item.certificationResultId)).to.deep.equal([
+          certificationResultId,
+        ]);
+      });
+    });
+
+    context('when the user has been anonymised', function () {
+      it('returns certification data without userId', async function () {
+        // given
+        const sessionId = factory.buildSession({ finalizedAt: new Date('2026-01-02') }).id;
+        buildPendingCertificateData({
+          framework: Frameworks.CORE,
+          sessionId,
+          withOrgaLearner: false,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+          hasUserBeenAnonymised: true,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const sourceData = await certificationResultSourceDataRepository.findPendingBySessionId(sessionId);
+
+        // then
+        expect(sourceData.certificationData).to.have.lengthOf(1);
+        expect(sourceData.certificationData[0].userId).to.equal(null);
+      });
+    });
+
+    context('when the organization learner has been deleted', function () {
+      it('returns certification data without organizationLearnerId and no learner data', async function () {
+        // given
+        const sessionId = factory.buildSession({ finalizedAt: new Date('2026-01-02') }).id;
+        buildPendingCertificateData({
+          framework: Frameworks.CORE,
+          sessionId,
+          withOrgaLearner: true,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+          hasLearnerBeenDeleted: true,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const sourceData = await certificationResultSourceDataRepository.findPendingBySessionId(sessionId);
+
+        // then
+        expect(sourceData.certificationData).to.have.lengthOf(1);
+        expect(sourceData.certificationData[0].organizationLearnerId).to.equal(null);
+        expect(sourceData.learnerData).to.deep.equal([]);
+      });
+    });
+  });
+
+  describe('#findPendingByCertificationCourseIds', function () {
+    context('when given an empty list', function () {
+      it('returns empty source data', async function () {
+        // when
+        const sourceData = await certificationResultSourceDataRepository.findPendingByCertificationCourseIds([]);
+
+        // then
+        expect(sourceData).to.deep.equal({ certificationData: [], learnerData: [] });
+      });
+    });
+
+    context('when given certification course ids', function () {
+      it('returns the source data of the given certifications only', async function () {
+        // given
+        const sessionId = factory.buildSession({
+          certificationCenterId: null,
+          certificationCenter: 'Nom du centre au moment de la session',
+          finalizedAt: new Date('2026-01-02'),
+          publishedAt: null,
+        }).id;
+        const expectedCoreV3Data = buildPendingCertificateData({
+          framework: Frameworks.CORE,
+          sessionId,
+          withOrgaLearner: true,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+        });
+        const expectedEduV2Data = buildPendingCertificateData({
+          framework: Frameworks.EDU_1ER_DEGRE,
+          sessionId,
+          withOrgaLearner: false,
+          algorithmEngineVersion: AlgorithmEngineVersion.V2,
+        });
+        // NOISE
+        buildPendingCertificateData({
+          framework: Frameworks.CORE,
+          sessionId,
+          withOrgaLearner: true,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const sourceData = await certificationResultSourceDataRepository.findPendingByCertificationCourseIds([
+          expectedCoreV3Data.certificationData.certificationCourseId,
+          expectedEduV2Data.certificationData.certificationCourseId,
+        ]);
+
+        // then
+        expect(sourceData).to.deep.equal({
+          certificationData: [expectedCoreV3Data.certificationData, expectedEduV2Data.certificationData],
+          learnerData: [expectedCoreV3Data.learnerData],
+        });
+      });
+    });
+  });
 });
+
+function buildLinkedCertificationResult({
+  certificationResultId,
+  userId,
+  sessionId,
+  certificationCourseId,
+}: {
+  certificationResultId: string;
+  userId: number;
+  sessionId: number;
+  certificationCourseId: number;
+}) {
+  factory.buildCertificationResult({ id: certificationResultId });
+  factory.buildUserCertificationResult({ certificationResultId, userId, sessionId, certificationCourseId });
+}
+
+function buildPendingCertificateData({
+  framework,
+  sessionId,
+  withOrgaLearner,
+  algorithmEngineVersion,
+  hasUserBeenAnonymised = false,
+  hasLearnerBeenDeleted = false,
+  certificationResultId = null,
+}: {
+  framework: Framework;
+  sessionId: number;
+  withOrgaLearner: boolean;
+  algorithmEngineVersion: number;
+  hasUserBeenAnonymised?: boolean;
+  hasLearnerBeenDeleted?: boolean;
+  certificationResultId?: string | null;
+}) {
+  const userId = factory.buildUser({ hasBeenAnonymised: hasUserBeenAnonymised }).id;
+
+  let expectedLearnerData = null;
+  if (withOrgaLearner) {
+    const learnerAttributes = {
+      middleName: `Ann_${framework}`,
+      thirdName: `Joan_${framework}`,
+      nationalStudentId: `xXSlayerXx_${framework}`,
+    };
+    const organizationLearnerId = factory.buildOrganizationLearner({
+      ...learnerAttributes,
+      deletedAt: hasLearnerBeenDeleted ? new Date('2026-02-01') : null,
+    }).id;
+    expectedLearnerData = { organizationLearnerId, ...learnerAttributes };
+  }
+  const organizationLearnerId = expectedLearnerData?.organizationLearnerId ?? null;
+
+  const candidateId = factory.buildCertificationCandidate({ organizationLearnerId, sessionId }).id;
+  const certificationCourseAttributes = {
+    firstName: `Buffy_${framework}`,
+    lastName: `Summers_${framework}`,
+    externalId: `externalID_${framework}`,
+    birthdate: '1981-01-18',
+    birthplace: `Sunnydale_${framework}`,
+    birthPostalCode: `birthPostalCode_${framework}`,
+    birthINSEECode: `birthINSEECode_${framework}`,
+    birthCountry: `birthCountry_${framework}`,
+    verificationCode: `CODEVERIF_${userId}`,
+  };
+  const startedAt = new Date('2026-01-01');
+  const certificationCourseId = factory.buildCertificationCourse({
+    userId,
+    candidateId,
+    framework,
+    sessionId,
+    isPublished: false,
+    version: algorithmEngineVersion,
+    createdAt: startedAt,
+    ...certificationCourseAttributes,
+  }).id;
+  if (certificationResultId) {
+    buildLinkedCertificationResult({ certificationResultId, userId, sessionId, certificationCourseId });
+  }
+
+  return {
+    certificationData: {
+      certificationCourseId,
+      certificationResultId,
+      userId: hasUserBeenAnonymised ? null : userId,
+      sessionId,
+      organizationLearnerId: hasLearnerBeenDeleted ? null : organizationLearnerId,
+      algorithmEngineVersion,
+      ...certificationCourseAttributes,
+      certificationCenter: 'Nom du centre au moment de la session',
+      startedAt,
+      framework,
+    },
+    learnerData: expectedLearnerData,
+  };
+}
 
 type ExpectedData = ReturnType<typeof buildCertificateData>;
 
@@ -326,6 +624,7 @@ function buildCertificateData({
   complementaryCertificationBadgeId,
   hasUserBeenAnonymised = false,
   hasLearnerBeenDeleted = false,
+  certificationResultId = null,
 }: {
   framework: Framework;
   sessionId: number;
@@ -337,6 +636,7 @@ function buildCertificateData({
   complementaryCertificationBadgeId?: number;
   hasUserBeenAnonymised?: boolean;
   hasLearnerBeenDeleted?: boolean;
+  certificationResultId?: string | null;
 }) {
   const isClea = framework === Frameworks.CLEA;
   const isEdu = framework === Frameworks.EDU_1ER_DEGRE;
@@ -388,6 +688,9 @@ function buildCertificateData({
     maxReachableLevelOnCertificationDate,
     ...certificationCourseAttributes,
   }).id;
+  if (certificationResultId) {
+    buildLinkedCertificationResult({ certificationResultId, userId, sessionId, certificationCourseId });
+  }
 
   if (isClea || isEdu) {
     const complementaryCertificationCourseId = factory.buildComplementaryCertificationCourse({
@@ -448,6 +751,7 @@ function buildCertificateData({
 
   const expectedCertificationData = {
     certificationCourseId,
+    certificationResultId,
     userId,
     sessionId,
     organizationLearnerId,

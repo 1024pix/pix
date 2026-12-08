@@ -1,0 +1,48 @@
+import { Factory } from 'miragejs';
+import { CREATED } from 'pix-certif/models/session';
+
+export default Factory.extend({
+  address() {
+    return '10 Rue des révoltés';
+  },
+
+  accessCode() {
+    return 'ABCDEF313';
+  },
+
+  date() {
+    return '2023-05-17';
+  },
+
+  description() {
+    return 'Une session somme toute normale';
+  },
+
+  examiner() {
+    return 'Argus Rusard';
+  },
+
+  room() {
+    return Math.random().toString(36).slice(2, 12);
+  },
+
+  time() {
+    return '14:15';
+  },
+
+  status() {
+    return CREATED;
+  },
+
+  version() {
+    return 3;
+  },
+
+  hasSomeCleaAcquired() {
+    return false;
+  },
+
+  certificationCenterId() {
+    return 1;
+  },
+});

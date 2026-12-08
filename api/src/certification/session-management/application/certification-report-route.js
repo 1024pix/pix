@@ -2,7 +2,7 @@ import Joi from 'joi';
 
 import { identifiersType } from '../../../shared/domain/types/identifiers-type.js';
 import { authorization } from '../../shared/application/pre-handlers/authorization.js';
-import { ABORT_REASONS } from '../../shared/domain/constants/abort-reasons.js';
+import { ABORT_REASONS } from '../../shared/domain/constants.js';
 import { certificationReportController } from './certification-report-controller.js';
 import { sessionManagementSecurityPreHandlers } from './security-pre-handlers.js';
 

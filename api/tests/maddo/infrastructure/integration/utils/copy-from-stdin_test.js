@@ -2,7 +2,7 @@ import { expect } from 'chai';
 
 import { copyFromStdin } from '../../../../../src/maddo/infrastructure/utils/copy-from-stdin.ts';
 import { datamartKnex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Maddo | Infrastructure | Utils | Integration | copy-from-stdin', function () {
   const TABLE = 'copy_from_stdin_test';

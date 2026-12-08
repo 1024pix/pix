@@ -35,7 +35,7 @@ export default class CertificationCandidatesController extends Controller {
   }
 
   get disableEnrollCandidate() {
-    return this.model.sessionManagement.hasExpired;
+    return !this.model.session.canEnrolCandidates;
   }
 
   get shouldDisplayScoStudentRegistration() {

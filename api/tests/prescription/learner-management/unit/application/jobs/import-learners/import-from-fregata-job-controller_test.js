@@ -6,7 +6,7 @@ import { ImportFromFregataJobController } from '../../../../../../../src/prescri
 import { usecases } from '../../../../../../../src/prescription/learner-management/domain/usecases/index.js';
 import { OrganizationLearnersCouldNotBeSavedError } from '../../../../../../../src/shared/domain/errors.js';
 import { getI18n } from '../../../../../../../src/shared/infrastructure/i18n/i18n.js';
-import { catchErr } from '../../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Prescription | Application | Jobs | ImportFromFregataJobController', function () {
   describe('#isJobEnabled', function () {

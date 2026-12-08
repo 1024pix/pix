@@ -7,7 +7,7 @@ import { mailService } from '../../../../../../src/certification/session-managem
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 import { EmailingAttempt } from '../../../../../../src/shared/mail/domain/models/EmailingAttempt.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Application | Prescriber Session Published Event Handler ', function () {
   describe('#handle', function () {

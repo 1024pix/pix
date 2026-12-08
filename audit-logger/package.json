@@ -1,6 +1,6 @@
 {
   "name": "pix-audit-logger",
-  "version": "5.554.1",
+  "version": "5.560.2",
   "description": "",
   "scripts": {
     "build": "tsc --project tsconfig.production.json",
@@ -34,7 +34,7 @@
   },
   "private": true,
   "engines": {
-    "node": "^26.13.1"
+    "node": "^26.14.0"
   },
   "type": "module",
   "devDependencies": {
@@ -43,11 +43,11 @@
     "@eslint/compat": "2.1.1",
     "@tsconfig/node26": "26.0.2",
     "@types/bcrypt": "6.0.0",
-    "@types/lodash": "4.17.27",
-    "@types/node": "26.6.10",
+    "@types/lodash": "4.17.28",
+    "@types/node": "26.6.11",
     "@types/pg": "8.23.1",
-    "eslint": "10.15.0",
-    "eslint-config-prettier": "10.1.8",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
     "eslint-plugin-chai-expect": "4.1.1",
     "eslint-plugin-i18n-json": "4.0.1",
     "eslint-plugin-import-x": "4.18.1",
@@ -62,11 +62,11 @@
     "tsx": "4.23.15",
     "typescript": "6.0.3",
     "typescript-eslint": "8.74.0",
-    "vitest": "5.1.1"
+    "vitest": "5.1.2"
   },
   "dependencies": {
     "@hapi/basic": "7.0.2",
-    "@hapi/hapi": "21.4.13",
+    "@hapi/hapi": "21.4.14",
     "bcrypt": "6.0.0",
     "hapi-pino": "13.0.0",
     "joi": "18.3.2",

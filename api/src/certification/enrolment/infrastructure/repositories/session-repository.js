@@ -130,7 +130,7 @@ export async function isSessionExistingByCertificationCenterId({
  * @param {string} params.description
  * @param {string} params.accessCode
  * @param {string} params.invigilatorPassword
- * @returns {Promise<void>}
+ * @returns {Promise<number>} the id of the created session
  */
 export async function create({
   userId,
@@ -166,23 +166,6 @@ export async function create({
     })
     .returning('id');
   return id;
-}
-
-/**
- * @function
- * @param {object} params
- * @param {number} params.id
- * @param {string} params.address
- * @param {string} params.room
- * @param {string} params.date
- * @param {string} params.time
- * @param {string} params.examiner
- * @param {string} params.description
- * @returns {Promise<void>}
- */
-export async function updateInfo({ id, address, room, examiner, date, time, description }) {
-  const knexConn = DomainTransaction.getConnection();
-  await knexConn('sessions').where({ id }).update({ address, room, examiner, date, time, description });
 }
 
 /**

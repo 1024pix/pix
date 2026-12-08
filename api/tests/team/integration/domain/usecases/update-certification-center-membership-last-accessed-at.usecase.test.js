@@ -7,7 +7,7 @@ import { CERTIFICATION_CENTER_MEMBERSHIP_ROLES } from '../../../../../src/team/d
 import { usecases } from '../../../../../src/team/domain/usecases/index.js';
 import { certificationCenterMembershipRepository } from '../../../../../src/team/infrastructure/repositories/certification-center-membership.repository.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Team | UseCases | update-certification-center-membership-last-accessed-at', function () {
   context('when the certification center membership does not exist', function () {

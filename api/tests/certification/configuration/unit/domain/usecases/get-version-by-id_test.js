@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { getVersionById } from '../../../../../../src/certification/configuration/domain/usecases/get-version-by-id.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Configuration | Unit | UseCase | get-version-by-id', function () {
   let versionDetailsRepository;

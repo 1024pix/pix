@@ -5,7 +5,7 @@ import {
   CertificationDurationExceededError,
   CertificationTestEndedError,
 } from '../../../../../../src/certification/evaluation/domain/errors.js';
-import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants/abort-reasons.js';
+import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants.js';
 import {
   CertificationEndedByFinalizationError,
   CertificationEndedByInvigilatorError,

@@ -7,7 +7,7 @@ import {
 } from '../../../../../src/evaluation/domain/errors.js';
 import { deleteUnassociatedBadge } from '../../../../../src/evaluation/domain/usecases/delete-unassociated-badge.js';
 import { DomainTransaction } from '../../../../../src/shared/domain/DomainTransaction.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Evaluation | Domain | UseCase | delete-unassociated-badge', function () {
   let badgeId;

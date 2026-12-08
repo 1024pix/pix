@@ -1,5 +1,7 @@
 import { buildCreditsLot } from './acquisition/build-credits-lot.js';
+import { buildCreditsLotConsumption } from './acquisition/build-credits-lot-consumption.js';
 import { buildNetwork } from './acquisition/build-network.js';
+import { buildOrganizationCreditsLot } from './acquisition/build-organization-credits-lot.js';
 import { buildOrganizationLearnerType } from './acquisition/build-organization-learner-type.js';
 import { buildStructure } from './acquisition/build-structure.js';
 import { buildEmptyInformationBanner, buildInformationBanner } from './banner/build-banner-information.js';
@@ -180,7 +182,6 @@ import { candidateBuilder } from './certification/enrolment/build-candidate.js';
 import { buildComplementaryCertificationBadgeWithOffsetVersion as buildComplementaryCertificationBadgeForEnrolment } from './certification/enrolment/build-complementary-certification-badge.js';
 import { buildComplementaryCertificationCourseWithResultsEnrolment } from './certification/enrolment/build-complementary-certification-course-with-results.js';
 import { buildDoubleCertificationEligibility } from './certification/enrolment/build-double-certification-eligibility.js';
-import { buildEditedCandidate } from './certification/enrolment/build-edited-candidate.js';
 import { buildPixCertification } from './certification/enrolment/build-pix-certification.js';
 import { sessionEnrolmentBuilder } from './certification/enrolment/build-session.js';
 import { sessionAuthorizationBuilder as sessionAuthorizationBuilderForEnrolment } from './certification/enrolment/build-session-authorization.js';
@@ -207,6 +208,7 @@ import { buildCertificateMeshLevel } from './certification/results/build-certifi
 import { buildCertificateSummary } from './certification/results/build-certificate-summary.js';
 import { buildLearner } from './certification/results/build-learner.ts';
 import { buildNewCertificationResult } from './certification/results/build-new-certification-result.js';
+import { buildPendingCertificationResult } from './certification/results/build-pending-certification-result.ts';
 import { buildResultRecipient } from './certification/results/build-result-recipient.js';
 import { buildSession as buildSessionForResults } from './certification/results/build-session.js';
 import { sessionAuthorizationBuilder as sessionAuthorizationBuilderForResults } from './certification/results/build-session-authorization.js';
@@ -251,8 +253,10 @@ import { buildStageCollection as buildStageCollectionForUserCampaignResults } fr
 
 const acquisition = {
   buildCreditsLot,
+  buildCreditsLotConsumption,
   buildStructure,
   buildNetwork,
+  buildOrganizationCreditsLot,
   buildOrganizationLearnerType,
 };
 
@@ -283,7 +287,6 @@ const certification = {
     buildHabilitation,
     buildCertificationSessionCandidate,
     candidateBuilder,
-    buildEditedCandidate,
     buildUser: buildUserEnrolment,
     buildComplementaryCertificationCourseWithResults: buildComplementaryCertificationCourseWithResultsEnrolment,
     buildUserCertificationEligibility,
@@ -327,6 +330,7 @@ const certification = {
     buildResultRecipient,
     buildSessionForResultsSharing,
     buildNewCertificationResult,
+    buildPendingCertificationResult,
     sessionAuthorizationBuilder: sessionAuthorizationBuilderForResults,
     buildLearner,
     parcoursup: {

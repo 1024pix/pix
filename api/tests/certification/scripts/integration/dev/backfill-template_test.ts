@@ -4,7 +4,7 @@ import sinon from 'sinon';
 
 import { BackfillTemplate } from '../../../../../src/certification/scripts/dev/backfill-template.ts';
 import { knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 type ScriptParams = Parameters<BackfillTemplate['handle']>[0];
 type Item = { id: number; isInvalid: boolean; updatedAt: Date | null };

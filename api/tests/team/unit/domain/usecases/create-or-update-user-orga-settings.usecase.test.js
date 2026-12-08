@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { UserNotMemberOfOrganizationError } from '../../../../../src/team/domain/errors.js';
 import { createOrUpdateUserOrgaSettings } from '../../../../../src/team/domain/usecases/create-or-update-user-orga-settings.usecase.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | UseCase | create-or-update-user-orga-settings', function () {
   const userId = 1;

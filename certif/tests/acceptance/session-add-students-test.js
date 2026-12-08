@@ -33,10 +33,7 @@ module('Acceptance | Session Add Sco Students', function (hooks) {
       allowedCertificationCenterAccesses: [allowedCertificationCenterAccess],
       pixCertifTermsOfServiceStatus: 'accepted',
     });
-    session = server.create('session-enrolment', { certificationCenterId: allowedCertificationCenterAccess.id });
-    server.create('session-management', {
-      id: session.id,
-    });
+    session = server.create('session', { certificationCenterId: allowedCertificationCenterAccess.id });
     server.createList('country', 3);
   });
 

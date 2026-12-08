@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { usecases } from '../../../../../src/devcomp/domain/usecases/index.js';
 import { NotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Devcomp | Domain | UseCases | deleteTrainingTrigger', function () {
   context('when deleting a training trigger', function () {

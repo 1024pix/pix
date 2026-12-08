@@ -5,7 +5,7 @@ import { SessionAuthorization } from '../../../../../../src/certification/result
 import { getSessionResults } from '../../../../../../src/certification/results/domain/usecases/get-session-results.ts';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { sessionStatusBuilder } from '../../../../../tooling/domain-builder/factory/certification/shared/build-session-status.js';
-import { catchErr, preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.js';
+import { catchErr, preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Results | Unit | Domain | UseCases | get-session-results', function () {
   let sessionAuthorizationAdapter: { find: sinon.SinonStub };

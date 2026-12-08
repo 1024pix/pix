@@ -88,7 +88,6 @@ describe('Unit | Infrastructure | key-value-storage | KeyValueStorage', function
         save = sinon.stub();
         get = sinon.stub();
         delete = sinon.stub();
-        keys = sinon.stub();
         increment = sinon.stub();
         decrement = sinon.stub();
       }
@@ -153,19 +152,6 @@ describe('Unit | Infrastructure | key-value-storage | KeyValueStorage', function
 
         // then
         expect(storage.delete).to.have.been.calledOnceWithExactly('a-prefix:a-key');
-      });
-    });
-
-    describe('#keys', function () {
-      it('should return keys matching prefixed pattern', async function () {
-        // given
-        storage.keys.withArgs('a-prefix:foo:*').resolves(['a-prefix:foo:key1', 'a-prefix:foo:key2']);
-
-        // when
-        const keys = await prefixedStorage.keys('foo:*');
-
-        // then
-        expect(keys).to.deep.equal(['foo:key1', 'foo:key2']);
       });
     });
   });
@@ -255,19 +241,6 @@ describe('Unit | Infrastructure | key-value-storage | KeyValueStorage', function
 
       // when
       const result = keyValueStorageInstance.lrange('key');
-
-      // then
-      expect(result).to.be.rejected;
-    });
-  });
-
-  describe('#keys', function () {
-    it('should reject an error (because this class actually mocks an interface)', function () {
-      // given
-      const keyValueStorageInstance = new KeyValueStorage();
-
-      // when
-      const result = keyValueStorageInstance.keys('prefix:*');
 
       // then
       expect(result).to.be.rejected;

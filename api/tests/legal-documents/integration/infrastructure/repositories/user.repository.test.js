@@ -6,7 +6,7 @@ import { LegalDocumentType } from '../../../../../src/legal-documents/domain/mod
 import * as userRepository from '../../../../../src/legal-documents/infrastructure/repositories/user.repository.js';
 import { UserNotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 const { PIX_APP } = LegalDocumentService.VALUES;
 const { TOS } = LegalDocumentType.VALUES;

@@ -13,7 +13,7 @@ import { UserNotAuthorizedToAccessEntityError } from '../../../../../../src/shar
 import { KnowledgeElement } from '../../../../../../src/shared/domain/models/KnowledgeElement.js';
 import { FRENCH_SPOKEN } from '../../../../../../src/shared/domain/services/locale-service.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Prescription | Campaign participation | Usecase | get-result-levels-per-tubes-and-competences', function () {
   let campaignParticipation;

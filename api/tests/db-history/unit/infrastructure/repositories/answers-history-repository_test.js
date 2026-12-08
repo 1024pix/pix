@@ -6,7 +6,7 @@ import sinon from 'sinon';
 import { AnswersHistoryRepository } from '../../../../../src/db-history/infrastructure/repositories/answers-history-repository.js';
 import { FileValidationError } from '../../../../../src/shared/domain/errors.js';
 import { S3ObjectStorageProvider } from '../../../../../src/shared/storage/infrastructure/providers/S3ObjectStorageProvider.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | History-db | Infrastructure | Repository | AnswersHistory', function () {
   describe('constructor', function () {

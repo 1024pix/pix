@@ -4,7 +4,7 @@ import sinon from 'sinon';
 import { CertificationIssueReportAutomaticallyResolvedShouldNotBeUpdatedManually } from '../../../../../../src/certification/session-management/domain/errors.js';
 import { manuallyResolveCertificationIssueReport } from '../../../../../../src/certification/session-management/domain/usecases/manually-resolve-certification-issue-report.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | UseCase | manually-resolve-certification-issue-report', function () {
   describe('when certification issue report is not resolved', function () {

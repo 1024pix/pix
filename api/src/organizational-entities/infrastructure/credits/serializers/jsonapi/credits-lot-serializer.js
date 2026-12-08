@@ -1,3 +1,5 @@
+// Serializer for Pix Admin
+
 import jsonapiSerializer from 'jsonapi-serializer';
 
 const { Serializer, Deserializer } = jsonapiSerializer;

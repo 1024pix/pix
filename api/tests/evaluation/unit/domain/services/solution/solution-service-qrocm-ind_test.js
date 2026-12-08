@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import * as service from '../../../../../../src/evaluation/domain/services/solution/solution-service-qrocm-ind.js';
 import { YamlParsingError } from '../../../../../../src/shared/domain/errors.js';
 import { AnswerStatus } from '../../../../../../src/shared/domain/models/AnswerStatus.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 const ANSWER_OK = AnswerStatus.OK;
 const ANSWER_KO = AnswerStatus.KO;

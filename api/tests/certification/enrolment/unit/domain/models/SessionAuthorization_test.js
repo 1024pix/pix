@@ -162,4 +162,36 @@ describe('Unit | Certification | Enrolment | Domain | Models | SessionAuthorizat
       expect(sessionAuthorization.canJoinSession).to.be.false;
     });
   });
+
+  describe('#get canUpdateEnrolledCandidate', function () {
+    it('returns true when session can be joined by a candidate and certification center is not archived', function () {
+      const sessionStatus = domainBuilder.certification.shared.sessionStatusBuilder().created().build();
+      const sessionAuthorization = domainBuilder.certification.enrolment
+        .sessionAuthorizationBuilder()
+        .withParameters({ id: 123, sessionStatus, certificationCenterArchived: false })
+        .build();
+
+      expect(sessionAuthorization.canUpdateEnrolledCandidate).to.be.true;
+    });
+
+    it('returns false when session cannot be joined by a candidate', function () {
+      const sessionStatus = domainBuilder.certification.shared.sessionStatusBuilder().toFinalize().build();
+      const sessionAuthorization = domainBuilder.certification.enrolment
+        .sessionAuthorizationBuilder()
+        .withParameters({ id: 123, sessionStatus, certificationCenterArchived: false })
+        .build();
+
+      expect(sessionAuthorization.canUpdateEnrolledCandidate).to.be.false;
+    });
+
+    it('returns false when certification center is archived', function () {
+      const sessionStatus = domainBuilder.certification.shared.sessionStatusBuilder().created().build();
+      const sessionAuthorization = domainBuilder.certification.enrolment
+        .sessionAuthorizationBuilder()
+        .withParameters({ id: 123, sessionStatus, certificationCenterArchived: true })
+        .build();
+
+      expect(sessionAuthorization.canUpdateEnrolledCandidate).to.be.false;
+    });
+  });
 });

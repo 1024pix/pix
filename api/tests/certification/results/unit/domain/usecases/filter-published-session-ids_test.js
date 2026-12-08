@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { NoCertificationResultsToDownloadError } from '../../../../../../src/certification/results/domain/errors.js';
 import { filterPublishedSessionIds } from '../../../../../../src/certification/results/domain/usecases/filter-published-session-ids.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Certification | Results | UseCase | filter-published-session-ids', function () {
   let sessionForResultsSharingRepository;

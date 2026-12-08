@@ -14,19 +14,21 @@ import * as certificationCpfCountryRepository from '../../../enrolment/infrastru
 import { createLiveAlert } from '../../../evaluation/domain/usecases/create-live-alert.js';
 import * as certificationEvaluationRepository from '../../../session-management/infrastructure/repositories/certification-evaluation-repository.js';
 import * as certificationCpfService from '../../../shared/domain/services/certification-cpf-service.js';
+import * as sessionCodeService from '../../../shared/domain/services/session-code-service.ts';
 import * as certificationAssessmentRepository from '../../../shared/infrastructure/repositories/certification-assessment-repository.js';
 import * as certificationCenterRepository from '../../../shared/infrastructure/repositories/certification-center-repository.js';
 import * as certificationChallengeLiveAlertRepository from '../../../shared/infrastructure/repositories/certification-challenge-live-alert-repository.js';
-import * as certificationCourseRepository from '../../../shared/infrastructure/repositories/certification-course-repository.js';
 import * as certificationIssueReportRepository from '../../../shared/infrastructure/repositories/certification-issue-report-repository.js';
 import * as sharedCompetenceMarkRepository from '../../../shared/infrastructure/repositories/competence-mark-repository.js';
 import * as complementaryCertificationCourseResultRepository from '../../../shared/infrastructure/repositories/complementary-certification-course-result-repository.js';
 import * as issueReportCategoryRepository from '../../../shared/infrastructure/repositories/issue-report-category-repository.js';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
 import * as certificationResultAdapter from '../../infrastructure/adapters/certification-result-adapter.ts';
+import * as candidateIdentityRepository from '../../infrastructure/repositories/candidate-identity-repository.ts';
 import * as certificationCandidateRepository from '../../infrastructure/repositories/certification-candidate-repository.js';
 import * as certificationCenterAccessRepository from '../../infrastructure/repositories/certification-center-access-repository.js';
 import * as certificationCompanionAlertRepository from '../../infrastructure/repositories/certification-companion-alert-repository.js';
+import * as certificationCourseRepository from '../../infrastructure/repositories/certification-course-repository.ts';
 import * as certificationOfficerRepository from '../../infrastructure/repositories/certification-officer-repository.js';
 import * as certificationRepository from '../../infrastructure/repositories/certification-repository.js';
 import * as competenceMarkRepository from '../../infrastructure/repositories/competence-mark-repository.js';
@@ -53,7 +55,8 @@ import { assignCertificationOfficerToJurySession } from './assign-certification-
 import { cancel } from './cancel.js';
 import { clearCompanionAlert } from './clear-companion-alert.js';
 import { commentSessionAsJury } from './comment-session-as-jury.js';
-import { correctCandidateIdentityInCertificationCourse } from './correct-candidate-identity-in-certification-course.js';
+import { correctCandidateIdentityInCertificationCourse } from './correct-candidate-identity-in-certification-course.ts';
+import { createSession } from './create-session.ts';
 import { deleteCertificationIssueReport } from './delete-certification-issue-report.js';
 import { deleteSessionJuryComment } from './delete-session-jury-comment.js';
 import { dismissLiveAlert } from './dismiss-live-alert.js';
@@ -89,11 +92,11 @@ import { unpublishSession } from './unpublish-session.js';
 import { unrejectCertificationCourse } from './unreject-certification-course.js';
 import { updateEduV3ExternalJuryResult } from './update-edu-v3-external-jury-result.js';
 import { updateJuryComment } from './update-jury-comment.js';
+import { updateSession } from './update-session.ts';
 import { uploadCpfFiles } from './upload-cpf-files.js';
 import { validateLiveAlert } from './validate-live-alert.js';
 
 /**
- * @typedef {import('../../../shared/infrastructure/repositories/certification-course-repository.js').CertificationCourseRepository} CertificationCourseRepository
  * @typedef {import('../../infrastructure/repositories/jury-certification-summary-repository.js').JuryCertificationSummaryRepository} JuryCertificationSummaryRepository
  * @typedef {import('../../infrastructure/repositories/invigilator-access-repository.js').InvigilatorAccessRepository} InvigilatorAccessRepository
  * @typedef {import('../../infrastructure/repositories/certification-officer-repository.js').CertificationOfficerRepository} CertificationOfficerRepository
@@ -138,7 +141,6 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {certificationCenterRepository} CertificationCenterRepository
  * @typedef {certificationIssueReportRepository} CertificationIssueReportRepository
  * @typedef {competenceMarkRepository} CompetenceMarkRepository
- * @typedef {certificationCourseRepository} CertificationCourseRepository
  * @typedef {certificationChallengeLiveAlertRepository} CertificationChallengeLiveAlertRepository
  * @typedef {certificationOfficerRepository} CertificationOfficerRepository
  * @typedef {challengeRepository} ChallengeRepository
@@ -163,7 +165,6 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {certificationCompanionAlertRepository} CertificationCompanionAlertRepository
  * @typedef {userRepository} UserRepository
  * @typedef {CertificationCenterMembershipRepository} CertificationCenterMembershipRepository
- * @typedef {certificationCourseRepository} CertificationCourseRepository
  * @typedef {certificationEvaluationRepository} CertificationEvaluationRepository
  * @typedef {courseAssessmentResultRepository} CourseAssessmentResultRepository
  * @typedef {certificationAssessmentRepository} CertificationAssessmentRepository
@@ -181,6 +182,7 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {invigilatorAccessRepository} InvigilatorAccessRepository
  * @typedef {certificationCenterAccessRepository} CertificationCenterAccessRepository
  * @typedef {complementaryCertificationCourseRepository} ComplementaryCertificationCourseRepository
+ * @typedef {certificationCourseRepository} CertificationCourseRepository
  *
  *
  **/
@@ -208,6 +210,7 @@ const dependencies = {
   certificationCpfCityRepository,
   certificationAssessmentRepository,
   certificationCourseRepository,
+  candidateIdentityRepository,
   certificationEvaluationRepository,
   courseAssessmentResultRepository,
   cpfExportsStorage,
@@ -231,6 +234,7 @@ const dependencies = {
   versionApi,
   userRepository,
   sessionRepository,
+  sessionCodeService,
   certificationResultAdapter,
 };
 
@@ -242,6 +246,7 @@ const usecasesWithoutInjectedDependencies = {
   commentSessionAsJury,
   correctCandidateIdentityInCertificationCourse,
   createCertificationChallengeLiveAlert: createLiveAlert,
+  createSession,
   deleteCertificationIssueReport,
   deleteSessionJuryComment,
   dismissLiveAlert,
@@ -274,6 +279,7 @@ const usecasesWithoutInjectedDependencies = {
   unpublishSession,
   unrejectCertificationCourse,
   updateJuryComment,
+  updateSession,
   uploadCpfFiles,
   validateLiveAlert,
   updateEduV3ExternalJuryResult,

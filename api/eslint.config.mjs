@@ -224,6 +224,11 @@ export default defineConfig([
             "CallExpression[callee.property.name='map'][callee.object.type='CallExpression'][callee.object.callee.object.name='_'][callee.object.callee.property.name='chain']",
           message: 'Use the native Array.prototype.map instead of lodash map.',
         },
+        {
+          selector: "CallExpression[callee.property.name='useFakeTimers']:not(:has(Property[key.name='toFake']))",
+          message:
+            "Pass an explicit 'toFake' option to sinon.useFakeTimers (e.g. toFake: ['Date']): faking all timers can block database drivers and cause flaky tests.",
+        },
       ],
     },
   },

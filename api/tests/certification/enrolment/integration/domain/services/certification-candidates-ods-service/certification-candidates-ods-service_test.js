@@ -17,7 +17,7 @@ import { CertificationCandidatesError } from '../../../../../../../src/shared/do
 import { getI18n } from '../../../../../../../src/shared/infrastructure/i18n/i18n.js';
 import { databaseBuilder } from '../../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../../tooling/test-utils/error.ts';
 
 const { promises } = fs;
 

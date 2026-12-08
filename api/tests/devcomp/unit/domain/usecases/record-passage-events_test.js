@@ -6,7 +6,7 @@ import { FlashcardsVersoSeenEvent } from '../../../../../src/devcomp/domain/mode
 import { recordPassageEvents } from '../../../../../src/devcomp/domain/usecases/record-passage-events.js';
 import { DomainError, NotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Devcomp | Domain | UseCases | record-passage-events', function () {
   it('should call passage event repository to create the events', async function () {

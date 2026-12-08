@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import * as creditsApi from '../../../../src/organizational-entities/application/api/credits-api.js';
 import { ORGANIZATION_FEATURE } from '../../../../src/shared/constants.js';
 import { databaseBuilder, knex } from '../../../tooling/databases.js';
-import { catchErr } from '../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../tooling/test-utils/error.ts';
 
 describe('Acceptance | Organizational Entities | Application | credits-api', function () {
   describe('#consumeCredit', function () {

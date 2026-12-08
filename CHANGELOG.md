@@ -1,5 +1,204 @@
 # Pix Changelog
 
+## [5.560.2](https://github.com/1024pix/pix/compare/v5.560.1...v5.560.2) (2026-12-08)
+
+### :building_construction: Tech
+
+- [#19301](https://github.com/1024pix/pix/pull/19301) Rapatrier la création et la modification de session dans `session-management`
+
+## [5.560.1](https://github.com/1024pix/pix/compare/v5.560.0...v5.560.1) (2026-12-08)
+
+### :bug: Correction
+
+- [#19288](https://github.com/1024pix/pix/pull/19288) Tolérer les lignes strictement identiques lors de l'import de learners et signaler les vrais conflits d'unicité (PIX-25478).
+
+### :building_construction: Tech
+
+- [#19296](https://github.com/1024pix/pix/pull/19296) Avoir un modèle unifié sur le front de PixCertif pour représenter une Session
+- [#19295](https://github.com/1024pix/pix/pull/19295) Corrige les flakys d'accessibilité sur Playwright en 
+- [#19279](https://github.com/1024pix/pix/pull/19279) Migrer les tests E2E de parcours de campagne de Cypress vers Playwright.
+- [#19141](https://github.com/1024pix/pix/pull/19141) Passer le modèle Criterion en Typescript (PIX-25297)
+
+### :arrow_up: Montée de version
+
+- [#19293](https://github.com/1024pix/pix/pull/19293) Update dependency @typescript/native to v7.1.0-dev.20261130.1 (api)
+- [#19298](https://github.com/1024pix/pix/pull/19298) Update dependency @typescript/native to v7.1.0-dev.20261201.1 (api)
+- [#19289](https://github.com/1024pix/pix/pull/19289) Update dependency eslint-plugin-ember to v13.11.8 (orga,mon-pix,junior,certif,admin)
+- [#19290](https://github.com/1024pix/pix/pull/19290) Update dependency jose to v6.2.19 (api)
+- [#19291](https://github.com/1024pix/pix/pull/19291) Update ember-intl (orga,mon-pix,junior,certif,admin)
+
+# [5.560.0](https://github.com/1024pix/pix/compare/v5.559.0...v5.560.0) (2026-12-08)
+
+### :rocket: Amélioration
+
+- [#19283](https://github.com/1024pix/pix/pull/19283) Enregistrer aussi des lignes de résultats de certification pour des certifications en attente de publication
+- [#19280](https://github.com/1024pix/pix/pull/19280) Retirer la vérification de feature sur le endpoint qui retourne l'historique des lots de places (PIX-25448)
+
+### :building_construction: Tech
+
+- [#19277](https://github.com/1024pix/pix/pull/19277) Ajout d'une fonction dans l'API Interne de organization-learner pour obtenir la liste des apprenants actifs à partir d'un UAI d'organisation
+- [#19174](https://github.com/1024pix/pix/pull/19174) Passer le modèle OrganizationLearnerParticipation en TypeScript (PIX-25306)
+
+### :arrow_up: Montée de version
+
+- [#19292](https://github.com/1024pix/pix/pull/19292) Update dependency @embroider/vite to v1.8.3 (orga,mon-pix,junior,certif,admin)
+- [#19281](https://github.com/1024pix/pix/pull/19281) Update dependency flatted to v3.5.0 (orga,mon-pix,junior,high-level-tests/e2e-playwright,certif,admin)
+- [#19284](https://github.com/1024pix/pix/pull/19284) Update dependency oxfmt to v0.81.0 (api)
+
+# [5.559.0](https://github.com/1024pix/pix/compare/v5.558.0...v5.559.0) (2026-12-07)
+
+### :rocket: Amélioration
+
+- [#19249](https://github.com/1024pix/pix/pull/19249) Ajoute une bannière d'informations sur l'onglet Places d'une orga (PIX-25296)
+- [#19152](https://github.com/1024pix/pix/pull/19152) Autorise la modification d'un candidat de certification avant que la session démarre (PIX-24619)
+- [#19127](https://github.com/1024pix/pix/pull/19127) Créer une route qui remonte les détails des crédits d'une Orga (PIX-24932)
+- [#19236](https://github.com/1024pix/pix/pull/19236) Récupérer les utilisateurs à relancer pour leurs participations en cours (PIX-25274).
+- [#19248](https://github.com/1024pix/pix/pull/19248) Utiliser le pays de naissance en repli de la ville pour les résultats de certif (PIX-25438).
+
+### :bug: Correction
+
+- [#19245](https://github.com/1024pix/pix/pull/19245) Promesse non awaité sur `authenticationSessionService.update`
+
+### :building_construction: Tech
+
+- [#19251](https://github.com/1024pix/pix/pull/19251) Ajout d'ombre sur les groupe d'input dans le formulaire d'inscription/update d'un candidat (PIX-25467)
+- [#19190](https://github.com/1024pix/pix/pull/19190) Ajout d'une valeur par défaut aux features-toggles en développement
+- [#19255](https://github.com/1024pix/pix/pull/19255) Corriger de la flakiness dans les test d'API
+- [#19228](https://github.com/1024pix/pix/pull/19228) Déplacement des tests E2E d'accessibilité de Cypress vers Playwright
+- [#19247](https://github.com/1024pix/pix/pull/19247) Ne plus parcourir tout Redis au démarrage pour initialiser les feature toggles
+- [#19254](https://github.com/1024pix/pix/pull/19254) Publier la documentation des jobs de l'API sur le wiki GitHub (PIX-25278).
+
+### :arrow_up: Montée de version
+
+- [#19259](https://github.com/1024pix/pix/pull/19259) Update aws-sdk-js-v3 monorepo to v3.1179.0 (api)
+- [#19272](https://github.com/1024pix/pix/pull/19272) Update aws-sdk-js-v3 monorepo to v3.1180.0 (api)
+- [#19274](https://github.com/1024pix/pix/pull/19274) Update aws-sdk-js-v3 monorepo to v3.1181.0 (api)
+- [#19258](https://github.com/1024pix/pix/pull/19258) Update babel monorepo to v7.29.16 (certif,orga)
+- [#19252](https://github.com/1024pix/pix/pull/19252) Update dependency @1024pix/nebulix-ember to v1.6.0 (orga,mon-pix,junior,certif,admin)
+- [#19265](https://github.com/1024pix/pix/pull/19265) Update dependency @ember/test-helpers to v5.8.1 (orga,mon-pix,junior,certif,admin)
+- [#19250](https://github.com/1024pix/pix/pull/19250) Update dependency @embroider/compat to v4.1.30 (orga,mon-pix,junior,certif,admin)
+- [#19263](https://github.com/1024pix/pix/pull/19263) Update dependency @rollup/plugin-babel to v7.2.0 (orga,mon-pix,junior,certif,admin)
+- [#19256](https://github.com/1024pix/pix/pull/19256) Update dependency @types/lodash to v4.17.28 (orga,audit-logger)
+- [#19264](https://github.com/1024pix/pix/pull/19264) Update dependency @typescript/native to v7.1.0-dev.20261128.1 (api)
+- [#19269](https://github.com/1024pix/pix/pull/19269) Update dependency @typescript/native to v7.1.0-dev.20261129.1 (api)
+- [#19271](https://github.com/1024pix/pix/pull/19271) Update dependency baseline-browser-mapping to v2.11.41 (high-level-tests/e2e-playwright)
+- [#19257](https://github.com/1024pix/pix/pull/19257) Update dependency eslint to v10.16.0 (high-level-tests/e2e-playwright,audit-logger,api)
+- [#19266](https://github.com/1024pix/pix/pull/19266) Update dependency eslint-plugin-ember to v13.11.7 (orga,mon-pix,junior,certif,admin)
+- [#19240](https://github.com/1024pix/pix/pull/19240) Update dependency hyparquet-writer to v0.18.1 (api)
+- [#19261](https://github.com/1024pix/pix/pull/19261) Update dependency js-base64 to v3.9.8 (admin)
+- [#19260](https://github.com/1024pix/pix/pull/19260) Update dependency knip to v6.49.0 (api)
+- [#19268](https://github.com/1024pix/pix/pull/19268) Update dependency lru-cache to v11.5.4 (api)
+- [#19267](https://github.com/1024pix/pix/pull/19267) Update dependency nock to v15.0.7 (api)
+- [#19270](https://github.com/1024pix/pix/pull/19270) Update dependency node-stream-zip to v1.17.0 (api)
+- [#19276](https://github.com/1024pix/pix/pull/19276) Update dependency nodemailer to v10.6.2 (api)
+- [#19262](https://github.com/1024pix/pix/pull/19262) Update dependency undici to v8.14.0 (api)
+- [#19273](https://github.com/1024pix/pix/pull/19273) Update Node.js to v26.14.0
+
+# [5.558.0](https://github.com/1024pix/pix/compare/v5.557.0...v5.558.0) (2026-12-04)
+
+### :rocket: Amélioration
+
+- [#19219](https://github.com/1024pix/pix/pull/19219) Ajout d'une bannière Explore IA sur le dashboard (PIX-25303)
+- [#19217](https://github.com/1024pix/pix/pull/19217) Ajout de la proposition "Je ne sais pas" à partir du `neutralFeedback` dans le QCU Découverte (PIX-25257)
+
+### :bug: Correction
+
+- [#19216](https://github.com/1024pix/pix/pull/19216) Corriger la sécurité de l’association de compte dans le SSO OIDC de Pix Admin (PIX-25298)
+
+### :building_construction: Tech
+
+- [#18605](https://github.com/1024pix/pix/pull/18605) Améliore le polling des bannières d'information.
+- [#19167](https://github.com/1024pix/pix/pull/19167) Améliorer la clarté de l’intention du code qui gère l’accès à une organisation dans le cas d’un Identity Provider (PIX-25082)
+- [#19234](https://github.com/1024pix/pix/pull/19234) Assouplit les règles de validité des données pour les certifications V1 et V2 lors de la création des résultats de certification (PIX-25439)
+- [#19244](https://github.com/1024pix/pix/pull/19244) Facilite le suivi sur Datadog des logs de l'exécution de jobs
+- [#19235](https://github.com/1024pix/pix/pull/19235) Passer l'utilitaire de test `catchErr` en Typescript
+- [#19201](https://github.com/1024pix/pix/pull/19201) Refacto pour ne plus utiliser le modèle `CertificationCourse` de `shared` dans le bounded-context de `session-management`
+
+### :arrow_up: Montée de version
+
+- [#19241](https://github.com/1024pix/pix/pull/19241) Update dependency @typescript/native to v7.1.0-dev.20261127.1 (api)
+- [#19239](https://github.com/1024pix/pix/pull/19239) Update dependency baseline-browser-mapping to v2.11.40 (high-level-tests/e2e-playwright)
+- [#19242](https://github.com/1024pix/pix/pull/19242) Update dependency eslint-config-prettier to v10.1.9 (orga,mon-pix,junior,high-level-tests/e2e-playwright,certif,audit-logger,admin)
+- [#19246](https://github.com/1024pix/pix/pull/19246) Update dependency postcss to v8.5.34 (orga)
+- [#19233](https://github.com/1024pix/pix/pull/19233) Update dependency vite to v8.4.0 (orga,mon-pix,junior,certif,admin)
+
+# [5.557.0](https://github.com/1024pix/pix/compare/v5.556.0...v5.557.0) (2026-12-03)
+
+### :rocket: Amélioration
+
+- [#19182](https://github.com/1024pix/pix/pull/19182) Ignorer l'extension des fichiers envoyés au LLM pour certaines configs (PIX-25244).
+- [#19181](https://github.com/1024pix/pix/pull/19181) Rediriger vers une page d'erreur en cas d'erreur de crédits (PIX-24831)
+- [#19145](https://github.com/1024pix/pix/pull/19145) Tracker l'écran de fin de parcours apprenant avec le code parcours (PIX-25292)
+
+### :bug: Correction
+
+- [#19205](https://github.com/1024pix/pix/pull/19205) Boucle d'appel dans le front avec une connexion GAR et les CGU
+
+### :building_construction: Tech
+
+- [#19229](https://github.com/1024pix/pix/pull/19229) Amélioration de l'efficacité en crédits de la suite de la recette certification E2E
+- [#19211](https://github.com/1024pix/pix/pull/19211) Utiliser la table `certification_results` pour récupérer certains éléments de la liste des certifications de l'utilisateur (PIX-25385)
+
+### :arrow_up: Montée de version
+
+- [#19220](https://github.com/1024pix/pix/pull/19220) Update aws-sdk-js-v3 monorepo to v3.1178.0 (api)
+- [#19230](https://github.com/1024pix/pix/pull/19230) Update dependency @1024pix/oppsy to v1.1.11 (api)
+- [#19223](https://github.com/1024pix/pix/pull/19223) Update dependency @1024pix/stylelint-config to v6.0.3 (orga,mon-pix,junior,certif,admin)
+- [#19224](https://github.com/1024pix/pix/pull/19224) Update dependency @embroider/vite to v1.8.2 (orga,mon-pix,junior,certif,admin)
+- [#19225](https://github.com/1024pix/pix/pull/19225) Update dependency @formatjs/intl-durationformat to v0.13.2 (mon-pix)
+- [#19221](https://github.com/1024pix/pix/pull/19221) Update dependency @hapi/hapi to v21.4.14 (audit-logger,api)
+- [#19226](https://github.com/1024pix/pix/pull/19226) Update dependency @types/node to v26.6.11
+- [#19231](https://github.com/1024pix/pix/pull/19231) Update dependency @typescript/native to v7.1.0-dev.20261126.1 (api)
+- [#19215](https://github.com/1024pix/pix/pull/19215) Update dependency cron-parser to v5.10.7 (api)
+- [#19222](https://github.com/1024pix/pix/pull/19222) Update dependency eslint-plugin-ember to v13.11.6 (orga,mon-pix,junior,certif,admin)
+- [#19227](https://github.com/1024pix/pix/pull/19227) Update dependency pg-boss to v12.40.0 (api)
+
+# [5.556.0](https://github.com/1024pix/pix/compare/v5.555.0...v5.556.0) (2026-12-02)
+
+### :rocket: Amélioration
+
+- [#19187](https://github.com/1024pix/pix/pull/19187) Utiliser la table certification_results pour la génération des certificats de classes (PIX-25373).
+
+### :bug: Correction
+
+- [#19212](https://github.com/1024pix/pix/pull/19212) Mauvais types de colonnes pour les colonnes de commentaires jury sur la table `certification_results`
+
+### :arrow_up: Montée de version
+
+- [#19210](https://github.com/1024pix/pix/pull/19210) Update dependency vitest to v5.1.2 (audit-logger)
+
+# [5.555.0](https://github.com/1024pix/pix/compare/v5.554.1...v5.555.0) (2026-12-02)
+
+### :rocket: Amélioration
+
+- [#19175](https://github.com/1024pix/pix/pull/19175) Limiter les organisations accessibles pour une plateforme (PIX-25039)
+
+### :bug: Correction
+
+- [#19208](https://github.com/1024pix/pix/pull/19208) Renvoyer une 400 quand une évaluation de démo est créée sans test statique.
+- [#19206](https://github.com/1024pix/pix/pull/19206) Renvoyer une 400 quand une réponse est envoyée sans épreuve.
+
+### :building_construction: Tech
+
+- [#19192](https://github.com/1024pix/pix/pull/19192) Déplacement de certains tests Cypress vers Playwright
+- [#19169](https://github.com/1024pix/pix/pull/19169) Indiquer sur chaque job s'il est idempotent ou non (PIX-25320)
+
+### :arrow_up: Montée de version
+
+- [#19196](https://github.com/1024pix/pix/pull/19196) Update 1024pix/check-dependency-track-action action to v1.2.1 (.github/workflows)
+- [#19200](https://github.com/1024pix/pix/pull/19200) Update aws-sdk-js-v3 monorepo to v3.1177.0 (api)
+- [#19194](https://github.com/1024pix/pix/pull/19194) Update dependency @axe-core/playwright to v4.14.1 (high-level-tests/e2e-playwright)
+- [#19193](https://github.com/1024pix/pix/pull/19193) Update dependency @embroider/compat to v4.1.29 (orga,mon-pix,junior,certif,admin)
+- [#19204](https://github.com/1024pix/pix/pull/19204) Update dependency @types/node to v26.6.10
+- [#19198](https://github.com/1024pix/pix/pull/19198) Update dependency @types/node to v26.6.7
+- [#19202](https://github.com/1024pix/pix/pull/19202) Update dependency @types/node to v26.6.8
+- [#19184](https://github.com/1024pix/pix/pull/19184) Update dependency @typescript/native to v7.1.0-dev.20261124.1 (api)
+- [#19207](https://github.com/1024pix/pix/pull/19207) Update dependency @typescript/native to v7.1.0-dev.20261125.1 (api)
+- [#19197](https://github.com/1024pix/pix/pull/19197) Update dependency babel-plugin-ember-template-compilation to v4.0.2 (orga,mon-pix,junior,certif,admin)
+- [#19195](https://github.com/1024pix/pix/pull/19195) Update dependency eslint-plugin-ember to v13.11.5 (orga,mon-pix,junior,certif,admin)
+- [#19203](https://github.com/1024pix/pix/pull/19203) Update dependency eslint-plugin-n to v18.6.0 (orga,mon-pix,junior,certif,audit-logger,api,admin)
+- [#19199](https://github.com/1024pix/pix/pull/19199) Update dependency hyparquet to v1.33.2 (api)
+
 ## [5.554.1](https://github.com/1024pix/pix/compare/v5.554.0...v5.554.1) (2026-12-01)
 
 ### :bug: Correction

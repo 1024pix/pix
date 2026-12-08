@@ -17,6 +17,7 @@ class ScheduleComputeOrganizationLearnersCertificabilityJobController extends Jo
       description:
         "Sélectionne périodiquement les prescrits dont l'activité récente nécessite un recalcul de certificabilité, et planifie des ComputeCertificabilityJob par lots.",
       team: JobTeam.PRESCRIPTION,
+      isIdempotent: true,
       jobCron: config.features.scheduleComputeOrganizationLearnersCertificability.cron,
     });
   }

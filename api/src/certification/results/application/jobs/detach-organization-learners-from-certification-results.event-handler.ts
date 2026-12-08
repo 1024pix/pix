@@ -12,6 +12,7 @@ export class DetachOrganizationLearnersFromCertificationResultsEventHandler exte
         description:
           'À la suppression de prescrits (organization learners), détache ces prescrits de leurs résultats de certification',
         team: JobTeam.CERTIFICATION,
+        isIdempotent: true,
       },
     );
   }

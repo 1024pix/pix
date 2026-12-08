@@ -9,6 +9,7 @@ export class TestCpfExportSenderJobController extends JobScheduleController {
     super('Test.CpfExportSenderJob', {
       description: 'Test scheduled job, toggled by configuration.',
       team: JobTeam.STAFF,
+      isIdempotent: true,
       jobCron: cpf.sendEmailJob.cron,
     });
   }

@@ -182,6 +182,10 @@ describe('Certification | Results | Unit | Domain | Models | Validators | V2Cert
       // when
       const result = CertificationResultV2Schema.safeParse({
         ...baseData,
+        firstName: null,
+        lastName: null,
+        birthdate: null,
+        birthplace: null,
         middleName: null,
         nationalStudentId: null,
         birthPostalCode: null,

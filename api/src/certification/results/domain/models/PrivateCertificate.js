@@ -19,7 +19,8 @@ class PrivateCertificate {
    * @param {number} props.id
    * @param {string} props.firstName
    * @param {string} props.lastName
-   * @param {string} props.birthplace
+   * @param {string|null} props.birthplace
+   * @param {string|null} props.birthCountry
    * @param {boolean} props.isPublished
    * @param {number} props.userId
    * @param {Date} props.date
@@ -41,6 +42,7 @@ class PrivateCertificate {
     lastName,
     birthdate,
     birthplace,
+    birthCountry,
     isPublished,
     userId,
     date,
@@ -60,7 +62,7 @@ class PrivateCertificate {
     this.firstName = firstName;
     this.lastName = lastName;
     this.birthdate = birthdate;
-    this.birthplace = birthplace;
+    this.birthplace = birthplace || birthCountry;
     this.isPublished = isPublished;
     this.userId = userId;
     this.date = date;
@@ -86,6 +88,7 @@ class PrivateCertificate {
     lastName,
     birthdate,
     birthplace,
+    birthCountry,
     isPublished,
     userId,
     date,
@@ -114,6 +117,7 @@ class PrivateCertificate {
       lastName,
       birthdate,
       birthplace,
+      birthCountry,
       isPublished,
       userId,
       date,

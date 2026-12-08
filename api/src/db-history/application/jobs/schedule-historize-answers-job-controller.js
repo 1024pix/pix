@@ -10,6 +10,7 @@ class ScheduleHistorizeAnswersJobController extends JobScheduleController {
       description:
         'Historise périodiquement en fichiers parquet, sur le stockage objet, les réponses des évaluations terminées un an plus tôt jour pour jour.',
       team: JobTeam.STAFF,
+      isIdempotent: true,
       jobCron: config.features.databaseHistory.scheduleHistorizeAnswers.cron,
     });
   }

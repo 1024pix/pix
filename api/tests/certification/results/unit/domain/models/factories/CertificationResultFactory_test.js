@@ -140,6 +140,49 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
           ]);
           expect(errors).to.deep.equal({});
         });
+
+        it('reuses the existing id of a certification and generates one for the others', function () {
+          // given
+          const certificationData = [
+            {
+              ...baseCertificationData,
+              ...baseResults,
+              certificationCourseId: 111,
+              algorithmEngineVersion: AlgorithmEngineVersion.V3,
+              framework: Frameworks.CORE,
+            },
+            {
+              ...baseCertificationData,
+              ...baseResults,
+              certificationCourseId: 112,
+              certificationResultId: '00000000-0000-4000-8000-000000000112',
+              algorithmEngineVersion: AlgorithmEngineVersion.V3,
+              framework: Frameworks.CORE,
+            },
+          ];
+
+          // when
+          const { certificationResults, userCertificationResults } = CertificationResultFactory.buildAll(
+            {
+              certificationData,
+              learnerData: [],
+              cleaData: [],
+              pixPlusV2VoletPixData: [],
+              pixPlusV2VoletExterneData: [],
+            },
+            uuidGenerator,
+          );
+
+          // then
+          expect(certificationResults.map(({ id }) => id)).to.deep.equal([
+            '00000000-0000-4000-8000-000000000001',
+            '00000000-0000-4000-8000-000000000112',
+          ]);
+          expect(userCertificationResults.map(({ certificationResultId }) => certificationResultId)).to.deep.equal([
+            '00000000-0000-4000-8000-000000000001',
+            '00000000-0000-4000-8000-000000000112',
+          ]);
+        });
       });
 
       context('learner data', function () {

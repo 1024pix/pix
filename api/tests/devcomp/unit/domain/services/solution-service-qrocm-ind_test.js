@@ -2,7 +2,7 @@ import { expect } from 'chai';
 
 import service from '../../../../../src/devcomp/domain/services/solution-service-qrocm-ind.js';
 import { AnswerStatus } from '../../../../../src/shared/domain/models/AnswerStatus.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 const ANSWER_OK = AnswerStatus.OK;
 const ANSWER_KO = AnswerStatus.KO;

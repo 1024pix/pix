@@ -1,6 +1,6 @@
 {
   "name": "e2e-playwright",
-  "version": "1.439.1",
+  "version": "1.445.2",
   "type": "module",
   "private": true,
   "description": "Permet d'exécuter des tests de bout en bout sur la plateforme Pix",
@@ -12,7 +12,7 @@
     "url": "https://github.com/1024pix/pix"
   },
   "engines": {
-    "node": "^26.13.1"
+    "node": "^26.14.0"
   },
   "scripts": {
     "codegen": "playwright codegen",
@@ -37,12 +37,12 @@
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.1",
     "@types/jsonwebtoken": "9.0.10",
-    "@types/node": "26.6.10",
+    "@types/node": "26.6.11",
     "@types/pngjs": "6.0.5",
-    "baseline-browser-mapping": "2.11.39",
+    "baseline-browser-mapping": "2.11.41",
     "dotenv": "18.0.10",
-    "eslint": "10.15.0",
-    "eslint-config-prettier": "10.1.8",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
     "eslint-plugin-prettier": "5.5.7",
     "globals": "17.14.0",
     "jsonwebtoken": "9.0.3",
@@ -62,6 +62,6 @@
   },
   "overrides": {
     "eslint": "$eslint",
-    "flatted": "3.4.4"
+    "flatted": "3.5.0"
   }
 }

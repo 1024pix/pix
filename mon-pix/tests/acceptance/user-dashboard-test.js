@@ -267,10 +267,25 @@ module('Acceptance | User dashboard page', function (hooks) {
         const screen = await visit('/accueil');
 
         // then
-        assert
-          .dom(screen.queryByRole('heading', { name: 'Bonjour Henri, découvrez votre tableau de bord.' }))
-          .doesNotExist();
+        assert.dom(screen.queryByRole('heading', { name: 'Bonjour, découvrez votre tableau de bord.' })).doesNotExist();
       });
+    });
+  });
+
+  module('when user has ExploreIA participation', function () {
+    test('should display the ExploreIA banner and not the new information banner', async function (assert) {
+      // given
+      user = server.create('user', 'withEmail', { firstName: 'Henri' });
+      server.create('combined-course-explore-ia-participation', {});
+      await authenticate(user);
+
+      // when
+      const screen = await visit('/accueil');
+
+      // then
+      assert.true(screen.getAllByText('Bonjour Explore IA').length > 0);
+
+      assert.dom(screen.queryByRole('heading', { name: 'Bonjour, découvrez votre tableau de bord.' })).doesNotExist();
     });
   });
 });

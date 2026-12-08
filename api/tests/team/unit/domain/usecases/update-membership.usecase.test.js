@@ -5,7 +5,7 @@ import { InvalidMembershipOrganizationRoleError } from '../../../../../src/share
 import { Membership } from '../../../../../src/shared/domain/models/Membership.js';
 import { usecases } from '../../../../../src/team/domain/usecases/index.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 const { updateMembership } = usecases;
 

@@ -37,19 +37,15 @@ export default function routes() {
     }
   });
 
-  this.post('/certification-centers/:certificationCenterId/session', function (schema, request) {
+  this.post('/certification-centers/:certificationCenterId/sessions', function (schema, request) {
     const certificationCenterId = request.params.certificationCenterId;
     const requestBody = JSON.parse(request.requestBody);
-    const sessionEnrolment = schema.sessionEnrolments.create({
+
+    return schema.sessions.create({
       ...requestBody.data.attributes,
       certificationCenterId,
+      status: 'created',
     });
-    schema.sessionManagements.create({
-      id: sessionEnrolment.id,
-      certificationCenterId,
-    });
-
-    return sessionEnrolment;
   });
 
   this.get('/sessions/:id/management', function (schema, request) {
@@ -57,19 +53,19 @@ export default function routes() {
     return schema.sessionManagements.find(sessionId);
   });
 
-  this.get('/sessions/:id', function (schema, request) {
+  this.get('/sessions/:id/for-certification-center', function (schema, request) {
     const sessionId = request.params.id;
 
-    return schema.sessionEnrolments.find(sessionId);
+    return schema.sessions.find(sessionId);
   });
 
   this.get('/certification-centers/:id/members', function (schema) {
     return schema.members.all();
   });
 
-  this.patch('/sessions/:id', function (schema, request) {
+  this.patch('/sessions/:id/for-certification-center', function (schema, request) {
     const sessionId = request.params.id;
-    const session = schema.sessionEnrolments.find(sessionId);
+    const session = schema.sessions.find(sessionId);
     const requestBody = JSON.parse(request.requestBody);
     session.update({ ...requestBody.data.attributes });
 
@@ -95,8 +91,16 @@ export default function routes() {
     });
   });
 
-  this.patch('/sessions/:id/certification-candidates/:candidateId', function () {
+  this.patch('/sessions/:id/certification-candidates/:candidateId', function (schema, request) {
+    const candidate = schema.certificationCandidates.find(request.params.candidateId);
+    const attrs = this.normalizedRequestAttrs('certification-candidate');
+    candidate.update(attrs);
     return new Response(204);
+  });
+
+  this.get('/sessions/:id/certification-candidates/:candidateId', function (schema, request) {
+    const candidate = schema.certificationCandidates.find(request.params.candidateId);
+    return candidate;
   });
 
   this.post('/certification-reports/:id/certification-issue-reports', function (schema, request) {

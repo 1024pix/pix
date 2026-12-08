@@ -4,7 +4,7 @@ import BadgeAcquisitionParticipationStatistic from '../../../../../../../src/pre
 import { usecases } from '../../../../../../../src/prescription/campaign/domain/usecases/index.js';
 import { UserNotAuthorizedToAccessEntityError } from '../../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | UseCase | Statistics | get-badge-acquisitions-statistics', function () {
   context('when requesting user is not allowed to access campaign informations', function () {

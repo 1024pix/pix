@@ -73,6 +73,23 @@ describe('Integration | API | Organization Learner', function () {
     });
   });
 
+  describe('#findByOrganizationUAI', function () {
+    it('should return learners of the organizations with the given UAI', async function () {
+      // given
+      const organizationId = databaseBuilder.factory.buildOrganization({ externalId: '0123456A' }).id;
+      const learner = databaseBuilder.factory.buildOrganizationLearner({ organizationId });
+      const otherOrganizationId = databaseBuilder.factory.buildOrganization({ externalId: '9876543Z' }).id;
+      databaseBuilder.factory.buildOrganizationLearner({ organizationId: otherOrganizationId });
+      await databaseBuilder.commit();
+
+      // when
+      const { organizationLearners } = await organizationLearnersApi.findByOrganizationUAI({ uai: '0123456A' });
+
+      // then
+      expect(organizationLearners).to.deep.equal([new OrganizationLearnerForCertificationResult(learner)]);
+    });
+  });
+
   describe('#get', function () {
     it('should return the learner corresponding to the id', async function () {
       const organizationId = databaseBuilder.factory.buildOrganization().id;

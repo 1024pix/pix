@@ -156,10 +156,6 @@ const register = async (server) => {
       config: {
         pre: [
           {
-            method: securityPreHandlers.makeCheckOrganizationHasFeature(ORGANIZATION_FEATURE.PLACES_MANAGEMENT.key),
-            assign: 'checkOrganizationHasPlacesFeature',
-          },
-          {
             method: securityPreHandlers.checkUserIsAdminInOrganization,
             assign: 'checkUserIsAdminInOrganization',
           },

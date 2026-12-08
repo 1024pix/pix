@@ -70,13 +70,7 @@ export default function routes() {
   this.patch('/users/:id/pix-orga-terms-of-service-acceptance', (schema, request) => {
     const user = schema.users.find(request.params.id);
     user.update({ pixOrgaTermsOfServiceStatus: 'accepted' });
-    return user;
-  });
-
-  this.patch('/users/:id/lang/:lang', (schema, request) => {
-    const user = schema.users.find(request.params.id);
-    user.update({ lang: request.params.lang });
-    return user;
+    return new Response(204);
   });
 
   this.patch('/memberships/:id');
@@ -416,17 +410,6 @@ export default function routes() {
       username: 'user.gar3112',
       generatedPassword: 'Passw0rd',
     });
-  });
-
-  this.post('/user-orga-settings', (schema, request) => {
-    const requestBody = JSON.parse(request.requestBody);
-    const userId = requestBody.data.relationships.user.data.id;
-    const organizationId = requestBody.data.relationships.organization.data.id;
-
-    const user = schema.users.find(userId);
-    const organization = schema.organizations.find(organizationId);
-
-    return schema.userOrgaSettings.create({ user, organization });
   });
 
   this.put('/user-orga-settings/:id', (schema, request) => {

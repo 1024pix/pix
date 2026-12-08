@@ -7,6 +7,7 @@ class CertificationAttestation {
     lastName,
     birthdate,
     birthplace,
+    birthCountry,
     isPublished,
     userId,
     date,
@@ -23,7 +24,7 @@ class CertificationAttestation {
     this.firstName = firstName;
     this.lastName = lastName;
     this.birthdate = birthdate;
-    this.birthplace = birthplace;
+    this.birthplace = birthplace || birthCountry;
     this.isPublished = isPublished;
     this.userId = userId;
     this.date = date;

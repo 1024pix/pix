@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import { OrganizationNotFound } from '../../../../../../src/organizational-entities/domain/errors.js';
 import { usecases } from '../../../../../../src/organizational-entities/domain/usecases/index.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Domain | Use Cases | Credits | find-organization-credits-lot', function () {
   it('should return credits lot for given organization ID', async function () {

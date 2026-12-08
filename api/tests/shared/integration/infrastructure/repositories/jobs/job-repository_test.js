@@ -10,7 +10,7 @@ import {
 import { JobExpireIn, JobPriority, JobRetry } from '../../../../../../src/shared/infrastructure/jobs/default-config.js';
 import { JobClient } from '../../../../../../src/shared/infrastructure/jobs/JobClient.js';
 import { JobRepository } from '../../../../../../src/shared/infrastructure/repositories/jobs/job-repository.js';
-import { catchErrSync } from '../../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Infrastructure | Repositories | Jobs | job-repository', function () {
   beforeEach(async function () {
@@ -57,6 +57,8 @@ describe('Integration | Infrastructure | Repositories | Jobs | job-repository', 
         data: {
           correlationContext: {
             jobId: null,
+            handlerName: null,
+            team: null,
             'pix-metadata': null,
             request_id: null,
             scriptId: null,
@@ -89,6 +91,8 @@ describe('Integration | Infrastructure | Repositories | Jobs | job-repository', 
         request_id: 'someRequestId',
         scriptId: 'efcde830-e562-41d6-a721-4157ba9a9b02 ',
         jobId: null,
+        handlerName: null,
+        team: null,
         [CORRELATION_METADATA]: {
           foo: 'bar',
         },
@@ -155,6 +159,8 @@ describe('Integration | Infrastructure | Repositories | Jobs | job-repository', 
         request_id: 'someRequestId',
         scriptId: 'efcde830-e562-41d6-a721-4157ba9a9b02 ',
         jobId: null,
+        handlerName: null,
+        team: null,
         [CORRELATION_METADATA]: {
           foo: 'bar',
         },

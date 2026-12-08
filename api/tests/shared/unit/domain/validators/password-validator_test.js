@@ -3,7 +3,7 @@ import Joi from 'joi';
 
 import { EntityValidationError } from '../../../../../src/shared/domain/errors.js';
 import { PasswordSchema, validate } from '../../../../../src/shared/domain/validators/password-validator.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Shared | Domain | Validator | password-validator', function () {
   describe('#PasswordSchema', function () {

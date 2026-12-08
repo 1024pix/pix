@@ -4,6 +4,66 @@ import { databaseBuffer } from '../database-buffer.ts';
 import { buildCertificationCenter } from './build-certification-center.js';
 import { buildUser } from './build-user.js';
 
+/**
+ * @typedef {object} SessionRow
+ * @property {number} id
+ * @property {string} accessCode
+ * @property {string} address
+ * @property {string} certificationCenter
+ * @property {number | null} certificationCenterId
+ * @property {string} date
+ * @property {string} description
+ * @property {string} examiner
+ * @property {string} room
+ * @property {string} time
+ * @property {string | null} examinerGlobalComment
+ * @property {boolean} hasIncident
+ * @property {boolean} hasJoiningIssue
+ * @property {Date} createdAt
+ * @property {Date | null} finalizedAt
+ * @property {Date | null} resultsSentToPrescriberAt
+ * @property {Date | null} publishedAt
+ * @property {number | null | undefined} assignedCertificationOfficerId
+ * @property {string | null} juryComment
+ * @property {number | null} juryCommentAuthorId
+ * @property {Date | null} juryCommentedAt
+ * @property {string} invigilatorPassword
+ * @property {number} version
+ * @property {number | null} createdBy
+ */
+
+/**
+ * Builds a session and pushes it into the database buffer.
+ * If `certificationCenterId` is not provided, a certification center is built as well, and its name
+ * overrides `certificationCenter`.
+ *
+ * @param {undefined | object} params
+ * @param {undefined | number} params.id
+ * @param {undefined | string} params.accessCode
+ * @param {undefined | string} params.address
+ * @param {undefined | string} params.certificationCenter
+ * @param {undefined | number | null} params.certificationCenterId
+ * @param {undefined | string} params.date
+ * @param {undefined | string} params.description
+ * @param {undefined | string} params.examiner
+ * @param {undefined | string} params.room
+ * @param {undefined | string} params.time
+ * @param {undefined | string | null} params.examinerGlobalComment
+ * @param {undefined | boolean} params.hasIncident
+ * @param {undefined | boolean} params.hasJoiningIssue
+ * @param {undefined | Date} params.createdAt
+ * @param {undefined | Date | null} params.finalizedAt
+ * @param {undefined | Date | null} params.resultsSentToPrescriberAt
+ * @param {undefined | Date | null} params.publishedAt
+ * @param {undefined | number | null} params.assignedCertificationOfficerId
+ * @param {undefined | string | null} params.juryComment
+ * @param {undefined | number | null} params.juryCommentAuthorId
+ * @param {undefined | Date | null} params.juryCommentedAt
+ * @param {undefined | string} params.invigilatorPassword
+ * @param {undefined | number} params.version
+ * @param {undefined | number | null} params.createdBy
+ * @returns {SessionRow}
+ */
 export function buildSession({
   id = databaseBuffer.getNextId(),
   accessCode = 'FMKP39',

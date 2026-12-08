@@ -63,11 +63,40 @@ describe('Unit | Infrastructure | FeatureToggles | FeatureTogglesClient', functi
       await featureToggles.init(newConfig);
 
       // then
-      const keys = await storage.keys('*');
-      expect(keys).to.deep.equal(['myToggle1', 'myToggle4', '_config']);
+      expect(await storage.get('myToggle2')).to.not.exist;
+      expect(await storage.get('myToggle3')).to.not.exist;
+      expect(await storage.get('myToggle4')).to.equal(1);
+      expect(await storage.get('_config')).to.deep.equal(newConfig);
 
       const all = await featureToggles.all();
       expect(all).to.deep.equal({ myToggle1: false, myToggle4: 1 });
+    });
+
+    it('keeps values already stored when initialized again', async function () {
+      // given
+      const featureToggles = new FeatureTogglesClient(storage, undefined, topic);
+      await featureToggles.init(config);
+      await featureToggles.set('myToggle1', true);
+      await featureToggles.set('myToggle3', 'bar');
+
+      // when
+      await featureToggles.init(config);
+
+      // then
+      const all = await featureToggles.all();
+      expect(all).to.deep.equal({ myToggle1: true, myToggle2: true, myToggle3: 'bar' });
+    });
+
+    it('does not delete any key when no previous configuration is stored', async function () {
+      // given
+      await storage.save({ key: 'unknownToggle', value: true });
+      const featureToggles = new FeatureTogglesClient(storage, undefined, topic);
+
+      // when
+      await featureToggles.init(config);
+
+      // then
+      expect(await storage.get('unknownToggle')).to.equal(true);
     });
 
     it('throws an error when config is invalid', async function () {
@@ -352,6 +381,34 @@ describe('Unit | Infrastructure | FeatureToggles | FeatureTogglesClient', functi
             type: 'boolean',
             defaultValue: false,
             devDefaultValues: { reviewApp: true },
+          },
+        });
+        await featureToggles.set('myToggle1', true);
+        await featureToggles.set('myToggle2', false);
+        topic.publish.reset();
+
+        // when
+        await featureToggles.resetDefaults();
+
+        // then
+        const all = await featureToggles.all();
+        expect(all).to.deep.equal({ myToggle1: false, myToggle2: true });
+
+        expect(topic.publish).to.have.been.calledOnceWithExactly({ type: 'resetDefaults' });
+      });
+    });
+
+    context('when in development environement', function () {
+      it('resets feature toggles with provided devDefaultValues.development', async function () {
+        // given
+        const featureToggles = new FeatureTogglesClient(storage, 'development', topic);
+        await featureToggles.init({
+          myToggle1: { description: 'Description 1', type: 'boolean', defaultValue: false },
+          myToggle2: {
+            description: 'Description 2',
+            type: 'boolean',
+            defaultValue: false,
+            devDefaultValues: { development: true },
           },
         });
         await featureToggles.set('myToggle1', true);

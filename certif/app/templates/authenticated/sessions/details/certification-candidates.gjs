@@ -21,7 +21,7 @@ import EnrolledCandidates from 'pix-certif/components/sessions/session-details/e
   {{else}}
     <ImportCandidates
       @session={{@controller.currentSession}}
-      @sessionExpired={{@model.sessionManagement.hasExpired}}
+      @sessionExpired={{@controller.disableEnrollCandidate}}
       @certificationCandidates={{@controller.certificationCandidates}}
       @reloadCertificationCandidate={{@controller.reloadCertificationCandidateInController}}
       @importAllowed={{@controller.importAllowed}}

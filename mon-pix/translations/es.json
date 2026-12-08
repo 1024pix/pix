@@ -2021,7 +2021,10 @@
         "direction": "Selecciona una sola respuesta."
       },
       "qcuDiscovery": {
-        "direction": "Selecciona la respuesta que te parezca más adecuada."
+        "direction": "Selecciona la respuesta que te parezca más adecuada.",
+        "proposals": {
+          "neutral": "No lo sé"
+        }
       },
       "qrocm": {
         "direction": "Rellena {count, plural, =1 {el campo} other {los campos}}."

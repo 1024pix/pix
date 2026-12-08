@@ -20,12 +20,10 @@ export class SessionExpiredError extends DomainError {
   }
 }
 
-export class SessionAlreadyStartedError extends DomainError {
-  constructor(
-    message = 'Des certifications sont déjà démarrées dans cette session. Elle ne peut donc pas être modifiée.',
-  ) {
+export class ForbidenUpdateCandidateError extends DomainError {
+  constructor(message = 'Les informations du candidat ne peuvent plus etre modifié') {
     super(message);
-    this.code = 'SESSION_ALREADY_STARTED_ERROR';
+    this.code = 'FORBIDDEN_UPDATE_CANDIDATE_ERROR';
   }
 }
 

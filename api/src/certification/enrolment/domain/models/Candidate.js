@@ -86,8 +86,42 @@ export class Candidate {
     this.reconciledAt = new Date();
   }
 
-  updateAccessibilityAdjustmentNeededStatus(newAdjustmentStatus) {
-    this.accessibilityAdjustmentNeeded = newAdjustmentStatus;
+  update({
+    accessibilityAdjustmentNeeded,
+    firstName,
+    lastName,
+    birthdate,
+    birthCity,
+    birthProvinceCode,
+    birthCountry,
+    birthPostalCode,
+    birthINSEECode,
+    email,
+    resultRecipientEmail,
+    externalId,
+    extraTimePercentage,
+    billingMode,
+    prepaymentCode,
+    sex,
+    subscription,
+  }) {
+    this.accessibilityAdjustmentNeeded = accessibilityAdjustmentNeeded;
+    this.firstName = firstName;
+    this.lastName = lastName;
+    this.birthdate = birthdate;
+    this.birthCity = birthCity;
+    this.birthProvinceCode = birthProvinceCode;
+    this.birthCountry = birthCountry;
+    this.birthPostalCode = birthPostalCode;
+    this.birthINSEECode = birthINSEECode;
+    this.email = email;
+    this.resultRecipientEmail = resultRecipientEmail;
+    this.externalId = externalId;
+    this.extraTimePercentage = extraTimePercentage;
+    this.sex = sex;
+    this.billingMode = billingMode;
+    this.prepaymentCode = prepaymentCode;
+    this.subscription = subscription;
   }
 
   validateCertificationInstructions() {

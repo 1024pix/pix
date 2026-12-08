@@ -10,7 +10,7 @@ import { SupHeader } from '../../../../../../src/prescription/learner-management
 import { SupParser } from '../../../../../../src/prescription/learner-management/infrastructure/serializers/csv/parsers/sup-parser.js';
 import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
 import { getI18n } from '../../../../../../src/shared/infrastructure/i18n/i18n.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 import { createTempFile, removeTempFile } from '../../../../../tooling/test-utils/file.js';
 
 const i18n = getI18n();

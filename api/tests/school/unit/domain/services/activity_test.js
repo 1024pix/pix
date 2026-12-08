@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { ActivityNotFoundError } from '../../../../../src/school/domain/school-errors.js';
 import { getCurrentActivity } from '../../../../../src/school/domain/services/activity.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Service | Activity', function () {
   describe('#getCurrentActivity', function () {

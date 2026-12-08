@@ -1,11 +1,11 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { CombinedCourseBlueprint } from '../../../../../src/quest/domain/models/combined-course-blueprints/entities/CombinedCourseBlueprint.js';
 import {
-  OrganizationLearnerParticipationStatuses,
-  OrganizationLearnerParticipationTypes,
-} from '../../../../../src/quest/domain/models/combined-course-participations/entities/OrganizationLearnerParticipation.js';
+  ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
+  ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
+} from '../../../../../src/quest/domain/constants.js';
+import { CombinedCourseBlueprint } from '../../../../../src/quest/domain/models/combined-course-blueprints/entities/CombinedCourseBlueprint.js';
 import { usecases } from '../../../../../src/quest/domain/usecases/index.js';
 import { Membership } from '../../../../../src/shared/domain/models/Membership.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
@@ -37,31 +37,31 @@ describe('Integration | Combined course | Domain | UseCases | delete-and-anonymi
 
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
       combinedCourseId: combinedCourse.id.toString(),
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
-      status: OrganizationLearnerParticipationStatuses.COMPLETED,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
     });
 
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
       combinedCourseId: combinedCourse.id.toString(),
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
-      status: OrganizationLearnerParticipationStatuses.COMPLETED,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
     });
 
     otherCombinedCourse = databaseBuilder.factory.buildCombinedCourse({ organizationId: organization.id });
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
       organizationId: organization.id,
-      status: OrganizationLearnerParticipationStatuses.COMPLETED,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
     });
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
       combinedCourseId: otherCombinedCourse.id.toString(),
-      type: OrganizationLearnerParticipationTypes.COMBINED_COURSE,
-      status: OrganizationLearnerParticipationStatuses.COMPLETED,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
     });
 
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
       moduleId,
-      type: OrganizationLearnerParticipationTypes.PASSAGE,
-      status: OrganizationLearnerParticipationStatuses.COMPLETED,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.PASSAGE,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
     });
 
     await databaseBuilder.commit();
@@ -89,16 +89,16 @@ describe('Integration | Combined course | Domain | UseCases | delete-and-anonymi
     const deletedCombinedCourses = await knex('combined_courses').where('id', combinedCourse.id);
     const deletedCombinedCourseParticipations = await knex('organization_learner_participations')
       .where('referenceId', combinedCourse.id)
-      .where('type', OrganizationLearnerParticipationTypes.COMBINED_COURSE);
+      .where('type', ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE);
 
     const remainingCombinedCourses = await knex('combined_courses').where('id', otherCombinedCourse.id);
     const remainingCombinedCourseParticipations = await knex('organization_learner_participations')
       .where('referenceId', otherCombinedCourse.id)
-      .where('type', OrganizationLearnerParticipationTypes.COMBINED_COURSE);
+      .where('type', ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE);
 
     const remainingPassages = await knex('organization_learner_participations')
       .where('referenceId', moduleId)
-      .where('type', OrganizationLearnerParticipationTypes.PASSAGE);
+      .where('type', ORGANIZATION_LEARNER_PARTICIPATION_TYPES.PASSAGE);
 
     //then
     expect(deletedCombinedCourses[0].deletedBy).to.equal(userId);

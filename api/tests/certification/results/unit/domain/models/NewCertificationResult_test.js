@@ -1,10 +1,65 @@
 import { expect } from 'chai';
 
 import { CertificationResult } from '../../../../../../src/certification/results/domain/models/NewCertificationResult.ts';
+import { PendingCertificationResult } from '../../../../../../src/certification/results/domain/models/PendingCertificationResult.ts';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
+import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Certification | Result | Unit | Domain | Models | NewCertificationResult', function () {
+  context('#backToPending', function () {
+    it('should keep identity and drop everything coming from the assessment result', function () {
+      // given
+      const certificationResult = domainBuilder.certification.results.buildNewCertificationResult({
+        id: '7c56d60d-27e7-410b-9228-0e81192fb7ec',
+        algorithmEngineVersion: AlgorithmEngineVersion.V3,
+        firstName: 'Buffy',
+        middleName: 'Anne',
+        thirdName: null,
+        lastName: 'Summers',
+        externalId: 'EXT',
+        nationalStudentId: 'INE',
+        birthdate: '1981-01-18',
+        birthplace: 'Sunnydale',
+        birthPostalCode: null,
+        birthINSEECode: '99001',
+        birthCountry: 'États-Unis',
+        verificationCode: 'VERIFCODE',
+        certificationCenter: 'Centre',
+        startedAt: new Date('2025-12-30'),
+        framework: Frameworks.CORE,
+        status: 'validated',
+        pixScore: 512,
+      });
+
+      // when
+      const pendingCertificationResult = certificationResult.backToPending();
+
+      // then
+      expect(pendingCertificationResult).to.deep.equal(
+        new PendingCertificationResult({
+          id: '7c56d60d-27e7-410b-9228-0e81192fb7ec',
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+          firstName: 'Buffy',
+          middleName: 'Anne',
+          thirdName: null,
+          lastName: 'Summers',
+          externalId: 'EXT',
+          nationalStudentId: 'INE',
+          birthdate: '1981-01-18',
+          birthplace: 'Sunnydale',
+          birthPostalCode: null,
+          birthINSEECode: '99001',
+          birthCountry: 'États-Unis',
+          verificationCode: 'VERIFCODE',
+          certificationCenter: 'Centre',
+          startedAt: new Date('2025-12-30'),
+          framework: Frameworks.CORE,
+        }),
+      );
+    });
+  });
+
   context('#constructor', function () {
     context('V3', function () {
       let baseProps;

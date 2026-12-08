@@ -9,7 +9,7 @@ import {
 } from '../../../../../../src/certification/shared/application/helpers/csvHelpers.js';
 import { CsvWithNoSessionDataError } from '../../../../../../src/certification/shared/domain/errors.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 
 describe('Certification | Shared | Integration | Application | Helpers | csvHelpers.js', function () {

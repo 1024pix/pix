@@ -10,6 +10,8 @@ import type {
   CertificationResultSourceData,
   CleaDataProps,
   LearnerDataProps,
+  PendingCertificationDataProps,
+  PendingCertificationResultSourceData,
   PixPlusV2VoletExterneDataProps,
   PixPlusV2VoletPixDataProps,
 } from '../../domain/models/factories/CertificationResultSourceData.ts';
@@ -35,6 +37,68 @@ export async function findByCertificationCourseIds(
     return emptySourceData();
   }
   return findSourceData((queryBuilder) => queryBuilder.whereIn('certification-courses.id', certificationCourseIds));
+}
+
+export async function findPendingBySessionId(sessionId: number): Promise<PendingCertificationResultSourceData> {
+  return findPendingSourceData((queryBuilder) => queryBuilder.where('certification-courses.sessionId', sessionId));
+}
+
+export async function findPendingByCertificationCourseIds(
+  certificationCourseIds: number[],
+): Promise<PendingCertificationResultSourceData> {
+  if (certificationCourseIds.length === 0) {
+    return { certificationData: [], learnerData: [] };
+  }
+  return findPendingSourceData((queryBuilder) =>
+    queryBuilder.whereIn('certification-courses.id', certificationCourseIds),
+  );
+}
+
+async function findPendingSourceData(applyFilter: QueryFilter): Promise<PendingCertificationResultSourceData> {
+  const knexConn = DomainTransaction.getConnection();
+  const query = knexConn
+    .select({
+      certificationCourseId: 'certification-courses.id',
+      userId: knexConn.raw(`
+        CASE WHEN "users"."hasBeenAnonymised" THEN NULL ELSE "certification-courses"."userId" END`),
+      sessionId: 'certification-courses.sessionId',
+      organizationLearnerId: knexConn.raw(`
+        CASE WHEN "organization-learners"."deletedAt" IS NOT NULL THEN NULL ELSE "organization-learners"."id" END`),
+      algorithmEngineVersion: 'certification-courses.version',
+      firstName: 'certification-courses.firstName',
+      lastName: 'certification-courses.lastName',
+      externalId: 'certification-courses.externalId',
+      birthdate: 'certification-courses.birthdate',
+      birthplace: 'certification-courses.birthplace',
+      birthPostalCode: 'certification-courses.birthPostalCode',
+      birthINSEECode: 'certification-courses.birthINSEECode',
+      birthCountry: 'certification-courses.birthCountry',
+      verificationCode: 'certification-courses.verificationCode',
+      certificationCenter: 'sessions.certificationCenter',
+      startedAt: 'certification-courses.createdAt',
+      framework: 'certification-courses.framework',
+      certificationResultId: 'user_certification_results.certificationResultId',
+    })
+    .from('certification-courses')
+    .join('sessions', 'sessions.id', 'certification-courses.sessionId')
+    .leftJoin(
+      'user_certification_results',
+      'user_certification_results.certificationCourseId',
+      'certification-courses.id',
+    )
+    .leftJoin('certification-candidates', 'certification-candidates.id', 'certification-courses.candidateId')
+    .leftJoin('organization-learners', 'organization-learners.id', 'certification-candidates.organizationLearnerId')
+    .leftJoin('users', 'users.id', 'certification-courses.userId')
+    .orderBy('certification-courses.id');
+  applyFilter(query);
+  const certificationData = (await query) as PendingCertificationDataProps[];
+
+  const organizationLearnerIds = certificationData
+    .map(({ organizationLearnerId }) => organizationLearnerId)
+    .filter((organizationLearnerId) => organizationLearnerId !== null);
+  const learnerData = await findLearnerData(organizationLearnerIds);
+
+  return { certificationData, learnerData };
 }
 
 async function findSourceData(applyFilter: QueryFilter): Promise<CertificationResultSourceData> {
@@ -139,6 +203,7 @@ async function findCertificationData(applyFilter: QueryFilter): Promise<Certific
           json_build_object('level', "competence-marks".level, 'competenceId', "competence-marks"."competenceId")
           ORDER BY "competence-marks"."competenceId" asc
         )`),
+      certificationResultId: 'user_certification_results.certificationResultId',
     })
     .where('certification-courses.isPublished', true)
     .from('certification-courses')
@@ -158,6 +223,11 @@ async function findCertificationData(applyFilter: QueryFilter): Promise<Certific
       'certification-courses-last-assessment-results.lastAssessmentResultId',
     )
     .leftJoin('competence-marks', 'competence-marks.assessmentResultId', 'assessment-results.id')
+    .leftJoin(
+      'user_certification_results',
+      'user_certification_results.certificationCourseId',
+      'certification-courses.id',
+    )
     .groupBy(
       'certification-courses.id',
       'sessions.id',
@@ -166,6 +236,7 @@ async function findCertificationData(applyFilter: QueryFilter): Promise<Certific
       'certification_versions.id',
       'organization-learners.id',
       'users.id',
+      'user_certification_results.certificationResultId',
     )
     .orderBy('certification-courses.id');
   applyFilter(query);

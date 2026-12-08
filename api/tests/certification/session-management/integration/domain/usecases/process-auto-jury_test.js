@@ -10,11 +10,9 @@ import { domainBuilder } from '../../../../../tooling/domain-builder/domain-buil
 describe('Certification | Session Management | Integration | Domain | UseCase | process-auto-jury_test ', function () {
   context('when it is a V3 certification', function () {
     let certificationEvaluationRepository;
-    const now = new Date('2025-06-15');
+    const oldDate = new Date('2021-01-01');
 
     beforeEach(function () {
-      sinon.useFakeTimers({ now, toFake: ['Date'] });
-
       certificationEvaluationRepository = {
         rescoreV3Certification: sinon.stub(),
       };
@@ -24,7 +22,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
       it('should trigger a scoring and update by finalization certification course and assessment accordingly', async function () {
         // given
         const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({
-          updatedAt: new Date('2021-01-01'),
+          updatedAt: oldDate,
         }).id;
         const assessmentId = databaseBuilder.factory.buildAssessment({
           updatedAt: new Date('2022-01-01'),
@@ -35,7 +33,6 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
         const certificationCourse = domainBuilder.certification.sessionManagement.buildCertificationCourse({
           id: certificationCourseId,
           version: 3,
-          updatedAt: new Date('2021-01-01'),
           assessmentId,
           assessmentState: Assessment.states.STARTED,
         });
@@ -52,9 +49,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
           .where({ id: certificationCourseId })
           .first();
         const assessmentData = await knex('assessments').select(['state']).where({ id: assessmentId }).first();
-        expect(certificationCourseData).to.deep.equal({
-          updatedAt: now,
-        });
+        expect(certificationCourseData.updatedAt).to.be.above(oldDate);
         expect(assessmentData).to.deep.equal({
           state: Assessment.states.ENDED_DUE_TO_FINALIZATION,
         });
@@ -67,10 +62,10 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
     });
 
     context('when certification was ended by invigilator', function () {
-      it('should trigger a scoring but not update by finalization certification course nor assessment', async function () {
+      it('should trigger a scoring and not change the assessment state', async function () {
         // given
         const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({
-          updatedAt: new Date('2021-01-01'),
+          updatedAt: oldDate,
         }).id;
         const assessmentId = databaseBuilder.factory.buildAssessment({
           updatedAt: new Date('2022-01-01'),
@@ -81,7 +76,6 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
         const certificationCourse = domainBuilder.certification.sessionManagement.buildCertificationCourse({
           id: certificationCourseId,
           version: 3,
-          updatedAt: new Date('2021-01-01'),
           assessmentId,
           assessmentState: Assessment.states.ENDED_BY_INVIGILATOR,
         });
@@ -98,9 +92,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
           .where({ id: certificationCourseId })
           .first();
         const assessmentData = await knex('assessments').select(['state']).where({ id: assessmentId }).first();
-        expect(certificationCourseData).to.deep.equal({
-          updatedAt: new Date('2021-01-01'),
-        });
+        expect(certificationCourseData.updatedAt).to.be.above(oldDate);
         expect(assessmentData).to.deep.equal({
           state: Assessment.states.ENDED_BY_INVIGILATOR,
         });
@@ -116,7 +108,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
       it('should not trigger a scoring', async function () {
         // given
         const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({
-          updatedAt: new Date('2021-01-01'),
+          updatedAt: oldDate,
         }).id;
         const assessmentId = databaseBuilder.factory.buildAssessment({
           updatedAt: new Date('2022-01-01'),
@@ -127,7 +119,6 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
         const certificationCourse = domainBuilder.certification.sessionManagement.buildCertificationCourse({
           id: certificationCourseId,
           version: 3,
-          updatedAt: new Date('2021-01-01'),
           assessmentId,
           assessmentState: Assessment.states.COMPLETED,
         });
@@ -145,7 +136,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
           .first();
         const assessmentData = await knex('assessments').select(['state']).where({ id: assessmentId }).first();
         expect(certificationCourseData).to.deep.equal({
-          updatedAt: new Date('2021-01-01'),
+          updatedAt: oldDate,
         });
         expect(assessmentData).to.deep.equal({
           state: Assessment.states.COMPLETED,

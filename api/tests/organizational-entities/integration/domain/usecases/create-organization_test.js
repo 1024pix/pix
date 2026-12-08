@@ -13,7 +13,7 @@ import { usecases } from '../../../../../src/organizational-entities/domain/usec
 import { ORGANIZATION_FEATURE } from '../../../../../src/shared/constants.js';
 import { EntityValidationError, NotFoundError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | UseCases | create-organization', function () {
   let superAdminUserId, administrationTeamId, organizationLearnerTypeId, countryCode, categoryId;

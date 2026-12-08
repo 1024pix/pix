@@ -6,7 +6,7 @@ import { ComplementaryCertificationKeys } from '../../../../../../../src/certifi
 import { emptySession } from '../../../../../../../src/certification/shared/infrastructure/utils/csv/sessions-import.js';
 import { FileValidationError } from '../../../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV | sessions-csv-serializer', function () {
   describe('#deserializeForSessionsImport', function () {

@@ -8,7 +8,7 @@ import { CompetenceEvaluationAssessment } from '../../../../../src/shared/domain
 import { DemoAssessment } from '../../../../../src/shared/domain/read-models/DemoAssessment.js';
 import { PreviewAssessment } from '../../../../../src/shared/domain/read-models/PreviewAssessment.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
-import { catchErrSync } from '../../../../tooling/test-utils/error.js';
+import { catchErrSync } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Domain | Models | AssessmentDtoFactory', function () {
   describe('#toDto', function () {

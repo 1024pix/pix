@@ -5,6 +5,7 @@ import { z } from 'zod';
 import type { Framework } from '../../../shared/domain/types.ts';
 import { type CertificationResultStatus } from '../types.ts';
 import type { Results } from './NewCertificationResult.schema.ts';
+import { PendingCertificationResult } from './PendingCertificationResult.ts';
 import { CertificationResultV1Schema } from './validators/V1CertificationResult.ts';
 import { CertificationResultV2Schema } from './validators/V2CertificationResult.ts';
 import { CertificationResultV3Schema } from './validators/V3CertificationResult.ts';
@@ -18,14 +19,14 @@ const CertificationResultSchema = z.discriminatedUnion('algorithmEngineVersion',
 type CertificationResultProps = {
   id: UUID;
   algorithmEngineVersion: number;
-  firstName: string;
+  firstName: string | null;
   middleName: string | null;
   thirdName: string | null;
-  lastName: string;
+  lastName: string | null;
   externalId: string | null;
   nationalStudentId: string | null;
-  birthdate: string;
-  birthplace: string;
+  birthdate: string | null;
+  birthplace: string | null;
   birthPostalCode: string | null;
   birthINSEECode: string | null;
   birthCountry: string | null;
@@ -45,14 +46,14 @@ type CertificationResultProps = {
 export class CertificationResult {
   readonly id: UUID;
   readonly algorithmEngineVersion: number;
-  readonly firstName: string;
+  readonly firstName: string | null;
   readonly middleName: string | null;
   readonly thirdName: string | null;
-  readonly lastName: string;
+  readonly lastName: string | null;
   readonly externalId: string | null;
   readonly nationalStudentId: string | null;
-  readonly birthdate: string;
-  readonly birthplace: string;
+  readonly birthdate: string | null;
+  readonly birthplace: string | null;
   readonly birthPostalCode: string | null;
   readonly birthINSEECode: string | null;
   readonly birthCountry: string | null;
@@ -101,6 +102,28 @@ export class CertificationResult {
     const { success, error } = CertificationResultSchema.safeParse(this);
     if (success) return null;
     return JSON.stringify(z.flattenError(error));
+  }
+
+  backToPending(): PendingCertificationResult {
+    return new PendingCertificationResult({
+      id: this.id,
+      algorithmEngineVersion: this.algorithmEngineVersion,
+      firstName: this.firstName,
+      middleName: this.middleName,
+      thirdName: this.thirdName,
+      lastName: this.lastName,
+      externalId: this.externalId,
+      nationalStudentId: this.nationalStudentId,
+      birthdate: this.birthdate,
+      birthplace: this.birthplace,
+      birthPostalCode: this.birthPostalCode,
+      birthINSEECode: this.birthINSEECode,
+      birthCountry: this.birthCountry,
+      verificationCode: this.verificationCode,
+      certificationCenter: this.certificationCenter,
+      startedAt: this.startedAt,
+      framework: this.framework,
+    });
   }
 
   get competenceResults() {

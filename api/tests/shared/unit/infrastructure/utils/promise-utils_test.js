@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { PromiseUtils } from '../../../../../src/shared/infrastructure/utils/promise-utils.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Promise utils', function () {
   describe('#map', function () {

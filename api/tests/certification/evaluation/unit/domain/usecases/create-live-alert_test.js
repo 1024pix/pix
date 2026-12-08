@@ -5,7 +5,7 @@ import sinon from 'sinon';
 import { createLiveAlert } from '../../../../../../src/certification/evaluation/domain/usecases/create-live-alert.js';
 import { ChallengeAlreadyAnsweredError } from '../../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Evaluation | Unit | UseCase | create-live-alert', function () {
   let certificationChallengeLiveAlertRepository;

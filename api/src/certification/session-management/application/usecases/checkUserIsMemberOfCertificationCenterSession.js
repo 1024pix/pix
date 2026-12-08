@@ -1,4 +1,4 @@
-import * as certificationCourseRepository from '../../../shared/infrastructure/repositories/certification-course-repository.js';
+import * as certificationCourseRepository from '../../infrastructure/repositories/certification-course-repository.ts';
 import * as sessionRepository from '../../infrastructure/repositories/session-management-repository.js';
 
 export async function execute({
@@ -7,8 +7,12 @@ export async function execute({
   dependencies = { certificationCourseRepository, sessionRepository },
 }) {
   const certificationCourse = await dependencies.certificationCourseRepository.get({ id: certificationCourseId });
+  if (!certificationCourse) {
+    return false;
+  }
+
   return dependencies.sessionRepository.doesUserHaveCertificationCenterMembershipForSession({
     userId,
-    sessionId: certificationCourse.getSessionId(),
+    sessionId: certificationCourse.sessionId,
   });
 }
