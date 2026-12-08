@@ -13,10 +13,10 @@ export const SESSION_STATUSES = Object.freeze({
 type StatusType = (typeof SESSION_STATUSES)[keyof typeof SESSION_STATUSES];
 
 type SessionStatusFactoryProps = {
-  finalizedAt?: Date;
-  publishedAt?: Date;
-  assignedCertificationOfficerId?: number;
-  firstCertificationStartedAt?: Date;
+  finalizedAt?: Date | null;
+  publishedAt?: Date | null;
+  assignedCertificationOfficerId?: number | null;
+  firstCertificationStartedAt?: Date | null;
 };
 
 const SESSION_STATUS_ORDER: StatusType[] = [

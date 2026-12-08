@@ -10,6 +10,7 @@ import { buildJuryCertificationSummary } from './build-jury-certification-summar
 import { buildJurySessionCounters } from './build-jury-session-counters.js';
 import { buildSession } from './build-session.js';
 import { sessionAuthorizationInfoBuilder } from './build-session-authorization-info.js';
+import { buildSessionForCertificationCenter } from './build-session-for-certification-center.ts';
 import { sessionForSupervisingBuilder } from './build-session-for-supervising.js';
 import { buildSessionManagement } from './build-session-management.js';
 import { supervisedCandidateBuilder } from './build-supervised-candidate.js';
@@ -28,6 +29,7 @@ export const builders = {
   buildJurySessionCounters,
   buildSessionManagement,
   buildSession,
+  buildSessionForCertificationCenter,
   sessionForSupervisingBuilder,
   candidateAuthorizationInfoBuilder,
   supervisedSessionBuilder,
