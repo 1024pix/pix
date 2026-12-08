@@ -392,6 +392,10 @@ export const config = {
         cron: process.env.SCHEDULE_PURGE_MIGRATED_USER_KE_JOB_CRON,
       },
     },
+    scheduleSendParticipationReminder: {
+      // Mardi à 7h
+      cron: process.env.SCHEDULE_SEND_PARTICIPATION_REMINDER_JOB_CRON || '0 7 * * 2',
+    },
   },
   featureToggles: {
     deprecatePoleEmploiPushNotification: toBoolean(process.env.DEPRECATE_PE_PUSH_NOTIFICATION),
@@ -604,6 +608,7 @@ export const config = {
     superviseIntervalSeconds: _getNumber(process.env.PGBOSS_SUPERVISE_INTERVAL_SECONDS, 60),
     monitorIntervalSeconds: _getNumber(process.env.PGBOSS_MONITOR_INTERVAL_SECONDS, 60),
     queueCacheIntervalSeconds: _getNumber(process.env.PGBOSS_QUEUE_CACHE_INTERVAL_SECONDS, 60),
+    sendParticipationReminderJobEnabled: toBoolean(process.env.PGBOSS_SEND_PARTICIPATION_REMINDER_JOB_ENABLED, false),
   },
   poleEmploi: {
     poleEmploiSendingsLimit: _getNumber(process.env.POLE_EMPLOI_SENDING_LIMIT, 100),
