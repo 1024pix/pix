@@ -11,9 +11,9 @@ import {
   FEATURE_MISSIONS_MANAGEMENT_ID,
   FEATURE_MULTIPLE_SENDING_ASSESSMENT_ID,
   FEATURE_ORALIZATION_ID,
+  FEATURE_PARTICIPATION_REMINDER_ID,
   FEATURE_PLACES_MANAGEMENT_ID,
 } from './constants.js';
-
 const featuresBuilder = async function ({ databaseBuilder }) {
   databaseBuilder.factory.buildFeature({
     id: FEATURE_CAMPAIGN_WITHOUT_USER_PROFILE_ID,
@@ -74,6 +74,11 @@ const featuresBuilder = async function ({ databaseBuilder }) {
     id: FEATURE_CREDITS_MANAGEMENT_ID,
     key: ORGANIZATION_FEATURE.CREDITS_MANAGEMENT.key,
     description: ORGANIZATION_FEATURE.CREDITS_MANAGEMENT.description,
+  });
+  databaseBuilder.factory.buildFeature({
+    id: FEATURE_PARTICIPATION_REMINDER_ID,
+    key: ORGANIZATION_FEATURE.PARTICIPATION_REMINDER.key,
+    description: ORGANIZATION_FEATURE.PARTICIPATION_REMINDER.description,
   });
   await databaseBuilder.commit();
 };

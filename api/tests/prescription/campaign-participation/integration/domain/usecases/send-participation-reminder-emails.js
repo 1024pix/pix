@@ -81,54 +81,57 @@ describe('Integration | Prescription | Campaign Participation | UseCase | send-p
     await expect('SendEmailJob').to.have.been.performed.withJobsCount(2);
   });
 
-  context('for users with a started participation created between 5 and 11 days ago in an organization with the feature', function () {
-    it('should send participation reminder emails', async function () {
-      // when
-      await usecases.sendParticipationReminderEmails();
+  context(
+    'for users with a started participation created between 5 and 11 days ago in an organization with the feature',
+    function () {
+      it('should send participation reminder emails', async function () {
+        // when
+        await usecases.sendParticipationReminderEmails();
 
-      // then
-      await expect('SendEmailJob').to.have.been.performed.withJobPayloads([
-        {
-          template: 'test-participation-reminder-template-id',
-          from: 'ne-pas-repondre+relance@pix.fr',
-          fromName: 'PIX - Ne pas répondre',
-          to: 'lili@example.net',
-          subject: 'Vous avez un parcours à terminer !',
-          variables: {
-            description: '',
-            title: 'Vous avez un parcours à terminer !',
-            hello: `Bonjour Lili`,
-            content:
-              'Bravo ! Vous avez commencé récemment un parcours sur la plateforme Pix.\n' +
-              '\n' +
-              "Vous pouvez reprendre le parcours là où vous l'aviez arrêté et continuer à développer vos compétences numériques !\n" +
-              '\n' +
-              'Cliquez ci-dessous pour accéder à vos parcours en cours :',
-            action: 'Reprendre mon parcours',
-            actionUrl: 'https://app.test.pix.fr/mes-parcours',
+        // then
+        await expect('SendEmailJob').to.have.been.performed.withJobPayloads([
+          {
+            template: 'test-participation-reminder-template-id',
+            from: 'ne-pas-repondre+relance@pix.fr',
+            fromName: 'PIX - Ne pas répondre',
+            to: 'lili@example.net',
+            subject: 'Vous avez un parcours à terminer !',
+            variables: {
+              description: '',
+              title: 'Vous avez un parcours à terminer !',
+              hello: `Bonjour Lili`,
+              content:
+                'Bravo ! Vous avez commencé récemment un parcours sur la plateforme Pix.\n' +
+                '\n' +
+                "Vous pouvez reprendre le parcours là où vous l'aviez arrêté et continuer à développer vos compétences numériques !\n" +
+                '\n' +
+                'Cliquez ci-dessous pour accéder à vos parcours en cours :',
+              action: 'Reprendre mon parcours',
+              actionUrl: 'https://app.test.pix.fr/mes-parcours',
+            },
           },
-        },
-        {
-          template: 'test-participation-reminder-template-id',
-          from: 'ne-pas-repondre+relance@pix.fr',
-          fromName: 'PIX - Ne pas répondre',
-          to: 'raph@example.net',
-          subject: 'Vous avez un parcours à terminer !',
-          variables: {
-            description: '',
-            title: 'Vous avez un parcours à terminer !',
-            hello: `Bonjour Raphael`,
-            content:
-              'Bravo ! Vous avez commencé récemment un parcours sur la plateforme Pix.\n' +
-              '\n' +
-              "Vous pouvez reprendre le parcours là où vous l'aviez arrêté et continuer à développer vos compétences numériques !\n" +
-              '\n' +
-              'Cliquez ci-dessous pour accéder à vos parcours en cours :',
-            action: 'Reprendre mon parcours',
-            actionUrl: 'https://app.test.pix.org/mes-parcours?locale=fr-BE',
+          {
+            template: 'test-participation-reminder-template-id',
+            from: 'ne-pas-repondre+relance@pix.fr',
+            fromName: 'PIX - Ne pas répondre',
+            to: 'raph@example.net',
+            subject: 'Vous avez un parcours à terminer !',
+            variables: {
+              description: '',
+              title: 'Vous avez un parcours à terminer !',
+              hello: `Bonjour Raphael`,
+              content:
+                'Bravo ! Vous avez commencé récemment un parcours sur la plateforme Pix.\n' +
+                '\n' +
+                "Vous pouvez reprendre le parcours là où vous l'aviez arrêté et continuer à développer vos compétences numériques !\n" +
+                '\n' +
+                'Cliquez ci-dessous pour accéder à vos parcours en cours :',
+              action: 'Reprendre mon parcours',
+              actionUrl: 'https://app.test.pix.org/mes-parcours?locale=fr-BE',
+            },
           },
-        },
-      ]);
-    });
-  });
+        ]);
+      });
+    },
+  );
 });
