@@ -8,6 +8,15 @@ class SessionAlreadyFinalizedError extends DomainError {
   }
 }
 
+class SessionAlreadyStartedError extends DomainError {
+  constructor(
+    message = 'Des certifications sont déjà démarrées dans cette session. Elle ne peut donc pas être modifiée.',
+  ) {
+    super(message);
+    this.code = 'SESSION_ALREADY_STARTED_ERROR';
+  }
+}
+
 class SessionAlreadyPublishedError extends DomainError {
   constructor(message = 'La session est déjà publiée.') {
     super(message);
@@ -123,6 +132,7 @@ export {
   SendingEmailToResultRecipientError,
   SessionAlreadyFinalizedError,
   SessionAlreadyPublishedError,
+  SessionAlreadyStartedError,
   SessionFinalized,
   SessionNotFinalizedError,
   SessionNotJoinable,

@@ -13,7 +13,7 @@ const sessionInfoPayload = Joi.object({
     attributes: {
       address: Joi.string().required(),
       room: Joi.string().required(),
-      date: Joi.date().format('YYYY-MM-DD').required().empty(['', null]),
+      date: Joi.date().format('YYYY-MM-DD').raw().required().empty(['', null]),
       time: Joi.string()
         .pattern(/^(0[0-9]|1[0-9]|2[0-3]):[0-5][0-9]$/)
         .required(),

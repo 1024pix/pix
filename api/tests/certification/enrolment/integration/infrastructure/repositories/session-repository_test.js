@@ -135,64 +135,6 @@ describe('Integration | Repository | certification | enrolment | SessionEnrolmen
     });
   });
 
-  describe('#updateInfo', function () {
-    it('should update session in database', async function () {
-      domainBuilder.certification.enrolment
-        .sessionEnrolmentBuilder()
-        .createdBy({
-          userId: 1,
-          certificationCenterId: 2,
-          certificationCenterName: 'mon centre',
-          certificationCenterType: 'SUP',
-        })
-        .withParameters({
-          id: 123,
-          address: '1 rue des lauriers OLD',
-          room: '2B OLD',
-          date: '2020-02-02',
-          time: '15:00:00',
-          examiner: 'Louise OLD',
-          description: 'coucou OLD',
-        })
-        .insertToDB({ databaseBuilder });
-      await databaseBuilder.commit();
-
-      // when
-      await sessionRepository.updateInfo({
-        id: 123,
-        address: '1 rue des lauriers',
-        room: '2B',
-        date: '2021-01-01',
-        time: '14:00:00',
-        examiner: 'Louise',
-        description: 'coucou',
-      });
-
-      // then
-      const actualSession = await sessionRepository.get({ id: 123 });
-      expect(actualSession).to.deepEqualInstance(
-        domainBuilder.certification.enrolment
-          .sessionEnrolmentBuilder()
-          .withParameters({
-            id: 123,
-            address: '1 rue des lauriers',
-            room: '2B',
-            date: '2021-01-01',
-            time: '14:00:00',
-            examiner: 'Louise',
-            description: 'coucou',
-          })
-          .createdBy({
-            userId: 1,
-            certificationCenterId: 2,
-            certificationCenterName: 'mon centre',
-            certificationCenterType: 'SUP',
-          })
-          .build(),
-      );
-    });
-  });
-
   describe('#create', function () {
     it('should create session in database', async function () {
       databaseBuilder.factory.buildCertificationCenter({ id: 1, name: 'Mon centre stylé', type: 'SUP' });

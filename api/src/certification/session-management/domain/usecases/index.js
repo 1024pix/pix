@@ -92,6 +92,7 @@ import { unpublishSession } from './unpublish-session.js';
 import { unrejectCertificationCourse } from './unreject-certification-course.js';
 import { updateEduV3ExternalJuryResult } from './update-edu-v3-external-jury-result.js';
 import { updateJuryComment } from './update-jury-comment.js';
+import { updateSession } from './update-session.ts';
 import { uploadCpfFiles } from './upload-cpf-files.js';
 import { validateLiveAlert } from './validate-live-alert.js';
 
@@ -278,6 +279,7 @@ const usecasesWithoutInjectedDependencies = {
   unpublishSession,
   unrejectCertificationCourse,
   updateJuryComment,
+  updateSession,
   uploadCpfFiles,
   validateLiveAlert,
   updateEduV3ExternalJuryResult,

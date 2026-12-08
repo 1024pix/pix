@@ -15,6 +15,7 @@ import {
   SendingEmailToResultRecipientError,
   SessionAlreadyFinalizedError,
   SessionAlreadyPublishedError,
+  SessionAlreadyStartedError,
   SessionFinalized,
   SessionNotFinalizedError,
   SessionNotJoinable,
@@ -33,6 +34,10 @@ const sessionDomainErrorMappingConfiguration = [
   },
   {
     name: SessionAlreadyFinalizedError.name,
+    httpErrorFn: (error) => new ConflictError(error.message, error.code),
+  },
+  {
+    name: SessionAlreadyStartedError.name,
     httpErrorFn: (error) => new ConflictError(error.message, error.code),
   },
   {

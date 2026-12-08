@@ -47,7 +47,6 @@ import { hasBeenCandidate } from './has-been-candidate.js';
 import { importCertificationCandidatesFromCandidatesImportSheet } from './import-certification-candidates-from-candidates-import-sheet.js';
 import { registerCandidateParticipation } from './register-candidate-participation.js';
 import { updateEnrolledCandidate } from './update-enrolled-candidate.js';
-import { updateSession } from './update-session.js';
 import { validateSessions } from './validate-sessions.js';
 
 /**
@@ -164,7 +163,6 @@ const usecasesWithoutInjectedDependencies = {
   hasBeenCandidate,
   importCertificationCandidatesFromCandidatesImportSheet,
   updateEnrolledCandidate,
-  updateSession,
   validateSessions,
   registerCandidateParticipation,
 };

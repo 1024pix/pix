@@ -1,4 +1,4 @@
-import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
+import { Session } from '../models/Session.ts';
 
 type CreateSessionCommand = {
   userId: number;
@@ -12,9 +12,7 @@ type CreateSessionCommand = {
 };
 
 type SessionRepository = {
-  create: (
-    params: CreateSessionCommand & { accessCode: string; invigilatorPassword: string; version: number },
-  ) => Promise<number>;
+  create: (params: { session: Session }) => Promise<number>;
 };
 
 type SessionCodeService = {
@@ -23,7 +21,7 @@ type SessionCodeService = {
 };
 
 export async function createSession({
-  command,
+  command: { userId, ...sessionInformation },
   sessionRepository,
   sessionCodeService,
 }: {
@@ -31,10 +29,12 @@ export async function createSession({
   sessionRepository: SessionRepository;
   sessionCodeService: SessionCodeService;
 }): Promise<number> {
-  return sessionRepository.create({
-    ...command,
+  const session = Session.create({
+    ...sessionInformation,
+    createdBy: userId,
     accessCode: sessionCodeService.generateSessionCode(),
     invigilatorPassword: sessionCodeService.generateInvigilatorPassword(),
-    version: AlgorithmEngineVersion.V3,
   });
+
+  return sessionRepository.create({ session });
 }
