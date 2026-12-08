@@ -24,7 +24,7 @@ async function getImportTemplate(request, h) {
 async function importInBatch(request, h) {
   const oidcProviders = request.payload;
   for (const oidcProvider of oidcProviders) {
-    await usecases.addOidcProvider(oidcProvider);
+    await usecases.importOidcProvider(oidcProvider);
   }
   return h.response().code(204);
 }
