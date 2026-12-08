@@ -98,6 +98,28 @@ const buildUser = function buildUser({
   });
 };
 
+/**
+ * @param {Object} params
+ * @param {number} [params.id]
+ * @param {string} [params.firstName]
+ * @param {string} [params.lastName]
+ * @param {string?} [params.email]
+ * @param {string?} [params.username]
+ * @param {boolean} [params.cgu]
+ * @param {string} [params.lang]
+ * @param {string} [params.locale]
+ * @param {Date?} [params.lastTermsOfServiceValidatedAt]
+ * @param {Date?} [params.lastPixCertifTermsOfServiceValidatedAt]
+ * @param {boolean} [params.mustValidateTermsOfService]
+ * @param {boolean} [params.pixCertifTermsOfServiceAccepted]
+ * @param {boolean} [params.hasSeenAssessmentInstructions]
+ * @param {Date} [params.createdAt]
+ * @param {Date} [params.updatedAt]
+ * @param {Date?} [params.emailConfirmedAt]
+ * @param {string?} [params.rawPassword]
+ * @param {boolean} [params.shouldChangePassword]
+ * @returns
+ */
 buildUser.withRawPassword = function buildUserWithRawPassword({
   id = databaseBuffer.getNextId(),
   firstName = 'Billy',

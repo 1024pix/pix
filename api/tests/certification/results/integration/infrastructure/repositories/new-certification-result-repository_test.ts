@@ -1,7 +1,6 @@
 import type { UUID } from 'node:crypto';
 
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 
 import {
   CertificationResult,
@@ -28,7 +27,6 @@ type UserCertificationResultRow = {
   updatedAt: Date;
 };
 
-const knexConn = knex as Knex;
 // domainBuilder.certification is inferred as `any` (builders import the domainBuilder index: circular inference).
 const certificationDomainBuilder = domainBuilder.certification as {
   results: {
@@ -321,7 +319,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         ],
       });
 
-      const actualUserCertificationResults = await knexConn('user_certification_results')
+      const actualUserCertificationResults = await knex('user_certification_results')
         .select('*')
         .orderBy('certificationResultId');
       expect(withoutTimestamps(actualUserCertificationResults)).to.deep.equal([
@@ -334,14 +332,14 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       delete certificationResultData2.competenceMarks;
       delete certificationResultData3.competenceMarks;
       delete certificationResultData4.competenceMarks;
-      const actualCertificationResults = await knexConn('certification_results').select('*').orderBy('id');
+      const actualCertificationResults = await knex('certification_results').select('*').orderBy('id');
       expect(withoutTimestamps(actualCertificationResults)).to.deep.equal([
         certificationResultData1,
         certificationResultData2,
         certificationResultData3,
         certificationResultData4,
       ]);
-      const actualCompetenceResults = await knexConn('certification_competence_results')
+      const actualCompetenceResults = await knex('certification_competence_results')
         .select('*')
         .orderBy(['certificationResultId', 'competenceId']);
       expect(withoutTimestamps(actualCompetenceResults)).to.deep.equal(expectedCompetenceResults);
@@ -400,18 +398,18 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
 
       // then
-      const [actualCertificationResult] = await knexConn<Row>('certification_results').where({ id: existingId });
+      const [actualCertificationResult] = await knex<Row>('certification_results').where({ id: existingId });
       const expectedColumns: CertificationResultData = { ...publishedCertificationResultData };
       delete expectedColumns.competenceMarks;
       expect(withoutTimestamps([actualCertificationResult])).to.deep.equal([expectedColumns]);
       expect(actualCertificationResult.createdAt).to.deep.equal(oldDate);
       expect(actualCertificationResult.updatedAt).to.be.above(oldDate);
-      const [actualUserCertificationResult] = await knexConn<Row>('user_certification_results').where({
+      const [actualUserCertificationResult] = await knex<Row>('user_certification_results').where({
         certificationResultId: existingId,
       });
       expect(withoutTimestamps([actualUserCertificationResult])).to.deep.equal([publishedUserCertificationResultData]);
       expect(actualUserCertificationResult.updatedAt).to.be.above(oldDate);
-      const actualCompetenceResults = await knexConn('certification_competence_results')
+      const actualCompetenceResults = await knex('certification_competence_results')
         .select('certificationResultId', 'competenceId', 'level')
         .orderBy(['certificationResultId', 'competenceId']);
       expect(actualCompetenceResults).to.deep.equal([
@@ -419,9 +417,9 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         { certificationResultId: existingId, competenceId: 'competenceDEF456', level: 7 },
         { certificationResultId: otherId, competenceId: 'otherCompetence', level: 5 },
       ]);
-      const [untouchedCertificationResult] = await knexConn<Row>('certification_results').where({ id: otherId });
+      const [untouchedCertificationResult] = await knex<Row>('certification_results').where({ id: otherId });
       expect(untouchedCertificationResult.updatedAt).to.deep.equal(otherCertificationResult.updatedAt);
-      const [untouchedUserCertificationResult] = await knexConn<Row>('user_certification_results').where({
+      const [untouchedUserCertificationResult] = await knex<Row>('user_certification_results').where({
         certificationResultId: otherId,
       });
       expect(untouchedUserCertificationResult.updatedAt).to.deep.equal(otherUserCertificationResult.updatedAt);
@@ -433,13 +431,13 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         userCertificationResults: [],
       });
 
-      const actualUserCertificationResults = await knexConn('user_certification_results')
+      const actualUserCertificationResults = await knex('user_certification_results')
         .select('*')
         .orderBy('certificationResultId');
       expect(actualUserCertificationResults).to.have.lengthOf(0);
-      const actualCertificationResults = await knexConn('certification_results').select('*').orderBy('id');
+      const actualCertificationResults = await knex('certification_results').select('*').orderBy('id');
       expect(actualCertificationResults).to.have.lengthOf(0);
-      const actualCertificationCompetenceResults = await knexConn('certification_competence_results').select('*');
+      const actualCertificationCompetenceResults = await knex('certification_competence_results').select('*');
       expect(actualCertificationCompetenceResults).to.have.lengthOf(0);
     });
   });
@@ -486,7 +484,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
 
       // then
-      const actualCertificationResults = await knexConn('certification_results').select('*');
+      const actualCertificationResults = await knex('certification_results').select('*');
       expect(withoutTimestamps(actualCertificationResults)).to.deep.equal([
         {
           id: '10000001-1001-4001-8001-100000000001',
@@ -525,9 +523,9 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
           v2ComplementaryVoletPixBadgeId: null,
         },
       ]);
-      const actualUserCertificationResults = await knexConn('user_certification_results').select('*');
+      const actualUserCertificationResults = await knex('user_certification_results').select('*');
       expect(withoutTimestamps(actualUserCertificationResults)).to.deep.equal([userCertificationResultData]);
-      const actualCompetenceResults = await knexConn('certification_competence_results').select('*');
+      const actualCompetenceResults = await knex('certification_competence_results').select('*');
       expect(actualCompetenceResults).to.have.lengthOf(0);
     });
 
@@ -551,10 +549,10 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
       const otherResultId = buildResultInSession(otherSessionId, { status: 'validated', updatedAt: oldDate });
       await databaseBuilder.commit();
-      const [userCertificationResultBefore] = await knexConn<UserCertificationResultRow>(
+      const [userCertificationResultBefore] = await knex<UserCertificationResultRow>(
         'user_certification_results',
       ).where({ certificationResultId: resultId });
-      const [otherResultBefore] = await knexConn<Row>('certification_results').where({ id: otherResultId });
+      const [otherResultBefore] = await knex<Row>('certification_results').where({ id: otherResultId });
       const pendingCertificationResult = certificationDomainBuilder.results.buildPendingCertificationResult({
         id: resultId as UUID,
         framework: Frameworks.CLEA,
@@ -575,7 +573,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
 
       // then
-      const [resultAfter] = await knexConn<Row>('certification_results').where({ id: resultId });
+      const [resultAfter] = await knex<Row>('certification_results').where({ id: resultId });
       expect(withoutTimestamps([resultAfter])).to.deep.equal([
         {
           ...pendingCertificationResult,
@@ -599,15 +597,13 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       ]);
       expect(resultAfter.createdAt).to.deep.equal(oldDate);
       expect(resultAfter.updatedAt).to.be.above(oldDate);
-      expect(await knexConn<Row>('certification_results').where({ id: otherResultId })).to.deep.equal([
-        otherResultBefore,
-      ]);
-      expect(await knexConn('certification_competence_results').pluck('certificationResultId')).to.deep.equal([
+      expect(await knex<Row>('certification_results').where({ id: otherResultId })).to.deep.equal([otherResultBefore]);
+      expect(await knex('certification_competence_results').pluck('certificationResultId')).to.deep.equal([
         otherResultId,
       ]);
-      const [userCertificationResultAfter] = await knexConn<UserCertificationResultRow>(
-        'user_certification_results',
-      ).where({ certificationResultId: resultId });
+      const [userCertificationResultAfter] = await knex<UserCertificationResultRow>('user_certification_results').where(
+        { certificationResultId: resultId },
+      );
       expect(userCertificationResultAfter.organizationLearnerId).to.equal(null);
       expect(userCertificationResultAfter.updatedAt).to.be.above(userCertificationResultBefore.updatedAt);
     });
@@ -620,9 +616,9 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
 
       // then
-      const actualCertificationResults = await knexConn('certification_results').select('*');
+      const actualCertificationResults = await knex('certification_results').select('*');
       expect(actualCertificationResults).to.have.lengthOf(0);
-      const actualUserCertificationResults = await knexConn('user_certification_results').select('*');
+      const actualUserCertificationResults = await knex('user_certification_results').select('*');
       expect(actualUserCertificationResults).to.have.lengthOf(0);
     });
   });
@@ -641,14 +637,11 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await newCertificationResultRepository.deleteBySession(sessionId);
 
       // then
-      const remainingUserCertificationResults =
-        await knexConn('user_certification_results').pluck('certificationResultId');
+      const remainingUserCertificationResults = await knex('user_certification_results').pluck('certificationResultId');
       expect(remainingUserCertificationResults).to.deep.equal([otherResultId]);
-      const remainingCertificationResults = await knexConn('certification_results').pluck('id');
+      const remainingCertificationResults = await knex('certification_results').pluck('id');
       expect(remainingCertificationResults).to.deep.equal([otherResultId]);
-      const remainingCompetenceResults = await knexConn('certification_competence_results').pluck(
-        'certificationResultId',
-      );
+      const remainingCompetenceResults = await knex('certification_competence_results').pluck('certificationResultId');
       expect(remainingCompetenceResults).to.deep.equal([otherResultId]);
     });
 
@@ -663,11 +656,9 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await newCertificationResultRepository.deleteBySession(sessionId);
 
       // then
-      expect(await knexConn('user_certification_results').pluck('certificationResultId')).to.deep.equal([
-        otherResultId,
-      ]);
-      expect(await knexConn('certification_results').pluck('id')).to.deep.equal([otherResultId]);
-      expect(await knexConn('certification_competence_results').pluck('certificationResultId')).to.deep.equal([
+      expect(await knex('user_certification_results').pluck('certificationResultId')).to.deep.equal([otherResultId]);
+      expect(await knex('certification_results').pluck('id')).to.deep.equal([otherResultId]);
+      expect(await knex('certification_competence_results').pluck('certificationResultId')).to.deep.equal([
         otherResultId,
       ]);
     });
@@ -834,7 +825,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
 
       // then
-      const updatedCertificationResult = await knexConn('certification_results')
+      const updatedCertificationResult = await knex('certification_results')
         .where({ id: certificationResult.id })
         .first<{ updatedAt: Date }>();
       expect(updatedCertificationResult).to.deep.equal({
@@ -859,7 +850,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
 
       // then
-      const updatedCertificationResult = await knexConn('certification_results')
+      const updatedCertificationResult = await knex('certification_results')
         .where({ id: certificationResult.id })
         .first<{ updatedAt: Date }>();
       expect(updatedCertificationResult).to.deep.equal({
@@ -889,7 +880,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
 
       // then
-      const updatedCertificationResult = await knexConn('certification_results')
+      const updatedCertificationResult = await knex('certification_results')
         .where({ id: certificationResult.id })
         .first<{ updatedAt: Date }>();
       expect(updatedCertificationResult).to.deep.equal({
@@ -918,7 +909,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
 
       // then
-      const updatedCertificationResult = await knexConn('certification_results')
+      const updatedCertificationResult = await knex('certification_results')
         .where({ id: certificationResult.id })
         .first<{ updatedAt: Date }>();
       expect(updatedCertificationResult).to.deep.equal({
@@ -944,7 +935,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await newCertificationResultRepository.detachUser(userId);
 
       // then
-      const rows = await knexConn<UserCertificationResultRow>('user_certification_results').select('*');
+      const rows = await knex<UserCertificationResultRow>('user_certification_results').select('*');
       const updatedAtById = new Map(rows.map((row) => [row.certificationResultId, row.updatedAt]));
       expect(updatedAtById.get(userResult1.certificationResultId)).to.be.above(userResult1.updatedAt);
       expect(updatedAtById.get(userResult2.certificationResultId)).to.be.above(userResult2.updatedAt);
@@ -977,7 +968,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       ]);
 
       // then
-      const rows = await knexConn<UserCertificationResultRow>('user_certification_results').select('*');
+      const rows = await knex<UserCertificationResultRow>('user_certification_results').select('*');
       const updatedAtById = new Map(rows.map((row) => [row.certificationResultId, row.updatedAt]));
       expect(updatedAtById.get(learnerResult1.certificationResultId)).to.be.above(learnerResult1.updatedAt);
       expect(updatedAtById.get(learnerResult2.certificationResultId)).to.be.above(learnerResult2.updatedAt);

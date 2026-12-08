@@ -1,13 +1,10 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 
 import { DetachOrganizationLearnersFromCertificationResultsEventHandler } from '../../../../../../src/certification/results/application/jobs/detach-organization-learners-from-certification-results.event-handler.ts';
 import { OrganizationLearnersDeletedEvent } from '../../../../../../src/shared/domain/events/OrganizationLearnersDeletedEvent.ts';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 
 describe('Certification | Results | Integration | Application | Jobs | detach-organization-learners-from-certification-results', function () {
-  const knexConn = knex as Knex;
-
   it('listens to the organization learners deletion event', function () {
     // when
     const handler = new DetachOrganizationLearnersFromCertificationResultsEventHandler();
@@ -39,7 +36,7 @@ describe('Certification | Results | Integration | Application | Jobs | detach-or
       await handler.handle({ data: event.payload });
 
       // then
-      const userCertificationResults = await knexConn<{
+      const userCertificationResults = await knex<{
         certificationResultId: string;
         organizationLearnerId: number | null;
       }>('user_certification_results').select('certificationResultId', 'organizationLearnerId');
