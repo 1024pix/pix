@@ -47,12 +47,10 @@ export class UserToCreate {
     });
   }
 
-  static createWithTermsOfServiceAccepted(user) {
+  static createWithLastDataProtectionPolicySeen(user) {
     const now = new Date();
     return new UserToCreate({
       ...user,
-      hasAcceptedLegalDocuments: true,
-      lastTermsOfServiceValidatedAt: now,
       lastDataProtectionPolicySeenAt: now,
       createdAt: now,
       updatedAt: now,

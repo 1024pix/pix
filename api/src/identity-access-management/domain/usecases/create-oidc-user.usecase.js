@@ -60,7 +60,7 @@ async function createOidcUser({
     );
   }
 
-  const user = UserToCreate.createWithTermsOfServiceAccepted({
+  const user = UserToCreate.createWithLastDataProtectionPolicySeen({
     firstName: userInfo.firstName,
     lastName: userInfo.lastName,
     locale,
