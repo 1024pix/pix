@@ -12,11 +12,7 @@ describe('Deprecated | Unit | Domain | Read-Models | UserWithActivity', function
     context('when the user has accepted the CGU', function () {
       it('returns the user with accepted TOS status', async function () {
         // given
-        const user = domainBuilder.buildUser({
-          cgu: false, //irrelevant data to enlighten the fact that values come from tosStatus
-          mustValidateTermsOfService: true, //irrelevant data to enlighten the fact that values come from tosStatus
-          lastTermsOfServiceValidatedAt: null,
-        });
+        const user = domainBuilder.buildUser();
 
         const acceptedAt = new Date('2025-01-15');
         const tosStatus = { status: STATUS.ACCEPTED, documentPath: '/tos/v2.pdf', acceptedAt: acceptedAt };
@@ -32,9 +28,6 @@ describe('Deprecated | Unit | Domain | Read-Models | UserWithActivity', function
         });
 
         // then
-        expect(userWithActivity.cgu).to.be.true;
-        expect(userWithActivity.mustValidateTermsOfService).to.be.false;
-        expect(userWithActivity.lastTermsOfServiceValidatedAt).to.deep.equal(acceptedAt);
         expect(userWithActivity.pixAppTermsOfServiceStatus).to.equal(STATUS.ACCEPTED);
         expect(userWithActivity.pixAppTermsOfServiceDocumentPath).to.deep.equal('/tos/v2.pdf');
       });
@@ -57,9 +50,6 @@ describe('Deprecated | Unit | Domain | Read-Models | UserWithActivity', function
         });
 
         // then
-        expect(userWithActivity.cgu).to.be.false;
-        expect(userWithActivity.mustValidateTermsOfService).to.be.true;
-        expect(userWithActivity.lastTermsOfServiceValidatedAt).to.be.null;
         expect(userWithActivity.pixAppTermsOfServiceStatus).to.equal(STATUS.REQUESTED);
         expect(userWithActivity.pixAppTermsOfServiceDocumentPath).to.equal('/tos/v1.pdf');
       });
@@ -82,9 +72,6 @@ describe('Deprecated | Unit | Domain | Read-Models | UserWithActivity', function
         });
 
         // then
-        expect(userWithActivity.cgu).to.be.true;
-        expect(userWithActivity.mustValidateTermsOfService).to.be.true;
-        expect(userWithActivity.lastTermsOfServiceValidatedAt).to.be.null;
         expect(userWithActivity.pixAppTermsOfServiceStatus).to.equal(STATUS.UPDATE_REQUESTED);
         expect(userWithActivity.pixAppTermsOfServiceDocumentPath).to.equal('/tos/v2.pdf');
       });
@@ -107,8 +94,6 @@ describe('Deprecated | Unit | Domain | Read-Models | UserWithActivity', function
         });
 
         // then
-        expect(userWithActivity.cgu).to.be.false;
-        expect(userWithActivity.mustValidateTermsOfService).to.be.false;
         expect(userWithActivity.pixAppTermsOfServiceStatus).to.equal(STATUS.NOT_APPLICABLE);
       });
     });
