@@ -36,7 +36,6 @@ describe('Integration | Deprecated | Infrastructure | Repository | User', functi
     firstName: 'Jojo',
     lastName: 'LaFripouille',
     email: 'user_name_with_mix_of_lower_AND_UPPER_case_letters@example.net',
-    cgu: true,
     locale: 'fr-FR',
     createdAt: creationDate,
     updatedAt: creationDate,
@@ -53,18 +52,15 @@ describe('Integration | Deprecated | Infrastructure | Repository | User', functi
       // given
       const createdAt = new Date('2021-01-01');
       const emailConfirmedAt = new Date('2022-01-01');
-      const lastTermsOfServiceValidatedAt = new Date('2022-01-02');
       const lastLoggedAt = new Date('2022-01-04');
       const userInDB = databaseBuilder.factory.buildUser({
         firstName: 'Henri',
         lastName: 'Cochet',
         email: 'henri-cochet@example.net',
-        cgu: true,
         lang: 'en',
         locale: 'en',
         createdAt,
         updatedAt: createdAt,
-        lastTermsOfServiceValidatedAt,
         emailConfirmedAt,
       });
 
@@ -75,8 +71,6 @@ describe('Integration | Deprecated | Infrastructure | Repository | User', functi
       }).id;
 
       await databaseBuilder.factory.buildUserLogin({ userId: userInDB.id, lastLoggedAt });
-      await databaseBuilder.commit();
-
       await databaseBuilder.commit();
 
       // when
