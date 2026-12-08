@@ -112,7 +112,12 @@ describe('Unit | Infrastructure | Utils | logger | OpenTelemetry', function () {
     logger.info(
       {
         queue: 'my-queue',
-        stats: { readyCount: 3, readyOldestSeconds: null, capturedOn: date, nested: { deep: true, missing: undefined } },
+        stats: {
+          readyCount: 3,
+          readyOldestSeconds: null,
+          capturedOn: date,
+          nested: { deep: true, missing: undefined },
+        },
         tags: ['a', 'b'],
         items: [{ id: 1 }],
       },
