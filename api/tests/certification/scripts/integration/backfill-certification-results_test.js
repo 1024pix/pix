@@ -50,8 +50,8 @@ describe('Certification | Scripts | Integration | BackfillCertificationResults',
       // V1 certifications have no INSEE code nor birth country
       ...(version === AlgorithmEngineVersion.V1 && { birthINSEECode: null, birthCountry: null }),
     });
-    if (!withAssessmentResult) return certificationCourse;
     const assessment = databaseBuilder.factory.buildAssessment({ certificationCourseId: id });
+    if (!withAssessmentResult) return certificationCourse;
     const assessmentResult = databaseBuilder.factory.buildAssessmentResult.last({
       certificationCourseId: id,
       assessmentId: assessment.id,

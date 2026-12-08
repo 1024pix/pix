@@ -108,12 +108,21 @@ describe('Certification | Results | Unit | Domain | Models | Validators | V1Cert
       expect(result.success).to.equal(false);
     });
 
-    it('should reject a non null nationalStudentId', function () {
+    it('should accept non null values for fields historically empty in V1', function () {
       // when
-      const result = CertificationResultV1Schema.safeParse({ ...validData, nationalStudentId: '123456789AB' });
+      const result = CertificationResultV1Schema.safeParse({
+        ...validData,
+        middleName: 'Anne',
+        thirdName: 'Elizabeth',
+        nationalStudentId: '123456789AB',
+        birthPostalCode: '75001',
+        birthINSEECode: '75101',
+        franceCompetencesMinScore: 120,
+        commentByAutoJury: 'Commentaire du jury automatique',
+      });
 
       // then
-      expect(result.success).to.equal(false);
+      expect(result.success).to.equal(true);
     });
   });
 });
