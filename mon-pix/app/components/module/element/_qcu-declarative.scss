@@ -23,7 +23,9 @@
     color: var(--pix-neutral-800);
   }
 
-  &__short-proposals, &__proposals, &__3-short-proposals {
+  &__short-proposals,
+  &__proposals,
+  &__3-short-proposals {
     gap: var(--pix-spacing-3x);
     margin-top: var(--pix-spacing-4x);
   }
@@ -44,7 +46,8 @@
   }
 
   @include breakpoints.device-is('mobile') {
-    &__short-proposals, &__3-short-proposals {
+    &__short-proposals,
+    &__3-short-proposals {
       grid-template-columns: 1fr;
     }
   }
@@ -72,7 +75,6 @@
 }
 
 .element-qcu-declarative-feedback {
-
   &__content {
     @extend %pix-body-l;
 

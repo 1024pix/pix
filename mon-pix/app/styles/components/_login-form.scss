@@ -6,7 +6,8 @@
   gap: var(--pix-spacing-4x);
   max-width: 360px;
 
-  >  .pix-input, .pix-input-password {
+  > .pix-input,
+  .pix-input-password {
     width: 100%;
   }
 

@@ -1,7 +1,6 @@
 @use 'pix-design-tokens/typography';
 @use 'pix-design-tokens/breakpoints';
 
-
 .module-passage {
   max-width: var(--modulix-max-content-width);
   margin: 0 auto;
@@ -41,6 +40,6 @@
   }
 
   .module-is-beta-banner {
-  margin-top: var(--pix-spacing-4x);
-}
+    margin-top: var(--pix-spacing-4x);
+  }
 }

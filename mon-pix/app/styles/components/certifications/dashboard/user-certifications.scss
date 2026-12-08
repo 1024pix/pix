@@ -5,7 +5,7 @@
   margin-top: var(--pix-spacing-9x);
 
   @include breakpoints.device-is('mobile') {
-    margin-inline: var(--pix-spacing-6x) ;
+    margin-inline: var(--pix-spacing-6x);
   }
 
   &__title {
@@ -48,5 +48,4 @@
       margin-top: var(--pix-spacing-6x);
     }
   }
-
 }

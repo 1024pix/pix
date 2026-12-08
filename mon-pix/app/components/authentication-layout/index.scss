@@ -17,7 +17,7 @@
   }
 }
 
-@include breakpoints.device-is('tablet'){
+@include breakpoints.device-is('tablet') {
   .authentication-layout {
     .authentication-layout__main {
       width: 70%;
@@ -28,36 +28,34 @@
 
 @include breakpoints.device-is('desktop') {
   .authentication-layout {
-      display: grid;
-      grid-template-columns: repeat(12, minmax(0, 1fr));
-      gap: var(--pix-spacing-6x);
-      padding: var(--pix-spacing-6x);
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: var(--pix-spacing-6x);
+    padding: var(--pix-spacing-6x);
 
-      .authentication-layout__image {
-        display: unset;
-        grid-column: 1 / span 5;
-        padding: var(--pix-spacing-4x);
-        text-align: center;
-        background: var(--pix-primary-500);
-        border-radius: var(--pix-spacing-6x);
+    .authentication-layout__image {
+      display: unset;
+      grid-column: 1 / span 5;
+      padding: var(--pix-spacing-4x);
+      text-align: center;
+      background: var(--pix-primary-500);
+      border-radius: var(--pix-spacing-6x);
 
-        > img {
-          height: 100%;
-        }
+      > img {
+        height: 100%;
       }
+    }
 
-      .authentication-layout__main {
-        display: flex;
-        flex-direction: column;
-        grid-column: 7 / span 5;
-        width: 100%;
-        max-width: 800px;
-        padding: 20px auto;
-      }
+    .authentication-layout__main {
+      display: flex;
+      flex-direction: column;
+      grid-column: 7 / span 5;
+      width: 100%;
+      max-width: 800px;
+      padding: 20px auto;
+    }
   }
 }
-
-
 
 .authentication-layout-header {
   display: flex;
@@ -78,4 +76,3 @@
     margin-bottom: var(--pix-spacing-4x);
   }
 }
-

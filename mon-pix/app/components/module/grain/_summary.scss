@@ -7,7 +7,7 @@
   gap: var(--pix-spacing-2x);
   margin-top: 0;
 
-  @include breakpoints.device-is('desktop'){
+  @include breakpoints.device-is('desktop') {
     flex-direction: row;
     gap: var(--pix-spacing-4x);
     margin-top: var(--pix-spacing-2x);
@@ -15,11 +15,15 @@
 
   &__decoration {
     flex-basis: 72px;
-    background: url('/images/modulix/summary-result-mobile.svg') bottom 0 right 0/165px no-repeat, var(--pix-gradient-default-dark);
+    background:
+      url('/images/modulix/summary-result-mobile.svg') bottom 0 right 0/165px no-repeat,
+      var(--pix-gradient-default-dark);
     border-radius: var(--pix-spacing-4x) var(--pix-spacing-4x) 0 0;
 
-    @include breakpoints.device-is('desktop'){
-      background: url('/images/modulix/summary-result.svg') bottom 0 left 0/65px no-repeat, var(--pix-gradient-default-dark);
+    @include breakpoints.device-is('desktop') {
+      background:
+        url('/images/modulix/summary-result.svg') bottom 0 left 0/65px no-repeat,
+        var(--pix-gradient-default-dark);
       border-radius: var(--pix-spacing-4x) 0 0 var(--pix-spacing-4x);
     }
   }
@@ -29,7 +33,7 @@
     border-top-left-radius: 0;
     border-top-right-radius: 0;
 
-    @include breakpoints.device-is('desktop'){
+    @include breakpoints.device-is('desktop') {
       border-top-left-radius: 0;
       border-bottom-left-radius: 0;
     }
@@ -41,7 +45,7 @@
     left: -6px;
     width: 90px;
 
-    @include breakpoints.device-is('desktop'){
+    @include breakpoints.device-is('desktop') {
       top: -45px;
       left: -57px;
       width: 105px;

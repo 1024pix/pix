@@ -40,7 +40,8 @@
     }
   }
 
-  &--aband, &--timeout {
+  &--aband,
+  &--timeout {
     textarea,
     input {
       color: var(--pix-neutral-800);

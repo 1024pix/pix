@@ -2,9 +2,7 @@
 @use 'pix-design-tokens/typography';
 
 .tutorials-filters {
-
   .pix-accordions {
-
     &__title {
       @extend %pix-body-s;
 
@@ -57,9 +55,7 @@
 }
 
 .tutorials-filters-areas-competences {
-
   &__item-checkbox {
-
     .pix-checkbox__label {
       flex-grow: 1;
     }

@@ -1,6 +1,6 @@
 @use 'pix-design-tokens/breakpoints';
 @use 'pix-design-tokens/typography';
-@use "pix-design-tokens/colors";
+@use 'pix-design-tokens/colors';
 @use 'pix-design-tokens/shadows';
 
 .evaluation-results-recommendation-engine {
@@ -118,7 +118,6 @@
 .evaluation-results-hero-recommendation-engine-staged-message {
   @extend %pix-shadow-default;
 
-
   margin-bottom: var(--pix-spacing-4x);
   padding: var(--pix-spacing-6x);
   background-color: var(--pix-neutral-0);
@@ -154,7 +153,8 @@
     max-width: 80rem;
     margin: 0 auto;
     padding: var(--pix-spacing-5x) var(--pix-spacing-10x) var(--pix-spacing-5x) calc(var(--pix-spacing-9x) * 2);
-    background: url('/images/illustrations/results/coupe-resultat.webp') bottom 0 right 60px / 360px no-repeat,
+    background:
+      url('/images/illustrations/results/coupe-resultat.webp') bottom 0 right 60px / 360px no-repeat,
       url('/images/illustrations/results/triangle-result.svg') bottom 0 right 0 / 460px no-repeat,
       var(--pix-gradient-default-dark);
 
@@ -167,7 +167,6 @@
 
     &__title {
       text-align: start;
-
     }
 
     &__percent {
@@ -194,4 +193,3 @@
     }
   }
 }
-

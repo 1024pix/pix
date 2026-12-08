@@ -8,7 +8,8 @@
     border-color: var(--pix-primary-700);
   }
 
-  &__title, &__subtitle {
+  &__title,
+  &__subtitle {
     color: var(--pix-neutral-0);
     font-weight: 900;
     text-align: center;

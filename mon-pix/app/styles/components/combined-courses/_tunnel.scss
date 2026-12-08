@@ -38,7 +38,7 @@
   justify-content: space-between;
   padding: var(--pix-spacing-4x) var(--pix-spacing-2x);
   font-weight: bold;
-  background-color: var(--pix-neutral-0) ;
+  background-color: var(--pix-neutral-0);
   box-shadow: var(--pix-shadow-xl);
 
   @extend %pix-body-s;
@@ -51,5 +51,4 @@
   @include breakpoints.device-is('tablet') {
     display: none;
   }
-
 }

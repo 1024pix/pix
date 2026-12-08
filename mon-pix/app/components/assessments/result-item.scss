@@ -13,12 +13,11 @@
     display: flex;
     flex-direction: column;
     gap: var(--pix-spacing-4x);
-    align-items:flex-start;
-
+    align-items: flex-start;
 
     @include breakpoints.device-is('tablet') {
       flex-direction: row;
-      align-items:center;
+      align-items: center;
       justify-content: space-between;
     }
   }

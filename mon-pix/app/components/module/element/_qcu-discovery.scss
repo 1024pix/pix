@@ -13,7 +13,9 @@
     color: var(--pix-neutral-500);
   }
 
-  &__short-proposals, &__proposals, &__3-short-proposals {
+  &__short-proposals,
+  &__proposals,
+  &__3-short-proposals {
     gap: var(--pix-spacing-3x);
     margin: var(--pix-spacing-4x) 0;
   }
@@ -34,7 +36,8 @@
   }
 
   @include breakpoints.device-is('mobile') {
-    &__short-proposals, &__3-short-proposals {
+    &__short-proposals,
+    &__3-short-proposals {
       grid-template-columns: 1fr;
     }
   }

@@ -35,7 +35,14 @@
   left: 0;
   z-index: 900;
   padding: var(--pix-spacing-16x, 64px) var(--pix-spacing-10x) var(--pix-spacing-6x) var(--pix-spacing-10x);
-  background: linear-gradient(180deg, rgb(var(--pix-neutral-0-inline), 0%) 0%, rgb(var(--pix-primary-500-inline), 30%) 60%, rgb(var(--pix-primary-500-inline), 45%) 100%), linear-gradient(180deg, rgb(var(--pix-neutral-0-inline), 0%) 0%, var(--pix-neutral-0) 31.73%);
+  background:
+    linear-gradient(
+      180deg,
+      rgb(var(--pix-neutral-0-inline), 0%) 0%,
+      rgb(var(--pix-primary-500-inline), 30%) 60%,
+      rgb(var(--pix-primary-500-inline), 45%) 100%
+    ),
+    linear-gradient(180deg, rgb(var(--pix-neutral-0-inline), 0%) 0%, var(--pix-neutral-0) 31.73%);
 
   @media (not (prefers-reduced-motion: reduce)) {
     transition: height 0.35s ease;
@@ -196,7 +203,6 @@
 
     &__instruction {
       @extend %pix-body-xs;
-
     }
   }
 

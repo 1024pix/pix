@@ -16,7 +16,7 @@
 
   @include breakpoints.device-is('tablet') {
     margin-top: calc(var(--pix-app-layout-top) * -1);
- }
+  }
 
   &__information {
     @extend %pix-body-s;
@@ -131,7 +131,6 @@
     margin-inline: auto;
   }
 }
-
 
 .certification-start-form__submit-button {
   margin: 0 auto var(--pix-spacing-6x);

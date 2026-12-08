@@ -40,7 +40,7 @@
   }
 
   &__error {
-    max-width: 32.5rem;;
+    max-width: 32.5rem;
     margin-bottom: 1.25rem;
   }
 
@@ -79,6 +79,6 @@
     display: flex;
     flex-direction: row;
     gap: var(--pix-spacing-3x);
-    margin-top: var(--pix-spacing-6x)
+    margin-top: var(--pix-spacing-6x);
   }
 }

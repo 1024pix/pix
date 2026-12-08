@@ -56,7 +56,7 @@
   border-radius: 50%;
 
   &.disable {
-    opacity: .3;
+    opacity: 0.3;
   }
 
   &.active::before {
@@ -122,7 +122,7 @@
 
     flex: 0 0 100%;
     align-items: center;
-    height:fit-content;
+    height: fit-content;
     margin-right: var(--stepper-gap-between-steps);
     padding: var(--pix-spacing-4x);
     border: 1px solid var(--pix-neutral-100);
@@ -130,12 +130,14 @@
     transform: translateX(calc(-1 * var(--stepper-gap-between-steps-with-step-width) * var(--current-step-index)));
 
     @media (not (prefers-reduced-motion: reduce)) {
-      transition: transform .5s ease-in-out;
+      transition: transform 0.5s ease-in-out;
     }
 
     &--from-right {
       /* calcule la position de la slide pour qu'elle apparaisse à droite en désincrémentant son index */
-      transform: translateX(calc(-1 * var(--stepper-gap-between-steps-with-step-width) * (var(--current-step-index) - 1)));
+      transform: translateX(
+        calc(-1 * var(--stepper-gap-between-steps-with-step-width) * (var(--current-step-index) - 1))
+      );
     }
 
     /* Line between steps */

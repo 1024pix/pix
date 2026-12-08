@@ -23,7 +23,8 @@
       margin-right: var(--pix-spacing-2x);
     }
 
-    &--obtained, &--computing {
+    &--obtained,
+    &--computing {
       font-weight: var(--pix-font-bold);
 
       @extend %pix-body-m;
@@ -45,9 +46,7 @@
       svg {
         fill: var(--pix-warning-900);
       }
-
     }
-
   }
 
   &__state {
