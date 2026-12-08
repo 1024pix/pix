@@ -1,7 +1,7 @@
 import { visit } from '@1024pix/ember-testing-library';
 import { click, currentURL, visit as visitWithAbort } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
-import { CREATED, FINALIZED } from 'pix-certif/models/session-management';
+import { CREATED, FINALIZED } from 'pix-certif/models/session';
 import setupIntl from 'pix-certif/tests/helpers/setup-intl';
 import { setupMirage } from 'pix-certif/tests/test-support/setup-mirage';
 import { module, test } from 'qunit';
@@ -36,11 +36,8 @@ module('Acceptance | Session Details Parameters', function (hooks) {
     module('when current certification center is blocked', function () {
       test('should redirect to espace-ferme URL', async function (assert) {
         // given
-        const sessionCreated = server.create('session-enrolment', {
+        const sessionCreated = server.create('session', {
           certificationCenterId: allowedCertificationCenterAccess.id,
-        });
-        server.create('session-management', {
-          id: sessionCreated.id,
         });
         allowedCertificationCenterAccess.update({ isAccessBlockedCollege: true });
 
@@ -55,11 +52,8 @@ module('Acceptance | Session Details Parameters', function (hooks) {
     module('when looking at the session details', function () {
       test('should display details parameters information', async function (assert) {
         // given
-        const sessionCreated = server.create('session-enrolment', {
+        const sessionCreated = server.create('session', {
           certificationCenterId: allowedCertificationCenterAccess.id,
-        });
-        server.create('session-management', {
-          id: sessionCreated.id,
         });
 
         // when
@@ -84,16 +78,12 @@ module('Acceptance | Session Details Parameters', function (hooks) {
         module('when the session is CREATED', function () {
           test('it should display the update button and no finalize button if no candidate has started his certification test', async function (assert) {
             // given
-            const sessionCreated = server.create('session-enrolment', {
+            const sessionCreated = server.create('session', {
               id: 123,
               status: CREATED,
               certificationCenterId: allowedCertificationCenterAccess.id,
             });
             server.createList('certification-candidate', 2, { hasStartedTest: false, sessionId: sessionCreated.id });
-            server.create('session-management', {
-              id: sessionCreated.id,
-              status: CREATED,
-            });
 
             // when
             const screen = await visit(`/sessions/${sessionCreated.id}`);
@@ -107,7 +97,7 @@ module('Acceptance | Session Details Parameters', function (hooks) {
 
           test('it should not display the update button if a candidate has started his certification test', async function (assert) {
             // given
-            const sessionCreatedAndStarted = server.create('session-enrolment', {
+            const sessionCreatedAndStarted = server.create('session', {
               id: 123,
               status: CREATED,
               certificationCenterId: allowedCertificationCenterAccess.id,
@@ -119,10 +109,6 @@ module('Acceptance | Session Details Parameters', function (hooks) {
             server.create('certification-candidate', {
               hasStartedTest: false,
               sessionId: sessionCreatedAndStarted.id,
-            });
-            server.create('session-management', {
-              id: sessionCreatedAndStarted.id,
-              status: CREATED,
             });
 
             // when
@@ -137,13 +123,10 @@ module('Acceptance | Session Details Parameters', function (hooks) {
 
           test('it should display invigilator password', async function (assert) {
             // given
-            const sessionWithInvigilatorPassword = server.create('session-enrolment', {
+            const sessionWithInvigilatorPassword = server.create('session', {
               invigilatorPassword: 'SOWHAT',
               status: CREATED,
               certificationCenterId: allowedCertificationCenterAccess.id,
-            });
-            server.create('session-management', {
-              id: sessionWithInvigilatorPassword.id,
             });
 
             // when
@@ -157,16 +140,17 @@ module('Acceptance | Session Details Parameters', function (hooks) {
           module('when finalize button is clicked', function () {
             test('it should redirect to finalize page', async function (assert) {
               // given
-              const sessionCreatedAndStarted = server.create('session-enrolment', {
+              const sessionCreatedAndStarted = server.create('session', {
+                status: CREATED,
                 certificationCenterId: allowedCertificationCenterAccess.id,
-              });
-              server.createList('certification-candidate', 2, {
-                hasStartedTest: true,
-                sessionId: sessionCreatedAndStarted.id,
               });
               server.create('session-management', {
                 id: sessionCreatedAndStarted.id,
                 status: CREATED,
+              });
+              server.createList('certification-candidate', 2, {
+                hasStartedTest: true,
+                sessionId: sessionCreatedAndStarted.id,
               });
 
               // when
@@ -182,16 +166,16 @@ module('Acceptance | Session Details Parameters', function (hooks) {
             module('when certification reports recovery fails', function () {
               test('it should return error message', async function (assert) {
                 // given
-                const sessionCreatedAndStarted = server.create('session-enrolment', {
+                const sessionCreatedAndStarted = server.create('session', {
                   status: CREATED,
                   certificationCenterId: allowedCertificationCenterAccess.id,
+                });
+                server.create('session-management', {
+                  id: sessionCreatedAndStarted.id,
                 });
                 server.createList('certification-candidate', 2, {
                   hasStartedTest: true,
                   sessionId: sessionCreatedAndStarted.id,
-                });
-                server.create('session-management', {
-                  id: sessionCreatedAndStarted.id,
                 });
                 this.server.get('/sessions/:id/certification-reports', () => {
                   return new Response(500, {}, { errors: [{ status: '500' }] });
@@ -222,7 +206,8 @@ module('Acceptance | Session Details Parameters', function (hooks) {
         let sessionFinalized;
 
         hooks.beforeEach(function () {
-          sessionFinalized = server.create('session-enrolment', {
+          sessionFinalized = server.create('session', {
+            status: FINALIZED,
             certificationCenterId: allowedCertificationCenterAccess.id,
           });
           server.create('session-management', {

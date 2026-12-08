@@ -1,23 +1,33 @@
-import { service } from '@ember/service';
 import Model, { attr } from '@warp-drive/legacy/model';
 import ENV from 'pix-certif/config/environment';
 
 export const CREATED = 'created';
+export const TO_FINALIZE = 'to_finalize';
+export const FINALIZED = 'finalized';
+export const IN_PROCESS = 'in_process';
+export const PROCESSED = 'processed';
 
 export default class Session extends Model {
-  @service session;
-  @service intl;
-
+  @attr() certificationCenterId;
   @attr('string') address;
-  @attr('string') accessCode;
+  @attr('string') room;
   @attr('date-only') date;
   @attr('string') time;
-  @attr('string') description;
   @attr('string') examiner;
-  @attr('string') room;
-  @attr('string') status;
+  @attr('string') description;
+  @attr('string') accessCode;
   @attr('string') invigilatorPassword;
-  @attr() certificationCenterId;
+  @attr('number') version;
+  @attr('string') status;
+  @attr('boolean') hasSomeCleaAcquired;
+
+  get isFinalized() {
+    return this.status === FINALIZED || this.status === PROCESSED;
+  }
+
+  get canEnrolCandidates() {
+    return this.status === CREATED;
+  }
 
   get urlToDownloadAttendanceSheet() {
     return `${ENV.APP.API_HOST}/api/sessions/${this.id}/attendance-sheet`;
@@ -29,5 +39,9 @@ export default class Session extends Model {
 
   get urlToUpload() {
     return `${ENV.APP.API_HOST}/api/sessions/${this.id}/certification-candidates/import`;
+  }
+
+  get urlToDownloadInvigilatorKitPdf() {
+    return `${ENV.APP.API_HOST}/api/sessions/${this.id}/invigilator-kit`;
   }
 }

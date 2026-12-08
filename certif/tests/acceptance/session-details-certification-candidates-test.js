@@ -15,10 +15,8 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
 
   module('When certificationPointOfContact is not logged in', function () {
     test('it should not be accessible by an unauthenticated certificationPointOfContact', async function (assert) {
-      const session = server.create('session-enrolment');
-      server.create('session-management', {
-        id: session.id,
-      });
+      const session = server.create('session');
+
       // when
       await visit(`/sessions/${session.id}/candidats`);
 
@@ -52,10 +50,7 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
         allowedCertificationCenterAccesses: [allowedCertificationCenterAccess],
         pixCertifTermsOfServiceStatus: 'accepted',
       });
-      session = server.create('session-enrolment', { certificationCenterId: allowedCertificationCenterAccess.id });
-      server.create('session-management', {
-        id: session.id,
-      });
+      session = server.create('session', { certificationCenterId: allowedCertificationCenterAccess.id });
       await authenticateSession(certificationPointOfContact.id);
     });
 
@@ -104,7 +99,7 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
       let sessionWithCandidates;
 
       hooks.beforeEach(function () {
-        sessionWithCandidates = server.create('session-enrolment', {
+        sessionWithCandidates = server.create('session', {
           certificationCenterId: allowedCertificationCenterAccess.id,
         });
         const coreSubscription = 'CORE';
@@ -127,9 +122,6 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
           isLinked: false,
           resultRecipientEmail: 'sassin@example.com',
           subscription: complementarySubscription,
-        });
-        server.create('session-management', {
-          id: sessionWithCandidates.id,
         });
       });
 
@@ -187,7 +179,7 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
             allowedCertificationCenterAccesses: [allowedCertificationCenterAccess],
             pixCertifTermsOfServiceStatus: 'accepted',
           });
-          session = server.create('session-enrolment', {
+          session = server.create('session', {
             certificationCenterId: allowedCertificationCenterAccess.id,
           });
           candidateWithAccessibility = server.create('certification-candidate', {
@@ -197,9 +189,6 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
             accessibilityAdjustmentNeeded: true,
             subscription: 'CORE',
             billingMode: 'FREE',
-          });
-          server.create('session-management', {
-            id: session.id,
           });
           await authenticateSession(certificationPointOfContact.id);
         });
@@ -420,11 +409,8 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
     module('when the addCandidate link is clicked', function () {
       test('it should display the new certification candidate page', async function (assert) {
         // given
-        const sessionWithoutCandidates = server.create('session-enrolment', {
+        const sessionWithoutCandidates = server.create('session', {
           certificationCenterId: allowedCertificationCenterAccess.id,
-        });
-        server.create('session-management', {
-          id: sessionWithoutCandidates.id,
         });
         server.create('country', []);
 
@@ -445,11 +431,8 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
 
         test('it should display the new certification candidate page with empty input', async function (assert) {
           // given
-          const sessionWithoutCandidates = server.create('session-enrolment', {
+          const sessionWithoutCandidates = server.create('session', {
             certificationCenterId: allowedCertificationCenterAccess.id,
-          });
-          server.create('session-management', {
-            id: sessionWithoutCandidates.id,
           });
           const screen = await visit(`/sessions/${sessionWithoutCandidates.id}/candidats`);
 
@@ -498,11 +481,8 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
         module('when the submitted form data is incorrect', function () {
           test('it should display a generic error message', async function (assert) {
             // given
-            const session = server.create('session-enrolment', {
+            const session = server.create('session', {
               certificationCenterId: allowedCertificationCenterAccess.id,
-            });
-            server.create('session-management', {
-              id: session.id,
             });
             server.createList('country', 2, { code: '99100' });
 
@@ -540,11 +520,8 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
           module('when candidate information in form data are invalid', function () {
             test('it should display a specific error message', async function (assert) {
               // given
-              const session = server.create('session-enrolment', {
+              const session = server.create('session', {
                 certificationCenterId: allowedCertificationCenterAccess.id,
-              });
-              server.create('session-management', {
-                id: session.id,
               });
               server.createList('country', 2, { code: '99100' });
 
@@ -583,11 +560,8 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
         module('when candidate data is valid', function (hooks) {
           hooks.beforeEach(async function () {
             server.createList('country', 2, { code: '99100' });
-            session = server.create('session-enrolment', {
+            session = server.create('session', {
               certificationCenterId: allowedCertificationCenterAccess.id,
-            });
-            server.create('session-management', {
-              id: session.id,
             });
           });
 

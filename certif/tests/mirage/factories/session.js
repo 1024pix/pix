@@ -1,5 +1,5 @@
 import { Factory } from 'miragejs';
-import { CREATED } from 'pix-certif/models/session-management';
+import { CREATED } from 'pix-certif/models/session';
 
 export default Factory.extend({
   address() {
@@ -32,6 +32,14 @@ export default Factory.extend({
 
   status() {
     return CREATED;
+  },
+
+  version() {
+    return 3;
+  },
+
+  hasSomeCleaAcquired() {
+    return false;
   },
 
   certificationCenterId() {

@@ -6,7 +6,7 @@ import country from './factories/country.js';
 import division from './factories/division.js';
 import featureToggle from './factories/feature-toggle.js';
 import informationBanner from './factories/information-banner.js';
-import sessionEnrolment from './factories/session-enrolment.js';
+import session from './factories/session.js';
 import sessionManagement from './factories/session-management.js';
 import student from './factories/student.js';
 
@@ -19,7 +19,7 @@ export default {
   division,
   featureToggle,
   informationBanner,
-  sessionEnrolment,
+  session,
   sessionManagement,
   student,
 };

@@ -11,7 +11,7 @@ import PaginationWrapper from 'pix-certif/components/ui/pagination-wrapper';
 import formatSessionTime from 'pix-certif/helpers/format-session-time';
 import formatUtcDate from 'pix-certif/helpers/format-utc-date';
 
-import { CREATED, FINALIZED, PROCESSED, TO_FINALIZE } from '../../models/session-management';
+import { CREATED, FINALIZED, PROCESSED, TO_FINALIZE } from '../../models/session';
 import SessionDeleteConfirmModal from './session-delete-confirm-modal';
 
 export default class SessionList extends Component {

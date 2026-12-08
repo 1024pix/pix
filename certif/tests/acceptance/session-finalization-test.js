@@ -38,7 +38,7 @@ module('Acceptance | Session Finalization', function (hooks) {
     session = server.create('session-management', {
       certificationReports,
     });
-    server.create('session-enrolment', {
+    server.create('session', {
       id: session.id,
       certificationCenterId: allowedCertificationCenterAccess.id,
     });

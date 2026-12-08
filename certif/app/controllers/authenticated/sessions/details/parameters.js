@@ -14,10 +14,6 @@ export default class SessionParametersController extends Controller {
     return this.model.session;
   }
 
-  get sessionManagement() {
-    return this.model.sessionManagement;
-  }
-
   get certificationCandidates() {
     return this.model.certificationCandidates;
   }

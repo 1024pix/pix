@@ -22,11 +22,8 @@ module('Acceptance | authenticated', function (hooks) {
       test('it should redirect to the sessions list page', async function (assert) {
         // given
         const certificationPointOfContact = createCertificationPointOfContactWithTermsOfServiceAccepted();
-        const session = server.create('session-enrolment', {
+        const session = server.create('session', {
           certificationCenterId: parseInt(certificationPointOfContact.allowedCertificationCenterAccessIds[0]),
-        });
-        server.create('session-management', {
-          id: session.id,
         });
         await authenticateSession(certificationPointOfContact.id);
 
@@ -43,11 +40,8 @@ module('Acceptance | authenticated', function (hooks) {
       test('it should redirect to the sessions list page', async function (assert) {
         // given
         const certificationPointOfContact = createCertificationPointOfContactWithTermsOfServiceAccepted();
-        const session = server.create('session-enrolment', {
+        const session = server.create('session', {
           certificationCenterId: parseInt(certificationPointOfContact.allowedCertificationCenterAccessIds[0]),
-        });
-        server.create('session-management', {
-          id: session.id,
         });
         await authenticateSession(certificationPointOfContact.id);
 
@@ -154,12 +148,9 @@ module('Acceptance | authenticated', function (hooks) {
             anotherAllowedCertificationCenterAccess,
           ],
         });
-        server.create('session-enrolment', {
+        server.create('session', {
           id: 555,
           certificationCenterId: 123,
-        });
-        server.create('session-management', {
-          id: 555,
         });
         await authenticateSession(certificationPointOfContact.id);
 
@@ -196,12 +187,9 @@ module('Acceptance | authenticated', function (hooks) {
               anotherAllowedCertificationCenterAccess,
             ],
           });
-          server.create('session-enrolment', {
+          server.create('session', {
             id: 555,
             certificationCenterId: 123,
-          });
-          server.create('session-management', {
-            id: 555,
           });
           await authenticateSession(certificationPointOfContact.id);
 
@@ -239,12 +227,9 @@ module('Acceptance | authenticated', function (hooks) {
               anotherAllowedCertificationCenterAccess,
             ],
           });
-          server.create('session-enrolment', {
+          server.create('session', {
             id: 555,
             certificationCenterId: 123,
-          });
-          server.create('session-management', {
-            id: 555,
           });
           await authenticateSession(certificationPointOfContact.id);
 

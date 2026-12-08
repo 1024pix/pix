@@ -12,19 +12,18 @@ module('Unit | Route | authenticated/sessions/add-candidate', function (hooks) {
   });
 
   module('#model', function () {
-    const session = Symbol('session');
     const countries = Symbol('countries');
 
-    function stubFindRecord({ hasExpired }) {
+    function stubFindRecord(session) {
       const findRecord = sinon.stub();
-      findRecord.withArgs('session-management', '123').resolves({ hasExpired });
-      findRecord.withArgs('session-enrolment', '123').resolves(session);
+      findRecord.withArgs('session', '123').resolves(session);
       return findRecord;
     }
 
     test('it should return the session and the countries', async function (assert) {
       // given
-      route.store.findRecord = stubFindRecord({ hasExpired: false });
+      const session = { canEnrolCandidates: true };
+      route.store.findRecord = stubFindRecord(session);
       route.store.peekAll = sinon.stub().returns([]);
       route.store.findAll = sinon.stub().resolves(countries);
 
@@ -32,15 +31,16 @@ module('Unit | Route | authenticated/sessions/add-candidate', function (hooks) {
       const model = await route.model({ session_id: '123' });
 
       // then
-      sinon.assert.calledWith(route.store.findRecord, 'session-enrolment', '123');
+      sinon.assert.calledOnceWithExactly(route.store.findRecord, 'session', '123');
       sinon.assert.calledWith(route.store.findAll, 'country');
       assert.deepEqual(model, { session, countries });
     });
 
     test('it should not fetch the countries when they are already loaded', async function (assert) {
       // given
+      const session = { canEnrolCandidates: true };
       const loadedCountries = [Symbol('country')];
-      route.store.findRecord = stubFindRecord({ hasExpired: false });
+      route.store.findRecord = stubFindRecord(session);
       route.store.peekAll = sinon.stub().returns(loadedCountries);
       route.store.findAll = sinon.stub().resolves(countries);
 
@@ -52,11 +52,11 @@ module('Unit | Route | authenticated/sessions/add-candidate', function (hooks) {
       assert.deepEqual(model, { session, countries: loadedCountries });
     });
 
-    test('it should redirect to the sessions list when the session has expired', async function (assert) {
+    test('it should redirect to the sessions list when candidates can no longer be enrolled', async function (assert) {
       // given
       const transition = Symbol('transition');
       route.router = { replaceWith: sinon.stub().returns(transition) };
-      route.store.findRecord = stubFindRecord({ hasExpired: true });
+      route.store.findRecord = stubFindRecord({ canEnrolCandidates: false });
       route.store.peekAll = sinon.stub().returns([]);
       route.store.findAll = sinon.stub().resolves(countries);
 
@@ -65,7 +65,7 @@ module('Unit | Route | authenticated/sessions/add-candidate', function (hooks) {
 
       // then
       sinon.assert.calledWith(route.router.replaceWith, 'authenticated.sessions');
-      sinon.assert.neverCalledWith(route.store.findRecord, 'session-enrolment', '123');
+      sinon.assert.notCalled(route.store.findAll);
       assert.strictEqual(model, transition);
     });
   });

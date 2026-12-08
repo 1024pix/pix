@@ -8,7 +8,7 @@ import { t } from 'ember-intl';
 import { debounceTask } from 'ember-lifeline';
 import ENV from 'pix-certif/config/environment';
 
-import { CREATED, FINALIZED, PROCESSED, TO_FINALIZE } from '../../models/session-management';
+import { CREATED, FINALIZED, PROCESSED, TO_FINALIZE } from '../../models/session';
 import { SESSION_PAGE_SIZE } from '../../utils/pagination';
 import NoSessionPanel from './no-session-panel';
 import SessionList from './session-list';

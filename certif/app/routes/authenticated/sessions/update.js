@@ -11,7 +11,7 @@ export default class SessionsUpdateRoute extends Route {
   }
 
   async model({ session_id }) {
-    const session = await this.store.findRecord('session-enrolment', session_id);
+    const session = await this.store.findRecord('session', session_id);
     session.time = formatSessionTime([session.time]);
     return session;
   }

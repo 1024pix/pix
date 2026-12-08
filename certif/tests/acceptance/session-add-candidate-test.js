@@ -1,6 +1,7 @@
 import { visit } from '@1024pix/ember-testing-library';
 import { click, currentURL, fillIn } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
+import { CREATED, TO_FINALIZE } from 'pix-certif/models/session';
 import setupIntl from 'pix-certif/tests/helpers/setup-intl';
 import { setupMirage } from 'pix-certif/tests/test-support/setup-mirage';
 import { module, test } from 'qunit';
@@ -158,7 +159,7 @@ module('Acceptance | Session Add Candidate', function (hooks) {
 
   test('it should redirect to the sessions list when the session has expired', async function (assert) {
     // given
-    await _setupCertificationCenter({ server, sessionId, habilitations: [], hasExpired: true });
+    await _setupCertificationCenter({ server, sessionId, habilitations: [], status: TO_FINALIZE });
 
     // when
     await visit(`/sessions/${sessionId}/inscription-candidat`);
@@ -182,7 +183,7 @@ module('Acceptance | Session Add Candidate', function (hooks) {
     server,
     sessionId,
     habilitations,
-    hasExpired = false,
+    status = CREATED,
     isScoManagingStudents = false,
   }) {
     allowedCertificationCenterAccess = server.create('allowed-certification-center-access', {
@@ -196,14 +197,10 @@ module('Acceptance | Session Add Candidate', function (hooks) {
       allowedCertificationCenterAccesses: [allowedCertificationCenterAccess],
       pixCertifTermsOfServiceStatus: 'accepted',
     });
-    server.create('session-enrolment', {
+    server.create('session', {
       id: sessionId,
       certificationCenterId: allowedCertificationCenterAccess.id,
-    });
-
-    server.create('session-management', {
-      id: sessionId,
-      hasExpired,
+      status,
     });
 
     server.createList('country', 1);

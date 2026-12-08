@@ -118,15 +118,12 @@ module('Acceptance | Session List', function (hooks) {
           date: '2020-01-01',
           time: '14:00',
         });
-        server.create('session-enrolment', {
+        server.create('session', {
           id: 123,
           address: 'Adresse',
           certificationCenterId: 123,
           date: '2020-01-01',
           time: '14:00',
-        });
-        server.create('session-management', {
-          id: 123,
         });
 
         const screen = await visit('/sessions');
@@ -280,15 +277,12 @@ module('Acceptance | Session List', function (hooks) {
           date: '2020-01-01',
           time: '14:00',
         });
-        server.create('session-enrolment', {
+        server.create('session', {
           id: 51,
           address: 'Adresse',
           certificationCenterId: 123,
           date: '2020-01-01',
           time: '14:00',
-        });
-        server.create('session-management', {
-          id: 51,
         });
 
         const screen = await visit('/sessions');

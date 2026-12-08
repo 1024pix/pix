@@ -5,9 +5,8 @@ import { tracked } from '@glimmer/tracking';
 class SessionDetailsModel {
   @tracked certificationCandidates;
 
-  constructor({ session, sessionManagement, certificationCandidates, loadCertificationCandidates }) {
+  constructor({ session, certificationCandidates, loadCertificationCandidates }) {
     this.session = session;
-    this.sessionManagement = sessionManagement;
     this.certificationCandidates = certificationCandidates;
     this.loadCertificationCandidates = loadCertificationCandidates;
   }
@@ -26,8 +25,7 @@ export default class SessionsDetailsRoute extends Route {
   }
 
   async model(params) {
-    const sessionEnrolment = await this.store.findRecord('session-enrolment', params.session_id);
-    const sessionManagement = await this.store.findRecord('session-management', params.session_id);
+    const session = await this.store.findRecord('session', params.session_id);
     const loadCertificationCandidates = () =>
       this.store.query('certification-candidate', {
         sessionId: params.session_id,
@@ -35,8 +33,7 @@ export default class SessionsDetailsRoute extends Route {
     const certificationCandidates = await loadCertificationCandidates();
 
     return new SessionDetailsModel({
-      session: sessionEnrolment,
-      sessionManagement,
+      session,
       certificationCandidates,
       loadCertificationCandidates,
     });
