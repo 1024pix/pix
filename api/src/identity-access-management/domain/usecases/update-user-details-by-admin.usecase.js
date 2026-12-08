@@ -22,11 +22,6 @@ const updateUserDetailsByAdmin = async function ({
 
   const currentUser = await userRepository.get(userId);
 
-  const userMustValidateTermsOfService = _isAddingEmailForFirstTime({ currentUser, newEmail: email });
-  if (userMustValidateTermsOfService) {
-    userToUpdate.mustValidateTermsOfService = true;
-  }
-
   await userRepository.updateUserDetailsForAdministration({ id: userId, userAttributes: userToUpdate });
 
   await _auditLogForEmailChanged({ currentUser, newEmail: email, updatedByAdminId, auditLoggingJobRepository });
@@ -47,13 +42,6 @@ async function _checkEmailAndUsernameAreAvailable({ userId, email, username, use
   } else if (isUsernameAlreadyUsed) {
     throw new AlreadyRegisteredUsernameError();
   }
-}
-
-function _isAddingEmailForFirstTime({ currentUser, newEmail }) {
-  const userWithoutEmail = !currentUser.email;
-  const userHasUsername = !!currentUser.username;
-  const shouldChangeEmail = !!newEmail;
-  return userWithoutEmail && userHasUsername && shouldChangeEmail;
 }
 
 async function _auditLogForEmailChanged({ currentUser, newEmail, updatedByAdminId, auditLoggingJobRepository }) {
