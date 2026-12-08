@@ -32,7 +32,7 @@ describe('Integration | Identity Access Management | Infrastructure | Repositori
         };
 
         // when
-        const savedOidcProvider = await oidcProviderRepository.create(oidcProviderProperties);
+        const savedOidcProvider = await oidcProviderRepository.save(oidcProviderProperties);
 
         // then
         const oidcProvider = await knex('oidc-providers').where({ identityProvider: 'OIDC_EXAMPLE_NET' }).first();
@@ -65,7 +65,7 @@ describe('Integration | Identity Access Management | Infrastructure | Repositori
         oidcProviderProperties.encryptedClientSecret = '#%@!!!!!!!!!!!!!';
 
         // when
-        const error = await catchErr(oidcProviderRepository.create)(oidcProviderProperties);
+        const error = await catchErr(oidcProviderRepository.save)(oidcProviderProperties);
 
         // then
         expect(error).to.be.instanceOf(AlreadyExistingEntityError);
