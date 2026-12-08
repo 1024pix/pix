@@ -26,7 +26,7 @@ export const oidcProviderAdminRoutes = [
       validate: {
         payload: Joi.array().required().items(Joi.object()),
       },
-      handler: (request, h) => oidcProviderAdminController.createInBatch(request, h),
+      handler: (request, h) => oidcProviderAdminController.importInBatch(request, h),
       tags: ['identity-access-management', 'api', 'admin', 'oidc', 'import'],
       notes: [
         "- **Cette route est restreinte aux utilisateurs authentifiés ayant les droits d'accès**\n" +
