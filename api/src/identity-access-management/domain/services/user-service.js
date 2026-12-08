@@ -35,27 +35,6 @@ export async function createUserWithPassword({
 }
 
 /**
- * @param userId
- * @param username
- * @param hashedPassword
- * @param authenticationMethodRepository
- * @param userRepository
- * @return {Promise<*|Promise<unknown>>}
- */
-export async function updateUsernameAndAddPassword({
-  userId,
-  username,
-  hashedPassword,
-  authenticationMethodRepository,
-  userRepository,
-}) {
-  return DomainTransaction.execute(async () => {
-    await userRepository.updateUsername({ id: userId, username });
-    return authenticationMethodRepository.createPasswordThatShouldBeChanged({ userId, hashedPassword });
-  });
-}
-
-/**
  * @param user
  * @param samlId
  * @param hashedPassword
