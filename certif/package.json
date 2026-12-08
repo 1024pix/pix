@@ -118,7 +118,7 @@
     "@xmldom/xmldom": "0.9.12",
     "braces": "3.0.3",
     "eslint": "$eslint",
-    "flatted": "3.5.0",
+    "flatted": "3.5.1",
     "handlebars": "4.7.10",
     "mktemp": "2.0.4"
   },
