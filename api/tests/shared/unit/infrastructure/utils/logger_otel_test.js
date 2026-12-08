@@ -105,4 +105,29 @@ describe('Unit | Infrastructure | Utils | logger | OpenTelemetry', function () {
       attributes: sinon.match({ 'error.type': 'Error', 'error.message': 'Oups', 'error.stack': sinon.match.string }),
     });
   });
+
+  it('flattens nested objects into dot-separated attributes and drops nil values', function () {
+    const date = new Date('2026-01-01T00:00:00Z');
+
+    logger.info(
+      {
+        queue: 'my-queue',
+        stats: { readyCount: 3, readyOldestSeconds: null, capturedOn: date, nested: { deep: true, missing: undefined } },
+        tags: ['a', 'b'],
+        items: [{ id: 1 }],
+      },
+      'nested message',
+    );
+
+    const [logRecord] = emitStub.firstCall.args;
+    expect(logRecord.attributes).to.include({
+      queue: 'my-queue',
+      'stats.readyCount': 3,
+      'stats.capturedOn': '2026-01-01T00:00:00.000Z',
+      'stats.nested.deep': true,
+      items: '[{"id":1}]',
+    });
+    expect(logRecord.attributes.tags).to.deep.equal(['a', 'b']);
+    expect(logRecord.attributes).to.not.have.any.keys('stats', 'stats.readyOldestSeconds', 'stats.nested.missing');
+  });
 });

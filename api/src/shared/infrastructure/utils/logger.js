@@ -39,23 +39,37 @@ const OTEL_SEVERITY_NUMBER_BY_LEVEL = {
   fatal: SeverityNumber.FATAL,
 };
 
+function isPrimitiveAttributeValue(value) {
+  return ['string', 'number', 'boolean'].includes(typeof value);
+}
+
+/**
+ * OpenTelemetry log attributes only accept primitives or arrays of primitives:
+ * nested objects are flattened into dot-separated keys, nil values are dropped,
+ * and anything else is serialized as JSON.
+ */
+function flattenOtelAttributes(object, prefix = '') {
+  return Object.entries(object).flatMap(([key, value]) => {
+    if (value === null || value === undefined) return [];
+    if (value instanceof Error) {
+      return flattenOtelAttributes(pino.stdSerializers.err(value), `${prefix}error.`);
+    }
+    const attributeKey = `${prefix}${key}`;
+    if (isPrimitiveAttributeValue(value)) return [[attributeKey, value]];
+    if (value instanceof Date) return [[attributeKey, value.toISOString()]];
+    if (Array.isArray(value)) {
+      return [[attributeKey, value.every(isPrimitiveAttributeValue) ? value : JSON.stringify(value)]];
+    }
+    if (typeof value === 'object') return flattenOtelAttributes(value, `${attributeKey}.`);
+    return [[attributeKey, String(value)]];
+  });
+}
+
 function renderMergingObjectForOtelAttributes(mergingObject) {
   if (mergingObject instanceof Error) {
-    return pino.stdSerializers.err(mergingObject);
+    return Object.fromEntries(flattenOtelAttributes(pino.stdSerializers.err(mergingObject)));
   }
-  return Object.fromEntries(
-    Object.entries(mergingObject)
-      .map(([key, value]) => {
-        if (value instanceof Error) {
-          const errorObject = pino.stdSerializers.err(value);
-          return Object.entries(errorObject).map(([errorKey, errorValue]) => {
-            return [`error.${errorKey}`, errorValue];
-          });
-        }
-        return [[key, value]];
-      })
-      .flat(),
-  );
+  return Object.fromEntries(flattenOtelAttributes(mergingObject));
 }
 
 function emitOtelLogRecord(context, mergingObject, message, extraBindings) {
