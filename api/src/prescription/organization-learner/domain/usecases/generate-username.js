@@ -1,10 +1,12 @@
 import lodash from 'lodash';
 
+import { UsernameGeneratorService } from '../../../../identity-access-management/domain/services/username-assigner-service.ts';
 import { STUDENT_RECONCILIATION_ERRORS } from '../../../../shared/constants.js';
 import {
   OrganizationLearnerAlreadyLinkedToUserError,
   OrganizationLearnerNotFound,
 } from '../../../../shared/domain/errors.js';
+import { generateCode } from '../../../../shared/infrastructure/utils/code-generator.js';
 
 const { get } = lodash;
 
@@ -35,13 +37,14 @@ const generateUsername = async function ({
   );
   await checkIfStudentHasAlreadyAccountsReconciledInOtherOrganizations(student, userRepository, obfuscationService);
 
-  const user = {
+  const usernameGenerator = new UsernameGeneratorService({ userRepository, generateCode });
+  const username = await usernameGenerator.generateAvailableUsername({
     firstName: matchedOrganizationLearner.firstName,
     lastName: matchedOrganizationLearner.lastName,
     birthdate: matchedOrganizationLearner.birthdate,
-  };
+  });
 
-  return userReconciliationService.createUsernameByUser({ user, userRepository });
+  return username;
 };
 
 export { generateUsername };
