@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { expect, test } from '../../fixtures/index.ts';
-import { buildFreshPixOrgaUser } from '../../helpers/db.ts';
+import { buildFreshPixAppUser, buildFreshPixOrgaUser, createCampaignInDB, knex } from '../../helpers/db.ts';
 import { LoginPage } from '../../pages/pix-app/LoginPage.ts';
 import { StartCampaignPage } from '../../pages/pix-app/StartCampaignPage.ts';
 import { PixOrgaPage } from '../../pages/pix-orga/PixOrgaPage.ts';
@@ -61,5 +61,37 @@ test('Profile collection campaign', async ({ page }) => {
       page.getByRole('region').filter({ hasText: 'Total de participants' }).getByRole('definition'),
     ).toBeVisible();
     await expect(page.getByRole('link', { name: 'Voir les résultats de Buffy' })).toBeVisible();
+  });
+});
+
+test('Join profile collection campaign with a existing logged user', async function ({ page }) {
+  const code = `C${uid.toLocaleUpperCase()}`;
+  const firstName = 'Alain';
+  const lastName = 'Deloin';
+  const email = `alain.deloin+${uid}@example.net`;
+  const rawPassword = 'Pix12345';
+
+  await test.step('create campaign', async function () {
+    const { id: organizationId } = await knex('organizations').where('externalId', 'PRO').first();
+    await createCampaignInDB({
+      name: 'Profil',
+      code,
+      type: 'PROFILES_COLLECTION',
+      title: 'campagne profil',
+      organizationId,
+    });
+    await buildFreshPixAppUser(firstName, lastName, email, rawPassword, false);
+  });
+
+  await test.step('plays campaign', async function () {
+    await page.goto(process.env.PIX_APP_URL as string);
+    await page.goto(`${process.env.PIX_APP_URL}/campagnes/${code}`);
+    await page.getByRole('button', { name: "C'est parti !" }).click();
+    await page.getByRole('link', { name: 'Se connecter' }).click();
+    await page.getByLabel('Adresse e-mail ou identifiant').fill(email);
+    await page.getByLabel('Mot de passe').fill(rawPassword);
+    await page.getByRole('button', { name: 'Je me connecte' }).click();
+    await page.getByRole('button', { name: "J'envoie mon profil" }).first().click();
+    await expect(page.getByText('Merci, votre profil a bien été envoyé !').first()).toBeVisible();
   });
 });
