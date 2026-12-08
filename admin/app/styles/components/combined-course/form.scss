@@ -16,7 +16,7 @@
       width: fit-content;
     }
 
-    &--image{
+    &--image {
       display: flex;
       flex-direction: column;
       width: 30%;
@@ -35,13 +35,12 @@
       p {
         @extend %pix-title-xxs;
       }
-
     }
 
     &--item-to-add-text {
-     display: flex;
-     flex-direction: column;
-     gap: var(--pix-spacing-3x);
+      display: flex;
+      flex-direction: column;
+      gap: var(--pix-spacing-3x);
     }
   }
 
@@ -60,11 +59,11 @@
   }
 
   &__threshold {
-      width: 134px;
-      margin-bottom: var(--pix-spacing-4x);
+    width: 134px;
+    margin-bottom: var(--pix-spacing-4x);
   }
 
-   &-criterion {
+  &-criterion {
     margin: var(--pix-spacing-3x) 0 var(--pix-spacing-6x);
     padding: var(--pix-spacing-4x);
     background: var(--pix-neutral-20);
@@ -76,8 +75,7 @@
         margin-right: 0.5rem;
       }
     }
-   }
-
+  }
 }
 
 .pix-radio-button + .pix-radio-button {
@@ -85,11 +83,11 @@
 }
 
 .card__content {
-      display: flex;
-      flex-direction: column;
-      gap: var(--pix-spacing-2x);
-      margin-top: var(--pix-spacing-3x);
-      margin-bottom: var(--pix-spacing-4x);
+  display: flex;
+  flex-direction: column;
+  gap: var(--pix-spacing-2x);
+  margin-top: var(--pix-spacing-3x);
+  margin-bottom: var(--pix-spacing-4x);
 }
 
 .controls {
@@ -98,16 +96,16 @@
 }
 
 .content-section {
-    display: flex;
-    flex-direction: row;
-    gap: var(--pix-spacing-4x);
-    align-self: stretch;
+  display: flex;
+  flex-direction: row;
+  gap: var(--pix-spacing-4x);
+  align-self: stretch;
 
-    h3 {
-       @extend %pix-title-xxs;
-    }
+  h3 {
+    @extend %pix-title-xxs;
+  }
 
-    &__add-item {
+  &__add-item {
     display: inline-flex;
     gap: var(--pix-spacing-4x);
     align-items: end;
@@ -116,7 +114,7 @@
       @extend %pix-body-s;
 
       margin-bottom: var(--pix-spacing-2x);
-     font-weight: var(--pix-font-bold);
+      font-weight: var(--pix-font-bold);
     }
 
     .pix-input {
@@ -125,12 +123,11 @@
   }
 
   &__add-items-column {
-
     legend {
-     @extend %pix-body-s;
+      @extend %pix-body-s;
 
-     margin-bottom: var(--pix-spacing-2x);
-     font-weight: var(--pix-font-bold);
+      margin-bottom: var(--pix-spacing-2x);
+      font-weight: var(--pix-font-bold);
     }
 
     display: flex;
@@ -139,14 +136,13 @@
     width: 50%;
 
     &--options {
-    display: flex;
-    gap: var(--pix-spacing-2x);
-    align-items: center;
-  }
+      display: flex;
+      gap: var(--pix-spacing-2x);
+      align-items: center;
+    }
   }
 
-
-   &__items-preview-column {
+  &__items-preview-column {
     display: flex;
     flex-direction: column;
     gap: var(--pix-spacing-3x);
@@ -155,4 +151,4 @@
     background: var(--pix-primary-50);
     border-radius: var(--pix-spacing-4x);
   }
-  }
+}
