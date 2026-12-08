@@ -48,10 +48,10 @@ export default class SessionDetails extends Component {
 
   get sessionStatusVariant() {
     const status = this.args.model.session.status;
-    if (status === FINALIZED) return 'tertiary';
+    if (status === FINALIZED) return 'success';
     if (status === TO_FINALIZE) return 'error';
-    if (status === PROCESSED) return 'secondary';
-    return 'success';
+    if (status === PROCESSED) return 'success-light';
+    return 'tertiary';
   }
 
   get certificationCandidatesCount() {
