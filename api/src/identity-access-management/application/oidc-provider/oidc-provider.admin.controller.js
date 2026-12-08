@@ -21,7 +21,7 @@ async function getImportTemplate(request, h) {
  * @param h
  * @return {Promise<*>}
  */
-async function createInBatch(request, h) {
+async function importInBatch(request, h) {
   const oidcProviders = request.payload;
   for (const oidcProvider of oidcProviders) {
     await usecases.addOidcProvider(oidcProvider);
@@ -74,7 +74,7 @@ async function reconcileUserForAdmin(
 
 export const oidcProviderAdminController = {
   getImportTemplate,
-  createInBatch,
+  importInBatch,
   findAllOidcProvidersForAdmin,
   reconcileUserForAdmin,
 };
