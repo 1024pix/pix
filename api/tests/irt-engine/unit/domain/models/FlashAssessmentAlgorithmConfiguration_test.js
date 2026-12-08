@@ -1,8 +1,8 @@
 import { expect } from 'chai';
+import { ZodError } from 'zod';
 
-import { FlashAssessmentAlgorithmConfiguration } from '../../../../../../src/certification/shared/domain/models/FlashAssessmentAlgorithmConfiguration.js';
-import { EntityValidationError } from '../../../../../../src/shared/domain/errors.js';
-import { catchErrSync } from '../../../../../tooling/test-utils/error.ts';
+import { FlashAssessmentAlgorithmConfiguration } from '../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithmConfiguration.ts';
+import { catchErrSync } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', function () {
   context('class invariants', function () {
@@ -17,7 +17,7 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
     };
 
     context('maximumAssessmentLength', function () {
-      it('should throw an EntityValidationError if it is missing', function () {
+      it('should throw an ZodError if it is missing', function () {
         // given
         delete params.maximumAssessmentLength;
 
@@ -25,10 +25,10 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
 
-      it('should throw an EntityValidationError if it is null', function () {
+      it('should throw an ZodError if it is null', function () {
         // given
         params.maximumAssessmentLength = null;
 
@@ -36,10 +36,10 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
 
-      it('should throw an EntityValidationError if it is not an integer', function () {
+      it('should throw an ZodError if it is not an integer', function () {
         // given
         params.maximumAssessmentLength = 1.5;
 
@@ -47,10 +47,10 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
 
-      it('should throw an EntityValidationError if it is less than 0', function () {
+      it('should throw an ZodError if it is less than 0', function () {
         // given
         params.maximumAssessmentLength = -1;
 
@@ -58,12 +58,12 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
     });
 
     context('challengesBetweenSameCompetence', function () {
-      it('should throw an EntityValidationError if it is missing', function () {
+      it('should throw an ZodError if it is missing', function () {
         // given
         delete params.challengesBetweenSameCompetence;
 
@@ -71,10 +71,10 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
 
-      it('should throw an EntityValidationError if it is not an integer', function () {
+      it('should throw an ZodError if it is not an integer', function () {
         // given
         params.challengesBetweenSameCompetence = 1.5;
 
@@ -82,10 +82,10 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
 
-      it('should throw an EntityValidationError if it is less than 0', function () {
+      it('should throw an ZodError if it is less than 0', function () {
         // given
         params.challengesBetweenSameCompetence = -1;
 
@@ -93,12 +93,12 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
     });
 
     context('limitToOneQuestionPerTube', function () {
-      it('should throw an EntityValidationError if it is missing', function () {
+      it('should throw an ZodError if it is missing', function () {
         // given
         delete params.limitToOneQuestionPerTube;
 
@@ -106,9 +106,9 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
-      it('should throw an EntityValidationError if it is not a boolean', function () {
+      it('should throw an ZodError if it is not a boolean', function () {
         // given
         params.limitToOneQuestionPerTube = 'string';
 
@@ -116,12 +116,12 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
     });
 
     context('enablePassageByAllCompetences', function () {
-      it('should throw an EntityValidationError if it is missing', function () {
+      it('should throw an ZodError if it is missing', function () {
         // given
         delete params.enablePassageByAllCompetences;
 
@@ -129,9 +129,9 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
-      it('should throw an EntityValidationError if it is not a boolean', function () {
+      it('should throw an ZodError if it is not a boolean', function () {
         // given
         params.enablePassageByAllCompetences = 'string';
 
@@ -139,12 +139,12 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
     });
 
     context('variationPercent', function () {
-      it('should throw an EntityValidationError if it is not a number', function () {
+      it('should throw an ZodError if it is not a number', function () {
         // given
         params.variationPercent = 'not a number';
 
@@ -152,10 +152,10 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
 
-      it('should throw an EntityValidationError if it is less than 0', function () {
+      it('should throw an ZodError if it is less than 0', function () {
         // given
         params.variationPercent = -0.1;
 
@@ -163,10 +163,10 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
 
-      it('should throw an EntityValidationError if it is greater than 1', function () {
+      it('should throw an ZodError if it is greater than 1', function () {
         // given
         params.variationPercent = 1.1;
 
@@ -174,12 +174,12 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
     });
 
     context('defaultCandidateCapacity', function () {
-      it('should throw an EntityValidationError if it is missing', function () {
+      it('should throw an ZodError if it is missing', function () {
         // given
         delete params.defaultCandidateCapacity;
 
@@ -187,10 +187,10 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
 
-      it('should throw an EntityValidationError if it is not a number', function () {
+      it('should throw an ZodError if it is not a number', function () {
         // given
         params.defaultCandidateCapacity = 'not a number';
 
@@ -198,11 +198,11 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
     });
     context('defaultProbabilityToPickChallenge', function () {
-      it('should throw an EntityValidationError if it is missing', function () {
+      it('should throw an ZodError if it is missing', function () {
         // given
         delete params.defaultProbabilityToPickChallenge;
 
@@ -210,10 +210,10 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
 
-      it('should throw an EntityValidationError if it is not a number', function () {
+      it('should throw an ZodError if it is not a number', function () {
         // given
         params.defaultProbabilityToPickChallenge = 'not a number';
 
@@ -221,7 +221,7 @@ describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', funct
         const err = catchErrSync(() => new FlashAssessmentAlgorithmConfiguration(params))();
 
         // then
-        expect(err).to.be.an.instanceOf(EntityValidationError);
+        expect(err).to.be.an.instanceOf(ZodError);
       });
     });
   });

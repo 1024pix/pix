@@ -1,16 +1,16 @@
 /**
  * @typedef {import('../../models/AssessmentSimulator.js').AssessmentSimulator} AssessmentSimulator
  * @typedef {import('../../../../../shared/domain/models/Challenge.js').Challenge} Challenge
- * @typedef {import('../../models/FlashAssessmentAlgorithm.js').FlashAssessmentAlgorithm} FlashAssessmentAlgorithm
+ * @typedef {import('../../../../../irt-engine/domain/models/FlashAssessmentAlgorithm.ts').FlashAssessmentAlgorithm} FlashAssessmentAlgorithm
  * @typedef {import('../../../../../evaluation/domain/models/Answer.js').Answer} Answer
- * @typedef {import('../../../../shared/domain/models/FlashAssessmentAlgorithmConfiguration.js').FlashAssessmentAlgorithmConfiguration} FlashAssessmentAlgorithmConfiguration
+ * @typedef {import('../../../../../irt-engine/domain/models/FlashAssessmentAlgorithmConfiguration.ts').FlashAssessmentAlgorithmConfiguration} FlashAssessmentAlgorithmConfiguration
  */
 
+import pickChallengeService from '../../../../../irt-engine/domain/services/pick-challenge-service.ts';
 import { AnswerStatus } from '../../../../../shared/domain/models/AnswerStatus.js';
 import { pickAnswerStatusService } from '../../../../shared/domain/services/pick-answer-status-service.js';
 import { AssessmentSimulator } from '../../models/AssessmentSimulator.js';
 import { AssessmentSimulatorSingleMeasureStrategy } from '../../models/AssessmentSimulatorSingleMeasureStrategy.js';
-import pickChallengeService from '../pick-challenge-service.js';
 
 const PROBABILITY_TO_PICK_THE_MOST_USEFUL_CHALLENGE_FOR_CANDIDATE_EVALUATION = 100;
 

@@ -1,11 +1,22 @@
-import { logger } from '../../../../shared/infrastructure/utils/logger.js';
+import { logger } from '../../../shared/infrastructure/utils/logger.js';
+import type { Answer, Challenge } from '../types.ts';
 
 export class FlashAssessmentAlgorithmChallengesBetweenCompetencesRule {
-  static isApplicable({ challengesBetweenSameCompetence }) {
+  static isApplicable({ challengesBetweenSameCompetence }: { challengesBetweenSameCompetence: number }): boolean {
     return challengesBetweenSameCompetence > 0;
   }
 
-  static execute({ allChallenges, assessmentAnswers, availableChallenges, challengesBetweenSameCompetence }) {
+  static execute({
+    allChallenges,
+    assessmentAnswers,
+    availableChallenges,
+    challengesBetweenSameCompetence,
+  }: {
+    allChallenges: Challenge[];
+    assessmentAnswers: Answer[];
+    availableChallenges: Challenge[];
+    challengesBetweenSameCompetence: number;
+  }): Challenge[] {
     const lastCompetenceIds = FlashAssessmentAlgorithmChallengesBetweenCompetencesRule._getLastAnswersCompetenceIds(
       assessmentAnswers,
       allChallenges,
@@ -21,24 +32,26 @@ export class FlashAssessmentAlgorithmChallengesBetweenCompetencesRule {
       : availableChallenges;
   }
 
-  static _getLastAnswersCompetenceIds(assessmentAnswers, allChallenges, numberOfAnswers) {
+  static _getLastAnswersCompetenceIds(
+    assessmentAnswers: Answer[],
+    allChallenges: Challenge[],
+    numberOfAnswers: number,
+  ): string[] {
     const lastAnswers = assessmentAnswers.slice(-numberOfAnswers);
-    const competenceIds = lastAnswers.map((answer) => {
+    return lastAnswers.map((answer) => {
       const challenge = FlashAssessmentAlgorithmChallengesBetweenCompetencesRule._findChallengeForAnswer(
         allChallenges,
         answer,
       );
       return challenge.skill.competenceId;
     });
-
-    return competenceIds;
   }
 
-  static _findChallengeForAnswer(challenges, answer) {
+  static _findChallengeForAnswer(challenges: Challenge[], answer: Answer): Challenge {
     const challengeAssociatedToAnswer = challenges.find((challenge) => challenge.id === answer.challengeId);
     if (!challengeAssociatedToAnswer) {
       logger.warn({ answer }, 'Cannot find a challenge associated to answer.challengeId');
     }
-    return challengeAssociatedToAnswer;
+    return challengeAssociatedToAnswer as Challenge;
   }
 }

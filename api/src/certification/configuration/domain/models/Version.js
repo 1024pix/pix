@@ -1,5 +1,6 @@
 import Joi from 'joi';
 
+import { FlashAssessmentAlgorithmConfiguration } from '../../../../irt-engine/domain/models/FlashAssessmentAlgorithmConfiguration.ts';
 import { PIX_COUNT_BY_LEVEL } from '../../../../shared/constants.js';
 import { EntityValidationError } from '../../../../shared/domain/errors.js';
 import {
@@ -7,7 +8,6 @@ import {
   DEFAULT_PROBABILITY_TO_PICK_CHALLENGE,
   DEFAULT_SESSION_DURATION_MINUTES,
 } from '../../../shared/domain/constants.js';
-import { FlashAssessmentAlgorithmConfiguration } from '../../../shared/domain/models/FlashAssessmentAlgorithmConfiguration.js';
 import { SCOPES } from '../../../shared/domain/models/Scopes.js';
 import { VersionNotDraftError } from '../errors.js';
 

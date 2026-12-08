@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 
-import { FlashAssessmentAlgorithmChallengesBetweenCompetencesRule } from '../../../../../../src/certification/evaluation/domain/models/FlashAssessmentAlgorithmChallengesBetweenCompetencesRule.js';
-import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
+import { FlashAssessmentAlgorithmChallengesBetweenCompetencesRule } from '../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithmChallengesBetweenCompetencesRule.ts';
+import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Unit | Domain | Models | FlashAssessmentAlgorithm | FlashAssessmentAlgorithmChallengesBetweenCompetencesRule', function () {
   describe('#isApplicable', function () {
