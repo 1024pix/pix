@@ -1,5 +1,23 @@
 # Pix Changelog
 
+# [5.560.0](https://github.com/1024pix/pix/compare/v5.559.0...v5.560.0) (2026-12-08)
+
+### :rocket: Amélioration
+
+- [#19283](https://github.com/1024pix/pix/pull/19283) Enregistrer aussi des lignes de résultats de certification pour des certifications en attente de publication
+- [#19280](https://github.com/1024pix/pix/pull/19280) Retirer la vérification de feature sur le endpoint qui retourne l'historique des lots de places (PIX-25448)
+
+### :building_construction: Tech
+
+- [#19277](https://github.com/1024pix/pix/pull/19277) Ajout d'une fonction dans l'API Interne de organization-learner pour obtenir la liste des apprenants actifs à partir d'un UAI d'organisation
+- [#19174](https://github.com/1024pix/pix/pull/19174) Passer le modèle OrganizationLearnerParticipation en TypeScript (PIX-25306)
+
+### :arrow_up: Montée de version
+
+- [#19292](https://github.com/1024pix/pix/pull/19292) Update dependency @embroider/vite to v1.8.3 (orga,mon-pix,junior,certif,admin)
+- [#19281](https://github.com/1024pix/pix/pull/19281) Update dependency flatted to v3.5.0 (orga,mon-pix,junior,high-level-tests/e2e-playwright,certif,admin)
+- [#19284](https://github.com/1024pix/pix/pull/19284) Update dependency oxfmt to v0.81.0 (api)
+
 # [5.559.0](https://github.com/1024pix/pix/compare/v5.558.0...v5.559.0) (2026-12-07)
 
 ### :rocket: Amélioration
