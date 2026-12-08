@@ -1,4 +1,5 @@
 import { setupTest } from 'ember-qunit';
+import ENV from 'pix-orga/config/environment';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
 
@@ -9,37 +10,32 @@ module('Unit | Adapters | prescriber', function (hooks) {
 
   hooks.beforeEach(function () {
     adapter = this.owner.lookup('adapter:prescriber');
-    const ajaxStub = sinon.stub().resolves();
-    adapter.set('ajax', ajaxStub);
+    sinon.stub(adapter, 'ajax').resolves();
   });
 
   module('#urlForFindRecord', function () {
-    test('should add /prescription inside prescriber query record', function (assert) {
+    test('should build the prescription prescribers url', function (assert) {
       // when
-      const url = adapter.urlForFindRecord(2);
+      const url = adapter.urlForFindRecord('2');
 
       // then
-      assert.ok(url.endsWith('/prescription/prescribers/2'));
+      assert.strictEqual(url, `${ENV.APP.API_HOST}/api/prescription/prescribers/2`);
     });
   });
 
-  module('#urlForUpdateRecord', function () {
-    test('it should redirect to pix-orga-terms-of-service-acceptance', async function (assert) {
-      // when
-      const options = { adapterOptions: { acceptPixOrgaTermsOfService: true } };
-      const url = await adapter.urlForUpdateRecord(123, 'prescriber', options);
+  module('#updateRecord', function () {
+    module('when acceptPixOrgaTermsOfService adapter option is provided', function () {
+      test('should PATCH the terms of service acceptance endpoint without a body', async function (assert) {
+        // given
+        const snapshot = { id: '123', adapterOptions: { acceptPixOrgaTermsOfService: true } };
 
-      // then
-      assert.true(url.endsWith('/users/123/pix-orga-terms-of-service-acceptance'));
-    });
+        // when
+        await adapter.updateRecord(null, { modelName: 'prescriber' }, snapshot);
 
-    test('should redirect to lang', async function (assert) {
-      // when
-      const options = { adapterOptions: { lang: 'en' } };
-      const url = await adapter.urlForUpdateRecord(123, 'prescriber', options);
-
-      // then
-      assert.true(url.endsWith('/users/123/lang/en'));
+        // then
+        const url = `${ENV.APP.API_HOST}/api/users/123/pix-orga-terms-of-service-acceptance`;
+        assert.ok(adapter.ajax.calledWithExactly(url, 'PATCH'));
+      });
     });
   });
 });

@@ -1,79 +1,25 @@
 import { setupTest } from 'ember-qunit';
+import ENV from 'pix-orga/config/environment';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
 
 module('Unit | Adapters | user-orga-setting', function (hooks) {
   setupTest(hooks);
 
-  let adapter;
-  const userId = 1;
-
-  hooks.beforeEach(function () {
-    adapter = this.owner.lookup('adapter:user-orga-setting');
-    const ajaxStub = sinon.stub().resolves();
-    adapter.set('ajax', ajaxStub);
-  });
-
-  module('#urlForUpdateRecord', function () {
-    test('it should build update url from user id', async function (assert) {
-      // when
-      const snapshot = { adapterOptions: { userId } };
-      const url = await adapter.urlForUpdateRecord(123, 'user-orga-setting', snapshot);
-
-      // then
-      assert.true(url.endsWith(`/user-orga-settings/${userId}`));
-    });
-  });
-
   module('#updateRecord', function () {
-    module('when userId adapterOption passed', function () {
-      test('should send a put request to user-orga-settings endpoint', async function (assert) {
-        // given
-        adapter.ajax.resolves();
-        const snapshot = {
-          id: 1,
-          adapterOptions: { userId },
-          serialize: () => ({}),
-        };
+    test('should PUT the serialized settings to the user settings endpoint', async function (assert) {
+      // given
+      const adapter = this.owner.lookup('adapter:user-orga-setting');
+      sinon.stub(adapter, 'ajax').resolves();
+      const data = { data: { type: 'user-orga-settings' } };
+      const snapshot = { id: '5', adapterOptions: { userId: '1' }, serialize: () => data };
 
-        // when
-        await adapter.updateRecord(null, { modelName: 'user-orga-setting' }, snapshot);
-
-        // then
-        sinon.assert.calledWith(adapter.ajax, `http://localhost:3000/api/user-orga-settings/${userId}`, 'PUT');
-        assert.ok(adapter); /* required because QUnit wants at least one expect (and does not accept Sinon's one) */
-      });
-    });
-  });
-
-  module('#urlForCreateRecord', function () {
-    test('it should build create url from user id', async function (assert) {
       // when
-      const snapshot = { adapterOptions: { userId: 1 } };
-      const url = await adapter.urlForCreateRecord('user-orga-setting', snapshot);
+      await adapter.updateRecord(null, { modelName: 'user-orga-setting' }, snapshot);
 
       // then
-      assert.true(url.endsWith('/user-orga-settings/1'));
-    });
-  });
-
-  module('#createRecord', function () {
-    module('when userId adapterOption passed', function () {
-      test('should send a put request to /user-orga-settings to create', async function (assert) {
-        // given
-        const snapshot = {
-          id: 1,
-          adapterOptions: { userId },
-          serialize: () => ({}),
-        };
-
-        // when
-        await adapter.createRecord(null, { modelName: 'user-orga-setting' }, snapshot);
-
-        // then
-        sinon.assert.calledWith(adapter.ajax, `http://localhost:3000/api/user-orga-settings/${userId}`, 'PUT');
-        assert.ok(adapter); /* required because QUnit wants at least one expect (and does not accept Sinon's one) */
-      });
+      const url = `${ENV.APP.API_HOST}/api/user-orga-settings/1`;
+      assert.ok(adapter.ajax.calledWithExactly(url, 'PUT', { data }));
     });
   });
 });

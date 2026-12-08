@@ -1,7 +1,7 @@
 import ApplicationAdapter from './application';
 
 export default class LtiCampaignAdapter extends ApplicationAdapter {
-  urlForFindAll() {
+  urlForFindAll(): string {
     return '/api/lti/campaigns';
   }
 }
