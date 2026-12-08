@@ -15,7 +15,6 @@ describe('Integration | Team | Infrastructure | Repository | UserOrgaSettings', 
     'lastName',
     'email',
     'username',
-    'cgu',
     'pixCertifTermsOfServiceAccepted',
   ];
 
