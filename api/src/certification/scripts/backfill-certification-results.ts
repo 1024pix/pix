@@ -158,6 +158,7 @@ async function findCertificationCourseIdsToProcess({
 }): Promise<number[]> {
   return DomainTransaction.getConnection()('certification-courses')
     .pluck<number[]>('certification-courses.id')
+    .join('assessments', 'assessments.certificationCourseId', 'certification-courses.id')
     .leftJoin(
       'user_certification_results',
       'user_certification_results.certificationCourseId',
