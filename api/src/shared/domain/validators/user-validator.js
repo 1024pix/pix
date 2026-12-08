@@ -27,20 +27,6 @@ const userValidationJoiSchema = Joi.object({
     })
     .empty(null),
 
-  hasAcceptedLegalDocuments: Joi.boolean()
-    .when('$legalDocumentsAcceptanceRequired', {
-      is: Joi.boolean().required().valid(true),
-      then: Joi.required(),
-      otherwise: Joi.optional(),
-    })
-    .valid(true)
-    .messages({
-      'boolean.base': 'ACCEPT_LEGAL_DOCUMENTS',
-      'any.only': 'ACCEPT_LEGAL_DOCUMENTS',
-    }),
-
-  mustValidateTermsOfService: Joi.boolean(),
-
   hasSeenAssessmentInstructions: Joi.boolean(),
 })
   .xor('username', 'email')
@@ -53,14 +39,10 @@ const userValidationJoiSchema = Joi.object({
 /**
  * @param {object} args
  * @param {object} args.user
- * @param {boolean=} args.legalDocumentsAcceptanceRequired
  * @return {boolean}
  */
-function validate({ user, legalDocumentsAcceptanceRequired = true }) {
-  const { error } = userValidationJoiSchema.validate(user, {
-    ...validationConfiguration,
-    context: { legalDocumentsAcceptanceRequired },
-  });
+function validate({ user }) {
+  const { error } = userValidationJoiSchema.validate(user, validationConfiguration);
   if (error) {
     throw EntityValidationError.fromJoiErrors(error.details);
   }

@@ -162,7 +162,7 @@ async function _validateData({
   const validationErrors = [];
 
   try {
-    userValidator.validate({ user: userAttributes, legalDocumentsAcceptanceRequired: false });
+    userValidator.validate({ user: userAttributes });
   } catch (err) {
     validationErrors.push(err);
   }

@@ -18,11 +18,7 @@ describe('Integration | Identity Access Management | Domain | UseCase | create-u
       lastName: 'Last',
       email: 'first.last@example.net',
     };
-    const userData = {
-      ...expectedUserData,
-      hasAcceptedLegalDocuments: true,
-    };
-    const user = new User(userData);
+    const user = new User(expectedUserData);
     const password = 'P@ssW0rd';
 
     // when

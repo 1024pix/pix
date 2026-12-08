@@ -23,7 +23,6 @@ describe('Unit | Shared | Domain | Validator | user-validator', function () {
           firstName: 'John',
           lastName: 'Doe',
           email: 'john.doe@example.net',
-          hasAcceptedLegalDocuments: true,
           username: null,
         });
       });
@@ -77,24 +76,6 @@ describe('Unit | Shared | Domain | Validator | user-validator', function () {
             message: 'EMPTY_LAST_NAME',
           };
           user.lastName = MISSING_VALUE;
-
-          // when
-          try {
-            userValidator.validate({ user });
-            expect.fail('should have thrown an error');
-          } catch (errors) {
-            // then
-            _assertErrorMatchesWithExpectedOne(errors, expectedError);
-          }
-        });
-
-        it('should reject with error on field "hasAcceptedLegalDocuments" when hasAcceptedLegalDocuments is false', function () {
-          // given
-          const expectedError = {
-            attribute: 'hasAcceptedLegalDocuments',
-            message: 'ACCEPT_LEGAL_DOCUMENTS',
-          };
-          user.hasAcceptedLegalDocuments = 'false';
 
           // when
           try {
@@ -171,7 +152,7 @@ describe('Unit | Shared | Domain | Validator | user-validator', function () {
           const error = await catchErr(userValidator.validate)({ user });
 
           // then
-          expect(error.invalidAttributes).to.have.lengthOf(4);
+          expect(error.invalidAttributes).to.have.lengthOf(3);
         });
 
         it('should reject with errors on firstName, lastName and email when firstName, lastName and email have a maximum length of 255', async function () {
@@ -193,7 +174,6 @@ describe('Unit | Shared | Domain | Validator | user-validator', function () {
             firstName: 'John'.repeat(70),
             lastName: 'Doe'.repeat(90),
             email: 'john.doe'.repeat(32) + '@example.net',
-            hasAcceptedLegalDocuments: true,
           };
 
           // when
@@ -205,21 +185,6 @@ describe('Unit | Shared | Domain | Validator | user-validator', function () {
           expect(errors.invalidAttributes[0]).to.deep.equal(expectedFirstNameError);
           expect(errors.invalidAttributes[1]).to.deep.equal(expectedLastNameError);
           expect(errors.invalidAttributes[2]).to.deep.equal(expectedMaxLengthEmailError);
-        });
-
-        it('should reject with error on field "mustValidateTermsOfService" when incorrect', async function () {
-          // given
-          const expectedError = {
-            attribute: 'mustValidateTermsOfService',
-            message: '"mustValidateTermsOfService" must be a boolean',
-          };
-          user.mustValidateTermsOfService = 'not_a_boolean';
-
-          // when
-          const errors = await catchErr(userValidator.validate)({ user });
-
-          // then
-          _assertErrorMatchesWithExpectedOne(errors, expectedError);
         });
 
         it('should reject with error on field "hasSeenAssessmentInstructions" when incorrect', async function () {
@@ -241,8 +206,6 @@ describe('Unit | Shared | Domain | Validator | user-validator', function () {
     });
 
     context('when validation is for student dependent user', function () {
-      const legalDocumentsAcceptanceRequired = false;
-
       beforeEach(function () {
         user = new User({
           firstName: 'John',
@@ -254,7 +217,7 @@ describe('Unit | Shared | Domain | Validator | user-validator', function () {
 
       context('when validation is successful', function () {
         it('should not throw any error', function () {
-          expect(() => userValidator.validate({ user, legalDocumentsAcceptanceRequired })).to.not.throw();
+          expect(() => userValidator.validate({ user })).to.not.throw();
         });
       });
 
@@ -268,7 +231,7 @@ describe('Unit | Shared | Domain | Validator | user-validator', function () {
 
           // when
           try {
-            userValidator.validate({ user: undefined, legalDocumentsAcceptanceRequired });
+            userValidator.validate({ user: undefined });
             expect.fail('should have thrown an error');
           } catch (errors) {
             // then
@@ -286,7 +249,7 @@ describe('Unit | Shared | Domain | Validator | user-validator', function () {
 
           // when
           try {
-            userValidator.validate({ user, legalDocumentsAcceptanceRequired });
+            userValidator.validate({ user });
             expect.fail('should have thrown an error');
           } catch (errors) {
             // then
@@ -304,7 +267,7 @@ describe('Unit | Shared | Domain | Validator | user-validator', function () {
 
           // when
           try {
-            userValidator.validate({ user, legalDocumentsAcceptanceRequired });
+            userValidator.validate({ user });
             expect.fail('should have thrown an error');
           } catch (errors) {
             // then
@@ -322,7 +285,7 @@ describe('Unit | Shared | Domain | Validator | user-validator', function () {
 
           // when
           try {
-            userValidator.validate({ user, legalDocumentsAcceptanceRequired });
+            userValidator.validate({ user });
             expect.fail('should have thrown an error');
           } catch (errors) {
             // then
@@ -339,7 +302,7 @@ describe('Unit | Shared | Domain | Validator | user-validator', function () {
           };
 
           // when
-          const error = await catchErr(userValidator.validate)({ user, legalDocumentsAcceptanceRequired });
+          const error = await catchErr(userValidator.validate)({ user });
 
           // then
           expect(error.invalidAttributes).to.have.lengthOf(3);
