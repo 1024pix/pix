@@ -1202,6 +1202,10 @@
     },
     "credits": {
       "before-date": "on",
+      "info": {
+        "description": "Credit management is changing to better suit your needs. To find out more, see the user guide.",
+        "title": "Pix’s offer is changing from 1 January 2027"
+      },
       "title": "Credits"
     },
     "index": {
