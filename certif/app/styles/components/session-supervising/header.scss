@@ -5,7 +5,7 @@
   padding: var(--pix-spacing-10x) var(--pix-spacing-6x);
   background: var(--pix-neutral-20);
 
-  @include breakpoints.device-is("desktop") {
+  @include breakpoints.device-is('desktop') {
     align-self: center;
     width: 800px;
     padding: var(--pix-spacing-10x) 0 var(--pix-spacing-8x) 0;

@@ -1,5 +1,4 @@
 .members-list-item {
-
   &__container {
     display: flex;
   }
@@ -32,15 +31,13 @@
     }
   }
 
-
   &__managing-role {
-    display:flex;
+    display: flex;
     gap: var(--pix-spacing-4x);
   }
-
 }
 
-.managing-member{
+.managing-member {
   &__dropdown-content {
     width: 150px;
   }
