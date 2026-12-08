@@ -2,7 +2,10 @@
 
 # Possible configuration secrets and personal data
 *.json
+!high-level-tests/e2e/snapshots/**/*.json
 *.csv
+!high-level-tests/e2e/data/**/*.csv
+!high-level-tests/e2e/tests/recette-certif/**/*.csv
 *.BAK
 
 # compiled output

@@ -996,7 +996,7 @@ jobs:
   e2e_playwright_test:
     executor:
       name: playwright-executor-medium
-    working_directory: ~/pix/high-level-tests/e2e-playwright
+    working_directory: ~/pix/high-level-tests/e2e
     parallelism: 4
     steps:
       - attach_workspace:
@@ -1110,7 +1110,7 @@ jobs:
   e2e_playwright_test_recette_certif:
     executor:
       name: playwright-executor-large
-    working_directory: ~/pix/high-level-tests/e2e-playwright
+    working_directory: ~/pix/high-level-tests/e2e
     parallelism: 2
     steps:
       - attach_workspace:
@@ -1119,7 +1119,7 @@ jobs:
           name: Skip if no change impacts certification
           # runs if changed-files.txt is missing; root files ([^/]+) are always relevant
           command: |
-            if [[ -f ~/pix/changed-files.txt ]] && ! grep -qE '^(api|mon-pix|certif|admin|high-level-tests/e2e-playwright|\.circleci)/|^[^/]+$' ~/pix/changed-files.txt; then
+            if [[ -f ~/pix/changed-files.txt ]] && ! grep -qE '^(api|mon-pix|certif|admin|high-level-tests/e2e|\.circleci)/|^[^/]+$' ~/pix/changed-files.txt; then
               echo "No change impacting certification, skipping"
               circleci step halt
             fi
