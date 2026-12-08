@@ -1,15 +1,15 @@
 import { expect } from 'chai';
 
-import * as sessionCodeService from '../../../../../../src/certification/enrolment/domain/services/session-code-service.js';
+import * as sessionCodeService from '../../../../../../src/certification/shared/domain/services/session-code-service.ts';
 
-describe('Unit | Service | CodeSession', function () {
+describe('Certification | Shared | Unit | Domain | Services | session-code-service', function () {
   describe('#generateSessionCode', function () {
     it('should return a non ambiguous session code with 4 random capital letters and 2 random numbers', function () {
       // when
       const result = sessionCodeService.generateSessionCode();
 
       // then
-      expect(result).to.match(/[B,C,D,F,G,H,J,K,M,P,Q,R,T,V,W,X,Y]{4}[2,3,4,6,7,8,9]{2}/);
+      expect(result).to.match(/^[BCDFGHJKMPQRTVWXY]{4}[2346789]{2}$/);
     });
   });
 

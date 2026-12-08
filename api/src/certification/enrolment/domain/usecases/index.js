@@ -7,6 +7,7 @@ import * as attendanceSheetPdfUtils from '../../../enrolment/infrastructure/util
 import * as sessionManagementRepository from '../../../session-management/infrastructure/repositories/session-management-repository.js';
 import * as certificationBadgesService from '../../../shared/domain/services/certification-badges-service.js';
 import * as certificationCpfService from '../../../shared/domain/services/certification-cpf-service.js';
+import * as sessionCodeService from '../../../shared/domain/services/session-code-service.ts';
 import * as certificationCenterRepository from '../../../shared/infrastructure/repositories/certification-center-repository.js';
 import * as certificationCourseRepository from '../../../shared/infrastructure/repositories/certification-course-repository.js';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
@@ -23,7 +24,6 @@ import * as sessionRepository from '../../infrastructure/repositories/session-re
 import * as userRepository from '../../infrastructure/repositories/user-repository.js';
 import * as certificationCandidatesOdsService from '../services/certification-candidates-ods-service.js';
 import * as eligibilityService from '../services/eligibility-service.js';
-import * as sessionCodeService from '../services/session-code-service.js';
 import * as sessionsImportValidationService from '../services/sessions-import-validation-service.js';
 import * as temporarySessionsStorageForMassImportService from '../services/temporary-sessions-storage-for-mass-import-service.js';
 import * as sessionValidator from '../validators/session-validator.js';
