@@ -1,5 +1,26 @@
 # Pix Changelog
 
+## [5.560.1](https://github.com/1024pix/pix/compare/v5.560.0...v5.560.1) (2026-12-08)
+
+### :bug: Correction
+
+- [#19288](https://github.com/1024pix/pix/pull/19288) Tolérer les lignes strictement identiques lors de l'import de learners et signaler les vrais conflits d'unicité (PIX-25478).
+
+### :building_construction: Tech
+
+- [#19296](https://github.com/1024pix/pix/pull/19296) Avoir un modèle unifié sur le front de PixCertif pour représenter une Session
+- [#19295](https://github.com/1024pix/pix/pull/19295) Corrige les flakys d'accessibilité sur Playwright en 
+- [#19279](https://github.com/1024pix/pix/pull/19279) Migrer les tests E2E de parcours de campagne de Cypress vers Playwright.
+- [#19141](https://github.com/1024pix/pix/pull/19141) Passer le modèle Criterion en Typescript (PIX-25297)
+
+### :arrow_up: Montée de version
+
+- [#19293](https://github.com/1024pix/pix/pull/19293) Update dependency @typescript/native to v7.1.0-dev.20261130.1 (api)
+- [#19298](https://github.com/1024pix/pix/pull/19298) Update dependency @typescript/native to v7.1.0-dev.20261201.1 (api)
+- [#19289](https://github.com/1024pix/pix/pull/19289) Update dependency eslint-plugin-ember to v13.11.8 (orga,mon-pix,junior,certif,admin)
+- [#19290](https://github.com/1024pix/pix/pull/19290) Update dependency jose to v6.2.19 (api)
+- [#19291](https://github.com/1024pix/pix/pull/19291) Update ember-intl (orga,mon-pix,junior,certif,admin)
+
 # [5.560.0](https://github.com/1024pix/pix/compare/v5.559.0...v5.560.0) (2026-12-08)
 
 ### :rocket: Amélioration
