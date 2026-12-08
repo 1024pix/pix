@@ -2,8 +2,7 @@
 @use 'pix-design-tokens/typography';
 @use 'pix-design-tokens/fonts';
 
-
-.footer-links{
+.footer-links {
   &__list {
     &--small {
       @extend %pix-body-s;

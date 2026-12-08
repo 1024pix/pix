@@ -8,7 +8,6 @@
   width: 100%;
   margin-bottom: var(--pix-spacing-8x);
 
-
   &--center {
     @include breakpoints.device-is('mobile') {
       text-align: center;
@@ -19,7 +18,6 @@
     display: flex;
     gap: var(--pix-spacing-2x);
     justify-content: space-between;
-
 
     &--center {
       justify-content: center;
@@ -65,7 +63,7 @@
 }
 
 .panel-header-title {
-  @extend  %pix-title-xs;
+  @extend %pix-title-xs;
 
   color: var(--pix-neutral-800);
 }

@@ -33,10 +33,10 @@ $form-field-with: 500px;
   }
 
   &__information {
-      width: auto;
+    width: auto;
 
-      @include breakpoints.device-is('large-screen') {
-        width: calc(100% - ($form-field-with + var(--pix-spacing-6x)));
-      }
+    @include breakpoints.device-is('large-screen') {
+      width: calc(100% - ($form-field-with + var(--pix-spacing-6x)));
+    }
   }
 }

@@ -1,5 +1,7 @@
 .unauthenticated-page {
-  & > .pix-app-layout__main, .pix-app-layout__footer, .pix-app-layout__navigation {
+  & > .pix-app-layout__main,
+  .pix-app-layout__footer,
+  .pix-app-layout__navigation {
     padding: 0;
   }
 
@@ -7,4 +9,3 @@
     max-width: 100%;
   }
 }
-
