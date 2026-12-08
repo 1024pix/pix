@@ -62,7 +62,6 @@ workflows:
             .circleci/.*                        run-junior            true
             .circleci/.*                        run-audit-logger      true
             .circleci/.*                        run-e2e-playwright    true
-            .circleci/.*                        run-e2e-cypress       true
             api/.*                              run-api               true
             mon-pix/.*                          run-mon-pix           true
             orga/.*                             run-orga              true
@@ -71,4 +70,3 @@ workflows:
             junior/.*                           run-junior            true
             audit-logger/.*                     run-audit-logger      true
             high-level-tests/e2e-playwright/.*  run-e2e-playwright    true
-            high-level-tests/e2e/.*             run-e2e-cypress       true
