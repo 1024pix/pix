@@ -61,13 +61,12 @@ describe('Acceptance | Identity Access Management | Application | Route | User',
 
       it('returns status 201 with user', async function () {
         // given
-        const pickedUserAttributes = ['first-name', 'last-name', 'email', 'username', 'cgu'];
+        const pickedUserAttributes = ['first-name', 'last-name', 'email', 'username'];
         const expectedAttributes = {
           'first-name': user.firstName,
           'last-name': user.lastName,
           email: user.email,
           username: user.username,
-          cgu: true,
         };
 
         // when
@@ -82,13 +81,12 @@ describe('Acceptance | Identity Access Management | Application | Route | User',
 
       it('creates user in Database', async function () {
         // given
-        const pickedUserAttributes = ['firstName', 'lastName', 'email', 'username', 'cgu'];
+        const pickedUserAttributes = ['firstName', 'lastName', 'email', 'username'];
         const expectedUser = {
           firstName: user.firstName,
           lastName: user.lastName,
           email: user.email,
           username: user.username,
-          cgu: true,
         };
 
         // when

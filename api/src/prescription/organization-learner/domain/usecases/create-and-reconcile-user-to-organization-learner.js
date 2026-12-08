@@ -106,7 +106,6 @@ function _createDomainUser(userAttributes) {
     lastName: userAttributes.lastName,
     email: userAttributes.email,
     username: userAttributes.username,
-    cgu: false,
   });
 }
 
