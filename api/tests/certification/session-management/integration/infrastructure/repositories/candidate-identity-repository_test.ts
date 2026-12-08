@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 
 import type {
   CandidateIdentity,
@@ -22,7 +21,6 @@ type CertificationCourseRow = {
   updatedAt: Date;
 };
 
-const knexConn = knex as Knex;
 // domainBuilder.certification is inferred as `any` (builders import the domainBuilder index: circular inference).
 const certificationDomainBuilder = domainBuilder.certification as {
   sessionManagement: {
@@ -119,7 +117,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       });
 
       // then
-      const savedCertificationCourse = await knexConn<CertificationCourseRow>('certification-courses')
+      const savedCertificationCourse = await knex<CertificationCourseRow>('certification-courses')
         .select(
           'firstName',
           'lastName',
@@ -146,7 +144,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       });
       expect(updatedAt).to.be.above(oldDate);
 
-      const untouchedCertificationCourse = await knexConn<CertificationCourseRow>('certification-courses')
+      const untouchedCertificationCourse = await knex<CertificationCourseRow>('certification-courses')
         .select('firstName', 'lastName', 'birthdate', 'updatedAt')
         .where({ id: otherCertificationCourse.id })
         .first();

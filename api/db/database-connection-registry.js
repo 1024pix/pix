@@ -4,7 +4,9 @@ import datawarehouseKnexConfigs from '../datawarehouse/knexfile.js';
 import { DatabaseConnection } from './database-connection.js';
 import { configureGlobalExtensions } from './knex-extensions.js';
 import liveKnexConfigs from './knexfile.js';
-
+/**
+ * @typedef {import('knex').Knex} Knex
+ */
 configureGlobalExtensions();
 
 export class DatabaseConnectionRegistry {
@@ -15,6 +17,11 @@ export class DatabaseConnectionRegistry {
     this.#connections = connections;
   }
 
+  /**
+   *
+   * @param {string} name
+   * @returns {{knex: Knex}}
+   */
   get(name) {
     const connection = this.#connections[name];
     if (!connection) {

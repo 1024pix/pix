@@ -1,17 +1,14 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 import sinon from 'sinon';
 
 import { AnonymizeAssessmentsForDeletedParticipations } from '../../../../src/prescription/scripts/anonymize-assessments-for-deleted-participations.ts';
-import { databaseBuilder, knex as defaultKnex } from '../../../tooling/databases.js';
+import { databaseBuilder, knex } from '../../../tooling/databases.js';
 
 type AssessmentRow = {
   id: number;
   campaignParticipationId: number | null;
   updatedAt: Date;
 };
-
-const knex = defaultKnex as Knex;
 
 describe('Integration | Prescription | Scripts | anonymize-assessments-for-deleted-participations', function () {
   describe('Options', function () {

@@ -2,7 +2,7 @@ import { type Knex } from 'knex';
 
 import { knex as defaultKnex } from '../../../../db/knex-database-connection.js';
 
-const knex = defaultKnex as Knex;
+const knex = defaultKnex;
 
 const DEFAULT_DISTANCE = 0.8;
 

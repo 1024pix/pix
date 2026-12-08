@@ -8,7 +8,7 @@ import { ScriptRunner } from '../../shared/application/scripts/script-runner.js'
 import { DomainTransaction } from '../../shared/domain/DomainTransaction.js';
 import type { logger as defaultLogger } from '../../shared/infrastructure/utils/logger.js';
 
-const knex = defaultKnex as Knex;
+const knex = defaultKnex;
 
 type Options = {
   dryRun: boolean;

@@ -1,10 +1,9 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 
 import { KnowledgeElement } from '../../../../../src/shared/domain/models/KnowledgeElement.js';
 import type { MigratedUserKnowledgeElementRow } from '../../../../../src/shared/infrastructure/repositories/migrated-user-knowledge-element-repository.ts';
 import * as migratedUserKnowledgeElementRepository from '../../../../../src/shared/infrastructure/repositories/migrated-user-knowledge-element-repository.ts';
-import { databaseBuilder, knex as untypedKnex } from '../../../../tooling/databases.js';
+import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 
 const { buildUser } = databaseBuilder.factory;
 
@@ -13,7 +12,6 @@ describe('Integration | Shared | Infrastructure | Repository | migrated-user-kno
   const { DIRECT } = KnowledgeElement.SourceType;
   const at = new Date('2026-02-01T10:00:00Z');
 
-  const knex = untypedKnex as Knex;
   const migratedUserKnowledgeElements = () => knex<MigratedUserKnowledgeElementRow>('migrated_user_knowledge_elements');
 
   const buildRow = (fields: Partial<MigratedUserKnowledgeElementRow>) => ({
@@ -135,7 +133,7 @@ describe('Integration | Shared | Infrastructure | Repository | migrated-user-kno
 
       // then
       expect(saved).to.deep.equal([]);
-      expect(await migratedUserKnowledgeElements()).to.deep.equal([]);
+      expect(await migratedUserKnowledgeElements().select()).to.deep.equal([]);
     });
   });
 
