@@ -8,9 +8,7 @@ import {
   removeSpecialCharacters,
 } from '../../../evaluation/domain/services/validation-treatments.js';
 import { STUDENT_RECONCILIATION_ERRORS } from '../../constants.js';
-import { generateCode } from '../../infrastructure/utils/code-generator.js';
 import {
-  AlreadyRegisteredUsernameError,
   NotFoundError,
   OrganizationLearnerAlreadyLinkedToInvalidUserError,
   OrganizationLearnerAlreadyLinkedToUserError,
@@ -94,41 +92,6 @@ export async function assertStudentHasAnAlreadyReconciledAccount(
   if (lodash.get(student, 'account')) {
     await _buildStudentReconciliationError(student.account.userId, 'IN_OTHER_ORGANIZATION', obfuscationService);
   }
-}
-
-export async function createUsernameByUser({ user: { firstName, lastName, birthdate }, userRepository }) {
-  const standardizeUser = _standardizeUser({ firstName, lastName });
-  const [, month, day] = birthdate.split('-');
-
-  const firstPart = standardizeUser.firstName + '.' + standardizeUser.lastName;
-  const secondPart = day + month;
-
-  return await generateUsernameUntilAvailable({ firstPart, secondPart, userRepository });
-}
-
-async function generateUsernameUntilAvailable({ firstPart, secondPart, userRepository }) {
-  let randomPart = secondPart;
-
-  let username;
-  let isUsernameAvailable;
-
-  do {
-    username = firstPart + randomPart;
-    isUsernameAvailable = true;
-
-    try {
-      await userRepository.isUsernameAvailable(username);
-    } catch (error) {
-      if (error instanceof AlreadyRegisteredUsernameError) {
-        isUsernameAvailable = false;
-        randomPart = generateCode(4, 'numeric');
-      } else {
-        throw error;
-      }
-    }
-  } while (!isUsernameAvailable);
-
-  return username;
 }
 
 async function _buildStudentReconciliationError(userId, errorContext, obfuscationService) {
