@@ -687,6 +687,10 @@
             },
             "title": "Candidate’s details"
           },
+          "edit-form": {
+            "page-title": "Editing a candidate",
+            "title": "Editing a Candidate's Information"
+          },
           "edit-modal": {
             "accessibility-adjustment": {
               "details": "The adjustment involves <b>removing questions that are not accessible</b> and <b>allowing the oral presentation of the challenges questions</b>",
