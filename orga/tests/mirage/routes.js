@@ -70,13 +70,7 @@ export default function routes() {
   this.patch('/users/:id/pix-orga-terms-of-service-acceptance', (schema, request) => {
     const user = schema.users.find(request.params.id);
     user.update({ pixOrgaTermsOfServiceStatus: 'accepted' });
-    return user;
-  });
-
-  this.patch('/users/:id/lang/:lang', (schema, request) => {
-    const user = schema.users.find(request.params.id);
-    user.update({ lang: request.params.lang });
-    return user;
+    return new Response(204);
   });
 
   this.patch('/memberships/:id');
