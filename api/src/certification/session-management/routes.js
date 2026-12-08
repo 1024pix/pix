@@ -14,6 +14,7 @@ import { invigilatorKitRoute } from './application/invigilator-kit-route.js';
 import { juryCertificationRoute } from './application/jury-certification-route.js';
 import { juryCertificationSummariesRoute } from './application/jury-certification-summaries-route.js';
 import { juryCommentRoute } from './application/jury-comment-route.js';
+import { sessionForCertificationCenterRoute } from './application/session-for-certification-center-route.js';
 import { sessionForSupervisingRoute } from './application/session-for-supervising-route.js';
 import { sessionLiveAlertRoute } from './application/session-live-alert-route.js';
 import { sessionPublicationRoute } from './application/session-publication-route.js';
@@ -39,6 +40,7 @@ const certificationSessionRoutes = [
   juryCertificationSummariesRoute,
   sessionRoute,
   certificationCentersSessionSummariesRoute,
+  sessionForCertificationCenterRoute,
   sessionForSupervisingRoute,
   sessionLiveAlertRoute,
   sessionPublicationRoute,

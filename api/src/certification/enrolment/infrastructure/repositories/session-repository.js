@@ -130,7 +130,7 @@ export async function isSessionExistingByCertificationCenterId({
  * @param {string} params.description
  * @param {string} params.accessCode
  * @param {string} params.invigilatorPassword
- * @returns {Promise<void>}
+ * @returns {Promise<number>} the id of the created session
  */
 export async function create({
   userId,

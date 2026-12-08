@@ -45,7 +45,7 @@ describe('Certification | Session-management | Unit | Infrastructure | Serialize
       // then
       expect(json).to.deep.equal({
         data: {
-          type: 'session-for-certification-centers',
+          type: 'sessions',
           id: '123',
           attributes: {
             'certification-center-id': 456,

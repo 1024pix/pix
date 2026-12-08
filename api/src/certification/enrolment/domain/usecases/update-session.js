@@ -13,7 +13,7 @@ import { SessionAlreadyStartedError } from '../errors.js';
  * @param {string} params.date
  * @param {string} params.time
  * @param {string} params.examiner
- * @param {string} params.description
+ * @param {string | null} [params.description]
  * @param {SessionRepository} params.sessionRepository
  */
 export async function updateSession({

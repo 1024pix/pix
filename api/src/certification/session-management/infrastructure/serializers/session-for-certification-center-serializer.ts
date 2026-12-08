@@ -3,7 +3,7 @@ import type { SessionForCertificationCenter } from '../../domain/read-models/Ses
 export function serialize(session: SessionForCertificationCenter) {
   return {
     data: {
-      type: 'session-for-certification-centers',
+      type: 'sessions',
       id: String(session.id),
       attributes: {
         'certification-center-id': session.certificationCenterId,
