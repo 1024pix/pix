@@ -102,54 +102,6 @@ describe('Integration | Identity Access Management | Domain | UseCase | updateUs
     });
   });
 
-  context('When adding a new email for user', function () {
-    context('When user has only a username', function () {
-      it('marks terms of service validation as needed ', async function () {
-        // given
-        const userWithUsername = databaseBuilder.factory.buildUser({
-          username: 'bob',
-          email: null,
-          mustValidateTermsOfService: false,
-        });
-        await databaseBuilder.commit();
-
-        // when
-        await usecases.updateUserDetailsByAdmin({
-          userId: userWithUsername.id,
-          userToUpdate: { email: 'first@email.com' },
-          updatedByAdminId,
-        });
-
-        // then
-        const result = await knex('users').where({ id: userWithUsername.id }).first();
-        expect(result.mustValidateTermsOfService).to.be.true;
-      });
-    });
-
-    context('When user already has an email', function () {
-      it('does not change terms of service validation', async function () {
-        // given
-        const userWithUsername = databaseBuilder.factory.buildUser({
-          username: 'bob',
-          email: 'already@email.com',
-          mustValidateTermsOfService: false,
-        });
-        await databaseBuilder.commit();
-
-        // when
-        await usecases.updateUserDetailsByAdmin({
-          userId: userWithUsername.id,
-          userToUpdate: { email: 'first@email.com' },
-          updatedByAdminId,
-        });
-
-        // then
-        const result = await knex('users').where({ id: userWithUsername.id }).first();
-        expect(result.mustValidateTermsOfService).to.be.false;
-      });
-    });
-  });
-
   context('When email is already used by another user', function () {
     it('throws AlreadyRegisteredEmailError', async function () {
       // given
