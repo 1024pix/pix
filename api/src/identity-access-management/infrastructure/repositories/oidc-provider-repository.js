@@ -37,7 +37,7 @@ const OIDC_PROVIDERS_TABLE_NAME = 'oidc-providers';
  * @param {Object} dependencies
  * @returns {Promise<any[]>}
  */
-const create = async function (oidcProviderProperties) {
+const save = async function (oidcProviderProperties) {
   const knexConn = DomainTransaction.getConnection();
   try {
     const result = await knexConn(OIDC_PROVIDERS_TABLE_NAME).insert(oidcProviderProperties).returning('*');
@@ -59,7 +59,7 @@ const findAllOidcProviders = async function () {
   return result.map(_toDomain);
 };
 
-const oidcProviderRepository = { create, findAllOidcProviders };
+const oidcProviderRepository = { save, findAllOidcProviders };
 
 export { oidcProviderRepository };
 

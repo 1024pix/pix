@@ -93,5 +93,5 @@ export const importOidcProvider = withTransaction(async function ({
   const { clientSecret: _, ...propertiesWithoutClientSecret } = properties;
   const propertiesWithEncryptedClientSecret = { encryptedClientSecret, ...propertiesWithoutClientSecret };
 
-  await oidcProviderRepository.create(propertiesWithEncryptedClientSecret);
+  await oidcProviderRepository.save(propertiesWithEncryptedClientSecret);
 });
