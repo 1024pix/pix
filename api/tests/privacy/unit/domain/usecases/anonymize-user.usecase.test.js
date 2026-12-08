@@ -5,7 +5,7 @@ import { anonymizeUser } from '../../../../../src/privacy/domain/usecases/anonym
 import { UserAlreadyAnonymizedError } from '../../../../../src/shared/domain/errors.js';
 import { AnonymizeUserEvent } from '../../../../../src/shared/domain/events/AnonymizeUserEvent.js';
 import { AuditLoggingJob } from '../../../../../src/shared/domain/models/jobs/AuditLoggingJob.js';
-import { catchErr } from '../../../../tooling/test-utils/error.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Privacy | Domain | usecases | anonymize user', function () {
   let userRepository, eventJobPublisherService, auditLoggingJobRepository;
