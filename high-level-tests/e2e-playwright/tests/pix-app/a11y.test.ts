@@ -303,7 +303,6 @@ async function expectPageToBeAccessible(
   await page.setViewportSize(viewport);
   await page.goto(process.env.PIX_APP_URL + path);
   await expect(page).toHaveTitle(title, { timeout: 10_000 });
-  await page.waitForLoadState('domcontentloaded');
 
   const accessibilityScanResults = await new AxeBuilder({ page }).analyze();
 

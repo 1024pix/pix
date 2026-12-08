@@ -23,6 +23,7 @@ export default defineConfig({
     timezoneId: 'UTC',
     screenshot: isCI ? 'only-on-failure' : 'off',
     ignoreHTTPSErrors: true,
+    reducedMotion: 'reduce',
   },
 });
 
