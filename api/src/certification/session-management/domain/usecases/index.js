@@ -14,6 +14,7 @@ import * as certificationCpfCountryRepository from '../../../enrolment/infrastru
 import { createLiveAlert } from '../../../evaluation/domain/usecases/create-live-alert.js';
 import * as certificationEvaluationRepository from '../../../session-management/infrastructure/repositories/certification-evaluation-repository.js';
 import * as certificationCpfService from '../../../shared/domain/services/certification-cpf-service.js';
+import * as sessionCodeService from '../../../shared/domain/services/session-code-service.ts';
 import * as certificationAssessmentRepository from '../../../shared/infrastructure/repositories/certification-assessment-repository.js';
 import * as certificationCenterRepository from '../../../shared/infrastructure/repositories/certification-center-repository.js';
 import * as certificationChallengeLiveAlertRepository from '../../../shared/infrastructure/repositories/certification-challenge-live-alert-repository.js';
@@ -55,6 +56,7 @@ import { cancel } from './cancel.js';
 import { clearCompanionAlert } from './clear-companion-alert.js';
 import { commentSessionAsJury } from './comment-session-as-jury.js';
 import { correctCandidateIdentityInCertificationCourse } from './correct-candidate-identity-in-certification-course.ts';
+import { createSession } from './create-session.ts';
 import { deleteCertificationIssueReport } from './delete-certification-issue-report.js';
 import { deleteSessionJuryComment } from './delete-session-jury-comment.js';
 import { dismissLiveAlert } from './dismiss-live-alert.js';
@@ -231,6 +233,7 @@ const dependencies = {
   versionApi,
   userRepository,
   sessionRepository,
+  sessionCodeService,
   certificationResultAdapter,
 };
 
@@ -242,6 +245,7 @@ const usecasesWithoutInjectedDependencies = {
   commentSessionAsJury,
   correctCandidateIdentityInCertificationCourse,
   createCertificationChallengeLiveAlert: createLiveAlert,
+  createSession,
   deleteCertificationIssueReport,
   deleteSessionJuryComment,
   dismissLiveAlert,

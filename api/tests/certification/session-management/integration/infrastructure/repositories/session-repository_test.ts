@@ -17,6 +17,21 @@ import { domainBuilder } from '../../../../../tooling/domain-builder/domain-buil
 
 type CertificationCourseRow = { id: number; updatedAt: Date; abortReason: string | null; isRejectedForFraud: boolean };
 type AssessmentRow = { id: number; updatedAt: Date; state: string };
+type SessionRow = {
+  id: number;
+  createdBy: number;
+  certificationCenterId: number;
+  certificationCenter: string;
+  address: string;
+  room: string;
+  date: string;
+  time: string;
+  examiner: string;
+  description: string | null;
+  accessCode: string;
+  invigilatorPassword: string;
+  version: number;
+};
 
 const knexConn = knex as Knex;
 // domainBuilder.certification is inferred as `any` (builders import the domainBuilder index: circular inference).
@@ -202,6 +217,66 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
         id: otherAssessment.id,
         updatedAt: oldDate,
         state: CERTIFICATION_ASSESSMENT_STATES.STARTED,
+      });
+    });
+  });
+
+  describe('#create', function () {
+    it('should insert the session with the certification center name and return its id', async function () {
+      // given
+      const userId = databaseBuilder.factory.buildUser().id;
+      const certificationCenterId = databaseBuilder.factory.buildCertificationCenter({ name: 'Mon centre stylé' }).id;
+      databaseBuilder.factory.buildCertificationCenter({ name: 'Un autre centre' });
+      await databaseBuilder.commit();
+
+      // when
+      const sessionId = await sessionRepository.create({
+        userId,
+        certificationCenterId,
+        address: '1 rue des lauriers',
+        room: '2B',
+        date: '2021-01-01',
+        time: '14:00',
+        examiner: 'Louise',
+        description: 'coucou',
+        accessCode: 'BCDF23',
+        invigilatorPassword: 'INVIGI',
+        version: AlgorithmEngineVersion.V3,
+      });
+
+      // then
+      const sessionRow = await knexConn<SessionRow>('sessions')
+        .select(
+          'id',
+          'createdBy',
+          'certificationCenterId',
+          'certificationCenter',
+          'address',
+          'room',
+          'date',
+          'time',
+          'examiner',
+          'description',
+          'accessCode',
+          'invigilatorPassword',
+          'version',
+        )
+        .where({ id: sessionId })
+        .first();
+      expect(sessionRow).to.deep.equal({
+        id: sessionId,
+        createdBy: userId,
+        certificationCenterId,
+        certificationCenter: 'Mon centre stylé',
+        address: '1 rue des lauriers',
+        room: '2B',
+        date: '2021-01-01',
+        time: '14:00:00',
+        examiner: 'Louise',
+        description: 'coucou',
+        accessCode: 'BCDF23',
+        invigilatorPassword: 'INVIGI',
+        version: AlgorithmEngineVersion.V3,
       });
     });
   });

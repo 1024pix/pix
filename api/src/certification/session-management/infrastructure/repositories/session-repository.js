@@ -89,6 +89,54 @@ export async function save({ session }) {
   });
 }
 
+/**
+ * @param {object} params
+ * @param {number} params.userId
+ * @param {number} params.certificationCenterId
+ * @param {string} params.address
+ * @param {string} params.room
+ * @param {string} params.date
+ * @param {string} params.time
+ * @param {string} params.examiner
+ * @param {string | null} [params.description]
+ * @param {string} params.accessCode
+ * @param {string} params.invigilatorPassword
+ * @param {number} params.version
+ * @returns {Promise<number>}
+ */
+export async function create({
+  userId,
+  certificationCenterId,
+  address,
+  room,
+  date,
+  time,
+  examiner,
+  description,
+  accessCode,
+  invigilatorPassword,
+  version,
+}) {
+  const knexConn = DomainTransaction.getConnection();
+  const [{ id }] = await knexConn('sessions')
+    .insert({
+      createdBy: userId,
+      certificationCenterId,
+      certificationCenter: knexConn('certification-centers').select('name').where({ id: certificationCenterId }),
+      address,
+      room,
+      date,
+      time,
+      examiner,
+      description,
+      accessCode,
+      invigilatorPassword,
+      version,
+    })
+    .returning('id');
+  return id;
+}
+
 export async function saveCertification({ certificationCourse }) {
   const knexConn = DomainTransaction.getConnection();
   await knexConn('certification-courses')

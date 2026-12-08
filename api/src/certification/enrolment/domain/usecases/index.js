@@ -29,7 +29,6 @@ import * as temporarySessionsStorageForMassImportService from '../services/tempo
 import * as sessionValidator from '../validators/session-validator.js';
 import { addCandidateToSession } from './add-candidate-to-session.js';
 import { candidateHasSeenCertificationInstructions } from './candidate-has-seen-certification-instructions.js';
-import { createSession } from './create-session.js';
 import { createSessions } from './create-sessions.js';
 import { deleteSession } from './delete-session.js';
 import { deleteUnlinkedCertificationCandidate } from './delete-unlinked-certification-candidate.js';
@@ -148,7 +147,6 @@ const dependencies = {
 const usecasesWithoutInjectedDependencies = {
   addCandidateToSession,
   candidateHasSeenCertificationInstructions,
-  createSession,
   createSessions,
   deleteSession,
   deleteUnlinkedCertificationCandidate,
