@@ -27,7 +27,10 @@
     border: solid 3px var(--pix-primary-700);
   }
 
-  &:hover, &:focus, &:active, &:focus-visible {
+  &:hover,
+  &:focus,
+  &:active,
+  &:focus-visible {
     background-color: transparent;
 
     .fake-button {

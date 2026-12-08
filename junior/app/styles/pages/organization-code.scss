@@ -8,7 +8,9 @@
   margin-top: 2rem;
   margin-left: 3rem;
 
-  p, label, a {
+  p,
+  label,
+  a {
     width: fit-content;
   }
 
@@ -66,7 +68,7 @@
       border-color: transparent var(--pix-secondary-500);
       border-style: solid;
       border-width: 0 0 15px 25px;
-      content: "";
+      content: '';
     }
   }
 
@@ -77,7 +79,6 @@
     padding: 16px 40px;
     font-size: 1.125rem;
   }
-
 
   .logos {
     display: flex;
@@ -104,4 +105,3 @@
     }
   }
 }
-
