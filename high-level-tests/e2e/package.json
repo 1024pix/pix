@@ -1,6 +1,8 @@
 {
-  "name": "pix-e2e",
-  "version": "2.560.2",
+  "name": "e2e-playwright",
+  "version": "1.445.2",
+  "type": "module",
+  "private": true,
   "description": "Permet d'exécuter des tests de bout en bout sur la plateforme Pix",
   "homepage": "https://github.com/1024pix/pix#readme",
   "author": "GIP Pix",
@@ -9,37 +11,57 @@
     "type": "git",
     "url": "https://github.com/1024pix/pix"
   },
+  "engines": {
+    "node": "^26.14.0"
+  },
   "scripts": {
+    "codegen": "playwright codegen",
+    "test:base": "rm -rf ./.auth/*",
+    "test": "npm run test:base && playwright test",
+    "test:snapshot": "npm run test:base && UPDATE_SNAPSHOTS=true playwright test --grep @snapshot",
+    "test:ui": "npm run test:base && playwright test --ui",
+    "test:prescription": "npm run test:base && playwright test --config playwright.config.prescription.ts",
+    "test:prescription:ui": "npm run test:base && playwright test --config playwright.config.prescription.ts --ui",
+    "test:certif": "npm run test:base && playwright test --config playwright.config.certif.ts",
+    "test:certif:testref": "npm run test:base && ts-node scripts/recette-certif/run-by-test-ref.ts",
+    "test:certif:snapshot": "npm run test:base && UPDATE_SNAPSHOTS=true playwright test --config playwright.config.certif.ts --grep @snapshot",
+    "test:certif:snapshot:testref": "npm run test:base && ts-node scripts/recette-certif/run-by-test-ref.ts --snapshot",
+    "test:certif:ui": "npm run test:base && playwright test --config playwright.config.certif.ts --ui",
+    "test:certif:snapshot:ui": "npm run test:base && UPDATE_SNAPSHOTS=true playwright test --config playwright.config.certif.ts --ui",
     "lint": "eslint .",
-    "cy:open": "npm run db:initialize && cypress open",
-    "cy:open:local": "DATABASE_URL=postgresql://postgres@localhost/pix_test npm run cy:open",
-    "cy:run": "npm run db:initialize && cypress run --browser=chrome && exit",
-    "cy:run:ci:app": "npx cypress run --spec \"cypress/integration/pix-app/**/*.feature\" --browser=/usr/local/bin/google-chrome --reporter junit --reporter-options 'mochaFile=/home/circleci/test-results/cypress-[hash].xml' && exit",
-    "cy:run:local": "DATABASE_URL=postgresql://postgres@localhost/pix_test npm run cy:run",
-    "cy:test": "run-p start:api start:mon-pix cy:run",
-    "cy:test:local": "DATABASE_URL=postgresql://postgres@localhost/pix_test run-p start:api start:mon-pix cy:run",
-    "cy:test:open": "run-p start:api start:mon-pix cy:open",
-    "cy:test:open:local": "DATABASE_URL=postgresql://postgres@localhost/pix_test run-p start:api start:mon-pix cy:open",
-    "db:empty": "cd ../../api && npm run db:empty",
-    "db:initialize": "cd ../../api && npm run db:prepare",
-    "start:api": "cd ../../api && DATABASE_URL=postgresql://postgres@localhost/pix_test E2E_TESTS=true npm run start:watch",
-    "start:mon-pix": "cd ../../mon-pix && npm start",
-    "test:ci:app": "npx wait-on http://localhost:3000/api http://localhost:4200 && npm run cy:run:ci:app"
+    "lint:fix": "eslint . --fix",
+    "tsc": "tsc -b"
   },
   "devDependencies": {
-    "@badeball/cypress-cucumber-preprocessor": "23.2.1",
-    "@cypress/browserify-preprocessor": "3.0.2",
-    "@testing-library/cypress": "10.0.1",
-    "cypress": "13.17.0",
-    "cypress-on-fix": "1.1.0",
-    "eslint": "10.14.0",
-    "eslint-plugin-cypress": "7.0.4",
-    "npm-run-all2": "9.0.4"
+    "@1024pix/eslint-plugin": "3.1.3",
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.1",
+    "@types/jsonwebtoken": "9.0.10",
+    "@types/node": "26.6.11",
+    "@types/pngjs": "6.0.5",
+    "baseline-browser-mapping": "2.11.41",
+    "dotenv": "18.0.10",
+    "eslint": "10.16.0",
+    "eslint-config-prettier": "10.1.9",
+    "eslint-plugin-prettier": "5.5.7",
+    "globals": "17.15.0",
+    "jsonwebtoken": "9.0.3",
+    "knex": "3.3.0",
+    "ms": "2.1.3",
+    "pdf-parse": "2.4.5",
+    "pg": "8.23.1",
+    "pixelmatch": "8.0.0",
+    "pngjs": "7.0.0",
+    "ts-node": "10.9.2",
+    "tsx": "4.23.15",
+    "typescript-eslint": "8.74.0",
+    "zod": "4.6.7"
   },
   "dependencies": {
-    "jsonwebtoken": "9.0.3"
+    "csv-parse": "7.0.3"
   },
   "overrides": {
-    "flatted": "3.4.4"
+    "eslint": "$eslint",
+    "flatted": "3.5.1"
   }
 }

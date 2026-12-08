@@ -2,7 +2,10 @@
 
 # Possible configuration secrets and personal data
 *.json
+!high-level-tests/e2e/snapshots/**/*.json
 *.csv
+!high-level-tests/e2e/data/**/*.csv
+!high-level-tests/e2e/tests/recette-certif/**/*.csv
 *.BAK
 
 # compiled output
@@ -62,11 +65,6 @@ api/.vscode
 bower.json.ember-try
 package.json.ember-try
 
-# cypress
-high-level-tests/e2e/cypress/screenshots/*
-high-level-tests/e2e/cypress/screenshots
-high-level-tests/e2e/cypress/videos/*
-high-level-tests/e2e/cypress/videos
 
 # Heap files
 *.heapsnapshot

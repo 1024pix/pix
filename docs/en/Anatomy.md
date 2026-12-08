@@ -15,7 +15,6 @@ pix                      → Platform sources
     └ adr                → ADR registry (Architecture Decision Records)
     └ assets             → Images used in the documentation
  └ high-level-tests      → Very high-level tests directory
-    └ e2e                → Functional tests with Cypress.js
     └ load-testing       → Load and performance tests Artillery.io
  └ mon-pix               → Pix App application sources
  └ node_modules          → (generated) Dependencies for general NPM scripts and tasks
@@ -38,11 +37,9 @@ pix                      → Platform sources
  └ scalingo.json         → Scalingo Review Apps configuration file
 ```
 
-
 ## Anatomy of an Ember application
 
 See [Ember official documentation](https://guides.emberjs.com/release/getting-started/anatomy-of-an-ember-app/)
-
 
 ## Anatomy of the Pix API application
 

@@ -50,9 +50,6 @@ parameters:
   run-e2e-playwright:
     type: boolean
     default: false
-  run-e2e-cypress:
-    type: boolean
-    default: false
 
 executors:
   node-docker:
@@ -230,24 +227,6 @@ commands:
           paths:
             - ~/.npm
 
-  npm_install_cypress_with_cache:
-    parameters:
-      cache_key:
-        type: string
-    steps:
-      - run: cat package*.json > cachekey
-      - restore_cache:
-          keys:
-            - v8-<<parameters.cache_key>>-npm-{{ checksum "cachekey" }}
-      - run:
-          command: npm ci
-          max_time: 10m
-      - run: npx cypress install
-      - save_cache:
-          key: v8-<<parameters.cache_key>>-npm-{{ checksum "cachekey" }}
-          paths:
-            - ~/.npm
-
   frontend_build:
     parameters:
       app_name:
@@ -397,10 +376,6 @@ workflows:
           requires:
             - mon_pix_install
       - mon_pix_test:
-          requires:
-            - mon_pix_install
-      - e2e_test_mon_pix:
-          context: pix-cypress-secrets
           requires:
             - mon_pix_install
 
@@ -1015,114 +990,13 @@ jobs:
           app_name: junior
 
   # ---------------------------------------------------------------------------
-  # E2E (Cypress)
-  # ---------------------------------------------------------------------------
-
-  e2e_test_mon_pix:
-    executor:
-      name: node-browsers-redis-postgres-docker
-    working_directory: ~/pix/high-level-tests/e2e
-    steps:
-      - run:
-          name: Skip if not needed
-          command: |
-            if [[ "$CIRCLE_BRANCH" != "dev" ]] && [[ "<< pipeline.parameters.run-mon-pix >>" == "false" ]] && [[ "<< pipeline.parameters.run-api >>" == "false" ]] && [[ "<< pipeline.parameters.run-e2e-cypress >>" == "false" ]]; then
-              circleci step halt
-            fi
-      - install_chrome:
-          # Chrome >= 158 rejects Storage.clearDataForOrigin({ origin: '*' }) sent by
-          # Cypress < 15.21.2 ("* is not a valid URL"). Pin Chrome until Cypress is upgraded.
-          # See https://github.com/cypress-io/cypress/issues/35195
-          version: 157.0.8103.78
-      - run:
-          name: Manual safety start of X11 server
-          command: |
-            set +e
-            Xvfb :99 -screen 0 1280x1024x24 2>/dev/null
-            if [ $? -eq 0 ]; then
-              echo "Xvfb started successfully"
-            else
-              echo "Xvfb is already running"
-            fi
-          background: true
-      - attach_workspace:
-          at: ~/pix
-      - npm_install_cypress_with_cache:
-          cache_key: e2e
-      - run:
-          name: Lint
-          command: npm run lint
-      - run:
-          working_directory: ~/pix/api
-          command: cat package*.json > cachekey
-      - restore_cache:
-          keys:
-            - v8-api-npm-{{ checksum "~/pix/api/cachekey" }}
-      - run:
-          name: Install Pix API
-          working_directory: ~/pix/api
-          command: npm ci
-          max_time: 10m
-      - run:
-          name: Prepare database
-          working_directory: ~/pix/api
-          environment:
-            DATABASE_URL: 'postgres://circleci@localhost:5432/circleci'
-            JOBS_DATABASE_URL: 'postgres://circleci@localhost:5432/circleci'
-          command: npm run db:prepare
-      - run:
-          name: Refresh cache
-          environment:
-            DATABASE_URL: 'postgres://circleci@localhost:5432/circleci'
-          working_directory: ~/pix/api
-          command: npm run cache:refresh
-      - run:
-          name: Prepare datamart
-          command: npm run datamart:prepare
-          working_directory: ~/pix/api
-          environment:
-            DATAMART_DATABASE_URL: postgres://circleci@localhost:5432/circleci_datamart
-      - run:
-          name: Start Pix API
-          working_directory: ~/pix/api
-          environment:
-            DATABASE_URL: 'postgres://circleci@localhost:5432/circleci'
-            JOBS_DATABASE_URL: 'postgres://circleci@localhost:5432/circleci'
-            DATAMART_DATABASE_URL: postgres://circleci@localhost:5432/circleci_datamart
-            REDIS_URL: 'redis://localhost:6379'
-            E2E_TESTS: 'true'
-            START_JOB_IN_WEB_PROCESS: 'true'
-            AUTH_SECRET: 'the-password-must-be-at-least-32-characters-long'
-            AUTONOMOUS_COURSES_ORGANIZATION_ID: '777'
-            LOG_ENABLED: 'true'
-            LOG_LEVEL: 'trace'
-            REDIRECTION_URL_SECRET: 'secret'
-          background: true
-          command: npm start
-      - run:
-          name: Start Pix App
-          working_directory: ~/pix/mon-pix
-          command: npx vite preview
-          background: true
-      - run:
-          name: Run tests
-          environment:
-            DATABASE_URL: 'postgres://circleci@localhost:5432/circleci'
-            JOBS_DATABASE_URL: 'postgres://circleci@localhost:5432/circleci'
-            AUTH_SECRET: 'the-password-must-be-at-least-32-characters-long'
-          command: npm run test:ci:app
-          max_time: 15m
-      - store_test_results:
-          path: /home/circleci/test-results
-
-  # ---------------------------------------------------------------------------
   # E2E (Playwright)
   # ---------------------------------------------------------------------------
 
   e2e_playwright_test:
     executor:
       name: playwright-executor-medium
-    working_directory: ~/pix/high-level-tests/e2e-playwright
+    working_directory: ~/pix/high-level-tests/e2e
     parallelism: 4
     steps:
       - attach_workspace:
@@ -1236,7 +1110,7 @@ jobs:
   e2e_playwright_test_recette_certif:
     executor:
       name: playwright-executor-large
-    working_directory: ~/pix/high-level-tests/e2e-playwright
+    working_directory: ~/pix/high-level-tests/e2e
     parallelism: 2
     steps:
       - attach_workspace:
@@ -1245,7 +1119,7 @@ jobs:
           name: Skip if no change impacts certification
           # runs if changed-files.txt is missing; root files ([^/]+) are always relevant
           command: |
-            if [[ -f ~/pix/changed-files.txt ]] && ! grep -qE '^(api|mon-pix|certif|admin|high-level-tests/e2e-playwright|\.circleci)/|^[^/]+$' ~/pix/changed-files.txt; then
+            if [[ -f ~/pix/changed-files.txt ]] && ! grep -qE '^(api|mon-pix|certif|admin|high-level-tests/e2e|\.circleci)/|^[^/]+$' ~/pix/changed-files.txt; then
               echo "No change impacting certification, skipping"
               circleci step halt
             fi

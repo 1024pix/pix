@@ -1,159 +1,138 @@
-## Cypress
+# e2e tests
 
-Cypress est un framework de test end to end (back-end + front-end).
-Il est utilisé ici pour les tests de non-régression sur les chemins fonctionnels entiers.
+## Installation
 
-### Je veux lancer les tests rapidement, comment faire ?
-
-Si tu es sous Linux et que tu a `docker`, alors le plus simple est de lancer a la racine.
-
-    ./scripts/tests-e2e
-
-Pour lancer une session interactive de débugage avec cypress (avec forward de X11):
-
-    ./scripts/tests-e2e open
-
-Si tu n'aimes pas les scripts qui font tout, suit le reste de la procédure.
-
-### Installer un navigateur
-
-Installer Chrome
-
-**Note**
-
-Toutes les versions de Chrome sont supportées à partir de la [version 64 (2018)](https://docs.cypress.io/guides/guides/launching-browsers.html#Chrome-Browsers)
-
-Cypress supporte [d'autres navigateurs](https://docs.cypress.io/guides/guides/cross-browser-testing.html#Continuous-Integration-Strategies):
-
-- Chromium
-- Firefox
-- Edge
-
-Cependant, la suite de test Pix étant lancée dans la CI sur Chrome, il est suggéré de l'exécuter en local sur Chrome pour des résultats déterministes.
-
-### Installer Cypress
-
-Installer le module npm cypress
-
-```
-cd high-level-tests/e2e
-npm ci
-npx cypress install
-```
-
-Le téléchargment prend quelques minutes
-
-```
-╰─$ npx cypress install                                                                                                                            1 ↵
-Installing Cypress (version: 4.6.0)
-
-  ⠋  Downloading Cypress      14% 119s
-     Unzipping Cypress
-     Finishing Installation
-```
-
-**Note**
-
-Le module npm est un simple [wrapper](https://docs.cypress.io/guides/getting-started/installing-cypress.html#Installing) autour de Cypress, qui permet de gérer de fixer la version et de simplifier l'intégration avec une CI.
-
-L'installation proprement dite est effectuée par `npx cypress install` dans un dossier hors du repository (ex. [/.cache/Cypress](https://docs.cypress.io/guides/getting-started/installing-cypress.html#Binary-cache) pour Linux)
-
-### Exécuter les tests
-
-#### Démarrer l'environnement à tester
-
-Pour lancer Cypress sur une plateforme complète, il faut lancer
-
-- [x] un cache applicatif branché sur le Airtable minimal de Cypress,
-- [x] une base de données Postgres,
-- [x] l'API sur ladite base de données,
-- [x] le front connecté à ladite API.
-
-Pour les détails, voir [section dédiée](../INSTALLATION.md#L42-L42) du guide d'installation Pix
-
-##### Configurer le cache applicatif pour les tests
-
-- Dans `~/api/.env`, renseignez/décommentez les variables `LCMS_API_URL` et `LCMS_API_KEY`. Si vous ne possédez pas ces clefs, je vous invite à demander de l'aide à quelqu'un.
-
-- Nettoyez le cache Redis grâce aux commandes suivantes pour que les données du Airtable minimal soient récupérées au lancement des tests :
+Installer les dépendances et le browser utilisé par Playwright.
 
 ```bash
-> redis-cli
-> FLUSHDB
+npm ci
+npx playwright install --with-deps chromium
 ```
 
-#### Lancer les tests dans Cypress
+> [!NOTE]
+> Important : Quand les tests e2e sont exécutés, ils démarrent automatiquement le serveur API et les fronts web.
+> Couper vos serveurs locaux afin de ne pas avoir de conflit de port.
 
-###### Choisir les tests à lancer
+## Pré-requis
 
-La tâche `cy:open` ouvre un navigateur où il est possible de:
+- Démarrer les conteneurs Docker Pix au préalable : `docker compose up` (à la racine du monorepo)
+- Copier le fichier `sample.env.e2e` dans le dossier `e2e-playwright` sous le nom `.env.e2e`
+- Renseigner les variables d'environnement `LCMS_API_KEY` et `LCMS_API_URL` (NINA)
+- Installer les dépendances de l'API et des front
 
-- lancer tout ou partie des tests
-- consulter le résultat d'exécution
-- afficher les étapes intermédiaires à des fins d'analyse
+## Exécuter en mode Headless
 
-Syntaxe:
-
-- avec une connexion à la BDD par défaut `postgres@localhost/pix_test`
-
-```
-npm run cy:open:local
-```
-
-- avec une connexion à la BDD modifiable (ex: sur l'instance `pix_test`)
-
-```
-DATABASE_URL=postgresql://postgres@localhost/pix_test npm run cy:open
+```bash
+npm run test
 ```
 
-Les étapes intermédiaires ne sont pas visualisables par défaut, pour ne pas consommer de la place sur la CI.
-C'est ce qu'indique le message : `The snapshot is missing. Displaying current state of the DOM.`
+## Exécuter en mode UI
 
-Pour les visualiser en local, à des fins d'analyse, modifier `cypress.json` pour passer la variable `"numTestsKeptInMemory"` de 0 à 1
-
-```
-  "numTestsKeptInMemory": 1,
+```bash
+npm run test:ui
 ```
 
-Attention: ne pas committer ces modifications
+## Lancer l'enregistreur d'action
 
-##### Lancer l'intégralité des tests
+Pour faciliter l'écriture des tests, Playwright propose un utilitaire pour logger les actions utilisateur et générer un scénario :
 
-La tâche `cy:run`
-
-- lance l'intégralité des tests dans un navigateur
-- affiche le résultat dans la ligne de commande
-
-Note: le navigateur n'est pas headless, les fenêtres seront ouvertes et fermées automatiquement
-
-Syntaxe:
-
-- avec une connexion à la BDD par défaut `postgres@localhost/pix_test`
-
-```
-npm run cy:run:local
+```bash
+npx playwright codegen
 ```
 
-- avec une connexion à la BDD modifiable (ex: sur l'instance `pix_test`)
+## Concernant cette suite de tests
 
+### Données
+
+Les tests de cette suite sont exécutés sans nettoyage post-exécution de la base de données.
+Pour chaque test, il faut adopter alors une des approches suivantes :
+
+- Le test comprend la réalisation de l'ensemble des actions permettant de créer les données suffisantes pour ce qu'on souhaite tester
+  sans reposer sur les données d'autres tests.
+- Si ça rend le test trop lent, envisager des écritures directement en BDD, mais alors interdiction de fixer les IDs des entités insérées !
+
+**IMPORTANT**: Ne pas se baser sur les données créées par un test voisin !
+
+### Parallélisme
+
+Si les conditions dans la section du dessus sont respectées, les tests devraient a priori pouvoir être exécutés parallèlement.
+Il existe cependant des tests qu'on souhaite exécuter de façon séquentielle.
+En local, Playwright est configuré sur 1 worker : de fait, l'exécution séquentielle de tous les tests est forcée.
+Sur la CI en revanche, nous retrouvons deux jobs pour l'exécution des tests Playwright, qui grosso modo font ceci :
+
+```shell
+#cmd1, parallélisme activé
+npx playwright test --grep-invert @runSerially --shard=1/3
+
+#cmd2, exécution séquentielle
+npx playwright test --grep @runSerially --workers=1
 ```
-DATABASE_URL=postgresql://postgres@localhost/pix_test npm run cy:run
+
+Si vous souhaitez que votre test soit exécuté séquentiellement, ajoutez le tag `@runSerially` dans le nom de votre test comme ceci :
+
+```js
+test('[@runSerially] this test needs to be run serially', async () => {
+  /* test code */
+});
 ```
 
-### Écrire les tests
+On invite également à documenter la raison pour laquelle le tag a été apposé. Pour ce faire :
 
-#### Tests standard
-
-On utilise
-[cypress-cucumber-preprocessor](https://github.com/TheBrainFamily/cypress-cucumber-preprocessor)
-pour pouvoir écrire les tests sous la forme de scénarios Cucumber (en langage
-"Gherkin").
-
-Pour connaître la liste des mots-clés utilisables, exécuter la commande :
-
-```
-npx cucumber-js --i18n-keywords fr
+```js
+test('[@runSerially] this test needs to be run serially', async ({}, testInfo) => {
+  testInfo.annotations.push({
+    type: 'tag',
+    description: `@snapshot - <insert explanation on why tag in necessary>`,
+  });
+  /* test code */
+});
 ```
 
-La plupart des fonctions natives du navigateur sont accessibles, par exemple l'accès au storage avec `window.localStorage.setItem`
-[Exemple d'utilisation](http://github.com/1024pix/pix/blob/858179613343e238e0f9776374ba4875b688194f/high-level-tests/e2e/cypress/support/commands.js#L5-L5)
+### Snapshot testing
+
+Certains tests sont des tests de snapshot, c'est-à-dire que, sur la base d'un jeu de données de référence (le snapshot), ils s'exécutent
+et font des assertions.
+Dans notre cas, ces tests doivent donc pouvoir ou bien jouer le scénario pour écrire le snapshot, ou bien jouer le scénario avec des assertions sur le contenu du snapshot.
+
+Si vous souhaitez faire un test de snapshot :
+
+- Utilisez le SnapshotHandler (intégré aux fixtures) pour gérer la construction, la sauvegarde et/ou l'évaluation du snapshot
+- Ajoutez le tag `@snapshot` avec une annotation pour documenter. On peut notamment documenter les raisons valides pour lesquelles un snapshot
+  produirait tout à coup un test rouge
+
+```js
+test('[@snapshot] this is a snapshot test', async ({ snapshotHandler }, testInfo) => {
+  testInfo.annotations.push({
+    type: 'tag',
+    description: `@snapshot - <insert explanation on why snapshot could produce a red test>`,
+  });
+  /* some code */
+  snapshotHandler.push('a label to explain the value i am expecting', 123);
+  /* some more code */
+  await snapshotHandler.expectOrRecord('my-snapshot-filename.json');
+});
+```
+
+Ainsi, le test est exécuté dans un mode ou l'autre en fonction d'une variable d'env :
+
+```shell
+# enregistrement de snapshot
+npm run test:snapshot
+
+# vérification du snapshot
+npx playwright test --grep @snapshot
+```
+
+_Remarques :_
+
+- Les snapshots doivent être générés en local, la CI ne doit faire que de la vérification de snapshot
+- Pensez à forcer l'ajout du snapshot via git si votre snapshot est un .json (cette extension de fichier est dans le .gitignore du dépôt).
+  Utilisez `git add -f mon.json`
+
+### Enregistrement de fichiers .har
+
+Pour faire un dump des fichiers .har sur la base de l'exécution des tests, ajoutez la variable d'env. :
+
+```shell
+RECORD_HAR=true npx playwright test
+```
