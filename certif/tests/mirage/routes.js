@@ -53,7 +53,7 @@ export default function routes() {
     return schema.sessionManagements.find(sessionId);
   });
 
-  this.get('/sessions/:id/for-certification-center', function (schema, request) {
+  this.get('/sessions/:id', function (schema, request) {
     const sessionId = request.params.id;
 
     return schema.sessions.find(sessionId);
@@ -63,7 +63,7 @@ export default function routes() {
     return schema.members.all();
   });
 
-  this.patch('/sessions/:id/for-certification-center', function (schema, request) {
+  this.patch('/sessions/:id', function (schema, request) {
     const sessionId = request.params.id;
     const session = schema.sessions.find(sessionId);
     const requestBody = JSON.parse(request.requestBody);
