@@ -108,8 +108,7 @@ describe('Deprecated | Integration | Domain | UseCase | get-current-user', funct
         // given
         const versionAt = new Date('2024-06-01');
 
-        // inconsistent data to highlight the fact that cgu and mustValidateTermsOfService are no longer the source of truth
-        const user = databaseBuilder.factory.buildUser({ cgu: false, mustValidateTermsOfService: true });
+        const user = databaseBuilder.factory.buildUser();
 
         const documentVersion = databaseBuilder.factory.buildLegalDocumentVersion({
           service: 'pix-app',
@@ -128,8 +127,6 @@ describe('Deprecated | Integration | Domain | UseCase | get-current-user', funct
 
         // then
         expect(currentUser).to.deep.include({
-          cgu: true,
-          mustValidateTermsOfService: false,
           pixAppTermsOfServiceStatus: 'accepted',
           pixAppTermsOfServiceDocumentPath: 'pix-app-tos-2024-06-01',
         });
@@ -141,8 +138,7 @@ describe('Deprecated | Integration | Domain | UseCase | get-current-user', funct
         // given
         const versionAt = new Date('2024-06-01');
 
-        // inconsistent data to highlight the fact that cgu and mustValidateTermsOfService are no longer the source of truth
-        const user = databaseBuilder.factory.buildUser({ cgu: true, mustValidateTermsOfService: false });
+        const user = databaseBuilder.factory.buildUser();
 
         databaseBuilder.factory.buildLegalDocumentVersion({
           service: 'pix-app',
@@ -156,8 +152,6 @@ describe('Deprecated | Integration | Domain | UseCase | get-current-user', funct
 
         // then
         expect(currentUser).to.deep.include({
-          cgu: false,
-          mustValidateTermsOfService: true,
           pixAppTermsOfServiceStatus: 'requested',
           pixAppTermsOfServiceDocumentPath: 'pix-app-tos-2024-06-01',
         });
