@@ -5,7 +5,7 @@ import { EmailFactory } from '../../../../shared/mail/domain/models/EmailFactory
 import { mailer } from '../../../../shared/mail/infrastructure/services/mailer.js';
 import type { Dependencies } from './index.js';
 
-const findUsersWithParticipationToRemind = async function ({
+const sendParticipationReminderEmails = async function ({
   participationReminderRepository,
   emailRepository,
 }: Dependencies): Promise<void> {
@@ -44,4 +44,4 @@ const findUsersWithParticipationToRemind = async function ({
   }
 };
 
-export { findUsersWithParticipationToRemind };
+export { sendParticipationReminderEmails };

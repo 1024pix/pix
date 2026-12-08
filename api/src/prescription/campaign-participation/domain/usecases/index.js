@@ -97,7 +97,6 @@ import { findCampaignParticipationsForUserManagement } from './find-campaign-par
 import { findPaginatedParticipationsForCampaignManagement } from './find-paginated-participations-for-campaign-management.js';
 import { findUserAnonymisedCampaignAssessments } from './find-user-anonymised-campaign-assessments.js';
 import { findUserCampaignParticipationOverviews } from './find-user-campaign-participation-overviews.js';
-import { findUsersWithParticipationToRemind } from './find-users-with-participation-to-remind.ts';
 import { getCampaignAssessmentParticipation } from './get-campaign-assessment-participation.js';
 import { getCampaignAssessmentParticipationResult } from './get-campaign-assessment-participation-result.js';
 import { getCampaignParticipationStatistics } from './get-campaign-participation-statistics.js';
@@ -110,6 +109,7 @@ import { getUserCampaignAssessmentResult } from './get-user-campaign-assessment-
 import { getUserCampaignParticipationToCampaign } from './get-user-campaign-participation-to-campaign.js';
 import { hasCampaignParticipations } from './has-campaign-participations.js';
 import { saveComputedCampaignParticipationResult } from './save-computed-campaign-participation-result.js';
+import { sendParticipationReminderEmails } from './send-participation-reminder-emails.ts';
 import { sendSharedParticipationResultsToPoleEmploi } from './send-shared-participation-results-to-pole-emploi.js';
 import { sendStartedParticipationResultsToPoleEmploi } from './send-started-participation-results-to-pole-emploi.js';
 import { shareCampaignResult } from './share-campaign-result.js';
@@ -125,7 +125,7 @@ const usecasesWithoutInjectedDependencies = {
   findPaginatedParticipationsForCampaignManagement,
   findUserAnonymisedCampaignAssessments,
   findUserCampaignParticipationOverviews,
-  findUsersWithParticipationToRemind,
+  sendParticipationReminderEmails,
   getCampaignAssessmentParticipationResult,
   getCampaignAssessmentParticipation,
   getCampaignParticipationsForOrganizationLearner,
