@@ -23,25 +23,46 @@ const sessionInfoPayload = Joi.object({
   },
 });
 
+const sessionPaths = ['/api/sessions/{sessionId}', '/api/sessions/{sessionId}/for-certification-center'];
+
 async function register(server) {
   server.route([
-    {
-      method: 'GET',
-      path: '/api/sessions/{sessionId}/for-certification-center',
-      options: {
-        pre: [{ method: authorization.verifySessionAuthorization, assign: 'authorizationCheck' }],
-        validate: {
-          params: Joi.object({ sessionId: identifiersType.sessionId }),
+    ...sessionPaths.flatMap((path) => [
+      {
+        method: 'GET',
+        path,
+        options: {
+          pre: [{ method: authorization.verifySessionAuthorization, assign: 'authorizationCheck' }],
+          validate: {
+            params: Joi.object({ sessionId: identifiersType.sessionId }),
+          },
+          handler: sessionForCertificationCenterController.get,
+          tags: ['api', 'sessions', 'session management'],
+          notes: [
+            '- **Cette route est restreinte aux utilisateurs authentifiés membres du centre de certification lié à la session**\n' +
+              '- Elle permet de récupérer la session pour son affichage dans PixCertif',
+          ],
         },
-        handler: sessionForCertificationCenterController.get,
-        tags: ['api', 'sessions', 'session management'],
-        notes: [
-          '- **Cette route est restreinte aux utilisateurs authentifiés membres du centre de certification lié à la session**\n' +
-            '- Elle permet de récupérer la session pour son affichage dans PixCertif\n' +
-            '- Route provisoire : remplacera GET /api/sessions/{sessionId}',
-        ],
       },
-    },
+      {
+        method: 'PATCH',
+        path,
+        options: {
+          pre: [{ method: authorization.verifySessionAuthorization, assign: 'authorizationCheck' }],
+          validate: {
+            options: { allowUnknown: true },
+            params: Joi.object({ sessionId: identifiersType.sessionId }),
+            payload: sessionInfoPayload,
+          },
+          handler: sessionForCertificationCenterController.update,
+          tags: ['api', 'sessions', 'session management'],
+          notes: [
+            '- **Cette route est restreinte aux utilisateurs authentifiés membres du centre de certification lié à la session**\n' +
+              '- Elle permet de modifier les informations de la session et renvoie la session pour son affichage dans PixCertif',
+          ],
+        },
+      },
+    ]),
     {
       method: 'POST',
       path: '/api/certification-centers/{certificationCenterId}/sessions',
@@ -61,27 +82,7 @@ async function register(server) {
         tags: ['api', 'certification-center', 'sessions'],
         notes: [
           '- **Cette route est restreinte aux utilisateurs authentifiés membres du centre de certification**\n' +
-            '- Elle permet de créer une session de certification et renvoie la session pour son affichage dans PixCertif\n' +
-            '- Route provisoire : remplacera POST /api/certification-centers/{certificationCenterId}/session',
-        ],
-      },
-    },
-    {
-      method: 'PATCH',
-      path: '/api/sessions/{sessionId}/for-certification-center',
-      options: {
-        pre: [{ method: authorization.verifySessionAuthorization, assign: 'authorizationCheck' }],
-        validate: {
-          options: { allowUnknown: true },
-          params: Joi.object({ sessionId: identifiersType.sessionId }),
-          payload: sessionInfoPayload,
-        },
-        handler: sessionForCertificationCenterController.update,
-        tags: ['api', 'sessions', 'session management'],
-        notes: [
-          '- **Cette route est restreinte aux utilisateurs authentifiés membres du centre de certification lié à la session**\n' +
-            '- Elle permet de modifier les informations de la session et renvoie la session pour son affichage dans PixCertif\n' +
-            '- Route provisoire : remplacera PATCH /api/sessions/{sessionId}',
+            '- Elle permet de créer une session de certification et renvoie la session pour son affichage dans PixCertif',
         ],
       },
     },
