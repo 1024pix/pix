@@ -8,7 +8,7 @@ import { buildCertificationSessionComplementaryCertification } from './build-cer
 import { buildJuryCertification } from './build-jury-certification.js';
 import { buildJuryCertificationSummary } from './build-jury-certification-summary.js';
 import { buildJurySessionCounters } from './build-jury-session-counters.js';
-import { buildSession } from './build-session.js';
+import { buildSession } from './build-session.ts';
 import { sessionAuthorizationInfoBuilder } from './build-session-authorization-info.js';
 import { buildSessionForCertificationCenter } from './build-session-for-certification-center.ts';
 import { sessionForSupervisingBuilder } from './build-session-for-supervising.js';

@@ -5,7 +5,7 @@ import type {
   CertificationCourse,
   CertificationCourseProps,
 } from '../../../../../../src/certification/session-management/domain/models/CertificationCourse.ts';
-import { Session } from '../../../../../../src/certification/session-management/domain/models/Session.js';
+import { Session } from '../../../../../../src/certification/session-management/domain/models/Session.ts';
 import * as sessionRepository from '../../../../../../src/certification/session-management/infrastructure/repositories/session-repository.js';
 import {
   ABORT_REASONS,

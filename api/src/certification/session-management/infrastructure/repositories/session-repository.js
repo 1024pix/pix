@@ -1,7 +1,7 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { batchUpdate } from '../../../../shared/infrastructure/utils/knex-utils.js';
 import { CertificationCourse } from '../../domain/models/CertificationCourse.ts';
-import { Session } from '../../domain/models/Session.js';
+import { Session } from '../../domain/models/Session.ts';
 
 export async function get({ id }) {
   const knexConn = DomainTransaction.getConnection();
