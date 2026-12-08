@@ -1,3 +1,5 @@
+import { createHash } from 'node:crypto';
+
 import { VALIDATION_ERRORS } from '../../../../shared/constants.js';
 import {
   CsvImportError,
@@ -40,7 +42,7 @@ class ImportOrganizationLearnerSet {
     this.#learners = [];
     this.#existingLearners = [];
 
-    this.#unicityKeys = new Set();
+    this.#unicityKeys = new Map();
     this.#errors = [];
     this.#constructorValidation();
 
@@ -222,13 +224,28 @@ class ImportOrganizationLearnerSet {
   #checkUnicityRule(learner) {
     const unicityLearnerValue = this.#getUnicityValue(learner);
     if (!this.#unicityKeys.has(unicityLearnerValue)) {
-      this.#unicityKeys.add(unicityLearnerValue);
+      this.#unicityKeys.set(unicityLearnerValue, this.#getLearnerDigest(learner));
       return null;
     } else {
+      if (this.#getLearnerDigest(learner) === this.#unicityKeys.get(unicityLearnerValue)) {
+        return null;
+      }
       return ModelValidationError.unicityError({
         key: this.#unicityColumns.join('-'),
       });
     }
+  }
+
+  // Keep a digest instead of the raw line so the lines can be garbage collected while streaming
+  #getLearnerDigest(learner) {
+    return createHash('sha1')
+      .update(
+        JSON.stringify(
+          learner,
+          this.#columnMapping.map(({ name }) => name),
+        ),
+      )
+      .digest('base64');
   }
 
   #getLearnerUnicityObject(learner) {
