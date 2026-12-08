@@ -3,7 +3,7 @@ import { LegalDocumentService } from '../models/LegalDocumentService.js';
 import { LegalDocumentType } from '../models/LegalDocumentType.js';
 
 const { TOS } = LegalDocumentType.VALUES;
-const { PIX_APP, PIX_CERTIF } = LegalDocumentService.VALUES;
+const { PIX_CERTIF } = LegalDocumentService.VALUES;
 
 /**
  * Accepts a legal document by user ID.
@@ -18,11 +18,6 @@ export const acceptLegalDocumentByUserId = withTransaction(
   async ({ userId, service, type, legalDocumentRepository, userAcceptanceRepository, userRepository, logger }) => {
     LegalDocumentType.assert(type);
     LegalDocumentService.assert(service);
-
-    // legacy document acceptance
-    if (type === TOS && service === PIX_APP) {
-      await userRepository.acceptLegacyPixAppTermsOfService(userId);
-    }
 
     // legacy document acceptance
     if (type === TOS && service === PIX_CERTIF) {
