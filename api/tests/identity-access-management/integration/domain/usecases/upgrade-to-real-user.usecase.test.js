@@ -21,7 +21,6 @@ describe('Integration | Identity Access Management | Domain | UseCase | upgradeT
       firstName: 'First',
       lastName: 'Last',
       email: 'first.last@example.net',
-      hasAcceptedLegalDocuments: true,
       locale: 'fr-FR',
     };
 
@@ -38,9 +37,7 @@ describe('Integration | Identity Access Management | Domain | UseCase | upgradeT
     expect(realUser).to.be.instanceOf(User);
     expect(realUser).to.include(userAttributes);
     expect(realUser.isAnonymous).to.be.false;
-    expect(realUser.lastTermsOfServiceValidatedAt).to.be.instanceOf(Date);
     expect(realUser.lastDataProtectionPolicySeenAt).to.be.instanceOf(Date);
-    expect(realUser.mustValidateTermsOfService).to.be.false;
 
     const authenticationMethod = await knex('authentication-methods').where({ userId: realUser.id }).first();
     expect(authenticationMethod.identityProvider).to.equal(NON_OIDC_IDENTITY_PROVIDERS.PIX.code);
@@ -66,7 +63,6 @@ describe('Integration | Identity Access Management | Domain | UseCase | upgradeT
           firstName: 'First',
           lastName: 'Last',
           email: 'first.last@example.net',
-          cgu: true,
           locale: 'fr-FR',
         },
         password: 'P@ssW0rd',
@@ -94,7 +90,6 @@ describe('Integration | Identity Access Management | Domain | UseCase | upgradeT
           firstName: 'First',
           lastName: 'Last',
           email: existingEmail,
-          hasAcceptedLegalDocuments: true,
           locale: 'fr-FR',
         },
         password: 'P@ssW0rd',

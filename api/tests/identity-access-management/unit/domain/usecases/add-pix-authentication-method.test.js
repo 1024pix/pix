@@ -95,7 +95,7 @@ describe('Unit | Identity Access Management | Domain | UseCase | add-pix-authent
     const email = 'newEmail@example.net';
     const generatedPassword = 'Pix12345';
     const hashedPassword = 'ABCDEF123';
-    const user = domainBuilder.buildUser({ cgu: true });
+    const user = domainBuilder.buildUser();
     domainBuilder.buildAuthenticationMethod.withGarAsIdentityProvider({ userId: user.id });
 
     passwordGeneratorService.generateComplexPassword.returns(generatedPassword);

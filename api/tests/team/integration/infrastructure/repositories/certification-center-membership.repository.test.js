@@ -823,17 +823,13 @@ describe('Integration | Team | Infrastructure | Repository | Certification Cente
         // then
         expect(result.id).to.equal(refererCertificationCenterMembership.id);
         expect(result.user).to.deepEqualInstanceOmitting(domainBuilder.buildUser({ ...user }), [
-          'cgu',
-          'hasAcceptedLegalDocuments',
           'pixCertifTermsOfServiceAccepted',
           'emailConfirmedAt',
           'knowledgeElements',
           'lastName',
-          'lastTermsOfServiceValidatedAt',
           'lastPixCertifTermsOfServiceValidatedAt',
           'hasSeenAssessmentInstructions',
           'hasSeenNewDashboardInfo',
-          'mustValidateTermsOfService',
           'lang',
           'locale',
           'isAnonymous',
