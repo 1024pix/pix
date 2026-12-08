@@ -3,9 +3,9 @@ import { expect } from 'chai';
 import { usecases } from '../../../../../src/identity-access-management/domain/usecases/index.js';
 import { knex } from '../../../../tooling/databases.js';
 
-describe('Integration | Identity Access Management | Domain | UseCase | add-oidc-provider', function () {
+describe('Integration | Identity Access Management | Domain | UseCase | import-oidc-provider', function () {
   context('when visibility is not specified', function () {
-    it('creates an OIDC Provider with visibility set to true', async function () {
+    it('imports an OIDC Provider with visibility set to true', async function () {
       // given
       const oidcProviderProperties = {
         application: 'app',
@@ -24,7 +24,7 @@ describe('Integration | Identity Access Management | Domain | UseCase | add-oidc
       };
 
       // when
-      await usecases.addOidcProvider(oidcProviderProperties);
+      await usecases.importOidcProvider(oidcProviderProperties);
 
       // then
       const oidcProviders = await knex('oidc-providers').select();
@@ -60,7 +60,7 @@ describe('Integration | Identity Access Management | Domain | UseCase | add-oidc
   });
 
   context('when visibility is false', function () {
-    it('creates an OIDC Provider with visibility set to false', async function () {
+    it('imports an OIDC Provider with visibility set to false', async function () {
       // given
       const oidcProviderProperties = {
         isVisible: false,
@@ -80,7 +80,7 @@ describe('Integration | Identity Access Management | Domain | UseCase | add-oidc
       };
 
       // when
-      await usecases.addOidcProvider(oidcProviderProperties);
+      await usecases.importOidcProvider(oidcProviderProperties);
 
       // then
       const oidcProviders = await knex('oidc-providers').select();
@@ -116,7 +116,7 @@ describe('Integration | Identity Access Management | Domain | UseCase | add-oidc
   });
 
   context('connectionMethodCode', function () {
-    it('creates an OIDC Provider with a connectionMethodCode', async function () {
+    it('imports an OIDC Provider with a connectionMethodCode', async function () {
       // given
       const oidcProviderProperties = {
         accessTokenLifespan: '7d',
@@ -136,7 +136,7 @@ describe('Integration | Identity Access Management | Domain | UseCase | add-oidc
       };
 
       // when
-      await usecases.addOidcProvider(oidcProviderProperties);
+      await usecases.importOidcProvider(oidcProviderProperties);
 
       // then
       const oidcProviders = await knex('oidc-providers').select();

@@ -33,7 +33,7 @@ import { withTransaction } from '../../../shared/domain/DomainTransaction.js';
  * @param {CryptoService} params.cryptoService
  * @returns {Promise<void>}
  */
-export const addOidcProvider = withTransaction(async function ({
+export const importOidcProvider = withTransaction(async function ({
   accessTokenLifespan,
   additionalRequiredProperties,
   application,
