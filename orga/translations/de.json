@@ -547,6 +547,7 @@
       "certifications": "Zertifizierungen",
       "close": "Navigation schließen",
       "combined-courses": "Lernparcours",
+      "credits": "Leistungspunkte",
       "documentation": "Dokumentation",
       "home": "Startseite",
       "missions": "Missionen",
@@ -1198,6 +1199,14 @@
           "participants": "Teilnehmer:innen"
         }
       }
+    },
+    "credits": {
+      "before-date": "am",
+      "info": {
+        "description": "Die Verwaltung der Leistungspunkte ändert sich, um sich Ihrer Nutzung anzupassen. Weitere Informationen finden Sie im Benutzerhandbuch.",
+        "title": "Das Angebot von Pix ändert sich ab dem 1. Januar 2027"
+      },
+      "title": "Leistungspunkte"
     },
     "index": {
       "title": "Startseite"

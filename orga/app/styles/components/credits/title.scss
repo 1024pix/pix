@@ -1,0 +1,5 @@
+@use 'pix-design-tokens/typography';
+
+.credits-header-date {
+  @extend %pix-body-xs;
+}

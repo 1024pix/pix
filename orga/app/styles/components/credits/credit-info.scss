@@ -1,0 +1,15 @@
+@use 'pix-design-tokens/typography';
+
+.credit-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pix-spacing-2x);
+  margin-top: var(--pix-spacing-8x);
+  padding: var(--pix-spacing-3x) var(--pix-spacing-6x);
+
+  @extend %pix-body-s;
+
+  &__title {
+    font-weight: var(--pix-font-bold);
+  }
+}

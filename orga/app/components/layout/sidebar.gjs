@@ -50,6 +50,10 @@ export default class SidebarMenu extends Component {
     return this.currentUser.canAccessPlacesPage;
   }
 
+  get shouldDisplayCreditsEntry() {
+    return this.currentUser.canAccessCreditsPage;
+  }
+
   get shouldDisplayMissionsEntry() {
     return this.currentUser.canAccessMissionsPage;
   }
@@ -157,6 +161,12 @@ export default class SidebarMenu extends Component {
         {{#if this.shouldDisplayPlacesEntry}}
           <PixNavigationButton @route="authenticated.places" @icon="seat">
             {{t "navigation.main.places"}}
+          </PixNavigationButton>
+        {{/if}}
+
+        {{#if this.shouldDisplayCreditsEntry}}
+          <PixNavigationButton @route="authenticated.credits" @icon="ticket">
+            {{t "navigation.main.credits"}}
           </PixNavigationButton>
         {{/if}}
 

@@ -98,6 +98,7 @@ Router.map(function () {
     this.route('attestations');
     this.route('preselect-target-profile', { path: '/selection-sujets' });
     this.route('places');
+    this.route('credits');
     this.route('missions', function () {
       this.route('list', { path: '/' });
       this.route('mission', { path: '/:mission_id' }, function () {

@@ -547,6 +547,7 @@
       "certifications": "Certificazioni",
       "close": "Chiudere la navigazione",
       "combined-courses": "Percorsi di apprendimento",
+      "credits": "Crediti",
       "documentation": "Documentazione",
       "home": "Casa",
       "missions": "Missioni",
@@ -1198,6 +1199,14 @@
           "participants": "Partecipanti"
         }
       }
+    },
+    "credits": {
+      "before-date": "a",
+      "info": {
+        "description": "La gestione dei crediti cambia per adattarsi ai vostri utilizzi. Per saperne di più, consultate la guida all’uso.",
+        "title": "L’offerta di Pix cambia a partire dal 1° gennaio 2027"
+      },
+      "title": "Crediti"
     },
     "index": {
       "title": "Casa"
