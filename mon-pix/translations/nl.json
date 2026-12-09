@@ -432,7 +432,7 @@
                 "empty-message": "Je moet een bericht invoeren.",
                 "max-characters": "Je bericht mag maximaal 10.000 tekens bevatten."
               },
-              "success": "'<p>'Je opmerking is doorgegeven aan het Pix-projectteam.'</p><p>'Bedankt!'</p>'"
+              "success": "Je opmerking is doorgegeven aan het Pix-projectteam. Bedankt!"
             }
           },
           "information": {

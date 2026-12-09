@@ -432,7 +432,7 @@
                 "empty-message": "È necessario inserisci un messaggio.",
                 "max-characters": "Il messaggio è limitato a 10.000 caratteri."
               },
-              "success": "'<p>'Il tuo commento è stato trasmesso al team del progetto Pix.'</p><p>'Grazie!'</p>'"
+              "success": "Il tuo commento è stato trasmesso al team del progetto Pix. Grazie!"
             }
           },
           "information": {

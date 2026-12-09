@@ -80,17 +80,18 @@ module('Integration | Component | feedback-panel', function (hooks) {
         assert.dom(screen.queryByRole('dialog', { name: 'Confirmation du signalement' })).doesNotExist();
       });
 
-      test('should display the "mercix" view without content value', async function (assert) {
+      test('should display the "merci" view without content value', async function (assert) {
         // when
         await click(screen.getByRole('button', { name: 'Envoyer mon message de signalement' }));
         await click(screen.getByText('Valider'));
 
         // then
-        assert.dom(screen.getByText('Votre commentaire a bien été transmis à l’équipe du projet Pix.')).exists();
-        assert.dom(screen.getByText('Mercix !')).exists();
+        assert
+          .dom(screen.getByText('Votre commentaire a bien été transmis à l’équipe du projet Pix. Merci !'))
+          .exists();
       });
 
-      test('should display the "mercix" view when content value is filled', async function (assert) {
+      test('should display the "merci" view when content value is filled', async function (assert) {
         // given
         await click(screen.getByRole('button', { name: 'Ajouter un commentaire' }));
         const contentValue = 'Prêtes-moi ta plume, pour écrire un mot';
@@ -107,8 +108,9 @@ module('Integration | Component | feedback-panel', function (hooks) {
         assert
           .dom(screen.queryByText('Pix est à l’écoute de vos remarques pour améliorer les épreuves proposées !*'))
           .doesNotExist();
-        assert.dom(screen.getByText('Votre commentaire a bien été transmis à l’équipe du projet Pix.')).exists();
-        assert.dom(screen.getByText('Mercix !')).exists();
+        assert
+          .dom(screen.getByText('Votre commentaire a bien été transmis à l’équipe du projet Pix. Merci !'))
+          .exists();
       });
     });
 
