@@ -5,7 +5,7 @@
 .certification-center-information {
   margin-bottom: var(--pix-spacing-6x);
 
-  &__edit-title{
+  &__edit-title {
     @extend %pix-title-s;
 
     padding-bottom: var(--pix-spacing-4x);
@@ -65,9 +65,8 @@
 }
 
 .certification-center-information-display {
-
   &__archived-warning {
-    max-width: fit-content
+    max-width: fit-content;
   }
 
   &__action-buttons {
@@ -83,7 +82,7 @@
     display: grid;
     gap: var(--pix-spacing-1x);
 
-    @include breakpoints.device-is('mobile'){
+    @include breakpoints.device-is('mobile') {
       display: flex;
       flex-direction: column;
       gap: 0;
@@ -113,7 +112,7 @@
 
 .certification-center-confirmation-modal {
   &__list {
-    margin:var(--pix-spacing-4x) var(--pix-spacing-4x) 0;
+    margin: var(--pix-spacing-4x) var(--pix-spacing-4x) 0;
     list-style-type: disc;
   }
 

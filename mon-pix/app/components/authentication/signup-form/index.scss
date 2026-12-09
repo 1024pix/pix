@@ -5,7 +5,7 @@
   flex-direction: column;
   gap: var(--pix-spacing-4x);
 
-  input:not([type="checkbox"]) {
+  input:not([type='checkbox']) {
     width: 100%;
     padding: var(--pix-spacing-3x);
   }

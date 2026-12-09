@@ -7,7 +7,7 @@
   border-radius: 12px;
 
   @include breakpoints.device-is('tablet') {
-    padding: var(--pix-spacing-6x);;
+    padding: var(--pix-spacing-6x);
   }
 
   &--certif {

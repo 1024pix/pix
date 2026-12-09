@@ -33,7 +33,7 @@
   }
 
   @include breakpoints.device-is('mobile') {
-    margin:  0 0 var(--pix-spacing-4x);
+    margin: 0 0 var(--pix-spacing-4x);
   }
 }
 

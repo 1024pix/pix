@@ -16,12 +16,12 @@ img.module-navigation {
     padding: 0;
   }
 
-  .pix-icon-button:not([aria-disabled="true"]){
-    &:hover{
-        background-color: var(--pix-neutral-0);
+  .pix-icon-button:not([aria-disabled='true']) {
+    &:hover {
+      background-color: var(--pix-neutral-0);
     }
 
-    &:focus{
+    &:focus {
       background-color: unset;
     }
   }

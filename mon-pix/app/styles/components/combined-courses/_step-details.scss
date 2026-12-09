@@ -15,7 +15,7 @@
 
   @include breakpoints.device-is('tablet') {
     position: sticky;
-    top:0;
+    top: 0;
     z-index: 100;
     align-self: stretch;
     height: 100vh;
@@ -53,16 +53,15 @@
 
   &__objectives {
     &--item {
-       @extend %pix-body-m;
+      @extend %pix-body-m;
 
-       display: flex;
-       font-weight: var(--pix-font-bold);
+      display: flex;
+      font-weight: var(--pix-font-bold);
     }
 
     &--chevron {
       fill: var(--pix-primary-300);
     }
-
   }
 
   &__heading {
@@ -98,9 +97,9 @@
     @extend %pix-body-s;
 
     @include breakpoints.device-is('tablet') {
-    display: flex;
-    gap: var(--pix-spacing-4x);
-    margin-top: var(--pix-spacing-2x);
+      display: flex;
+      gap: var(--pix-spacing-4x);
+      margin-top: var(--pix-spacing-2x);
 
       dl {
         display: inline-flex;

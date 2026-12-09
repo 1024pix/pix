@@ -5,7 +5,7 @@
   gap: var(--pix-spacing-4x);
   width: 100%;
 
-  &__title{
+  &__title {
     @extend %pix-title-xs;
 
     margin-bottom: var(--pix-spacing-4x);
@@ -18,21 +18,21 @@
     width: 100%;
     text-align: center;
 
-    h2{
+    h2 {
       @extend %pix-title-xxs;
     }
 
-    p{
+    p {
       @extend %pix-body-s;
 
       margin-top: var(--pix-spacing-4x);
 
-      a{
+      a {
         text-decoration: underline;
       }
     }
 
-    .pix-button{
+    .pix-button {
       margin: var(--pix-spacing-4x) auto 0;
     }
   }

@@ -7,7 +7,6 @@
     margin-bottom: var(--pix-spacing-8x);
   }
 
-
   &__header {
     display: flex;
     gap: var(--pix-spacing-4x);
@@ -28,7 +27,7 @@
 }
 
 .participation-detail {
-  &__item-title{
+  &__item-title {
     display: flex;
     gap: var(--pix-spacing-2x);
     align-items: center;
@@ -44,7 +43,7 @@
     width: 200px;
   }
 
-  &__step-title{
+  &__step-title {
     @extend %pix-title-xs;
 
     margin-top: var(--pix-spacing-8x);

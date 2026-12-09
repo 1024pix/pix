@@ -120,9 +120,8 @@ input[type='number'] {
 
     &:focus {
       background-color: var(--pix-primary-10);
-      outline:2px solid var(--pix-primary-300);
+      outline: 2px solid var(--pix-primary-300);
       outline-offset: 0;
     }
   }
 }
-

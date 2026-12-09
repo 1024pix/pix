@@ -81,7 +81,8 @@
     list-style-type: disc;
   }
 
-  &__description, &__program {
+  &__description,
+  &__program {
     width: 100%;
     white-space: pre-line;
   }

@@ -20,7 +20,7 @@
   display: grid;
   gap: var(--pix-spacing-4x);
 
-  &__no-shareable-content{
+  &__no-shareable-content {
     @extend %pix-body-xs;
 
     display: flex;

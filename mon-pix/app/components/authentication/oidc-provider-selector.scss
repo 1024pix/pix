@@ -21,7 +21,8 @@
       padding: var(--pix-spacing-2x) var(--pix-spacing-4x);
       border-radius: var(--pix-spacing-2x);
 
-      &:hover, &:focus {
+      &:hover,
+      &:focus {
         background: var(--pix-neutral-0);
       }
 
@@ -37,9 +38,9 @@
   }
 
   .pix-select__dropdown {
-    min-width : auto;
+    min-width: auto;
     max-height: 488px;
-    background-color : var(--pix-neutral-20);
+    background-color: var(--pix-neutral-20);
   }
 
   .pix-select-list-category__option {
@@ -50,10 +51,9 @@
       background: var(--pix-neutral-0);
     }
 
-    &:hover, &:focus {
+    &:hover,
+    &:focus {
       background: var(--pix-primary-100);
     }
   }
 }
-
-

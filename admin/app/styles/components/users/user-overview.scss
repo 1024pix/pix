@@ -7,7 +7,7 @@
 .user-overview-section {
   display: flex;
   flex-direction: column;
-  gap:  var(--pix-spacing-1x);;
+  gap: var(--pix-spacing-1x);
   margin-bottom: var(--pix-spacing-6x);
 
   &__anonymisation-message {
@@ -17,7 +17,7 @@
 
   &__copy-item {
     display: flex;
-    gap:  var(--pix-spacing-2x);
+    gap: var(--pix-spacing-2x);
     align-items: center;
 
     button {

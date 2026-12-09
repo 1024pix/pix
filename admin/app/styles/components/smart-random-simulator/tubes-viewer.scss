@@ -5,7 +5,8 @@
   border: 1px solid var(--pix-neutral-500);
   border-radius: 10px;
 
-  td, th {
+  td,
+  th {
     border: 1px solid var(--pix-neutral-100);
   }
 
@@ -32,16 +33,16 @@
     color: var(--pix-neutral-900);
     font-weight: bold;
     line-height: 30px;
-    text-shadow: 2px 0 var(--pix-neutral-0),
+    text-shadow:
+      2px 0 var(--pix-neutral-0),
       -2px 0 var(--pix-neutral-0),
-      0 2px var(--pix-neutral-0), 0
-      -2px var(--pix-neutral-0),
+      0 2px var(--pix-neutral-0),
+      0 -2px var(--pix-neutral-0),
       1px 1px var(--pix-neutral-0),
       -1px -1px var(--pix-neutral-0),
       1px -1px var(--pix-neutral-0),
       -1px 1px var(--pix-neutral-0);
     border-radius: 5px;
-
 
     &.missing {
       background: none;
@@ -66,15 +67,14 @@
 
     &.eliminated {
       background: repeating-linear-gradient(
-          45deg,
-          var(--pix-neutral-0),
-          var(--pix-neutral-0) 2px,
-          rgb(94 108 132 / 70%)  2px,
-          rgb(94 108 132 / 70%) 4px
+        45deg,
+        var(--pix-neutral-0),
+        var(--pix-neutral-0) 2px,
+        rgb(94 108 132 / 70%) 2px,
+        rgb(94 108 132 / 70%) 4px
       );
       border: 1px solid var(--pix-primary-500);
     }
-
   }
 
   th.tubes-viewer__table__competence__name {
@@ -155,7 +155,6 @@
     }
   }
 
-
   li:not(:last-child)::after {
     display: flex;
     align-items: center;
@@ -164,8 +163,8 @@
     content: '\25BA';
   }
 
-  li.selected::after, li:first-child::after {
+  li.selected::after,
+  li:first-child::after {
     color: var(--pix-primary-300);
   }
-
 }

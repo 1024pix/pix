@@ -2,8 +2,7 @@
 
 .element-flashcards-card,
 .element-flashcards-intro-card,
-.element-flashcards-outro-card,
-{
+.element-flashcards-outro-card {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -101,7 +100,6 @@
 }
 
 .element-flashcards-outro-card {
-
   &__header {
     display: flex;
     flex-direction: column;
@@ -111,7 +109,7 @@
     width: 100%;
     min-height: 173px;
     text-align: center;
-    background-image: url("/images/modulix/flashcards-outro-image.svg");
+    background-image: url('/images/modulix/flashcards-outro-image.svg');
     background-repeat: no-repeat;
     background-size: contain;
   }
@@ -154,4 +152,3 @@
     }
   }
 }
-

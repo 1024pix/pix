@@ -3,7 +3,6 @@
 
 .highlighted-card-container {
   max-width: 700px;
-
 }
 
 .highlighted-card {
@@ -16,7 +15,7 @@
   border-radius: var(--pix-spacing-6x) 0 var(--pix-spacing-6x) var(--pix-spacing-6x);
   box-shadow: var(--pix-shadow-default);
 
-  @include breakpoints.device-is('desktop'){
+  @include breakpoints.device-is('desktop') {
     padding: var(--pix-spacing-7x);
   }
 

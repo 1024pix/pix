@@ -8,7 +8,8 @@
   margin: 0;
   padding: 0;
 
-  &__item, &__overflow {
+  &__item,
+  &__overflow {
     margin-left: calc(var(--pix-spacing-4x) * -1);
   }
 

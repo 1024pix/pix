@@ -48,9 +48,10 @@
     fill: var(--pix-primary-700);
   }
 
-  &:focus, &:focus-visible {
+  &:focus,
+  &:focus-visible {
     background-color: var(--pix-primary-10);
-    outline:2px solid var(--pix-primary-300);
+    outline: 2px solid var(--pix-primary-300);
     outline-offset: 0;
   }
 }

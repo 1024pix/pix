@@ -98,7 +98,9 @@
 
     &:focus-visible + .campaign-filters__tab {
       z-index: 1;
-      box-shadow: var(--pix-neutral-0) 0 0 0 2px, var(--pix-primary-500) 0 0 0 4px;
+      box-shadow:
+        var(--pix-neutral-0) 0 0 0 2px,
+        var(--pix-primary-500) 0 0 0 4px;
     }
   }
 

@@ -1,7 +1,6 @@
 @use 'pix-design-tokens/typography';
 @use 'pix-design-tokens/breakpoints';
 
-
 .download-pdf {
   @extend %pix-body-m;
 
@@ -16,7 +15,6 @@
     gap: var(--pix-spacing-8x);
     align-items: normal;
   }
-
 
   &__title {
     @extend %pix-title-xs;

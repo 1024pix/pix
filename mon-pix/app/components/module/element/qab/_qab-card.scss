@@ -13,7 +13,10 @@
   background: var(--pix-neutral-0);
   border-radius: var(--pix-spacing-3x);
   box-shadow: 8px 8px 28px 0 rgb(0 0 0 / 25%);
-  transition: translate 400ms ease-in, rotate 400ms ease-in, transform 250ms;
+  transition:
+    translate 400ms ease-in,
+    rotate 400ms ease-in,
+    transform 250ms;
 
   &:nth-of-type(1) {
     z-index: 6;
@@ -56,11 +59,11 @@
   }
 
   &--success {
-      --qab-card-content-border-color: var(--pix-success-300);
+    --qab-card-content-border-color: var(--pix-success-300);
   }
 
   &--error {
-      --qab-card-content-border-color: var(--pix-error-500);
+    --qab-card-content-border-color: var(--pix-error-500);
   }
 
   &--success.qab-card--removed {

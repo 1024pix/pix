@@ -2,7 +2,6 @@
 @use 'pix-design-tokens/typography';
 @use 'pix-design-tokens/breakpoints';
 
-
 .candidate-information {
   @extend %pix-body-s;
 
@@ -28,7 +27,7 @@
   }
 
   &__list {
-    display:flex;
+    display: flex;
     flex-direction: column;
 
     li {

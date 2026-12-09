@@ -21,7 +21,7 @@
 .label-text {
   @extend %pix-body-s;
 
-  color: var(--pix-neutral-20)0;
+  color: var(--pix-neutral-20) 0;
 
   &--dark {
     color: var(--pix-neutral-500);

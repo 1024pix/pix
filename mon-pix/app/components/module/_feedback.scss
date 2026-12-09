@@ -70,13 +70,14 @@
     background-color: rgb(var(--modulix-feedback-retry-background-color), 0.8);
     border-radius: 0 0 8px 8px;
 
-    &:not([aria-disabled="true"]) {
+    &:not([aria-disabled='true']) {
       &:hover {
         color: var(--modulix-feedback-retry-content-color);
         background-color: rgb(var(--modulix-feedback-hover-retry-background-color), 0.8);
       }
 
-      &:focus, &:active {
+      &:focus,
+      &:active {
         color: var(--modulix-feedback-focus-retry-content-color);
       }
     }

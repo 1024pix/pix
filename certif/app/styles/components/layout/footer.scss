@@ -44,7 +44,6 @@
 }
 
 .footer-navigation {
-
   &__item {
     margin-right: var(--pix-spacing-2x);
     color: var(--pix-neutral-500);
@@ -58,14 +57,17 @@
       margin-right: var(--pix-spacing-4x);
     }
 
-    &.active, &:focus, &:hover {
+    &.active,
+    &:focus,
+    &:hover {
       color: var(--pix-primary-500);
       cursor: pointer;
     }
 
-    &:focus, &:focus-visible {
+    &:focus,
+    &:focus-visible {
       background-color: var(--pix-primary-10);
-      outline:2px solid var(--pix-primary-300);
+      outline: 2px solid var(--pix-primary-300);
       outline-offset: 0;
     }
   }

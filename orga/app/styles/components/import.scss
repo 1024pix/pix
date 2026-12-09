@@ -14,7 +14,7 @@
     @extend %pix-title-m;
 
     display: flex;
-    justify-content: space-between
+    justify-content: space-between;
   }
 
   &__error-panel {
@@ -22,18 +22,18 @@
     @extend %pix-body-s;
 
     padding: var(--pix-spacing-6x);
-    color:var(--pix-error-700);
+    color: var(--pix-error-700);
     font-weight: var(--pix-font-medium);
     text-align: left;
     background-color: var(--pix-neutral-0);
     border-radius: 8px;
 
     &--warning {
-      color:var(--pix-warning-700);
+      color: var(--pix-warning-700);
     }
 
     h2 {
-     @extend %pix-title-xs;
+      @extend %pix-title-xs;
 
       margin-bottom: var(--pix-spacing-6x);
       color: var(--pix-neutral-900);

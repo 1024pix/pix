@@ -16,7 +16,7 @@
     flex: 1 1;
     margin: auto;
     border-bottom: 1px solid var(--pix-neutral-100);
-    content: "";
+    content: '';
   }
 
   &__button,
@@ -37,6 +37,6 @@
   }
 
   &__chevron-right::after {
-    content: "\003009";
+    content: '\003009';
   }
 }

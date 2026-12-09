@@ -50,7 +50,7 @@
     input[id|='input-for-category-in-challenge-question-number'] {
       box-sizing: border-box;
       margin-left: 8px;
-      padding: 2px  8px;
+      padding: 2px 8px;
       border: 1.2px solid var(--pix-neutral-500);
       border-radius: 4px;
 
@@ -123,9 +123,9 @@
     }
 
     p {
-    display: flex;
-    gap: var(--pix-spacing-1x);
-    align-items: center;
+      display: flex;
+      gap: var(--pix-spacing-1x);
+      align-items: center;
     }
   }
 }

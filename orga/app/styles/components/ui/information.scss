@@ -14,16 +14,15 @@
 
   &__title {
     margin-bottom: var(--pix-spacing-2x);
-    color: var(--pix-neutral-20)0;
+    color: var(--pix-neutral-20) 0;
   }
 
   &__content {
     margin: 0;
     color: var(--pix-neutral-900);
 
-
     &--date {
-      color: var(--pix-neutral-20)0;
+      color: var(--pix-neutral-20) 0;
       font-size: 0.75rem;
     }
   }

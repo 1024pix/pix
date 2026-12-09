@@ -29,8 +29,8 @@
     content: '';
   }
 
-  &[aria-expanded="true"]::after {
-    transform: translateY(-30%) translateX(-2px)  rotate(-135deg);
+  &[aria-expanded='true']::after {
+    transform: translateY(-30%) translateX(-2px) rotate(-135deg);
   }
 }
 

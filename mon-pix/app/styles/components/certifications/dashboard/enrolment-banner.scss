@@ -51,7 +51,7 @@
 
   @include breakpoints.device-is('mobile') {
     margin-top: var(--pix-spacing-2x);
-    margin-inline: var(--pix-spacing-4x) ;
+    margin-inline: var(--pix-spacing-4x);
     padding: var(--pix-spacing-4x);
 
     &__triangle {

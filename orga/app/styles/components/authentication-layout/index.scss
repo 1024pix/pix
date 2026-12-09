@@ -17,7 +17,7 @@
   }
 }
 
-@include breakpoints.device-is('tablet'){
+@include breakpoints.device-is('tablet') {
   .authentication-layout {
     .authentication-layout__main {
       width: 70%;
@@ -58,8 +58,6 @@
   }
 }
 
-
-
 .authentication-layout-header {
   display: flex;
   align-items: center;
@@ -79,4 +77,3 @@
     margin-bottom: var(--pix-spacing-4x);
   }
 }
-

@@ -1,7 +1,7 @@
 @use 'pix-design-tokens/typography';
 
 .link-markdown-to-html {
-    display: inline-flex;
+  display: inline-flex;
 
   a {
     @extend %pix-body-l;

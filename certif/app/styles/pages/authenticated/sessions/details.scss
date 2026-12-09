@@ -18,14 +18,13 @@
 }
 
 .session-details-header {
-
   &__title {
     display: flex;
     gap: var(--pix-spacing-4x);
     align-items: center;
 
     h1 {
-      @extend %pix-title-m
+      @extend %pix-title-m;
     }
   }
 
@@ -37,7 +36,6 @@
 }
 
 .session-details-header-datetime {
-
   &__date {
     margin-right: 40px;
     padding-right: 40px;
@@ -160,7 +158,6 @@
 }
 
 .session-details {
-
   &__clea-results-download {
     padding: 6px;
   }
@@ -204,7 +201,7 @@
     justify-content: space-between;
     margin: 1em 0;
 
-    @include breakpoints.device-is("desktop") {
+    @include breakpoints.device-is('desktop') {
       flex-direction: row;
     }
   }
@@ -224,7 +221,7 @@
     justify-content: right;
     padding: var(--pix-spacing-3x) var(--pix-spacing-4x);
 
-    @include breakpoints.device-is("desktop") {
+    @include breakpoints.device-is('desktop') {
       flex-direction: row;
       padding: var(--pix-spacing-2x) var(--pix-spacing-4x);
     }

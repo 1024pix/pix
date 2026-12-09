@@ -2,8 +2,6 @@
 @use 'pix-design-tokens/shadows';
 
 .organization-head-information {
-
-
   &__file-upload {
     position: absolute;
     top: 0;
@@ -33,5 +31,4 @@
       text-decoration: underline;
     }
   }
-
 }

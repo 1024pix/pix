@@ -6,7 +6,6 @@
     flex-direction: column;
   }
 
-
   &__list {
     display: flex;
     gap: 24px;
@@ -19,7 +18,7 @@
     justify-content: center;
   }
 
-// obligé de passer par ça puisque le composant n'a pas de ...attributes :)
+  // obligé de passer par ça puisque le composant n'a pas de ...attributes :)
   .pix-segmented-control {
     width: max-content;
   }
@@ -50,5 +49,5 @@
   display: flex;
   flex-direction: row;
   gap: 24px;
-  align-items:end
+  align-items: end;
 }

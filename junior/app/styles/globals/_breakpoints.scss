@@ -1,11 +1,19 @@
-@use "sass:map";
-@use "sass:meta";
+@use 'sass:map';
+@use 'sass:meta';
 
 $breakpoint-values: (
-  'mobile': (max-width: 768px),
-  'tablet': (max-width: 1194px),
-  'desktop': (min-width: 1195px),
-  'large-screen': (min-width: 1920px),
+  'mobile': (
+    max-width: 768px,
+  ),
+  'tablet': (
+    max-width: 1194px,
+  ),
+  'desktop': (
+    min-width: 1195px,
+  ),
+  'large-screen': (
+    min-width: 1920px,
+  ),
 );
 
 @mixin device-is($breakpoint) {

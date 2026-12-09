@@ -54,15 +54,14 @@
       height: 1rem;
     }
 
-
     .pix-icon-button {
       width: 1.5rem;
       min-width: 1.5rem;
       height: 1.5rem;
     }
 
-
-    span, a {
+    span,
+    a {
       display: flex;
       align-items: center;
     }
@@ -128,6 +127,5 @@
 }
 
 .learners-title {
-  margin-bottom: var(--pix-spacing-4x)
+  margin-bottom: var(--pix-spacing-4x);
 }
-

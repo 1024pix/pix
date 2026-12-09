@@ -1,15 +1,16 @@
-
 .attach-target-profile-search {
-    display: flex;
-    gap: 10px;
-    align-items: flex-end;
-    padding: var(--pix-spacing-4x) 0;
+  display: flex;
+  gap: 10px;
+  align-items: flex-end;
+  padding: var(--pix-spacing-4x) 0;
 
   &__input {
     min-width: 40%;
   }
 
-  &__results, &__loader, &__no-result {
+  &__results,
+  &__loader,
+  &__no-result {
     position: absolute;
     z-index: 200;
     width: inherit;

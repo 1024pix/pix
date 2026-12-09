@@ -28,8 +28,9 @@
   }
 
   &__picto {
-    &--not-obtained, &--in-progress {
-     filter: grayscale(1);
+    &--not-obtained,
+    &--in-progress {
+      filter: grayscale(1);
     }
   }
 
@@ -38,7 +39,7 @@
   }
 
   &__download-button {
-    margin-top: var(--pix-spacing-4x)
+    margin-top: var(--pix-spacing-4x);
   }
 
   .attestation-details {
@@ -49,13 +50,13 @@
       flex-direction: column;
       justify-content: center;
       width: 100%;
-      margin-bottom:  var(--pix-spacing-2x);
+      margin-bottom: var(--pix-spacing-2x);
 
       @include breakpoints.device-is('tablet') {
         flex-direction: row;
         justify-content: flex-start;
         margin-bottom: 0;
-    }
+      }
     }
 
     &__tag {
@@ -74,7 +75,6 @@
       font-style: normal;
     }
 
-    gap: var(--pix-spacing-2x)
+    gap: var(--pix-spacing-2x);
   }
-
 }

@@ -7,21 +7,20 @@
   border-top-right-radius: 12px;
   box-shadow: var(--pix-shadow-default);
 
-
   @include breakpoints.device-is('tablet') {
     display: inline-flex;
   }
 
   &--focus {
-    --mode-color:var(--pix-secondary-900);
-    --icon-color:var(--pix-secondary-500);
+    --mode-color: var(--pix-secondary-900);
+    --icon-color: var(--pix-secondary-500);
 
     background-color: var(--pix-secondary-100);
   }
 
   &--free {
-    --icon-color:var(--pix-success-500);
-    --mode-color:var(--pix-success-900);
+    --icon-color: var(--pix-success-500);
+    --mode-color: var(--pix-success-900);
 
     background-color: var(--pix-success-100);
   }
@@ -30,7 +29,7 @@
     display: flex;
     align-items: center;
     padding: var(--pix-spacing-1x) var(--pix-spacing-3x);
-    color:var(--pix-neutral-0);
+    color: var(--pix-neutral-0);
     line-height: 0;
     background-color: var(--icon-color);
     border-top-left-radius: 12px;
@@ -58,11 +57,10 @@
     gap: var(--pix-spacing-1x);
     align-items: center;
     padding: var(--pix-spacing-2x) var(--pix-spacing-3x);
-    color:var(--mode-color);
+    color: var(--mode-color);
   }
 
   &__title {
     font-weight: var(--pix-font-bold);
   }
-
 }

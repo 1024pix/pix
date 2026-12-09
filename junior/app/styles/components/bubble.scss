@@ -21,7 +21,8 @@
     font-size: 1.25rem;
   }
 
-  ul, ol {
+  ul,
+  ol {
     padding: revert;
   }
 
@@ -55,7 +56,6 @@
     content: '';
   }
 
-
   &::after {
     position: absolute;
     bottom: 0;
@@ -65,7 +65,7 @@
     border-color: transparent var(--pix-primary-100);
     border-style: solid;
     border-width: 12px 8px 0 0;
-    content: "";
+    content: '';
   }
 
   &--success {
@@ -92,4 +92,3 @@
     }
   }
 }
-

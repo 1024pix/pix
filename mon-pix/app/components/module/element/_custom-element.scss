@@ -37,12 +37,12 @@ message-conversation::part(conversation) {
     justify-content: flex-end;
   }
 
-  &--reset-state{
+  &--reset-state {
     background-color: var(--pix-primary-10);
     border-radius: 16px 16px 0;
   }
 
-  &--reset-interactive-state{
+  &--reset-interactive-state {
     border-radius: 16px 16px 0;
   }
 }

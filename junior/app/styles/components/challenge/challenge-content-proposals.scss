@@ -11,7 +11,8 @@
   }
 
   &__response {
-    &--short-text, &--number {
+    &--short-text,
+    &--number {
       width: 50%;
     }
 
@@ -27,7 +28,8 @@
     }
   }
 
-  &__qcm-checkboxes, &__qcu-radios {
+  &__qcm-checkboxes,
+  &__qcu-radios {
     display: flex;
     flex-direction: column;
     width: 100%;
@@ -41,7 +43,8 @@
   }
 }
 
-.pix-checkbox.pix1d-checkbox .pix-label--inline-label, .pix-radio-button.pix1d-radio .pix-label--inline-label {
+.pix-checkbox.pix1d-checkbox .pix-label--inline-label,
+.pix-radio-button.pix1d-radio .pix-label--inline-label {
   width: 100%;
   height: 100%;
   padding-top: 20px;
@@ -80,8 +83,7 @@
     margin-left: 20px;
     border: 1.5px solid var(--pix-neutral-100);
 
-    &[type="checkbox"] {
-
+    &[type='checkbox'] {
       &:focus:checked {
         background-color: var(--pix-primary-700);
       }
@@ -91,7 +93,7 @@
       }
     }
 
-    &[type="radio"] {
+    &[type='radio'] {
       &:focus:checked::after {
         background-color: var(--pix-primary-700);
       }
@@ -103,7 +105,8 @@
   }
 }
 
-.pix-checkbox.pix1d-checkbox--disabled, .pix-radio-button.pix1d-radio--disabled {
+.pix-checkbox.pix1d-checkbox--disabled,
+.pix-radio-button.pix1d-radio--disabled {
   .pix-label--inline-label {
     &:hover {
       background-color: var(--pix-neutral-50);

@@ -17,7 +17,7 @@
     padding-bottom: 5px;
     color: var(--pix-neutral-500);
     font-weight: 500;
-    font-size: .88rem;
+    font-size: 0.88rem;
   }
 
   .disabled {
@@ -55,7 +55,7 @@
   &__warning {
     display: flex;
     color: var(--pix-neutral-0);
-    font-size: .875rem;
+    font-size: 0.875rem;
 
     span {
       margin-left: 10px;
@@ -67,7 +67,7 @@
     flex-direction: column;
     padding-left: var(--pix-spacing-4x);
     color: var(--pix-neutral-0);
-    font-size: .875rem;
+    font-size: 0.875rem;
 
     li {
       margin: var(--pix-spacing-1x) 0;
@@ -125,4 +125,3 @@
     }
   }
 }
-
