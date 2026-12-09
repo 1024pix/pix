@@ -16,7 +16,6 @@ import {
   OrganizationLearnerTypeNotFound,
   OrganizationNotFound,
   ParentOrganizationNotInNetworkError,
-  PlacesAndCreditsAreExclusive,
   PlacesLotExtendsPlacesContractEnd,
   StructureCategoryNotFound,
   StructureNotFoundError,
@@ -105,10 +104,6 @@ const organizationalEntitiesDomainErrorMappingConfiguration = [
   },
   {
     name: OrganizationBatchCreationError.name,
-    httpErrorFn: (error) => new UnprocessableEntityError(error.message, error.code, error.meta),
-  },
-  {
-    name: PlacesAndCreditsAreExclusive.name,
     httpErrorFn: (error) => new UnprocessableEntityError(error.message, error.code, error.meta),
   },
   {
