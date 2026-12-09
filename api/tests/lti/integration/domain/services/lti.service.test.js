@@ -4,6 +4,7 @@ import { expect } from 'chai';
 import jsonwebtoken from 'jsonwebtoken';
 import nock from 'nock';
 
+import { LTI_SCOPES, LTI_TOOL_CONFIGURATION } from '../../../../../src/lti/domain/constants.js';
 import { InvalidLtiPlatformRegistrationError } from '../../../../../src/lti/domain/errors.js';
 import { ltiService } from '../../../../../src/lti/domain/services/lti.service.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
@@ -144,12 +145,12 @@ describe('Integration | LTI | Domain | Services | LTI', function () {
         client_name: 'Pix',
         logo_uri: 'https://app.pix.fr/images/pix-logo.svg',
         scope: [
-          'https://purl.imsglobal.org/spec/lti-ags/scope/score',
-          'https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly',
-          'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem',
-          'https://purl.imsglobal.org/spec/lti-nrps/scope/contextmembership.readonly',
+          LTI_SCOPES.AGS_SCORE,
+          LTI_SCOPES.AGS_RESULT_READONLY,
+          LTI_SCOPES.AGS_LINEITEM,
+          LTI_SCOPES.NRPS_CONTEXTMEMBERSHIP_READONLY,
         ].join(' '),
-        'https://purl.imsglobal.org/spec/lti-tool-configuration': {
+        [LTI_TOOL_CONFIGURATION]: {
           target_link_uri: 'https://app.test.pix.fr/api/lti/resource-link',
           domain: 'app.test.pix.fr',
           description: 'Intégration avec la plateforme Pix',
@@ -172,7 +173,7 @@ describe('Integration | LTI | Domain | Services | LTI', function () {
   });
 
   describe('getAccessToken', function () {
-    const scope = 'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem';
+    const scope = LTI_SCOPES.AGS_LINEITEM;
     let registration;
 
     beforeEach(function () {

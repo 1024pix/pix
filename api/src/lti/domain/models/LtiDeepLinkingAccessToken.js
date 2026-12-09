@@ -6,6 +6,7 @@ import { config } from '../../../../config/config.js';
 import { InvalidInputDataError } from '../../../shared/domain/errors.js';
 import { tokenService } from '../../../shared/domain/services/token-service.js';
 import { validateEntity } from '../../../shared/domain/validators/entity-validator.js';
+import { LTI_CLAIMS } from '../constants.js';
 
 const COOKIE_NAME = 'jwtLtiDeepLinking';
 
@@ -62,7 +63,7 @@ export class LtiDeepLinkingAccessToken {
       {
         'https://pix.org/claims/organization_ids': this.organizationIds,
         client_id: this.clientId,
-        'https://purl.imsglobal.org/spec/lti-dl/claim/deep_linking_settings': this.deepLinkingSettings,
+        [LTI_CLAIMS.DL_DEEP_LINKING_SETTINGS]: this.deepLinkingSettings,
         scope: this.scope,
         aud: this.audience,
         sid: this.sessionId,
@@ -84,7 +85,7 @@ export class LtiDeepLinkingAccessToken {
     return new LtiDeepLinkingAccessToken({
       organizationIds: decoded['https://pix.org/claims/organization_ids'],
       clientId: decoded.client_id,
-      deepLinkingSettings: decoded['https://purl.imsglobal.org/spec/lti-dl/claim/deep_linking_settings'],
+      deepLinkingSettings: decoded[LTI_CLAIMS.DL_DEEP_LINKING_SETTINGS],
       scope: decoded.scope,
       audience: decoded.aud,
       sessionId: decoded.sid,

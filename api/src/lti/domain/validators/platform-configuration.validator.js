@@ -1,5 +1,7 @@
 import Joi from 'joi';
 
+import { LTI_PLATFORM_CONFIGURATION } from '../constants.js';
+
 const ltiPlatformConfigurationSchema = Joi.object({
   messages_supported: Joi.array()
     .items(ltiMessage('LtiResourceLinkRequest').required(), ltiMessage('LtiDeepLinkingRequest').required())
@@ -21,7 +23,7 @@ const platformOpenidConfigurationSchema = Joi.object({
   scopes_supported: Joi.array().items(Joi.string().valid('openid').required(), Joi.string()).required(),
   response_types_supported: Joi.array().items(Joi.string().valid('id_token').required(), Joi.string()).required(),
   claims_supported: Joi.array().items(Joi.string().valid('email').required(), Joi.string()).required(),
-  'https://purl.imsglobal.org/spec/lti-platform-configuration': ltiPlatformConfigurationSchema.required(),
+  [LTI_PLATFORM_CONFIGURATION]: ltiPlatformConfigurationSchema.required(),
 }).unknown(true);
 
 function ltiMessage(type) {

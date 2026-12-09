@@ -1,3 +1,8 @@
+import {
+  LTI_PLATFORM_CONFIGURATION,
+  LTI_SCOPES,
+  LTI_TOOL_CONFIGURATION,
+} from '../../../../../src/lti/domain/constants.js';
 import { LtiPlatformRegistration } from '../../../../../src/lti/domain/models/LtiPlatformRegistration.js';
 import { cryptoService } from '../../../../../src/shared/domain/services/crypto-service.js';
 import { buildLtiPlatform } from './build-lti-platform.js';
@@ -17,9 +22,8 @@ function getDefaultToolConfig(clientId) {
     token_endpoint_auth_method: 'private_key_jwt',
     client_name: 'Pix',
     logo_uri: '',
-    scope:
-      'https://purl.imsglobal.org/spec/lti-ags/scope/score https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly https://purl.imsglobal.org/spec/lti-ags/scope/lineitem.readonly https://purl.imsglobal.org/spec/lti-ags/scope/lineitem https://purl.imsglobal.org/spec/lti-nrps/scope/contextmembership.readonly',
-    'https://purl.imsglobal.org/spec/lti-tool-configuration': {
+    scope: Object.values(LTI_SCOPES).join(' '),
+    [LTI_TOOL_CONFIGURATION]: {
       version: '1.3.0',
       deployment_id: '123',
       target_link_uri: 'https://pix.example.net/api/lti',
@@ -66,20 +70,20 @@ function getDefaultPlatformOpenIdConfig(origin) {
     authorization_endpoint: `${origin}/mod/lti/auth.php`,
     registration_endpoint: `${origin}/mod/lti/openid-registration.php`,
     scopes_supported: [
-      'https://purl.imsglobal.org/spec/lti-bo/scope/basicoutcome',
-      'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem.readonly',
-      'https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly',
-      'https://purl.imsglobal.org/spec/lti-ags/scope/score',
-      'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem',
-      'https://purl.imsglobal.org/spec/lti-nrps/scope/contextmembership.readonly',
-      'https://purl.imsglobal.org/spec/lti-ts/scope/toolsetting',
+      'https://purl.imsglobal.org/spec/lti-bo/scope/basicoutcome', // deprecated scope
+      LTI_SCOPES.AGS_LINEITEM_READONLY,
+      LTI_SCOPES.AGS_RESULT_READONLY,
+      LTI_SCOPES.AGS_SCORE,
+      LTI_SCOPES.AGS_LINEITEM,
+      LTI_SCOPES.NRPS_CONTEXTMEMBERSHIP_READONLY,
+      LTI_SCOPES.TS_TOOLSETTING,
       'openid',
     ],
     response_types_supported: ['id_token'],
     subject_types_supported: ['public', 'pairwise'],
     id_token_signing_alg_values_supported: ['RS256'],
     claims_supported: ['sub', 'iss', 'name', 'given_name', 'family_name', 'email'],
-    'https://purl.imsglobal.org/spec/lti-platform-configuration': {
+    [LTI_PLATFORM_CONFIGURATION]: {
       product_family_code: 'moodle',
       version: '4.5.2 (Build: 20250210)',
       messages_supported: [
