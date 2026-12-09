@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { ACCESS_MODALITIES } from '../../../src/certification/results/domain/constants.ts';
 import { AlgorithmEngineVersion } from '../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { databaseBuffer } from '../database-buffer.ts';
 
@@ -46,6 +47,7 @@ import { databaseBuffer } from '../database-buffer.ts';
  * @property {boolean | null} v2ComplementaryVoletPixAcquired
  * @property {number | null} v2EduVoletExterneBadgeId
  * @property {boolean | null} v2EduVoletExterneAcquired
+ * @property {string | null} accessModality
  * @property {Date} createdAt
  * @property {Date} updatedAt
  */
@@ -89,6 +91,7 @@ import { databaseBuffer } from '../database-buffer.ts';
  * @param {undefined | boolean | null} params.v2ComplementaryVoletPixAcquired
  * @param {undefined | number | null} params.v2EduVoletExterneBadgeId
  * @param {undefined | boolean | null} params.v2EduVoletExterneAcquired
+ * @param {undefined | string | null} params.accessModality
  * @param {undefined | Date} params.createdAt
  * @param {undefined | Date} params.updatedAt
  * @returns {CertificationResultRow}
@@ -129,6 +132,7 @@ export function buildCertificationResult({
   v2ComplementaryVoletPixAcquired = null,
   v2EduVoletExterneBadgeId = null,
   v2EduVoletExterneAcquired = null,
+  accessModality = ACCESS_MODALITIES.CANDIDAT_LIBRE,
   createdAt = new Date('2022-01-01'),
   updatedAt = new Date('2022-02-01'),
 } = {}) {
@@ -173,6 +177,7 @@ export function buildCertificationResult({
     v2ComplementaryVoletPixAcquired,
     v2EduVoletExterneBadgeId,
     v2EduVoletExterneAcquired,
+    accessModality,
     createdAt,
     updatedAt,
   };
