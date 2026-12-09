@@ -37,7 +37,7 @@ describe('Unit | Prescription | Campaign Participation | Application | Jobs | Sc
       await controller.handle();
 
       // then
-      expect(usecases.sendParticipationReminderEmails).to.have.been.called;
+      expect(usecases.sendParticipationReminderEmails).to.have.been.calledWith();
     });
   });
 });
