@@ -1,5 +1,43 @@
 # Pix Changelog
 
+# [5.561.0](https://github.com/1024pix/pix/compare/v5.560.2...v5.561.0) (2026-12-09)
+
+### :rocket: Amélioration
+
+- [#19302](https://github.com/1024pix/pix/pull/19302) Corriger la couleur des tags affichant le status sur la page de detail d'une session. (PIX-25266)
+
+### :bug: Correction
+
+- [#19299](https://github.com/1024pix/pix/pull/19299) Mise à jour des textes conditionnels du formulaire entre édition et création (PIX-25468)
+
+### :building_construction: Tech
+
+- [#19218](https://github.com/1024pix/pix/pull/19218) Adapter le script d'anonymisation des utilisateurs aux grosses volumétries (PIX-25284)
+- [#19305](https://github.com/1024pix/pix/pull/19305) Aplatit les attributs imbriqués des logs OpenTelemetry
+- [#19300](https://github.com/1024pix/pix/pull/19300) Au revoir Cypress
+- [#19297](https://github.com/1024pix/pix/pull/19297) Convertir les derniers adapters PixOrga en TS
+- [#19243](https://github.com/1024pix/pix/pull/19243) Extraction du moteur IRT dans son propre contexte (PIX-25457)
+- [#19285](https://github.com/1024pix/pix/pull/19285) LTI: Débrancher le UC `startLtiCampaign` du endpoint `resource-link` (PIX-25456)
+
+### :arrow_up: Montée de version
+
+- [#19325](https://github.com/1024pix/pix/pull/19325) Update actions/setup-node action to v7.2.0 (.github/workflows)
+- [#19294](https://github.com/1024pix/pix/pull/19294) Update aws-sdk-js-v3 monorepo to v3.1182.0 (api)
+- [#19308](https://github.com/1024pix/pix/pull/19308) Update aws-sdk-js-v3 monorepo to v3.1183.0 (api)
+- [#19320](https://github.com/1024pix/pix/pull/19320) Update dependency @1024pix/oppsy to v1.1.12 (api)
+- [#19304](https://github.com/1024pix/pix/pull/19304) Update dependency @1024pix/stylelint-config to v7 (orga,mon-pix,junior,certif,admin)
+- [#19323](https://github.com/1024pix/pix/pull/19323) Update dependency @1024pix/stylelint-config to v7.0.1 (orga,mon-pix,junior,certif,admin)
+- [#19321](https://github.com/1024pix/pix/pull/19321) Update dependency @testing-library/user-event to v14.6.14 (mon-pix)
+- [#19322](https://github.com/1024pix/pix/pull/19322) Update dependency @typescript/native to v7.1.0-dev.20261202.1 (api)
+- [#19311](https://github.com/1024pix/pix/pull/19311) Update dependency ember-source to v7.4.2 (orga,mon-pix,junior,certif,admin)
+- [#19307](https://github.com/1024pix/pix/pull/19307) Update dependency flatted to v3.5.1 (orga,mon-pix,junior,high-level-tests/e2e-playwright,certif,admin)
+- [#19309](https://github.com/1024pix/pix/pull/19309) Update dependency globals to v17.15.0 (orga,mon-pix,junior,high-level-tests/e2e-playwright,certif,audit-logger,admin)
+- [#19316](https://github.com/1024pix/pix/pull/19316) Update dependency hyparquet to v1.34.0 (api)
+- [#19313](https://github.com/1024pix/pix/pull/19313) Update dependency hyparquet-writer to v0.18.2 (api)
+- [#19314](https://github.com/1024pix/pix/pull/19314) Update dependency pg-boss to v12.40.1 (api)
+- [#19315](https://github.com/1024pix/pix/pull/19315) Update dependency playwright to v1.65.2 (.circleci)
+- [#19324](https://github.com/1024pix/pix/pull/19324) Update dependency vite to v8.4.1 (orga,mon-pix,junior,certif,admin)
+
 ## [5.560.2](https://github.com/1024pix/pix/compare/v5.560.1...v5.560.2) (2026-12-08)
 
 ### :building_construction: Tech
