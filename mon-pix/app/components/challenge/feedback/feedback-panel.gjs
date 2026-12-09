@@ -225,7 +225,7 @@ export default class FeedbackPanel extends Component {
         {{#if this.isExpanded}}
           {{#if this.isFormSubmitted}}
             <PixNotificationAlert @type="success" @withIcon={{true}}>
-              {{t "components.challenge.feedback.common.form.status.success" htmlSafe=true}}
+              {{t "components.challenge.feedback.common.form.status.success"}}
             </PixNotificationAlert>
           {{else}}
             <div class="feedback-panel__view" id="feedback-panel">
