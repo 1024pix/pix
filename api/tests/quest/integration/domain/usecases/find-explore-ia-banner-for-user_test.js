@@ -4,74 +4,104 @@ import {
   ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
   ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
 } from '../../../../../src/quest/domain/constants.js';
+import { CombinedCourseExploreIaCarousel } from '../../../../../src/quest/domain/models/combined-course-participations/value-objects/CombinedCourseExploreIaCarousel.ts';
 import { usecases } from '../../../../../src/quest/domain/usecases/index.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
 
-describe('Quest | Integration | Domain | Usecases | findCombinedCourseParticipationsForUser', function () {
+describe('Quest | Integration | Domain | Usecases | findExploreIaBannerForUser', function () {
   let user;
 
   beforeEach(async function () {
     user = databaseBuilder.factory.buildUser();
   });
 
-  it('should return an empty array if ExploreIA ids list is not defined', async function () {
+  describe('missing or invalid ExploreIA ids list', function () {
+    it('should not return a banner to display if ExploreIA ids list is not defined', async function () {
+      // given
+      const combinedCourseIdsExploreIA = undefined;
+
+      //when
+      const result = await usecases.findExploreIaBannerForUser({
+        userId: user.id,
+        combinedCourseIdsExploreIA,
+      });
+
+      // then
+      expect(result).to.be.instanceof(CombinedCourseExploreIaCarousel);
+      expect(result.shouldDisplayBanner).to.equal(false);
+      expect(result.cards).to.be.undefined;
+    });
+
+    it('should not return a banner to display if ExploreIA ids list is not an array', async function () {
+      // given
+      const combinedCourseIdsExploreIA = '123,456';
+
+      //when
+      const result = await usecases.findExploreIaBannerForUser({
+        userId: user.id,
+        combinedCourseIdsExploreIA,
+      });
+
+      // then
+      expect(result).to.be.instanceof(CombinedCourseExploreIaCarousel);
+      expect(result.shouldDisplayBanner).to.equal(false);
+      expect(result.cards).to.be.undefined;
+    });
+
+    it('should not return a banner to display if ExploreIA ids list is empty', async function () {
+      // given
+      const combinedCourseIdsExploreIA = [];
+
+      //when
+      const result = await usecases.findExploreIaBannerForUser({
+        userId: user.id,
+        combinedCourseIdsExploreIA,
+      });
+
+      // then
+      expect(result).to.be.instanceof(CombinedCourseExploreIaCarousel);
+      expect(result.shouldDisplayBanner).to.equal(false);
+      expect(result.cards).to.be.undefined;
+    });
+  });
+
+  it('should not return a banner to display if the user is not a learner of the ExploreIA organization', async function () {
     // given
-    const combinedCourseIdsExploreIA = undefined;
+    const exploreIAOrganization = databaseBuilder.factory.buildOrganization();
+    const notExploreIAOrganization = databaseBuilder.factory.buildOrganization();
+
+    const combinedCourseExploreIA = databaseBuilder.factory.buildCombinedCourse({ code: 'CODE1' });
+    const learner = databaseBuilder.factory.buildOrganizationLearner({
+      userId: user.id,
+      organizationId: notExploreIAOrganization.id,
+    });
+    databaseBuilder.factory.buildOrganizationLearnerParticipation({
+      organizationLearnerId: learner.id,
+      combinedCourseId: combinedCourseExploreIA.id,
+      type: ORGANIZATION_LEARNER_PARTICIPATION_TYPES.COMBINED_COURSE,
+      status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
+    });
+    await databaseBuilder.commit();
+
+    const combinedCourseIdsExploreIA = [combinedCourseExploreIA.id];
 
     //when
-    const result = await usecases.findCombinedCourseParticipationsForUser({
+    const result = await usecases.findExploreIaBannerForUser({
       userId: user.id,
       combinedCourseIdsExploreIA,
+      exploreIAOrganizationId: exploreIAOrganization.id,
     });
 
     // then
-    expect(result).to.deep.equal([]);
+    expect(result).to.be.instanceof(CombinedCourseExploreIaCarousel);
+    expect(result.shouldDisplayBanner).to.equal(false);
+    expect(result.cards).to.be.undefined;
   });
 
-  it('should return an empty array if ExploreIA ids list has incorrect format', async function () {
+  it('should not return a banner to display if user has no participation for ExploreIA combined courses', async function () {
     // given
-    const combinedCourseIdsExploreIA = Symbol('string');
+    const exploreIAOrganization = databaseBuilder.factory.buildOrganization();
 
-    //when
-    const result = await usecases.findCombinedCourseParticipationsForUser({
-      userId: user.id,
-      combinedCourseIdsExploreIA,
-    });
-
-    // then
-    expect(result).to.deep.equal([]);
-  });
-
-  it('should return an empty array if ExploreIA ids list is empty', async function () {
-    // given
-    const combinedCourseIdsExploreIA = [];
-
-    //when
-    const result = await usecases.findCombinedCourseParticipationsForUser({
-      userId: user.id,
-      combinedCourseIdsExploreIA,
-    });
-
-    // then
-    expect(result).to.deep.equal([]);
-  });
-
-  it('should return an empty array if user has no participation', async function () {
-    // given
-    const combinedCourseIdsExploreIA = [1, 2, 3];
-
-    //when
-    const result = await usecases.findCombinedCourseParticipationsForUser({
-      userId: user.id,
-      combinedCourseIdsExploreIA,
-    });
-
-    // then
-    expect(result).to.deep.equal([]);
-  });
-
-  it('should return an empty array if user has no participation for ExploreIA combined courses', async function () {
-    // given
     const combinedCourseExploreIA1 = databaseBuilder.factory.buildCombinedCourse({ code: 'CODE1' });
     const combinedCourseExploreIA2 = databaseBuilder.factory.buildCombinedCourse({ code: 'CODE2' });
     const combinedCourseExploreIA3 = databaseBuilder.factory.buildCombinedCourse({ code: 'CODE3' });
@@ -85,6 +115,7 @@ describe('Quest | Integration | Domain | Usecases | findCombinedCourseParticipat
 
     const learner = databaseBuilder.factory.buildOrganizationLearner({
       userId: user.id,
+      organizationId: exploreIAOrganization.id,
     });
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
       organizationLearnerId: learner.id,
@@ -95,17 +126,22 @@ describe('Quest | Integration | Domain | Usecases | findCombinedCourseParticipat
     await databaseBuilder.commit();
 
     //when
-    const result = await usecases.findCombinedCourseParticipationsForUser({
+    const result = await usecases.findExploreIaBannerForUser({
       userId: user.id,
       combinedCourseIdsExploreIA,
+      exploreIAOrganizationId: exploreIAOrganization.id,
     });
 
     // then
-    expect(result).to.deep.equal([]);
+    expect(result).to.be.instanceof(CombinedCourseExploreIaCarousel);
+    expect(result.shouldDisplayBanner).to.equal(false);
+    expect(result.cards).to.be.undefined;
   });
 
-  it('should return a list of objects if user is missing a participation for an ExploreIA combined course', async function () {
+  it('should return a banner with cards to display if user is missing a participation for an ExploreIA combined course', async function () {
     // given
+    const exploreIAOrganization = databaseBuilder.factory.buildOrganization();
+
     const combinedCourseExploreIA1 = databaseBuilder.factory.buildCombinedCourse({ code: 'CODE1' });
     const combinedCourseExploreIA2 = databaseBuilder.factory.buildCombinedCourse({ code: 'CODE2' });
     const combinedCourseExploreIA3 = databaseBuilder.factory.buildCombinedCourse({ code: 'CODE3' });
@@ -118,6 +154,7 @@ describe('Quest | Integration | Domain | Usecases | findCombinedCourseParticipat
 
     const learner = databaseBuilder.factory.buildOrganizationLearner({
       userId: user.id,
+      organizationId: exploreIAOrganization.id,
     });
     databaseBuilder.factory.buildOrganizationLearnerParticipation({
       organizationLearnerId: learner.id,
@@ -134,17 +171,29 @@ describe('Quest | Integration | Domain | Usecases | findCombinedCourseParticipat
     await databaseBuilder.commit();
 
     //when
-    const result = await usecases.findCombinedCourseParticipationsForUser({
+    const result = await usecases.findExploreIaBannerForUser({
       userId: user.id,
       combinedCourseIdsExploreIA,
+      exploreIAOrganizationId: exploreIAOrganization.id,
     });
 
     // then
-    expect(result).to.deep.equal([{ hasExploreIAParticipation: true }]);
+    expect(result).to.be.instanceof(CombinedCourseExploreIaCarousel);
+    expect(result.shouldDisplayBanner).to.equal(true);
   });
 
   describe('if user has a participation for each ExploreIA combined course', function () {
-    it('should return an empty array if all participations are completed', async function () {
+    let learner, exploreIAOrganization;
+
+    beforeEach(async function () {
+      exploreIAOrganization = databaseBuilder.factory.buildOrganization();
+      learner = databaseBuilder.factory.buildOrganizationLearner({
+        userId: user.id,
+        organizationId: exploreIAOrganization.id,
+      });
+    });
+
+    it('should not return a banner to display if all participations are completed', async function () {
       // given
       const combinedCourseExploreIA1 = databaseBuilder.factory.buildCombinedCourse({ code: 'CODE1' });
       const combinedCourseExploreIA2 = databaseBuilder.factory.buildCombinedCourse({ code: 'CODE2' });
@@ -156,9 +205,6 @@ describe('Quest | Integration | Domain | Usecases | findCombinedCourseParticipat
         combinedCourseExploreIA3.id,
       ];
 
-      const learner = databaseBuilder.factory.buildOrganizationLearner({
-        userId: user.id,
-      });
       databaseBuilder.factory.buildOrganizationLearnerParticipation({
         organizationLearnerId: learner.id,
         combinedCourseId: combinedCourseExploreIA1.id,
@@ -180,16 +226,19 @@ describe('Quest | Integration | Domain | Usecases | findCombinedCourseParticipat
       await databaseBuilder.commit();
 
       //when
-      const result = await usecases.findCombinedCourseParticipationsForUser({
+      const result = await usecases.findExploreIaBannerForUser({
         userId: user.id,
         combinedCourseIdsExploreIA,
+        exploreIAOrganizationId: exploreIAOrganization.id,
       });
 
       // then
-      expect(result).to.deep.equal([]);
+      expect(result).to.be.instanceof(CombinedCourseExploreIaCarousel);
+      expect(result.shouldDisplayBanner).to.equal(false);
+      expect(result.cards).to.be.undefined;
     });
 
-    it('should return a list of objects if at least one participation is not completed', async function () {
+    it('should return a banner with cards to display if at least one participation is not completed', async function () {
       // given
       const combinedCourseExploreIA1 = databaseBuilder.factory.buildCombinedCourse({ code: 'CODE1' });
       const combinedCourseExploreIA2 = databaseBuilder.factory.buildCombinedCourse({ code: 'CODE2' });
@@ -200,10 +249,6 @@ describe('Quest | Integration | Domain | Usecases | findCombinedCourseParticipat
         combinedCourseExploreIA2.id,
         combinedCourseExploreIA3.id,
       ];
-
-      const learner = databaseBuilder.factory.buildOrganizationLearner({
-        userId: user.id,
-      });
       databaseBuilder.factory.buildOrganizationLearnerParticipation({
         organizationLearnerId: learner.id,
         combinedCourseId: combinedCourseExploreIA1.id,
@@ -225,13 +270,15 @@ describe('Quest | Integration | Domain | Usecases | findCombinedCourseParticipat
       await databaseBuilder.commit();
 
       //when
-      const result = await usecases.findCombinedCourseParticipationsForUser({
+      const result = await usecases.findExploreIaBannerForUser({
         userId: user.id,
         combinedCourseIdsExploreIA,
+        exploreIAOrganizationId: exploreIAOrganization.id,
       });
 
       // then
-      expect(result).to.deep.equal([{ hasExploreIAParticipation: true }]);
+      expect(result).to.be.instanceof(CombinedCourseExploreIaCarousel);
+      expect(result.shouldDisplayBanner).to.equal(true);
     });
   });
 });

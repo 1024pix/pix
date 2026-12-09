@@ -13,8 +13,8 @@ export default class UserDashboard extends Route {
       'filter[states]': ['ONGOING'],
     };
     const campaignParticipationOverviews = await this.store.query('campaign-participation-overview', queryParams);
-    const combinedCourseParticipationsForExploreIA = await this.store.query(
-      'combined-course-explore-ia-participation',
+    const combinedCourseParticipationsForExploreIA = await this.store.queryRecord(
+      'explore-ia-combined-course-participation-overview',
       {},
     );
 

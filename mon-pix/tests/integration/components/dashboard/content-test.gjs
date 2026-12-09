@@ -499,7 +499,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
 
       const model = {
         campaignParticipationOverviews: [],
-        combinedCourseParticipationsForExploreIA: [Symbol('exploreIAParticipation')],
+        combinedCourseParticipationsForExploreIA: { shouldDisplayBanner: true },
         scorecards: [],
       };
 

@@ -276,7 +276,9 @@ module('Acceptance | User dashboard page', function (hooks) {
     test('should display the ExploreIA banner and not the new information banner', async function (assert) {
       // given
       user = server.create('user', 'withEmail', { firstName: 'Henri' });
-      server.create('combined-course-explore-ia-participation', {});
+      server.create('explore-ia-combined-course-participation-overview', {
+        shouldDisplayBanner: true,
+      });
       await authenticate(user);
 
       // when
