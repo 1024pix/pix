@@ -1266,6 +1266,9 @@
           "modal-title": "Ajouter des crédits",
           "notifications": {
             "error": "Erreur lors de la création du lot de crédits.",
+            "errors": {
+              "CREDITS_LOT_STARTS_BEFORE_PLACES_CONTRACT_END": "Les crédits ne peuvent démarrer qu'après le {placesContractEndDate}, date de fin du dernier lot de places."
+            },
             "success": "Le lot de crédits a bien été créé."
           },
           "open-button": "Ajouter des crédits"
@@ -1475,6 +1478,11 @@
             "expiration-date": "La date d'expiration est obligatoire.",
             "reference": "La référence est obligatoire.",
             "submit": "Erreur lors de la création du lot de place."
+          },
+          "notifications": {
+            "errors": {
+              "PLACES_LOT_EXTENDS_PLACES_CONTRACT_END": "La date d'expiration ne peut pas dépasser le {placesContractEndDate}, date de fin du contrat de places."
+            }
           }
         },
         "information-banner": {

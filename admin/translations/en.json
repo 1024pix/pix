@@ -1258,6 +1258,9 @@
           "modal-title": "Add credits",
           "notifications": {
             "error": "An error occurred while creating the credits lot.",
+            "errors": {
+              "CREDITS_LOT_STARTS_BEFORE_PLACES_CONTRACT_END": "Credits can only start after {placesContractEndDate}, the end date of the last places lot."
+            },
             "success": "The credits lot has been created."
           },
           "open-button": "Add credits"
@@ -1467,6 +1470,11 @@
             "expiration-date": "Expiration date is a mandatory field.",
             "reference": "Reference is a mandatory field.",
             "submit": "An error occured during places lot creation."
+          },
+          "notifications": {
+            "errors": {
+              "PLACES_LOT_EXTENDS_PLACES_CONTRACT_END": "The expiration date cannot go past {placesContractEndDate}, the end date of the places contract."
+            }
           }
         },
         "information-banner": {

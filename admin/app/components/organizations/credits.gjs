@@ -41,9 +41,19 @@ export default class Credits extends Component {
       });
       this.closeLotCreationModal();
     } catch (responseError) {
-      const message =
-        responseError.errors?.[0]?.detail ??
-        this.intl.t('components.organizations.credits.creation.notifications.error');
+      const error = responseError.errors?.[0];
+      let message;
+
+      switch (error?.code) {
+        case 'CREDITS_LOT_STARTS_BEFORE_PLACES_CONTRACT_END':
+          message = this.intl.t(
+            'components.organizations.credits.creation.notifications.errors.CREDITS_LOT_STARTS_BEFORE_PLACES_CONTRACT_END',
+            { placesContractEndDate: this.intl.formatDate(error.meta.placesContractEndDate) },
+          );
+          break;
+        default:
+          message = error?.detail ?? this.intl.t('components.organizations.credits.creation.notifications.error');
+      }
 
       this.pixToast.sendErrorNotification({ message });
       creditsLot.unloadRecord();

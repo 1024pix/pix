@@ -1,6 +1,6 @@
 import { render, within } from '@1024pix/ember-testing-library';
 import EmberObject from '@ember/object';
-import { click } from '@ember/test-helpers';
+import { click, fillIn } from '@ember/test-helpers';
 import Credits from 'pix-admin/components/organizations/credits';
 import { t } from 'pix-admin/tests/helpers/setup-intl';
 import setupIntlRenderingTest from 'pix-admin/tests/helpers/setup-intl-rendering';
@@ -194,6 +194,56 @@ module('Integration | Component | organizations/credits', function (hooks) {
         }),
       )
       .exists();
+  });
+
+  test('it displays the places contract end date when the credits lot starts too early', async function (assert) {
+    // given
+    const organization = EmberObject.create({ id: '1' });
+    const creditsLotRecord = {
+      save: sinon.stub().rejects({
+        errors: [
+          {
+            code: 'CREDITS_LOT_STARTS_BEFORE_PLACES_CONTRACT_END',
+            meta: { placesContractEndDate: '2027-08-31' },
+          },
+        ],
+      }),
+      unloadRecord: sinon.stub(),
+    };
+    sinon.stub(store, 'createRecord').returns(creditsLotRecord);
+    const creditsLots = [];
+
+    // when
+    const screen = await render(
+      <template><Credits @creditsLots={{creditsLots}} @organization={{organization}} /></template>,
+    );
+    await click(screen.getByRole('button', { name: t('components.organizations.credits.creation.open-button') }));
+    await fillIn(
+      screen.getByLabelText(t('components.organizations.credits.creation.labels.count'), { exact: false }),
+      50,
+    );
+    await fillIn(
+      screen.getByLabelText(t('components.organizations.credits.creation.labels.activation-date'), { exact: false }),
+      '2027-06-01',
+    );
+    await fillIn(
+      screen.getByLabelText(t('components.organizations.credits.creation.labels.expiration-date'), { exact: false }),
+      '2028-05-31',
+    );
+    await fillIn(
+      screen.getByLabelText(t('components.organizations.credits.creation.labels.reference'), { exact: false }),
+      'CONV-2027-042',
+    );
+    await click(screen.getByRole('button', { name: t('common.actions.add') }));
+
+    // then
+    sinon.assert.calledWith(pixToast.sendErrorNotification, {
+      message: t(
+        'components.organizations.credits.creation.notifications.errors.CREDITS_LOT_STARTS_BEFORE_PLACES_CONTRACT_END',
+        { placesContractEndDate: '31/08/2027' },
+      ),
+    });
+    assert.ok(true);
   });
 
   test('it does not render the form when the modal is hidden', async function (assert) {
