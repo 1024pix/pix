@@ -45,7 +45,7 @@
     "@1024pix/nebulix-ember": "1.6.0",
     "@1024pix/stylelint-config": "7.0.1",
     "@babel/eslint-parser": "7.29.13",
-    "@babel/plugin-transform-runtime": "7.29.7",
+    "@babel/plugin-transform-runtime": "7.29.17",
     "@ember-intl/vite": "2.3.1",
     "@ember/optional-features": "3.0.0",
     "@ember/test-helpers": "5.8.1",
