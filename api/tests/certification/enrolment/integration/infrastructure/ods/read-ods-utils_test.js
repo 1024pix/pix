@@ -280,7 +280,7 @@ describe('Integration | Shared | Infrastructure | Utils | Ods | read-ods-utils',
         'Nom de la commune': 'Paris',
         Pays: 'France',
         'Temps majoré ?': '30 %',
-        'Accessibilité': 'oui',
+        Accessibilité: 'oui',
       };
 
       // when
