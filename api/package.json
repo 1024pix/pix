@@ -159,7 +159,7 @@
     "pdf-lib": "1.17.1",
     "pdfkit": "0.21.0",
     "pg": "8.23.1",
-    "pg-boss": "12.40.0",
+    "pg-boss": "12.40.1",
     "pg-query-stream": "4.17.1",
     "pino": "10.4.0",
     "pino-pretty": "13.2.0",
