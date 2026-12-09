@@ -9,8 +9,8 @@ import { getI18nFromRequest } from '../../shared/infrastructure/i18n/i18n.js';
 import { child, SCOPES } from '../../shared/infrastructure/utils/logger.js';
 import { getForwardedOrigin, RequestedApplication } from '../../shared/infrastructure/utils/network.js';
 import { LTI_CLAIMS } from '../domain/constants.js';
+import { LtiCampaignParticipation } from '../domain/models/LtiCampaignParticipation.js';
 import { LtiDeepLinkingAccessToken } from '../domain/models/LtiDeepLinkingAccessToken.js';
-import { LtiUserToken } from '../domain/models/LtiUserToken.js';
 import { ltiService } from '../domain/services/lti.service.js';
 import { usecases } from '../domain/usecases/index.js';
 import { ltiPlatformRegistrationRepository } from '../infrastructure/repositories/lti-platform-registration.repository.js';
@@ -213,17 +213,20 @@ async function resourceLink(request, h, dependencies = { urlService, startLtiCam
     throw new BadRequestError(`Wrong messageType, should be "LtiResourceLinkRequest" but was "${messageType}"`);
   }
 
-  const ltiUserToken = new LtiUserToken({
-    userSub: verifiedToken.sub,
-    clientId: registration.clientId,
-  });
+  const { campaign_id: campaignId, campaign_code: campaignCode } = verifiedToken[LTI_CLAIMS.CORE_CUSTOM];
 
-  const campaignCode = verifiedToken[LTI_CLAIMS.CORE_CUSTOM].campaign_code;
+  const ltiCampaignParticipation = new LtiCampaignParticipation({
+    clientId: registration.clientId,
+    platformUserSub: verifiedToken.sub,
+    campaignId,
+    resourceLink: verifiedToken[LTI_CLAIMS.CORE_RESOURCELINK],
+    assignmentAndGradeService: verifiedToken[LTI_CLAIMS.AGS_ENDPOINT],
+  });
 
   const locale = 'fr-FR'; // TODO: Generate this dynamically
 
   const campaignUrl = dependencies.urlService.getPixAppUrl(locale, { pathname: `/campagnes/${campaignCode}` });
-  return h.redirect(campaignUrl).header('Set-Cookie', ltiUserToken.encodedForSetCookieHeader);
+  return h.redirect(campaignUrl).header('Set-Cookie', ltiCampaignParticipation.encodedForSetCookieHeader);
 }
 
 export const ltiController = {

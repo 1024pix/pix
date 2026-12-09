@@ -491,9 +491,9 @@ describe('Acceptance | LTI | Route | LTI', function () {
       expect(response.headers).to.have.property('set-cookie');
       const parsedCookie = parseSetCookie(response.headers['set-cookie']);
       expect(parsedCookie).to.contain({
-        name: 'ltiUser',
+        name: 'ltiCampaignParticipation',
         path: '/api/campaign-participations',
-        maxAge: ms(config.lti.ltiUserTokenLifespan) / 1000,
+        maxAge: ms(config.lti.campaignParticipationTokenLifespan) / 1000,
       });
       expect(parsedCookie).to.have.property('value').that.is.not.empty;
     });
