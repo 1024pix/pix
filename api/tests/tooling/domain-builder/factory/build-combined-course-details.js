@@ -7,9 +7,9 @@ import { DataForQuest } from '../../../../src/quest/domain/models/quests/aggrega
 import { Eligibility } from '../../../../src/quest/domain/models/quests/aggregates/Eligibility.js';
 import { Quest } from '../../../../src/quest/domain/models/quests/entities/Quest.js';
 
-function buildCombinedCourse({ name, code, organizationId, questId, baseSurveyUrl, durationSpan } = {}) {
+function buildCombinedCourse({ name, code, organizationId, questId, baseSurveyUrl, durationSpan, id } = {}) {
   return new CombinedCourse({
-    id: 1,
+    id: id ?? 1,
     code: code ?? 'COMBINIX1',
     organizationId: organizationId ?? 3,
     name: name ?? 'Mon parcours',
