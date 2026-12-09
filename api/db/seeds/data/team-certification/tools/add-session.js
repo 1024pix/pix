@@ -1,8 +1,8 @@
 /**
  * @typedef {import('../../../../../src/certification/enrolment/domain/models/SessionEnrolment.js').SessionEnrolment} SessionEnrolment
  */
-import { usecases as enrolmentUseCases } from '../../../../../src/certification/enrolment/domain/usecases/index.js';
 import * as sessionRepository from '../../../../../src/certification/enrolment/infrastructure/repositories/session-repository.js';
+import { usecases as sessionManagementUsecases } from '../../../../../src/certification/session-management/domain/usecases/index.js';
 
 /**
  * @param {Object} params
@@ -15,15 +15,17 @@ import * as sessionRepository from '../../../../../src/certification/enrolment/i
 export default async function addSession({ databaseBuilder, createdByUserId, forceSessionId, session }) {
   const { certificationCenterId, address, room, date, time, examiner, description } = session;
 
-  const generatedSessionId = await enrolmentUseCases.createSession({
-    userId: createdByUserId,
-    certificationCenterId,
-    address,
-    room,
-    date,
-    time,
-    examiner,
-    description,
+  const generatedSessionId = await sessionManagementUsecases.createSession({
+    command: {
+      userId: createdByUserId,
+      certificationCenterId,
+      address,
+      room,
+      date,
+      time,
+      examiner,
+      description,
+    },
   });
 
   const sessionId = forceSessionId || generatedSessionId;
