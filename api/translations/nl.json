@@ -104,6 +104,7 @@
     "complementary": "aanvullend",
     "filename": "lijst-kandidaten-zitting-",
     "headers": {
+      "accessibility-adjustment-needed": "Toegankelijkheid",
       "birth-date": "* Geboortedatum (formaat: dd/mm/jjjj)",
       "birthcity": "Naam van de gemeente",
       "birthcity-inseecode": "INSEE-code",

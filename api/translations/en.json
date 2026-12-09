@@ -104,6 +104,7 @@
     "complementary": "certification",
     "filename": "session-candidate-list-",
     "headers": {
+      "accessibility-adjustment-needed": "Accessibility",
       "birth-date": "* Date of birth (DD/MM/YYYY format)",
       "birthcity": "Name of birth city",
       "birthcity-inseecode": "Insee code",
