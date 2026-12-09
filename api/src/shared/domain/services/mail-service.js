@@ -186,22 +186,9 @@ export function sendAccountRecoveryEmail({ email, firstName, temporaryKey }) {
   });
 }
 
-export function sendCpfEmail({ email, generatedFiles }) {
-  const i18nFr = getI18n(FRENCH_FRANCE);
-
-  return mailer.sendEmail({
-    from: EMAIL_ADDRESS_NO_RESPONSE,
-    fromName: i18nFr.__('email-sender-name.pix-app'),
-    to: email,
-    template: mailer.cpfEmailTemplateId,
-    variables: { generatedFiles },
-  });
-}
-
 export const mailService = {
   sendAccountRecoveryEmail,
   sendOrganizationInvitationEmail,
   sendScoOrganizationInvitationEmail,
   sendCertificationCenterInvitationEmail,
-  sendCpfEmail,
 };

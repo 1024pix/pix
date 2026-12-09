@@ -32,7 +32,6 @@ export * from './build-certification-challenge-live-alert.js';
 export * from './build-certification-companion-live-alert.js';
 export * from './build-certification-course.js';
 export * from './build-certification-course-last-assessment-result.js';
-export * from './build-certification-courses-cpf-infos.js';
 export * from './build-certification-cpf-city.js';
 export * from './build-certification-cpf-country.js';
 export * from './build-certification-frameworks-challenge.js';

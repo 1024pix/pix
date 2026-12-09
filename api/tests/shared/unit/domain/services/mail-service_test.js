@@ -445,27 +445,4 @@ describe('Unit | Service | MailService', function () {
       expect(options).to.deep.include(expectedOptions);
     });
   });
-
-  describe('#sendCpfEmail', function () {
-    it(`should call sendEmail with the right options`, async function () {
-      // given
-      const email = 'user@example.net';
-      const generatedFiles = Symbol('generatedFiles');
-
-      // when
-      await mailService.sendCpfEmail({
-        email,
-        generatedFiles,
-      });
-
-      // then
-      expect(mailer.sendEmail).to.have.been.calledWithExactly({
-        from: 'ne-pas-repondre@pix.fr',
-        fromName: 'PIX - Ne pas répondre',
-        to: email,
-        template: mailer.cpfEmailTemplateId,
-        variables: { generatedFiles },
-      });
-    });
-  });
 });
