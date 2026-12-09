@@ -120,6 +120,66 @@ describe('Quest | Integration | Repository | combined-course', function () {
       expect(error.message).to.equal(`Le parcours combiné pour l'id ${combinedCourse.id} n'existe pas`);
     });
   });
+  describe('#findByIds', function () {
+    it('should return an array of combined courses when they exist', async function () {
+      // given
+      const { id: organizationId } = databaseBuilder.factory.buildOrganization();
+      const combinedCourse = databaseBuilder.factory.buildCombinedCourse({ code: 'COMBINIX1', organizationId });
+      const combinedCourse2 = databaseBuilder.factory.buildCombinedCourse({ code: 'COMBINIX2', organizationId });
+      databaseBuilder.factory.buildCombinedCourse({ code: 'COMBINIX3', organizationId });
+
+      await databaseBuilder.commit();
+
+      // when
+      const combinedCourseResult = await combinedCourseRepository.findByIds({
+        ids: [combinedCourse.id, combinedCourse2.id],
+      });
+
+      // then
+      expect(combinedCourseResult).to.have.lengthOf(2);
+      expect(combinedCourseResult[0]).to.be.an.instanceof(CombinedCourse);
+      expect(combinedCourseResult[1]).to.be.an.instanceof(CombinedCourse);
+      expect(combinedCourseResult).to.have.deep.members([
+        new CombinedCourse({ ...combinedCourse, blueprintId: combinedCourse.combinedCourseBlueprintId }),
+        new CombinedCourse({ ...combinedCourse2, blueprintId: combinedCourse2.combinedCourseBlueprintId }),
+      ]);
+    });
+
+    it('should return an empty array if combined courses do not exist', async function () {
+      // given
+      const ids = [1, 2, 3];
+
+      // when
+      const result = await combinedCourseRepository.findByIds({ ids });
+
+      // then
+      expect(result).to.deep.equal([]);
+    });
+
+    it('should return an empty array if combined courses are deleted', async function () {
+      // given
+      const { id: organizationId } = databaseBuilder.factory.buildOrganization();
+      const combinedCourse = databaseBuilder.factory.buildCombinedCourse({
+        code: 'COMBINIX1',
+        organizationId,
+        deletedAt: new Date(),
+      });
+
+      const combinedCourse2 = databaseBuilder.factory.buildCombinedCourse({
+        code: 'COMBINIX2',
+        organizationId,
+        deletedAt: new Date(),
+      });
+
+      await databaseBuilder.commit();
+
+      // when
+      const result = await combinedCourseRepository.findByIds({ ids: [combinedCourse.id, combinedCourse2.id] });
+
+      // then
+      expect(result).to.deep.equal([]);
+    });
+  });
 
   describe('#findByOrganizationId', function () {
     it('should return all combined courses for a given organization ordered by creation date descending with pagination metadata', async function () {

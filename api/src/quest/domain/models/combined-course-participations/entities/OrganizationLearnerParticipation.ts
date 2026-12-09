@@ -8,7 +8,7 @@ import {
   ORGANIZATION_LEARNER_PARTICIPATION_TYPES,
 } from '../../../constants.js';
 
-type OrganizationLearnerParticipationArgs = {
+export type OrganizationLearnerParticipationArgs = {
   id?: number;
   organizationLearnerId: number;
   createdAt?: Date;

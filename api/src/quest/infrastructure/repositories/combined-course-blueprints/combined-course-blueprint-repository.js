@@ -158,6 +158,18 @@ export async function findByOrganizationId({ organizationId }) {
   });
 }
 
+export async function findDurationSpanByCombinedCourseIds({ combinedCourseIds }) {
+  const knexConn = DomainTransaction.getConnection();
+  const combinedCourseBlueprints = await knexConn('combined_course_blueprints')
+    .select('combined_course_blueprints.durationSpan', 'combined_courses.id as combinedCourseId')
+    .join('combined_courses', 'combined_course_blueprints.id', 'combined_courses.combinedCourseBlueprintId')
+    .whereIn('combined_courses.id', combinedCourseIds);
+
+  return combinedCourseBlueprints.map((result) => {
+    return { combinedCourseId: result.combinedCourseId, durationSpan: result.durationSpan };
+  });
+}
+
 function _toDomain(rawData, quest) {
   return new CombinedCourseBlueprint({
     id: rawData.id,
