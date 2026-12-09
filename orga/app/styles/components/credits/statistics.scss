@@ -1,0 +1,11 @@
+@use 'pix-design-tokens/typography';
+
+.credits-statistics {
+  display: flex;
+  gap: var(--pix-spacing-4x);
+  margin-top: var(--pix-spacing-8x);
+
+  &__total {
+    @extend %pix-body-s;
+  }
+}

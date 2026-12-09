@@ -1206,6 +1206,16 @@
         "description": "Die Verwaltung der Leistungspunkte ändert sich, um sich Ihrer Nutzung anzupassen. Weitere Informationen finden Sie im Benutzerhandbuch.",
         "title": "Das Angebot von Pix ändert sich ab dem 1. Januar 2027"
       },
+      "statistics": {
+        "available": {
+          "title": "Verbleibende Leistungspunkte",
+          "value": "{count, plural, one {Leistungspunkt} other {Leistungspunkte}} von {total, number}"
+        },
+        "consumed": {
+          "title": "Verwendete Leistungspunkte",
+          "value": "{count, plural, one {Leistungspunkt} other {Leistungspunkte}} von {total, number}"
+        }
+      },
       "title": "Leistungspunkte"
     },
     "index": {
