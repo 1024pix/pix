@@ -8,7 +8,6 @@ import { httpAgent } from '../../shared/infrastructure/http-agent.js';
 import { getI18nFromRequest } from '../../shared/infrastructure/i18n/i18n.js';
 import { child, SCOPES } from '../../shared/infrastructure/utils/logger.js';
 import { getForwardedOrigin, RequestedApplication } from '../../shared/infrastructure/utils/network.js';
-import { LtiCampaignNotFoundError, LtiLineItemsInitializationError } from '../domain/errors.js';
 import { LtiDeepLinkingAccessToken } from '../domain/models/LtiDeepLinkingAccessToken.js';
 import { LtiUserToken } from '../domain/models/LtiUserToken.js';
 import { ltiService } from '../domain/services/lti.service.js';
@@ -218,31 +217,11 @@ async function resourceLink(request, h, dependencies = { urlService, startLtiCam
     clientId: registration.clientId,
   });
 
-  const campaignId = Number(verifiedToken['https://purl.imsglobal.org/spec/lti/claim/custom']?.campaign_id);
-
-  let campaign;
-  try {
-    campaign = await dependencies.startLtiCampaign({
-      campaignId,
-      lineItemsUrl: verifiedToken['https://purl.imsglobal.org/spec/lti-ags/claim/endpoint']?.lineitems,
-      resourceLinkId: verifiedToken['https://purl.imsglobal.org/spec/lti/claim/resource_link']?.id,
-      registration,
-      platformUserSub: verifiedToken.sub,
-    });
-  } catch (err) {
-    if (err instanceof LtiCampaignNotFoundError) {
-      logger.warn({ campaignId }, 'unknown campaign');
-      throw new BadRequestError('Please contact your administrator', 'LAUNCH_ERROR');
-    }
-    if (!(err instanceof LtiLineItemsInitializationError)) throw err;
-
-    logger.error({ campaignId, err }, 'could not initialize line items');
-    return launchErrorResponse(h);
-  }
+  const campaignCode = verifiedToken['https://purl.imsglobal.org/spec/lti/claim/custom'].campaign_code;
 
   const locale = 'fr-FR'; // TODO: Generate this dynamically
 
-  const campaignUrl = dependencies.urlService.getPixAppUrl(locale, { pathname: `/campagnes/${campaign.code}` });
+  const campaignUrl = dependencies.urlService.getPixAppUrl(locale, { pathname: `/campagnes/${campaignCode}` });
   return h.redirect(campaignUrl).header('Set-Cookie', ltiUserToken.encodedForSetCookieHeader);
 }
 
@@ -291,11 +270,4 @@ async function preLaunch(request, dependencies = { ltiPlatformRegistrationReposi
   const verifiedToken = jsonwebtoken.verify(encodedToken, createPublicKey({ key, format: 'jwk' }));
 
   return { verifiedToken, registration };
-}
-
-function launchErrorResponse(h) {
-  return h
-    .response(ltiErrorSerializer.serialize({ title: 'Launch error', message: 'Please contact your administrator' }))
-    .header('Content-Type', 'text/html; charset=utf-8')
-    .code(502);
 }
