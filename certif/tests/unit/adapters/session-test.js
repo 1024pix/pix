@@ -15,26 +15,6 @@ module('Unit | Adapter | session', function (hooks) {
     store = this.owner.lookup('service:store');
   });
 
-  module('#urlForFindRecord', function () {
-    test('should build the session for certification center url', function (assert) {
-      // when
-      const url = adapter.urlForFindRecord('123');
-
-      // then
-      assert.strictEqual(url, `${ENV.APP.API_HOST}/api/sessions/123/for-certification-center`);
-    });
-  });
-
-  module('#urlForUpdateRecord', function () {
-    test('should build the session for certification center url', function (assert) {
-      // when
-      const url = adapter.urlForUpdateRecord('123');
-
-      // then
-      assert.strictEqual(url, `${ENV.APP.API_HOST}/api/sessions/123/for-certification-center`);
-    });
-  });
-
   module('#urlForCreateRecord', function () {
     test('should build the url from the current certification center id', function (assert) {
       // given

@@ -5,14 +5,6 @@ import ApplicationAdapter from './application';
 export default class SessionAdapter extends ApplicationAdapter {
   @service currentUser;
 
-  urlForFindRecord(id) {
-    return `${this.host}/${this.namespace}/sessions/${id}/for-certification-center`;
-  }
-
-  urlForUpdateRecord(id) {
-    return `${this.host}/${this.namespace}/sessions/${id}/for-certification-center`;
-  }
-
   urlForCreateRecord() {
     const certificationCenterId = this.currentUser.currentAllowedCertificationCenterAccess.id;
     return `${this.host}/${this.namespace}/certification-centers/${certificationCenterId}/sessions`;
