@@ -41,4 +41,24 @@ module('Unit | Route | authenticated/credits', function (hooks) {
       assert.ok(route.router.replaceWith.calledOnceWith('application'));
     });
   });
+
+  module('model', function () {
+    test('should load the credits lots of the current organization', async function (assert) {
+      // given
+      class CurrentUserStub extends Service {
+        organization = { id: '12' };
+      }
+      this.owner.register('service:current-user', CurrentUserStub);
+      const route = this.owner.lookup('route:authenticated/credits');
+      const creditsLots = Symbol('credits-lots');
+      const queryStub = sinon.stub(route.store, 'query').resolves(creditsLots);
+
+      // when
+      const model = await route.model();
+
+      // then
+      assert.ok(queryStub.calledOnceWith('organization-credits-lot', { filter: { organizationId: '12' } }));
+      assert.strictEqual(model, creditsLots);
+    });
+  });
 });
