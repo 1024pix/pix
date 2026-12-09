@@ -59,7 +59,7 @@ describe('Unit | LTI | Domain | Model | LtiDeepLinkingAccessToken', function () 
       const decodedToken = jsonwebtoken.verify(parsed.value, config.authentication.secret, { complete: true });
       expect(decodedToken.header).to.deep.equal({ alg: 'HS256', typ: 'at+jwt' });
       expect(decodedToken.payload).to.deep.contain({
-        'https://pix.org/claims/organization_ids': [123, 456],
+        [LtiDeepLinkingAccessToken.CLAIMS.ORGANIZATION_IDS]: [123, 456],
         client_id: 'Abcd1234',
         [LTI_CLAIMS.DL_DEEP_LINKING_SETTINGS]: {},
         scope: 'lti-campaigns:read',
@@ -90,7 +90,7 @@ describe('Unit | LTI | Domain | Model | LtiDeepLinkingAccessToken', function () 
       const decodedToken = jsonwebtoken.verify(encodedToken, config.authentication.secret, { complete: true });
       expect(decodedToken.header).to.deep.equal({ alg: 'HS256', typ: 'at+jwt' });
       expect(decodedToken.payload).to.deep.contain({
-        'https://pix.org/claims/organization_ids': [123, 456],
+        [LtiDeepLinkingAccessToken.CLAIMS.ORGANIZATION_IDS]: [123, 456],
         client_id: 'Abcd1234',
         [LTI_CLAIMS.DL_DEEP_LINKING_SETTINGS]: {},
         scope: 'lti-campaigns:read',
@@ -107,7 +107,7 @@ describe('Unit | LTI | Domain | Model | LtiDeepLinkingAccessToken', function () 
       // given
       const encodedToken = jsonwebtoken.sign(
         {
-          'https://pix.org/claims/organization_ids': [123, 456],
+          [LtiDeepLinkingAccessToken.CLAIMS.ORGANIZATION_IDS]: [123, 456],
           client_id: 'Abcd1234',
           [LTI_CLAIMS.DL_DEEP_LINKING_SETTINGS]: {},
           scope: 'lti-campaigns:read',

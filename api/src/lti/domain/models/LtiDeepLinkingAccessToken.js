@@ -20,6 +20,10 @@ const COOKIE_CONFIG = Object.freeze({
   maxAge: ms(config.lti.deepLinkingAccessTokenLifespan) / 1000,
 });
 
+const CLAIMS = Object.freeze({
+  ORGANIZATION_IDS: 'https://pix.org/claims/organization_ids',
+});
+
 export class LtiDeepLinkingAccessToken {
   /**
    * @param {object} args
@@ -61,7 +65,7 @@ export class LtiDeepLinkingAccessToken {
   get encoded() {
     return tokenService.encodeToken(
       {
-        'https://pix.org/claims/organization_ids': this.organizationIds,
+        [CLAIMS.ORGANIZATION_IDS]: this.organizationIds,
         client_id: this.clientId,
         [LTI_CLAIMS.DL_DEEP_LINKING_SETTINGS]: this.deepLinkingSettings,
         scope: this.scope,
@@ -83,7 +87,7 @@ export class LtiDeepLinkingAccessToken {
     if (!decoded) throw new InvalidInputDataError();
 
     return new LtiDeepLinkingAccessToken({
-      organizationIds: decoded['https://pix.org/claims/organization_ids'],
+      organizationIds: decoded[CLAIMS.ORGANIZATION_IDS],
       clientId: decoded.client_id,
       deepLinkingSettings: decoded[LTI_CLAIMS.DL_DEEP_LINKING_SETTINGS],
       scope: decoded.scope,
@@ -102,5 +106,9 @@ export class LtiDeepLinkingAccessToken {
 
   static get cookieName() {
     return COOKIE_NAME;
+  }
+
+  static get CLAIMS() {
+    return CLAIMS;
   }
 }
