@@ -111,7 +111,7 @@
     "sass-embedded": "1.108.2",
     "sinon": "22.1.0",
     "stylelint": "18.1.0",
-    "vite": "8.4.0",
+    "vite": "8.4.1",
     "xss": "1.0.17"
   },
   "overrides": {
