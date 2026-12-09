@@ -82,7 +82,7 @@ const start = async function (request, h) {
   return h.response().code(204);
 };
 
-const findCombinedCourseParticipationForUser = async function (
+const findExploreIaParticipationsForUser = async function (
   request,
   h,
   dependencies = { exploreIAParticipationsSerializer },
@@ -93,7 +93,7 @@ const findCombinedCourseParticipationForUser = async function (
 
   const { userId } = request.auth.credentials;
 
-  const exploreIAParticipations = await usecases.findCombinedCourseParticipationsForUser({ userId });
+  const exploreIAParticipations = await usecases.findExploreIaBannerForUser({ userId });
 
   return dependencies.exploreIAParticipationsSerializer.serialize(exploreIAParticipations);
 };
@@ -158,7 +158,7 @@ const combinedCourseController = {
   getCombinedCourseParticipationById,
   findParticipations,
   start,
-  findCombinedCourseParticipationForUser,
+  findExploreIaParticipationsForUser,
   reassessStatus,
   createCombinedCourses,
   createCombinedCourse,

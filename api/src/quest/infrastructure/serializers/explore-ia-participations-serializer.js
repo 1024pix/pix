@@ -2,14 +2,14 @@ import jsonapiSerializer from 'jsonapi-serializer';
 
 const { Serializer } = jsonapiSerializer;
 
-const serialize = function (combinedCourseParticipationsForExploreIA) {
-  return new Serializer('combined-course-explore-ia-participations', {
-    attributes: ['hasExploreIAParticipation'],
-    transform: (combinedCourseParticipationForExploreIA) => ({
-      ...combinedCourseParticipationForExploreIA,
+const serialize = function (combinedCourseExploreIaCarousel) {
+  return new Serializer('explore-ia-combined-course-participation-overviews', {
+    attributes: ['shouldDisplayBanner', 'cards', 'focusedCardIndex'],
+    transform: (combinedCourseExploreIaCarousel) => ({
+      ...combinedCourseExploreIaCarousel,
       id: 'explore-ia',
     }),
-  }).serialize(combinedCourseParticipationsForExploreIA);
+  }).serialize(combinedCourseExploreIaCarousel);
 };
 
 export const exploreIAParticipationsSerializer = { serialize };
