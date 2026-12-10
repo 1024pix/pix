@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { AnonymizeUsersEventHandler } from '../../../../src/identity-access-management/application/jobs/anonymize-users.event-handler.js';
-import { RemoveLegalDocumentByUserEventHandler } from '../../../../src/legal-documents/application/remove-legal-document-by-user.event-handler.js';
+import { RemoveLegalDocumentByUsersEventHandler } from '../../../../src/legal-documents/application/remove-legal-document-by-users.event-handler.js';
 import { AnonymizeLearnersAndCampaignParticipationsEventHandler } from '../../../../src/prescription/learner-management/application/jobs/anonymize-learners-and-campaign-participations-event-handler.js';
 import { PIX_ADMIN } from '../../../../src/shared/constants.js';
 import { AuditLoggingJob } from '../../../../src/shared/domain/models/jobs/AuditLoggingJob.js';
@@ -16,7 +16,7 @@ import { useFeatureToggle } from '../../../tooling/test-utils/use-feature-toggle
 
 const AnonymizeUsersEventHandlerSubscribers = [
   AnonymizeUsersEventHandler,
-  RemoveLegalDocumentByUserEventHandler,
+  RemoveLegalDocumentByUsersEventHandler,
   AnonymizeLearnersAndCampaignParticipationsEventHandler,
   AnonymizeCertificationCenterMembershipEventHandler,
   AnonymizeMembershipEventHandler,

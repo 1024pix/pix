@@ -1,3 +1,3 @@
-import { RemoveLegalDocumentByUserEventHandler } from './application/remove-legal-document-by-user.event-handler.js';
+import { RemoveLegalDocumentByUsersEventHandler } from './application/remove-legal-document-by-users.event-handler.js';
 
-export const legalDocumentsJobControllers = [RemoveLegalDocumentByUserEventHandler];
+export const legalDocumentsJobControllers = [RemoveLegalDocumentByUsersEventHandler];
