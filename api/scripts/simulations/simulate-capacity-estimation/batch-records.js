@@ -1,6 +1,7 @@
 import { buildChallengesConfiguration, withChallengesConfiguration } from './configuration.js';
 import { toPassationRecord } from './passation-record.js';
 import { simulatePassation } from './simulate-passation.js';
+import { findTargetProfileSkillIds } from './target-profile.js';
 
 /**
  * Passation records of one batch: each passation of the batch is simulated, then put in the recorded format.
@@ -10,6 +11,7 @@ import { simulatePassation } from './simulate-passation.js';
  * @param {{ cell: object, from: number, to: number }} params.batch
  * @param {string} params.locale
  * @param {boolean} [params.accessibilityAdjustmentNeeded]
+ * @param {string[]|null} [params.skillIds] - skills of the cell target profile (family 2)
  * @param {string} params.simulationId
  * @param {string} params.planName
  * @returns {AsyncGenerator<object>}
@@ -20,6 +22,7 @@ export async function* generateBatchRecords({
   batch,
   locale,
   accessibilityAdjustmentNeeded = false,
+  skillIds = null,
   simulationId,
   planName,
 }) {
@@ -31,6 +34,7 @@ export async function* generateBatchRecords({
       passationIndex,
       locale,
       accessibilityAdjustmentNeeded,
+      skillIds,
     });
     yield toPassationRecord({
       simulationId,
@@ -53,6 +57,7 @@ export async function* generateBatchRecords({
  * @param {object[]} params.challenges
  * @param {string} params.locale
  * @param {boolean} [params.accessibilityAdjustmentNeeded]
+ * @param {{ id: string, skillIds: string[] }[]} [params.targetProfiles] - target profiles of the plan (family 2)
  * @param {string} params.simulationId
  * @param {string} params.planName
  * @returns {(batch: object) => AsyncGenerator<object>}
@@ -63,6 +68,7 @@ export function createBatchRecordsGenerator({
   challenges,
   locale,
   accessibilityAdjustmentNeeded = false,
+  targetProfiles = [],
   simulationId,
   planName,
 }) {
@@ -78,6 +84,7 @@ export function createBatchRecordsGenerator({
       batch,
       locale,
       accessibilityAdjustmentNeeded,
+      skillIds: findTargetProfileSkillIds({ targetProfiles, cell: batch.cell }),
       simulationId,
       planName,
     });
