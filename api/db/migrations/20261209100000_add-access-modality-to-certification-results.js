@@ -7,7 +7,12 @@ const COLUMN_NAME = 'accessModality';
  */
 export async function up(knex) {
   await knex.schema.alterTable(TABLE_NAME, function (table) {
-    table.text(COLUMN_NAME).nullable();
+    table
+      .string(COLUMN_NAME)
+      .nullable()
+      .comment(
+        `Modalité d'accès à la certification (pour le moment utile pour CPF). Ex: formation continue, candidat libre...`,
+      );
   });
 }
 
