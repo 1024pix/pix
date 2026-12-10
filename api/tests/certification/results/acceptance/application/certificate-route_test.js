@@ -848,31 +848,12 @@ describe('Certification | Results | Acceptance | Application | Certification', f
           // given
           const userId = databaseBuilder.factory.buildUser().id;
 
-          const session = databaseBuilder.factory.buildSession({
-            id: 123,
-            publishedAt: new Date('2018-12-01T01:02:03Z'),
-            version: AlgorithmEngineVersion.V3,
-          });
-          const certificationCourse = databaseBuilder.factory.buildCertificationCourse({
-            id: 1234,
-            sessionId: session.id,
+          const certificationCourse = _buildCertificationResultForPdf({
             userId,
-            isPublished: true,
-            verificationCode: await generateCertificateVerificationCode(),
-          });
-          const assessment = databaseBuilder.factory.buildAssessment({
-            userId,
-            certificationCourseId: certificationCourse.id,
-            type: Assessment.types.CERTIFICATION,
-            state: Assessment.states.COMPLETED,
-          });
-          databaseBuilder.factory.buildAssessmentResult.last({
-            certificationCourseId: certificationCourse.id,
-            assessmentId: assessment.id,
-            level: 1,
+            algorithmEngineVersion: AlgorithmEngineVersion.V3,
+            deliveredAt: new Date('2018-12-01T01:02:03Z'),
             pixScore: 123,
             reachedMeshIndex: 1,
-            status: AssessmentResult.status.VALIDATED,
           });
 
           await databaseBuilder.commit();
@@ -904,29 +885,13 @@ describe('Certification | Results | Acceptance | Application | Certification', f
           // given
           const userId = databaseBuilder.factory.buildUser().id;
 
-          const session = databaseBuilder.factory.buildSession({
-            publishedAt: new Date('2024-02-10T01:02:03Z'),
-            version: AlgorithmEngineVersion.V3,
-          });
-          const certificationCourse = databaseBuilder.factory.buildCertificationCourse({
-            sessionId: session.id,
+          const certificationCourse = _buildCertificationResultForPdf({
             userId,
-            isPublished: true,
+            algorithmEngineVersion: AlgorithmEngineVersion.V3,
             framework: Frameworks.DROIT,
-            verificationCode: await generateCertificateVerificationCode(),
-          });
-          const assessment = databaseBuilder.factory.buildAssessment({
-            userId,
-            certificationCourseId: certificationCourse.id,
-            type: Assessment.types.CERTIFICATION,
-            state: Assessment.states.COMPLETED,
-          });
-          databaseBuilder.factory.buildAssessmentResult.last({
-            certificationCourseId: certificationCourse.id,
-            assessmentId: assessment.id,
-            pixScore: 300,
+            pixScore: null,
             reachedMeshIndex: 1,
-            status: AssessmentResult.status.VALIDATED,
+            competenceMarks: [],
           });
 
           await databaseBuilder.commit();
@@ -955,7 +920,21 @@ describe('Certification | Results | Acceptance | Application | Certification', f
       it('should return 200 HTTP status code and the certification', async function () {
         // given
         const userId = databaseBuilder.factory.buildUser().id;
-        const { certificationCourse } = await _buildDatabaseForV2Certification({ userId });
+        const ccBadge = databaseBuilder.factory.buildComplementaryCertificationBadge({
+          label: 'tarte à la mirabelle',
+          certificateMessage: 'Miam',
+          stickerUrl: 'http://example.net/stickers/macaron_pixclea.pdf',
+        });
+        const certificationCourse = _buildCertificationResultForPdf({
+          userId,
+          algorithmEngineVersion: AlgorithmEngineVersion.V2,
+          framework: Frameworks.DROIT,
+          pixScore: 23,
+          maxReachableLevel: 3,
+          reachedMeshIndex: null,
+          v2ComplementaryVoletPixBadgeId: ccBadge.id,
+          v2ComplementaryVoletPixAcquired: true,
+        });
         await databaseBuilder.commit();
 
         const server = await getServer();
@@ -1388,6 +1367,25 @@ describe('Certification | Results | Acceptance | Application | Certification', f
     });
   });
 });
+
+function _buildCertificationResultForPdf({ userId, ...certificationResultData }) {
+  const certificationCourse = databaseBuilder.factory.buildCertificationCourse({
+    userId,
+    version: certificationResultData.algorithmEngineVersion,
+  });
+  databaseBuilder.factory.buildCertificationCandidate({ userId, sessionId: certificationCourse.sessionId });
+  const certificationResult = databaseBuilder.factory.buildCertificationResult({
+    status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+    ...certificationResultData,
+  });
+  databaseBuilder.factory.buildUserCertificationResult({
+    certificationResultId: certificationResult.id,
+    certificationCourseId: certificationCourse.id,
+    sessionId: certificationCourse.sessionId,
+    userId,
+  });
+  return certificationCourse;
+}
 
 async function _buildDatabaseForV2Certification({ userId }) {
   const session = databaseBuilder.factory.buildSession({
