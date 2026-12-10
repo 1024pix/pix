@@ -99,6 +99,7 @@ export function buildSimulationManifest({
  * @param {string} params.stage - one of ANALYSIS_STAGES
  * @param {string[]} params.simulationIds - simulation runs read by the analysis
  * @param {string|null} [params.referenceAnalysisId] - final analysis of family 1 (family 2 only)
+ * @param {string[]} [params.referenceSimulationIds] - family 1 complements simulated for the pairing (family 2 only)
  * @param {string|null} [params.campaignId] - campaign the run is a step of (`rapport/campagnes/`)
  * @param {object} params.thresholds - copy of the thresholds used
  * @param {string} params.startedAt - ISO date
@@ -109,6 +110,7 @@ export function buildAnalysisManifest({
   stage,
   simulationIds,
   referenceAnalysisId = null,
+  referenceSimulationIds = [],
   campaignId = null,
   thresholds,
   startedAt,
@@ -121,7 +123,12 @@ export function buildAnalysisManifest({
     status: RUN_STATUSES.IN_PROGRESS,
     startedAt,
     endedAt: null,
-    links: { simulationIds: [...simulationIds], referenceAnalysisId, campaignId },
+    links: {
+      simulationIds: [...simulationIds],
+      referenceAnalysisId,
+      referenceSimulationIds: [...referenceSimulationIds],
+      campaignId,
+    },
     thresholds: structuredClone(thresholds),
     outputs: { files: [], summary: null },
   };

@@ -20,13 +20,23 @@ export class AnalyseCapacityEstimation extends Script {
   constructor() {
     super({
       description:
-        'Analyse de la famille 1 (estimation de la capacité) : lit les passations sur le bucket DIAG_NEXTGEN',
+        'Analyse de la famille 1 (estimation de la capacité) ou 2 (positions imposées, selon le plan) : lit les passations sur le bucket DIAG_NEXTGEN',
       permanent: false,
       options: {
         simulationIds: {
           type: 'string',
           demandOption: true,
           description: 'UUID des lancements à lire, séparés par des virgules',
+        },
+        referenceSimulationIds: {
+          type: 'string',
+          description:
+            'Famille 2 : UUID des compléments de la famille 1 simulés pour l\'appariement, séparés par des virgules',
+        },
+        referenceTargetCount: {
+          type: 'number',
+          description:
+            'Famille 2, analyse intermédiaire : passations visées au temps 2 (500 par défaut) ; les jumelles de la famille 1 en dessous sont à compléter',
         },
         stage: {
           type: 'string',
