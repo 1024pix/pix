@@ -33,6 +33,6 @@
   },
   "devDependencies": {
     "@cyclonedx/cyclonedx-npm": "7.0.1",
-    "prettier": "3.10.1"
+    "prettier": "3.10.2"
   }
 }
