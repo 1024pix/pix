@@ -1211,7 +1211,24 @@ describe('Certification | Results | Acceptance | Application | Certification', f
       it('should return 200 HTTP status code and the certification', async function () {
         // given
         const superAdmin = databaseBuilder.factory.buildUser.withRoleSuperAdmin();
-        const { session } = await _buildDatabaseForV2Certification({ userId: superAdmin.id });
+        const session = databaseBuilder.factory.buildSession({
+          version: AlgorithmEngineVersion.V2,
+          publishedAt: new Date('2018-12-01T01:02:03Z'),
+        });
+        const ccBadge = databaseBuilder.factory.buildComplementaryCertificationBadge({
+          stickerUrl: 'http://example.net/stickers/macaron_pixclea.pdf',
+        });
+        _buildCertificationResultForPdf({
+          userId: databaseBuilder.factory.buildUser().id,
+          sessionId: session.id,
+          algorithmEngineVersion: AlgorithmEngineVersion.V2,
+          framework: Frameworks.DROIT,
+          pixScore: 23,
+          maxReachableLevel: 3,
+          reachedMeshIndex: null,
+          v2ComplementaryVoletPixBadgeId: ccBadge.id,
+          v2ComplementaryVoletPixAcquired: true,
+        });
         await databaseBuilder.commit();
 
         const server = await getServer();
@@ -1238,7 +1255,17 @@ describe('Certification | Results | Acceptance | Application | Certification', f
       it('should return 200 HTTP status code and the certification', async function () {
         // given
         const superAdmin = databaseBuilder.factory.buildUser.withRoleSuperAdmin();
-        const { session } = await _buildDatabaseForV2Certification({ userId: superAdmin.id });
+        const session = databaseBuilder.factory.buildSession({
+          version: AlgorithmEngineVersion.V3,
+          publishedAt: new Date('2018-12-01T01:02:03Z'),
+        });
+        _buildCertificationResultForPdf({
+          userId: databaseBuilder.factory.buildUser().id,
+          sessionId: session.id,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+          pixScore: 123,
+          reachedMeshIndex: 1,
+        });
         await databaseBuilder.commit();
 
         const server = await getServer();
@@ -1300,43 +1327,13 @@ describe('Certification | Results | Acceptance | Application | Certification', f
         publishedAt: '2026-01-05',
       });
 
-      const candidates = [
-        databaseBuilder.factory.buildCertificationCandidate({
-          sessionId: sessionId1,
-        }),
-        databaseBuilder.factory.buildCertificationCandidate({
-          sessionId: sessionId1,
-        }),
-        databaseBuilder.factory.buildCertificationCandidate({
-          sessionId: sessionId2,
-        }),
-      ];
-
-      candidates.forEach((candidate) => {
-        const certificationCourse = databaseBuilder.factory.buildCertificationCourse({
-          sessionId: candidate.sessionId,
-          userId: candidate.userId,
-          lastName: candidate.lastName,
-          birthdate: candidate.birthdate,
-          createdAt: candidate.createdAt,
-          candidateId: candidate.id,
-        });
-
-        const assessment = databaseBuilder.factory.buildAssessment({
-          certificationCourseId: certificationCourse.id,
-          type: Assessment.types.CERTIFICATION,
-          state: Assessment.states.COMPLETED,
-        });
-
-        const assessmentResult = databaseBuilder.factory.buildAssessmentResult.last({
-          assessmentId: assessment.id,
-          createdAt: new Date('2018-04-15T00:00:00Z'),
-          certificationCourseId: certificationCourse.id,
-        });
-
-        databaseBuilder.factory.buildCompetenceMark({
-          competenceId: 'competenceId-1-3',
-          assessmentResultId: assessmentResult.id,
+      [sessionId1, sessionId1, sessionId2].forEach((sessionId) => {
+        _buildCertificationResultForPdf({
+          userId: databaseBuilder.factory.buildUser().id,
+          sessionId,
+          algorithmEngineVersion: AlgorithmEngineVersion.V2,
+          reachedMeshIndex: null,
+          competenceMarks: [{ competenceId: 'competenceId-1-3', level: 2 }],
         });
       });
 
@@ -1368,9 +1365,10 @@ describe('Certification | Results | Acceptance | Application | Certification', f
   });
 });
 
-function _buildCertificationResultForPdf({ userId, ...certificationResultData }) {
+function _buildCertificationResultForPdf({ userId, sessionId, ...certificationResultData }) {
   const certificationCourse = databaseBuilder.factory.buildCertificationCourse({
     userId,
+    sessionId,
     version: certificationResultData.algorithmEngineVersion,
   });
   databaseBuilder.factory.buildCertificationCandidate({ userId, sessionId: certificationCourse.sessionId });

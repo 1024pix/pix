@@ -65,10 +65,22 @@ export async function getByCertificationCourseId({
   certificationCourseId: number;
   locale: string;
 }) {
+  const [certificate] = await findCertificates({
+    filter: { 'user_certification_results.certificationCourseId': certificationCourseId },
+    locale,
+  });
+  return certificate ?? null;
+}
+
+export async function findBySessionId({ sessionId, locale }: { sessionId: number; locale: string }) {
+  return findCertificates({ filter: { 'user_certification_results.sessionId': sessionId }, locale });
+}
+
+async function findCertificates({ filter, locale }: { filter: Record<string, number>; locale: string }) {
   const knexConn = DomainTransaction.getConnection();
 
-  const row = await knexConn('certification_results')
-    .select({
+  const rows = await knexConn('certification_results')
+    .select<Row[]>({
       id: 'certification_results.id',
       certificationCourseId: 'user_certification_results.certificationCourseId',
       userId: 'user_certification_results.userId',
@@ -129,21 +141,28 @@ export async function getByCertificationCourseId({
       'voletExterneBadges.id',
       'certification_results.v2EduVoletExterneBadgeId',
     )
-    .where('user_certification_results.certificationCourseId', certificationCourseId)
+    .where(filter)
     .where('certification_results.status', CERTIFICATION_RESULT_STATUSES.VALIDATED)
-    .first<Row | undefined>();
+    .orderBy('user_certification_results.certificationCourseId');
 
-  if (!row) {
-    return null;
+  if (rows.length === 0) {
+    return [];
   }
 
   const competenceResults = await knexConn<CompetenceResultRow>('certification_competence_results')
     .select('certificationResultId', 'competenceId', 'level')
-    .where('certificationResultId', row.id);
+    .whereIn(
+      'certificationResultId',
+      rows.map(({ id }) => id),
+    );
+  const competenceResultsByCertificationResultId = Map.groupBy(
+    competenceResults,
+    ({ certificationResultId }) => certificationResultId,
+  );
 
   const competenceTree = await competenceTreeRepository.get({ locale });
 
-  return toDomain(row, competenceResults, competenceTree);
+  return rows.map((row) => toDomain(row, competenceResultsByCertificationResultId.get(row.id) ?? [], competenceTree));
 }
 
 function toDomain(row: Row, competenceResults: CompetenceResultRow[], competenceTree: CompetenceTree) {

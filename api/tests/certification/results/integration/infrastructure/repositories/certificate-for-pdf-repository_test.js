@@ -491,7 +491,130 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
     });
   });
+
+  describe('#findBySessionId', function () {
+    const locale = 'fr';
+    const competence1 = { id: 'recComp1', index: '1.1', name_i18n: { fr: 'competence 1' } };
+    const competence2 = { id: 'recComp2', index: '1.2', name_i18n: { fr: 'competence 2' } };
+    let area;
+
+    beforeEach(function () {
+      area = domainBuilder.buildArea({
+        id: 'recArea1',
+        code: '1',
+        competences: [
+          { ...competence1, name: competence1.name_i18n[locale] },
+          { ...competence2, name: competence2.name_i18n[locale] },
+        ],
+        title: 'titre test',
+        frameworkId: 'Pix',
+      });
+      databaseBuilder.factory.learningContent.build(
+        learningContentBuilder.fromAreas([{ ...area, title_i18n: { fr: area.title } }]),
+      );
+    });
+
+    it('returns the validated certificates of the session ordered by certification course id', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      const otherSessionId = databaseBuilder.factory.buildSession().id;
+      const { certificationCourseId: secondCertificationCourseId, certificationResult: secondCertificationResult } =
+        buildSessionCertificationResult({
+          sessionId,
+          certificationCourseId: 2002,
+          competenceMarks: [{ competenceId: competence2.id, level: 2 }],
+        });
+      const { certificationCourseId: firstCertificationCourseId, certificationResult: firstCertificationResult } =
+        buildSessionCertificationResult({
+          sessionId,
+          certificationCourseId: 2001,
+          competenceMarks: [{ competenceId: competence1.id, level: 4 }],
+        });
+      buildSessionCertificationResult({
+        sessionId,
+        certificationCourseId: 2003,
+        status: CERTIFICATION_RESULT_STATUSES.REJECTED,
+      });
+      buildSessionCertificationResult({ sessionId: otherSessionId, certificationCourseId: 2004 });
+      await databaseBuilder.commit();
+
+      // when
+      const certificates = await certificateForPdfRepository.findBySessionId({ sessionId, locale });
+
+      // then
+      expect(certificates.map(({ id }) => id)).to.deep.equal([firstCertificationCourseId, secondCertificationCourseId]);
+      expect(certificates[0].resultCompetenceTree).to.deepEqualInstance(
+        domainBuilder.buildResultCompetenceTree({
+          id: `${firstCertificationCourseId}-${firstCertificationResult.id}`,
+          competenceTree: domainBuilder.buildCompetenceTree({ areas: [area] }),
+          competenceMarks: [
+            domainBuilder.buildCompetenceMark({
+              competenceId: competence1.id,
+              competence_code: competence1.index,
+              level: 4,
+              score: 0,
+            }),
+          ],
+        }),
+      );
+      expect(certificates[1].resultCompetenceTree).to.deepEqualInstance(
+        domainBuilder.buildResultCompetenceTree({
+          id: `${secondCertificationCourseId}-${secondCertificationResult.id}`,
+          competenceTree: domainBuilder.buildCompetenceTree({ areas: [area] }),
+          competenceMarks: [
+            domainBuilder.buildCompetenceMark({
+              competenceId: competence2.id,
+              competence_code: competence2.index,
+              level: 2,
+              score: 0,
+            }),
+          ],
+        }),
+      );
+    });
+
+    it('returns an empty array when the session has no validated certificate', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      buildSessionCertificationResult({
+        sessionId,
+        certificationCourseId: 2001,
+        status: PENDING_CERTIFICATION_RESULT_STATUS,
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const certificates = await certificateForPdfRepository.findBySessionId({ sessionId, locale });
+
+      // then
+      expect(certificates).to.deep.equal([]);
+    });
+  });
 });
+
+function buildSessionCertificationResult({
+  sessionId,
+  certificationCourseId,
+  status = CERTIFICATION_RESULT_STATUSES.VALIDATED,
+  competenceMarks = [],
+}) {
+  databaseBuilder.factory.buildCertificationCourse({
+    id: certificationCourseId,
+    sessionId,
+    version: AlgorithmEngineVersion.V2,
+  });
+  const certificationResult = databaseBuilder.factory.buildCertificationResult({
+    algorithmEngineVersion: AlgorithmEngineVersion.V2,
+    status,
+    competenceMarks,
+  });
+  databaseBuilder.factory.buildUserCertificationResult({
+    certificationResultId: certificationResult.id,
+    certificationCourseId,
+    sessionId,
+  });
+  return { certificationCourseId, certificationResult };
+}
 
 function buildV2CertificationResult(certificationResultData) {
   const { id: certificationCourseId } = databaseBuilder.factory.buildCertificationCourse({
