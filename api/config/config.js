@@ -581,7 +581,7 @@ export const config = {
   pgBoss: {
     clientConnexionPoolMaxSize: _getNumber(process.env.PGBOSS_CLIENT_CONNECTION_POOL_MAX_SIZE, 2),
     workerConnexionPoolMaxSize: _getNumber(process.env.PGBOSS_WORKER_CONNECTION_POOL_MAX_SIZE, 15),
-    localConcurrency: _getNumber(process.env.PGBOSS_LOCAL_CONCURRENCY, 1),
+    localConcurrency: _getNumber(process.env.PGBOSS_LOCAL_CONCURRENCY, 2),
     retentionSeconds: _getNumber(process.env.PGBOSS_RETENTION_SECONDS, 30 * 24 * 3600),
     deadLetterQueueName: process.env.PGBOSS_DEAD_LETTER_QUEUE_NAME || 'dead-letter-queue',
     deadLetterQueueRetentionSeconds: _getNumber(
@@ -591,7 +591,7 @@ export const config = {
     persistWarnings: toBoolean(process.env.PGBOSS_PERSIST_WARNINGS, false),
     persistQueueStats: toBoolean(process.env.PGBOSS_PERSIST_QUEUE_STATS, false),
     maintenanceIntervalSeconds: _getNumber(process.env.PGBOSS_MAINTENANCE_INTERVAL_SECONDS, 24 * 3600),
-    useListenNotify: toBoolean(process.env.PGBOSS_USE_LISTEN_NOTIFY, true),
+    useListenNotify: toBoolean(process.env.PGBOSS_USE_LISTEN_NOTIFY, false),
     statesMonitoringJobCron: process.env.PGBOSS_STATES_MONITORING_JOB_CRON || '* * * * *',
     validationFileJobEnabled: toBoolean(process.env.PGBOSS_VALIDATION_FILE_JOB_ENABLED, true),
     importFileJobEnabled: toBoolean(process.env.PGBOSS_IMPORT_FILE_JOB_ENABLED, true),
@@ -599,6 +599,10 @@ export const config = {
     exportSenderJobEnabled: toBoolean(process.env.PGBOSS_EXPORT_SENDER_JOB_ENABLED, true),
     updateCombinedCourseJobEnabled: toBoolean(process.env.PGBOSS_UPDATE_COMBINED_COURSE_JOB_ENABLED, true),
     computeCertificabilityJobEnabled: toBoolean(process.env.PGBOSS_COMPUTE_CERTIFICABILITY_JOB_ENABLED, true),
+    burstWhenReadyExceeds: _getNumber(process.env.PGBOSS_BURST_WHEN_READY_EXCEEDS),
+    superviseIntervalSeconds: _getNumber(process.env.PGBOSS_SUPERVISE_INTERVAL_SECONDS, 60),
+    monitorIntervalSeconds: _getNumber(process.env.PGBOSS_MONITOR_INTERVAL_SECONDS, 60),
+    queueCacheIntervalSeconds: _getNumber(process.env.PGBOSS_QUEUE_CACHE_INTERVAL_SECONDS, 60),
   },
   poleEmploi: {
     poleEmploiSendingsLimit: _getNumber(process.env.POLE_EMPLOI_SENDING_LIMIT, 100),
