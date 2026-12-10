@@ -93,6 +93,76 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | configur
 
       expect(() => parseSimulationPlan(invalidPlan)).to.throw(/Invalid simulation plan/);
     });
+
+    describe('family 2: target profiles', function () {
+      const REFERENCE_ANALYSIS_ID = '69f66b6f-e250-4dae-8678-8c12baa1fff1';
+
+      function buildFamily2Plan({ targetProfiles, gridProfileIds, positions = [4, 9, 14, 19] }) {
+        return {
+          name: 'famille-2',
+          referenceAnalysisId: REFERENCE_ANALYSIS_ID,
+          locale: 'fr-fr',
+          challengesConfiguration: { questionNumberToPickFromSkillList: positions },
+          targetProfiles,
+          grid: {
+            initialCapacity: [-3],
+            variationPercent: [0.5],
+            ...(gridProfileIds && { targetProfileId: gridProfileIds }),
+            capacity: [0],
+          },
+        };
+      }
+
+      it('accepts target profiles named in the grid, with the reference analysis', function () {
+        const simulationPlan = parseSimulationPlan(
+          buildFamily2Plan({
+            targetProfiles: [{ id: 'profil-1', skillIds: ['skill1', 'skill2'] }],
+            gridProfileIds: ['profil-1'],
+          }),
+        );
+
+        expect(simulationPlan.referenceAnalysisId).to.equal(REFERENCE_ANALYSIS_ID);
+        expect(simulationPlan.targetProfiles).to.deep.equal([{ id: 'profil-1', skillIds: ['skill1', 'skill2'] }]);
+        expect(expandGrid(simulationPlan.grid)).to.deep.equal([
+          { initialCapacity: -3, variationPercent: 0.5, targetProfileId: 'profil-1', capacity: 0 },
+        ]);
+      });
+
+      it('refuses a grid profile missing from the target profiles', function () {
+        const invalidPlan = buildFamily2Plan({
+          targetProfiles: [{ id: 'profil-1', skillIds: ['skill1'] }],
+          gridProfileIds: ['profil-1', 'profil-2'],
+        });
+
+        expect(() => parseSimulationPlan(invalidPlan)).to.throw(/unknown target profile in the grid: profil-2/);
+      });
+
+      it('refuses imposed positions without a target profile in the grid', function () {
+        const invalidPlan = buildFamily2Plan({ targetProfiles: undefined, gridProfileIds: undefined });
+
+        expect(() => parseSimulationPlan(invalidPlan)).to.throw(/imposed positions .* need a grid targetProfileId/);
+      });
+
+      it('accepts a plan without positions nor profile (family 1)', function () {
+        const family1Plan = buildFamily2Plan({ targetProfiles: undefined, gridProfileIds: undefined, positions: null });
+
+        expect(() => parseSimulationPlan(family1Plan)).not.to.throw();
+      });
+
+      it('refuses a duplicated skill in a profile, and an empty profile', function () {
+        const duplicatedSkillPlan = buildFamily2Plan({
+          targetProfiles: [{ id: 'profil-1', skillIds: ['skill1', 'skill1'] }],
+          gridProfileIds: ['profil-1'],
+        });
+        const emptyProfilePlan = buildFamily2Plan({
+          targetProfiles: [{ id: 'profil-1', skillIds: [] }],
+          gridProfileIds: ['profil-1'],
+        });
+
+        expect(() => parseSimulationPlan(duplicatedSkillPlan)).to.throw(/Invalid simulation plan/);
+        expect(() => parseSimulationPlan(emptyProfilePlan)).to.throw(/Invalid simulation plan/);
+      });
+    });
   });
 
   describe('#expandRange', function () {
@@ -153,6 +223,17 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | configur
       });
 
       expect(configuration.questionNumberToPickFromSkillList).to.be.null;
+    });
+
+    it('keeps the target profile out of the algorithm configuration', function () {
+      const configuration = buildChallengesConfiguration({
+        versionConfiguration: VERSION_CONFIGURATION,
+        planOverrides: {},
+        cell: { capacity: 0, targetProfileId: 'profil-1' },
+      });
+
+      expect(configuration).not.to.have.property('targetProfileId');
+      expect(configuration.questionNumberToPickFromSkillList).to.deep.equal([4, 9, 14, 19]);
     });
 
     it('accepts an algorithm setting in the cell', function () {
