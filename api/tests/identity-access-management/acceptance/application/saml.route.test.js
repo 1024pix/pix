@@ -226,7 +226,6 @@ describe('Acceptance | Identity Access Management | Route | Saml', function () {
         firstName,
         lastName,
         samlId,
-        cgu: false,
       }).id;
       databaseBuilder.factory.buildAuthenticationMethod.withGarAsIdentityProvider({
         externalIdentifier: samlId,
