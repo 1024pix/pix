@@ -14,6 +14,15 @@ export function buildCredits(databaseBuilder) {
     createdBy: REAL_PIX_SUPER_ADMIN_ID,
     createdAt: new Date('2026-01-01'),
   }).id;
+  const secondActiveLotId = databaseBuilder.factory.buildCreditsLot({
+    structureId: PRO_MANAGING_STRUCTURE_ID,
+    count: 30,
+    reference: 'CREDITS-ACTIVE-2',
+    activationDate: new Date('2026-06-01'),
+    expirationDate: new Date('2099-12-31'),
+    createdBy: REAL_PIX_SUPER_ADMIN_ID,
+    createdAt: new Date('2026-06-01'),
+  }).id;
   const expiredLotId = databaseBuilder.factory.buildCreditsLot({
     structureId: PRO_MANAGING_STRUCTURE_ID,
     count: 5,
@@ -43,6 +52,21 @@ export function buildCredits(databaseBuilder) {
     learner: { firstName: 'Paul', lastName: 'Ochon' },
     consumedAt: new Date('2026-03-01'),
   });
+  const secondActiveLotLearners = [
+    { firstName: 'Jean', lastName: 'Bon' },
+    { firstName: 'Anna', lastName: 'Conda' },
+    { firstName: 'Alain', lastName: 'Térieur' },
+    { firstName: 'Sarah', lastName: 'Croche' },
+    { firstName: 'Guy', lastName: 'Tare' },
+    { firstName: 'Mélanie', lastName: 'Zette' },
+  ];
+  for (const learner of secondActiveLotLearners) {
+    _buildConsumption(databaseBuilder, {
+      creditsLotId: secondActiveLotId,
+      learner,
+      consumedAt: new Date('2026-07-01'),
+    });
+  }
   _buildConsumption(databaseBuilder, {
     creditsLotId: expiredLotId,
     learner: { firstName: 'Marc', lastName: 'Assin', deletedAt: new Date('2024-06-01') },

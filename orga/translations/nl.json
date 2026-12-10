@@ -1206,6 +1206,16 @@
         "description": "Het beheer van de credits verandert om beter aan te sluiten bij uw gebruik. Raadpleeg de gebruikershandleiding voor meer informatie.",
         "title": "Het aanbod van Pix verandert vanaf 1 januari 2027"
       },
+      "statistics": {
+        "available": {
+          "title": "Resterende credits",
+          "value": "{count, plural, one {credit} other {credits}} van {total, number}"
+        },
+        "consumed": {
+          "title": "Gebruikte credits",
+          "value": "{count, plural, one {credit} other {credits}} van {total, number}"
+        }
+      },
       "title": "Credits"
     },
     "index": {

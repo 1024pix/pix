@@ -1206,6 +1206,16 @@
         "description": "La gestión de los créditos cambia para adaptarse a sus usos. Para más información, consulte la guía de uso.",
         "title": "La oferta de Pix cambia a partir del 1 de enero de 2027"
       },
+      "statistics": {
+        "available": {
+          "title": "Créditos restantes",
+          "value": "{count, plural, one {crédito} other {créditos}} de {total, number}"
+        },
+        "consumed": {
+          "title": "Créditos utilizados",
+          "value": "{count, plural, one {crédito} other {créditos}} de {total, number}"
+        }
+      },
       "title": "Créditos"
     },
     "index": {
