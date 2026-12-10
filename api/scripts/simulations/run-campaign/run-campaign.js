@@ -2,6 +2,7 @@ import { createCampaign, loadCampaign } from '../shared/campaign-store.js';
 import { buildCampaignCommand, buildCampaignKey, describeNextStep } from '../shared/campaigns.js';
 import { RUN_TYPES } from '../shared/manifests.js';
 import { parseReusedSimulationIds } from '../simulate-capacity-estimation/reuse.js';
+import { describeCampaignEnd, describeCampaignStart, renderBanner } from './campaign-banner.js';
 
 const CREATION_OPTIONS = Object.freeze(['planKey', 'versionId', 'batchSize', 'reuseFirstRoundIds', 'reuseSecondRoundIds']);
 
@@ -45,13 +46,14 @@ export function assertCampaignOptions(options) {
   }
 }
 
-// campaign read again after its step, failed or not: next step in the logs
-async function showCampaignEnd({ storage, campaignId, logger }) {
+// campaign read again after its step, failed or not: next step in the logs and in a banner
+async function showCampaignEnd({ storage, campaignId, logger, print }) {
   const updatedCampaign = await loadCampaign({ storage, campaignId });
   logger.info(
     { nextStep: updatedCampaign.nextStep },
     `Campagne ${campaignId}, étape suivante : ${updatedCampaign.nextStep.description}${updatedCampaign.nextStep.command ? ` (${updatedCampaign.nextStep.command})` : ''}`,
   );
+  print(renderBanner(describeCampaignEnd({ campaign: updatedCampaign })));
   return updatedCampaign;
 }
 
@@ -67,10 +69,12 @@ async function showCampaignEnd({ storage, campaignId, logger }) {
  * @param {(params: { options: object, campaignId: string }) => Promise<object>} params.simulate - runs a simulation
  * @param {(params: { options: object, campaignId: string }) => Promise<object>} params.analyse - runs an analysis
  * @param {object} params.logger
+ * @param {(text: string) => void} params.print - plain output, for the banners that frame each step with the
+ *   campaign UUID (the JSON logs would escape their line breaks)
  * @returns {Promise<{ campaign: object, nextStep: object, manifest: object|null }>} nextStep: the step chosen;
  *   manifest: the one of the run, null when nothing was run
  */
-export async function runCampaign({ options, storage, now, generateId, simulate, analyse, logger }) {
+export async function runCampaign({ options, storage, now, generateId, simulate, analyse, logger, print }) {
   assertCampaignOptions(options);
   const campaign = options.campaignId
     ? await loadCampaign({ storage, campaignId: options.campaignId })
@@ -83,6 +87,7 @@ export async function runCampaign({ options, storage, now, generateId, simulate,
 
   const nextStep = describeNextStep(campaign);
   logger.info({ nextStep }, `Campagne ${campaign.campaignId}, prochaine étape : ${nextStep.description}`);
+  print(renderBanner(describeCampaignStart({ campaign, nextStep, dryRun: options.dryRun })));
   if (nextStep.run === null || options.dryRun) {
     return { campaign, nextStep, manifest: null };
   }
@@ -95,9 +100,9 @@ export async function runCampaign({ options, storage, now, generateId, simulate,
   const runStep = nextStep.run.type === RUN_TYPES.SIMULATION ? simulate : analyse;
   try {
     const manifest = await runStep({ options: nextStep.run.options, campaignId: campaign.campaignId });
-    return { campaign: await showCampaignEnd({ storage, campaignId: campaign.campaignId, logger }), nextStep, manifest };
+    return { campaign: await showCampaignEnd({ storage, campaignId: campaign.campaignId, logger, print }), nextStep, manifest };
   } catch (stepError) {
-    await showCampaignEnd({ storage, campaignId: campaign.campaignId, logger }).catch(() => null);
+    await showCampaignEnd({ storage, campaignId: campaign.campaignId, logger, print }).catch(() => null);
     throw stepError;
   }
 }

@@ -35,6 +35,7 @@ describe('Unit | Scripts | Simulations | run-campaign', function () {
   let logger;
   let simulate;
   let analyse;
+  let print;
 
   beforeEach(async function () {
     sinon.stub(Math, 'random').throws(new Error('Math.random must not be used during a seeded simulation'));
@@ -42,6 +43,7 @@ describe('Unit | Scripts | Simulations | run-campaign', function () {
     await storage.uploadJson({ key: PLAN_KEY, value: PLAN });
     now = buildClock();
     logger = { info: sinon.stub(), warn: sinon.stub() };
+    print = sinon.stub();
     const generateRunId = buildIdGenerator('run');
     const publishReport = sinon.stub().resolves();
     simulate = ({ options, campaignId }) =>
@@ -76,7 +78,7 @@ describe('Unit | Scripts | Simulations | run-campaign', function () {
   });
 
   function runNextStep(options) {
-    return runCampaign({ options, storage, now, generateId: buildIdGenerator('camp'), simulate, analyse, logger });
+    return runCampaign({ options, storage, now, generateId: buildIdGenerator('camp'), simulate, analyse, logger, print });
   }
 
   it('creates the campaign with its first step, the essai, and files it under its date', async function () {
@@ -91,6 +93,12 @@ describe('Unit | Scripts | Simulations | run-campaign', function () {
       'essai:run-1:terminee',
     ]);
     expect(campaign.nextStep).to.deep.include({ step: 'analyse-intermediaire', waiting: false });
+    expect(print).to.have.been.calledTwice;
+    expect(print.firstCall.args[0]).to.contain('║  CAMPAGNE  camp-1').and.to.contain('Étape     essai');
+    expect(print.secondCall.args[0])
+      .to.contain('essai run-1 : terminee')
+      .and.to.contain('Suivante  analyse-intermediaire')
+      .and.to.contain('--campaignId camp-1');
   });
 
   it('still shows the campaign and its next step when the step fails', async function () {
@@ -106,10 +114,8 @@ describe('Unit | Scripts | Simulations | run-campaign', function () {
 
     await expect(runNextStep({ campaignId: 'camp-1' })).to.be.rejectedWith('bank exhausted');
 
-    expect(logger.info).to.have.been.calledWithMatch(
-      sinon.match.has('nextStep'),
-      sinon.match('Campagne camp-1, étape suivante : Essai'),
-    );
+    expect(print).to.have.been.calledTwice;
+    expect(print.secondCall.args[0]).to.contain('CAMPAGNE  camp-1').and.to.contain('Suivante  essai');
   });
 
   it('runs every step of the campaign from its UUID alone, then has nothing left to run', async function () {

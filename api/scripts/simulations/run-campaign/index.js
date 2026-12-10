@@ -81,6 +81,8 @@ export class RunCampaign extends Script {
           logger,
         }),
       logger,
+      // banners in plain text: the JSON logs of the review app would escape their line breaks
+      print: (text) => console.log(text),
     });
   }
 }
