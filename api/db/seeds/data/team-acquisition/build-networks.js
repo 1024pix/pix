@@ -1,7 +1,9 @@
-import { buildCreditsLot } from '../../../database-builder/factory/build-credits-lot.js';
-import { buildOrganizationFeature } from '../../../database-builder/factory/build-organization-feature.js';
+import dayjs from 'dayjs';
+
+import { CampaignExternalIdTypes } from '../../../../src/prescription/shared/domain/constants.ts';
 import {
   FEATURE_CREDITS_MANAGEMENT_ID,
+  FEATURE_PLACES_MANAGEMENT_ID,
   STRUCTURE_CATEGORY_SCO_ID,
   USER_ID_ADMIN_ORGANIZATION,
 } from '../common/constants.js';
@@ -10,6 +12,10 @@ import {
   ADMINISTRATION_TEAM_SOLO_ID,
   ORGANIZATION_LEARNER_TYPE_PROFESSIONAL_ID,
   ORGANIZATION_LEARNER_TYPE_STUDENT_ID,
+  PRO_CHILD_1_ORGANIZATION_IN_NETWORK_ID,
+  PRO_CHILD_2_ORGANIZATION_IN_NETWORK_ID,
+  PRO_CHILD_3_ORGANIZATION_IN_NETWORK_ID,
+  PRO_HEAD_ORGANIZATION_IN_NETWORK_ID,
 } from './constants.js';
 
 function _buildProNetwork(databaseBuilder) {
@@ -20,6 +26,7 @@ function _buildProNetwork(databaseBuilder) {
   } = databaseBuilder.factory.buildNetworkAndHeadOrganization({
     name: 'Réseau Professionnel',
     headOrganization: {
+      id: PRO_HEAD_ORGANIZATION_IN_NETWORK_ID,
       name: 'ABC Comptabilité',
       externalId: 'PRO_FOR_NETWORK',
       type: 'PRO',
@@ -31,20 +38,55 @@ function _buildProNetwork(databaseBuilder) {
       organizationLearnerTypeId: ORGANIZATION_LEARNER_TYPE_PROFESSIONAL_ID,
     },
   });
-  buildOrganizationFeature({
+  databaseBuilder.factory.buildOrganizationFeature({
     organizationId: organization.id,
     featureId: FEATURE_CREDITS_MANAGEMENT_ID,
   });
-  buildCreditsLot({
+  databaseBuilder.factory.buildOrganizationFeature({
+    organizationId: organization.id,
+    featureId: FEATURE_PLACES_MANAGEMENT_ID,
+  });
+
+  databaseBuilder.factory.buildMembership({
+    userId: USER_ID_ADMIN_ORGANIZATION,
+    organizationId: organization.id,
+    organizationRole: 'ADMIN',
+  });
+
+  databaseBuilder.factory.buildCampaign({
+    organizationId: organization.id,
+    ownerId: USER_ID_ADMIN_ORGANIZATION,
+    name: "Campagne d'évaluation PRO envoi multiple - ExternalId EMAIL",
+    code: 'PROABC',
+    externalIdLabel: 'Email',
+    externalIdLabelType: CampaignExternalIdTypes.EMAIL,
+    multipleSendings: true,
+    createdAt: new Date('2026-06-01'),
+  });
+
+  databaseBuilder.factory.buildOrganizationPlace({
+    organizationId: organization.id,
+    count: 100,
+    reference: 'EXPIRED_PLACES_LOT',
+    activationDate: dayjs().subtract(1, 'year').toDate(),
+    expirationDate: dayjs().subtract(1, 'month').toDate(),
+  });
+  databaseBuilder.factory.buildOrganizationPlace({
+    organizationId: organization.id,
+    count: 150,
+    reference: 'ACTIVE_PLACES_LOT',
+    activationDate: dayjs().subtract(1, 'month').toDate(),
+    expirationDate: dayjs().add(1, 'year').toDate(),
+  });
+
+  databaseBuilder.factory.buildCreditsLot({
     structureId: headStructure.id,
     createdBy: USER_ID_ADMIN_ORGANIZATION,
-    reference: 'REF5678',
+    activationDate: dayjs().add(1, 'month').toDate(),
+    expirationDate: dayjs().add(1, 'year').toDate(),
+    reference: 'PENDING_LOT',
   });
-  buildCreditsLot({
-    structureId: headStructure.id,
-    createdBy: USER_ID_ADMIN_ORGANIZATION,
-    reference: 'REF1234',
-  });
+
   _buildRegionalAgencies();
 
   function _buildRegionalAgencies() {
@@ -52,6 +94,7 @@ function _buildProNetwork(databaseBuilder) {
       networkId: network.id,
       parentStructureId: headStructure.id,
       organizationData: {
+        id: PRO_CHILD_1_ORGANIZATION_IN_NETWORK_ID,
         name: 'ABC Comptabilité Agence Ile-de-France',
         externalId: 'PRO_FOR_NETWORK',
         type: 'PRO',
@@ -68,6 +111,7 @@ function _buildProNetwork(databaseBuilder) {
       networkId: network.id,
       parentStructureId: headStructure.id,
       organizationData: {
+        id: PRO_CHILD_2_ORGANIZATION_IN_NETWORK_ID,
         name: 'ABC Comptabilité Agence Hauts de France',
         externalId: 'PRO_FOR_NETWORK',
         type: 'PRO',
@@ -84,6 +128,7 @@ function _buildProNetwork(databaseBuilder) {
       networkId: network.id,
       parentStructureId: headStructure.id,
       organizationData: {
+        id: PRO_CHILD_3_ORGANIZATION_IN_NETWORK_ID,
         name: 'ABC Comptabilité Agence Corse',
         externalId: 'PRO_FOR_NETWORK',
         type: 'PRO',

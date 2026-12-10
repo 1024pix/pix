@@ -98,18 +98,6 @@ class FeatureParamsNotProcessable extends DomainError {
   }
 }
 
-class PlacesAndCreditsAreExclusive extends DomainError {
-  constructor({
-    code = 'PLACES_AND_CREDITS_ARE_EXCLUSIVE',
-    message = 'An Organization can not have Credits or Places management enabled at the same time',
-    meta,
-  } = {}) {
-    super(message);
-    this.code = code;
-    this.meta = meta;
-  }
-}
-
 class CreditsLotStartsBeforePlacesContractEnd extends DomainError {
   constructor({
     code = 'CREDITS_LOT_STARTS_BEFORE_PLACES_CONTRACT_END',
@@ -253,7 +241,6 @@ export {
   OrganizationLearnerTypeNotFound,
   OrganizationNotFound,
   ParentOrganizationNotInNetworkError,
-  PlacesAndCreditsAreExclusive,
   PlacesLotExtendsPlacesContractEnd,
   StructureCategoryNotFound,
   StructureNotFoundError,
