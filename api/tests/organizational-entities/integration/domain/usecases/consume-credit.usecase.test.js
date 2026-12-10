@@ -1,4 +1,5 @@
 import { expect } from 'chai';
+import dayjs from 'dayjs';
 
 import { NoCreditAvailableError } from '../../../../../src/organizational-entities/domain/errors.js';
 import { usecases } from '../../../../../src/organizational-entities/domain/usecases/index.js';
@@ -23,6 +24,85 @@ describe('Integration | Organizational Entities | Domain | UseCase | consume-cre
       // then
       const consumptions = await knex('credits_consumptions');
       expect(consumptions).to.be.empty;
+    });
+  });
+
+  context('when the organization has both places and credits features', function () {
+    it('does not consume a credit if there is still an active places lot', async function () {
+      // given
+      const { organization } = databaseBuilder.factory.buildOrganizationWithStructure();
+
+      const creditsFeatureId = databaseBuilder.factory.buildFeature(ORGANIZATION_FEATURE.CREDITS_MANAGEMENT).id;
+      const placesFeatureId = databaseBuilder.factory.buildFeature(ORGANIZATION_FEATURE.PLACES_MANAGEMENT).id;
+
+      databaseBuilder.factory.buildOrganizationFeature({
+        organizationId: organization.id,
+        featureId: creditsFeatureId,
+      });
+      databaseBuilder.factory.buildOrganizationFeature({ organizationId: organization.id, featureId: placesFeatureId });
+
+      databaseBuilder.factory.buildOrganizationPlace({
+        organizationId: organization.id,
+        count: 200,
+        activationDate: dayjs().subtract(1, 'month').toDate(),
+        expirationDate: dayjs().add(1, 'year').toDate(),
+      });
+
+      const organizationLearnerId = databaseBuilder.factory.buildOrganizationLearner({
+        organizationId: organization.id,
+      }).id;
+
+      await databaseBuilder.commit();
+
+      // when
+      await usecases.consumeCredit({ organizationLearnerId, organizationId: organization.id });
+
+      // then
+      const consumptions = await knex('credits_consumptions');
+      expect(consumptions).to.be.empty;
+    });
+
+    it('consumes a credit if there are no more active places lots', async function () {
+      // given
+      const { organization, structure } = databaseBuilder.factory.buildOrganizationWithStructure();
+
+      const creditsFeatureId = databaseBuilder.factory.buildFeature(ORGANIZATION_FEATURE.CREDITS_MANAGEMENT).id;
+      const placesFeatureId = databaseBuilder.factory.buildFeature(ORGANIZATION_FEATURE.PLACES_MANAGEMENT).id;
+
+      databaseBuilder.factory.buildOrganizationFeature({
+        organizationId: organization.id,
+        featureId: creditsFeatureId,
+      });
+      databaseBuilder.factory.buildOrganizationFeature({ organizationId: organization.id, featureId: placesFeatureId });
+
+      databaseBuilder.factory.buildOrganizationPlace({
+        organizationId: organization.id,
+        count: 200,
+        activationDate: dayjs().subtract(1, 'year').toDate(),
+        expirationDate: dayjs().subtract(1, 'month').toDate(),
+        reference: 'EXPIRED_PLACES_LOT',
+      });
+
+      const creditLotId = databaseBuilder.factory.buildCreditsLot({
+        structureId: structure.id,
+        activationDate: dayjs().subtract(1, 'month').toDate(),
+        expirationDate: dayjs().add(1, 'year').toDate(),
+      }).id;
+
+      const organizationLearnerId = databaseBuilder.factory.buildOrganizationLearner({
+        organizationId: organization.id,
+      }).id;
+
+      await databaseBuilder.commit();
+
+      // when
+      await usecases.consumeCredit({ organizationLearnerId, organizationId: organization.id });
+
+      // then
+      const consumption = await knex('credits_consumptions')
+        .where({ organization_learner_id: organizationLearnerId })
+        .first();
+      expect(consumption.credit_lot_id).to.equal(creditLotId);
     });
   });
 
