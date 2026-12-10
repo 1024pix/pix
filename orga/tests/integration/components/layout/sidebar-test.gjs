@@ -131,7 +131,7 @@ module('Integration | Component | Layout::Sidebar', function (hooks) {
       assert.notOk(screen.queryByText(t('navigation.main.credits')));
     });
 
-    test('should display support menu for all org types', async function (assert) {
+    test('should display user guide menu for all org types', async function (assert) {
       class CurrentUserStub extends Service {
         organization = Object.create({ id: 5, type: 'PRO' });
         canAccessMissionsPage = false;
@@ -139,7 +139,7 @@ module('Integration | Component | Layout::Sidebar', function (hooks) {
       this.owner.register('service:current-user', CurrentUserStub);
       const screen = await render(<template><Sidebar /></template>);
 
-      assert.dom(screen.getByRole('link', { name: t('navigation.main.support') })).exists();
+      assert.dom(screen.getByRole('link', { name: t('navigation.main.user-guide') })).exists();
     });
     module('canAccessCataloguePage', function () {
       test('displays Catalogue menu if user can access campaign page ', async function (assert) {
@@ -182,7 +182,7 @@ module('Integration | Component | Layout::Sidebar', function (hooks) {
       assert.dom(screen.getByText('Participants')).exists();
     });
 
-    test('should display support menu with PRO url', async function (assert) {
+    test('should display user guide menu with PRO url', async function (assert) {
       class CurrentUserStub extends Service {
         organization = Object.create({ id: '1', type: 'PRO' });
       }
@@ -193,14 +193,14 @@ module('Integration | Component | Layout::Sidebar', function (hooks) {
       const screen = await render(<template><Sidebar /></template>);
 
       assert.strictEqual(
-        screen.getByRole('link', { name: t('navigation.main.support') }).href,
+        screen.getByRole('link', { name: t('navigation.main.user-guide') }).href,
         'https://contact.pix.org/fr/hc/1137130200',
       );
     });
   });
 
   module('When the user is from a SUP organization', function () {
-    test('should display support menu with SUP url', async function (assert) {
+    test('should display user guide menu with SUP url', async function (assert) {
       class CurrentUserStub extends Service {
         organization = Object.create({ id: '1', type: 'SUP' });
         isSUPManagingStudents = true;
@@ -212,7 +212,7 @@ module('Integration | Component | Layout::Sidebar', function (hooks) {
       const screen = await render(<template><Sidebar /></template>);
 
       assert.strictEqual(
-        screen.getByRole('link', { name: t('navigation.main.support') }).href,
+        screen.getByRole('link', { name: t('navigation.main.user-guide') }).href,
         'https://contact.pix.org/fr/hc/1137130200',
       );
     });
@@ -251,7 +251,7 @@ module('Integration | Component | Layout::Sidebar', function (hooks) {
   });
 
   module('When the user is from a SCO organization', function () {
-    test('should display support menu with SCO url', async function (assert) {
+    test('should display user guide menu with SCO url', async function (assert) {
       class CurrentUserStub extends Service {
         organization = Object.create({ id: '1', type: 'SCO' });
         isSCOManagingStudents = true;
@@ -267,7 +267,7 @@ module('Integration | Component | Layout::Sidebar', function (hooks) {
       const screen = await render(<template><Sidebar /></template>);
 
       assert.strictEqual(
-        screen.getByRole('link', { name: t('navigation.main.support') }).href,
+        screen.getByRole('link', { name: t('navigation.main.user-guide') }).href,
         'https://pix.fr/support/enseignement-scolaire',
       );
     });
@@ -380,7 +380,7 @@ module('Integration | Component | Layout::Sidebar', function (hooks) {
   });
 
   module('When the user is from a SCO-1D organization', function () {
-    test('should display support menu with SCO-1D url', async function (assert) {
+    test('should display user guide menu with SCO-1D url', async function (assert) {
       class CurrentUserStub extends Service {
         organization = Object.create({ id: 5, type: 'SCO-1D' });
         canAccessMissionsPage = true;
@@ -396,7 +396,7 @@ module('Integration | Component | Layout::Sidebar', function (hooks) {
       const screen = await render(<template><Sidebar /></template>);
 
       assert.strictEqual(
-        screen.getByRole('link', { name: t('navigation.main.support') }).href,
+        screen.getByRole('link', { name: t('navigation.main.user-guide') }).href,
         'https://pix.fr/support/enseignement-scolaire/1er-degre',
       );
     });
