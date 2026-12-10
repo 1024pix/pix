@@ -9,11 +9,11 @@ export const INFORMATIVE_HYPOTHESES = Object.freeze(['H1.4', 'H1.5']);
 
 const CAPACITY_EPSILON = 1e-9;
 
-function formatPercent(share) {
+export function formatPercent(share) {
   return `${(share * 100).toLocaleString('fr-FR')} %`;
 }
 
-function formatNumber(value) {
+export function formatNumber(value) {
   return value.toLocaleString('fr-FR');
 }
 
@@ -329,6 +329,7 @@ const SETTING_LABELS = Object.freeze({
   earlyStopConfidence: 'Arrêt anticipé : confiance',
   questionNumberToPickFromSkillList: 'Questions imposées depuis une liste d’acquis',
   initialCapacity: 'Capacité de départ',
+  targetProfileId: 'Profil cible',
   capacity: 'Capacité réelle simulée (θ)',
   locale: 'Langue',
   accessibilityAdjustmentNeeded: 'Questions accessibles seulement',

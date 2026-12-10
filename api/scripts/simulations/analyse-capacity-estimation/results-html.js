@@ -1,7 +1,7 @@
 import { DEPARTURE_CURVE_CAPACITIES } from './departure-effect.js';
 
 // Pinned versions of the charting libraries, loaded from a CDN by the page (opened locally in a browser).
-const VEGA_SCRIPTS = Object.freeze([
+export const VEGA_SCRIPTS = Object.freeze([
   'https://cdn.jsdelivr.net/npm/vega@5.30.0',
   'https://cdn.jsdelivr.net/npm/vega-lite@5.21.0',
   'https://cdn.jsdelivr.net/npm/vega-embed@6.26.0',
@@ -16,7 +16,7 @@ export function toEmbeddedJson(value) {
   return JSON.stringify(value).replaceAll('<', '\\u003c');
 }
 
-const STYLE = `
+export const STYLE = `
 :root { --background: #ffffff; --surface: #f4f5f7; --text: #1d2129; --muted: #5f6672; --border: #d9dce1; --accent: #2f5bd3;
   --ok: #1f7a3d; --ko: #b42318; --warning-background: #fff4e5; --warning-text: #8a4b00; --retained-background: #e6f4ea; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; --background: #15171b; --surface: #1f2228;
