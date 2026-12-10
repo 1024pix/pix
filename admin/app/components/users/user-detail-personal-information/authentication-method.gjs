@@ -61,7 +61,11 @@ export default class AuthenticationMethod extends Component {
   }
 
   get isAllowedToRemoveEmailAuthenticationMethod() {
-    return this.hasEmailAuthenticationMethod && this._hasMultipleAuthenticationMethods();
+    return (
+      this.hasEmailAuthenticationMethod &&
+      this._hasMultipleAuthenticationMethods() &&
+      this.accessControl.hasAccessToUsersActionsScope
+    );
   }
 
   get isAllowedToRemoveUsernameAuthenticationMethod() {
@@ -73,7 +77,7 @@ export default class AuthenticationMethod extends Component {
   }
 
   get isAllowedToAddEmailAuthenticationMethod() {
-    return !this.hasPixAuthenticationMethod;
+    return !this.hasPixAuthenticationMethod && this.accessControl.hasAccessToUsersActionsScope;
   }
 
   _hasMultipleAuthenticationMethods() {
