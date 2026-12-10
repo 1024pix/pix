@@ -1,0 +1,103 @@
+import { createCampaign, loadCampaign } from '../shared/campaign-store.js';
+import { buildCampaignCommand, buildCampaignKey, describeNextStep } from '../shared/campaigns.js';
+import { RUN_TYPES } from '../shared/manifests.js';
+import { parseReusedSimulationIds } from '../simulate-capacity-estimation/reuse.js';
+
+const CREATION_OPTIONS = Object.freeze(['planKey', 'versionId', 'batchSize', 'reuseFirstRoundIds', 'reuseSecondRoundIds']);
+
+/**
+ * Fields of a new campaign, from the options of the campaign script.
+ * @param {object} options
+ * @returns {object} see `buildCampaign`
+ */
+export function toCampaignFields(options) {
+  const missingOptions = ['planKey', 'versionId'].filter((name) => options[name] === undefined);
+  if (missingOptions.length > 0) {
+    throw new Error(`New campaign: --${missingOptions.join(' and --')} required (or --campaignId to continue one)`);
+  }
+  return {
+    planKey: options.planKey,
+    versionId: options.versionId,
+    batchSize: options.batchSize ?? null,
+    reusedSimulationIds: {
+      firstRound: parseReusedSimulationIds(options.reuseFirstRoundIds),
+      secondRound: parseReusedSimulationIds(options.reuseSecondRoundIds),
+    },
+  };
+}
+
+/**
+ * The options of a new campaign are recorded in it once: given again with `--campaignId`, they are refused.
+ * @param {object} options
+ */
+export function assertCampaignOptions(options) {
+  if (!options.campaignId) {
+    if (options.dryRun) {
+      throw new Error('--dryRun needs --campaignId: a new campaign is only created to run its first step');
+    }
+    return;
+  }
+  const creationOptions = CREATION_OPTIONS.filter((name) => options[name] !== undefined);
+  if (creationOptions.length > 0) {
+    throw new Error(
+      `--${creationOptions.join(', --')}: recorded when the campaign was created, not accepted with --campaignId`,
+    );
+  }
+}
+
+// campaign read again after its step, failed or not: next step in the logs
+async function showCampaignEnd({ storage, campaignId, logger }) {
+  const updatedCampaign = await loadCampaign({ storage, campaignId });
+  logger.info(
+    { nextStep: updatedCampaign.nextStep },
+    `Campagne ${campaignId}, étape suivante : ${updatedCampaign.nextStep.description}${updatedCampaign.nextStep.command ? ` (${updatedCampaign.nextStep.command})` : ''}`,
+  );
+  return updatedCampaign;
+}
+
+/**
+ * Runs the next step of a campaign of family 1, or creates the campaign and runs its first step (essai):
+ * the step is chosen from the campaign file on the bucket (`rapport/campagnes/<AAAAMMJJ>/<UUID>.json`), so that
+ * no UUID has to be read in the logs. One step per call; the effects are injected.
+ * @param {object} params
+ * @param {object} params.options - options of the campaign script (see `RunCampaign`)
+ * @param {object} params.storage - simulation bucket client
+ * @param {() => string} params.now - current ISO date
+ * @param {() => string} params.generateId - new UUID
+ * @param {(params: { options: object, campaignId: string }) => Promise<object>} params.simulate - runs a simulation
+ * @param {(params: { options: object, campaignId: string }) => Promise<object>} params.analyse - runs an analysis
+ * @param {object} params.logger
+ * @returns {Promise<{ campaign: object, nextStep: object, manifest: object|null }>} nextStep: the step chosen;
+ *   manifest: the one of the run, null when nothing was run
+ */
+export async function runCampaign({ options, storage, now, generateId, simulate, analyse, logger }) {
+  assertCampaignOptions(options);
+  const campaign = options.campaignId
+    ? await loadCampaign({ storage, campaignId: options.campaignId })
+    : await createCampaign({ storage, now, generateId, campaignFields: toCampaignFields(options) });
+  if (!options.campaignId) {
+    logger.info(
+      `Campagne ${campaign.campaignId} créée (${buildCampaignKey(campaign)}) ; étapes suivantes : ${buildCampaignCommand(campaign.campaignId)}`,
+    );
+  }
+
+  const nextStep = describeNextStep(campaign);
+  logger.info({ nextStep }, `Campagne ${campaign.campaignId}, prochaine étape : ${nextStep.description}`);
+  if (nextStep.run === null || options.dryRun) {
+    return { campaign, nextStep, manifest: null };
+  }
+  if (nextStep.waiting && !options.forceRestart) {
+    throw new Error(
+      `Campaign ${campaign.campaignId}: step ${nextStep.step} still in progress; add --forceRestart if its container stopped`,
+    );
+  }
+
+  const runStep = nextStep.run.type === RUN_TYPES.SIMULATION ? simulate : analyse;
+  try {
+    const manifest = await runStep({ options: nextStep.run.options, campaignId: campaign.campaignId });
+    return { campaign: await showCampaignEnd({ storage, campaignId: campaign.campaignId, logger }), nextStep, manifest };
+  } catch (stepError) {
+    await showCampaignEnd({ storage, campaignId: campaign.campaignId, logger }).catch(() => null);
+    throw stepError;
+  }
+}
