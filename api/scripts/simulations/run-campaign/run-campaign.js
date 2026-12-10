@@ -1,6 +1,8 @@
+import { buildAnalysisKeys } from '../analyse-capacity-estimation/analysis-run.js';
 import { createCampaign, loadCampaign } from '../shared/campaign-store.js';
 import { buildCampaignCommand, buildCampaignKey, describeNextStep } from '../shared/campaigns.js';
 import { RUN_TYPES } from '../shared/manifests.js';
+import { isFamily2Plan } from '../simulate-capacity-estimation/configuration.js';
 import { parseReusedSimulationIds } from '../simulate-capacity-estimation/reuse.js';
 import { describeCampaignEnd, describeCampaignStart, renderBanner } from './campaign-banner.js';
 
@@ -25,6 +27,40 @@ export function toCampaignFields(options) {
       secondRound: parseReusedSimulationIds(options.reuseSecondRoundIds),
     },
   };
+}
+
+/**
+ * Reference of a family 2 campaign: final analysis of family 1 named by the plan, and the plan of its runs,
+ * used to complete the family 1 twins. A family 1 plan has no reference.
+ * @param {{ plan: object, referenceResults: object|null }} params - referenceResults: `resultats.json` of that analysis
+ * @returns {{ analysisId: string, planKey: string }|null}
+ */
+export function toCampaignReference({ plan, referenceResults }) {
+  if (!isFamily2Plan(plan)) {
+    return null;
+  }
+  const planKeys = referenceResults?.planKeys ?? [];
+  if (planKeys.length !== 1) {
+    throw new Error(
+      `Reference analysis ${plan.referenceAnalysisId}: one family 1 plan expected to complete its cells, found ${planKeys.length} (${planKeys.join(', ')})`,
+    );
+  }
+  return { analysisId: plan.referenceAnalysisId, planKey: planKeys[0] };
+}
+
+async function loadCampaignReference({ storage, planKey }) {
+  const plan = await storage.readJson({ key: planKey }).catch((readError) => {
+    throw new Error(`Simulation plan not found on the bucket: ${planKey}`, { cause: readError });
+  });
+  if (!isFamily2Plan(plan)) {
+    return null;
+  }
+  const referenceResults = await storage
+    .readJson({ key: buildAnalysisKeys(plan.referenceAnalysisId).results })
+    .catch((readError) => {
+      throw new Error(`Reference analysis ${plan.referenceAnalysisId} not found on the bucket`, { cause: readError });
+    });
+  return toCampaignReference({ plan, referenceResults });
 }
 
 /**
@@ -58,7 +94,7 @@ async function showCampaignEnd({ storage, campaignId, logger, print }) {
 }
 
 /**
- * Runs the next step of a campaign of family 1, or creates the campaign and runs its first step (essai):
+ * Runs the next step of a campaign of family 1 or 2, or creates the campaign and runs its first step (essai):
  * the step is chosen from the campaign file on the bucket (`rapport/campagnes/<AAAAMMJJ>/<UUID>.json`), so that
  * no UUID has to be read in the logs. One step per call; the effects are injected.
  * @param {object} params
@@ -78,7 +114,15 @@ export async function runCampaign({ options, storage, now, generateId, simulate,
   assertCampaignOptions(options);
   const campaign = options.campaignId
     ? await loadCampaign({ storage, campaignId: options.campaignId })
-    : await createCampaign({ storage, now, generateId, campaignFields: toCampaignFields(options) });
+    : await createCampaign({
+        storage,
+        now,
+        generateId,
+        campaignFields: {
+          ...toCampaignFields(options),
+          reference: await loadCampaignReference({ storage, planKey: options.planKey }),
+        },
+      });
   if (!options.campaignId) {
     logger.info(
       `Campagne ${campaign.campaignId} créée (${buildCampaignKey(campaign)}) ; étapes suivantes : ${buildCampaignCommand(campaign.campaignId)}`,

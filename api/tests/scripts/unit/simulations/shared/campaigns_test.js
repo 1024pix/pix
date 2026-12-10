@@ -34,7 +34,14 @@ function buildSimulationManifest({ simulationId, kind, status = 'terminee', from
   };
 }
 
-function buildAnalysisManifest({ analysisId, stage, simulationIds, status = 'terminee' }) {
+function buildAnalysisManifest({
+  analysisId,
+  stage,
+  simulationIds,
+  status = 'terminee',
+  summary = { cellsToComplete: 12 },
+  referenceSimulationIds = [],
+}) {
   return {
     type: 'analysis',
     analysisId,
@@ -42,8 +49,8 @@ function buildAnalysisManifest({ analysisId, stage, simulationIds, status = 'ter
     status,
     startedAt: '2026-12-09T11:00:00.000Z',
     endedAt: '2026-12-09T11:05:00.000Z',
-    links: { simulationIds, referenceAnalysisId: null, campaignId: 'camp-1' },
-    outputs: { files: [], summary: { cellsToComplete: 12 } },
+    links: { simulationIds, referenceAnalysisId: null, referenceSimulationIds, campaignId: 'camp-1' },
+    outputs: { files: [], summary },
   };
 }
 
@@ -215,6 +222,148 @@ describe('Unit | Scripts | Simulations | shared | campaigns', function () {
         smokeTest: false,
         fromAnalysisId: 'ana-t1',
       });
+    });
+  });
+
+  describe('family 2: complement of the family 1 twins', function () {
+    const FAMILY_2_CAMPAIGN = buildCampaign({
+      campaignId: 'camp-2',
+      createdAt: '2026-12-10T08:00:00.000Z',
+      planKey: 'plans/20261210/famille-2.json',
+      versionId: 23,
+      reference: { analysisId: 'ana-f1', planKey: 'plans/20261203/famille-1.json' },
+    });
+
+    function withFamily2Steps({ referenceCellsToComplete }) {
+      const firstRound = toSimulationStep(buildSimulationManifest({ simulationId: 'sim-t1', kind: 'temps-1' }));
+      const intermediate = toAnalysisStep(
+        buildAnalysisManifest({
+          analysisId: 'ana-t1',
+          stage: 'intermediaire',
+          simulationIds: ['sim-t1'],
+          summary: { cellsToComplete: 5, referenceCellsToComplete },
+        }),
+      );
+      const secondRound = toSimulationStep(
+        buildSimulationManifest({ simulationId: 'sim-t2', kind: 'temps-2', from: 200, to: 500, fromAnalysisId: 'ana-t1' }),
+      );
+      return [firstRound, intermediate, secondRound].reduce(
+        (campaign, step) => recordCampaignStep(campaign, step, '2026-12-10T12:00:00.000Z'),
+        FAMILY_2_CAMPAIGN,
+      );
+    }
+
+    it('completes the family 1 twins with the family 1 plan after the second round', function () {
+      const { nextStep } = withFamily2Steps({ referenceCellsToComplete: 3 });
+
+      expect(nextStep.step).to.equal('complement-appariement');
+      expect(nextStep.run.options).to.deep.equal({
+        versionId: 23,
+        planKey: 'plans/20261203/famille-1.json',
+        kind: 'complement-appariement',
+        from: 200,
+        to: 500,
+        smokeTest: false,
+        fromAnalysisId: 'ana-t1',
+      });
+    });
+
+    it('gives the target count of the second round to the intermediate analysis', function () {
+      const firstRound = toSimulationStep(buildSimulationManifest({ simulationId: 'sim-t1', kind: 'temps-1' }));
+
+      const { nextStep } = recordCampaignStep(FAMILY_2_CAMPAIGN, firstRound, '2026-12-10T12:00:00.000Z');
+
+      expect(nextStep.run.options).to.deep.equal({
+        stage: 'intermediaire',
+        simulationIds: 'sim-t1',
+        referenceTargetCount: 500,
+      });
+    });
+
+    it('goes straight to the final analysis when no twin is to complete', function () {
+      const { nextStep } = withFamily2Steps({ referenceCellsToComplete: 0 });
+
+      expect(nextStep.step).to.equal('analyse-finale');
+      expect(nextStep.run.options).to.deep.equal({ stage: 'finale', simulationIds: 'sim-t1,sim-t2' });
+    });
+
+    it('gives the complement to the final analysis, and keeps it when the analysis is run again', function () {
+      const complement = toSimulationStep(
+        buildSimulationManifest({
+          simulationId: 'sim-f1',
+          kind: 'complement-appariement',
+          from: 200,
+          to: 500,
+          fromAnalysisId: 'ana-t1',
+        }),
+      );
+      const afterComplement = recordCampaignStep(
+        withFamily2Steps({ referenceCellsToComplete: 3 }),
+        complement,
+        '2026-12-10T13:00:00.000Z',
+      );
+      const interruptedFinal = recordCampaignStep(
+        afterComplement,
+        toAnalysisStep(
+          buildAnalysisManifest({
+            analysisId: 'ana-final',
+            stage: 'finale',
+            simulationIds: ['sim-t1', 'sim-t2'],
+            referenceSimulationIds: ['sim-f1'],
+            status: 'interrompue',
+          }),
+        ),
+        '2026-12-10T14:00:00.000Z',
+      );
+
+      expect(afterComplement.nextStep.run.options).to.deep.equal({
+        stage: 'finale',
+        simulationIds: 'sim-t1,sim-t2',
+        referenceSimulationIds: 'sim-f1',
+      });
+      expect(interruptedFinal.nextStep.run.options).to.deep.equal(afterComplement.nextStep.run.options);
+    });
+
+    it('resumes an interrupted complement with the family 1 plan', function () {
+      const interruptedComplement = toSimulationStep(
+        buildSimulationManifest({
+          simulationId: 'sim-f1',
+          kind: 'complement-appariement',
+          status: 'interrompue',
+          from: 200,
+          to: 500,
+          fromAnalysisId: 'ana-t1',
+        }),
+      );
+
+      const { nextStep } = recordCampaignStep(
+        withFamily2Steps({ referenceCellsToComplete: 3 }),
+        interruptedComplement,
+        '2026-12-10T13:00:00.000Z',
+      );
+
+      expect(nextStep.run.options).to.deep.include({
+        planKey: 'plans/20261203/famille-1.json',
+        resumeSimulationId: 'sim-f1',
+        fromAnalysisId: 'ana-t1',
+      });
+    });
+
+    it('never completes family 1 in a family 1 campaign', function () {
+      const firstRound = toSimulationStep(buildSimulationManifest({ simulationId: 'sim-t1', kind: 'temps-1' }));
+      const intermediate = toAnalysisStep(
+        buildAnalysisManifest({
+          analysisId: 'ana-t1',
+          stage: 'intermediaire',
+          simulationIds: ['sim-t1'],
+          summary: { cellsToComplete: 5, referenceCellsToComplete: 3 },
+        }),
+      );
+      const secondRound = toSimulationStep(
+        buildSimulationManifest({ simulationId: 'sim-t2', kind: 'temps-2', from: 200, to: 500, fromAnalysisId: 'ana-t1' }),
+      );
+
+      expect(withSteps([firstRound, intermediate, secondRound]).nextStep.step).to.equal('analyse-finale');
     });
   });
 });

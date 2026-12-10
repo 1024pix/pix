@@ -1,8 +1,10 @@
+import { randomUUID } from 'node:crypto';
+
 import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { runAnalysis } from '../../../../../scripts/simulations/analyse-capacity-estimation/run-analysis.js';
-import { runCampaign, toCampaignFields } from '../../../../../scripts/simulations/run-campaign/run-campaign.js';
+import { runCampaign, toCampaignFields, toCampaignReference } from '../../../../../scripts/simulations/run-campaign/run-campaign.js';
 import { createCampaign, loadCampaign } from '../../../../../scripts/simulations/shared/campaign-store.js';
 import { createSimulationStorage } from '../../../../../scripts/simulations/shared/storage.js';
 import { buildRunKeys } from '../../../../../scripts/simulations/simulate-capacity-estimation/passation-files.js';
@@ -197,6 +199,141 @@ describe('Unit | Scripts | Simulations | run-campaign', function () {
     await expect(runNextStep({ dryRun: true, planKey: PLAN_KEY, versionId: 23 })).to.be.rejectedWith(
       '--dryRun needs --campaignId',
     );
+  });
+
+  describe('family 2', function () {
+    const FAMILY_1_PLAN_KEY = 'plans/20261203/famille-1.json';
+    const FAMILY_2_PLAN_KEY = 'plans/20261210/famille-2.json';
+    const GRID = { initialCapacity: [-3], variationPercent: [0.5], capacity: [-1, 0, 2] };
+    // half of the skills of every competence of the test bank: every imposed position can be served (H2.1 holds),
+    // while the imposed challenges differ from family 1 (H2.2 can stay undecided). A profile of a few competences
+    // fails H2.1 at positions 9 and 19, and such cells never go to the second round.
+    const PROFILE_SKILL_IDS = buildChallengeBank()
+      .filter((challenge, challengeIndex) => Math.floor(challengeIndex / 8) % 2 === 0)
+      .map(({ skill }) => skill.id);
+
+    // the plan of family 2 names its reference by UUID: runs get real UUIDs here
+    function useUuidRunIds() {
+      const publishReport = sinon.stub().resolves();
+      simulate = ({ options, campaignId }) =>
+        runSimulation({
+          options,
+          campaignId,
+          storage,
+          loadVersion: async () => LOADED_VERSION,
+          findChallenges: async () => buildChallengeBank(),
+          now,
+          generateId: randomUUID,
+          measureMilliseconds: () => 0,
+          environment: { CONTAINER_VERSION: 'abc123' },
+          publishReport,
+          logger,
+        });
+      analyse = ({ options, campaignId }) =>
+        runAnalysis({
+          options,
+          campaignId,
+          storage,
+          now,
+          generateId: randomUUID,
+          loadCompetenceIndexes: async () => new Map(),
+          publishReport,
+          logger,
+        });
+    }
+
+    async function prepareReferenceAndPlan() {
+      useUuidRunIds();
+      await storage.uploadJson({
+        key: FAMILY_1_PLAN_KEY,
+        value: { name: 'famille-1', locale: 'fr-fr', challengesConfiguration: FAMILY_1_OVERRIDES, grid: GRID },
+      });
+      const family1Run = await simulate({
+        options: { versionId: 23, planKey: FAMILY_1_PLAN_KEY, kind: 'temps-1', from: 0, to: 2, smokeTest: false },
+      });
+      const family1Analysis = await analyse({ options: { stage: 'finale', simulationIds: family1Run.simulationId } });
+      await storage.uploadJson({
+        key: FAMILY_2_PLAN_KEY,
+        value: {
+          name: 'famille-2',
+          referenceAnalysisId: family1Analysis.analysisId,
+          locale: 'fr-fr',
+          challengesConfiguration: { ...FAMILY_1_OVERRIDES, questionNumberToPickFromSkillList: [4, 9, 14, 19] },
+          targetProfiles: [{ id: 'profil-1', skillIds: PROFILE_SKILL_IDS }],
+          grid: { ...GRID, targetProfileId: ['profil-1'] },
+        },
+      });
+      return family1Analysis;
+    }
+
+    it('records the family 1 reference when the campaign is created', async function () {
+      const family1Analysis = await prepareReferenceAndPlan();
+
+      const { campaign } = await runNextStep({ planKey: FAMILY_2_PLAN_KEY, versionId: 23 });
+
+      expect(campaign.reference).to.deep.equal({ analysisId: family1Analysis.analysisId, planKey: FAMILY_1_PLAN_KEY });
+    });
+
+    it('runs every step, the family 1 complement included, then gives it to the final analysis', async function () {
+      const family1Analysis = await prepareReferenceAndPlan();
+      const campaign = await createCampaign({
+        storage,
+        now,
+        generateId: () => 'camp-2',
+        campaignFields: {
+          planKey: FAMILY_2_PLAN_KEY,
+          versionId: 23,
+          rounds: { firstRoundTo: 2, secondRoundTo: 4 },
+          reference: { analysisId: family1Analysis.analysisId, planKey: FAMILY_1_PLAN_KEY },
+        },
+      });
+
+      const ranSteps = [];
+      for (let stepIndex = 0; stepIndex < 7; stepIndex++) {
+        const { nextStep } = await runNextStep({ campaignId: campaign.campaignId });
+        ranSteps.push(nextStep.step);
+      }
+
+      expect(ranSteps).to.deep.equal([
+        'essai',
+        'analyse-intermediaire',
+        'temps-1',
+        'analyse-intermediaire',
+        'temps-2',
+        'complement-appariement',
+        'analyse-finale',
+      ]);
+      const finalCampaign = await loadCampaign({ storage, campaignId: 'camp-2' });
+      expect(finalCampaign.nextStep.step).to.be.null;
+      const [, , firstRound, intermediate, secondRound, complement, finalAnalysis] = finalCampaign.steps;
+      expect(finalCampaign.steps.every(({ status }) => status === 'terminee')).to.be.true;
+      const complementManifest = await storage.readJson({ key: buildRunKeys(complement.runId).manifest });
+      expect(complementManifest).to.deep.include({ planKey: FAMILY_1_PLAN_KEY, kind: 'complement-appariement' });
+      expect(complement.parameters).to.deep.include({ from: 2, to: 4, fromAnalysisId: intermediate.runId });
+      expect(finalAnalysis.parameters).to.deep.equal({
+        simulationIds: [firstRound.runId, secondRound.runId],
+        referenceSimulationIds: [complement.runId],
+      });
+      const preliminaryChecks = await storage.readJson({ key: `analyses/${finalAnalysis.runId}/controles-prealables.json` });
+      expect(preliminaryChecks.pairing).to.deep.include({ unpairedPassations: 0, seedMismatches: 0 });
+    });
+  });
+
+  describe('#toCampaignReference', function () {
+    const FAMILY_2_PLAN = { referenceAnalysisId: 'ana-f1', targetProfiles: [{ id: 'profil-1', skillIds: ['skill1'] }] };
+
+    it('gives no reference for a family 1 plan, and the plan of the reference runs for family 2', function () {
+      expect(toCampaignReference({ plan: { name: 'famille-1' }, referenceResults: null })).to.be.null;
+      expect(
+        toCampaignReference({ plan: FAMILY_2_PLAN, referenceResults: { planKeys: ['plans/20261203/famille-1.json'] } }),
+      ).to.deep.equal({ analysisId: 'ana-f1', planKey: 'plans/20261203/famille-1.json' });
+    });
+
+    it('refuses a reference read from several plans: the cells to complete would be ambiguous', function () {
+      expect(() =>
+        toCampaignReference({ plan: FAMILY_2_PLAN, referenceResults: { planKeys: ['plans/a.json', 'plans/b.json'] } }),
+      ).to.throw('Reference analysis ana-f1: one family 1 plan expected to complete its cells, found 2');
+    });
   });
 
   describe('#toCampaignFields', function () {

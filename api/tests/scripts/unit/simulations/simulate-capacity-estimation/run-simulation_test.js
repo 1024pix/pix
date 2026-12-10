@@ -5,7 +5,10 @@ import { readRunPassations } from '../../../../../scripts/simulations/analyse-ca
 import { createSimulationStorage } from '../../../../../scripts/simulations/shared/storage.js';
 import { buildRunKeys } from '../../../../../scripts/simulations/simulate-capacity-estimation/passation-files.js';
 import { computePlanHash } from '../../../../../scripts/simulations/simulate-capacity-estimation/run-lifecycle.js';
-import { runSimulation } from '../../../../../scripts/simulations/simulate-capacity-estimation/run-simulation.js';
+import {
+  runSimulation,
+  selectCellsToCompleteKey,
+} from '../../../../../scripts/simulations/simulate-capacity-estimation/run-simulation.js';
 import { createFakeS3 } from '../helpers/fake-s3.js';
 import { buildChallengeBank, FAMILY_1_OVERRIDES, VERSION_CONFIGURATION } from '../helpers/simulation-fixtures.js';
 
@@ -172,6 +175,17 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | run-simu
     const manifest = await storage.readJson({ key: buildRunKeys('sim-1').manifest });
     expect(manifest.status).to.equal('interrompue');
     expect(dependencies.publishReport).to.have.been.calledOnce;
+  });
+
+  describe('#selectCellsToCompleteKey', function () {
+    it('reads the family 1 twins for the family 1 complement, the undecided cells otherwise', function () {
+      expect(selectCellsToCompleteKey({ fromAnalysisId: 'ana-1', kind: 'complement-appariement' })).to.equal(
+        'analyses/ana-1/cellules-famille-1-a-completer.json',
+      );
+      expect(selectCellsToCompleteKey({ fromAnalysisId: 'ana-1', kind: 'temps-2' })).to.equal(
+        'analyses/ana-1/cellules-a-completer.json',
+      );
+    });
   });
 
   describe('family 2: target profile', function () {

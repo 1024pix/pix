@@ -22,7 +22,7 @@ export class RunCampaign extends Script {
   constructor() {
     super({
       description:
-        'Campagne de simulation de la famille 1 : lance la prochaine étape (essai, temps 1, analyses, temps 2), suivie dans rapport/campagnes/ sur le bucket DIAG_NEXTGEN',
+        'Campagne de simulation de la famille 1 ou 2 : lance la prochaine étape (essai, temps 1, analyses, temps 2, complément de la famille 1), suivie dans rapport/campagnes/ sur le bucket DIAG_NEXTGEN',
       permanent: false,
       options: {
         campaignId: { type: 'string', description: 'UUID de la campagne à poursuivre ; sans lui, une campagne est créée' },

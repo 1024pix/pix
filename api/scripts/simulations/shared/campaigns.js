@@ -8,6 +8,8 @@ export const CAMPAIGN_STEPS = Object.freeze({
   SECOND_ROUND: 'temps-2',
   INTERMEDIATE_ANALYSIS: 'analyse-intermediaire',
   FINAL_ANALYSIS: 'analyse-finale',
+  // family 2: family 1 twins of the undecided cells, completed so that the pairing stays complete
+  PAIRING_COMPLEMENT: 'complement-appariement',
 });
 
 // two rounds of family 1 (simulation plan, section 3): passations 0 to 200, then the undecided cells up to 500
@@ -53,6 +55,8 @@ export function buildCampaignCommand(campaignId) {
  * @param {{ firstRound?: string[], secondRound?: string[] }} [params.reusedSimulationIds] - previous runs lending
  *   their passations to the first and the second round
  * @param {{ firstRoundTo: number, secondRoundTo: number }} [params.rounds]
+ * @param {{ analysisId: string, planKey: string }|null} [params.reference] - family 2: final analysis of family 1
+ *   and the plan of its runs, to complete the family 1 twins
  * @returns {object}
  */
 export function buildCampaign({
@@ -63,6 +67,7 @@ export function buildCampaign({
   batchSize = null,
   reusedSimulationIds = {},
   rounds = DEFAULT_ROUNDS,
+  reference = null,
 }) {
   const campaign = {
     type: 'campagne',
@@ -77,6 +82,7 @@ export function buildCampaign({
       secondRound: [...(reusedSimulationIds.secondRound ?? [])],
     },
     rounds: { ...rounds },
+    reference: reference === null ? null : { ...reference },
     steps: [],
   };
   return { ...campaign, nextStep: describeNextStep(campaign) };
@@ -88,12 +94,17 @@ function findLatestCompletedStep(campaign, stepNames) {
   );
 }
 
+// the family 1 complement is simulated with the plan of the family 1 runs, every other step with the campaign plan
+function planKeyOfKind(campaign, kind) {
+  return kind === CAMPAIGN_STEPS.PAIRING_COMPLEMENT ? campaign.reference.planKey : campaign.planKey;
+}
+
 function buildSimulationRun(campaign, { kind, from, to, fromAnalysisId = null, reuseSimulationIds = [] }) {
   return {
     type: RUN_TYPES.SIMULATION,
     options: {
       versionId: campaign.versionId,
-      planKey: campaign.planKey,
+      planKey: planKeyOfKind(campaign, kind),
       kind,
       from,
       to,
@@ -105,15 +116,30 @@ function buildSimulationRun(campaign, { kind, from, to, fromAnalysisId = null, r
   };
 }
 
-function buildAnalysisRun(stage, simulationIds) {
-  return { type: RUN_TYPES.ANALYSIS, options: { stage, simulationIds: simulationIds.join(',') } };
+function buildAnalysisRun(stage, simulationIds, { referenceSimulationIds = [], referenceTargetCount = null } = {}) {
+  return {
+    type: RUN_TYPES.ANALYSIS,
+    options: {
+      stage,
+      simulationIds: simulationIds.join(','),
+      ...(referenceSimulationIds.length === 0 ? {} : { referenceSimulationIds: referenceSimulationIds.join(',') }),
+      ...(referenceTargetCount === null ? {} : { referenceTargetCount }),
+    },
+  };
 }
 
-function describeAnalysisOf(simulationStep, description) {
+// family 2: the family 1 twins to complete are those below the passations of the campaign second round
+function referenceTargetCountOf(campaign) {
+  return campaign.reference ? campaign.rounds.secondRoundTo : null;
+}
+
+function describeAnalysisOf(campaign, simulationStep, description) {
   return {
     step: CAMPAIGN_STEPS.INTERMEDIATE_ANALYSIS,
     description,
-    run: buildAnalysisRun('intermediaire', [simulationStep.runId]),
+    run: buildAnalysisRun('intermediaire', [simulationStep.runId], {
+      referenceTargetCount: referenceTargetCountOf(campaign),
+    }),
   };
 }
 
@@ -151,22 +177,51 @@ function describeFinalAnalysis(campaign) {
   const roundIds = [CAMPAIGN_STEPS.FIRST_ROUND, CAMPAIGN_STEPS.SECOND_ROUND]
     .map((stepName) => findLatestCompletedStep(campaign, [stepName])?.runId)
     .filter((simulationId) => simulationId !== undefined);
+  const complementId = findLatestCompletedStep(campaign, [CAMPAIGN_STEPS.PAIRING_COMPLEMENT])?.runId;
+  const referenceSimulationIds = complementId === undefined ? [] : [complementId];
   return {
     step: CAMPAIGN_STEPS.FINAL_ANALYSIS,
-    description: `Analyse finale : lancements ${roundIds.join(', ')}`,
-    run: buildAnalysisRun('finale', roundIds),
+    description: `Analyse finale : lancements ${roundIds.join(', ')}${complementId === undefined ? '' : `, complément de la famille 1 ${complementId}`}`,
+    run: buildAnalysisRun('finale', roundIds, { referenceSimulationIds }),
+  };
+}
+
+/**
+ * Family 2, after its second round: the family 1 twins listed by the intermediate analysis are completed, unless
+ * there is none (count in the summary of that analysis).
+ * @param {object} campaign
+ * @param {object} secondRoundStep
+ * @returns {object}
+ */
+function describeStepAfterSecondRound(campaign, secondRoundStep) {
+  const intermediateAnalysis = campaign.steps.find(({ runId }) => runId === secondRoundStep.parameters.fromAnalysisId);
+  const referenceCellsToComplete = intermediateAnalysis?.outputs.summary?.referenceCellsToComplete ?? 0;
+  if (campaign.reference === null || referenceCellsToComplete === 0) {
+    return describeFinalAnalysis(campaign);
+  }
+  return {
+    step: CAMPAIGN_STEPS.PAIRING_COMPLEMENT,
+    description: `Complément de la famille 1 : ${referenceCellsToComplete} cellules jumelles de l’analyse ${intermediateAnalysis.runId}, passations ${campaign.rounds.firstRoundTo} à ${campaign.rounds.secondRoundTo}, plan ${campaign.reference.planKey}`,
+    run: buildSimulationRun(campaign, {
+      kind: CAMPAIGN_STEPS.PAIRING_COMPLEMENT,
+      from: campaign.rounds.firstRoundTo,
+      to: campaign.rounds.secondRoundTo,
+      fromAnalysisId: intermediateAnalysis.runId,
+    }),
   };
 }
 
 function describeStepAfterCompletion(campaign, lastStep) {
   switch (lastStep.step) {
     case CAMPAIGN_STEPS.SMOKE_TEST:
-      return describeAnalysisOf(lastStep, 'Contrôles préalables de l’essai (analyse intermédiaire)');
+      return describeAnalysisOf(campaign, lastStep, 'Contrôles préalables de l’essai (analyse intermédiaire)');
     case CAMPAIGN_STEPS.FIRST_ROUND:
-      return describeAnalysisOf(lastStep, 'Analyse intermédiaire du temps 1 : cellules indécises à compléter');
+      return describeAnalysisOf(campaign, lastStep, 'Analyse intermédiaire du temps 1 : cellules indécises à compléter');
     case CAMPAIGN_STEPS.INTERMEDIATE_ANALYSIS:
       return describeStepAfterIntermediateAnalysis(campaign, lastStep);
     case CAMPAIGN_STEPS.SECOND_ROUND:
+      return describeStepAfterSecondRound(campaign, lastStep);
+    case CAMPAIGN_STEPS.PAIRING_COMPLEMENT:
       return describeFinalAnalysis(campaign);
     case CAMPAIGN_STEPS.FINAL_ANALYSIS:
       return {
@@ -182,7 +237,13 @@ function describeStepAfterCompletion(campaign, lastStep) {
 // a simulation resumes under its UUID with the same options; an analysis is simply run again
 function describeRestart(campaign, lastStep) {
   if (lastStep.runType === RUN_TYPES.ANALYSIS) {
-    return { step: lastStep.step, run: buildAnalysisRun(lastStep.step.replace('analyse-', ''), lastStep.parameters.simulationIds) };
+    return {
+      step: lastStep.step,
+      run: buildAnalysisRun(lastStep.step.replace('analyse-', ''), lastStep.parameters.simulationIds, {
+        referenceSimulationIds: lastStep.parameters.referenceSimulationIds ?? [],
+        referenceTargetCount: lastStep.step === CAMPAIGN_STEPS.INTERMEDIATE_ANALYSIS ? referenceTargetCountOf(campaign) : null,
+      }),
+    };
   }
   const run = buildSimulationRun(campaign, {
     kind: lastStep.step,
@@ -220,8 +281,9 @@ function describeNextRun(campaign) {
 }
 
 /**
- * Next step of a campaign of family 1, from its last recorded step:
- * essai → analysis of the essai → temps 1 → intermediate analysis → temps 2 → final analysis.
+ * Next step of a campaign, from its last recorded step:
+ * essai → analysis of the essai → temps 1 → intermediate analysis → temps 2 → final analysis;
+ * family 2 (campaign with a `reference`): family 1 complement between temps 2 and the final analysis, when needed.
  * A step in progress is waited for (`waiting`); an interrupted one is resumed (simulation) or run again (analysis).
  * @param {object} campaign
  * @returns {{ step: string|null, description: string, waiting: boolean, run: { type: string, options: object }|null, command: string|null }}
@@ -278,7 +340,10 @@ export function toAnalysisStep(manifest) {
     startedAt: manifest.startedAt,
     endedAt: manifest.endedAt,
     resumedAt: [],
-    parameters: { simulationIds: [...manifest.links.simulationIds] },
+    parameters: {
+      simulationIds: [...manifest.links.simulationIds],
+      referenceSimulationIds: [...(manifest.links.referenceSimulationIds ?? [])],
+    },
     outputs: { summary: manifest.outputs?.summary ?? null },
   };
 }

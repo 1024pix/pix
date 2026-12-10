@@ -1,6 +1,6 @@
 import { buildAnalysisKeys } from '../analyse-capacity-estimation/analysis-run.js';
 import { recordStepInCampaignSafely } from '../shared/campaign-store.js';
-import { toSimulationStep } from '../shared/campaigns.js';
+import { CAMPAIGN_STEPS, toSimulationStep } from '../shared/campaigns.js';
 import { createBatchRecordsGenerator } from './batch-records.js';
 import { resolveCapacityGrid } from './capacity-grid.js';
 import { assertValidCellConfigurations, expandGrid, parseSimulationPlan } from './configuration.js';
@@ -29,6 +29,17 @@ import {
   summarizeTargetProfile,
 } from './target-profile.js';
 
+/**
+ * Cells file of the intermediate analysis read by a run: the family 1 twins for the family 1 complement
+ * (`cellules-famille-1-a-completer.json`), the undecided cells otherwise (`cellules-a-completer.json`).
+ * @param {{ fromAnalysisId: string, kind: string }} params
+ * @returns {string} key of the file on the bucket
+ */
+export function selectCellsToCompleteKey({ fromAnalysisId, kind }) {
+  const analysisKeys = buildAnalysisKeys(fromAnalysisId);
+  return kind === CAMPAIGN_STEPS.PAIRING_COMPLEMENT ? analysisKeys.referenceCellsToComplete : analysisKeys.cellsToComplete;
+}
+
 // the plan is read on the bucket (not versioned): its key is recorded in the manifest and shown in the reports
 async function loadSimulationPlan(storage, planKey) {
   const planText = await storage.readText({ key: planKey }).catch((readError) => {
@@ -37,11 +48,11 @@ async function loadSimulationPlan(storage, planKey) {
   return { plan: parseSimulationPlan(JSON.parse(planText)), planHash: computePlanHash(planText) };
 }
 
-async function loadCellKeysToComplete(storage, fromAnalysisId) {
+async function loadCellKeysToComplete(storage, { fromAnalysisId, kind }) {
   if (!fromAnalysisId) {
     return null;
   }
-  return parseCellsToComplete(await storage.readJson({ key: buildAnalysisKeys(fromAnalysisId).cellsToComplete }));
+  return parseCellsToComplete(await storage.readJson({ key: selectCellsToCompleteKey({ fromAnalysisId, kind }) }));
 }
 
 async function loadReusedRun(storage, simulationId) {
@@ -153,7 +164,7 @@ export async function runSimulation({
   );
   assertTargetProfilesInBank(targetProfileSummaries);
 
-  const cellKeysToComplete = await loadCellKeysToComplete(storage, options.fromAnalysisId);
+  const cellKeysToComplete = await loadCellKeysToComplete(storage, options);
   const planCells = resolveRunCells({ cells: expandGrid(plan.grid), smokeTest: options.smokeTest, cellKeysToComplete });
   assertValidCellConfigurations({
     versionConfiguration: loadedVersion.challengesConfiguration,
