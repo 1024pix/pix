@@ -33,7 +33,7 @@ import {
   USER_ID_MEMBER_ORGANIZATION,
 } from './constants.js';
 import { organization } from './tooling/index.js';
-import { acceptPixOrgaTermsOfService } from './tooling/legal-documents.js';
+import { acceptPixAppTermsOfService, acceptPixOrgaTermsOfService } from './tooling/legal-documents.js';
 
 async function _createScoOrganizations(databaseBuilder) {
   const { organizationId: scoSiecleManagingOrganizationId } = await organization.createOrganization({
@@ -181,9 +181,9 @@ function _createUserAdminForOrganizations(databaseBuilder) {
     firstName: 'Ad',
     lastName: 'min hominen',
     email: 'admin-orga@example.net',
-    cgu: true,
     lang: 'fr',
   });
+  acceptPixAppTermsOfService(databaseBuilder, USER_ID_ADMIN_ORGANIZATION);
   acceptPixOrgaTermsOfService(databaseBuilder, USER_ID_ADMIN_ORGANIZATION);
 }
 
@@ -193,9 +193,9 @@ function _createUserMemberForOrganizations(databaseBuilder) {
     firstName: 'Justin',
     lastName: 'member',
     email: 'member-orga@example.net',
-    cgu: true,
     lang: 'en',
   });
+  acceptPixAppTermsOfService(databaseBuilder, USER_ID_MEMBER_ORGANIZATION);
   acceptPixOrgaTermsOfService(databaseBuilder, USER_ID_MEMBER_ORGANIZATION);
 }
 

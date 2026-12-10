@@ -1,4 +1,5 @@
 import { createCertificationCenter } from '../common/tooling/certification-center-tooling.js';
+import { acceptPixAppTermsOfService } from '../common/tooling/legal-documents.js';
 
 const CERTIFICATION_CENTER_OFFSET_ID = 8000;
 
@@ -94,15 +95,16 @@ export async function buildCertificationCenters(databaseBuilder) {
 }
 
 function _buildUsersWithDefaultPassword({ databaseBuilder, firstName, lastName, email, username }) {
-  return databaseBuilder.factory.buildUser.withRawPassword({
+  const user = databaseBuilder.factory.buildUser.withRawPassword({
     firstName,
     lastName,
     email,
     username,
-    cgu: true,
     lastPixCertifTermsOfServiceValidatedAt: new Date(),
     pixCertifTermsOfServiceAccepted: true,
   });
+  acceptPixAppTermsOfService(databaseBuilder, user.id);
+  return user;
 }
 
 function _buildCertificationCenterInvitations({ databaseBuilder, users, certificationCenterId }) {

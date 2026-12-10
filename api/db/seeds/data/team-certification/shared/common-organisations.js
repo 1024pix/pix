@@ -11,7 +11,7 @@ import {
   STRUCTURE_CATEGORY_SCO_ID,
   STRUCTURE_CATEGORY_SUP_ID,
 } from '../../common/constants.js';
-import { acceptPixOrgaTermsOfService } from '../../common/tooling/legal-documents.js';
+import { acceptPixAppTermsOfService, acceptPixOrgaTermsOfService } from '../../common/tooling/legal-documents.js';
 import { SHARED_ORGANIZATION_USER_ID } from './constants.js';
 
 /**
@@ -166,13 +166,11 @@ export class CommonOrganizations {
         firstName: 'Certif',
         lastName: 'Pix Orga member',
         email: 'certif-prescriptor@example.net',
-        cgu: true,
         lang: 'fr',
-        lastTermsOfServiceValidatedAt: new Date(),
-        mustValidateTermsOfService: false,
         pixCertifTermsOfServiceAccepted: true,
       });
 
+      acceptPixAppTermsOfService(this.databaseBuilder, CommonOrganizations.#organizationMember.id);
       acceptPixOrgaTermsOfService(this.databaseBuilder, CommonOrganizations.#organizationMember.id);
 
       await this.databaseBuilder.commit();
