@@ -1,6 +1,6 @@
 import { PIX_ADMIN } from '../../../shared/constants.js';
 import { UserAlreadyAnonymizedError } from '../../../shared/domain/errors.js';
-import { AnonymizeUserEvent } from '../../../shared/domain/events/AnonymizeUserEvent.js';
+import { AnonymizeUsersEvent } from '../../../shared/domain/events/AnonymizeUsersEvent.js';
 import { AuditLoggingJob } from '../../../shared/domain/models/jobs/AuditLoggingJob.js';
 
 /**
@@ -25,7 +25,7 @@ export const anonymizeUser = async function ({
     }
   }
 
-  await eventJobPublisherService.publishEvent(new AnonymizeUserEvent({ userId, updatedByUserId }));
+  await eventJobPublisherService.publishEvent(new AnonymizeUsersEvent({ userId, updatedByUserId }));
 
   await auditLoggingJobRepository.performAsync(
     AuditLoggingJob.forUser({

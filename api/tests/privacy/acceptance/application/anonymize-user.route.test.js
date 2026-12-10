@@ -14,7 +14,7 @@ import { getServer } from '../../../tooling/server/shared-server.js';
 import { generateAuthenticatedUserRequestHeaders } from '../../../tooling/test-utils/http-server.js';
 import { useFeatureToggle } from '../../../tooling/test-utils/use-feature-toggle.js';
 
-const anonymizeUserEventHandlerSubscribers = [
+const AnonymizeUserEventHandlerSubscribers = [
   AnonymizeUserEventHandler,
   RemoveLegalDocumentByUserEventHandler,
   AnonymizeLearnersAndCampaignParticipationsEventHandler,
@@ -53,7 +53,7 @@ describe('Acceptance | Privacy | Application | Route | anonymize-user', function
 
       expect(response.statusCode).to.equal(204);
 
-      anonymizeUserEventHandlerSubscribers.forEach((eventHandler) => {
+      AnonymizeUserEventHandlerSubscribers.forEach((eventHandler) => {
         _expectHandlerReceivePayload(eventHandler, {
           userId,
           updatedByUserId: superAdmin.id,
@@ -87,7 +87,7 @@ describe('Acceptance | Privacy | Application | Route | anonymize-user', function
       // then
       expect(response.statusCode).to.equal(204);
 
-      anonymizeUserEventHandlerSubscribers.forEach((eventHandler) => {
+      AnonymizeUserEventHandlerSubscribers.forEach((eventHandler) => {
         _expectHandlerReceivePayload(eventHandler, {
           userId,
           updatedByUserId: userId,
