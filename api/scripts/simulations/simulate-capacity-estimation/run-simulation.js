@@ -219,6 +219,7 @@ export async function runSimulation({
         challenges,
         locale: plan.locale,
         accessibilityAdjustmentNeeded: plan.accessibilityAdjustmentNeeded,
+        targetProfiles: plan.targetProfiles,
         simulationId: manifest.simulationId,
         planName: plan.name,
       }),

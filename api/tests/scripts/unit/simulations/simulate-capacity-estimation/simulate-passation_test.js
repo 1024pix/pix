@@ -27,6 +27,22 @@ function simulateCell(cell, passationIndex) {
   });
 }
 
+function simulateCellWithProfile({ cell, passationIndex, positions, skillIds }) {
+  const challengesConfiguration = buildChallengesConfiguration({
+    versionConfiguration: VERSION_CONFIGURATION,
+    planOverrides: { ...FAMILY_1_OVERRIDES, questionNumberToPickFromSkillList: positions },
+    cell,
+  });
+  return simulatePassation({
+    cellVersion: withChallengesConfiguration({ id: 1 }, challengesConfiguration),
+    challenges: buildChallengeBank(),
+    cell,
+    passationIndex,
+    locale: 'fr-fr',
+    skillIds,
+  });
+}
+
 function toAnsweredChallengeIds(simulationReport) {
   return simulationReport.map(({ challenge, answerStatus }) => `${challenge.id}:${answerStatus}`);
 }
@@ -93,5 +109,53 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | simulate
       competenceIds.slice(Math.max(0, answerIndex - 6), answerIndex).includes(competenceId),
     );
     expect(violations).to.be.empty;
+  });
+
+  describe('family 2: skills of the target profile', function () {
+    const FAMILY_1_CELL = { initialCapacity: -3, variationPercent: 0.5, capacity: 1.5 };
+    const FAMILY_2_CELL = { ...FAMILY_1_CELL, targetProfileId: 'profil-1' };
+    // skills of competences 0 and 1 of the test bank
+    const PROFILE_SKILL_IDS = buildChallengeBank()
+      .filter(({ skill }) => ['competence0', 'competence1'].includes(skill.competenceId))
+      .map(({ skill }) => skill.id);
+
+    it('gives the profile skills to the algorithm: an imposed position is served by the profile', async function () {
+      const { simulationReport } = await simulateCellWithProfile({
+        cell: FAMILY_2_CELL,
+        passationIndex: 7,
+        positions: [1],
+        skillIds: ['skill40'],
+      });
+
+      expect(simulationReport[0].challenge.skill.id).to.equal('skill40');
+    });
+
+    it('keeps the answers of the paired family 1 passation before the first imposed position', async function () {
+      const family1Run = await simulateCell(FAMILY_1_CELL, 7);
+      const family2Run = await simulateCellWithProfile({
+        cell: FAMILY_2_CELL,
+        passationIndex: 7,
+        positions: [4, 9, 14, 19],
+        skillIds: PROFILE_SKILL_IDS,
+      });
+
+      expect(family2Run.seed).to.equal(family1Run.seed);
+      expect(family2Run.simulationReport.slice(0, 3)).to.deep.equal(family1Run.simulationReport.slice(0, 3));
+      // the 4th challenge of family 1 is outside the profile: only the imposed position brings it inside
+      expect(PROFILE_SKILL_IDS).not.to.include(family1Run.simulationReport[3].challenge.skill.id);
+      expect(PROFILE_SKILL_IDS).to.include(family2Run.simulationReport[3].challenge.skill.id);
+    });
+
+    it('replays the family 1 passation when no position is imposed', async function () {
+      const family1Run = await simulateCell(FAMILY_1_CELL, 7);
+      const family2Run = await simulateCellWithProfile({
+        cell: FAMILY_2_CELL,
+        passationIndex: 7,
+        positions: null,
+        skillIds: PROFILE_SKILL_IDS,
+      });
+
+      expect(family2Run.simulationReport).to.deep.equal(family1Run.simulationReport);
+    });
   });
 });

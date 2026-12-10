@@ -16,6 +16,7 @@ const CHALLENGE_STREAM = 'challenges';
  * @param {number} params.passationIndex
  * @param {string} params.locale
  * @param {boolean} [params.accessibilityAdjustmentNeeded]
+ * @param {string[]|null} [params.skillIds] - skills of the target profile (family 2), `null` without profile
  * @returns {Promise<{ seed: number, simulationReport: object[] }>}
  */
 export async function simulatePassation({
@@ -25,6 +26,7 @@ export async function simulatePassation({
   passationIndex,
   locale,
   accessibilityAdjustmentNeeded = false,
+  skillIds = null,
 }) {
   const seed = buildPassationSeed({ capacity: cell.capacity, passationIndex });
   const pickAnswerStatus = createAnswerPicker({
@@ -46,6 +48,7 @@ export async function simulatePassation({
     stopAtChallenge: cellVersion.challengesConfiguration.maximumAssessmentLength,
     flashAlgorithmService,
     versionId: cellVersion.id,
+    skillIds: skillIds ?? undefined,
     versionApi: { getById: async () => cellVersion },
     calibratedChallengeRepository: { findActiveFlashCompatible: async () => challenges },
   });
