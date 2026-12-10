@@ -11,9 +11,14 @@ import setupIntlRenderingTest from '../../../../helpers/setup-intl-rendering';
 module('Integration | Component | Module | Highlighted Button', function (hooks) {
   setupIntlRenderingTest(hooks);
 
+  hooks.afterEach(function () {
+    sinon.restore();
+  });
+
   module('when text contains a term from the glossary', function () {
     test('should display a highlighted button', async function (assert) {
       // given
+      sinon.stub(window, 'matchMedia').callThrough().withArgs('(hover: hover)').returns({ matches: false });
       const definition = 'ouaf';
       const textElement = {
         content: `<p>Le chat, le <highlighted-button word="chien" definition="${definition}">chien</highlighted-button> et une souris</p>`,
@@ -468,6 +473,7 @@ module('Integration | Component | Module | Highlighted Button', function (hooks)
   module('when word contains escaped HTML', function () {
     test('should render the word as text', async function (assert) {
       // given
+      sinon.stub(window, 'matchMedia').callThrough().withArgs('(hover: hover)').returns({ matches: false });
       const textElement = {
         content: `<p><highlighted-button word="x" definition="def">&lt;img src=x onerror=alert(1)&gt;</highlighted-button></p>`,
         type: 'text',
