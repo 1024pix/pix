@@ -1202,6 +1202,25 @@
     },
     "credits": {
       "before-date": "a",
+      "credits-lots": {
+        "statuses": {
+          "active": "Attivo",
+          "expired": "Scaduto",
+          "pending": "Prossimamente"
+        },
+        "table": {
+          "caption": "Una tabella che elenca gli acquisti di crediti della tua organizzazione. Per ogni acquisto, vengono visualizzati: il numero di crediti, la data di attivazione, la data di scadenza, il riferimento e lo stato (attivo, in sospeso o scaduto). La tabella è ordinata in base alla data di attivazione e alla data di scadenza.",
+          "empty-state": "Nessun credito al momento!",
+          "headers": {
+            "activation-date": "Data di attivazione",
+            "count": "Numero di crediti",
+            "expiration-date": "Data di scadenza",
+            "reference": "Riferimento",
+            "status": "Stato"
+          },
+          "title": "Cronologia acquisti dei crediti"
+        }
+      },
       "info": {
         "description": "La gestione dei crediti cambia per adattarsi ai vostri utilizzi. Per saperne di più, consultate la guida all’uso.",
         "title": "L’offerta di Pix cambia a partire dal 1° gennaio 2027"

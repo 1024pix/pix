@@ -1202,6 +1202,25 @@
     },
     "credits": {
       "before-date": "on",
+      "credits-lots": {
+        "statuses": {
+          "active": "Active",
+          "expired": "Expired",
+          "pending": "Pending"
+        },
+        "table": {
+          "caption": "A table listing your organization's credit purchases. For each purchase, it shows: the number of credits, the activation date, the expiration date, the reference, and the status (active, pending, or expired). It is sorted by activation date and expiration date.",
+          "empty-state": "No credits for the moment!",
+          "headers": {
+            "activation-date": "Activation date",
+            "count": "Number of credits",
+            "expiration-date": "Expiration date",
+            "reference": "Reference",
+            "status": "Status"
+          },
+          "title": "Credit purchase history"
+        }
+      },
       "info": {
         "description": "Credit management is changing to better suit your needs. To find out more, see the user guide.",
         "title": "Pix’s offer is changing from 1 January 2027"
