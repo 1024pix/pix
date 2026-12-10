@@ -6,7 +6,6 @@ import * as accessCodeGenerator from '../../../shared/domain/services/access-cod
 import { adminMemberRepository } from '../../../shared/infrastructure/repositories/admin-member.repository.js';
 import * as countryRepository from '../../../shared/infrastructure/repositories/country-repository.js';
 import * as featureRepository from '../../../shared/infrastructure/repositories/feature-repository.js';
-import * as organizationRepository from '../../../shared/infrastructure/repositories/organization-repository.js';
 import { injectDependencies } from '../../../shared/infrastructure/utils/dependency-injection.js';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
 import * as creditsConsumptionRepository from '../../infrastructure/credits/repositories/credits-consumption-repository.js';
@@ -24,6 +23,7 @@ import { organizationForAdminRepository } from '../../infrastructure/repositorie
 import * as organizationLearnerRepository from '../../infrastructure/repositories/organization-learner.repository.js';
 import * as organizationLearnerTypeRepository from '../../infrastructure/repositories/organization-learner-type-repository.js';
 import * as organizationPlacesLotRepository from '../../infrastructure/repositories/organization-places-lot.repository.js';
+import * as organizationRepository from '../../infrastructure/repositories/organization-repository.js';
 import * as organizationTagRepository from '../../infrastructure/repositories/organization-tag.repository.js';
 import * as structureRepository from '../../infrastructure/repositories/structure.repository.js';
 import * as structureCategoryRepository from '../../infrastructure/repositories/structure-category-repository.js';
@@ -96,6 +96,7 @@ const dependenciesToInject = {
   creditsConsumptionRepository,
 };
 
+/** @typedef {typeof dependencies} Dependencies */
 const dependencies = Object.assign({}, dependenciesToInject);
 
 import { consumeCredit } from '../credits/usecases/consume-credit.js';
@@ -117,6 +118,7 @@ import { createOrganizationsWithTagsAndTargetProfiles } from './create-organizat
 import { createTag } from './create-tag.js';
 import { detachCertificationCenterFromOrganization } from './detach-certification-center-from-organization.usecase.js';
 import { detachParentOrganizationFromOrganization } from './detach-parent-organization-from-organization.usecase.js';
+import { findActiveOrganizationsByExternalIds } from './find-active-organizations-by-external.ids.js';
 import { findAllAdministrationTeams } from './find-all-administration-teams.usecase.js';
 import { findAllOrganizationLearnerTypes } from './find-all-organization-learner-types.refactor.js';
 import { findAllStructureCategories } from './find-all-structure-categories.usecase.js';
@@ -160,6 +162,7 @@ const usecasesWithoutInjectedDependencies = {
   createCreditsLot,
   detachCertificationCenterFromOrganization,
   detachParentOrganizationFromOrganization,
+  findActiveOrganizationsByExternalIds,
   findPaginatedFilteredNetworks,
   findAllTags,
   findAttachedCertificationCenterForAdmin,
@@ -209,6 +212,7 @@ const usecasesWithoutInjectedDependencies = {
  * @property {updateOrganizationInformation} updateOrganizationInformation
  * @property {archiveOrganizationsInBatch} archiveOrganizationsInBatch
  * @property {findPaginatedFilteredNetworks} findPaginatedFilteredNetworks
+ * @property {findActiveOrganizationsByExternalIds} findActiveOrganizationsByExternalIds
  */
 
 /**
