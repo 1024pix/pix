@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import * as url from 'node:url';
+
 import { expect } from 'chai';
 import lodash from 'lodash';
 import sinon from 'sinon';
@@ -9,6 +12,7 @@ import { getServer } from '../../../../tooling/server/shared-server.js';
 import { generateAuthenticatedUserRequestHeaders } from '../../../../tooling/test-utils/http-server.js';
 
 const { omit } = lodash;
+const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 
 describe('Acceptance | Controller | Session | session-mass-import-route', function () {
   let server;
@@ -79,6 +83,74 @@ describe('Acceptance | Controller | Session | session-mass-import-route', functi
           errorReports: [],
           sessionsCount: 1,
           sessionsWithoutCandidatesCount: 0,
+        });
+      });
+    });
+
+    context('when user uploads a .csv file', function () {
+      let userId;
+      let certificationCenterId;
+
+      beforeEach(async function () {
+        userId = databaseBuilder.factory.buildUser().id;
+        certificationCenterId = databaseBuilder.factory.buildCertificationCenter({
+          type: CERTIFICATION_CENTER_TYPES.SUP,
+          externalId: '1234AB',
+        }).id;
+        databaseBuilder.factory.buildOrganization({ externalId: '1234AB', isManagingStudents: false, type: 'SUP' });
+        databaseBuilder.factory.buildCertificationCpfCountry({
+          commonName: 'FRANCE',
+          matcher: 'ACEFNR',
+          code: '99100',
+        });
+        databaseBuilder.factory.buildCertificationCpfCity({
+          INSEECode: '75115',
+          name: 'Paris',
+          isActualName: true,
+        });
+        databaseBuilder.factory.buildCertificationCenterMembership({ userId, certificationCenterId });
+        await databaseBuilder.commit();
+      });
+
+      context('when the .csv file is valid', function () {
+        it('should return status 200 with a validation report without errors', async function () {
+          // given
+          const options = _generateCsvFileOptions({
+            csvFileName: 'sessions-mass-import-ok.csv',
+            certificationCenterId,
+            userId,
+          });
+
+          // when
+          const response = await server.inject(options);
+
+          // then
+          expect(response.statusCode).to.equal(200);
+          expect(_checkIfValidUUID(response.result.cachedValidatedSessionsKey)).to.be.true;
+          expect(omit(response.result, 'cachedValidatedSessionsKey')).to.deep.equal({
+            candidatesCount: 2,
+            errorReports: [],
+            sessionsCount: 1,
+            sessionsWithoutCandidatesCount: 0,
+          });
+        });
+      });
+
+      context('when the .csv file is invalid', function () {
+        it('should return status 422 when a required column is missing', async function () {
+          // given
+          const options = _generateCsvFileOptions({
+            csvFileName: 'sessions-mass-import-ko-missing-required-column.csv',
+            certificationCenterId,
+            userId,
+          });
+
+          // when
+          const response = await server.inject(options);
+
+          // then
+          expect(response.statusCode).to.equal(422);
+          expect(response.result.errors[0].code).to.equal('CSV_DATA_REQUIRED');
         });
       });
     });
@@ -243,6 +315,15 @@ describe('Acceptance | Controller | Session | session-mass-import-route', functi
     });
   });
 });
+
+function _generateCsvFileOptions({ csvFileName, certificationCenterId, userId }) {
+  return {
+    method: 'POST',
+    url: `/api/certification-centers/${certificationCenterId}/sessions/validate-for-mass-import`,
+    headers: generateAuthenticatedUserRequestHeaders({ userId }),
+    payload: fs.createReadStream(`${__dirname}/files/sessions-mass-import/${csvFileName}`),
+  };
+}
 
 function _checkIfValidUUID(str) {
   const regexExp = /^[0-9a-fA-F]{8}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{4}\b-[0-9a-fA-F]{12}$/gi;
