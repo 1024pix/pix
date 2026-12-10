@@ -183,7 +183,7 @@ export default class SidebarMenu extends Component {
         {{/if}}
 
         <PixNavigationButton href={{this.supportHelpCenterUrl}} @target="_blank" rel="noopener noreferrer" @icon="help">
-          {{t "navigation.main.support"}}
+          {{t "navigation.main.user-guide"}}
         </PixNavigationButton>
 
       </:navElements>
