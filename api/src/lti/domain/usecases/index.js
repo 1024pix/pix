@@ -2,7 +2,6 @@ import { cryptoService } from '../../../shared/domain/services/crypto-service.js
 import * as urlService from '../../../shared/domain/services/url-service.js';
 import { httpAgent } from '../../../shared/infrastructure/http-agent.js';
 import { getI18n } from '../../../shared/infrastructure/i18n/i18n.js';
-import * as organizationRepository from '../../../shared/infrastructure/repositories/organization-repository.js';
 import { injectDependencies } from '../../../shared/infrastructure/utils/dependency-injection.js';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
 import { repositories as injectedLtiRepositories } from '../../infrastructure/repositories/index.js';
@@ -28,7 +27,7 @@ const services = { cryptoService, ltiScoringService, ltiService, urlService };
 const repositories = {
   ltiPlatformRegistrationRepository,
   ltiPlatformRepository,
-  organizationRepository,
+  organizationRepository: injectedLtiRepositories.organizationRepository,
   ltiCampaignRepository: injectedLtiRepositories.ltiCampaignRepository,
   ltiCampaignParticipationRepository,
 };

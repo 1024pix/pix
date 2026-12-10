@@ -10,7 +10,7 @@ const logger = child('lti:controller', { event: SCOPES.LTI });
  * @param {import('../models/LtiPlatformRegistration.js').LtiPlatformRegistration} args.registration
  * @param {object} args.deepLinkingSettings
  * @param {string} args.audience
- * @param {import('../../../shared/infrastructure/repositories/organization-repository.js')} args.organizationRepository
+ * @param {import('../../infrastructure/repositories/organization-repository.ts')} args.organizationRepository
  */
 export async function authenticateDeepLinking({
   organizationExternalIds,
@@ -42,24 +42,19 @@ export async function authenticateDeepLinking({
  * @param {object} args
  * @param {Array<string>} args.organizationExternalIds
  * @param {import('../models/LtiPlatformRegistration.js').LtiPlatformRegistration} args.registration
- * @param {import('../../../shared/infrastructure/repositories/organization-repository.js')} args.organizationRepository
+ * @param {import('../../infrastructure/repositories/organization-repository.ts')} args.organizationRepository
  */
 async function getGrantedOrganizationIds({ organizationExternalIds, registration, organizationRepository }) {
   if (!organizationExternalIds || organizationExternalIds.length === 0) {
     return registration.authorizedOrganizationIds;
   }
 
-  const organizationIds = [];
-  for (const organizationExternalId of organizationExternalIds) {
-    const organizations = await organizationRepository.findActiveScoOrganizationsByExternalId(organizationExternalId);
-    organizationIds.push(
-      ...organizations
-        .filter((organization) => registration.hasAccessToOrganization(organization))
-        .map((organization) => organization.id),
-    );
-  }
+  const organizationIds = await organizationRepository.findOrganizationIdsByExternalIds({ organizationExternalIds });
+  const organizationIdsWithRegistration = organizationIds.filter((organizationId) =>
+    registration.hasAccessToOrganization(organizationId),
+  );
 
-  if (organizationIds.length === 0) {
+  if (organizationIdsWithRegistration.length === 0) {
     logger.error(
       { organizationExternalIds, clientId: registration.clientId },
       'platform requested only unauthorized organizations',
@@ -67,5 +62,5 @@ async function getGrantedOrganizationIds({ organizationExternalIds, registration
     throw new UnauthorizedLtiOrganizationsError();
   }
 
-  return organizationIds;
+  return organizationIdsWithRegistration;
 }
