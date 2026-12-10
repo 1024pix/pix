@@ -36,6 +36,7 @@ function assertOneOf(value, allowedValues, fieldName) {
  * @param {string[]} [params.reusedSimulationIds] - previous runs given to lend their passations
  * @param {{ simulationId: string, cellKeys: string[] }[]} [params.reusedPassations] - cells whose passations
  *   (same range) are read from a previous run instead of being simulated again
+ * @param {string|null} [params.campaignId] - campaign the run is a step of (`rapport/campagnes/`)
  * @param {string} params.startedAt - ISO date
  * @returns {object}
  */
@@ -56,6 +57,7 @@ export function buildSimulationManifest({
   capacityFromBank = null,
   reusedSimulationIds = [],
   reusedPassations = [],
+  campaignId = null,
   startedAt,
 }) {
   assertOneOf(kind, SIMULATION_KINDS, 'simulation kind');
@@ -84,6 +86,7 @@ export function buildSimulationManifest({
       fromAnalysisId,
       reusedSimulationIds: [...reusedSimulationIds],
       reusedPassations: reusedPassations.map(({ simulationId, cellKeys }) => ({ simulationId, cellKeys: [...cellKeys] })),
+      campaignId,
     },
     outputs: { numberOfPassations: 0, files: [] },
   };
@@ -96,6 +99,7 @@ export function buildSimulationManifest({
  * @param {string} params.stage - one of ANALYSIS_STAGES
  * @param {string[]} params.simulationIds - simulation runs read by the analysis
  * @param {string|null} [params.referenceAnalysisId] - final analysis of family 1 (family 2 only)
+ * @param {string|null} [params.campaignId] - campaign the run is a step of (`rapport/campagnes/`)
  * @param {object} params.thresholds - copy of the thresholds used
  * @param {string} params.startedAt - ISO date
  * @returns {object}
@@ -105,6 +109,7 @@ export function buildAnalysisManifest({
   stage,
   simulationIds,
   referenceAnalysisId = null,
+  campaignId = null,
   thresholds,
   startedAt,
 }) {
@@ -116,7 +121,7 @@ export function buildAnalysisManifest({
     status: RUN_STATUSES.IN_PROGRESS,
     startedAt,
     endedAt: null,
-    links: { simulationIds: [...simulationIds], referenceAnalysisId },
+    links: { simulationIds: [...simulationIds], referenceAnalysisId, campaignId },
     thresholds: structuredClone(thresholds),
     outputs: { files: [], summary: null },
   };

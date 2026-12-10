@@ -1,0 +1,300 @@
+import { RUN_STATUSES, RUN_TYPES } from './manifests.js';
+
+export const CAMPAIGNS_PREFIX = 'rapport/campagnes/';
+
+export const CAMPAIGN_STEPS = Object.freeze({
+  SMOKE_TEST: 'essai',
+  FIRST_ROUND: 'temps-1',
+  SECOND_ROUND: 'temps-2',
+  INTERMEDIATE_ANALYSIS: 'analyse-intermediaire',
+  FINAL_ANALYSIS: 'analyse-finale',
+});
+
+// two rounds of family 1 (simulation plan, section 3): passations 0 to 200, then the undecided cells up to 500
+export const DEFAULT_ROUNDS = Object.freeze({ firstRoundTo: 200, secondRoundTo: 500 });
+
+export const CAMPAIGN_SCRIPT = 'scripts/simulations/run-campaign/index.js';
+
+/**
+ * Key of a campaign on the bucket: one file per campaign, under the UTC date it was created.
+ * @param {{ campaignId: string, createdAt: string }} campaign
+ * @returns {string} `rapport/campagnes/<AAAAMMJJ>/<campaignId>.json`
+ */
+export function buildCampaignKey({ campaignId, createdAt }) {
+  return `${CAMPAIGNS_PREFIX}${createdAt.slice(0, 10).replaceAll('-', '')}/${campaignId}.json`;
+}
+
+/**
+ * @param {string[]} keys - keys listed under `CAMPAIGNS_PREFIX`
+ * @param {string} campaignId
+ * @returns {string|null} key of the campaign, whatever its date
+ */
+export function findCampaignKey(keys, campaignId) {
+  return keys.find((key) => key.startsWith(CAMPAIGNS_PREFIX) && key.endsWith(`/${campaignId}.json`)) ?? null;
+}
+
+/**
+ * Command that runs the next step of a campaign, from `api/` on the review app.
+ * @param {string} campaignId
+ * @returns {string}
+ */
+export function buildCampaignCommand(campaignId) {
+  return `node ${CAMPAIGN_SCRIPT} --campaignId ${campaignId}`;
+}
+
+/**
+ * New campaign: plan, version, batch size and reused runs shared by every step.
+ * @param {object} params
+ * @param {string} params.campaignId
+ * @param {string} params.createdAt - ISO date
+ * @param {string} params.planKey - key of the simulation plan on the bucket
+ * @param {number} params.versionId
+ * @param {number|null} [params.batchSize] - passations per batch of the two rounds (null: one batch per cell)
+ * @param {{ firstRound?: string[], secondRound?: string[] }} [params.reusedSimulationIds] - previous runs lending
+ *   their passations to the first and the second round
+ * @param {{ firstRoundTo: number, secondRoundTo: number }} [params.rounds]
+ * @returns {object}
+ */
+export function buildCampaign({
+  campaignId,
+  createdAt,
+  planKey,
+  versionId,
+  batchSize = null,
+  reusedSimulationIds = {},
+  rounds = DEFAULT_ROUNDS,
+}) {
+  const campaign = {
+    type: 'campagne',
+    campaignId,
+    createdAt,
+    updatedAt: createdAt,
+    planKey,
+    versionId,
+    batchSize,
+    reusedSimulationIds: {
+      firstRound: [...(reusedSimulationIds.firstRound ?? [])],
+      secondRound: [...(reusedSimulationIds.secondRound ?? [])],
+    },
+    rounds: { ...rounds },
+    steps: [],
+  };
+  return { ...campaign, nextStep: describeNextStep(campaign) };
+}
+
+function findLatestCompletedStep(campaign, stepNames) {
+  return (
+    campaign.steps.findLast((step) => stepNames.includes(step.step) && step.status === RUN_STATUSES.COMPLETED) ?? null
+  );
+}
+
+function buildSimulationRun(campaign, { kind, from, to, fromAnalysisId = null, reuseSimulationIds = [] }) {
+  return {
+    type: RUN_TYPES.SIMULATION,
+    options: {
+      versionId: campaign.versionId,
+      planKey: campaign.planKey,
+      kind,
+      from,
+      to,
+      smokeTest: kind === CAMPAIGN_STEPS.SMOKE_TEST,
+      ...(kind === CAMPAIGN_STEPS.SMOKE_TEST || campaign.batchSize === null ? {} : { batchSize: campaign.batchSize }),
+      ...(fromAnalysisId === null ? {} : { fromAnalysisId }),
+      ...(reuseSimulationIds.length === 0 ? {} : { reuseSimulationIds: reuseSimulationIds.join(',') }),
+    },
+  };
+}
+
+function buildAnalysisRun(stage, simulationIds) {
+  return { type: RUN_TYPES.ANALYSIS, options: { stage, simulationIds: simulationIds.join(',') } };
+}
+
+function describeAnalysisOf(simulationStep, description) {
+  return {
+    step: CAMPAIGN_STEPS.INTERMEDIATE_ANALYSIS,
+    description,
+    run: buildAnalysisRun('intermediaire', [simulationStep.runId]),
+  };
+}
+
+function describeStepAfterIntermediateAnalysis(campaign, analysisStep) {
+  const smokeTestRunIds = new Set(
+    campaign.steps.filter((step) => step.step === CAMPAIGN_STEPS.SMOKE_TEST).map((step) => step.runId),
+  );
+  if (analysisStep.parameters.simulationIds.every((simulationId) => smokeTestRunIds.has(simulationId))) {
+    return {
+      step: CAMPAIGN_STEPS.FIRST_ROUND,
+      description: `Temps 1 : passations 0 à ${campaign.rounds.firstRoundTo}, après lecture des contrôles de l’essai`,
+      run: buildSimulationRun(campaign, {
+        kind: CAMPAIGN_STEPS.FIRST_ROUND,
+        from: 0,
+        to: campaign.rounds.firstRoundTo,
+        reuseSimulationIds: campaign.reusedSimulationIds.firstRound,
+      }),
+    };
+  }
+  const from = findLatestCompletedStep(campaign, [CAMPAIGN_STEPS.FIRST_ROUND])?.parameters.to ?? campaign.rounds.firstRoundTo;
+  return {
+    step: CAMPAIGN_STEPS.SECOND_ROUND,
+    description: `Temps 2 : cellules à compléter de l’analyse ${analysisStep.runId}, passations ${from} à ${campaign.rounds.secondRoundTo}`,
+    run: buildSimulationRun(campaign, {
+      kind: CAMPAIGN_STEPS.SECOND_ROUND,
+      from,
+      to: campaign.rounds.secondRoundTo,
+      fromAnalysisId: analysisStep.runId,
+      reuseSimulationIds: campaign.reusedSimulationIds.secondRound,
+    }),
+  };
+}
+
+function describeFinalAnalysis(campaign) {
+  const roundIds = [CAMPAIGN_STEPS.FIRST_ROUND, CAMPAIGN_STEPS.SECOND_ROUND]
+    .map((stepName) => findLatestCompletedStep(campaign, [stepName])?.runId)
+    .filter((simulationId) => simulationId !== undefined);
+  return {
+    step: CAMPAIGN_STEPS.FINAL_ANALYSIS,
+    description: `Analyse finale : lancements ${roundIds.join(', ')}`,
+    run: buildAnalysisRun('finale', roundIds),
+  };
+}
+
+function describeStepAfterCompletion(campaign, lastStep) {
+  switch (lastStep.step) {
+    case CAMPAIGN_STEPS.SMOKE_TEST:
+      return describeAnalysisOf(lastStep, 'Contrôles préalables de l’essai (analyse intermédiaire)');
+    case CAMPAIGN_STEPS.FIRST_ROUND:
+      return describeAnalysisOf(lastStep, 'Analyse intermédiaire du temps 1 : cellules indécises à compléter');
+    case CAMPAIGN_STEPS.INTERMEDIATE_ANALYSIS:
+      return describeStepAfterIntermediateAnalysis(campaign, lastStep);
+    case CAMPAIGN_STEPS.SECOND_ROUND:
+      return describeFinalAnalysis(campaign);
+    case CAMPAIGN_STEPS.FINAL_ANALYSIS:
+      return {
+        step: null,
+        description: `Campagne terminée : résultats dans analyses/${lastStep.runId}/rapport.html`,
+        run: null,
+      };
+    default:
+      return { step: null, description: `Pas d’étape prévue après ${lastStep.step}`, run: null };
+  }
+}
+
+// a simulation resumes under its UUID with the same options; an analysis is simply run again
+function describeRestart(campaign, lastStep) {
+  if (lastStep.runType === RUN_TYPES.ANALYSIS) {
+    return { step: lastStep.step, run: buildAnalysisRun(lastStep.step.replace('analyse-', ''), lastStep.parameters.simulationIds) };
+  }
+  const run = buildSimulationRun(campaign, {
+    kind: lastStep.step,
+    from: lastStep.parameters.from,
+    to: lastStep.parameters.to,
+    fromAnalysisId: lastStep.parameters.fromAnalysisId,
+    reuseSimulationIds: lastStep.parameters.reusedSimulationIds,
+  });
+  return { step: lastStep.step, run: { ...run, options: { ...run.options, resumeSimulationId: lastStep.runId } } };
+}
+
+function describeNextRun(campaign) {
+  const lastStep = campaign.steps.at(-1);
+  if (!lastStep) {
+    return {
+      step: CAMPAIGN_STEPS.SMOKE_TEST,
+      description: 'Essai : 3 cellules × 10 passations',
+      run: buildSimulationRun(campaign, { kind: CAMPAIGN_STEPS.SMOKE_TEST, from: 0, to: 10 }),
+    };
+  }
+  if (lastStep.status === RUN_STATUSES.IN_PROGRESS) {
+    return {
+      ...describeRestart(campaign, lastStep),
+      waiting: true,
+      description: `En cours : ${lastStep.step} ${lastStep.runId} ; attendre la fin (si son conteneur s’est arrêté : --forceRestart)`,
+    };
+  }
+  if (lastStep.status === RUN_STATUSES.INTERRUPTED) {
+    return {
+      ...describeRestart(campaign, lastStep),
+      description: `${lastStep.step} ${lastStep.runId} interrompu : ${lastStep.runType === RUN_TYPES.ANALYSIS ? 'analyse relancée' : 'reprise sous le même UUID'}`,
+    };
+  }
+  return describeStepAfterCompletion(campaign, lastStep);
+}
+
+/**
+ * Next step of a campaign of family 1, from its last recorded step:
+ * essai → analysis of the essai → temps 1 → intermediate analysis → temps 2 → final analysis.
+ * A step in progress is waited for (`waiting`); an interrupted one is resumed (simulation) or run again (analysis).
+ * @param {object} campaign
+ * @returns {{ step: string|null, description: string, waiting: boolean, run: { type: string, options: object }|null, command: string|null }}
+ *   run: options of the simulation or analysis script; command: to run it with the campaign script
+ */
+export function describeNextStep(campaign) {
+  const nextRun = describeNextRun(campaign);
+  return {
+    step: nextRun.step,
+    description: nextRun.description,
+    waiting: nextRun.waiting ?? false,
+    run: nextRun.run,
+    command: nextRun.run === null ? null : buildCampaignCommand(campaign.campaignId),
+  };
+}
+
+/**
+ * Step of a campaign for a simulation run.
+ * @param {object} manifest - manifest of the simulation run
+ * @returns {object}
+ */
+export function toSimulationStep(manifest) {
+  return {
+    step: manifest.kind,
+    runType: RUN_TYPES.SIMULATION,
+    runId: manifest.simulationId,
+    status: manifest.status,
+    startedAt: manifest.startedAt,
+    endedAt: manifest.endedAt,
+    resumedAt: [...(manifest.resumedAt ?? [])],
+    parameters: {
+      from: manifest.parameters.from,
+      to: manifest.parameters.to,
+      numberOfCells: manifest.parameters.numberOfCells,
+      batchSize: manifest.parameters.batchSize ?? null,
+      fromAnalysisId: manifest.links?.fromAnalysisId ?? null,
+      reusedSimulationIds: [...(manifest.links?.reusedSimulationIds ?? [])],
+    },
+    outputs: { numberOfPassations: manifest.outputs?.numberOfPassations ?? null },
+  };
+}
+
+/**
+ * Step of a campaign for an analysis run.
+ * @param {object} manifest - manifest of the analysis run
+ * @returns {object}
+ */
+export function toAnalysisStep(manifest) {
+  return {
+    step: `analyse-${manifest.stage}`,
+    runType: RUN_TYPES.ANALYSIS,
+    runId: manifest.analysisId,
+    status: manifest.status,
+    startedAt: manifest.startedAt,
+    endedAt: manifest.endedAt,
+    resumedAt: [],
+    parameters: { simulationIds: [...manifest.links.simulationIds] },
+    outputs: { summary: manifest.outputs?.summary ?? null },
+  };
+}
+
+/**
+ * Campaign with a step recorded: a run already recorded (resumed, then ended) keeps its place, a new one is added.
+ * @param {object} campaign
+ * @param {object} step - see `toSimulationStep`, `toAnalysisStep`
+ * @param {string} updatedAt - ISO date
+ * @returns {object}
+ */
+export function recordCampaignStep(campaign, step, updatedAt) {
+  const isRecorded = campaign.steps.some(({ runId }) => runId === step.runId);
+  const steps = isRecorded
+    ? campaign.steps.map((recordedStep) => (recordedStep.runId === step.runId ? step : recordedStep))
+    : [...campaign.steps, step];
+  const updatedCampaign = { ...campaign, updatedAt, steps };
+  return { ...updatedCampaign, nextStep: describeNextStep(updatedCampaign) };
+}

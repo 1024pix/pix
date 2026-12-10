@@ -1,3 +1,5 @@
+import { recordStepInCampaignSafely } from '../shared/campaign-store.js';
+import { toAnalysisStep } from '../shared/campaigns.js';
 import { RUN_STATUSES } from '../shared/manifests.js';
 import { buildRunKeys } from '../simulate-capacity-estimation/passation-files.js';
 import { assertConsistentRuns, assertNoDuplicatePassations, parseSimulationIds } from './analysis-inputs.js';
@@ -88,6 +90,7 @@ async function analysePassations({ storage, now, stage, manifest, runs, simulati
  *   competence index (1.1…) by id, for the final page; an empty map labels competences by id
  * @param {() => Promise<void>} params.publishReport - rebuilds the report of the runs, never throws
  * @param {object} params.logger
+ * @param {string|null} [params.campaignId] - campaign the run is a step of: recorded in it when it starts and ends
  * @returns {Promise<object>} the completed manifest
  */
 export async function runAnalysis({
@@ -98,6 +101,7 @@ export async function runAnalysis({
   loadCompetenceIndexes,
   publishReport,
   logger,
+  campaignId = null,
 }) {
   const { stage } = options;
   const simulationIds = parseSimulationIds(options.simulationIds);
@@ -111,12 +115,15 @@ export async function runAnalysis({
     generateId,
     stage,
     simulationIds,
+    campaignId,
     thresholds: THRESHOLDS,
   });
   logger.info(
     `Analyse ${manifest.analysisId} (${stage}) : lancements ${simulationIds.join(', ')}${runs.reusedSimulationIds.length > 0 ? ` (passations réutilisées de ${runs.reusedSimulationIds.join(', ')})` : ''}, plan ${runs.planName}, version ${runs.versionId}`,
   );
+  await recordStepInCampaignSafely({ storage, now, campaignId, step: toAnalysisStep(manifest), logger });
 
+  let finalManifest = manifest;
   try {
     const { files, pages, summary } = await analysePassations({
       storage,
@@ -132,16 +139,17 @@ export async function runAnalysis({
     });
     const depositedKeys = await depositOutputs({ storage, files, pages });
     logger.info({ summary }, `Fichiers déposés : ${depositedKeys.join(', ')}`);
-    return await completeAnalysisRun({
+    finalManifest = await completeAnalysisRun({
       storage,
       now,
       manifest,
       status: RUN_STATUSES.COMPLETED,
       outputs: { files: depositedKeys, summary },
     });
+    return finalManifest;
   } catch (analysisError) {
     // the analysis error is kept even when the interrupted manifest cannot be written
-    await completeAnalysisRun({ storage, now, manifest, status: RUN_STATUSES.INTERRUPTED }).catch(
+    finalManifest = await completeAnalysisRun({ storage, now, manifest, status: RUN_STATUSES.INTERRUPTED }).catch(
       (manifestError) => {
         throw new AggregateError([analysisError, manifestError], 'Analysis failed, then its manifest could not be written', {
           cause: manifestError,
@@ -150,6 +158,7 @@ export async function runAnalysis({
     );
     throw analysisError;
   } finally {
+    await recordStepInCampaignSafely({ storage, now, campaignId, step: toAnalysisStep(finalManifest), logger });
     await publishReport();
   }
 }
