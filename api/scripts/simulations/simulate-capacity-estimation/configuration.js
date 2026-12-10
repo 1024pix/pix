@@ -84,6 +84,15 @@ export function parseSimulationPlan(simulationPlanJson) {
   return value;
 }
 
+/**
+ * A simulation plan of family 2 names target profiles (`targetProfiles`), family 1 does not.
+ * @param {object} plan
+ * @returns {boolean}
+ */
+export function isFamily2Plan(plan) {
+  return Array.isArray(plan.targetProfiles) && plan.targetProfiles.length > 0;
+}
+
 function hasImposedPositions(plan) {
   const planPositions = plan.challengesConfiguration.questionNumberToPickFromSkillList;
   const gridPositions = plan.grid.questionNumberToPickFromSkillList;
