@@ -1,5 +1,37 @@
 # Pix Changelog
 
+# [5.562.0](https://github.com/1024pix/pix/compare/v5.561.0...v5.562.0) (2026-12-10)
+
+### :rocket: Amélioration
+
+- [#19286](https://github.com/1024pix/pix/pull/19286) Ajouter la page Credits à Pix Orga (PIX-25431)
+- [#19306](https://github.com/1024pix/pix/pull/19306) Eviter le chevauchement des dates entre les places (v2) et les crédits (v3) (PIX-25451)
+
+### :bug: Correction
+
+- [#19335](https://github.com/1024pix/pix/pull/19335) Correction d'un problème de matching sur le nom du pays (PIX-25499)
+- [#19331](https://github.com/1024pix/pix/pull/19331) Rendre accessible le message de succès du signalement d'épreuve
+
+### :building_construction: Tech
+
+- [#19341](https://github.com/1024pix/pix/pull/19341) Ajouter la valeur de la modalité d'inscription dans la table `certification_results` (PIX-25496)
+- [#19319](https://github.com/1024pix/pix/pull/19319) Assouplir les schémas Zod de validation des `certification_results` pour les certifications v1 et v2 (PIX-25492)
+- [#19328](https://github.com/1024pix/pix/pull/19328) Corrige les seeds certif
+- [#19303](https://github.com/1024pix/pix/pull/19303) Supprimer les routes intermédiaires introduites lors de la migration de bounded context de certains usecases (PIX-25485)
+
+### :arrow_up: Montée de version
+
+- [#19338](https://github.com/1024pix/pix/pull/19338) Update 1024pix/check-dependency-track-action action to v1.3.1 (.github/workflows)
+- [#19339](https://github.com/1024pix/pix/pull/19339) Update aws-sdk-js-v3 monorepo to v3.1184.0 (api)
+- [#19336](https://github.com/1024pix/pix/pull/19336) Update babel monorepo to v7.29.17 (certif,orga,mon-pix,junior,admin)
+- [#19333](https://github.com/1024pix/pix/pull/19333) Update dependency eslint-plugin-ember to v13.11.10 (orga,mon-pix,junior,certif,admin)
+- [#19312](https://github.com/1024pix/pix/pull/19312) Update dependency eslint-plugin-ember to v13.11.9 (orga,mon-pix,junior,certif,admin)
+- [#19342](https://github.com/1024pix/pix/pull/19342) Update dependency hyparquet to v1.34.1 (api)
+- [#19317](https://github.com/1024pix/pix/pull/19317) Update dependency knip to v6.50.0 (api)
+- [#19330](https://github.com/1024pix/pix/pull/19330) Update dependency nodemailer to v10.6.3 (api)
+- [#19326](https://github.com/1024pix/pix/pull/19326) Update dependency stylelint to v18.2.0 (orga,mon-pix,junior,certif,admin)
+- [#19337](https://github.com/1024pix/pix/pull/19337) Update linters (orga,mon-pix,junior,certif,audit-logger,admin)
+
 # [5.561.0](https://github.com/1024pix/pix/compare/v5.560.2...v5.561.0) (2026-12-09)
 
 ### :rocket: Amélioration
