@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { AnonymizeUserEventHandler } from '../../../../src/identity-access-management/application/jobs/anonymize-user.event-handler.js';
+import { AnonymizeUsersEventHandler } from '../../../../src/identity-access-management/application/jobs/anonymize-users.event-handler.js';
 import { RemoveLegalDocumentByUserEventHandler } from '../../../../src/legal-documents/application/remove-legal-document-by-user.event-handler.js';
 import { AnonymizeLearnersAndCampaignParticipationsEventHandler } from '../../../../src/prescription/learner-management/application/jobs/anonymize-learners-and-campaign-participations-event-handler.js';
 import { PIX_ADMIN } from '../../../../src/shared/constants.js';
@@ -14,8 +14,8 @@ import { getServer } from '../../../tooling/server/shared-server.js';
 import { generateAuthenticatedUserRequestHeaders } from '../../../tooling/test-utils/http-server.js';
 import { useFeatureToggle } from '../../../tooling/test-utils/use-feature-toggle.js';
 
-const AnonymizeUserEventHandlerSubscribers = [
-  AnonymizeUserEventHandler,
+const AnonymizeUsersEventHandlerSubscribers = [
+  AnonymizeUsersEventHandler,
   RemoveLegalDocumentByUserEventHandler,
   AnonymizeLearnersAndCampaignParticipationsEventHandler,
   AnonymizeCertificationCenterMembershipEventHandler,
@@ -53,7 +53,7 @@ describe('Acceptance | Privacy | Application | Route | anonymize-user', function
 
       expect(response.statusCode).to.equal(204);
 
-      AnonymizeUserEventHandlerSubscribers.forEach((eventHandler) => {
+      AnonymizeUsersEventHandlerSubscribers.forEach((eventHandler) => {
         _expectHandlerReceivePayload(eventHandler, {
           userId,
           updatedByUserId: superAdmin.id,
@@ -87,7 +87,7 @@ describe('Acceptance | Privacy | Application | Route | anonymize-user', function
       // then
       expect(response.statusCode).to.equal(204);
 
-      AnonymizeUserEventHandlerSubscribers.forEach((eventHandler) => {
+      AnonymizeUsersEventHandlerSubscribers.forEach((eventHandler) => {
         _expectHandlerReceivePayload(eventHandler, {
           userId,
           updatedByUserId: userId,
