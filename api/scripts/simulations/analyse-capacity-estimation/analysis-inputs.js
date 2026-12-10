@@ -22,8 +22,10 @@ export function parseSimulationIds(simulationIdsOption) {
 
 /**
  * The runs read by one analysis must be completed, with the same plan and the same version.
+ * The previous runs they reuse passations from may have another plan: the simulation checked that their passations
+ * are the ones the run would have simulated.
  * @param {object[]} manifests - manifests of the runs to read
- * @returns {{ planName: string, planHash: string, planKeys: string[], versionId: number }}
+ * @returns {{ planName: string, planHash: string, planKeys: string[], versionId: number, reusedSimulationIds: string[] }}
  */
 export function assertConsistentRuns(manifests) {
   const notCompleted = manifests.filter((manifest) => manifest.status !== RUN_STATUSES.COMPLETED);
@@ -47,6 +49,11 @@ export function assertConsistentRuns(manifests) {
     planHash: firstManifest.planHash,
     planKeys: [...new Set(manifests.map((manifest) => manifest.planKey).filter((planKey) => planKey))],
     versionId: firstManifest.versionId,
+    reusedSimulationIds: [
+      ...new Set(
+        manifests.flatMap((manifest) => (manifest.links?.reusedPassations ?? []).map(({ simulationId }) => simulationId)),
+      ),
+    ],
   };
 }
 

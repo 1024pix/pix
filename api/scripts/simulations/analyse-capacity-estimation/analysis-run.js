@@ -1,5 +1,6 @@
 import { buildAnalysisManifest, completeManifest } from '../shared/manifests.js';
 import { buildRunKeys } from '../simulate-capacity-estimation/passation-files.js';
+import { selectReusedBatchKeys } from '../simulate-capacity-estimation/reuse.js';
 
 /**
  * Keys of the files of an analysis run on the bucket (section 4.5 of the code plan).
@@ -33,16 +34,41 @@ export async function readSimulationManifests({ storage, simulationIds }) {
 }
 
 /**
- * Every passation of the given runs, read as a stream from the bucket, file after file.
- * @param {{ storage: object, simulationIds: string[] }} params
+ * Passations a run reuses from previous runs (`links.reusedPassations` of its manifest): the batch files of the
+ * reused cells, restricted to the passation range of the run.
+ * @param {{ storage: object, manifest: object }} params
  * @returns {AsyncGenerator<object>}
  */
-export async function* readRunPassations({ storage, simulationIds }) {
+export async function* readReusedPassations({ storage, manifest }) {
+  const { from, to } = manifest.parameters;
+  for (const { simulationId, cellKeys } of manifest.links.reusedPassations ?? []) {
+    const depositedKeys = await storage.listKeys({ prefix: buildRunKeys(simulationId).passationsPrefix });
+    for (const key of selectReusedBatchKeys({ depositedKeys, cellKeys, from, to }).toSorted()) {
+      for await (const passationRecord of storage.readJsonLinesGzip({ key })) {
+        if (passationRecord.passationIndex >= from && passationRecord.passationIndex < to) {
+          yield passationRecord;
+        }
+      }
+    }
+  }
+}
+
+/**
+ * Every passation of the given runs, read as a stream from the bucket, file after file,
+ * then the passations they reuse from previous runs.
+ * @param {{ storage: object, simulationIds: string[], manifests?: object[] }} params
+ *   manifests: manifests of the given runs, to read their reused passations
+ * @returns {AsyncGenerator<object>}
+ */
+export async function* readRunPassations({ storage, simulationIds, manifests = [] }) {
   for (const simulationId of simulationIds) {
     const keys = (await storage.listKeys({ prefix: buildRunKeys(simulationId).passationsPrefix })).toSorted();
     for (const key of keys) {
       yield* storage.readJsonLinesGzip({ key });
     }
+  }
+  for (const manifest of manifests) {
+    yield* readReusedPassations({ storage, manifest });
   }
 }
 

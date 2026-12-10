@@ -37,6 +37,19 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | analysis-
         planHash: 'hash-1',
         planKeys: [],
         versionId: 23,
+        reusedSimulationIds: [],
+      });
+    });
+
+    it('accepts runs that reuse the passations of a run of another plan, and lists the reused runs', function () {
+      const reusingManifest = {
+        ...buildManifest({ simulationId: 'sim-2' }),
+        links: { reusedPassations: [{ simulationId: 'sim-old', cellKeys: ['capacity=0'] }] },
+      };
+
+      expect(assertConsistentRuns([buildManifest({ simulationId: 'sim-1' }), reusingManifest])).to.deep.include({
+        planHash: 'hash-1',
+        reusedSimulationIds: ['sim-old'],
       });
     });
 

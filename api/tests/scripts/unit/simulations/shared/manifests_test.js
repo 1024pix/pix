@@ -46,13 +46,32 @@ describe('Unit | Scripts | Simulations | shared | manifests', function () {
         deployedCommit: null,
         versionConfiguration: { maximumAssessmentLength: 32 },
         parameters: { from: 0, to: 200, numberOfCells: 290, batchSize: 100, capacityFromBank: null },
-        links: { fromAnalysisId: 'ana-1' },
+        links: { fromAnalysisId: 'ana-1', reusedSimulationIds: [], reusedPassations: [] },
         outputs: { numberOfPassations: 0, files: [] },
       });
     });
 
     it('refuses an unknown kind', function () {
       expect(() => buildSimulationManifest({ ...SIMULATION_PARAMETERS, kind: 'temps-3' })).to.throw(/temps-3/);
+    });
+  });
+
+  describe('#buildSimulationManifest, reuse', function () {
+    it('records the reused runs and the cells read from them', function () {
+      const reusedPassations = [{ simulationId: 'sim-old', cellKeys: ['capacity=0'] }];
+
+      const manifest = buildSimulationManifest({
+        ...SIMULATION_PARAMETERS,
+        reusedSimulationIds: ['sim-old'],
+        reusedPassations,
+      });
+
+      expect(manifest.links).to.deep.equal({
+        fromAnalysisId: null,
+        reusedSimulationIds: ['sim-old'],
+        reusedPassations,
+      });
+      expect(manifest.links.reusedPassations[0].cellKeys).not.to.equal(reusedPassations[0].cellKeys);
     });
   });
 
@@ -104,7 +123,11 @@ describe('Unit | Scripts | Simulations | shared | manifests', function () {
       expect(completedManifest.status).to.equal('terminee');
       expect(completedManifest.endedAt).to.equal('2026-12-01T11:00:00.000Z');
       expect(completedManifest.outputs).to.deep.equal({ numberOfPassations: 58_000, files: ['file-1'] });
-      expect(completedManifest.links).to.deep.equal({ fromAnalysisId: 'ana-1' });
+      expect(completedManifest.links).to.deep.equal({
+        fromAnalysisId: 'ana-1',
+        reusedSimulationIds: [],
+        reusedPassations: [],
+      });
       expect(manifest.status).to.equal('en-cours');
       expect(manifest.outputs.files).to.be.empty;
     });

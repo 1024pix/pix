@@ -35,6 +35,11 @@ export class SimulateCapacityEstimation extends Script {
         batchSize: { type: 'number', description: 'Passations par lot (par défaut : un lot par cellule)' },
         fromAnalysisId: { type: 'string', description: 'UUID de l’analyse intermédiaire : cellules à compléter' },
         resumeSimulationId: { type: 'string', description: 'UUID du lancement interrompu à reprendre' },
+        reuseSimulationIds: {
+          type: 'string',
+          description:
+            'UUID de lancements précédents (séparés par des virgules) : leurs cellules déjà simulées sur la même plage ne sont pas resimulées',
+        },
         smokeTest: { type: 'boolean', default: false, description: 'Essai E1 : 3 cellules × 10 passations (--kind essai)' },
       },
     });

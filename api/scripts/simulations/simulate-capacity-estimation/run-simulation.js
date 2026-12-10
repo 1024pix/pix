@@ -3,6 +3,12 @@ import { createBatchRecordsGenerator } from './batch-records.js';
 import { resolveCapacityGrid } from './capacity-grid.js';
 import { assertValidCellConfigurations, expandGrid, parseSimulationPlan } from './configuration.js';
 import { buildRunKeys, planBatches } from './passation-files.js';
+import {
+  findReuseIncompatibilities,
+  findReuseWarnings,
+  parseReusedSimulationIds,
+  splitReusedCells,
+} from './reuse.js';
 import { computePlanHash, resumeSimulationRun, runBatches, startSimulationRun } from './run-lifecycle.js';
 import {
   assertKindMatchesSmokeTest,
@@ -30,11 +36,43 @@ async function loadCellKeysToComplete(storage, fromAnalysisId) {
   return parseCellsToComplete(await storage.readJson({ key: buildAnalysisKeys(fromAnalysisId).cellsToComplete }));
 }
 
+async function loadReusedRun(storage, simulationId) {
+  const runKeys = buildRunKeys(simulationId);
+  const [manifest, plan, bankEntries, depositedKeys] = await Promise.all([
+    storage.readJson({ key: runKeys.manifest }),
+    storage.readJson({ key: runKeys.plan }),
+    storage.readJson({ key: runKeys.bank }),
+    storage.listKeys({ prefix: runKeys.passationsPrefix }),
+  ]).catch((readError) => {
+    throw new Error(`Reused simulation run ${simulationId} not found on the bucket`, { cause: readError });
+  });
+  return { simulationId, manifest, plan, bankEntries, depositedKeys };
+}
+
+// previous runs whose passations are identical to the ones of this run (same seeds, same conditions)
+async function loadReusedRuns({ storage, reusedSimulationIds, current, logger }) {
+  const reusedRuns = await Promise.all(
+    reusedSimulationIds.map((simulationId) => loadReusedRun(storage, simulationId)),
+  );
+  const incompatibilities = reusedRuns.flatMap((reused) =>
+    findReuseIncompatibilities({ current, reused }).map((reason) => `${reused.simulationId}: ${reason}`),
+  );
+  if (incompatibilities.length > 0) {
+    throw new Error(`Cannot reuse the passations of previous runs: ${incompatibilities.join('; ')}`);
+  }
+  reusedRuns
+    .flatMap((reused) => findReuseWarnings({ current, reused }))
+    .forEach((warning) => logger.warn(warning));
+  return reusedRuns;
+}
+
 /**
  * Simulation run of family 1, from the plan on the bucket to the completed manifest. The effects are injected,
  * so that the whole sequence (plan, bank, cells to complete, resumption) is tested without database nor bucket.
  * @param {object} params
- * @param {object} params.options - options of the script (see `SimulateCapacityEstimation`)
+ * @param {object} params.options - options of the script (see `SimulateCapacityEstimation`); with
+ *   `reuseSimulationIds`, the cells already simulated by these runs over the same range are not simulated again:
+ *   the run records them, and the analysis reads their passations in the reused runs
  * @param {object} params.storage - simulation bucket client
  * @param {(versionId: number) => Promise<object>} params.loadVersion - version with its `challengesConfiguration`
  * @param {(params: { locale: string, version: object }) => Promise<object[]>} params.findChallenges - calibrated challenges
@@ -59,6 +97,10 @@ export async function runSimulation({
   logger,
 }) {
   assertKindMatchesSmokeTest(options);
+  const reusedSimulationIds = parseReusedSimulationIds(options.reuseSimulationIds);
+  if (options.smokeTest && reusedSimulationIds.length > 0) {
+    throw new Error('A smoke test cannot reuse the passations of previous runs');
+  }
   const { plan: writtenPlan, planHash } = await loadSimulationPlan(storage, options.planKey);
   const loadedVersion = await loadVersion(options.versionId);
   const challenges = await findChallenges({ locale: writtenPlan.locale, version: loadedVersion });
@@ -81,15 +123,30 @@ export async function runSimulation({
   );
 
   const cellKeysToComplete = await loadCellKeysToComplete(storage, options.fromAnalysisId);
-  const cells = resolveRunCells({ cells: expandGrid(plan.grid), smokeTest: options.smokeTest, cellKeysToComplete });
+  const planCells = resolveRunCells({ cells: expandGrid(plan.grid), smokeTest: options.smokeTest, cellKeysToComplete });
   assertValidCellConfigurations({
     versionConfiguration: loadedVersion.challengesConfiguration,
     planOverrides: plan.challengesConfiguration,
-    cells,
+    cells: planCells,
   });
   const range = resolvePassationRange(options);
+  const bankEntries = simulatedChallenges.map(toBankEntry);
+  const deployedCommit = readDeployedCommit(environment);
+  const reusedRuns = await loadReusedRuns({
+    storage,
+    reusedSimulationIds,
+    current: {
+      versionId: options.versionId,
+      versionConfiguration: loadedVersion.challengesConfiguration,
+      plan,
+      bankEntries,
+      deployedCommit,
+    },
+    logger,
+  });
+  const { cellsToSimulate: cells, reusedPassations } = splitReusedCells({ cells: planCells, ...range, reusedRuns });
   const batches = planBatches({ cells, ...range, batchSize: options.batchSize });
-  const expectedParameters = {
+  const runParameters = {
     planHash,
     versionId: options.versionId,
     kind: options.kind,
@@ -101,10 +158,10 @@ export async function runSimulation({
 
   let manifest;
   if (options.resumeSimulationId) {
-    assertResumable(
-      await storage.readJson({ key: buildRunKeys(options.resumeSimulationId).manifest }),
-      expectedParameters,
-    );
+    assertResumable(await storage.readJson({ key: buildRunKeys(options.resumeSimulationId).manifest }), {
+      ...runParameters,
+      reusedSimulationIds: reusedSimulationIds.join(','),
+    });
     manifest = await resumeSimulationRun({ storage, now, simulationId: options.resumeSimulationId });
   } else {
     manifest = await startSimulationRun({
@@ -112,19 +169,22 @@ export async function runSimulation({
       now,
       generateId,
       manifestFields: {
-        ...expectedParameters,
+        ...runParameters,
         planName: plan.name,
         planKey: options.planKey,
         versionConfiguration: loadedVersion.challengesConfiguration,
-        deployedCommit: readDeployedCommit(environment),
+        deployedCommit,
         capacityFromBank,
+        reusedSimulationIds,
+        reusedPassations,
       },
       plan,
-      bankEntries: simulatedChallenges.map(toBankEntry),
+      bankEntries,
     });
   }
+  const numberOfReusedCells = reusedPassations.reduce((total, { cellKeys }) => total + cellKeys.length, 0);
   logger.info(
-    `Lancement ${manifest.simulationId} (${options.kind}) : ${cells.length} cellules, passations ${range.from} à ${range.to}, ${batches.length} lots`,
+    `Lancement ${manifest.simulationId} (${options.kind}) : ${cells.length} cellules simulées, ${numberOfReusedCells} réutilisées, passations ${range.from} à ${range.to}, ${batches.length} lots`,
   );
 
   const startedAtMilliseconds = measureMilliseconds();

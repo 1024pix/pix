@@ -88,6 +88,7 @@ document.getElementById('subtitle').innerHTML =
   'Analyse <code>' + escapeText(page.analysisId) + '</code> · plan ' + escapeText(page.planName) + ' · version ' + escapeText(page.versionId) +
   ' · ' + page.cells.length + ' cellules · ' + passationsText() + ' · page générée le ' + escapeText(page.generatedAt) +
   '<br>Lancements lus : ' + page.simulationIds.map((id) => '<code>' + escapeText(id) + '</code>').join(', ') +
+  (page.reusedSimulationIds.length ? ' · passations réutilisées de : ' + page.reusedSimulationIds.map((id) => '<code>' + escapeText(id) + '</code>').join(', ') : '') +
   (page.planKeys.length ? ' · plan sur le bucket : ' + page.planKeys.map((key) => '<code>' + escapeText(key) + '</code>').join(', ') : '');
 
 function renderRulesNotice() {

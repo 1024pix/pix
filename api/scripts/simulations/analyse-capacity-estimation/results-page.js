@@ -428,6 +428,7 @@ export function buildResultsPageData({ results, preliminaryChecks, generatedAt, 
   return {
     analysisId: results.analysisId,
     simulationIds: [...results.simulationIds],
+    reusedSimulationIds: [...(results.reusedSimulationIds ?? [])],
     planName: results.planName,
     planHash: results.planHash,
     planKeys: [...(results.planKeys ?? [])],

@@ -82,6 +82,8 @@ describe('Unit | Scripts | Simulations | report-simulations | report', function 
 
       expect(findRow(reportIndex.simulations, 'sim-t1').links).to.deep.equal({
         fromAnalysisId: null,
+        reusedSimulationIds: [],
+        reusedBySimulationIds: [],
         readByAnalysisIds: ['ana-int', 'ana-fin'],
       });
       expect(findRow(reportIndex.simulations, 'sim-t2').links.fromAnalysisId).to.equal('ana-int');
@@ -122,6 +124,27 @@ describe('Unit | Scripts | Simulations | report-simulations | report', function 
         'lancement-absent:ana-fin',
       ]);
       expect(inconsistencies[0].message).to.contain('sim-t1');
+    });
+
+    it('links a run to the runs it reuses, and finds a missing reused run', function () {
+      const reusingRun = buildCompletedSimulation({
+        simulationId: 'sim-new',
+        planHash: 'hash-2',
+        reusedSimulationIds: ['sim-t1', 'sim-gone'],
+        startedAt: '2026-12-02T08:00:00.000Z',
+      });
+
+      const reportIndex = buildReportIndex([FIRST_ROUND, reusingRun]);
+      const inconsistencies = findInconsistencies(reportIndex, NOW);
+
+      expect(findRow(reportIndex.simulations, 'sim-new').links.reusedSimulationIds).to.deep.equal([
+        'sim-t1',
+        'sim-gone',
+      ]);
+      expect(findRow(reportIndex.simulations, 'sim-t1').links.reusedBySimulationIds).to.deep.equal(['sim-new']);
+      expect(inconsistencies.map(({ kind, runId, message }) => `${kind}:${runId}:${message}`)).to.deep.equal([
+        'lancement-absent:sim-new:Cite un lancement absent (lancement réutilisé) : sim-gone',
+      ]);
     });
 
     it('finds a missing reference analysis and a missing triggering analysis', function () {

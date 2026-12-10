@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
+import { readRunPassations } from '../../../../../scripts/simulations/analyse-capacity-estimation/analysis-run.js';
 import { createSimulationStorage } from '../../../../../scripts/simulations/shared/storage.js';
 import { buildRunKeys } from '../../../../../scripts/simulations/simulate-capacity-estimation/passation-files.js';
 import { computePlanHash } from '../../../../../scripts/simulations/simulate-capacity-estimation/run-lifecycle.js';
@@ -17,6 +18,24 @@ const PLAN = {
 };
 const LOADED_VERSION = Object.freeze({ id: 23, challengesConfiguration: VERSION_CONFIGURATION });
 const LOGGER = { info: sinon.stub(), warn: sinon.stub() };
+
+// the run that simulated a passation is recorded in it: left out to compare the passations themselves
+function withoutSimulationId({ simulationId: _simulationId, ...passation }) {
+  return passation;
+}
+
+async function readAnalysedPassations(storage, simulationId) {
+  const manifest = await storage.readJson({ key: buildRunKeys(simulationId).manifest });
+  const passations = [];
+  for await (const passation of readRunPassations({ storage, simulationIds: [simulationId], manifests: [manifest] })) {
+    passations.push(withoutSimulationId(passation));
+  }
+  return passations.toSorted((first, second) =>
+    `${JSON.stringify(first.cell)}#${first.passationIndex}`.localeCompare(
+      `${JSON.stringify(second.cell)}#${second.passationIndex}`,
+    ),
+  );
+}
 
 function buildClock() {
   let tick = 0;
@@ -153,5 +172,70 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | run-simu
     const manifest = await storage.readJson({ key: buildRunKeys('sim-1').manifest });
     expect(manifest.status).to.equal('interrompue');
     expect(dependencies.publishReport).to.have.been.calledOnce;
+  });
+
+  describe('reuse of a previous run', function () {
+    const WIDER_PLAN_KEY = 'plans/20261210/famille-1.json';
+    const WIDER_PLAN = { ...PLAN, grid: { ...PLAN.grid, capacity: [-1, 2, 4] } };
+
+    beforeEach(async function () {
+      await storage.uploadJson({ key: WIDER_PLAN_KEY, value: WIDER_PLAN });
+    });
+
+    it('simulates only the new cells, and the analysis reads the same passations as a full run', async function () {
+      await run({});
+
+      const reusingManifest = await run({ planKey: WIDER_PLAN_KEY, reuseSimulationIds: 'sim-1' });
+      const fullManifest = await run({ planKey: WIDER_PLAN_KEY });
+
+      expect(reusingManifest.parameters.numberOfCells).to.equal(2);
+      expect(reusingManifest.outputs.numberOfPassations).to.equal(4);
+      expect(reusingManifest.links.reusedSimulationIds).to.deep.equal(['sim-1']);
+      expect(reusingManifest.links.reusedPassations).to.deep.equal([
+        {
+          simulationId: 'sim-1',
+          cellKeys: [
+            'capacity=-1_initialCapacity=-3_variationPercent=0.5',
+            'capacity=2_initialCapacity=-3_variationPercent=0.5',
+            'capacity=-1_initialCapacity=3_variationPercent=0.5',
+            'capacity=2_initialCapacity=3_variationPercent=0.5',
+          ],
+        },
+      ]);
+      const reusingPassations = await readAnalysedPassations(storage, reusingManifest.simulationId);
+      expect(reusingPassations).to.have.lengthOf(12);
+      expect(reusingPassations).to.deep.equal(await readAnalysedPassations(storage, fullManifest.simulationId));
+    });
+
+    it('refuses a previous run simulated in other conditions', async function () {
+      await run({});
+      await storage.uploadJson({
+        key: WIDER_PLAN_KEY,
+        value: { ...WIDER_PLAN, challengesConfiguration: { ...FAMILY_1_OVERRIDES, maximumAssessmentLength: 10 } },
+      });
+
+      await expect(run({ planKey: WIDER_PLAN_KEY, reuseSimulationIds: 'sim-1' })).to.be.rejectedWith(
+        'Cannot reuse the passations of previous runs: sim-1: different challengesConfiguration in the plan',
+      );
+    });
+
+    it('refuses to resume a run with other reused runs', async function () {
+      await run({});
+      const reusingManifest = await run({ planKey: WIDER_PLAN_KEY, reuseSimulationIds: 'sim-1' });
+      await storage.uploadJson({
+        key: buildRunKeys(reusingManifest.simulationId).manifest,
+        value: { ...reusingManifest, status: 'interrompue' },
+      });
+
+      await expect(run({ planKey: WIDER_PLAN_KEY, resumeSimulationId: reusingManifest.simulationId })).to.be.rejectedWith(
+        /different parameters \(numberOfCells: 2 in the run, 6 now; reusedSimulationIds: sim-1 in the run, {2}now\)/,
+      );
+    });
+
+    it('refuses a smoke test that reuses a run', async function () {
+      await expect(run({ smokeTest: true, kind: 'essai', reuseSimulationIds: 'sim-1' })).to.be.rejectedWith(
+        'A smoke test cannot reuse the passations of previous runs',
+      );
+    });
   });
 });

@@ -33,6 +33,9 @@ function assertOneOf(value, allowedValues, fieldName) {
  * @param {object|null} [params.versionConfiguration] - `challengesConfiguration` of the version, read by the analysis
  * @param {string|null} [params.fromAnalysisId] - intermediate analysis giving the cells to complete
  * @param {object|null} [params.capacityFromBank] - true capacities computed from the bank (see `resolveCapacityGrid`)
+ * @param {string[]} [params.reusedSimulationIds] - previous runs given to lend their passations
+ * @param {{ simulationId: string, cellKeys: string[] }[]} [params.reusedPassations] - cells whose passations
+ *   (same range) are read from a previous run instead of being simulated again
  * @param {string} params.startedAt - ISO date
  * @returns {object}
  */
@@ -51,6 +54,8 @@ export function buildSimulationManifest({
   versionConfiguration = null,
   fromAnalysisId = null,
   capacityFromBank = null,
+  reusedSimulationIds = [],
+  reusedPassations = [],
   startedAt,
 }) {
   assertOneOf(kind, SIMULATION_KINDS, 'simulation kind');
@@ -75,7 +80,11 @@ export function buildSimulationManifest({
       batchSize,
       capacityFromBank: capacityFromBank === null ? null : { ...capacityFromBank },
     },
-    links: { fromAnalysisId },
+    links: {
+      fromAnalysisId,
+      reusedSimulationIds: [...reusedSimulationIds],
+      reusedPassations: reusedPassations.map(({ simulationId, cellKeys }) => ({ simulationId, cellKeys: [...cellKeys] })),
+    },
     outputs: { numberOfPassations: 0, files: [] },
   };
 }

@@ -18,7 +18,7 @@ function unique(values) {
   return [...new Set(values)];
 }
 
-function toSimulationRow(manifest, analysisManifests) {
+function toSimulationRow(manifest, simulationManifests, analysisManifests) {
   return {
     id: manifest.simulationId,
     type: RUN_TYPES.SIMULATION,
@@ -34,6 +34,10 @@ function toSimulationRow(manifest, analysisManifests) {
     numberOfPassations: manifest.outputs.numberOfPassations,
     links: {
       fromAnalysisId: manifest.links.fromAnalysisId,
+      reusedSimulationIds: [...(manifest.links.reusedSimulationIds ?? [])],
+      reusedBySimulationIds: simulationManifests
+        .filter((simulation) => (simulation.links.reusedSimulationIds ?? []).includes(manifest.simulationId))
+        .map(getRunId),
       readByAnalysisIds: analysisManifests
         .filter((analysis) => analysis.links.simulationIds.includes(manifest.simulationId))
         .map(getRunId),
@@ -80,7 +84,7 @@ export function buildReportIndex(manifests) {
   const analysisManifests = manifests.filter((manifest) => manifest.type === RUN_TYPES.ANALYSIS);
   return {
     simulations: simulationManifests
-      .map((manifest) => toSimulationRow(manifest, analysisManifests))
+      .map((manifest) => toSimulationRow(manifest, simulationManifests, analysisManifests))
       .toSorted(byMostRecentStart),
     analyses: analysisManifests
       .map((manifest) => toAnalysisRow(manifest, simulationManifests, analysisManifests))
@@ -132,7 +136,18 @@ function findMissingRuns(reportIndex) {
       role: 'analyse intermédiaire de départ',
     }));
 
-  return [...missingReadSimulations, ...missingReferenceAnalyses, ...missingTriggeringAnalyses].map(
+  const missingReusedSimulations = reportIndex.simulations.flatMap((simulation) =>
+    simulation.links.reusedSimulationIds
+      .filter((simulationId) => !simulationIds.has(simulationId))
+      .map((simulationId) => ({ runId: simulation.id, missingId: simulationId, role: 'lancement réutilisé' })),
+  );
+
+  return [
+    ...missingReadSimulations,
+    ...missingReferenceAnalyses,
+    ...missingTriggeringAnalyses,
+    ...missingReusedSimulations,
+  ].map(
     ({ runId, missingId, role }) => ({
       kind: INCONSISTENCY_KINDS.MISSING_RUN,
       runId,
