@@ -14,16 +14,24 @@ function findClosestToZero(capacities) {
   return capacities.reduce((closest, capacity) => (Math.abs(capacity) < Math.abs(closest) ? capacity : closest));
 }
 
+// family 2: the smoke test runs on one profile only, the first of the grid (step E1 of the family 2 simulation plan)
+function isOfFirstProfile(cell, cells) {
+  return cell.targetProfileId === cells[0]?.targetProfileId;
+}
+
 /**
  * Cells of the smoke test (step E1), taken from the plan grid: lowest true capacity, the one closest to 0
- * between them, and highest one (the grid can come from the bank, so its bounds are not known in advance).
+ * between them, and highest one (the grid can come from the bank, so its bounds are not known in advance);
+ * for family 2, on the first target profile only.
  * @param {object[]} cells - every cell of the plan
  * @returns {object[]}
  */
 export function selectSmokeTestCells(cells) {
   const settingCells = cells.filter(
     (cell) =>
-      cell.initialCapacity === SMOKE_TEST.initialCapacity && cell.variationPercent === SMOKE_TEST.variationPercent,
+      cell.initialCapacity === SMOKE_TEST.initialCapacity &&
+      cell.variationPercent === SMOKE_TEST.variationPercent &&
+      isOfFirstProfile(cell, cells),
   );
   const settingCapacities = settingCells.map((cell) => cell.capacity);
   const lowestCapacity = Math.min(...settingCapacities);
