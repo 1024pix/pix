@@ -40,6 +40,21 @@ const SAME_PARAMETERS = {
 
 describe('Unit | Scripts | Simulations | simulate-capacity-estimation | run-parameters', function () {
   describe('#selectSmokeTestCells', function () {
+    it('takes the 3 cells of step E1 on the first target profile only (family 2)', function () {
+      const family2Cells = expandGrid({
+        initialCapacity: [-3],
+        variationPercent: [0.5],
+        targetProfileId: ['profil-1', 'profil-2'],
+        capacity: [-4, 0, 8],
+      });
+
+      expect(selectSmokeTestCells(family2Cells).map(({ targetProfileId, capacity }) => `${targetProfileId}:${capacity}`)).to.deep.equal([
+        'profil-1:-4',
+        'profil-1:0',
+        'profil-1:8',
+      ]);
+    });
+
     it('takes the 3 cells of step E1 from the family 1 grid', function () {
       expect(selectSmokeTestCells(FAMILY_1_CELLS)).to.deep.equal([
         { initialCapacity: -3, variationPercent: 0.5, capacity: -7 },
