@@ -82,6 +82,7 @@ module('Integration | Component | users | user-detail-personal-information | aut
             'components.users.user-detail-personal-information.authentication-method.should-change-password-status',
           );
           const expectedValue = t('common.words.yes');
+
           assert
             .dom(
               screen.getAllByRole('listitem').find((listItem) => {
@@ -111,6 +112,7 @@ module('Integration | Component | users | user-detail-personal-information | aut
             'components.users.user-detail-personal-information.authentication-method.should-change-password-status',
           );
           const expectedValue = t('common.words.no');
+
           assert
             .dom(
               screen.getAllByRole('listitem').find((listItem) => {

@@ -252,6 +252,12 @@ export default class AuthenticationMethod extends Component {
       {{/each}}
     </ul>
 
+    {{#if this.isAllowedToAddEmailAuthenticationMethod}}
+      <PixButton @triggerAction={{this.toggleAddAuthenticationMethodModal}} @size="small">
+        Ajouter une adresse e-mail
+      </PixButton>
+    {{/if}}
+
     <table class="authentication-method-table">
 
       <caption class="authentication-method-table__caption">Méthodes de connexion</caption>
