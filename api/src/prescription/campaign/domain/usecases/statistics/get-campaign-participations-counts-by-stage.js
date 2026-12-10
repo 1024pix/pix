@@ -12,7 +12,7 @@ export const getCampaignParticipationsCountByStage = async function ({
     throw new UserNotAuthorizedToAccessEntityError('User does not belong to the organization that owns the campaign');
   }
 
-  const stages = await stageRepository.getByCampaignId(campaignId);
+  const { stages } = await stageRepository.getByCampaignId(campaignId);
 
   if (stages.length === 0) {
     throw new NoStagesForCampaign();

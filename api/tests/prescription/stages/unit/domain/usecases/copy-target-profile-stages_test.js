@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
+import { StageCollection } from '../../../../../../src/prescription/stages/domain/models/StageCollection.js';
 import { copyTargetProfileStages } from '../../../../../../src/prescription/stages/domain/usecases/copy-target-profile-stages.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
@@ -22,7 +23,9 @@ describe('Evaluation | Unit | Domain | UseCase | copy-stages', function () {
     const stage1 = domainBuilder.buildStage({ id: 1, targetProfileId: originTargetProfileId });
     const stage2 = domainBuilder.buildStage({ id: 2, targetProfileId: originTargetProfileId });
 
-    stageRepositoryStub.getByTargetProfileIds.withArgs([originTargetProfileId]).resolves([stage1, stage2]);
+    stageRepositoryStub.getByTargetProfileIds
+      .withArgs([originTargetProfileId])
+      .resolves(new StageCollection({ stages: [stage1, stage2] }));
 
     delete stage1.id;
     stage1.targetProfileId = destinationTargetProfileId;

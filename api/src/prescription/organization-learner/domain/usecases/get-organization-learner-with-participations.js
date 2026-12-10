@@ -28,7 +28,7 @@ export const getOrganizationLearnerWithParticipations = async function ({
 
   const deduplicatedTargetProfileIds = [...targetProfileIdsSet];
 
-  const stages = await stageRepository.getByTargetProfileIds(deduplicatedTargetProfileIds);
+  const { stages } = await stageRepository.getByTargetProfileIds(deduplicatedTargetProfileIds);
   const acquiredStages = await stageAcquisitionRepository.getByCampaignParticipations(campaignParticipationIds);
 
   const tags = await tagRepository.findByIds(organization.tags.map((tag) => tag.id));
