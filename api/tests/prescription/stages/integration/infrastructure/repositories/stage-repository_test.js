@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 
 import { Stage } from '../../../../../../src/prescription/stages/domain/models/Stage.js';
+import { StageCollection } from '../../../../../../src/prescription/stages/domain/models/StageCollection.js';
 import {
   get,
   getByCampaignId,
@@ -65,20 +66,21 @@ describe('Integration | Repository | Stage Acquisition', function () {
       await databaseBuilder.commit();
     });
 
-    it('returns Stage instances', async function () {
+    it('returns a StageCollection', async function () {
       const result = await getByCampaignIds(campaigns.map((campaign) => campaign.id));
-      expect(result[0]).to.be.instanceof(Stage);
+      expect(result).to.be.instanceof(StageCollection);
     });
 
     it('returns the expected stages', async function () {
       const result = await getByCampaignIds(campaigns.map((campaign) => campaign.id));
-      expect(result.length).to.deep.equal(5);
+      expect(result.totalStages).to.equal(5);
     });
 
     it('sorts stages by threshold', async function () {
       const result = await getByCampaignIds(campaigns.map((campaign) => campaign.id));
-      expect(result[4].id).to.deep.equal(stages[2].id);
+      expect(result.stages[4].id).to.deep.equal(stages[2].id);
     });
+
     it('sorts stages by threshold ordered as zero stage, first skill stage, then others', async function () {
       // given
       const firstSkillStage = databaseBuilder.factory.buildStage.firstSkill({
@@ -90,12 +92,12 @@ describe('Integration | Repository | Stage Acquisition', function () {
       const result = await getByCampaignIds(campaigns.map((campaign) => campaign.id));
 
       // then
-      expect(result[0].id).to.deep.equal(stages[1].id);
-      expect(result[1].id).to.deep.equal(stages[4].id);
-      expect(result[2].id).to.deep.equal(firstSkillStage.id);
-      expect(result[3].id).to.deep.equal(stages[0].id);
-      expect(result[4].id).to.deep.equal(stages[3].id);
-      expect(result[5].id).to.deep.equal(stages[2].id);
+      expect(result.stages[0].id).to.deep.equal(stages[1].id);
+      expect(result.stages[1].id).to.deep.equal(stages[4].id);
+      expect(result.stages[2].id).to.deep.equal(firstSkillStage.id);
+      expect(result.stages[3].id).to.deep.equal(stages[0].id);
+      expect(result.stages[4].id).to.deep.equal(stages[3].id);
+      expect(result.stages[5].id).to.deep.equal(stages[2].id);
     });
   });
 
@@ -112,14 +114,14 @@ describe('Integration | Repository | Stage Acquisition', function () {
       await databaseBuilder.commit();
     });
 
-    it('returns Stage instances', async function () {
+    it('returns a StageCollection', async function () {
       const result = await getByCampaignId(campaign.id);
-      expect(result[0]).to.be.instanceof(Stage);
+      expect(result).to.be.instanceof(StageCollection);
     });
 
     it('returns the expected stages', async function () {
       const result = await getByCampaignId(campaign.id);
-      expect(result.length).to.deep.equal(3);
+      expect(result.totalStages).to.equal(3);
     });
 
     it('sorts stages by level ordered as zero stage, first skill stage, then others', async function () {
@@ -131,10 +133,10 @@ describe('Integration | Repository | Stage Acquisition', function () {
       const result = await getByCampaignId(campaign.id);
 
       // then
-      expect(result[0].id).to.deep.equal(zeroStage.id);
-      expect(result[1].id).to.deep.equal(firstSkillStage.id);
-      expect(result[2].id).to.deep.equal(level1Stage.id);
-      expect(result[3].id).to.deep.equal(level2Stage.id);
+      expect(result.stages[0].id).to.deep.equal(zeroStage.id);
+      expect(result.stages[1].id).to.deep.equal(firstSkillStage.id);
+      expect(result.stages[2].id).to.deep.equal(level1Stage.id);
+      expect(result.stages[3].id).to.deep.equal(level2Stage.id);
     });
   });
 
@@ -155,19 +157,19 @@ describe('Integration | Repository | Stage Acquisition', function () {
       await databaseBuilder.commit();
     });
 
-    it('returns Stage instances', async function () {
+    it('returns a StageCollection', async function () {
       const result = await getByCampaignParticipationId(campaignParticipation.id);
-      expect(result[0]).to.be.instanceof(Stage);
+      expect(result).to.be.instanceof(StageCollection);
     });
 
     it('returns the expected stages', async function () {
       const result = await getByCampaignParticipationId(campaignParticipation.id);
-      expect(result).to.have.deep.members(stages);
+      expect(result.stages).to.have.deep.members(stages);
     });
 
     it('sorts stages by threshold', async function () {
       const result = await getByCampaignParticipationId(campaignParticipation.id);
-      expect(result[0].id).to.equal(stages[1].id);
+      expect(result.stages[0].id).to.equal(stages[1].id);
     });
 
     it('sorts stages by threshold ordered as zero stage, first skill stage, then others', async function () {
@@ -181,10 +183,10 @@ describe('Integration | Repository | Stage Acquisition', function () {
       const result = await getByCampaignParticipationId(campaignParticipation.id);
 
       // then
-      expect(result[0].id).to.deep.equal(stages[1].id);
-      expect(result[1].id).to.deep.equal(firstSkillStage.id);
-      expect(result[2].id).to.deep.equal(stages[2].id);
-      expect(result[3].id).to.deep.equal(stages[0].id);
+      expect(result.stages[0].id).to.deep.equal(stages[1].id);
+      expect(result.stages[1].id).to.deep.equal(firstSkillStage.id);
+      expect(result.stages[2].id).to.deep.equal(stages[2].id);
+      expect(result.stages[3].id).to.deep.equal(stages[0].id);
     });
   });
 
@@ -209,14 +211,14 @@ describe('Integration | Repository | Stage Acquisition', function () {
       await databaseBuilder.commit();
     });
 
-    it('returns Stage instances', async function () {
+    it('returns a StageCollection', async function () {
       const result = await getByTargetProfileIds([targetProfile1.id, targetProfile2.id]);
-      expect(result[0]).to.be.instanceof(Stage);
+      expect(result).to.be.instanceof(StageCollection);
     });
 
     it('returns the expected stages', async function () {
       const result = await getByTargetProfileIds([targetProfile1.id, targetProfile2.id]);
-      expect(result).to.have.deep.members(stages);
+      expect(result.stages).to.have.deep.members(stages);
     });
   });
 
@@ -276,8 +278,9 @@ describe('Integration | Repository | Stage Acquisition', function () {
       const savedStages = await saveAll(stagesToSave);
 
       // then
-      expect(savedStages[0]).to.be.instanceOf(Stage);
-      expect(savedStages).to.have.lengthOf(3);
+      expect(savedStages).to.be.instanceOf(StageCollection);
+      expect(savedStages.stages[0]).to.be.instanceOf(Stage);
+      expect(savedStages.totalStages).to.equal(3);
     });
   });
 });

@@ -1,6 +1,7 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { NotFoundError } from '../../../../shared/domain/errors.js';
 import { Stage } from '../../domain/models/Stage.js';
+import { StageCollection } from '../../domain/models/StageCollection.js';
 
 /**
  * @typedef stageData
@@ -18,21 +19,14 @@ import { Stage } from '../../domain/models/Stage.js';
 
 /**
  * @param {stageData[]} stageData
- * @returns {Stage[]}
+ * @returns {StageCollection}
  */
-const toDomain = (stageData) =>
-  stageData.map((data) => {
-    return new Stage(data);
-  });
+const toDomain = (stageData) => new StageCollection({ stages: stageData.map((stage) => new Stage(stage)) });
 
 const buildBaseQuery = (knexConnection) => {
   return knexConnection('stages')
-    .select('stages.*', knexConnection.raw('COALESCE(stages.level, stages.threshold) AS "levelOrThreshold"'))
-    .join('campaigns', 'campaigns.targetProfileId', 'stages.targetProfileId')
-    .orderByRaw(
-      'CASE WHEN COALESCE(stages.level, stages.threshold) = 0 THEN 0 WHEN stages."isFirstSkill" THEN 1 ELSE 2 END',
-    )
-    .orderBy('levelOrThreshold', 'stages.targetProfileId');
+    .select('stages.*')
+    .join('campaigns', 'campaigns.targetProfileId', 'stages.targetProfileId');
 };
 
 /**
@@ -52,11 +46,11 @@ const get = async (id) => {
 };
 
 /**
- * Return stages for multiple campaign ids
+ * Return stage collection for multiple campaign ids
  *
  * @param {number[]} campaignIds
  *
- * @returns Promise<Stage[]>
+ * @returns Promise<StageCollection>
  */
 const getByCampaignIds = async (campaignIds) => {
   const knexConnection = DomainTransaction.getConnection();
@@ -64,11 +58,11 @@ const getByCampaignIds = async (campaignIds) => {
 };
 
 /**
- * Return stages for one campaign id
+ * Return stage collection for one campaign id
  *
  * @param {number} campaignId
  *
- * @returns Promise<Stage[]>
+ * @returns Promise<StageCollection>
  */
 const getByCampaignId = async (campaignId) => {
   const knexConnection = DomainTransaction.getConnection();
@@ -76,11 +70,11 @@ const getByCampaignId = async (campaignId) => {
 };
 
 /**
- * Return campaign stages for a campaign participation id
+ * Return campaign stage collection for a campaign participation id
  *
  * @param {number} campaignParticipationId
  *
- * @returns Promise<Stage[]>
+ * @returns Promise<StageCollection>
  */
 const getByCampaignParticipationId = async (campaignParticipationId) => {
   const knexConnection = DomainTransaction.getConnection();
@@ -92,12 +86,12 @@ const getByCampaignParticipationId = async (campaignParticipationId) => {
 };
 
 /**
- * Return campaign stages for several target profile ids,
+ * Return campaign stage collection for several target profile ids,
  * this is convenient for campaign overviews
  *
  * @param {[number]} targetProfileIds
  *
- * @returns Promise<Stage[]>
+ * @returns Promise<StageCollection>
  */
 const getByTargetProfileIds = async (targetProfileIds) => {
   const knexConnection = DomainTransaction.getConnection();
