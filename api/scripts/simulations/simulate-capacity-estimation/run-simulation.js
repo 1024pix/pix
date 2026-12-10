@@ -4,6 +4,7 @@ import { toSimulationStep } from '../shared/campaigns.js';
 import { createBatchRecordsGenerator } from './batch-records.js';
 import { resolveCapacityGrid } from './capacity-grid.js';
 import { assertValidCellConfigurations, expandGrid, parseSimulationPlan } from './configuration.js';
+import { muteFallbackWarnings } from './fallback-warnings.js';
 import { buildRunKeys, planBatches } from './passation-files.js';
 import {
   findReuseIncompatibilities,
@@ -210,6 +211,7 @@ export async function runSimulation({
   await recordStepInCampaignSafely({ storage, now, campaignId: runCampaignId, step: toSimulationStep(manifest), logger });
 
   const startedAtMilliseconds = measureMilliseconds();
+  const fallbackWarnings = muteFallbackWarnings();
   try {
     return await runBatches({
       storage,
@@ -239,6 +241,12 @@ export async function runSimulation({
       },
     });
   } finally {
+    fallbackWarnings.restore();
+    if (fallbackWarnings.countMuted() > 0) {
+      logger.info(
+        `${fallbackWarnings.countMuted()} positions imposées non servies par le profil (avertissements de l'algorithme masqués, mesurés par l'analyse)`,
+      );
+    }
     await recordFinalStepInCampaign({ storage, now, campaignId: runCampaignId, simulationId: manifest.simulationId, logger });
     await publishReport();
   }
