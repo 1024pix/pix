@@ -23,6 +23,11 @@ import {
   resolveRunCells,
 } from './run-parameters.js';
 import { selectSimulatedChallenges, toBankEntry } from './simulated-bank.js';
+import {
+  assertTargetProfilesInBank,
+  describeTargetProfileSummary,
+  summarizeTargetProfile,
+} from './target-profile.js';
 
 // the plan is read on the bucket (not versioned): its key is recorded in the manifest and shown in the reports
 async function loadSimulationPlan(storage, planKey) {
@@ -140,6 +145,13 @@ export async function runSimulation({
   logger.info(
     `Banque chargée : ${simulatedChallenges.length} questions calibrées simulées sur ${challenges.length} (${plan.locale})`,
   );
+  const targetProfileSummaries = (plan.targetProfiles ?? []).map((targetProfile) =>
+    summarizeTargetProfile({ targetProfile, challenges: simulatedChallenges }),
+  );
+  targetProfileSummaries.forEach((targetProfileSummary) =>
+    logger.info({ targetProfileSummary }, describeTargetProfileSummary(targetProfileSummary)),
+  );
+  assertTargetProfilesInBank(targetProfileSummaries);
 
   const cellKeysToComplete = await loadCellKeysToComplete(storage, options.fromAnalysisId);
   const planCells = resolveRunCells({ cells: expandGrid(plan.grid), smokeTest: options.smokeTest, cellKeysToComplete });
