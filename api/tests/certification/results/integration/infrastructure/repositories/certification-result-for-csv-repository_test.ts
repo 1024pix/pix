@@ -189,6 +189,39 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
     expect(certificationResult.birthplace).to.equal('FRANCE');
   });
 
+  it('returns the V2 complementary certification with its badge label', async function () {
+    // given
+    const sessionId = databaseBuilder.factory.buildSession().id;
+    const userId = databaseBuilder.factory.buildUser().id;
+    const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({ sessionId, userId }).id;
+    const complementaryCertificationBadgeId = databaseBuilder.factory.buildComplementaryCertificationBadge({
+      label: 'Pix+ Droit Expert',
+    }).id;
+    const certificationResultId = databaseBuilder.factory.buildCertificationResult({
+      algorithmEngineVersion: AlgorithmEngineVersion.V2,
+      framework: Frameworks.DROIT,
+      v2ComplementaryVoletPixBadgeId: complementaryCertificationBadgeId,
+      v2ComplementaryVoletPixAcquired: true,
+      competenceMarks: null,
+    }).id;
+    databaseBuilder.factory.buildUserCertificationResult({
+      userId,
+      sessionId,
+      certificationCourseId,
+      certificationResultId,
+    });
+    await databaseBuilder.commit();
+
+    // when
+    const [certificationResult] = await certificationResultForCsvRepository.findBySession({ sessionId });
+
+    // then
+    expect(certificationResult.v2ComplementaryCertification).to.deep.equal({
+      label: 'Pix+ Droit Expert',
+      acquired: true,
+    });
+  });
+
   describe('#findMostRecentByLearners', function () {
     beforeEach(function () {
       databaseBuilder.factory.buildOrganizationLearner({ id: 10 });
@@ -399,6 +432,7 @@ function buildCertificationResult(
     pixScore,
     competenceMarks,
     hasAcquiredClea,
+    v2ComplementaryCertification: null,
     commentForOrganization: `commentForOrganization ${certificationCourseId}`,
     commentByAutoJury: AutoJuryCommentKeys.REJECTED_DUE_TO_ZERO_PIX_SCORE,
     certificationCenter: `certificationCenter ${certificationCourseId}`,

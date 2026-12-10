@@ -17,6 +17,7 @@ type props = {
   pixScore: number | null;
   competenceMarks: CompetenceMark[];
   hasAcquiredClea: boolean | null;
+  v2ComplementaryCertification: V2ComplementaryCertification | null;
   commentForOrganization: string | null;
   commentByAutoJury: AutoJuryCommentKey | null;
   sessionId: number;
@@ -27,6 +28,11 @@ type props = {
 export type CompetenceMark = {
   competenceCode: string;
   level: number;
+};
+
+export type V2ComplementaryCertification = {
+  label: string;
+  acquired: boolean;
 };
 
 export class CertificationResultForCsv {
@@ -43,6 +49,7 @@ export class CertificationResultForCsv {
   readonly pixScore: number | null;
   readonly competenceMarks: CompetenceMark[];
   readonly hasAcquiredClea: boolean | null;
+  readonly v2ComplementaryCertification: V2ComplementaryCertification | null;
   readonly #commentForOrganization: string | null;
   readonly #commentByAutoJury: AutoJuryCommentKey | null;
   readonly sessionId: number;
@@ -63,6 +70,7 @@ export class CertificationResultForCsv {
     this.pixScore = props.pixScore;
     this.competenceMarks = props.competenceMarks;
     this.hasAcquiredClea = props.hasAcquiredClea;
+    this.v2ComplementaryCertification = props.v2ComplementaryCertification;
     this.#commentForOrganization = props.commentForOrganization;
     this.#commentByAutoJury = props.commentByAutoJury;
     this.sessionId = props.sessionId;

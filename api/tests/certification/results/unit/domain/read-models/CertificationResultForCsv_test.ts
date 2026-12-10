@@ -21,6 +21,7 @@ describe('Certification | Results | Unit | Domain | Read-models | CertificationR
       pixScore: 250,
       competenceMarks: [],
       hasAcquiredClea: null,
+      v2ComplementaryCertification: null,
       commentForOrganization: null,
       commentByAutoJury: null,
       sessionId: 456,

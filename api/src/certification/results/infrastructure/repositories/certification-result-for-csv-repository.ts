@@ -26,6 +26,8 @@ type Row = {
   pixScore: number | null;
   competenceMarks: CompetenceMarkDB[];
   hasAcquiredClea: boolean | null;
+  v2ComplementaryCertificationLabel: string | null;
+  v2ComplementaryCertificationAcquired: boolean | null;
   commentForOrganization: string | null;
   commentByAutoJury: AutoJuryCommentKey | null;
   sessionId: number;
@@ -118,6 +120,8 @@ function baseQuery() {
           ORDER BY "certification_competence_results"."competenceId" asc
         )`),
       hasAcquiredClea: 'certification_results.hasAcquiredClea',
+      v2ComplementaryCertificationLabel: 'complementary-certification-badges.label',
+      v2ComplementaryCertificationAcquired: 'certification_results.v2ComplementaryVoletPixAcquired',
       commentForOrganization: 'certification_results.commentForOrganization',
       commentByAutoJury: 'certification_results.commentByAutoJury',
       certificationCenter: 'certification_results.certificationCenter',
@@ -128,9 +132,18 @@ function baseQuery() {
       'certification_competence_results.certificationResultId',
       'certification_results.id',
     )
+    .leftJoin(
+      'complementary-certification-badges',
+      'complementary-certification-badges.id',
+      'certification_results.v2ComplementaryVoletPixBadgeId',
+    )
     .join('user_certification_results', 'user_certification_results.certificationResultId', 'certification_results.id')
     .whereIn('certification_results.status', Object.values(CERTIFICATION_RESULT_STATUSES))
-    .groupBy('certification_results.id', 'user_certification_results.certificationResultId');
+    .groupBy(
+      'certification_results.id',
+      'user_certification_results.certificationResultId',
+      'complementary-certification-badges.id',
+    );
 }
 
 async function findCompetenceCodesbyId() {
@@ -151,8 +164,14 @@ function toDomain(row: Row, codesById: Map<string, string>) {
       };
     });
   }
+  const { v2ComplementaryCertificationLabel, v2ComplementaryCertificationAcquired, ...rest } = row;
+  const v2ComplementaryCertification =
+    v2ComplementaryCertificationLabel === null
+      ? null
+      : { label: v2ComplementaryCertificationLabel, acquired: Boolean(v2ComplementaryCertificationAcquired) };
   return new CertificationResultForCsv({
-    ...row,
+    ...rest,
     competenceMarks,
+    v2ComplementaryCertification,
   });
 }
