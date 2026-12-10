@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import type { Knex } from 'knex';
 
 import { DetachUserFromCertificationResultsEventHandler } from '../../../../../../src/certification/results/application/jobs/detach-user-from-certification-results.event-handler.ts';
-import { AnonymizeUserEvent } from '../../../../../../src/shared/domain/events/AnonymizeUserEvent.js';
+import { AnonymizeUsersEvent } from '../../../../../../src/shared/domain/events/AnonymizeUsersEvent.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 
 describe('Certification | Results | Integration | Application | Jobs | detach-user-from-certification-results', function () {
@@ -13,7 +13,7 @@ describe('Certification | Results | Integration | Application | Jobs | detach-us
     const handler = new DetachUserFromCertificationResultsEventHandler();
 
     // then
-    expect(handler.eventName).to.equal(AnonymizeUserEvent.eventName);
+    expect(handler.eventName).to.equal(AnonymizeUsersEvent.eventName);
   });
 
   describe('#handle', function () {
@@ -24,7 +24,7 @@ describe('Certification | Results | Integration | Application | Jobs | detach-us
       const certificationResultId = databaseBuilder.factory.buildCertificationResult().id;
       databaseBuilder.factory.buildUserCertificationResult({ certificationResultId, userId });
       await databaseBuilder.commit();
-      const event = new AnonymizeUserEvent({ userId, updatedByUserId });
+      const event = new AnonymizeUsersEvent({ userId, updatedByUserId });
 
       // when
       const handler = new DetachUserFromCertificationResultsEventHandler();

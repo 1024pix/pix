@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { anonymizeUser } from '../../../../../src/privacy/domain/usecases/anonymize-user.usecase.js';
 import { UserAlreadyAnonymizedError } from '../../../../../src/shared/domain/errors.js';
-import { AnonymizeUserEvent } from '../../../../../src/shared/domain/events/AnonymizeUserEvent.js';
+import { AnonymizeUsersEvent } from '../../../../../src/shared/domain/events/AnonymizeUsersEvent.js';
 import { AuditLoggingJob } from '../../../../../src/shared/domain/models/jobs/AuditLoggingJob.js';
 import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
@@ -37,7 +37,7 @@ describe('Unit | Privacy | Domain | usecases | anonymize user', function () {
     const userId = 1234;
     const updatedByUserId = 456;
     userRepository.get.resolves({ id: userId, hasBeenAnonymised: false });
-    const event = new AnonymizeUserEvent({ userId, updatedByUserId });
+    const event = new AnonymizeUsersEvent({ userId, updatedByUserId });
 
     // when
     await anonymizeUser({
@@ -107,7 +107,7 @@ describe('Unit | Privacy | Domain | usecases | anonymize user', function () {
       // given
       const userId = 1234;
       const updatedByUserId = 456;
-      const event = new AnonymizeUserEvent({ userId, updatedByUserId });
+      const event = new AnonymizeUsersEvent({ userId, updatedByUserId });
 
       // when
       await anonymizeUser({
