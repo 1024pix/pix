@@ -18,6 +18,7 @@ import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
 import { eq } from 'ember-truth-helpers';
 
+const FRANCE_COUNTRY_CODE = '99100';
 const FRANCE_COUNTRY_NAME = 'FRANCE';
 const INSEE_CODE_OPTION = 'insee';
 const POSTAL_CODE_OPTION = 'postal';
@@ -37,7 +38,7 @@ export default class CandidateForm extends Component {
     lastName: this.args.candidate?.lastName || null,
     birthdate: this.args.candidate?.birthdate || null,
     birthCity: this.args.candidate?.birthCity || null,
-    birthCountry: this.args.candidate?.birthCountry || FRANCE_COUNTRY_NAME,
+    birthCountry: this.args.candidate?.birthCountry || this._franceCountryName,
     birthPostalCode: this.args.candidate?.birthPostalCode || null,
     birthInseeCode: this.args.candidate?.birthInseeCode || null,
     sex: this.args.candidate?.sex || 'F',
@@ -247,7 +248,11 @@ export default class CandidateForm extends Component {
   }
 
   _isFranceSelected() {
-    return this.candidateData.birthCountry === FRANCE_COUNTRY_NAME;
+    return this.candidateData.birthCountry?.toUpperCase() === FRANCE_COUNTRY_NAME;
+  }
+
+  get _franceCountryName() {
+    return this.args.countries?.find(({ code }) => code === FRANCE_COUNTRY_CODE)?.name ?? FRANCE_COUNTRY_NAME;
   }
 
   <template>

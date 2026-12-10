@@ -147,35 +147,35 @@ function _createCountries(databaseBuilder) {
   databaseBuilder.factory.buildCertificationCpfCountry({
     id: COUNTRY_CANADA_ID,
     code: COUNTRY_CANADA_CODE,
-    commonName: 'CANADA',
-    originalName: 'CANADA',
+    commonName: 'Canada',
+    originalName: 'Canada',
   });
 
   databaseBuilder.factory.buildCertificationCpfCountry({
     id: COUNTRY_FRANCE_ID,
     code: COUNTRY_FRANCE_CODE,
-    commonName: 'FRANCE',
-    originalName: 'FRANCE',
+    commonName: 'France',
+    originalName: 'France',
   });
 
   databaseBuilder.factory.buildCertificationCpfCountry({
     id: COUNTRY_TOGO_ID,
     code: COUNTRY_TOGO_CODE,
-    commonName: 'TOGO',
-    originalName: 'TOGO',
+    commonName: 'Togo',
+    originalName: 'Togo',
   });
 
   databaseBuilder.factory.buildCertificationCpfCountry({
     id: COUNTRY_VIETNAM_ID,
     code: COUNTRY_VIETNAM_CODE,
-    commonName: 'VIET NAM',
-    originalName: 'VIET NAM',
+    commonName: 'Viet Nam',
+    originalName: 'Viet Nam',
   });
 
   databaseBuilder.factory.buildCertificationCpfCountry({
     code: '99425',
-    commonName: 'TURKS ET CAIQUES (ILES)',
-    originalName: 'TURKS ET CAÏQUES (ÎLES)',
+    commonName: 'Turks et Caiques (iles)',
+    originalName: 'Turks et Caïques (îles)',
   });
 }
 
