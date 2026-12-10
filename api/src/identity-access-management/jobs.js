@@ -1,3 +1,3 @@
-import { AnonymizeUserEventHandler } from './application/jobs/anonymize-user.event-handler.js';
+import { AnonymizeUsersEventHandler } from './application/jobs/anonymize-users.event-handler.js';
 
-export const identityAccessManagementJobControllers = [AnonymizeUserEventHandler];
+export const identityAccessManagementJobControllers = [AnonymizeUsersEventHandler];
