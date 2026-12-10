@@ -20,7 +20,8 @@ const ALGORITHM_CONFIGURATION_KEYS = [
 
 // `initialCapacity` is the cell name for the algorithm's `defaultCandidateCapacity`
 // `capacity` is the true capacity (θ) of the simulated candidate, not an algorithm setting
-const CELL_ONLY_KEYS = ['initialCapacity', 'capacity'];
+// `targetProfileId` names the target profile whose skills are given to the algorithm (family 2)
+const CELL_ONLY_KEYS = ['initialCapacity', 'capacity', 'targetProfileId'];
 
 const GRID_KEYS = [...CELL_ONLY_KEYS, ...ALGORITHM_CONFIGURATION_KEYS];
 
@@ -47,8 +48,15 @@ const gridSchemaByKey = Object.fromEntries(
   ]),
 );
 
+const targetProfileSchema = Joi.object({
+  id: Joi.string().required(),
+  skillIds: Joi.array().min(1).unique().items(Joi.string()).required(),
+});
+
 const simulationPlanSchema = Joi.object({
   name: Joi.string().required(),
+  referenceAnalysisId: Joi.string().guid(),
+  targetProfiles: Joi.array().min(1).unique('id').items(targetProfileSchema),
   locale: Joi.string().required(),
   accessibilityAdjustmentNeeded: Joi.boolean().default(false),
   challengesConfiguration: Joi.object(
@@ -69,7 +77,37 @@ export function parseSimulationPlan(simulationPlanJson) {
   if (error) {
     throw new Error(`Invalid simulation plan: ${error.details.map(({ message }) => message).join('; ')}`);
   }
+  const targetProfileErrors = listTargetProfileErrors(value);
+  if (targetProfileErrors.length > 0) {
+    throw new Error(`Invalid simulation plan: ${targetProfileErrors.join('; ')}`);
+  }
   return value;
+}
+
+function hasImposedPositions(plan) {
+  const planPositions = plan.challengesConfiguration.questionNumberToPickFromSkillList;
+  const gridPositions = plan.grid.questionNumberToPickFromSkillList;
+  return Boolean(planPositions) || (Array.isArray(gridPositions) && gridPositions.some(Boolean));
+}
+
+/**
+ * Target profiles of a plan: each grid `targetProfileId` names a profile of `targetProfiles`, and imposed
+ * positions come with a profile (without skills, the algorithm rule of imposed positions fails).
+ * @param {object} plan - plan validated by its schema
+ * @returns {string[]} errors, empty when the target profiles are consistent
+ */
+export function listTargetProfileErrors(plan) {
+  const gridProfileIds = plan.grid.targetProfileId;
+  if (gridProfileIds === undefined) {
+    return hasImposedPositions(plan) ? ['imposed positions (questionNumberToPickFromSkillList) need a grid targetProfileId'] : [];
+  }
+  if (!Array.isArray(gridProfileIds)) {
+    return ['grid targetProfileId must be a list of profile ids'];
+  }
+  const knownProfileIds = new Set((plan.targetProfiles ?? []).map(({ id }) => id));
+  return gridProfileIds
+    .filter((profileId) => !knownProfileIds.has(profileId))
+    .map((profileId) => `unknown target profile in the grid: ${profileId}`);
 }
 
 function roundRangeValue(value) {
