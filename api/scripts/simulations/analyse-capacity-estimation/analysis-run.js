@@ -13,6 +13,8 @@ export function buildAnalysisKeys(analysisId) {
     manifest: `${prefix}manifest.json`,
     preliminaryChecks: `${prefix}controles-prealables.json`,
     cellsToComplete: `${prefix}cellules-a-completer.json`,
+    // family 2: family 1 cells to complete so that the pairing stays complete
+    referenceCellsToComplete: `${prefix}cellules-famille-1-a-completer.json`,
     results: `${prefix}resultats.json`,
     resultsPage: `${prefix}rapport.html`,
   };

@@ -30,6 +30,7 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | analysis-
         manifest: 'analyses/ana-1/manifest.json',
         preliminaryChecks: 'analyses/ana-1/controles-prealables.json',
         cellsToComplete: 'analyses/ana-1/cellules-a-completer.json',
+        referenceCellsToComplete: 'analyses/ana-1/cellules-famille-1-a-completer.json',
         results: 'analyses/ana-1/resultats.json',
         resultsPage: 'analyses/ana-1/rapport.html',
       });
