@@ -6,6 +6,7 @@ import {
 } from '../../../../../../src/certification/results/domain/constants.ts';
 import { CertificationResultForCsv } from '../../../../../../src/certification/results/domain/read-models/CertificationResultForCsv.ts';
 import * as certificationResultForCsvRepository from '../../../../../../src/certification/results/infrastructure/repositories/certification-result-for-csv-repository.ts';
+import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { AutoJuryCommentKeys } from '../../../../../../src/certification/shared/domain/models/JuryComment.js';
 import type { Framework } from '../../../../../../src/certification/shared/domain/types.ts';
@@ -385,6 +386,7 @@ function buildCertificationResult(
   }
   const data = {
     certificationId: certificationCourseId,
+    algorithmEngineVersion: AlgorithmEngineVersion.V3,
     firstName: learnerFirstName ?? `firstName ${certificationCourseId}`,
     lastName: learnerLastName ?? `lastName ${certificationCourseId}`,
     birthdate: '1990-01-01',
@@ -417,6 +419,7 @@ function buildCertificationResult(
   });
   const certificationResultId = databaseBuilder.factory.buildCertificationResult({
     id: `20000002-2002-2002-2002-20000000000${certificationCourseId}`,
+    algorithmEngineVersion: data.algorithmEngineVersion,
     firstName: data.firstName,
     lastName: data.lastName,
     birthdate: data.birthdate,

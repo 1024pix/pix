@@ -13,6 +13,7 @@ type CompetenceMarkDB = {
 
 type Row = {
   certificationId: number;
+  algorithmEngineVersion: number;
   firstName: string;
   lastName: string;
   birthdate: string;
@@ -100,6 +101,7 @@ function baseQuery() {
     .select({
       certificationId: 'user_certification_results.certificationCourseId',
       sessionId: 'user_certification_results.sessionId',
+      algorithmEngineVersion: 'certification_results.algorithmEngineVersion',
       firstName: 'certification_results.firstName',
       lastName: 'certification_results.lastName',
       birthdate: 'certification_results.birthdate',

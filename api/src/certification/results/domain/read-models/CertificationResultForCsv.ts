@@ -4,6 +4,7 @@ import type { CertificationResultStatus } from '../types.ts';
 
 type props = {
   certificationId: number;
+  algorithmEngineVersion: number;
   firstName: string;
   lastName: string;
   birthdate: string;
@@ -30,6 +31,7 @@ export type CompetenceMark = {
 
 export class CertificationResultForCsv {
   readonly certificationId: number;
+  readonly algorithmEngineVersion: number;
   readonly firstName: string;
   readonly lastName: string;
   readonly birthdate: string;
@@ -49,6 +51,7 @@ export class CertificationResultForCsv {
 
   constructor(props: props) {
     this.certificationId = props.certificationId;
+    this.algorithmEngineVersion = props.algorithmEngineVersion;
     this.firstName = props.firstName;
     this.lastName = props.lastName;
     this.birthdate = props.birthdate;
