@@ -65,6 +65,29 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | configur
       expect(() => parseSimulationPlan(invalidPlan)).to.throw(/Invalid simulation plan/);
     });
 
+    it('accepts true capacities taken from the bank, only for the true capacity', function () {
+      const bankGrid = { ...FAMILY_1_GRID, capacity: { fromBank: { rank: 10 }, step: 0.5 } };
+
+      expect(parseSimulationPlan({ name: 'famille-1', locale: 'fr-fr', grid: bankGrid }).grid.capacity).to.deep.equal({
+        fromBank: { rank: 10 },
+        step: 0.5,
+      });
+      expect(() =>
+        parseSimulationPlan({
+          name: 'famille-1',
+          locale: 'fr-fr',
+          grid: { ...FAMILY_1_GRID, initialCapacity: { fromBank: { rank: 10 }, step: 0.5 } },
+        }),
+      ).to.throw(/Invalid simulation plan/);
+      expect(() =>
+        parseSimulationPlan({
+          name: 'famille-1',
+          locale: 'fr-fr',
+          grid: { ...FAMILY_1_GRID, capacity: { fromBank: { rank: 0 }, step: 0.5 } },
+        }),
+      ).to.throw(/Invalid simulation plan/);
+    });
+
     it('refuses a grid without true capacity', function () {
       const invalidPlan = { name: 'famille-1', locale: 'fr-fr', grid: { initialCapacity: [-3] } };
 

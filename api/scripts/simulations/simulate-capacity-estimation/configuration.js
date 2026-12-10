@@ -34,7 +34,18 @@ const rangeSchema = Joi.object({
 
 const gridValuesSchema = Joi.alternatives().try(Joi.array().min(1).items(Joi.any()), rangeSchema);
 
-const gridSchemaByKey = Object.fromEntries(GRID_KEYS.map((key) => [key, gridValuesSchema]));
+// true capacities from the bank: from floor of the rank-th lowest difficulty to ceil of the rank-th highest one
+const bankRangeSchema = Joi.object({
+  fromBank: Joi.object({ rank: Joi.number().integer().min(1).required() }).required(),
+  step: Joi.number().greater(0).required(),
+});
+
+const gridSchemaByKey = Object.fromEntries(
+  GRID_KEYS.map((key) => [
+    key,
+    key === 'capacity' ? Joi.alternatives().try(gridValuesSchema, bankRangeSchema) : gridValuesSchema,
+  ]),
+);
 
 const simulationPlanSchema = Joi.object({
   name: Joi.string().required(),
