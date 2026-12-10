@@ -1,8 +1,85 @@
 import { expect } from 'chai';
 
 import { StageCollection } from '../../../../../../src/prescription/stages/domain/models/StageCollection.js';
+import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Unit | Domain | Models | StageCollection', function () {
+  context('constructor', function () {
+    it('sorts threshold stages as zero stage, first skill stage, then others by threshold', function () {
+      // given
+      const stages = [
+        { id: 1, threshold: 80, level: null, isFirstSkill: false },
+        { id: 2, threshold: null, level: null, isFirstSkill: true },
+        { id: 3, threshold: 20, level: null, isFirstSkill: false },
+        { id: 4, threshold: 0, level: null, isFirstSkill: false },
+      ].map((stage) => domainBuilder.buildStage(stage));
+
+      // when
+      const stageCollection = new StageCollection({ stages });
+
+      // then
+      expect(stageCollection.stages.map(({ id }) => id)).to.deep.equal([4, 2, 3, 1]);
+    });
+
+    it('sorts level stages as zero stage, first skill stage, then others by level', function () {
+      // given
+      const stages = [
+        { id: 1, threshold: null, level: 5, isFirstSkill: false },
+        { id: 2, threshold: null, level: 2, isFirstSkill: false },
+        { id: 3, threshold: null, level: null, isFirstSkill: true },
+        { id: 4, threshold: null, level: 0, isFirstSkill: false },
+      ].map((stage) => domainBuilder.buildStage(stage));
+
+      // when
+      const stageCollection = new StageCollection({ stages });
+
+      // then
+      expect(stageCollection.stages.map(({ id }) => id)).to.deep.equal([4, 3, 2, 1]);
+    });
+
+    it('sorts by level rather than by computed threshold when level is defined', function () {
+      // given
+      const stages = [
+        { id: 1, threshold: 10, level: 3, isFirstSkill: false },
+        { id: 2, threshold: 40, level: 1, isFirstSkill: false },
+      ].map((stage) => domainBuilder.buildStage(stage));
+
+      // when
+      const stageCollection = new StageCollection({ stages });
+
+      // then
+      expect(stageCollection.stages.map(({ id }) => id)).to.deep.equal([2, 1]);
+    });
+
+    it('sorts stages with same level or threshold by targetProfileId', function () {
+      // given
+      const stages = [
+        { id: 1, threshold: 50, level: null, isFirstSkill: false, targetProfileId: 2 },
+        { id: 2, threshold: 50, level: null, isFirstSkill: false, targetProfileId: 1 },
+      ].map((stage) => domainBuilder.buildStage(stage));
+
+      // when
+      const stageCollection = new StageCollection({ stages });
+
+      // then
+      expect(stageCollection.stages.map(({ id }) => id)).to.deep.equal([2, 1]);
+    });
+
+    it('does not mutate given stages', function () {
+      // given
+      const stages = [
+        { id: 1, threshold: 80 },
+        { id: 2, threshold: 0 },
+      ].map((stage) => domainBuilder.buildStage(stage));
+
+      // when
+      new StageCollection({ stages });
+
+      // then
+      expect(stages.map(({ id }) => id)).to.deep.equal([1, 2]);
+    });
+  });
+
   context('getReachedStageIndex', function () {
     context('When stage collection has no first skill stage', function () {
       let stageCollection;
@@ -34,7 +111,7 @@ describe('Unit | Domain | Models | StageCollection', function () {
             prescriberDescription: 'yolo',
             prescriberTitle: 'coucou',
           },
-        ];
+        ].map((stage) => domainBuilder.buildStage(stage));
 
         stageCollection = new StageCollection({ id: campaignId, stages });
       });
@@ -112,7 +189,7 @@ describe('Unit | Domain | Models | StageCollection', function () {
             prescriberDescription: 'yolo',
             prescriberTitle: 'coucou',
           },
-        ];
+        ].map((stage) => domainBuilder.buildStage(stage));
 
         stageCollection = new StageCollection({ id: campaignId, stages });
       });
@@ -190,7 +267,7 @@ describe('Unit | Domain | Models | StageCollection', function () {
             prescriberDescription: 'yolo',
             prescriberTitle: 'coucou',
           },
-        ];
+        ].map((stage) => domainBuilder.buildStage(stage));
 
         stageCollection = new StageCollection({ id: campaignId, stages });
       });
@@ -292,7 +369,7 @@ describe('Unit | Domain | Models | StageCollection', function () {
             prescriberDescription: 'yolo',
             prescriberTitle: 'coucou',
           },
-        ];
+        ].map((stage) => domainBuilder.buildStage(stage));
 
         stageCollection = new StageCollection({ id: campaignId, stages });
       });
