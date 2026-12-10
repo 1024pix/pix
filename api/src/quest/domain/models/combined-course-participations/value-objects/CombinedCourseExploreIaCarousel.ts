@@ -111,14 +111,8 @@ export class CombinedCourseExploreIaCarousel {
     const completedParticipations = sortedCards.filter(
       (card) => card.status === ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
     );
-    const startedParticipations = sortedCards.filter(
-      (card) => card.status === ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
-    );
-
-    if (completedParticipations.length > 0) {
-      this.focusedCardIndex = completedParticipations[completedParticipations.length - 1].index;
-    } else {
-      this.focusedCardIndex = startedParticipations[0].index;
-    }
+    this.focusedCardIndex = completedParticipations
+      ? sortedCards[completedParticipations.length].index
+      : sortedCards[0].index;
   }
 }

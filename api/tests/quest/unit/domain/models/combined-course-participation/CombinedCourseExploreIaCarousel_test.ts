@@ -307,61 +307,13 @@ describe('Quest | Unit | Domain | Models | CombinedCourseExploreIaCarousel', fun
     });
 
     describe('focusedCardIndex', function () {
-      it('should set focused index to last course with completed participation', function () {
+      it('should set focused index to first course with started participation', function () {
         // given
         const combinedCourse1 = domainBuilder.buildCombinedCourse({ id: 1 });
         const combinedCourse2 = domainBuilder.buildCombinedCourse({ id: 2 });
         const combinedCourse3 = domainBuilder.buildCombinedCourse({ id: 3 });
         const combinedCourse4 = domainBuilder.buildCombinedCourse({ id: 4 });
-
-        const participationCompleted1 = domainBuilder.quest.buildOrganizationLearnerParticipation({
-          referenceId: String(combinedCourse1.id),
-          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
-        });
-        const participationCompleted2 = domainBuilder.quest.buildOrganizationLearnerParticipation({
-          referenceId: String(combinedCourse2.id),
-          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
-        });
-        const participationStarted = domainBuilder.quest.buildOrganizationLearnerParticipation({
-          referenceId: String(combinedCourse3.id),
-          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.STARTED,
-        });
-        const participationNotStarted = domainBuilder.quest.buildOrganizationLearnerParticipation({
-          referenceId: String(combinedCourse4.id),
-          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.NOT_STARTED,
-        });
-
-        const args = {
-          shouldDisplayBanner: true,
-          combinedCourses: [combinedCourse1, combinedCourse2, combinedCourse3, combinedCourse4],
-          participations: [
-            participationCompleted1,
-            participationCompleted2,
-            participationStarted,
-            participationNotStarted,
-          ],
-          exploreIaCombinedCourseIds: [
-            String(combinedCourse4.id),
-            String(combinedCourse1.id),
-            String(combinedCourse2.id),
-            String(combinedCourse3.id),
-          ],
-        };
-
-        // when
-        const carousel = new CombinedCourseExploreIaCarousel(args);
-
-        //console.log(carousel);
-        // then
-        expect(carousel.focusedCardIndex).to.equal(carousel.cards?.[1].index);
-      });
-
-      it('should set focused index to first course with started participation if no other is completed', function () {
-        // given
-        const combinedCourse1 = domainBuilder.buildCombinedCourse({ id: 1 });
-        const combinedCourse2 = domainBuilder.buildCombinedCourse({ id: 2 });
-        const combinedCourse3 = domainBuilder.buildCombinedCourse({ id: 3 });
-        const combinedCourse4 = domainBuilder.buildCombinedCourse({ id: 4 });
+        const combinedCourse5 = domainBuilder.buildCombinedCourse({ id: 5 });
 
         const participationStarted1 = domainBuilder.quest.buildOrganizationLearnerParticipation({
           referenceId: String(combinedCourse1.id),
@@ -379,15 +331,69 @@ describe('Quest | Unit | Domain | Models | CombinedCourseExploreIaCarousel', fun
           referenceId: String(combinedCourse4.id),
           status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.NOT_STARTED,
         });
+        const participationCompleted1 = domainBuilder.quest.buildOrganizationLearnerParticipation({
+          referenceId: String(combinedCourse5.id),
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
+        });
 
         const args = {
           shouldDisplayBanner: true,
-          combinedCourses: [combinedCourse1, combinedCourse2, combinedCourse3, combinedCourse4],
+          combinedCourses: [combinedCourse1, combinedCourse2, combinedCourse3, combinedCourse4, combinedCourse5],
           participations: [
             participationStarted1,
             participationStarted2,
             participationStarted3,
             participationNotStarted,
+            participationCompleted1,
+          ],
+          exploreIaCombinedCourseIds: [
+            String(combinedCourse4.id),
+            String(combinedCourse1.id),
+            String(combinedCourse2.id),
+            String(combinedCourse3.id),
+            String(combinedCourse5.id),
+          ],
+        };
+
+        // when
+        const carousel = new CombinedCourseExploreIaCarousel(args);
+
+        // then
+        expect(carousel.focusedCardIndex).to.equal(carousel.cards?.[1].index);
+      });
+
+      it('should set focus to first course with not started participation if no other is started', function () {
+        // given
+        const combinedCourse1 = domainBuilder.buildCombinedCourse({ id: 1 });
+        const combinedCourse2 = domainBuilder.buildCombinedCourse({ id: 2 });
+        const combinedCourse3 = domainBuilder.buildCombinedCourse({ id: 3 });
+        const combinedCourse4 = domainBuilder.buildCombinedCourse({ id: 4 });
+
+        const participationNotStarted1 = domainBuilder.quest.buildOrganizationLearnerParticipation({
+          referenceId: String(combinedCourse1.id),
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.NOT_STARTED,
+        });
+        const participationNotStarted2 = domainBuilder.quest.buildOrganizationLearnerParticipation({
+          referenceId: String(combinedCourse2.id),
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.NOT_STARTED,
+        });
+        const participationNotStarted3 = domainBuilder.quest.buildOrganizationLearnerParticipation({
+          referenceId: String(combinedCourse3.id),
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.NOT_STARTED,
+        });
+        const participationCompleted1 = domainBuilder.quest.buildOrganizationLearnerParticipation({
+          referenceId: String(combinedCourse4.id),
+          status: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
+        });
+
+        const args = {
+          shouldDisplayBanner: true,
+          combinedCourses: [combinedCourse1, combinedCourse2, combinedCourse3, combinedCourse4],
+          participations: [
+            participationNotStarted1,
+            participationNotStarted2,
+            participationNotStarted3,
+            participationCompleted1,
           ],
           exploreIaCombinedCourseIds: [
             String(combinedCourse4.id),
@@ -401,7 +407,7 @@ describe('Quest | Unit | Domain | Models | CombinedCourseExploreIaCarousel', fun
         const carousel = new CombinedCourseExploreIaCarousel(args);
 
         // then
-        expect(carousel.focusedCardIndex).to.equal(carousel.cards?.[0].index);
+        expect(carousel.focusedCardIndex).to.equal(carousel.cards?.[1].index);
       });
     });
   });
