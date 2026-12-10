@@ -57,7 +57,7 @@ function _buildProNetwork(databaseBuilder) {
     organizationId: organization.id,
     ownerId: USER_ID_ADMIN_ORGANIZATION,
     name: "Campagne d'évaluation PRO envoi multiple - ExternalId EMAIL",
-    code: 'PROABC',
+    code: 'PROABCMUL',
     externalIdLabel: 'Email',
     externalIdLabelType: CampaignExternalIdTypes.EMAIL,
     multipleSendings: true,
