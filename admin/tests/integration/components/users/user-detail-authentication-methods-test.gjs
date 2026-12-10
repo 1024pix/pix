@@ -130,12 +130,6 @@ module('Integration | Component | users | user-detail-authentication-methods', f
       const screen = await render(<template><UserDetailAuthenticationMethods @user={{user}} /></template>);
 
       // when & then
-      assert.dom(screen.getByLabelText("L'utilisateur a une méthode de connexion avec adresse e-mail")).exists();
-      assert.dom(screen.getByLabelText("L'utilisateur n'a pas de méthode de connexion avec identifiant")).exists();
-      assert.dom(screen.getByLabelText("L'utilisateur n'a pas de méthode de connexion Médiacentre")).exists();
-      assert
-        .dom(screen.getByLabelText("L'utilisateur n'a pas de méthode de connexion Sunlight Navigations – app.pix.fr"))
-        .exists();
       assert.dom(screen.queryByRole('button', { name: 'Supprimer' })).doesNotExist();
     });
   });

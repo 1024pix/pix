@@ -62,6 +62,58 @@ module('Integration | Component | users | user-detail-personal-information | aut
         });
       });
 
+      module('when user has a last login date', function () {
+        test('it displays the last login date', async function (assert) {
+          // given
+          const user = {
+            authenticationMethods: [
+              {
+                identityProvider: 'PIX',
+                authenticationComplement: {},
+                lastLoggedAt: new Date('2022-07-01T00:00:00Z'),
+              },
+            ],
+            email: 'pix.aile@example.net',
+          };
+
+          // when
+          const screen = await render(<template><AuthenticationMethod @user={{user}} /></template>);
+
+          // then
+          const expectedLabel = t(
+            'components.users.user-detail-personal-information.authentication-method.last-logged-at',
+            { date: '01/07/2022' },
+          );
+
+          const items = await screen.findAllByText(expectedLabel);
+          assert.strictEqual(items.length, 1);
+        });
+      });
+
+      module('when user has no last login date', function () {
+        test('it displays last login default date', async function (assert) {
+          // given
+          const user = {
+            authenticationMethods: [
+              {
+                identityProvider: 'PIX',
+                authenticationComplement: {},
+                lastLoggedAt: null,
+              },
+            ],
+            username: 'PixAile',
+          };
+
+          // when
+          const screen = await render(<template><AuthenticationMethod @user={{user}} /></template>);
+          // then
+          const lastLoginDefaultDate = t(
+            'components.users.user-detail-personal-information.authentication-method.no-last-connection-date-info',
+          );
+          assert.strictEqual(screen.getAllByText(lastLoginDefaultDate).length, 1);
+        });
+      });
+
       module('when user has a PIX authentication method', function () {
         test('it displays user has to change password', async function (assert) {
           // given
@@ -123,113 +175,44 @@ module('Integration | Component | users | user-detail-personal-information | aut
             .exists();
         });
 
-        module('when user has a last login date', function () {
-          test('it displays the last login date for PIX authentication methods', async function (assert) {
-            // given
-            const user = {
-              authenticationMethods: [
-                {
-                  identityProvider: 'PIX',
-                  authenticationComplement: {},
-                  lastLoggedAt: new Date('2022-07-01T00:00:00Z'),
-                },
-              ],
-            };
+        module('email authentication method', function () {
+          module('when user has email authentication method', function () {
+            test('should display information', async function (assert) {
+              // given
+              const user = { email: 'pix.aile@example.net', authenticationMethods: [{ identityProvider: 'PIX' }] };
 
-            // when
-            const screen = await render(<template><AuthenticationMethod @user={{user}} /></template>);
+              // when
+              const screen = await render(<template><AuthenticationMethod @user={{user}} /></template>);
 
-            // then
-            const expectedLabel = t(
-              'components.users.user-detail-personal-information.authentication-method.last-logged-at',
-              { date: '01/07/2022' },
-            );
+              // then
+              assert.dom(screen.getByText('Adresse e-mail')).exists();
+            });
 
-            const items = await screen.findAllByText(expectedLabel);
-            assert.strictEqual(items.length, 2);
+            test('it should not display add authentication method button', async function (assert) {
+              // given
+              const user = { username: 'PixAile', authenticationMethods: [{ identityProvider: 'PIX' }] };
+
+              // when
+              const screen = await render(<template><AuthenticationMethod @user={{user}} /></template>);
+
+              // then
+              assert.dom(screen.queryByRole('button', { name: 'Ajouter une adresse e-mail' })).doesNotExist();
+            });
           });
         });
 
-        module('when user has no last login date', function () {
-          test('it displays last login default date for PIX authentication method', async function (assert) {
-            // given
-            const user = {
-              authenticationMethods: [
-                {
-                  identityProvider: 'PIX',
-                  authenticationComplement: {},
-                  lastLoggedAt: null,
-                },
-              ],
-            };
+        module('username authentication method', function () {
+          module('when user has username authentication method', function () {
+            test('should display information', async function (assert) {
+              // given
+              const user = { username: 'PixAile', authenticationMethods: [{ identityProvider: 'PIX' }] };
 
-            // when
-            const screen = await render(<template><AuthenticationMethod @user={{user}} /></template>);
-            // then
-            const lastLoginDefaultDate = t(
-              'components.users.user-detail-personal-information.authentication-method.no-last-connection-date-info',
-            );
-            assert.strictEqual(screen.getAllByText(lastLoginDefaultDate).length, 2);
-          });
-        });
-      });
+              // when
+              const screen = await render(<template><AuthenticationMethod @user={{user}} /></template>);
 
-      module('email authentication method', function () {
-        module('when user has email authentication method', function () {
-          test('should display information', async function (assert) {
-            // given
-            const user = { email: 'pix.aile@example.net', authenticationMethods: [{ identityProvider: 'PIX' }] };
-
-            // when
-            const screen = await render(<template><AuthenticationMethod @user={{user}} /></template>);
-
-            // then
-            assert.dom(screen.getByLabelText("L'utilisateur a une méthode de connexion avec adresse e-mail")).exists();
-          });
-        });
-
-        module('when user does not have email authentication method', function () {
-          test('should display information', async function (assert) {
-            // given
-            const user = { authenticationMethods: [] };
-
-            // when
-            const screen = await render(<template><AuthenticationMethod @user={{user}} /></template>);
-
-            // then
-            assert
-              .dom(screen.getByLabelText("L'utilisateur n'a pas de méthode de connexion avec adresse e-mail"))
-              .exists();
-          });
-        });
-      });
-
-      module('username authentication method', function () {
-        module('when user has username authentication method', function () {
-          test('should display information', async function (assert) {
-            // given
-            const user = { username: 'PixAile', authenticationMethods: [{ identityProvider: 'PIX' }] };
-
-            // when
-            const screen = await render(<template><AuthenticationMethod @user={{user}} /></template>);
-
-            // then
-            assert.dom(screen.getByLabelText("L'utilisateur a une méthode de connexion avec identifiant")).exists();
-          });
-        });
-
-        module('when user does not have username authentication method', function () {
-          test('should display information', async function (assert) {
-            // given
-            const user = { authenticationMethods: [] };
-
-            // when
-            const screen = await render(<template><AuthenticationMethod @user={{user}} /></template>);
-
-            // then
-            assert
-              .dom(screen.getByLabelText("L'utilisateur n'a pas de méthode de connexion avec identifiant"))
-              .exists();
+              // then
+              assert.dom(screen.getByText('Identifiant')).exists();
+            });
           });
         });
       });
@@ -244,21 +227,8 @@ module('Integration | Component | users | user-detail-personal-information | aut
             const screen = await render(<template><AuthenticationMethod @user={{user}} /></template>);
 
             // then
-            assert.dom(screen.getByLabelText("L'utilisateur a une méthode de connexion Médiacentre")).exists();
+            assert.dom(screen.getByText('Médiacentre')).exists();
             assert.dom(screen.getByRole('button', { name: 'Déplacer cette méthode de connexion' })).exists();
-          });
-        });
-
-        module('when user does not have gar authentication method', function () {
-          test('should display information', async function (assert) {
-            // given
-            const user = { username: 'PixAile', authenticationMethods: [{ identityProvider: 'PIX' }] };
-
-            // when
-            const screen = await render(<template><AuthenticationMethod @user={{user}} /></template>);
-
-            // then
-            assert.dom(screen.getByLabelText("L'utilisateur n'a pas de méthode de connexion Médiacentre")).exists();
           });
         });
       });
@@ -278,32 +248,34 @@ module('Integration | Component | users | user-detail-personal-information | aut
           });
         });
 
-        module('when user does not have "Sunlight Navigations" authentication method', function () {
-          test('should display information', async function (assert) {
-            // given
-            const user = { authenticationMethods: [] };
-
-            // when
-            const screen = await render(<template><AuthenticationMethod @user={{user}} /></template>);
-
-            // then
-            assert
-              .dom(
-                screen.getByLabelText(
-                  "L'utilisateur n'a pas de méthode de connexion Sunlight Navigations – app.pix.fr",
-                ),
-              )
-              .exists();
-          });
-        });
-
         module('when user has one or more authentication methods', function () {
           test('should display information, delete and reassign buttons', async function (assert) {
             // given
             const toggleDisplayRemoveAuthenticationMethodModalStub = sinon.stub();
+            stubOidcIdentityProvidersService(this.owner, {
+              oidcIdentityProviders: [
+                {
+                  id: 'SUNLIGHT_NAVIGATIONS',
+                  code: 'SUNLIGHT_NAVIGATIONS',
+                  application: 'app',
+                  applicationTld: '.fr',
+                  organizationName: 'Sunlight Navigations',
+                },
+                {
+                  id: 'SUNLIGHT_NAVIGATIONS_2',
+                  code: 'SUNLIGHT_NAVIGATIONS_2',
+                  application: 'app',
+                  applicationTld: '.fr',
+                  organizationName: 'Sunlight Navigations 2',
+                },
+              ],
+            });
             const user = {
               username: 'PixAile',
-              authenticationMethods: [{ identityProvider: 'PIX' }, { identityProvider: 'SUNLIGHT_NAVIGATIONS' }],
+              authenticationMethods: [
+                { identityProvider: 'SUNLIGHT_NAVIGATIONS' },
+                { identityProvider: 'SUNLIGHT_NAVIGATIONS_2' },
+              ],
             };
 
             // when
@@ -316,10 +288,12 @@ module('Integration | Component | users | user-detail-personal-information | aut
               </template>,
             );
             // then
-            assert
-              .dom(screen.getByLabelText("L'utilisateur a une méthode de connexion Sunlight Navigations – app.pix.fr"))
-              .exists();
-            assert.dom(screen.getByRole('button', { name: 'Déplacer cette méthode de connexion' })).exists();
+            assert.dom(screen.getByText('Sunlight Navigations')).exists();
+            assert.dom(screen.getByText('Sunlight Navigations 2')).exists();
+            assert.strictEqual(
+              screen.getAllByRole('button', { name: 'Déplacer cette méthode de connexion' }).length,
+              2,
+            );
             assert.strictEqual(screen.getAllByRole('button', { name: 'Supprimer' }).length, 2);
           });
           test('should not display delete and reassign buttons', async function (assert) {
@@ -342,11 +316,6 @@ module('Integration | Component | users | user-detail-personal-information | aut
             // then
             assert.dom(screen.queryByRole('button', { name: 'Déplacer cette méthode de connexion' })).doesNotExist();
             assert.dom(screen.queryByRole('button', { name: 'Supprimer' })).doesNotExist();
-            assert.ok(
-              screen.getByLabelText("L'utilisateur n'a pas de méthode de connexion Sunlight Navigations – app.pix.fr", {
-                exact: false,
-              }),
-            );
           });
         });
       });
@@ -387,37 +356,6 @@ module('Integration | Component | users | user-detail-personal-information | aut
 
           // then
           assert.ok(screen.getByRole('button', { name: 'Déplacer cette méthode de connexion' }));
-          assert.ok(
-            screen.getByLabelText("L'utilisateur a une méthode de connexion Sunlight Navigations – app.pix.fr"),
-          );
-        });
-
-        module('When user does not have pix authentication method', function () {
-          test('it should display add authentication method button', async function (assert) {
-            // given
-            const user = {
-              authenticationMethods: [],
-            };
-
-            // when
-            const screen = await render(<template><AuthenticationMethod @user={{user}} /></template>);
-
-            // then
-            assert.dom(screen.getByRole('button', { name: 'Ajouter une adresse e-mail' })).exists();
-          });
-        });
-
-        module('When user has a pix authentication method', function () {
-          test('it should not display add authentication method button', async function (assert) {
-            // given
-            const user = { username: 'PixAile', authenticationMethods: [{ identityProvider: 'PIX' }] };
-
-            // when
-            const screen = await render(<template><AuthenticationMethod @user={{user}} /></template>);
-
-            // then
-            assert.dom(screen.queryByRole('button', { name: 'Ajouter une adresse e-mail' })).doesNotExist();
-          });
         });
       });
     });
