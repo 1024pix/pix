@@ -1,20 +1,28 @@
-import _ from 'lodash';
+/**
+ * Stages are sorted as:
+ * 1. zero stage (level or threshold equal to 0)
+ * 2. first skill stage
+ * 3. other stages, by level or threshold ascending, then by targetProfileId
+ *
+ * @param {Stage} a
+ * @param {Stage} b
+ * @returns {number}
+ */
+const compareStages = (a, b) => {
+  const rankDifference = a.rank - b.rank;
+  if (rankDifference !== 0) return rankDifference;
+
+  const levelOrThresholdDifference = a.levelOrThreshold - b.levelOrThreshold;
+  if (levelOrThresholdDifference !== 0) return levelOrThresholdDifference;
+
+  return a.targetProfileId - b.targetProfileId;
+};
 
 class StageCollection {
   constructor({ campaignId, stages }) {
     this._id = campaignId;
 
-    const sortedStages = _.sortBy(stages, 'threshold');
-
-    const hasFirstSkillStage = Boolean(sortedStages.find((stage) => stage.isFirstSkill === true));
-    if (hasFirstSkillStage) {
-      const firstSkillStage = sortedStages.slice(sortedStages.length - 1);
-
-      this._stages = sortedStages.slice(0, sortedStages.length - 1);
-      this._stages.splice(1, 0, ...firstSkillStage);
-    } else {
-      this._stages = sortedStages;
-    }
+    this._stages = stages.toSorted(compareStages);
     this._totalStages = this._stages.length;
   }
 
