@@ -4,7 +4,10 @@ import { expect } from 'chai';
 import sinon, { type SinonSpy, type SinonStub } from 'sinon';
 
 import * as certificationResultApi from '../../../../../../src/certification/results/application/api/certification-result-api.ts';
-import { CERTIFICATION_RESULT_STATUSES } from '../../../../../../src/certification/results/domain/constants.ts';
+import {
+  ACCESS_MODALITIES,
+  CERTIFICATION_RESULT_STATUSES,
+} from '../../../../../../src/certification/results/domain/constants.ts';
 import type {
   CertificationDataProps,
   CertificationResultSourceData,
@@ -438,6 +441,7 @@ const pendingIdentity = {
   certificationCenter: 'Centre certification le meilleur',
   startedAt: new Date('2025-12-30'),
   framework: Frameworks.CORE,
+  accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
 };
 
 function buildPendingCertificationItem({
@@ -468,6 +472,7 @@ function buildPendingCertificationItem({
     startedAt: pendingIdentity.startedAt,
     framework: pendingIdentity.framework,
     certificationResultId: null,
+    certificationCenterType: null,
   };
 }
 
@@ -520,5 +525,6 @@ function buildCertificationItem({
     commentForCandidate: null,
     competenceMarks: [],
     certificationResultId: null,
+    certificationCenterType: null,
   };
 }

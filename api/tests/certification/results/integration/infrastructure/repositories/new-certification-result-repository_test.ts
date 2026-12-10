@@ -3,6 +3,7 @@ import type { UUID } from 'node:crypto';
 import { expect } from 'chai';
 import type { Knex } from 'knex';
 
+import { ACCESS_MODALITIES } from '../../../../../../src/certification/results/domain/constants.ts';
 import {
   CertificationResult,
   UserCertificationResult,
@@ -94,6 +95,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         v2EduVoletExterneBadgeId: null,
         v2ComplementaryVoletPixAcquired: null,
         v2ComplementaryVoletPixBadgeId: null,
+        accessModality: ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE,
       };
       expectedCompetenceResults.push(
         ...[
@@ -145,6 +147,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         v2EduVoletExterneBadgeId: null,
         v2ComplementaryVoletPixAcquired: null,
         v2ComplementaryVoletPixBadgeId: null,
+        accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
       };
       certificationResultData3 = {
         id: '30000003-3003-3003-3003-300000000003',
@@ -191,6 +194,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         v2EduVoletExterneBadgeId: null,
         v2ComplementaryVoletPixAcquired: null,
         v2ComplementaryVoletPixBadgeId: null,
+        accessModality: ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE,
       };
       expectedCompetenceResults.push(
         ...[
@@ -251,6 +255,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         v2EduVoletExterneBadgeId: 123,
         v2ComplementaryVoletPixAcquired: true,
         v2ComplementaryVoletPixBadgeId: 456,
+        accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
       };
       expectedCompetenceResults.push(
         ...[
@@ -470,6 +475,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         certificationCenter: 'Centre certification le meilleur',
         startedAt: new Date('2025-12-30'),
         framework: Frameworks.CORE,
+        accessModality: ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE,
       });
       const userCertificationResultData = {
         certificationResultId: '10000001-1001-4001-8001-100000000001',
@@ -523,6 +529,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
           v2EduVoletExterneBadgeId: null,
           v2ComplementaryVoletPixAcquired: null,
           v2ComplementaryVoletPixBadgeId: null,
+          accessModality: ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE,
         },
       ]);
       const actualUserCertificationResults = await knexConn('user_certification_results').select('*');
@@ -558,6 +565,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       const pendingCertificationResult = certificationDomainBuilder.results.buildPendingCertificationResult({
         id: resultId as UUID,
         framework: Frameworks.CLEA,
+        accessModality: ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE,
       });
 
       // when
@@ -740,6 +748,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       // given
       const certificationCourse = databaseBuilder.factory.buildCertificationCourse();
       const certificationResult = databaseBuilder.factory.buildCertificationResult({
+        accessModality: ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE,
         competenceMarks: [
           { competenceId: 'competenceDEF456', level: 5 },
           { competenceId: 'competenceABC123', level: 2 },

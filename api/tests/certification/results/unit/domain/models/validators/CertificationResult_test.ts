@@ -1,6 +1,9 @@
 import { expect } from 'chai';
 
-import { CERTIFICATION_RESULT_STATUSES } from '../../../../../../../src/certification/results/domain/constants.ts';
+import {
+  ACCESS_MODALITIES,
+  CERTIFICATION_RESULT_STATUSES,
+} from '../../../../../../../src/certification/results/domain/constants.ts';
 import {
   BaseCleaResultsSchema,
   BaseCoreResultsSchema,
@@ -38,6 +41,7 @@ describe('Certification | Results | Unit | Domain | Models | Validators | Certif
         commentByJury: null,
         commentForOrganization: null,
         commentForCandidate: null,
+        accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
       };
     });
 
@@ -85,6 +89,32 @@ describe('Certification | Results | Unit | Domain | Models | Validators | Certif
     it('should reject an unknown status', function () {
       // when
       const result = BaseSchema.safeParse({ ...validData, status: 'unknown' });
+
+      // then
+      expect(result.success).to.equal(false);
+    });
+
+    Object.values(ACCESS_MODALITIES).forEach((accessModality) => {
+      it(`should accept accessModality "${accessModality}"`, function () {
+        // when
+        const result = BaseSchema.safeParse({ ...validData, accessModality });
+
+        // then
+        expect(result.success).to.equal(true);
+      });
+    });
+
+    it('should reject an unknown accessModality', function () {
+      // when
+      const result = BaseSchema.safeParse({ ...validData, accessModality: 'unknown' });
+
+      // then
+      expect(result.success).to.equal(false);
+    });
+
+    it('should reject a null accessModality', function () {
+      // when
+      const result = BaseSchema.safeParse({ ...validData, accessModality: null });
 
       // then
       expect(result.success).to.equal(false);

@@ -1,3 +1,4 @@
+import { ACCESS_MODALITIES } from '../../../../../../src/certification/results/domain/constants.ts';
 import { CertificationResult } from '../../../../../../src/certification/results/domain/models/NewCertificationResult.ts';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
@@ -38,6 +39,7 @@ export function buildNewCertificationResult({
   v2ComplementaryVoletPixBadgeId = null,
   v2EduVoletExterneAcquired = null,
   v2EduVoletExterneBadgeId = null,
+  accessModality = ACCESS_MODALITIES.CANDIDAT_LIBRE,
 } = {}) {
   return new CertificationResult({
     id,
@@ -64,6 +66,7 @@ export function buildNewCertificationResult({
     commentByJury,
     commentForOrganization,
     commentForCandidate,
+    accessModality,
     results: {
       maxReachableLevel,
       reachedMeshIndex,

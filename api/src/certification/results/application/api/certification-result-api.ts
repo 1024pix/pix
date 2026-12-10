@@ -4,7 +4,6 @@ import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.j
 import { featureToggles } from '../../../../shared/infrastructure/feature-toggles/index.js';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import { CertificationResultFactory } from '../../domain/models/factories/CertificationResultFactory.ts';
-import { PendingCertificationResultFactory } from '../../domain/models/factories/PendingCertificationResultFactory.ts';
 import { usecases } from '../../domain/usecases/index.js';
 import * as certificationResultSourceDataRepository from '../../infrastructure/repositories/certification-result-source-data-repository.ts';
 import * as newCertificationResultRepository from '../../infrastructure/repositories/new-certification-result-repository.ts';
@@ -69,7 +68,7 @@ export async function buildPendingForSession({
     return;
   }
   const sourceData = await dependencies.certificationResultSourceDataRepository.findPendingBySessionId(sessionId);
-  const { pendingCertificationResults, userCertificationResults, errors } = PendingCertificationResultFactory.buildAll(
+  const { pendingCertificationResults, userCertificationResults, errors } = CertificationResultFactory.buildAllPending(
     sourceData,
     dependencies.uuidGenerator,
   );

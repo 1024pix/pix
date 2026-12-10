@@ -6,7 +6,7 @@ import { Script } from '../../shared/application/scripts/script.js';
 import { ScriptRunner } from '../../shared/application/scripts/script-runner.js';
 import { DomainTransaction } from '../../shared/domain/DomainTransaction.js';
 import type { logger as defaultLogger } from '../../shared/infrastructure/utils/logger.js';
-import { PendingCertificationResultFactory } from '../results/domain/models/factories/PendingCertificationResultFactory.ts';
+import { CertificationResultFactory } from '../results/domain/models/factories/CertificationResultFactory.ts';
 import * as certificationResultSourceDataRepository from '../results/infrastructure/repositories/certification-result-source-data-repository.ts';
 import * as newCertificationResultRepository from '../results/infrastructure/repositories/new-certification-result-repository.ts';
 import { AlgorithmEngineVersion } from '../shared/domain/models/AlgorithmEngineVersion.js';
@@ -113,7 +113,7 @@ async function backfill({
 }): Promise<void> {
   const sourceData =
     await certificationResultSourceDataRepository.findPendingByCertificationCourseIds(certificationCourseIds);
-  const { pendingCertificationResults, userCertificationResults, errors } = PendingCertificationResultFactory.buildAll(
+  const { pendingCertificationResults, userCertificationResults, errors } = CertificationResultFactory.buildAllPending(
     sourceData,
     uuidGenerator,
   );
