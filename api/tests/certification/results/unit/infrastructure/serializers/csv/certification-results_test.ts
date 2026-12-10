@@ -640,6 +640,111 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
       });
     });
 
+    context('V1 and V2', function () {
+      [
+        {
+          algorithmEngineVersion: AlgorithmEngineVersion.V1,
+          framework: Frameworks.CORE,
+          hasAcquiredClea: null,
+          expectedCsvHeaders:
+            '"Numéro de certification";"Prénom";"Nom";"Date de naissance";"Lieu de naissance";"Identifiant Externe";"Type de certification";"Statut";"Niveau";"Score en Pix";"1.1";"1.2";"1.3";"2.1";"2.2";"2.3";"2.4";"3.1";"3.2";"3.3";"3.4";"4.1";"4.2";"4.3";"5.1";"5.2";"Commentaire jury pour l’organisation";"Session";"Centre de certification";"Date de passage de la certification"\n',
+          expectedFrameworkColumns: '"Pix"',
+        },
+        {
+          algorithmEngineVersion: AlgorithmEngineVersion.V2,
+          framework: Frameworks.CORE,
+          hasAcquiredClea: null,
+          expectedCsvHeaders:
+            '"Numéro de certification";"Prénom";"Nom";"Date de naissance";"Lieu de naissance";"Identifiant Externe";"Type de certification";"Statut";"Niveau";"Score en Pix";"1.1";"1.2";"1.3";"2.1";"2.2";"2.3";"2.4";"3.1";"3.2";"3.3";"3.4";"4.1";"4.2";"4.3";"5.1";"5.2";"Commentaire jury pour l’organisation";"Session";"Centre de certification";"Date de passage de la certification"\n',
+          expectedFrameworkColumns: '"Pix"',
+        },
+        {
+          algorithmEngineVersion: AlgorithmEngineVersion.V2,
+          framework: Frameworks.CLEA,
+          hasAcquiredClea: true,
+          expectedCsvHeaders:
+            '"Numéro de certification";"Prénom";"Nom";"Date de naissance";"Lieu de naissance";"Identifiant Externe";"Type de certification";"Statut";"Certification CléA";"Niveau";"Score en Pix";"1.1";"1.2";"1.3";"2.1";"2.2";"2.3";"2.4";"3.1";"3.2";"3.3";"3.4";"4.1";"4.2";"4.3";"5.1";"5.2";"Commentaire jury pour l’organisation";"Session";"Centre de certification";"Date de passage de la certification"\n',
+          expectedFrameworkColumns: '"CléA Numérique by Pix"',
+        },
+      ].forEach(
+        ({ algorithmEngineVersion, framework, hasAcquiredClea, expectedCsvHeaders, expectedFrameworkColumns }) => {
+          context(`V${algorithmEngineVersion} ${framework}`, function () {
+            it('writes "-" as reached level when certification is validated', function () {
+              // given
+              const certificationResult = new CertificationResultForCsv({
+                certificationId: 123,
+                algorithmEngineVersion,
+                firstName: 'jean',
+                lastName: 'coulignant',
+                birthdate: '1986-07-14',
+                birthplace: 'puit-en-velin',
+                birthCountry: 'FRANCE',
+                externalId: 'uuid',
+                framework,
+                status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+                reachedMeshIndex: null,
+                pixScore: 250,
+                competenceMarks: [{ competenceCode: '1.1', level: 3 }],
+                hasAcquiredClea,
+                commentForOrganization: 'c super',
+                commentByAutoJury: null,
+                sessionId: 123654,
+                certificationCenter: 'autre part',
+                startedAt: new Date('2023-01-08'),
+              });
+
+              // when
+              const csv = serialize([certificationResult], i18n);
+
+              // then
+              const expectedCleaColumn = hasAcquiredClea ? '"Validée";' : '';
+              const expectedContent =
+                '\uFEFF' +
+                expectedCsvHeaders +
+                `"123";"jean";"coulignant";"14/07/1986";"puit-en-velin";"uuid";${expectedFrameworkColumns};"Validée";${expectedCleaColumn}"-";"250";"3";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"c super";"123654";"autre part";"08/01/2023"`;
+              expect(csv).to.equal(expectedContent);
+            });
+
+            it('writes "-" as reached level when certification is rejected', function () {
+              // given
+              const certificationResult = new CertificationResultForCsv({
+                certificationId: 123,
+                algorithmEngineVersion,
+                firstName: 'jean',
+                lastName: 'coulignant',
+                birthdate: '1986-07-14',
+                birthplace: 'puit-en-velin',
+                birthCountry: 'FRANCE',
+                externalId: 'uuid',
+                framework,
+                status: CERTIFICATION_RESULT_STATUSES.REJECTED,
+                reachedMeshIndex: null,
+                pixScore: 0,
+                competenceMarks: [],
+                hasAcquiredClea: hasAcquiredClea === null ? null : false,
+                commentForOrganization: 'c super',
+                commentByAutoJury: null,
+                sessionId: 123654,
+                certificationCenter: 'autre part',
+                startedAt: new Date('2023-01-08'),
+              });
+
+              // when
+              const csv = serialize([certificationResult], i18n);
+
+              // then
+              const expectedCleaColumn = hasAcquiredClea ? '"Non obtenue";' : '';
+              const expectedContent =
+                '\uFEFF' +
+                expectedCsvHeaders +
+                `"123";"jean";"coulignant";"14/07/1986";"puit-en-velin";"uuid";${expectedFrameworkColumns};"Non obtenue";${expectedCleaColumn}"-";"0";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"c super";"123654";"autre part";"08/01/2023"`;
+              expect(csv).to.equal(expectedContent);
+            });
+          });
+        },
+      );
+    });
+
     context('session with multiple results', function () {
       it('renders all lines in csv with correct headers', function () {
         const expectedCsvHeaders =

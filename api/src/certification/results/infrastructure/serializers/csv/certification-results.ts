@@ -1,6 +1,7 @@
 import { I18n } from 'i18n';
 import papa from 'papaparse';
 
+import { AlgorithmEngineVersion } from '../../../../shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../shared/domain/models/Frameworks.js';
 import { CERTIFICATION_RESULT_STATUSES } from '../../../domain/constants.ts';
 import type { CertificationResultForCsv } from '../../../domain/read-models/CertificationResultForCsv.ts';
@@ -353,7 +354,7 @@ function formatDate(date: Date | string, i18n: I18n) {
 }
 
 function formatReachedLevel(certificationResult: CertificationResultForCsv, i18n: I18n) {
-  if (isCancelled(certificationResult)) {
+  if (!AlgorithmEngineVersion.isV3(certificationResult.algorithmEngineVersion) || isCancelled(certificationResult)) {
     return '-';
   }
   if (certificationResult.status === CERTIFICATION_RESULT_STATUSES.REJECTED) {
