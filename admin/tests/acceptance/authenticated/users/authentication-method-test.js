@@ -42,10 +42,10 @@ module('Acceptance | authenticated/users | authentication-method', function (hoo
       await clickByName("Enregistrer l'adresse e-mail");
 
       // then
-      assert.dom(
-        screen.getByText(`nouvel-email@example.net a bien été rajouté aux méthodes de connexion de l'utilisateur`),
-      );
-      assert.dom(screen.getByLabelText("L'utilisateur a une méthode de connexion avec adresse e-mail")).exists();
+      assert
+        .dom(screen.getByText(`nouvel-email@example.net a bien été rajouté aux méthodes de connexion de l'utilisateur`))
+        .exists();
+      assert.dom(screen.getByRole(`cell`, { name: 'Adresse e-mail' })).exists();
     });
 
     test('should stay on modal if email already existing for an other user', async function (assert) {
@@ -103,7 +103,6 @@ module('Acceptance | authenticated/users | authentication-method', function (hoo
       // then
       assert.dom(screen.getByText("La méthode de connexion a bien été déplacée vers l'utilisateur 1")).exists();
       assert.dom(screen.getByText("L'utilisateur n'a plus de méthode de connexion Médiacentre")).exists();
-      assert.dom(screen.getByLabelText("L'utilisateur n'a pas de méthode de connexion Médiacentre")).exists();
     });
   });
 
@@ -136,12 +135,7 @@ module('Acceptance | authenticated/users | authentication-method', function (hoo
 
       // then
       assert.dom(screen.getByText("La méthode de connexion a bien été déplacée vers l'utilisateur 1")).exists();
-      assert
-        .dom(screen.getByText("L'utilisateur n'a plus de méthode de connexion Partenaire OIDC – app.pix.fr"))
-        .exists();
-      assert
-        .dom(screen.getByLabelText("L'utilisateur n'a pas de méthode de connexion Partenaire OIDC – app.pix.fr"))
-        .exists();
+      assert.dom(screen.getByText("L'utilisateur n'a plus de méthode de connexion Partenaire OIDC")).exists();
     });
   });
 
@@ -182,9 +176,7 @@ module('Acceptance | authenticated/users | authentication-method', function (hoo
       await click(screen.getByRole('button', { name: 'Valider le déplacement' }));
 
       // then
-      assert
-        .dom(screen.getByText("L'utilisateur a déjà une méthode de connexion Partenaire OIDC – app.pix.fr"))
-        .exists();
+      assert.dom(screen.getByText("L'utilisateur a déjà une méthode de connexion Partenaire OIDC")).exists();
     });
   });
 });

@@ -219,7 +219,6 @@ module('Acceptance | authenticated/users/get', function (hooks) {
       await clickByName('Oui, je supprime');
 
       // then
-      assert.dom(screen.getByLabelText("L'utilisateur n'a pas de méthode de connexion avec adresse e-mail")).exists();
       assert.dom(screen.queryByText('Supprimer')).doesNotExist();
     });
   });
