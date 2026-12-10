@@ -31,7 +31,10 @@ async function downloadCertificationResults(request, h, dependencies = { getDivi
     division,
   });
 
-  const csv = serialize(certificationResults, i18n, { showCertificationCenter: false });
+  const csv = serialize(certificationResults, i18n, {
+    showCertificationCenter: false,
+    showV2ComplementaryCertifications: false,
+  });
   const filename = i18n.__('certification-results-csv.filenames.DIVISION_CERTIFICATION_RESULTS_FILENAME', {
     dateWithTime: new Date().toISOString().slice(0, 10).replace(/-/g, ''),
     division,
