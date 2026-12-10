@@ -288,5 +288,223 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         });
       });
     });
+
+    context('when the certification is V2 with a complementary certification', function () {
+      it('returns the acquired CléA badge as certified badge', async function () {
+        // given
+        const cleaBadge = databaseBuilder.factory.buildComplementaryCertificationBadge({
+          label: 'CléA Numérique',
+          imageUrl: 'https://images.pix.fr/clea.svg',
+          stickerUrl: 'https://images.pix.fr/clea-sticker.pdf',
+          certificateMessage: 'CléA certificate message',
+        });
+        const certificationCourseId = buildV2CertificationResult({
+          framework: Frameworks.CLEA,
+          hasAcquiredClea: true,
+          cleaBadgeId: cleaBadge.id,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const certificate = await certificateForPdfRepository.getByCertificationCourseId({
+          certificationCourseId,
+          locale,
+        });
+
+        // then
+        expect(certificate.certifiedBadges).to.deep.equal([
+          new CertifiedBadge({
+            label: 'CléA Numérique',
+            imageUrl: 'https://images.pix.fr/clea.svg',
+            stickerUrl: 'https://images.pix.fr/clea-sticker.pdf',
+            isTemporaryBadge: false,
+            message: 'CléA certificate message',
+          }),
+        ]);
+      });
+
+      it('returns no certified badge when CléA is not acquired', async function () {
+        // given
+        const cleaBadge = databaseBuilder.factory.buildComplementaryCertificationBadge();
+        const certificationCourseId = buildV2CertificationResult({
+          framework: Frameworks.CLEA,
+          hasAcquiredClea: false,
+          cleaBadgeId: cleaBadge.id,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const certificate = await certificateForPdfRepository.getByCertificationCourseId({
+          certificationCourseId,
+          locale,
+        });
+
+        // then
+        expect(certificate.certifiedBadges).to.deep.equal([]);
+      });
+
+      it('returns the acquired Pix+ badge as certified badge', async function () {
+        // given
+        const { id: complementaryCertificationId } = databaseBuilder.factory.buildComplementaryCertification({
+          hasExternalJury: false,
+        });
+        const droitBadge = databaseBuilder.factory.buildComplementaryCertificationBadge({
+          complementaryCertificationId,
+          label: 'Pix+ Droit Expert',
+          imageUrl: 'https://images.pix.fr/droit.svg',
+          stickerUrl: 'https://images.pix.fr/droit-sticker.pdf',
+          certificateMessage: 'Droit certificate message',
+        });
+        const certificationCourseId = buildV2CertificationResult({
+          framework: Frameworks.DROIT,
+          v2ComplementaryVoletPixBadgeId: droitBadge.id,
+          v2ComplementaryVoletPixAcquired: true,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const certificate = await certificateForPdfRepository.getByCertificationCourseId({
+          certificationCourseId,
+          locale,
+        });
+
+        // then
+        expect(certificate.certifiedBadges).to.deep.equal([
+          new CertifiedBadge({
+            label: 'Pix+ Droit Expert',
+            imageUrl: 'https://images.pix.fr/droit.svg',
+            stickerUrl: 'https://images.pix.fr/droit-sticker.pdf',
+            isTemporaryBadge: false,
+            message: 'Droit certificate message',
+          }),
+        ]);
+      });
+
+      it('returns no certified badge when the Pix+ badge is not acquired', async function () {
+        // given
+        const { id: complementaryCertificationId } = databaseBuilder.factory.buildComplementaryCertification({
+          hasExternalJury: false,
+        });
+        const droitBadge = databaseBuilder.factory.buildComplementaryCertificationBadge({
+          complementaryCertificationId,
+        });
+        const certificationCourseId = buildV2CertificationResult({
+          framework: Frameworks.DROIT,
+          v2ComplementaryVoletPixBadgeId: droitBadge.id,
+          v2ComplementaryVoletPixAcquired: false,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const certificate = await certificateForPdfRepository.getByCertificationCourseId({
+          certificationCourseId,
+          locale,
+        });
+
+        // then
+        expect(certificate.certifiedBadges).to.deep.equal([]);
+      });
+
+      context('when the complementary certification has an external jury', function () {
+        let eduBadgeAvance;
+        let eduBadgeInitie;
+
+        beforeEach(function () {
+          const { id: complementaryCertificationId } = databaseBuilder.factory.buildComplementaryCertification({
+            hasExternalJury: true,
+          });
+          eduBadgeAvance = databaseBuilder.factory.buildComplementaryCertificationBadge({
+            complementaryCertificationId,
+            level: 2,
+            label: 'Pix+ Édu Avancé',
+            imageUrl: 'https://images.pix.fr/edu-avance.svg',
+            stickerUrl: 'https://images.pix.fr/edu-avance-sticker.pdf',
+            certificateMessage: 'Message avancé',
+            temporaryCertificateMessage: 'Message temporaire avancé',
+          });
+          eduBadgeInitie = databaseBuilder.factory.buildComplementaryCertificationBadge({
+            complementaryCertificationId,
+            level: 1,
+            label: 'Pix+ Édu Initié',
+            imageUrl: 'https://images.pix.fr/edu-initie.svg',
+            stickerUrl: 'https://images.pix.fr/edu-initie-sticker.pdf',
+            certificateMessage: 'Message initié',
+            temporaryCertificateMessage: 'Message temporaire initié',
+          });
+        });
+
+        it('returns a temporary badge when the external jury has not answered yet', async function () {
+          // given
+          const certificationCourseId = buildV2CertificationResult({
+            framework: Frameworks.EDU_1ER_DEGRE,
+            v2ComplementaryVoletPixBadgeId: eduBadgeAvance.id,
+            v2ComplementaryVoletPixAcquired: true,
+          });
+          await databaseBuilder.commit();
+
+          // when
+          const certificate = await certificateForPdfRepository.getByCertificationCourseId({
+            certificationCourseId,
+            locale,
+          });
+
+          // then
+          expect(certificate.certifiedBadges).to.deep.equal([
+            new CertifiedBadge({
+              label: 'Pix+ Édu Avancé',
+              imageUrl: 'https://images.pix.fr/edu-avance.svg',
+              stickerUrl: 'https://images.pix.fr/edu-avance-sticker.pdf',
+              isTemporaryBadge: true,
+              message: 'Message temporaire avancé',
+            }),
+          ]);
+        });
+
+        it('returns the lowest level badge when both volets are acquired', async function () {
+          // given
+          const certificationCourseId = buildV2CertificationResult({
+            framework: Frameworks.EDU_1ER_DEGRE,
+            v2ComplementaryVoletPixBadgeId: eduBadgeAvance.id,
+            v2ComplementaryVoletPixAcquired: true,
+            v2EduVoletExterneBadgeId: eduBadgeInitie.id,
+            v2EduVoletExterneAcquired: true,
+          });
+          await databaseBuilder.commit();
+
+          // when
+          const certificate = await certificateForPdfRepository.getByCertificationCourseId({
+            certificationCourseId,
+            locale,
+          });
+
+          // then
+          expect(certificate.certifiedBadges).to.deep.equal([
+            new CertifiedBadge({
+              label: 'Pix+ Édu Initié',
+              imageUrl: 'https://images.pix.fr/edu-initie.svg',
+              stickerUrl: 'https://images.pix.fr/edu-initie-sticker.pdf',
+              isTemporaryBadge: false,
+              message: 'Message initié',
+            }),
+          ]);
+        });
+      });
+    });
   });
 });
+
+function buildV2CertificationResult(certificationResultData) {
+  const { id: certificationCourseId } = databaseBuilder.factory.buildCertificationCourse({
+    version: AlgorithmEngineVersion.V2,
+  });
+  const certificationResult = databaseBuilder.factory.buildCertificationResult({
+    algorithmEngineVersion: AlgorithmEngineVersion.V2,
+    status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+    ...certificationResultData,
+  });
+  databaseBuilder.factory.buildUserCertificationResult({
+    certificationResultId: certificationResult.id,
+    certificationCourseId,
+  });
+  return certificationCourseId;
+}

@@ -35,6 +35,21 @@ type Row = {
   cleaBadgeImageUrl: string | null;
   cleaBadgeStickerUrl: string | null;
   cleaBadgeCertificateMessage: string | null;
+  v2ComplementaryVoletPixAcquired: boolean | null;
+  voletPixBadgeLabel: string | null;
+  voletPixBadgeImageUrl: string | null;
+  voletPixBadgeStickerUrl: string | null;
+  voletPixBadgeCertificateMessage: string | null;
+  voletPixBadgeTemporaryCertificateMessage: string | null;
+  voletPixBadgeLevel: number | null;
+  voletPixHasExternalJury: boolean | null;
+  v2EduVoletExterneBadgeId: number | null;
+  v2EduVoletExterneAcquired: boolean | null;
+  voletExterneBadgeLabel: string | null;
+  voletExterneBadgeImageUrl: string | null;
+  voletExterneBadgeStickerUrl: string | null;
+  voletExterneBadgeCertificateMessage: string | null;
+  voletExterneBadgeLevel: number | null;
 };
 
 type CompetenceResultRow = {
@@ -73,16 +88,46 @@ export async function getByCertificationCourseId({
       v3EduExternalJuryResult: 'certification_results.v3EduExternalJuryResult',
       verificationCode: 'certification_results.verificationCode',
       hasAcquiredClea: 'certification_results.hasAcquiredClea',
-      cleaBadgeLabel: 'complementary-certification-badges.label',
-      cleaBadgeImageUrl: 'complementary-certification-badges.imageUrl',
-      cleaBadgeStickerUrl: 'complementary-certification-badges.stickerUrl',
-      cleaBadgeCertificateMessage: 'complementary-certification-badges.certificateMessage',
+      cleaBadgeLabel: 'cleaBadges.label',
+      cleaBadgeImageUrl: 'cleaBadges.imageUrl',
+      cleaBadgeStickerUrl: 'cleaBadges.stickerUrl',
+      cleaBadgeCertificateMessage: 'cleaBadges.certificateMessage',
+      v2ComplementaryVoletPixAcquired: 'certification_results.v2ComplementaryVoletPixAcquired',
+      voletPixBadgeLabel: 'voletPixBadges.label',
+      voletPixBadgeImageUrl: 'voletPixBadges.imageUrl',
+      voletPixBadgeStickerUrl: 'voletPixBadges.stickerUrl',
+      voletPixBadgeCertificateMessage: 'voletPixBadges.certificateMessage',
+      voletPixBadgeTemporaryCertificateMessage: 'voletPixBadges.temporaryCertificateMessage',
+      voletPixBadgeLevel: 'voletPixBadges.level',
+      voletPixHasExternalJury: 'complementary-certifications.hasExternalJury',
+      v2EduVoletExterneBadgeId: 'certification_results.v2EduVoletExterneBadgeId',
+      v2EduVoletExterneAcquired: 'certification_results.v2EduVoletExterneAcquired',
+      voletExterneBadgeLabel: 'voletExterneBadges.label',
+      voletExterneBadgeImageUrl: 'voletExterneBadges.imageUrl',
+      voletExterneBadgeStickerUrl: 'voletExterneBadges.stickerUrl',
+      voletExterneBadgeCertificateMessage: 'voletExterneBadges.certificateMessage',
+      voletExterneBadgeLevel: 'voletExterneBadges.level',
     })
     .join('user_certification_results', 'user_certification_results.certificationResultId', 'certification_results.id')
     .leftJoin(
-      'complementary-certification-badges',
-      'complementary-certification-badges.id',
+      { cleaBadges: 'complementary-certification-badges' },
+      'cleaBadges.id',
       'certification_results.cleaBadgeId',
+    )
+    .leftJoin(
+      { voletPixBadges: 'complementary-certification-badges' },
+      'voletPixBadges.id',
+      'certification_results.v2ComplementaryVoletPixBadgeId',
+    )
+    .leftJoin(
+      'complementary-certifications',
+      'complementary-certifications.id',
+      'voletPixBadges.complementaryCertificationId',
+    )
+    .leftJoin(
+      { voletExterneBadges: 'complementary-certification-badges' },
+      'voletExterneBadges.id',
+      'certification_results.v2EduVoletExterneBadgeId',
     )
     .where('user_certification_results.certificationCourseId', certificationCourseId)
     .where('certification_results.status', CERTIFICATION_RESULT_STATUSES.VALIDATED)
@@ -118,6 +163,16 @@ function toDomain(row: Row, competenceResults: CompetenceResultRow[], competence
     assessmentResultId: row.id,
   });
 
+  const cleaBadge = row.hasAcquiredClea
+    ? new CertifiedBadge({
+        label: row.cleaBadgeLabel,
+        imageUrl: row.cleaBadgeImageUrl,
+        stickerUrl: row.cleaBadgeStickerUrl,
+        isTemporaryBadge: false,
+        message: row.cleaBadgeCertificateMessage,
+      })
+    : null;
+
   if (AlgorithmEngineVersion.isV3(row.algorithmEngineVersion)) {
     return new Certificate({
       id: row.certificationCourseId,
@@ -136,17 +191,11 @@ function toDomain(row: Row, competenceResults: CompetenceResultRow[], competence
       algorithmEngineVersion: row.algorithmEngineVersion,
       certificationDate: row.startedAt,
       certificationFramework: row.framework,
-      acquiredComplementaryCertification: row.hasAcquiredClea
-        ? new CertifiedBadge({
-            label: row.cleaBadgeLabel,
-            imageUrl: row.cleaBadgeImageUrl,
-            stickerUrl: row.cleaBadgeStickerUrl,
-            isTemporaryBadge: false,
-            message: row.cleaBadgeCertificateMessage,
-          })
-        : null,
+      acquiredComplementaryCertification: cleaBadge,
     });
   }
+
+  const voletPixBadge = toV2ComplementaryBadge(row);
 
   return new CertificationAttestation({
     id: row.certificationCourseId,
@@ -161,10 +210,49 @@ function toDomain(row: Row, competenceResults: CompetenceResultRow[], competence
     deliveredAt: row.deliveredAt,
     certificationCenter: row.certificationCenter,
     pixScore: row.pixScore,
-    certifiedBadges: [],
+    certifiedBadges: [cleaBadge, voletPixBadge].filter(Boolean),
     resultCompetenceTree,
     verificationCode: row.verificationCode,
     maxReachableLevelOnCertificationDate: row.maxReachableLevel,
     version: row.algorithmEngineVersion,
+  });
+}
+
+function toV2ComplementaryBadge(row: Row) {
+  if (row.voletPixHasExternalJury) {
+    return CertifiedBadge.fromV2EduVolets({
+      voletPix: {
+        acquired: row.v2ComplementaryVoletPixAcquired,
+        level: row.voletPixBadgeLevel,
+        label: row.voletPixBadgeLabel,
+        imageUrl: row.voletPixBadgeImageUrl,
+        stickerUrl: row.voletPixBadgeStickerUrl,
+        certificateMessage: row.voletPixBadgeCertificateMessage,
+        temporaryCertificateMessage: row.voletPixBadgeTemporaryCertificateMessage,
+      },
+      voletExterne:
+        row.v2EduVoletExterneBadgeId === null
+          ? null
+          : {
+              acquired: row.v2EduVoletExterneAcquired,
+              level: row.voletExterneBadgeLevel,
+              label: row.voletExterneBadgeLabel,
+              imageUrl: row.voletExterneBadgeImageUrl,
+              stickerUrl: row.voletExterneBadgeStickerUrl,
+              certificateMessage: row.voletExterneBadgeCertificateMessage,
+            },
+    });
+  }
+
+  if (!row.v2ComplementaryVoletPixAcquired) {
+    return null;
+  }
+
+  return new CertifiedBadge({
+    label: row.voletPixBadgeLabel,
+    imageUrl: row.voletPixBadgeImageUrl,
+    stickerUrl: row.voletPixBadgeStickerUrl,
+    isTemporaryBadge: false,
+    message: row.voletPixBadgeCertificateMessage,
   });
 }
