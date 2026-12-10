@@ -1,7 +1,10 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { CERTIFICATION_RESULT_STATUSES } from '../../../../../../../src/certification/results/domain/constants.ts';
+import {
+  ACCESS_MODALITIES,
+  CERTIFICATION_RESULT_STATUSES,
+} from '../../../../../../../src/certification/results/domain/constants.ts';
 import { CertificationResultFactory } from '../../../../../../../src/certification/results/domain/models/factories/CertificationResultFactory.ts';
 import {
   CertificationResult,
@@ -9,6 +12,7 @@ import {
 } from '../../../../../../../src/certification/results/domain/models/NewCertificationResult.ts';
 import { AlgorithmEngineVersion } from '../../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../../src/certification/shared/domain/models/Frameworks.js';
+import { CERTIFICATION_CENTER_TYPES } from '../../../../../../../src/shared/constants.js';
 import { domainBuilder } from '../../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Certification | Results | Unit | Domain | Models | Factories | CertificationResultFactory', function () {
@@ -35,6 +39,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
       commentByJury: 'commentByJury',
       commentForOrganization: 'commentForOrganization',
       commentForCandidate: 'commentForCandidate',
+      certificationCenterType: CERTIFICATION_CENTER_TYPES.SUP,
     };
 
     context('common data', function () {
@@ -183,6 +188,55 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             '00000000-0000-4000-8000-000000000001',
             '00000000-0000-4000-8000-000000000112',
           ]);
+        });
+      });
+
+      context('access modality', function () {
+        [
+          {
+            certificationCenterType: CERTIFICATION_CENTER_TYPES.SCO,
+            expectedAccessModality: ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE,
+          },
+          {
+            certificationCenterType: CERTIFICATION_CENTER_TYPES.SUP,
+            expectedAccessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
+          },
+          {
+            certificationCenterType: CERTIFICATION_CENTER_TYPES.PRO,
+            expectedAccessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
+          },
+          { certificationCenterType: null, expectedAccessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE },
+        ].forEach(({ certificationCenterType, expectedAccessModality }) => {
+          it(`sets accessModality to ${expectedAccessModality} for a ${certificationCenterType} certification center`, function () {
+            // given
+            const certificationData = [
+              {
+                ...baseCertificationData,
+                ...baseResults,
+                algorithmEngineVersion: AlgorithmEngineVersion.V3,
+                framework: Frameworks.CORE,
+                certificationCenterType,
+              },
+            ];
+
+            // when
+            const { certificationResults, errors } = CertificationResultFactory.buildAll(
+              {
+                certificationData,
+                learnerData: [],
+                cleaData: [],
+                pixPlusV2VoletPixData: [],
+                pixPlusV2VoletExterneData: [],
+              },
+              uuidGenerator,
+            );
+
+            // then
+            expect(errors).to.deep.equal({});
+            expect(certificationResults.map(({ accessModality }) => accessModality)).to.deep.equal([
+              expectedAccessModality,
+            ]);
+          });
         });
       });
 
@@ -664,6 +718,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             thirdName: null,
             nationalStudentId: null,
             franceCompetencesMinScore: null,
+            accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
             results: {
               pixScore: certificationItemForCoreV1.pixScore,
               competenceMarks: certificationItemForCoreV1.competenceMarks,
@@ -677,6 +732,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             thirdName: 'thirdName_222',
             nationalStudentId: 'nationalStudentId_222',
             franceCompetencesMinScore: 120,
+            accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
             results: {
               pixScore: certificationItemForCoreV2.pixScore,
               competenceMarks: certificationItemForCoreV2.competenceMarks,
@@ -690,6 +746,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             thirdName: 'thirdName_333',
             nationalStudentId: 'nationalStudentId_333',
             franceCompetencesMinScore: 120,
+            accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
             results: {
               pixScore: certificationItemForCleaV2.pixScore,
               competenceMarks: certificationItemForCleaV2.competenceMarks,
@@ -705,6 +762,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             thirdName: null,
             nationalStudentId: null,
             franceCompetencesMinScore: null,
+            accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
             results: {
               pixScore: certificationItemForDroitV2.pixScore,
               competenceMarks: certificationItemForDroitV2.competenceMarks,
@@ -720,6 +778,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             thirdName: null,
             nationalStudentId: null,
             franceCompetencesMinScore: null,
+            accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
             results: {
               pixScore: certificationItemForEduV2.pixScore,
               competenceMarks: certificationItemForEduV2.competenceMarks,
@@ -737,6 +796,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             thirdName: 'thirdName_666',
             nationalStudentId: 'nationalStudentId_666',
             franceCompetencesMinScore: 120,
+            accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
             results: {
               competenceMarks: certificationItemForCoreV3.competenceMarks,
               pixScore: certificationItemForCoreV3.pixScore,
@@ -751,6 +811,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             thirdName: null,
             nationalStudentId: null,
             franceCompetencesMinScore: 120,
+            accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
             results: {
               competenceMarks: certificationItemForCleaV3.competenceMarks,
               pixScore: certificationItemForCleaV3.pixScore,
@@ -767,6 +828,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             thirdName: null,
             nationalStudentId: null,
             franceCompetencesMinScore: null,
+            accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
             results: {
               reachedMeshIndex: certificationItemForProSanteV3.reachedMeshIndex,
               maxReachableLevel: certificationItemForProSanteV3.maxReachableLevel,
@@ -936,6 +998,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             thirdName: null,
             nationalStudentId: null,
             franceCompetencesMinScore: null,
+            accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
             results: {
               pixScore: certificationItemForCoreV1.pixScore,
               competenceMarks: certificationItemForCoreV1.competenceMarks,
@@ -949,6 +1012,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             thirdName: 'thirdName_333',
             nationalStudentId: 'nationalStudentId_333',
             franceCompetencesMinScore: 120,
+            accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
             results: {
               pixScore: certificationItemForCleaV2.pixScore,
               competenceMarks: certificationItemForCleaV2.competenceMarks,
@@ -1120,6 +1184,44 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
       ]);
     });
 
+    [
+      {
+        certificationCenterType: CERTIFICATION_CENTER_TYPES.SCO,
+        expectedAccessModality: ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE,
+      },
+      {
+        certificationCenterType: CERTIFICATION_CENTER_TYPES.SUP,
+        expectedAccessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
+      },
+      {
+        certificationCenterType: CERTIFICATION_CENTER_TYPES.PRO,
+        expectedAccessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
+      },
+      { certificationCenterType: null, expectedAccessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE },
+    ].forEach(({ certificationCenterType, expectedAccessModality }) => {
+      it(`sets accessModality to ${expectedAccessModality} for a ${certificationCenterType} certification center`, function () {
+        // given
+        const certificationData = [
+          {
+            ...buildPendingCertificationItem({ certificationCourseId: 111, userId: 222, organizationLearnerId: null }),
+            certificationCenterType,
+          },
+        ];
+
+        // when
+        const { pendingCertificationResults, errors } = CertificationResultFactory.buildAllPending(
+          { certificationData, learnerData: [] },
+          uuidGenerator,
+        );
+
+        // then
+        expect(errors).to.deep.equal({});
+        expect(pendingCertificationResults.map(({ accessModality }) => accessModality)).to.deep.equal([
+          expectedAccessModality,
+        ]);
+      });
+    });
+
     it('puts an invalid pending certification result in errors and builds the others', function () {
       // given
       const certificationData = [
@@ -1163,6 +1265,7 @@ function buildPendingCertificationItem({ certificationCourseId, userId, organiza
     startedAt: new Date('2025-12-30'),
     framework: Frameworks.CORE,
     certificationResultId: null,
+    certificationCenterType: CERTIFICATION_CENTER_TYPES.SUP,
   };
 }
 
@@ -1188,6 +1291,7 @@ function buildCertificationData(certificationCourseId) {
     commentByJury: `commentByJury_${certificationCourseId}`,
     commentForOrganization: `commentForOrganization_${certificationCourseId}`,
     commentForCandidate: `commentForCandidate_${certificationCourseId}`,
+    certificationCenterType: CERTIFICATION_CENTER_TYPES.SUP,
   };
 }
 

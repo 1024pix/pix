@@ -6,6 +6,7 @@ import { ComplementaryCertificationCourseResult } from '../../../../../../src/ce
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { SCOPES } from '../../../../../../src/certification/shared/domain/models/Scopes.js';
 import type { Framework } from '../../../../../../src/certification/shared/domain/types.ts';
+import { CERTIFICATION_CENTER_TYPES } from '../../../../../../src/shared/constants.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 
 type LooseBuilder = ((attributes?: Record<string, unknown>) => { id: number }) & {
@@ -38,6 +39,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       beforeEach(function () {
         const certificationCenterId = factory.buildCertificationCenter({
           name: 'Centre certification le meilleur',
+          type: CERTIFICATION_CENTER_TYPES.SCO,
         }).id;
         sessionId = factory.buildSession({
           certificationCenterId,
@@ -69,6 +71,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
           withOrgaLearner: true,
           algorithmEngineVersion: AlgorithmEngineVersion.V3,
           versionId,
+          certificationCenterType: CERTIFICATION_CENTER_TYPES.SCO,
         });
         expectedCleaV3Data = buildCertificateData({
           framework: Frameworks.CLEA,
@@ -78,6 +81,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
           algorithmEngineVersion: AlgorithmEngineVersion.V3,
           complementaryCertificationId: cleaComplementaryCertificationId,
           complementaryCertificationBadgeId: cleaComplementaryCertificationBadgeId,
+          certificationCenterType: CERTIFICATION_CENTER_TYPES.SCO,
         });
         expectedEduV2Data = buildCertificateData({
           framework: Frameworks.EDU_1ER_DEGRE,
@@ -86,6 +90,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
           algorithmEngineVersion: AlgorithmEngineVersion.V2,
           complementaryCertificationId: eduComplementaryCertificationId,
           complementaryCertificationBadgeId: eduComplementaryCertificationBadgeId,
+          certificationCenterType: CERTIFICATION_CENTER_TYPES.SCO,
         });
         // NOISE
         const anotherCertificationCenterId = factory.buildCertificationCenter({
@@ -352,8 +357,9 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
     context('when the session has certifications', function () {
       it('returns the source data of every certification of the session, scored or not', async function () {
         // given
+        const certificationCenterId = factory.buildCertificationCenter({ type: CERTIFICATION_CENTER_TYPES.SCO }).id;
         const sessionId = factory.buildSession({
-          certificationCenterId: null,
+          certificationCenterId,
           certificationCenter: 'Nom du centre au moment de la session',
           finalizedAt: new Date('2026-01-02'),
           publishedAt: null,
@@ -363,12 +369,14 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
           sessionId,
           withOrgaLearner: true,
           algorithmEngineVersion: AlgorithmEngineVersion.V3,
+          certificationCenterType: CERTIFICATION_CENTER_TYPES.SCO,
         });
         const expectedEduV2Data = buildPendingCertificateData({
           framework: Frameworks.EDU_1ER_DEGRE,
           sessionId,
           withOrgaLearner: false,
           algorithmEngineVersion: AlgorithmEngineVersion.V2,
+          certificationCenterType: CERTIFICATION_CENTER_TYPES.SCO,
         });
         // NOISE
         const anotherSessionId = factory.buildSession({ finalizedAt: new Date('2026-01-02') }).id;
@@ -541,6 +549,7 @@ function buildPendingCertificateData({
   hasUserBeenAnonymised = false,
   hasLearnerBeenDeleted = false,
   certificationResultId = null,
+  certificationCenterType = null,
 }: {
   framework: Framework;
   sessionId: number;
@@ -549,6 +558,7 @@ function buildPendingCertificateData({
   hasUserBeenAnonymised?: boolean;
   hasLearnerBeenDeleted?: boolean;
   certificationResultId?: string | null;
+  certificationCenterType?: string | null;
 }) {
   const userId = factory.buildUser({ hasBeenAnonymised: hasUserBeenAnonymised }).id;
 
@@ -606,6 +616,7 @@ function buildPendingCertificateData({
       certificationCenter: 'Nom du centre au moment de la session',
       startedAt,
       framework,
+      certificationCenterType,
     },
     learnerData: expectedLearnerData,
   };
@@ -625,6 +636,7 @@ function buildCertificateData({
   hasUserBeenAnonymised = false,
   hasLearnerBeenDeleted = false,
   certificationResultId = null,
+  certificationCenterType = null,
 }: {
   framework: Framework;
   sessionId: number;
@@ -637,6 +649,7 @@ function buildCertificateData({
   hasUserBeenAnonymised?: boolean;
   hasLearnerBeenDeleted?: boolean;
   certificationResultId?: string | null;
+  certificationCenterType?: string | null;
 }) {
   const isClea = framework === Frameworks.CLEA;
   const isEdu = framework === Frameworks.EDU_1ER_DEGRE;
@@ -765,6 +778,7 @@ function buildCertificateData({
     ...assessmentResultAttributes,
     v3EduExternalJuryResult,
     competenceMarks,
+    certificationCenterType,
   };
 
   return {

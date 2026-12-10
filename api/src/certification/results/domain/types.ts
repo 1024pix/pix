@@ -7,3 +7,5 @@ export type CertificationResultStatus =
 export type AccessModality = (typeof ACCESS_MODALITIES)[keyof typeof ACCESS_MODALITIES];
 
 export const CertificationResultStatusSchema = z.enum(Object.values(CERTIFICATION_RESULT_STATUSES));
+
+export const AccessModalitySchema = z.enum(Object.values(ACCESS_MODALITIES));

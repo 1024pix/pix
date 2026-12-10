@@ -4,6 +4,7 @@ import { z } from 'zod';
 
 import type { Framework } from '../../../shared/domain/types.ts';
 import { PENDING_CERTIFICATION_RESULT_STATUS } from '../constants.ts';
+import type { AccessModality } from '../types.ts';
 import { PendingCertificationResultSchema } from './validators/PendingCertificationResult.ts';
 
 type PendingCertificationResultProps = {
@@ -24,6 +25,7 @@ type PendingCertificationResultProps = {
   certificationCenter: string;
   startedAt: Date;
   framework: Framework;
+  accessModality: AccessModality | null;
 };
 
 export class PendingCertificationResult {
@@ -45,6 +47,7 @@ export class PendingCertificationResult {
   readonly startedAt: Date;
   readonly status = PENDING_CERTIFICATION_RESULT_STATUS;
   readonly framework: Framework;
+  readonly accessModality: AccessModality | null;
 
   constructor(props: PendingCertificationResultProps) {
     this.id = props.id;
@@ -64,6 +67,7 @@ export class PendingCertificationResult {
     this.certificationCenter = props.certificationCenter;
     this.startedAt = props.startedAt;
     this.framework = props.framework;
+    this.accessModality = props.accessModality;
   }
 
   validate() {

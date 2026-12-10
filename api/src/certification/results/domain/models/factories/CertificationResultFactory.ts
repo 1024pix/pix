@@ -1,8 +1,10 @@
 import type { UUID } from 'node:crypto';
 
+import { CERTIFICATION_CENTER_TYPES } from '../../../../../shared/constants.js';
 import { AlgorithmEngineVersion } from '../../../../shared/domain/models/AlgorithmEngineVersion.js';
 import { hasCoreScope } from '../../../../shared/domain/models/Frameworks.js';
-import { FRANCE_COMPETENCES_PROFESSIONAL_START_DATE } from '../../constants.ts';
+import { ACCESS_MODALITIES, FRANCE_COMPETENCES_PROFESSIONAL_START_DATE } from '../../constants.ts';
+import type { AccessModality } from '../../types.ts';
 import type { Results } from '../NewCertificationResult.schema.ts';
 import { CertificationResult, UserCertificationResult } from '../NewCertificationResult.ts';
 import { PendingCertificationResult } from '../PendingCertificationResult.ts';
@@ -84,6 +86,7 @@ export class CertificationResultFactory {
         certificationCenter: certificationItem.certificationCenter,
         startedAt: certificationItem.startedAt,
         framework: certificationItem.framework,
+        accessModality: getAccessModality(certificationItem.certificationCenterType),
       });
       const validationError = pendingCertificationResult.validate();
       if (validationError) {
@@ -164,6 +167,7 @@ export class CertificationResultFactory {
       commentByJury: certificationItem.commentByJury,
       commentForOrganization: certificationItem.commentForOrganization,
       commentForCandidate: certificationItem.commentForCandidate,
+      accessModality: getAccessModality(certificationItem.certificationCenterType),
       results: buildResults(fullCertificationData) as Results,
     });
   }
@@ -188,4 +192,11 @@ function getFranceCompetencesMinScore({ deliveredAt, framework, algorithmEngineV
   if (deliveredAt.getTime() < FRANCE_COMPETENCES_PROFESSIONAL_START_DATE.getTime()) return null;
 
   return FRANCE_COMPETENCES_MIN_SCORE;
+}
+
+function getAccessModality(certificationCenterType: string | null): AccessModality {
+  if (certificationCenterType === CERTIFICATION_CENTER_TYPES.SCO) {
+    return ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE;
+  }
+  return ACCESS_MODALITIES.CANDIDAT_LIBRE;
 }

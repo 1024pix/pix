@@ -8,7 +8,7 @@ import { CERTIFICATION_RESULT_STATUSES } from '../../domain/constants.ts';
 import type { Results } from '../../domain/models/NewCertificationResult.schema.ts';
 import { CertificationResult, type UserCertificationResult } from '../../domain/models/NewCertificationResult.ts';
 import type { PendingCertificationResult } from '../../domain/models/PendingCertificationResult.ts';
-import type { CertificationResultStatus } from '../../domain/types.ts';
+import type { AccessModality, CertificationResultStatus } from '../../domain/types.ts';
 
 // Each Results variant only has its own fields, so TS refuses e.g. `results.pixScore`
 // on the union. The table stores them all flat: missing fields are left out (NULL).
@@ -50,6 +50,7 @@ type CertificationResultRow = ResultsColumns & {
   commentByJury: string | null;
   commentForOrganization: string | null;
   commentForCandidate: string | null;
+  accessModality: AccessModality | null;
 };
 
 type CompetenceMarkRow = { competenceId: string; level: number };
@@ -109,6 +110,7 @@ export async function savePending({
     startedAt: pendingCertificationResult.startedAt,
     status: pendingCertificationResult.status,
     framework: pendingCertificationResult.framework,
+    accessModality: pendingCertificationResult.accessModality,
     deliveredAt: null,
     franceCompetencesMinScore: null,
     commentByAutoJury: null,
@@ -288,6 +290,7 @@ function toDB({ certificationResults, userCertificationResults }: SaveParams) {
       commentByJury: certificationResult.commentByJury,
       commentForOrganization: certificationResult.commentForOrganization,
       commentForCandidate: certificationResult.commentForCandidate,
+      accessModality: certificationResult.accessModality,
       maxReachableLevel: results.maxReachableLevel ?? null,
       reachedMeshIndex: results.reachedMeshIndex ?? null,
       pixScore: results.pixScore ?? null,
@@ -358,6 +361,7 @@ function toDomain({
     commentByJury: certificationResultDTO.commentByJury,
     commentForOrganization: certificationResultDTO.commentForOrganization,
     commentForCandidate: certificationResultDTO.commentForCandidate,
+    accessModality: certificationResultDTO.accessModality,
     // The flat row can't tell TS which Results variant it holds: all columns are passed as is.
     results: {
       maxReachableLevel: certificationResultDTO.maxReachableLevel,

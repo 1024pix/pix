@@ -3,7 +3,7 @@ import type { UUID } from 'node:crypto';
 import { z } from 'zod';
 
 import type { Framework } from '../../../shared/domain/types.ts';
-import { type CertificationResultStatus } from '../types.ts';
+import { type AccessModality, type CertificationResultStatus } from '../types.ts';
 import type { Results } from './NewCertificationResult.schema.ts';
 import { PendingCertificationResult } from './PendingCertificationResult.ts';
 import { CertificationResultV1Schema } from './validators/V1CertificationResult.ts';
@@ -41,6 +41,7 @@ type CertificationResultProps = {
   commentByJury: string | null;
   commentForOrganization: string | null;
   commentForCandidate: string | null;
+  accessModality: AccessModality | null;
   results: Results;
 };
 export class CertificationResult {
@@ -68,6 +69,7 @@ export class CertificationResult {
   readonly commentByJury: string | null;
   readonly commentForOrganization: string | null;
   readonly commentForCandidate: string | null;
+  readonly accessModality: AccessModality | null;
   readonly results: Results;
 
   constructor(props: CertificationResultProps) {
@@ -95,6 +97,7 @@ export class CertificationResult {
     this.commentByJury = props.commentByJury;
     this.commentForOrganization = props.commentForOrganization;
     this.commentForCandidate = props.commentForCandidate;
+    this.accessModality = props.accessModality;
     this.results = props.results;
   }
 
@@ -123,6 +126,7 @@ export class CertificationResult {
       certificationCenter: this.certificationCenter,
       startedAt: this.startedAt,
       framework: this.framework,
+      accessModality: this.accessModality,
     });
   }
 

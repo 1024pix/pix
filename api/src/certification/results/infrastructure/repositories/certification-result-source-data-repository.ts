@@ -78,9 +78,11 @@ async function findPendingSourceData(applyFilter: QueryFilter): Promise<PendingC
       startedAt: 'certification-courses.createdAt',
       framework: 'certification-courses.framework',
       certificationResultId: 'user_certification_results.certificationResultId',
+      certificationCenterType: 'certification-centers.type',
     })
     .from('certification-courses')
     .join('sessions', 'sessions.id', 'certification-courses.sessionId')
+    .leftJoin('certification-centers', 'certification-centers.id', 'sessions.certificationCenterId')
     .leftJoin(
       'user_certification_results',
       'user_certification_results.certificationCourseId',
@@ -204,6 +206,7 @@ async function findCertificationData(applyFilter: QueryFilter): Promise<Certific
           ORDER BY "competence-marks"."competenceId" asc
         )`),
       certificationResultId: 'user_certification_results.certificationResultId',
+      certificationCenterType: 'certification-centers.type',
     })
     .where('certification-courses.isPublished', true)
     .from('certification-courses')
@@ -212,6 +215,7 @@ async function findCertificationData(applyFilter: QueryFilter): Promise<Certific
     .leftJoin('organization-learners', 'organization-learners.id', 'certification-candidates.organizationLearnerId')
     .leftJoin('users', 'users.id', 'certification-courses.userId')
     .join('sessions', 'sessions.id', 'certification-courses.sessionId')
+    .leftJoin('certification-centers', 'certification-centers.id', 'sessions.certificationCenterId')
     .join(
       'certification-courses-last-assessment-results',
       'certification-courses.id',
@@ -231,6 +235,7 @@ async function findCertificationData(applyFilter: QueryFilter): Promise<Certific
     .groupBy(
       'certification-courses.id',
       'sessions.id',
+      'certification-centers.id',
       'assessment-results.id',
       'certification-candidates.id',
       'certification_versions.id',

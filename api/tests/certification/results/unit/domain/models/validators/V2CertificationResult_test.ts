@@ -1,5 +1,6 @@
 import { expect } from 'chai';
 
+import { ACCESS_MODALITIES } from '../../../../../../../src/certification/results/domain/constants.ts';
 import {
   CertificationResultV2Schema,
   V2CleaResultsSchema,
@@ -157,6 +158,7 @@ describe('Certification | Results | Unit | Domain | Models | Validators | V2Cert
         commentByJury: null,
         commentForOrganization: null,
         commentForCandidate: null,
+        accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
       };
     });
 

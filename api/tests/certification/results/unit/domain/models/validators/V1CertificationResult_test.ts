@@ -1,5 +1,6 @@
 import { expect } from 'chai';
 
+import { ACCESS_MODALITIES } from '../../../../../../../src/certification/results/domain/constants.ts';
 import { CertificationResultV1Schema } from '../../../../../../../src/certification/results/domain/models/validators/V1CertificationResult.ts';
 import { AlgorithmEngineVersion } from '../../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../../src/certification/shared/domain/models/Frameworks.js';
@@ -34,6 +35,7 @@ describe('Certification | Results | Unit | Domain | Models | Validators | V1Cert
         commentByJury: null,
         commentForOrganization: null,
         commentForCandidate: null,
+        accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
         results: {
           pixScore: 256,
           competenceMarks: [{ competenceId: 'competenceABC123', level: 3 }],

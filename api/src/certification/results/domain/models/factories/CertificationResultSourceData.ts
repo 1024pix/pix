@@ -33,6 +33,7 @@ export type CertificationDataProps = {
   commentForCandidate: string | null;
   competenceMarks: Array<CompetenceMarkDataProps>;
   certificationResultId: UUID | null;
+  certificationCenterType: string | null;
 };
 type CompetenceMarkDataProps = {
   level: number;
@@ -87,6 +88,7 @@ export type PendingCertificationDataProps = {
   startedAt: Date;
   framework: Framework;
   certificationResultId: UUID | null;
+  certificationCenterType: string | null;
 };
 
 export type PendingCertificationResultSourceData = {

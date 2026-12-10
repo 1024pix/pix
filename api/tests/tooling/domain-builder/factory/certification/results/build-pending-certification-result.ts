@@ -1,3 +1,4 @@
+import { ACCESS_MODALITIES } from '../../../../../../src/certification/results/domain/constants.ts';
 import { PendingCertificationResult } from '../../../../../../src/certification/results/domain/models/PendingCertificationResult.ts';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
@@ -20,6 +21,7 @@ export function buildPendingCertificationResult({
   certificationCenter = 'Centre certification FOO',
   startedAt = new Date('2026-11-01'),
   framework = Frameworks.CORE,
+  accessModality = ACCESS_MODALITIES.CANDIDAT_LIBRE,
 }: Partial<ConstructorParameters<typeof PendingCertificationResult>[0]> = {}) {
   return new PendingCertificationResult({
     id,
@@ -39,5 +41,6 @@ export function buildPendingCertificationResult({
     certificationCenter,
     startedAt,
     framework,
+    accessModality,
   });
 }

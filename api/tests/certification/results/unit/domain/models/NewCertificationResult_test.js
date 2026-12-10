@@ -1,5 +1,6 @@
 import { expect } from 'chai';
 
+import { ACCESS_MODALITIES } from '../../../../../../src/certification/results/domain/constants.ts';
 import { CertificationResult } from '../../../../../../src/certification/results/domain/models/NewCertificationResult.ts';
 import { PendingCertificationResult } from '../../../../../../src/certification/results/domain/models/PendingCertificationResult.ts';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
@@ -30,6 +31,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         framework: Frameworks.CORE,
         status: 'validated',
         pixScore: 512,
+        accessModality: ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE,
       });
 
       // when
@@ -55,6 +57,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
           certificationCenter: 'Centre',
           startedAt: new Date('2025-12-30'),
           framework: Frameworks.CORE,
+          accessModality: ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE,
         }),
       );
     });
@@ -87,6 +90,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
           commentByJury: 'commentByJury',
           commentForOrganization: 'commentForOrganization',
           commentForCandidate: 'commentForCandidate',
+          accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
         };
       });
 
@@ -290,6 +294,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
           commentByJury: 'commentByJury',
           commentForOrganization: 'commentForOrganization',
           commentForCandidate: 'commentForCandidate',
+          accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
         };
       });
 
@@ -473,6 +478,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
           commentForOrganization: null,
           commentForCandidate: null,
           franceCompetencesMinScore: null,
+          accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
         };
       });
 

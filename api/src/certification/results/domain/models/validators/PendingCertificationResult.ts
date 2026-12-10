@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { AlgorithmEngineVersion } from '../../../../shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../shared/domain/models/Frameworks.js';
 import { PENDING_CERTIFICATION_RESULT_STATUS } from '../../constants.ts';
+import { AccessModalitySchema } from '../../types.ts';
 
 export const PendingCertificationResultSchema = z.strictObject({
   id: z.string().uuid(),
@@ -26,4 +27,5 @@ export const PendingCertificationResultSchema = z.strictObject({
   startedAt: z.date(),
   status: z.literal(PENDING_CERTIFICATION_RESULT_STATUS),
   framework: z.enum(Object.values(Frameworks)),
+  accessModality: AccessModalitySchema,
 });

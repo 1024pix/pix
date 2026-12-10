@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { AlgorithmEngineVersion } from '../../../../shared/domain/models/AlgorithmEngineVersion.js';
 import { MAX_LEVEL } from '../../constants.ts';
-import { CertificationResultStatusSchema } from '../../types.ts';
+import { AccessModalitySchema, CertificationResultStatusSchema } from '../../types.ts';
 
 export const BaseSchema = z.strictObject({
   id: z.string().uuid(),
@@ -33,6 +33,7 @@ export const BaseSchema = z.strictObject({
   commentByJury: z.string().nullable(),
   commentForOrganization: z.string().nullable(),
   commentForCandidate: z.string().nullable(),
+  accessModality: AccessModalitySchema,
 });
 
 export const CompetenceMarkSchema = z.strictObject({

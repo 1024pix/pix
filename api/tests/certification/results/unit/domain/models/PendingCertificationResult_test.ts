@@ -1,6 +1,9 @@
 import { expect } from 'chai';
 
-import { PENDING_CERTIFICATION_RESULT_STATUS } from '../../../../../../src/certification/results/domain/constants.ts';
+import {
+  ACCESS_MODALITIES,
+  PENDING_CERTIFICATION_RESULT_STATUS,
+} from '../../../../../../src/certification/results/domain/constants.ts';
 import { PendingCertificationResult } from '../../../../../../src/certification/results/domain/models/PendingCertificationResult.ts';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
@@ -28,6 +31,7 @@ describe('Certification | Results | Unit | Domain | Models | PendingCertificatio
         certificationCenter: 'Centre de certification',
         startedAt: new Date('2025-12-30'),
         framework: Frameworks.CORE,
+        accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
       };
     });
 
@@ -63,6 +67,34 @@ describe('Certification | Results | Unit | Domain | Models | PendingCertificatio
         // then
         expect(error).to.equal(null);
       });
+    });
+
+    Object.values(ACCESS_MODALITIES).forEach((accessModality) => {
+      it(`returns null for accessModality "${accessModality}"`, function () {
+        // given
+        const pendingCertificationResult = new PendingCertificationResult({ ...validProps, accessModality });
+
+        // when
+        const error = pendingCertificationResult.validate();
+
+        // then
+        expect(error).to.equal(null);
+      });
+    });
+
+    it('returns an error for an unknown accessModality', function () {
+      // given
+      const pendingCertificationResult = new PendingCertificationResult({
+        ...validProps,
+        // @ts-expect-error: invalid on purpose
+        accessModality: 'UNKNOWN',
+      });
+
+      // when
+      const error = pendingCertificationResult.validate();
+
+      // then
+      expect(error).to.contain('accessModality');
     });
 
     it('returns null when nullable fields are null', function () {
@@ -128,7 +160,7 @@ describe('Certification | Results | Unit | Domain | Models | PendingCertificatio
       expect(error).to.contain('id');
     });
 
-    ['verificationCode', 'certificationCenter', 'startedAt'].forEach((field) => {
+    ['verificationCode', 'certificationCenter', 'startedAt', 'accessModality'].forEach((field) => {
       it(`returns an error for a missing "${field}"`, function () {
         // given
         const pendingCertificationResult = new PendingCertificationResult({ ...validProps, [field]: null });
