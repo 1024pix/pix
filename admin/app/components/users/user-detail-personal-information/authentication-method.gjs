@@ -38,17 +38,11 @@ export default class AuthenticationMethod extends Component {
   }
 
   get hasEmailAuthenticationMethod() {
-    return (
-      this.args.user.email &&
-      this.authenticationMethods.some((authenticationMethod) => authenticationMethod.identityProvider === 'PIX')
-    );
+    return this.args.user.email && this.hasPixAuthenticationMethod;
   }
 
   get hasUsernameAuthenticationMethod() {
-    return (
-      this.args.user.username &&
-      this.authenticationMethods.some((authenticationMethod) => authenticationMethod.identityProvider === 'PIX')
-    );
+    return this.args.user.username && this.hasPixAuthenticationMethod;
   }
 
   get hasGarAuthenticationMethod() {
