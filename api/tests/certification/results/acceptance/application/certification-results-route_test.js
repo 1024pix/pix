@@ -13,7 +13,6 @@ import { featureToggles } from '../../../../../src/shared/infrastructure/feature
 import { databaseBuilder } from '../../../../tooling/databases.js';
 import { getServer } from '../../../../tooling/server/shared-server.js';
 import { generateAuthenticatedUserRequestHeaders } from '../../../../tooling/test-utils/http-server.js';
-import { useFeatureToggle } from '../../../../tooling/test-utils/use-feature-toggle.js';
 
 describe('Certification | Results | Acceptance | Application | Routes | certification results', function () {
   describe('GET /api/sessions/{sessionId}/certified-clea-candidate-data', function () {
@@ -67,122 +66,55 @@ describe('Certification | Results | Acceptance | Application | Routes | certific
 
   describe('GET /api/sessions/download-results/{token}', function () {
     context('when a valid token is given', function () {
-      context('FT readNewCertificationResults disabled', function () {
-        beforeEach(async function () {
-          await useFeatureToggle('readNewCertificationResults', false);
+      it('should return 200 HTTP status code with the csv', async function () {
+        // given
+        const server = await getServer();
+        const resultRecipientEmail = 'lepatron@example.net';
+        const sessionId = databaseBuilder.factory.buildSession({
+          date: '2020-01-01',
+          time: '12:00:00',
+          publishedAt: new Date(),
+          version: AlgorithmEngineVersion.V3,
+        }).id;
+        databaseBuilder.factory.learningContent.buildCompetence({
+          id: 'competenceABC123',
+          index: '1.1',
+          origin: 'Pix',
         });
-
-        it('should return 200 HTTP status code', async function () {
-          // given
-          const server = await getServer();
-
-          const sessionId = buildLegacySessionResults();
-
-          const token = CertificationResultsLinkByEmailToken.generate({
-            sessionId,
-            resultRecipientEmail: 'recipientEmail@example.net',
-            daysBeforeExpiration: 30,
-          });
-
-          const request = {
-            method: 'GET',
-            url: `/api/sessions/download-results/${token}`,
-            payload: {},
-          };
-
-          await databaseBuilder.commit();
-
-          // when
-          const response = await server.inject(request);
-
-          // then
-          expect(response.statusCode).to.equal(200);
+        databaseBuilder.factory.learningContent.buildCompetence({
+          id: 'competenceDEF456',
+          index: '2.2',
+          origin: 'Pix',
         });
-      });
+        buildCertificationResult(1, Frameworks.CORE, sessionId, resultRecipientEmail);
+        buildCertificationResult(4, Frameworks.CLEA, sessionId, resultRecipientEmail);
+        buildCertificationResult(5, Frameworks.DROIT, sessionId, resultRecipientEmail);
+        await databaseBuilder.commit();
 
-      context('FT readNewCertificationResults enabled and session is not V3', function () {
-        beforeEach(async function () {
-          await featureToggles.set('readNewCertificationResults', true);
+        const token = CertificationResultsLinkByEmailToken.generate({
+          sessionId,
+          resultRecipientEmail,
+          daysBeforeExpiration: 30,
         });
+        const request = {
+          method: 'GET',
+          url: `/api/sessions/download-results/${token}`,
+          payload: {},
+        };
 
-        it('should return the csv built from legacy data', async function () {
-          // given
-          const server = await getServer();
-          const sessionId = buildLegacySessionResults({ version: AlgorithmEngineVersion.V2, publishedAt: new Date() });
-          const token = CertificationResultsLinkByEmailToken.generate({
-            sessionId,
-            resultRecipientEmail: 'recipientEmail@example.net',
-            daysBeforeExpiration: 30,
-          });
-          await databaseBuilder.commit();
+        // when
+        const response = await server.inject(request);
 
-          // when
-          const response = await server.inject({
-            method: 'GET',
-            url: `/api/sessions/download-results/${token}`,
-            payload: {},
-          });
-
-          // then
-          expect(response.statusCode).to.equal(200);
-        });
-      });
-
-      context('FT readNewCertificationResults enabled', function () {
-        beforeEach(async function () {
-          await useFeatureToggle('readNewCertificationResults', true);
-        });
-
-        it('should return 200 HTTP status code with the csv', async function () {
-          // given
-          const server = await getServer();
-          const resultRecipientEmail = 'lepatron@example.net';
-          const sessionId = databaseBuilder.factory.buildSession({
-            date: '2020-01-01',
-            time: '12:00:00',
-            publishedAt: new Date(),
-            version: AlgorithmEngineVersion.V3,
-          }).id;
-          databaseBuilder.factory.learningContent.buildCompetence({
-            id: 'competenceABC123',
-            index: '1.1',
-            origin: 'Pix',
-          });
-          databaseBuilder.factory.learningContent.buildCompetence({
-            id: 'competenceDEF456',
-            index: '2.2',
-            origin: 'Pix',
-          });
-          buildCertificationResult(1, Frameworks.CORE, sessionId, resultRecipientEmail);
-          buildCertificationResult(4, Frameworks.CLEA, sessionId, resultRecipientEmail);
-          buildCertificationResult(5, Frameworks.DROIT, sessionId, resultRecipientEmail);
-          await databaseBuilder.commit();
-
-          const token = CertificationResultsLinkByEmailToken.generate({
-            sessionId,
-            resultRecipientEmail,
-            daysBeforeExpiration: 30,
-          });
-          const request = {
-            method: 'GET',
-            url: `/api/sessions/download-results/${token}`,
-            payload: {},
-          };
-
-          // when
-          const response = await server.inject(request);
-
-          // then
-          expect(response.statusCode).to.equal(200);
-          expect(response.headers['content-disposition']).to.equal(
-            `attachment; filename=20200101_1200_resultats_session_${sessionId}.csv`,
-          );
-          expect(response.result).to.deep
-            .equal(`\uFEFF"Numéro de certification";"Prénom";"Nom";"Date de naissance";"Lieu de naissance";"Identifiant Externe";"Type de certification";"Statut";"Certification CléA";"Niveau";"Score en Pix";"1.1";"1.2";"1.3";"2.1";"2.2";"2.3";"2.4";"3.1";"3.2";"3.3";"3.4";"4.1";"4.2";"4.3";"5.1";"5.2";"Commentaire jury pour l’organisation";"Session";"Centre de certification";"Date de passage de la certification"
+        // then
+        expect(response.statusCode).to.equal(200);
+        expect(response.headers['content-disposition']).to.equal(
+          `attachment; filename=20200101_1200_resultats_session_${sessionId}.csv`,
+        );
+        expect(response.result).to.deep
+          .equal(`\uFEFF"Numéro de certification";"Prénom";"Nom";"Date de naissance";"Lieu de naissance";"Identifiant Externe";"Type de certification";"Statut";"Certification CléA";"Niveau";"Score en Pix";"1.1";"1.2";"1.3";"2.1";"2.2";"2.3";"2.4";"3.1";"3.2";"3.3";"3.4";"4.1";"4.2";"4.3";"5.1";"5.2";"Commentaire jury pour l’organisation";"Session";"Centre de certification";"Date de passage de la certification"
 "1";"firstName 1";"lastName 1";"01/01/1990";"birthplace 1";"externalId 1";"Pix";"Non obtenue";"Non passée";"-";"0";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"commentForOrganization 1";"100000";"certificationCenter 1";"02/02/2026"
 "4";"firstName 4";"lastName 4";"01/01/1990";"birthplace 4";"externalId 4";"CléA Numérique by Pix";"Non obtenue";"Non obtenue";"-";"0";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"commentForOrganization 4";"100000";"certificationCenter 4";"02/02/2026"
 "5";"firstName 5";"lastName 5";"01/01/1990";"birthplace 5";"externalId 5";"Pix+ Droit";"Non obtenue";"Non passée";"-";"0";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"commentForOrganization 5";"100000";"certificationCenter 5";"02/02/2026"`);
-        });
       });
     });
   });

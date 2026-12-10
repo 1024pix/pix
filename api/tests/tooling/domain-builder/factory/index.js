@@ -209,7 +209,6 @@ import { buildCertificateSummary } from './certification/results/build-certifica
 import { buildLearner } from './certification/results/build-learner.ts';
 import { buildNewCertificationResult } from './certification/results/build-new-certification-result.js';
 import { buildPendingCertificationResult } from './certification/results/build-pending-certification-result.ts';
-import { buildResultRecipient } from './certification/results/build-result-recipient.js';
 import { buildSession as buildSessionForResults } from './certification/results/build-session.js';
 import { sessionAuthorizationBuilder as sessionAuthorizationBuilderForResults } from './certification/results/build-session-authorization.js';
 import { buildSessionForResultsSharing } from './certification/results/build-session-for-results-sharing.js';
@@ -327,7 +326,6 @@ const certification = {
     buildCertificate,
     buildSession: buildSessionForResults,
     buildCertificateSummary,
-    buildResultRecipient,
     buildSessionForResultsSharing,
     buildNewCertificationResult,
     buildPendingCertificationResult,

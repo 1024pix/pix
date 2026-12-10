@@ -15,7 +15,6 @@ import * as cleaCertifiedCandidateRepository from '../../infrastructure/reposito
 import * as competenceTreeRepository from '../../infrastructure/repositories/competence-tree-repository.js';
 import * as newCertificationResultRepository from '../../infrastructure/repositories/new-certification-result-repository.ts';
 import * as parcoursupCertificationResultRepository from '../../infrastructure/repositories/parcoursup-certification-result-repository.js';
-import * as resultRecipientRepository from '../../infrastructure/repositories/result-recipient-repository.js';
 import * as scoCertificationCandidateRepository from '../../infrastructure/repositories/sco-certification-candidate-repository.js';
 import * as sessionForResultsSharingRepository from '../../infrastructure/repositories/session-for-results-sharing-repository.js';
 import { getSessionCertificationResultsCsv } from '../../infrastructure/utils/csv/certification-results/get-session-certification-results-csv.js';
@@ -56,7 +55,6 @@ import { updateEduV3ExternalJuryResult } from './update-edu-v3-external-jury-res
  * @typedef {certificationReportRepository} CertificationReportRepository
  * @typedef {cleaCertifiedCandidateRepository} CleaCertifiedCandidateRepository
  * @typedef {sessionEnrolmentRepository} SessionEnrolmentRepository
- * @typedef {resultRecipientRepository} resultRecipientRepository
  * @typedef {certificationLivretScolaireRepository} CertificationLivretScolaireRepository
  * @typedef {competenceTreeRepository} CompetenceTreeRepository
  * @typedef {certificateSummaryRepository} CertificateSummaryRepository
@@ -78,7 +76,6 @@ const dependencies = {
   certificationReportRepository,
   cleaCertifiedCandidateRepository,
   sessionEnrolmentRepository,
-  resultRecipientRepository,
   sessionAuthorizationAdapter,
   organizationLearnerAdapter,
   sessionForResultsSharingRepository,

@@ -38,19 +38,6 @@ async function getSessionResultsByRecipientEmail(request, h) {
   const token = request.params.token;
   const { resultRecipientEmail, sessionId } = CertificationResultsLinkByEmailToken.decode(token);
 
-  if (!(await shouldReadNewCertificationResults(sessionId))) {
-    const csvResult = await usecases.getSessionCertificationResultsCsv({
-      sessionId,
-      resultRecipientEmail,
-      i18n,
-    });
-
-    return h
-      .response(csvResult.content)
-      .header('Content-Type', 'text/csv;charset=utf-8')
-      .header('Content-Disposition', `attachment; filename=${csvResult.filename}`);
-  }
-
   const { certificationResults, sessionInfo } = await usecases.getSessionResultsForRecipient({
     sessionId,
     resultRecipientEmail,
