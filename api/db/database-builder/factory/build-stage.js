@@ -8,7 +8,7 @@ function buildStage({
   message = 'Courage !',
   title = 'Encouragement, il en a bien besoin',
   level = null,
-  threshold = 10,
+  threshold = level === null ? 10 : null,
   isFirstSkill = false,
   targetProfileId,
   prescriberTitle = null,
