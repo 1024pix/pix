@@ -38,6 +38,9 @@ const createWorkerPgBoss = (isTestOnly) =>
     max: config.pgBoss.workerConnexionPoolMaxSize,
     persistWarnings: config.pgBoss.persistWarnings,
     persistQueueStats: config.pgBoss.persistQueueStats,
+    superviseIntervalSeconds: config.pgBoss.superviseIntervalSeconds,
+    monitorIntervalSeconds: config.pgBoss.monitorIntervalSeconds,
+    queueCacheIntervalSeconds: config.pgBoss.queueCacheIntervalSeconds,
     maintenanceIntervalSeconds: config.pgBoss.maintenanceIntervalSeconds,
     warningRetentionDays: 30,
     useListenNotify: config.pgBoss.useListenNotify && !isTestOnly,
@@ -284,9 +287,11 @@ export class JobClient {
 
     const jobHandler = new handlerClass();
 
-    const { localConcurrency } = jobHandler;
+    const options = { localConcurrency: jobHandler.localConcurrency, includeMetadata: true };
+    const burstWhenReadyExceeds = config.pgBoss.burstWhenReadyExceeds;
+    if (burstWhenReadyExceeds) options.burstWhenReadyExceeds = burstWhenReadyExceeds;
 
-    await this.#pgBoss.work(name, { localConcurrency, includeMetadata: true }, async ([job]) => {
+    await this.#pgBoss.work(name, options, async ([job]) => {
       const context = {
         ...this.#initLogContext(name, jobHandler.team, job),
         openTelemetryContext: this.#initOpenTelemetryContext(job),

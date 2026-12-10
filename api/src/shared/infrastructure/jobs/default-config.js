@@ -52,3 +52,11 @@ export const JobExpireIn = Object.freeze({
    */
   THREE_HOURS: 3 * 3600,
 });
+
+/**
+ * Number of concurrent jobs which can be processed at the same time in the queue.
+ */
+export const JobConcurrency = Object.freeze({
+  HIGH: 10,
+  LOW: 1,
+});
