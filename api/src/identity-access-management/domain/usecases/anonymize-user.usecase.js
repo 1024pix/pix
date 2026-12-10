@@ -47,10 +47,10 @@ export const anonymizeUser = withTransaction(async function ({
 async function _anonymizeUser(userRepository, { user, updatedByUserId }) {
   const anonymizedUser = user.anonymize(updatedByUserId).mapToDatabaseDto();
 
-  await userRepository.updateUserDetailsForAdministration(
-    { id: user.id, userAttributes: anonymizedUser },
-    { preventUpdatedAt: true },
-  );
+  // TODO: remove `lastTermsOfServiceValidatedAt: null` when the users.lastTermsOfServiceValidatedAt DB column is dropped.
+  const userAttributes = { ...anonymizedUser, lastTermsOfServiceValidatedAt: null };
+
+  await userRepository.updateUserDetailsForAdministration({ id: user.id, userAttributes }, { preventUpdatedAt: true });
 }
 
 async function _anonymizeLastApplicationConnection(lastUserApplicationConnectionsRepository, { userId }) {
