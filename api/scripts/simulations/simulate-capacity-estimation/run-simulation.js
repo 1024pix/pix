@@ -1,4 +1,6 @@
 import { buildAnalysisKeys } from '../analyse-capacity-estimation/analysis-run.js';
+import { recordStepInCampaignSafely } from '../shared/campaign-store.js';
+import { toSimulationStep } from '../shared/campaigns.js';
 import { createBatchRecordsGenerator } from './batch-records.js';
 import { resolveCapacityGrid } from './capacity-grid.js';
 import { assertValidCellConfigurations, expandGrid, parseSimulationPlan } from './configuration.js';
@@ -57,6 +59,20 @@ async function loadReusedRuns({ storage, reusedSimulationIds, current, logger })
   return reusedRuns;
 }
 
+// the final manifest is read back from the bucket (completed or interrupted); never hides the result of the run
+async function recordFinalStepInCampaign({ storage, now, campaignId, simulationId, logger }) {
+  if (!campaignId) {
+    return;
+  }
+  const finalManifest = await storage.readJson({ key: buildRunKeys(simulationId).manifest }).catch((readError) => {
+    logger.warn({ err: readError }, `Manifeste de ${simulationId} illisible : campagne ${campaignId} non mise à jour`);
+    return null;
+  });
+  if (finalManifest) {
+    await recordStepInCampaignSafely({ storage, now, campaignId, step: toSimulationStep(finalManifest), logger });
+  }
+}
+
 /**
  * Simulation run of family 1, from the plan on the bucket to the completed manifest. The effects are injected,
  * so that the whole sequence (plan, bank, cells to complete, resumption) is tested without database nor bucket.
@@ -73,6 +89,7 @@ async function loadReusedRuns({ storage, reusedSimulationIds, current, logger })
  * @param {Record<string, string|undefined>} params.environment - reads the deployed commit
  * @param {() => Promise<void>} params.publishReport - rebuilds the report of the runs, never throws
  * @param {object} params.logger
+ * @param {string|null} [params.campaignId] - campaign the run is a step of: recorded in it when it starts and ends
  * @returns {Promise<object>} the completed manifest
  */
 export async function runSimulation({
@@ -86,6 +103,7 @@ export async function runSimulation({
   environment,
   publishReport,
   logger,
+  campaignId = null,
 }) {
   assertKindMatchesSmokeTest(options);
   const reusedSimulationIds = parseReusedSimulationIds(options.reuseSimulationIds);
@@ -168,6 +186,7 @@ export async function runSimulation({
         capacityFromBank,
         reusedSimulationIds,
         reusedPassations,
+        campaignId,
       },
       plan,
       bankEntries,
@@ -177,6 +196,15 @@ export async function runSimulation({
   logger.info(
     `Lancement ${manifest.simulationId} (${options.kind}) : ${cells.length} cellules simulées, ${numberOfReusedCells} réutilisées, passations ${range.from} à ${range.to}, ${batches.length} lots`,
   );
+
+  const runCampaignId = manifest.links?.campaignId ?? null;
+  await recordStepInCampaignSafely({
+    storage,
+    now,
+    campaignId: runCampaignId,
+    step: toSimulationStep(manifest),
+    logger,
+  });
 
   const startedAtMilliseconds = measureMilliseconds();
   try {
@@ -207,6 +235,13 @@ export async function runSimulation({
       },
     });
   } finally {
+    await recordFinalStepInCampaign({
+      storage,
+      now,
+      campaignId: runCampaignId,
+      simulationId: manifest.simulationId,
+      logger,
+    });
     await publishReport();
   }
 }

@@ -74,7 +74,7 @@ export async function* readRunPassations({ storage, simulationIds, manifests = [
 
 /**
  * Starts an analysis run: new UUID and in-progress manifest on the bucket.
- * @param {{ storage: object, now: () => string, generateId: () => string, stage: string, simulationIds: string[], referenceAnalysisId?: string|null, thresholds: object }} params
+ * @param {{ storage: object, now: () => string, generateId: () => string, stage: string, simulationIds: string[], referenceAnalysisId?: string|null, campaignId?: string|null, thresholds: object }} params
  * @returns {Promise<object>} the in-progress manifest
  */
 export async function startAnalysisRun({
@@ -84,6 +84,7 @@ export async function startAnalysisRun({
   stage,
   simulationIds,
   referenceAnalysisId = null,
+  campaignId = null,
   thresholds,
 }) {
   const manifest = buildAnalysisManifest({
@@ -91,6 +92,7 @@ export async function startAnalysisRun({
     stage,
     simulationIds,
     referenceAnalysisId,
+    campaignId,
     thresholds,
     startedAt: now(),
   });

@@ -46,7 +46,7 @@ describe('Unit | Scripts | Simulations | shared | manifests', function () {
         deployedCommit: null,
         versionConfiguration: { maximumAssessmentLength: 32 },
         parameters: { from: 0, to: 200, numberOfCells: 290, batchSize: 100, capacityFromBank: null },
-        links: { fromAnalysisId: 'ana-1', reusedSimulationIds: [], reusedPassations: [] },
+        links: { fromAnalysisId: 'ana-1', reusedSimulationIds: [], reusedPassations: [], campaignId: null },
         outputs: { numberOfPassations: 0, files: [] },
       });
     });
@@ -70,6 +70,7 @@ describe('Unit | Scripts | Simulations | shared | manifests', function () {
         fromAnalysisId: null,
         reusedSimulationIds: ['sim-old'],
         reusedPassations,
+        campaignId: null,
       });
       expect(manifest.links.reusedPassations[0].cellKeys).not.to.equal(reusedPassations[0].cellKeys);
     });
@@ -95,7 +96,7 @@ describe('Unit | Scripts | Simulations | shared | manifests', function () {
         status: 'en-cours',
         startedAt: '2026-12-01T12:00:00.000Z',
         endedAt: null,
-        links: { simulationIds: ['sim-1', 'sim-2'], referenceAnalysisId: null },
+        links: { simulationIds: ['sim-1', 'sim-2'], referenceAnalysisId: null, campaignId: null },
         thresholds: { bias: 0.25 },
         outputs: { files: [], summary: null },
       });
@@ -127,6 +128,7 @@ describe('Unit | Scripts | Simulations | shared | manifests', function () {
         fromAnalysisId: 'ana-1',
         reusedSimulationIds: [],
         reusedPassations: [],
+        campaignId: null,
       });
       expect(manifest.status).to.equal('en-cours');
       expect(manifest.outputs.files).to.be.empty;
