@@ -327,24 +327,18 @@
       "JURY_COMMENT_FOR_ORGANIZATION": "Commentaar van de jury voor de organisatie",
       "LASTNAME": "Naam",
       "REACHED_LEVEL": "Niveau",
-      "REGISTRATION_STATUS": "Status bij beschrijving",
       "SCORE": "Score in Pix",
       "SESSION_ID": "Sessie",
-      "SKILL_LABEL": "{skillIndex}",
       "STATUS": "Status"
     },
     "values": {
       "CERTIFICATION_CANCELLED": "Geannuleerd",
-      "CERTIFICATION_IN_ERROR": "Fout",
       "CERTIFICATION_REJECTED": "Niet behaald",
-      "CERTIFICATION_STARTED": "Gestart",
       "CERTIFICATION_VALIDATED": "Goedgekeurd",
       "COMPLEMENTARY_CERTIFICATION_CANCELLED": "Geannuleerd",
-      "COMPLEMENTARY_CERTIFICATION_IN_ERROR": "Fout",
       "COMPLEMENTARY_CERTIFICATION_NOT_DONE": "Niet afgelegd",
       "COMPLEMENTARY_CERTIFICATION_REJECTED": "Niet behaald",
       "COMPLEMENTARY_CERTIFICATION_VALIDATED": "Goedgekeurd",
-      "REJECTED_AUTOMATICALLY_COMMENT": "De kandidaat heeft meer dan 50% van de gestelde vragen fout beantwoord, waardoor zijn hele certificering ongeldig werd verklaard en hij dus een score van 0 pix behaalde",
       "meshLevels": {
         "CLEA": {
           "0": ".",

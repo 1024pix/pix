@@ -331,24 +331,18 @@
       "JURY_COMMENT_FOR_ORGANIZATION": "Kommentar Jury für die Organisation",
       "LASTNAME": "Name",
       "REACHED_LEVEL": "Niveau",
-      "REGISTRATION_STATUS": "Status bei der Anmeldung",
       "SCORE": "Pix-Punktzahl",
       "SESSION_ID": "Sitzung",
-      "SKILL_LABEL": "{skillIndex}",
       "STATUS": "Status"
     },
     "values": {
       "CERTIFICATION_CANCELLED": "Abgesagt",
-      "CERTIFICATION_IN_ERROR": "In Fehler",
       "CERTIFICATION_REJECTED": "Abgelehnt",
-      "CERTIFICATION_STARTED": "Gestartet",
       "CERTIFICATION_VALIDATED": "Freigegeben",
       "COMPLEMENTARY_CERTIFICATION_CANCELLED": "Abgesagt",
-      "COMPLEMENTARY_CERTIFICATION_IN_ERROR": "In Fehler",
       "COMPLEMENTARY_CERTIFICATION_NOT_DONE": "Nicht bestanden",
       "COMPLEMENTARY_CERTIFICATION_REJECTED": "Abgelehnt",
       "COMPLEMENTARY_CERTIFICATION_VALIDATED": "Freigegeben",
-      "REJECTED_AUTOMATICALLY_COMMENT": "Der Kandidat hat mehr als 50% der gestellten Fragen falsch beantwortet. Dies machte die gesamte Zertifizierung ungültig und führte daher zu einer Punktzahl von 0 Pixeln.",
       "meshLevels": {
         "CLEA": {
           "0": "-",

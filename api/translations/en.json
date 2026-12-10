@@ -452,24 +452,18 @@
       "JURY_COMMENT_FOR_ORGANIZATION": "Examining body’s comment for the organisation",
       "LASTNAME": "Last name",
       "REACHED_LEVEL": "Level",
-      "REGISTRATION_STATUS": "Status at registration",
       "SCORE": "Pix score",
       "SESSION_ID": "Session",
-      "SKILL_LABEL": "{skillIndex}",
       "STATUS": "Status"
     },
     "values": {
       "CERTIFICATION_CANCELLED": "Cancelled",
-      "CERTIFICATION_IN_ERROR": "In error",
       "CERTIFICATION_REJECTED": "Rejected",
-      "CERTIFICATION_STARTED": "Started",
       "CERTIFICATION_VALIDATED": "Validated",
       "COMPLEMENTARY_CERTIFICATION_CANCELLED": "Cancelled",
-      "COMPLEMENTARY_CERTIFICATION_IN_ERROR": "In error",
       "COMPLEMENTARY_CERTIFICATION_NOT_DONE": "Not taken",
       "COMPLEMENTARY_CERTIFICATION_REJECTED": "Rejected",
       "COMPLEMENTARY_CERTIFICATION_VALIDATED": "Validated",
-      "REJECTED_AUTOMATICALLY_COMMENT": "The candidate did not answer correctly to more than 50% of the questions asked, this invalidated his entire certification, and therefore resulted in a score of 0 pix",
       "meshLevels": {
         "CLEA": {
           "0": "-",

@@ -883,25 +883,19 @@
       "JURY_COMMENT_FOR_ORGANIZATION": "Commentaire jury pour l’organisation",
       "LASTNAME": "Nom",
       "REACHED_LEVEL": "Niveau",
-      "REGISTRATION_STATUS": "Statut à l'inscription",
       "SCORE": "Score en Pix",
       "SESSION_ID": "Session",
-      "SKILL_LABEL": "{skillIndex}",
       "STATUS": "Statut",
       "TYPE": "Type de certification"
     },
     "values": {
       "CERTIFICATION_CANCELLED": "Annulée",
-      "CERTIFICATION_IN_ERROR": "En erreur",
       "CERTIFICATION_REJECTED": "Non obtenue",
-      "CERTIFICATION_STARTED": "Démarrée",
       "CERTIFICATION_VALIDATED": "Validée",
       "COMPLEMENTARY_CERTIFICATION_CANCELLED": "Annulée",
-      "COMPLEMENTARY_CERTIFICATION_IN_ERROR": "En erreur",
       "COMPLEMENTARY_CERTIFICATION_NOT_DONE": "Non passée",
       "COMPLEMENTARY_CERTIFICATION_REJECTED": "Non obtenue",
       "COMPLEMENTARY_CERTIFICATION_VALIDATED": "Validée",
-      "REJECTED_AUTOMATICALLY_COMMENT": "Le candidat a répondu faux à plus de 50% des questions posées, cela a invalidé l'ensemble de sa certification, et a donc entraîné un score de 0 pix",
       "meshLevels": {
         "CLEA": {
           "0": "-",
