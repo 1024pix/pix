@@ -278,6 +278,7 @@ module('Acceptance | User dashboard page', function (hooks) {
       user = server.create('user', 'withEmail', { firstName: 'Henri' });
       server.create('explore-ia-combined-course-participation-overview', {
         shouldDisplayBanner: true,
+        cards: [],
       });
       await authenticate(user);
 
@@ -285,7 +286,7 @@ module('Acceptance | User dashboard page', function (hooks) {
       const screen = await visit('/accueil');
 
       // then
-      assert.true(screen.getAllByText('Bonjour Explore IA').length > 0);
+      assert.ok(screen.getByRole('heading', { name: t('pages.dashboard.explore-ia-dashboard.banner.title') }));
 
       assert.dom(screen.queryByRole('heading', { name: 'Bonjour, découvrez votre tableau de bord.' })).doesNotExist();
     });

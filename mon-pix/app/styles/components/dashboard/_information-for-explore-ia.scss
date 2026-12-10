@@ -1,0 +1,191 @@
+@use 'pix-design-tokens/breakpoints';
+@use 'pix-design-tokens/typography';
+
+.explore-ia-carousel {
+  position: relative;
+  margin: var(--pix-spacing-4x);
+  margin-top: -120px;
+  padding: 0;
+
+  &:focus-visible {
+    outline: var(--pix-neutral-900) solid 2px;
+  }
+
+  &__header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--pix-spacing-1x);
+    align-items: center;
+    justify-content: space-between;
+    margin-top: var(--pix-spacing-10x);
+  }
+
+  &__navigation {
+    display: flex;
+    gap: var(--pix-spacing-2x);
+    justify-content: space-between;
+    width: 100%;
+    padding: 0 var(--pix-spacing-2x);
+    color: var(--pix-neutral-0);
+    font-weight: bold;
+
+    @extend %pix-body-m;
+
+    .pix-icon-button {
+      width: var(--pix-spacing-6x);
+      min-width: var(--pix-spacing-6x);
+      height: var(--pix-spacing-6x);
+      color: var(--pix-neutral-0);
+      border: 2px solid var(--pix-neutral-0);
+      fill: var(--pix-neutral-0);
+    }
+  }
+
+  &__list {
+    display: flex;
+    margin: 0;
+    overflow: hidden;
+
+    &-spacer {
+      flex-shrink: 0;
+      width: 1px;
+    }
+  }
+}
+
+.explore-ia-carousel-list {
+  &__item {
+    flex: 0 0 100%;
+    padding: var(--pix-spacing-2x);
+
+    &--disabled {
+      pointer-events: none;
+    }
+
+    @include breakpoints.device-is('tablet') {
+      flex: 0 0 50%;
+    }
+  }
+}
+
+.explore-ia-carousel-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pix-spacing-8x);
+
+  &__header {
+    @extend %pix-body-m;
+
+    display: flex;
+    gap: var(--pix-spacing-2x);
+    align-items: center;
+    height: var(--pix-spacing-10x);
+    font-weight: 700;
+
+    > img {
+      max-width: var(--pix-spacing-10x);
+    }
+  }
+
+  &__body {
+    @extend %pix-body-s;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--pix-spacing-2x);
+    justify-content: flex-start;
+
+    &--indicators {
+      display: flex;
+      gap: var(--pix-spacing-3x);
+      align-items: center;
+
+      > dl {
+        display: flex;
+        gap: var(--pix-spacing-1x);
+        align-items: center;
+
+        > dt {
+          display: flex;
+          align-items: center;
+          color: var(--pix-primary-500);
+        }
+      }
+    }
+
+    &--cta {
+      justify-content: flex-start;
+    }
+  }
+}
+
+.explore-ia-hero {
+  display: flex;
+  flex-direction: column;
+  gap: var(--pix-spacing-2x);
+  align-items: flex-start;
+  padding-bottom: var(--pix-spacing-20x);
+  background: var(--pix-gradient-default-dark);
+
+  &__content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--pix-spacing-10x);
+
+    @include breakpoints.device-is('tablet') {
+      flex-direction: row;
+      justify-content: center;
+    }
+
+    &--text {
+      display: flex;
+      flex-direction: column;
+      gap: var(--pix-spacing-2x);
+      color: var(--pix-neutral-0);
+
+      > h2 {
+        @extend %pix-title-xs;
+
+        font-weight: 800;
+      }
+
+      > p {
+        @extend %pix-body-s;
+
+        font-weight: 700;
+      }
+    }
+  }
+}
+
+.explore-ia-progress {
+  position: relative;
+  width: 8rem;
+  min-width: 8rem;
+  margin-left: 0;
+  color: var(--pix-neutral-0);
+
+  @include breakpoints.device-is('tablet') {
+    margin-left: auto;
+  }
+
+  &__count {
+    @extend %pix-body-s;
+
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    color: var(--pix-neutral-0);
+    line-height: 0.75;
+    text-align: center;
+    transform: translate(-50%, -40%);
+
+    b {
+      @extend %pix-title-xs;
+    }
+  }
+
+  &__gauge-label {
+    @extend %pix-body-xs;
+  }
+}

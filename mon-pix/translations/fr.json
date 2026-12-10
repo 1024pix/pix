@@ -1596,6 +1596,32 @@
         "link-to-competences": "Voir mes compétences",
         "message": "<h2>Bravo vous avez terminé les compétences recommandées !</h2> <p> Pour aller plus loin continuez à vous entraîner en retentant des compétences. </p>"
       },
+      "explore-ia-dashboard": {
+        "banner": {
+          "description": "Objectif de l’attestation : Lorem ipsum dolor sit amet, consectetur adipiscing elit. In nisi ipsum, molestie elementum finibus a, feugiat eget augue. Aliquam laoreet, sapien ac rutrum aliquam, augue est faucibus tellus",
+          "link-text": "En savoir plus sur le cursus Explore IA",
+          "title": "Cursus Explore IA"
+        },
+        "carousel-title": "Vos parcours",
+        "cta": {
+          "completed": "Accéder aux résultats",
+          "resume": "Reprendre le parcours",
+          "start": "Démarrer le parcours"
+        },
+        "gauge": {
+          "competences": "parcours terminés",
+          "counter": "{completedCoursesCount}/{coursesTotal}"
+        },
+        "next-button-aria-label": "Voir les parcours suivants",
+        "pagination-announcement": "Parcours {from} à {to} sur {total} affichés",
+        "previous-button-aria-label": "Voir les parcours précédents",
+        "slide-aria-label": "{position} sur {total}",
+        "status": {
+          "completed": "Terminé",
+          "not-started": "À faire",
+          "started": "En cours"
+        }
+      },
       "improvable-competences": {
         "extra-information": "Accéder à toutes les compétences à retenter",
         "profile-link": "Toutes les compétences",

@@ -1596,6 +1596,32 @@
         "link-to-competences": "Vedi le mie competenze",
         "message": "<h2>Bravo, hai completato le competenze consigliate! </h2> <p>Per andare avanti continua a esercitarti provando le competenze. </p>"
       },
+      "explore-ia-dashboard": {
+        "banner": {
+          "description": "Finalità dell'attestato : Lorem ipsum dolor sit amet, consectetur adipiscing elit. In nisi ipsum, molestie elementum finibus a, feugiat eget augue. Aliquam laoreet, sapien ac rutrum aliquam, augue est faucibus tellus",
+          "link-text": "Scopri di più sul percorso di studi Explore IA",
+          "title": "Corso Explore IA"
+        },
+        "carousel-title": "I tuoi percorsi",
+        "cta": {
+          "completed": "Accedi ai risultati",
+          "resume": "Riprendi il percorso",
+          "start": "Inizia il percorso"
+        },
+        "gauge": {
+          "competences": "percorsi completati",
+          "counter": "{completedCoursesCount}/{coursesTotal}"
+        },
+        "next-button-aria-label": "Vedi i percorsi successivi",
+        "pagination-announcement": "Percorsi da {from} a {to} su {total} visualizzati",
+        "previous-button-aria-label": "Vedi i percorsi precedenti",
+        "slide-aria-label": "{position} di {total}",
+        "status": {
+          "completed": "Completato",
+          "not-started": "Da fare",
+          "started": "In corso"
+        }
+      },
       "improvable-competences": {
         "extra-information": "Accedere a tutte le competenze per riprovare",
         "profile-link": "Tutte le competenze",

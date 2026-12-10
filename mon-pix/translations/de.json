@@ -1596,6 +1596,32 @@
         "link-to-competences": "Meine Kompetenzen ansehen",
         "message": "<h2>Bravo Du hast die empfohlenen Kompetenzen abgeschlossen!</h2> <p> Um weiterzukommen, übe weiter, indem du Kompetenzen erneut versuchst. </p>"
       },
+      "explore-ia-dashboard": {
+        "banner": {
+          "description": "Zweck der Bescheinigung : Lorem ipsum dolor sit amet, consectetur adipiscing elit. In nisi ipsum, molestie elementum finibus a, feugiat eget augue. Aliquam laoreet, sapien ac rutrum aliquam, augue est faucibus tellus",
+          "link-text": "Erfahren Sie mehr über den Studiengang „Explore IA“",
+          "title": "Kurs „Explore IA“"
+        },
+        "carousel-title": "Deine Pfade",
+        "cta": {
+          "completed": "Zu den Ergebnissen",
+          "resume": "Pfad fortsetzen",
+          "start": "Pfad starten"
+        },
+        "gauge": {
+          "competences": "abgeschlossene Pfade",
+          "counter": "{completedCoursesCount}/{coursesTotal}"
+        },
+        "next-button-aria-label": "Nächste Pfade anzeigen",
+        "pagination-announcement": "Pfade {from} bis {to} von {total} angezeigt",
+        "previous-button-aria-label": "Vorherige Pfade anzeigen",
+        "slide-aria-label": "{position} von {total}",
+        "status": {
+          "completed": "Abgeschlossen",
+          "not-started": "Zu erledigen",
+          "started": "In Bearbeitung"
+        }
+      },
       "improvable-competences": {
         "extra-information": "Zugriff auf alle Kompetenzen zum erneuten Versuch",
         "profile-link": "Alle Kompetenzen",

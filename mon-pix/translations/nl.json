@@ -1596,6 +1596,32 @@
         "link-to-competences": "Mijn competenties",
         "message": "<h2>Gefeliciteerd, je hebt de aanbevolen vaardigheden voltooid!</h2> <p> Om verder te komen, blijf je oefenen door de vaardigheden opnieuw te proberen. </p>"
       },
+      "explore-ia-dashboard": {
+        "banner": {
+          "description": "Doel van het attest : Lorem ipsum dolor sit amet, consectetur adipiscing elit. In nisi ipsum, molestie elementum finibus a, feugiat eget augue. Aliquam laoreet, sapien ac rutrum aliquam, augue est faucibus tellus",
+          "link-text": "Meer informatie over de opleiding Explore IA",
+          "title": "Opleiding Explore AI"
+        },
+        "carousel-title": "Jouw trajecten",
+        "cta": {
+          "completed": "Naar de resultaten",
+          "resume": "Traject hervatten",
+          "start": "Traject starten"
+        },
+        "gauge": {
+          "competences": "afgeronde trajecten",
+          "counter": "{completedCoursesCount}/{coursesTotal}"
+        },
+        "next-button-aria-label": "De volgende trajecten bekijken",
+        "pagination-announcement": "Trajecten {from} tot {to} op {total} weergegeven",
+        "previous-button-aria-label": "De vorige trajecten bekijken",
+        "slide-aria-label": "{position} van {total}",
+        "status": {
+          "completed": "Afgerond",
+          "not-started": "Te doen",
+          "started": "Bezig"
+        }
+      },
       "improvable-competences": {
         "extra-information": "Alle competenties bekijken die je opnieuw kunt proberen",
         "profile-link": "Alle competenties",

@@ -1596,6 +1596,32 @@
         "link-to-competences": "See my skills",
         "message": "<h2>Congrats! You've finished all the competences recommended for you!</h2> <p> Want to continue your Pix experience? You can try a competence again. </p>"
       },
+      "explore-ia-dashboard": {
+        "banner": {
+          "description": "Purpose of the Certificate : Lorem ipsum dolor sit amet, consectetur adipiscing elit. In nisi ipsum, molestie elementum finibus a, feugiat eget augue. Aliquam laoreet, sapien ac rutrum aliquam, augue est faucibus tellus",
+          "link-text": "Learn more about the Explore AI program",
+          "title": "Explore IA Course"
+        },
+        "carousel-title": "Your courses",
+        "cta": {
+          "completed": "Access results",
+          "resume": "Resume course",
+          "start": "Start course"
+        },
+        "gauge": {
+          "competences": "completed courses",
+          "counter": "{completedCoursesCount}/{coursesTotal}"
+        },
+        "next-button-aria-label": "See next courses",
+        "pagination-announcement": "Showing courses {from} to {to} of {total}",
+        "previous-button-aria-label": "See previous courses",
+        "slide-aria-label": "{position} of {total}",
+        "status": {
+          "completed": "Completed",
+          "not-started": "To do",
+          "started": "In progress"
+        }
+      },
       "improvable-competences": {
         "extra-information": "Access all the competences to retry",
         "profile-link": "See all",

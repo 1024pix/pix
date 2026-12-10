@@ -507,7 +507,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
       const screen = await render(<template><Content @model={{model}} /></template>);
 
       // then
-      assert.true(screen.getAllByText('Bonjour Explore IA').length > 0);
+      assert.ok(screen.getByRole('heading', { name: t('pages.dashboard.explore-ia-dashboard.banner.title') }));
     });
 
     test('should not display ExploreIA info on dashboard if user has no exploreIA participations', async function (assert) {
