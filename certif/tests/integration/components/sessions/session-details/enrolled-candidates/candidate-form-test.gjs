@@ -364,6 +364,44 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
     assert.dom(screen.getByRole('button', { name: 'Pays de naissance *' })).includesText('FRANCE');
   });
 
+  module('when the France country name is not in uppercase', function () {
+    test('it selects France by default and shows the INSEE code field', async function (assert) {
+      // given
+      const countries = [
+        { id: '1', code: '99123', name: 'Syldavie' },
+        { id: '2', code: '99100', name: 'France' },
+      ];
+
+      // when
+      const screen = await render(<template><CandidateForm @countries={{countries}} /></template>);
+
+      // then
+      assert.dom(screen.getByRole('button', { name: 'Pays de naissance *' })).includesText('France');
+      assert.dom(screen.getByRole('radio', { name: 'Code INSEE' })).exists();
+      assert.dom(screen.getByRole('radio', { name: 'Code postal' })).exists();
+      assert.dom(screen.getByLabelText('Code INSEE de naissance *')).isVisible();
+    });
+
+    test('it shows the INSEE code field when France is selected back', async function (assert) {
+      // given
+      const countries = [
+        { id: '1', code: '99123', name: 'Syldavie' },
+        { id: '2', code: '99100', name: 'France' },
+      ];
+      const screen = await render(<template><CandidateForm @countries={{countries}} /></template>);
+      await click(screen.getByRole('button', { name: 'Pays de naissance *' }));
+      await click(await screen.findByRole('option', { name: 'Syldavie' }));
+
+      // when
+      await click(screen.getByRole('button', { name: 'Pays de naissance *' }));
+      await click(await screen.findByRole('option', { name: 'France' }));
+
+      // then
+      assert.dom(screen.getByLabelText('Code INSEE de naissance *')).isVisible();
+      assert.dom(screen.queryByLabelText('Commune de naissance *')).doesNotExist();
+    });
+  });
+
   test('it shows a link to return to the candidates list', async function (assert) {
     // given
     const countries = [];

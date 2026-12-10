@@ -484,7 +484,7 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
             const session = server.create('session', {
               certificationCenterId: allowedCertificationCenterAccess.id,
             });
-            server.createList('country', 2, { code: '99100' });
+            server.createList('country', 2, { code: '99100', name: 'France' });
 
             this.server.post(
               '/sessions/:id/certification-candidates',
@@ -523,7 +523,7 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
               const session = server.create('session', {
                 certificationCenterId: allowedCertificationCenterAccess.id,
               });
-              server.createList('country', 2, { code: '99100' });
+              server.createList('country', 2, { code: '99100', name: 'France' });
 
               this.server.post(
                 '/sessions/:id/certification-candidates',
@@ -559,7 +559,7 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
 
         module('when candidate data is valid', function (hooks) {
           hooks.beforeEach(async function () {
-            server.createList('country', 2, { code: '99100' });
+            server.createList('country', 2, { code: '99100', name: 'France' });
             session = server.create('session', {
               certificationCenterId: allowedCertificationCenterAccess.id,
             });
@@ -608,7 +608,7 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
               await fillIn(screen.getByLabelText('Nom de naissance *'), 'Threepwood');
               await fillIn(screen.getByLabelText('Date de naissance *'), '2019-04-28');
               await click(screen.getByLabelText('Homme'));
-              await fillIn(screen.getByLabelText('Pays de naissance *'), '99100');
+              await fillIn(screen.getByLabelText('Pays de naissance *'), 'France');
               await click(screen.getByLabelText('Code INSEE'));
               await fillIn(screen.getByLabelText('Identifiant local (numéro étudiant, matricule)'), '44AA3355');
               await fillIn(screen.getByLabelText('Code INSEE de naissance *'), '75100');
