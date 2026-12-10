@@ -5,14 +5,7 @@ import { OrganizationDTO } from './OrganizationDTO.js';
  */
 
 /**
- * @typedef OrganizationDTO
- * @type {object}
- * @property {number} id
- * @property {string} name
- * @property {string} type
- * @property {string} logoUrl
- * @property {boolean} isManagingStudents
- * @property {string} identityProvider
+ * @typedef {typeof import('./organization-api.js')} OrganizationApi
  */
 
 /**
