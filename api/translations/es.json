@@ -550,12 +550,15 @@
   },
   "participation-reminder-email": {
     "params": {
-      "action": "Retomar mi recorrido",
-      "content": "¡Enhorabuena! Has empezado recientemente un recorrido en la plataforma Pix.\n\n¡Puedes retomar el recorrido donde lo dejaste y seguir desarrollando tus competencias digitales!\n\nHaz clic a continuación para acceder a tus recorridos en curso:",
+      "action": "Retomar mi test",
+      "content_1": "Hace poco comenzó un test en la plataforma Pix. ¡No se detenga ahora que va por tan buen camino!",
+      "content_2": "Retome este test donde lo dejó y siga desarrollando sus competencias digitales.",
+      "content_3": "Haga clic a continuación para acceder a sus tests en curso:",
+      "description": "Siga desarrollando sus competencias digitales en Pix.",
       "hello": "Hola {firstName}",
-      "title": "¡Tienes un recorrido por terminar!"
+      "title": "¡Tiene un test por terminar!"
     },
-    "subject": "¡Tienes un recorrido por terminar!"
+    "subject": "¿Listo/a para retomar su test y superar el reto?"
   },
   "pix-account-creation-email": {
     "params": {

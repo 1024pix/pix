@@ -694,12 +694,15 @@
   },
   "participation-reminder-email": {
     "params": {
-      "action": "Resume my course",
-      "content": "Well done! You recently started a course on the Pix platform.\n\nYou can pick up the course where you left off and keep developing your digital skills!\n\nClick below to access your ongoing courses:",
+      "action": "Resume my customised test",
+      "content_1": "You recently started a customised test on the Pix platform. Don't stop now!",
+      "content_2": "Pick up your customised test right where you left off and keep building your digital skills.",
+      "content_3": "Click below to access your ongoing customised tests:",
+      "description": "Keep building your digital skills on Pix.",
       "hello": "Hello {firstName}",
-      "title": "You have a course to finish!"
+      "title": "You have a customised test to finish!"
     },
-    "subject": "You have a course to finish!"
+    "subject": "Ready to pick up your customised test where you left off?"
   },
   "pix-account-creation-email": {
     "params": {

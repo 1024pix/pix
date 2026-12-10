@@ -564,12 +564,15 @@
   },
   "participation-reminder-email": {
     "params": {
-      "action": "Riprendi il mio percorso",
-      "content": "Bravo! Hai iniziato di recente un percorso sulla piattaforma Pix.\n\nPuoi riprendere il percorso da dove l'avevi interrotto e continuare a sviluppare le tue competenze digitali!\n\nClicca qui sotto per accedere ai tuoi percorsi in corso:",
-      "hello": "Ciao {firstName}",
-      "title": "Hai un percorso da completare!"
+      "action": "Riprenda il mio percorso",
+      "content_1": "Ha iniziato di recente un percorso sulla piattaforma Pix. Non si fermi proprio ora!",
+      "content_2": "Riprenda questo percorso da dove lo aveva lasciato e continui a sviluppare le Sue competenze digitali.",
+      "content_3": "Clicchi qui sotto per accedere ai Suoi percorsi in corso:",
+      "description": "Continui a sviluppare le Sue competenze digitali su Pix.",
+      "hello": "Buongiorno {firstName}",
+      "title": "Ha un percorso da completare!"
     },
-    "subject": "Hai un percorso da completare!"
+    "subject": "Pronto/a a rimettersi in gioco con il Suo percorso?"
   },
   "pix-account-creation-email": {
     "params": {

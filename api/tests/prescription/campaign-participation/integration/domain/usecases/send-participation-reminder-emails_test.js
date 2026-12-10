@@ -95,17 +95,16 @@ describe('Integration | Prescription | Campaign Participation | UseCase | send-p
             from: 'ne-pas-repondre+relance@pix.fr',
             fromName: 'PIX - Ne pas répondre',
             to: 'lili@example.net',
-            subject: 'Vous avez un parcours à terminer !',
+            subject: 'Prêt(e) à reprendre votre parcours ?',
             variables: {
-              description: '',
               title: 'Vous avez un parcours à terminer !',
               hello: `Bonjour Lili`,
-              content:
-                'Bravo ! Vous avez commencé récemment un parcours sur la plateforme Pix.\n' +
-                '\n' +
-                "Vous pouvez reprendre le parcours là où vous l'aviez arrêté et continuer à développer vos compétences numériques !\n" +
-                '\n' +
-                'Cliquez ci-dessous pour accéder à vos parcours en cours :',
+              content_1:
+                'Vous avez récemment commencé un parcours sur la plateforme Pix. Ne vous arrêtez pas en si bon chemin !',
+              content_2:
+                'Reprenez ce parcours là où vous l’aviez arrêté et continuez à développer vos compétences numériques.',
+              content_3: 'Cliquez ci-dessous pour accéder à vos parcours en cours :',
+              description: 'Continuez à développer vos compétences numériques sur Pix.',
               action: 'Reprendre mon parcours',
               actionUrl: 'https://app.test.pix.fr/mes-parcours',
             },
@@ -115,17 +114,16 @@ describe('Integration | Prescription | Campaign Participation | UseCase | send-p
             from: 'ne-pas-repondre+relance@pix.fr',
             fromName: 'PIX - Ne pas répondre',
             to: 'raph@example.net',
-            subject: 'Vous avez un parcours à terminer !',
+            subject: 'Prêt(e) à reprendre votre parcours ?',
             variables: {
-              description: '',
               title: 'Vous avez un parcours à terminer !',
               hello: `Bonjour Raphael`,
-              content:
-                'Bravo ! Vous avez commencé récemment un parcours sur la plateforme Pix.\n' +
-                '\n' +
-                "Vous pouvez reprendre le parcours là où vous l'aviez arrêté et continuer à développer vos compétences numériques !\n" +
-                '\n' +
-                'Cliquez ci-dessous pour accéder à vos parcours en cours :',
+              content_1:
+                'Vous avez récemment commencé un parcours sur la plateforme Pix. Ne vous arrêtez pas en si bon chemin !',
+              content_2:
+                'Reprenez ce parcours là où vous l’aviez arrêté et continuez à développer vos compétences numériques.',
+              content_3: 'Cliquez ci-dessous pour accéder à vos parcours en cours :',
+              description: 'Continuez à développer vos compétences numériques sur Pix.',
               action: 'Reprendre mon parcours',
               actionUrl: 'https://app.test.pix.org/mes-parcours?locale=fr-BE',
             },
