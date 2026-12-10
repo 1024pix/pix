@@ -22,6 +22,26 @@ export const THRESHOLDS = Object.freeze({
   confidence: 0.95,
 });
 
+/**
+ * Thresholds of family 2, validated by the user on 2026-11-30 (family 2 sheet, section 8; analysis plan, section 3).
+ */
+// date of the last change of the family 2 rules, written in its `resultats.json` (profile judged on the validity
+// range of family 1 since 2026-12-11)
+export const FAMILY_2_RULES_VERSION = '2026-12-11';
+
+export const FAMILY_2_THRESHOLDS = Object.freeze({
+  // H2.1: every imposed position served by the profile (a finding, no statistical test)
+  servedShare: 1,
+  // H2.2 (non-inferiority): upper bound of the confidence interval of the mean paired cost below the margin
+  nonInferiorityMargin: 0.1,
+  // H2.3: as H1.3 of family 1
+  coverageMultiplier: THRESHOLDS.coverageMultiplier,
+  coverage: THRESHOLDS.coverage,
+  // descriptive: share of |error| < precisionError, compared with family 1
+  precisionError: THRESHOLDS.precisionError,
+  confidence: THRESHOLDS.confidence,
+});
+
 // setting kept on a tie of the largest validity band (rule decided on 2026-12-03)
 export const CURRENT_SETTING = Object.freeze({ initialCapacity: -3, variationPercent: 0.5 });
 
