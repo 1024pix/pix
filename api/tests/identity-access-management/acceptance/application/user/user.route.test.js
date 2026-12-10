@@ -135,6 +135,39 @@ describe('Acceptance | Identity Access Management | Application | Route | User',
         expect(response.statusCode).to.equal(201);
       });
     });
+
+    context('when the user has not accepted the legal documents', function () {
+      it('responds with 422 HTTP status code', async function () {
+        // given
+        const options = {
+          method: 'POST',
+          url: '/api/users',
+          payload: {
+            data: {
+              type: 'users',
+              attributes: {
+                'first-name': 'John',
+                'last-name': 'DoDoe',
+                email: 'john.dodoe@example.net',
+                password: 'Password123',
+                'has-accepted-legal-documents': false,
+              },
+              relationships: {},
+            },
+          },
+        };
+
+        // when
+        const response = await server.inject(options);
+
+        // then
+        expect(response.statusCode).to.equal(422);
+        expect(response.result.errors[0].source.pointer).to.equal('/data/attributes/has-accepted-legal-documents');
+        expect(response.result.errors[0].detail).to.equal(
+          'Vous devez accepter les conditions d’utilisation de Pix pour créer un compte.',
+        );
+      });
+    });
   });
 
   describe('PATCH /api/users/{id}', function () {
@@ -186,6 +219,28 @@ describe('Acceptance | Identity Access Management | Application | Route | User',
       expect(attributes.email).to.equal(email);
       expect(attributes.locale).to.equal('fr');
       expect(attributes['is-anonymous']).to.be.false;
+    });
+
+    context('when the user has not accepted the legal documents', function () {
+      it('responds with 422 HTTP status code', async function () {
+        // given
+        payload.data.attributes['has-accepted-legal-documents'] = false;
+
+        // when
+        const response = await server.inject({
+          method: 'PATCH',
+          url: `/api/users/${userId}`,
+          headers: generateAuthenticatedUserRequestHeaders({ userId }),
+          payload,
+        });
+
+        // then
+        expect(response.statusCode).to.equal(422);
+        expect(response.result.errors[0].source.pointer).to.equal('/data/attributes/has-accepted-legal-documents');
+        expect(response.result.errors[0].detail).to.equal(
+          'Vous devez accepter les conditions d’utilisation de Pix pour créer un compte.',
+        );
+      });
     });
 
     context('when requested user is not the same as authenticated user', function () {

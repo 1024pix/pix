@@ -1,4 +1,5 @@
 import { DomainTransaction } from '../../../shared/domain/DomainTransaction.js';
+import { EntityValidationError } from '../../../shared/domain/errors.js';
 import { createAccountCreationEmail } from '../emails/create-account-creation.email.js';
 
 /**
@@ -21,6 +22,7 @@ export async function createUser({
   locale,
   password,
   user,
+  hasAcceptedLegalDocuments,
   redirectionUrl,
   authenticationMethodRepository,
   emailRepository,
@@ -33,6 +35,12 @@ export async function createUser({
   userValidator,
   passwordValidator,
 }) {
+  if (hasAcceptedLegalDocuments !== true) {
+    throw new EntityValidationError({
+      invalidAttributes: [{ attribute: 'hasAcceptedLegalDocuments', message: 'ACCEPT_LEGAL_DOCUMENTS' }],
+    });
+  }
+
   const { savedUser, token } = await DomainTransaction.execute(async () => {
     await userService.validateUserWithPasswordForCreation({
       password,
