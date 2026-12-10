@@ -50,6 +50,7 @@ export default class Content extends Component {
           {{! This banner is displayed on large screens }}
           <Banner
             @show={{this.hasNewInformationToShow}}
+            @combinedCourseParticipationsForExploreIA={{@combinedCourseParticipationsForExploreIA}}
             @hasSeenNewDashboardInfo={{this.hasSeenNewDashboardInfo}}
             @shouldDisplayBannerForExploreIA={{this.hasParticipationForExploreIA}}
             @newDashboardInfoLink={{this.newDashboardInfoLink}}
@@ -138,7 +139,7 @@ export default class Content extends Component {
   }
 
   get hasParticipationForExploreIA() {
-    return this.args.model.combinedCourseParticipationsForExploreIA.shouldDisplayBanner;
+    return this.args.model.shouldDisplayBannerForExploreIA;
   }
 
   get hasNewInformationToShow() {
