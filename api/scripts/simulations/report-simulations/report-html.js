@@ -74,6 +74,8 @@ function renderLinkList(label, runIds) {
 function renderSimulationLinks({ links }) {
   return [
     renderLinkList('vient de l’analyse', [links.fromAnalysisId]),
+    renderLinkList('réutilise', links.reusedSimulationIds ?? []),
+    renderLinkList('réutilisé par', links.reusedBySimulationIds ?? []),
     renderLinkList('lu par', links.readByAnalysisIds),
   ].join('');
 }

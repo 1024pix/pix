@@ -9,7 +9,7 @@ import { RULES_VERSION } from './thresholds.js';
  * and the effect of the starting capacity (I4).
  * @param {object} params
  * @param {object} params.manifest - manifest of the analysis run
- * @param {{ planName: string, planHash: string, planKeys?: string[], versionId: number }} params.runs
+ * @param {{ planName: string, planHash: string, planKeys?: string[], versionId: number, reusedSimulationIds?: string[] }} params.runs
  * @param {object[]} params.cellStatistics - exact statistics (see `summarizeCell`), rounded here for the file
  * @param {object} params.thresholds
  * @param {object} params.currentSetting
@@ -36,6 +36,7 @@ export function buildResults({
     analysisId: manifest.analysisId,
     rulesVersion: RULES_VERSION,
     simulationIds: [...manifest.links.simulationIds],
+    reusedSimulationIds: [...(runs.reusedSimulationIds ?? [])],
     planName: runs.planName,
     planHash: runs.planHash,
     planKeys: runs.planKeys ?? [],

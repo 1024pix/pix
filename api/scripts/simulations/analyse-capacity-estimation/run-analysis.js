@@ -13,10 +13,14 @@ import { CURRENT_SETTING, THRESHOLDS } from './thresholds.js';
 
 const PROGRESS_EVERY_PASSATIONS = 10_000;
 
-async function summarizePassations({ storage, simulationIds, runConfiguration, logger }) {
+async function summarizePassations({ storage, simulationIds, simulationManifests, runConfiguration, logger }) {
   const passationFeatures = [];
   const challengeExposure = createChallengeExposureCollector();
-  for await (const passationRecord of readRunPassations({ storage, simulationIds })) {
+  for await (const passationRecord of readRunPassations({
+    storage,
+    simulationIds,
+    manifests: simulationManifests,
+  })) {
     passationFeatures.push(toPassationFeatures(passationRecord, { runConfiguration }));
     challengeExposure.add(passationRecord);
     if (passationFeatures.length % PROGRESS_EVERY_PASSATIONS === 0) {
@@ -55,6 +59,7 @@ async function analysePassations({
   const { passationFeatures, challengeExposure } = await summarizePassations({
     storage,
     simulationIds,
+    simulationManifests,
     runConfiguration,
     logger,
   });
@@ -112,7 +117,7 @@ export async function runAnalysis({ options, storage, now, generateId, loadCompe
     thresholds: THRESHOLDS,
   });
   logger.info(
-    `Analyse ${manifest.analysisId} (${stage}) : lancements ${simulationIds.join(', ')}, plan ${runs.planName}, version ${runs.versionId}`,
+    `Analyse ${manifest.analysisId} (${stage}) : lancements ${simulationIds.join(', ')}${runs.reusedSimulationIds.length > 0 ? ` (passations réutilisées de ${runs.reusedSimulationIds.join(', ')})` : ''}, plan ${runs.planName}, version ${runs.versionId}`,
   );
 
   try {

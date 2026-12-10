@@ -114,12 +114,14 @@ export function readDeployedCommit(environment) {
 }
 
 /**
- * A resumed run must be relaunched with the same plan, version, kind, range, cells, batch size and analysis
- * giving the cells to complete: with another batch size, the batches already deposited would not be recognised
- * and would be simulated again; with another analysis, other cells would be simulated under the same run.
+ * A resumed run must be relaunched with the same plan, version, kind, range, cells, batch size, analysis
+ * giving the cells to complete and reused runs: with another batch size, the batches already deposited would not be
+ * recognised and would be simulated again; with another analysis or other reused runs, other cells would be
+ * simulated under the same run.
  * A parameter missing from the manifest (run started before it was recorded) is not compared.
  * @param {object} manifest - manifest of the run to resume
- * @param {{ planHash: string, versionId: number, kind: string, from: number, to: number, numberOfCells: number, batchSize: number|null, fromAnalysisId: string|null }} expected
+ * @param {{ planHash: string, versionId: number, kind: string, from: number, to: number, numberOfCells: number, batchSize: number|null, fromAnalysisId: string|null, reusedSimulationIds: string }} expected
+ *   reusedSimulationIds: UUIDs of the reused runs, comma separated (empty string without reuse)
  */
 export function assertResumable(manifest, expected) {
   const actual = {
@@ -131,6 +133,7 @@ export function assertResumable(manifest, expected) {
     numberOfCells: manifest.parameters.numberOfCells,
     batchSize: manifest.parameters.batchSize,
     fromAnalysisId: manifest.links?.fromAnalysisId,
+    reusedSimulationIds: manifest.links?.reusedSimulationIds?.join(','),
   };
   const mismatches = Object.keys(expected).filter(
     (field) => actual[field] !== undefined && actual[field] !== expected[field],
