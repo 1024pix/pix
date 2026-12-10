@@ -8,7 +8,6 @@ import { CertificationResultsLinkToken } from '../../../../../src/certification/
 import { AlgorithmEngineVersion } from '../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { ComplementaryCertificationKeys } from '../../../../../src/certification/shared/domain/models/ComplementaryCertificationKeys.js';
 import { Frameworks } from '../../../../../src/certification/shared/domain/models/Frameworks.js';
-import { featureToggles } from '../../../../../src/shared/infrastructure/feature-toggles/index.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
 import { getServer } from '../../../../tooling/server/shared-server.js';
 import { generateAuthenticatedUserRequestHeaders } from '../../../../tooling/test-utils/http-server.js';
@@ -240,143 +239,80 @@ describe('Certification | Results | Acceptance | Application | Routes | certific
       sinon.useFakeTimers({ now, toFake: ['Date'] });
     });
 
-    context('FT readNewCertificationResults disabled', function () {
-      beforeEach(async function () {
-        await featureToggles.set('readNewCertificationResults', false);
+    it('should return a zip containing one CSV per published session with results', async function () {
+      // given
+      const server = await getServer();
+
+      const { id: userId } = databaseBuilder.factory.buildUser.withRoleSuperAdmin();
+
+      const { id: sessionId1 } = databaseBuilder.factory.buildSession({
+        date: '2026-01-01',
+        time: '12:00:00',
+        publishedAt: new Date(),
+      });
+      const { id: sessionId2 } = databaseBuilder.factory.buildSession({
+        date: '2026-02-02',
+        time: '14:30:00',
+        publishedAt: new Date(),
+      });
+      const { id: publishedSessionWithoutResultsId } = databaseBuilder.factory.buildSession({
+        date: '2026-03-03',
+        publishedAt: new Date(),
+      });
+      const { id: unpublishedSessionId } = databaseBuilder.factory.buildSession({ date: '2026-04-04' });
+      const unknownSessionId = unpublishedSessionId + 1;
+
+      buildCertificationResult(1, Frameworks.DROIT, sessionId1);
+      buildCertificationResult(2, Frameworks.DROIT, sessionId2);
+      buildCertificationResult(3, Frameworks.DROIT, unpublishedSessionId);
+
+      await databaseBuilder.commit();
+
+      // when
+      const response = await server.inject({
+        method: 'GET',
+        url: `/api/admin/sessions/download-selection-results?sessionIds=${sessionId1}&sessionIds=${sessionId2}&sessionIds=${publishedSessionWithoutResultsId}&sessionIds=${unpublishedSessionId}&sessionIds=${unknownSessionId}`,
+        headers: generateAuthenticatedUserRequestHeaders({ userId }),
       });
 
-      it('should return a zip containing one CSV per published session', async function () {
-        // given
-        const server = await getServer();
+      // then
+      expect(response.statusCode).to.equal(200);
+      expect(response.headers['content-type']).to.equal('application/zip');
+      expect(response.headers['content-disposition']).to.contain(
+        'attachment; filename=pix-sessions-results-1767243967000.zip',
+      );
 
-        const { id: userId } = databaseBuilder.factory.buildUser.withRoleSuperAdmin();
+      const zip = await JSZip.loadAsync(response.rawPayload);
+      const filename1 = `20260101_1200_resultats_session_${sessionId1}.csv`;
+      const filename2 = `20260202_1430_resultats_session_${sessionId2}.csv`;
+      expect(Object.keys(zip.files)).to.deep.equal([filename1, filename2]);
 
-        const { id: sessionId1 } = databaseBuilder.factory.buildSession({
-          date: '2026-01-01',
-          publishedAt: new Date(),
-        });
-        const { id: sessionId2 } = databaseBuilder.factory.buildSession({
-          date: '2026-02-02',
-          publishedAt: new Date(),
-        });
-        const { id: unpublishedSessionId } = databaseBuilder.factory.buildSession({ date: '2026-03-03' });
-        const unknownSessionId = unpublishedSessionId + 1;
-
-        const candidates = [
-          databaseBuilder.factory.buildCertificationCandidate({
-            sessionId: sessionId1,
-          }),
-          databaseBuilder.factory.buildCertificationCandidate({
-            sessionId: sessionId1,
-          }),
-          databaseBuilder.factory.buildCertificationCandidate({
-            sessionId: sessionId2,
-          }),
-        ];
-
-        candidates.forEach((candidate) => {
-          const certifCourse = databaseBuilder.factory.buildCertificationCourse({
-            sessionId: candidate.sessionId,
-            userId: candidate.userId,
-            lastName: candidate.lastName,
-            birthdate: candidate.birthdate,
-            createdAt: candidate.createdAt,
-          });
-
-          const assessment = databaseBuilder.factory.buildAssessment({
-            certificationCourseId: certifCourse.id,
-          });
-
-          databaseBuilder.factory.buildAssessmentResult({
-            assessmentId: assessment.id,
-            createdAt: new Date('2018-04-15T00:00:00Z'),
-          });
-        });
-
-        await databaseBuilder.commit();
-
-        // when
-        const response = await server.inject({
-          method: 'GET',
-          url: `/api/admin/sessions/download-selection-results?sessionIds=${sessionId1}&sessionIds=${sessionId2}&sessionIds=${unpublishedSessionId}&sessionIds=${unknownSessionId}`,
-          headers: generateAuthenticatedUserRequestHeaders({ userId }),
-        });
-
-        // then
-        expect(response.statusCode).to.equal(200);
-        expect(response.headers['content-type']).to.equal('application/zip');
-        expect(response.headers['content-disposition']).to.contain(
-          'attachment; filename=pix-sessions-results-1767243967000.zip',
-        );
-
-        const zip = await JSZip.loadAsync(response.rawPayload);
-        expect(Object.keys(zip.files)).to.deep.equal([
-          `20260101_1530_resultats_session_${sessionId1}.csv`,
-          `20260202_1530_resultats_session_${sessionId2}.csv`,
-        ]);
-      });
+      const csv1 = await zip.file(filename1).async('string');
+      const csv2 = await zip.file(filename2).async('string');
+      expect(csv1).to.contain('"1";"firstName 1";"lastName 1"');
+      expect(csv1).not.to.contain('firstName 2');
+      expect(csv2).to.contain('"2";"firstName 2";"lastName 2"');
+      expect(csv2).not.to.contain('firstName 1');
     });
 
-    context('FT readNewCertificationResults enabled', function () {
-      beforeEach(async function () {
-        await featureToggles.set('readNewCertificationResults', true);
+    it('should return a 422 when no selected session is published', async function () {
+      // given
+      const server = await getServer();
+      const { id: userId } = databaseBuilder.factory.buildUser.withRoleSuperAdmin();
+      const { id: unpublishedSessionId } = databaseBuilder.factory.buildSession({ publishedAt: null });
+      buildCertificationResult(1, Frameworks.DROIT, unpublishedSessionId);
+      await databaseBuilder.commit();
+
+      // when
+      const response = await server.inject({
+        method: 'GET',
+        url: `/api/admin/sessions/download-selection-results?sessionIds=${unpublishedSessionId}`,
+        headers: generateAuthenticatedUserRequestHeaders({ userId }),
       });
 
-      it('should return a zip containing one CSV per published session with results', async function () {
-        // given
-        const server = await getServer();
-
-        const { id: userId } = databaseBuilder.factory.buildUser.withRoleSuperAdmin();
-
-        const { id: sessionId1 } = databaseBuilder.factory.buildSession({
-          date: '2026-01-01',
-          time: '12:00:00',
-          publishedAt: new Date(),
-        });
-        const { id: sessionId2 } = databaseBuilder.factory.buildSession({
-          date: '2026-02-02',
-          time: '14:30:00',
-          publishedAt: new Date(),
-        });
-        const { id: publishedSessionWithoutResultsId } = databaseBuilder.factory.buildSession({
-          date: '2026-03-03',
-          publishedAt: new Date(),
-        });
-        const { id: unpublishedSessionId } = databaseBuilder.factory.buildSession({ date: '2026-04-04' });
-        const unknownSessionId = unpublishedSessionId + 1;
-
-        buildCertificationResult(1, Frameworks.DROIT, sessionId1);
-        buildCertificationResult(2, Frameworks.DROIT, sessionId2);
-        buildCertificationResult(3, Frameworks.DROIT, unpublishedSessionId);
-
-        await databaseBuilder.commit();
-
-        // when
-        const response = await server.inject({
-          method: 'GET',
-          url: `/api/admin/sessions/download-selection-results?sessionIds=${sessionId1}&sessionIds=${sessionId2}&sessionIds=${publishedSessionWithoutResultsId}&sessionIds=${unpublishedSessionId}&sessionIds=${unknownSessionId}`,
-          headers: generateAuthenticatedUserRequestHeaders({ userId }),
-        });
-
-        // then
-        expect(response.statusCode).to.equal(200);
-        expect(response.headers['content-type']).to.equal('application/zip');
-        expect(response.headers['content-disposition']).to.contain(
-          'attachment; filename=pix-sessions-results-1767243967000.zip',
-        );
-
-        const zip = await JSZip.loadAsync(response.rawPayload);
-        const filename1 = `20260101_1200_resultats_session_${sessionId1}.csv`;
-        const filename2 = `20260202_1430_resultats_session_${sessionId2}.csv`;
-        expect(Object.keys(zip.files)).to.deep.equal([filename1, filename2]);
-
-        const csv1 = await zip.file(filename1).async('string');
-        const csv2 = await zip.file(filename2).async('string');
-        expect(csv1).to.contain('"1";"firstName 1";"lastName 1"');
-        expect(csv1).not.to.contain('firstName 2');
-        expect(csv2).to.contain('"2";"firstName 2";"lastName 2"');
-        expect(csv2).not.to.contain('firstName 1');
-      });
+      // then
+      expect(response.statusCode).to.equal(422);
+      expect(response.result.errors[0].code).to.equal('NO_CERTIFICATION_RESULTS_TO_DOWNLOAD');
     });
   });
 });
