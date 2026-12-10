@@ -1,0 +1,150 @@
+import { RUN_STATUSES } from '../shared/manifests.js';
+import { buildRunKeys } from '../simulate-capacity-estimation/passation-files.js';
+import { assertConsistentRuns, assertNoDuplicatePassations, parseSimulationIds } from './analysis-inputs.js';
+import { completeAnalysisRun, readRunPassations, readSimulationManifests, startAnalysisRun } from './analysis-run.js';
+import { summarizeCells } from './cell-statistics.js';
+import { computeDepartureEffects } from './departure-effect.js';
+import { createChallengeExposureCollector, summarizeExposure } from './exposure.js';
+import { buildRunConfiguration, toPassationFeatures } from './features.js';
+import { summarizePreliminaryChecks } from './preliminary-checks.js';
+import { buildSimulationConfiguration } from './simulation-configuration.js';
+import { ANALYSIS_STAGE, buildStageOutputs } from './stage-outputs.js';
+import { CURRENT_SETTING, THRESHOLDS } from './thresholds.js';
+
+const PROGRESS_EVERY_PASSATIONS = 10_000;
+
+async function summarizePassations({ storage, simulationIds, runConfiguration, logger }) {
+  const passationFeatures = [];
+  const challengeExposure = createChallengeExposureCollector();
+  for await (const passationRecord of readRunPassations({ storage, simulationIds })) {
+    passationFeatures.push(toPassationFeatures(passationRecord, { runConfiguration }));
+    challengeExposure.add(passationRecord);
+    if (passationFeatures.length % PROGRESS_EVERY_PASSATIONS === 0) {
+      logger.info(`${passationFeatures.length} passations lues`);
+    }
+  }
+  return { passationFeatures, challengeExposure };
+}
+
+async function depositOutputs({ storage, files, pages }) {
+  for (const { key, value } of files) {
+    await storage.uploadJson({ key, value });
+  }
+  for (const { key, html } of pages) {
+    await storage.uploadHtml({ key, html });
+  }
+  return [...files, ...pages].map(({ key }) => key);
+}
+
+async function analysePassations({ storage, now, stage, manifest, runs, simulationIds, simulationManifests, plan, loadCompetenceIndexes, logger }) {
+  const runConfiguration = buildRunConfiguration({
+    versionConfiguration: simulationManifests[0].versionConfiguration ?? null,
+    planOverrides: plan.challengesConfiguration,
+  });
+  const { passationFeatures, challengeExposure } = await summarizePassations({
+    storage,
+    simulationIds,
+    runConfiguration,
+    logger,
+  });
+  assertNoDuplicatePassations(passationFeatures);
+  return buildStageOutputs({
+    stage,
+    manifest,
+    runs,
+    preliminaryChecks: summarizePreliminaryChecks(passationFeatures),
+    cellStatistics: summarizeCells(passationFeatures, { runConfiguration, thresholds: THRESHOLDS }),
+    thresholds: THRESHOLDS,
+    currentSetting: CURRENT_SETTING,
+    generatedAt: now(),
+    departureEffects: stage === ANALYSIS_STAGE.FINAL ? computeDepartureEffects(passationFeatures, THRESHOLDS) : [],
+    configuration: buildSimulationConfiguration({ plan, runConfiguration }),
+    exposure: summarizeExposure({
+      passationFeatures,
+      distinctChallengesByCell: challengeExposure.countByCell(),
+      distinctChallengesBySetting: challengeExposure.countBySetting(),
+      indexByCompetenceId:
+        stage === ANALYSIS_STAGE.FINAL
+          ? await loadCompetenceIndexes({ passationFeatures, locale: plan.locale, logger })
+          : new Map(),
+    }),
+  });
+}
+
+/**
+ * Analysis run of family 1, from the passations on the bucket to the completed manifest. The effects are injected,
+ * so that the whole sequence is tested without database nor bucket.
+ * @param {object} params
+ * @param {{ stage: string, simulationIds: string }} params.options - options of the script (see `AnalyseCapacityEstimation`)
+ * @param {object} params.storage - simulation bucket client
+ * @param {() => string} params.now - current ISO date
+ * @param {() => string} params.generateId - new UUID
+ * @param {(params: { passationFeatures: object[], locale: string, logger: object }) => Promise<Map<string, string>>} params.loadCompetenceIndexes
+ *   competence index (1.1…) by id, for the final page; an empty map labels competences by id
+ * @param {() => Promise<void>} params.publishReport - rebuilds the report of the runs, never throws
+ * @param {object} params.logger
+ * @returns {Promise<object>} the completed manifest
+ */
+export async function runAnalysis({
+  options,
+  storage,
+  now,
+  generateId,
+  loadCompetenceIndexes,
+  publishReport,
+  logger,
+}) {
+  const { stage } = options;
+  const simulationIds = parseSimulationIds(options.simulationIds);
+  const simulationManifests = await readSimulationManifests({ storage, simulationIds });
+  const runs = assertConsistentRuns(simulationManifests);
+  const plan = await storage.readJson({ key: buildRunKeys(simulationIds[0]).plan });
+
+  const manifest = await startAnalysisRun({
+    storage,
+    now,
+    generateId,
+    stage,
+    simulationIds,
+    thresholds: THRESHOLDS,
+  });
+  logger.info(
+    `Analyse ${manifest.analysisId} (${stage}) : lancements ${simulationIds.join(', ')}, plan ${runs.planName}, version ${runs.versionId}`,
+  );
+
+  try {
+    const { files, pages, summary } = await analysePassations({
+      storage,
+      now,
+      stage,
+      manifest,
+      runs,
+      simulationIds,
+      simulationManifests,
+      plan,
+      loadCompetenceIndexes,
+      logger,
+    });
+    const depositedKeys = await depositOutputs({ storage, files, pages });
+    logger.info({ summary }, `Fichiers déposés : ${depositedKeys.join(', ')}`);
+    return await completeAnalysisRun({
+      storage,
+      now,
+      manifest,
+      status: RUN_STATUSES.COMPLETED,
+      outputs: { files: depositedKeys, summary },
+    });
+  } catch (analysisError) {
+    // the analysis error is kept even when the interrupted manifest cannot be written
+    await completeAnalysisRun({ storage, now, manifest, status: RUN_STATUSES.INTERRUPTED }).catch(
+      (manifestError) => {
+        throw new AggregateError([analysisError, manifestError], 'Analysis failed, then its manifest could not be written', {
+          cause: manifestError,
+        });
+      },
+    );
+    throw analysisError;
+  } finally {
+    await publishReport();
+  }
+}
