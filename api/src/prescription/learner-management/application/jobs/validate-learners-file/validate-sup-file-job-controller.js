@@ -2,6 +2,7 @@ import { config } from '../../../../../../config/config.js';
 import { JobController, JobTeam } from '../../../../../shared/application/jobs/job-controller.js';
 import { DomainError } from '../../../../../shared/domain/errors.js';
 import { getI18n } from '../../../../../shared/infrastructure/i18n/i18n.js';
+import { JobConcurrency } from '../../../../../shared/infrastructure/jobs/default-config.js';
 import { logger as l } from '../../../../../shared/infrastructure/utils/logger.js';
 import { ValidateSupFileJob } from '../../../domain/models/jobs/ValidateSupFileJob.js';
 import { usecases } from '../../../domain/usecases/index.js';
@@ -18,6 +19,7 @@ class ValidateSupFileJobController extends JobController {
       isIdempotent: false,
       idempotencyDebt:
         "Chaque exécution planifie un nouvel ImportFromSupJob pour le même import et réécrit la date de mise à jour de l'import.",
+      localConcurrency: JobConcurrency.LOW,
     });
     this.#logger = logger;
   }

@@ -3,6 +3,7 @@ import { JobController, JobTeam } from '../../../../../shared/application/jobs/j
 import { withTransaction } from '../../../../../shared/domain/DomainTransaction.js';
 import { DomainError } from '../../../../../shared/domain/errors.js';
 import { getI18n } from '../../../../../shared/infrastructure/i18n/i18n.js';
+import { JobConcurrency } from '../../../../../shared/infrastructure/jobs/default-config.js';
 import { logger as l } from '../../../../../shared/infrastructure/utils/logger.js';
 import { ImportFromSupJob } from '../../../domain/models/jobs/ImportFromSupJob.js';
 import { usecases } from '../../../domain/usecases/index.js';
@@ -18,6 +19,7 @@ class ImportFromSupJobController extends JobController {
       isIdempotent: false,
       idempotencyDebt:
         "Le fichier est supprimé après l'import : une seconde exécution ne le trouve plus et passe l'import réussi au statut en erreur.",
+      localConcurrency: JobConcurrency.LOW,
     });
     this.#logger = logger;
   }

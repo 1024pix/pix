@@ -1,6 +1,7 @@
 import { knex as datamartKnex } from '../../../../datamart/knex-database-connection.js';
 import { knex as datawarehouseKnex } from '../../../../datawarehouse/knex-database-connection.js';
 import { JobController, JobGroup, JobTeam } from '../../../shared/application/jobs/job-controller.js';
+import { JobConcurrency } from '../../../shared/infrastructure/jobs/default-config.js';
 import { ReplicationJob } from '../../domain/models/ReplicationJob.js';
 import { runReplication } from '../../domain/usecases/run-replication.ts';
 
@@ -12,6 +13,7 @@ export class ReplicationJobController extends JobController {
       team: JobTeam.ACCES,
       isIdempotent: true,
       jobGroup: JobGroup.MADDO,
+      localConcurrency: JobConcurrency.LOW,
     });
   }
 

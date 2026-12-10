@@ -1,4 +1,5 @@
 import { JobController, JobTeam } from '../../../application/jobs/job-controller.js';
+import { JobConcurrency } from '../../../infrastructure/jobs/default-config.js';
 import { Email } from '../../domain/models/Email.js';
 import * as emailRepository from '../../infrastructure/repositories/email.repository.js';
 
@@ -9,6 +10,7 @@ export class SendEmailJobController extends JobController {
       team: JobTeam.STAFF,
       isIdempotent: false,
       idempotencyDebt: "Chaque exécution renvoie l'email.",
+      localConcurrency: JobConcurrency.HIGH,
     });
   }
 

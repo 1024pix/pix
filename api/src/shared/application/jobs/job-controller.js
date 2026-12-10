@@ -50,7 +50,7 @@ export class JobController {
    * @param {string} [options.idempotencyDebt] - what a second run visibly changes, mandatory when the job is not idempotent
    * @param {string} [options.jobGroup]
    * @param {number} [options.expireIn]
-   * @param {number} [options.localConcurrency] - how many concurrent jobs can be process at the same time in the queue.
+   * @param {number} [options.localConcurrency] - how many concurrent jobs can be processed at the same time in the queue.
    * @param {boolean} [options.isDeadLetterQueueEnabled]
    */
   constructor(jobName, options = {}) {

@@ -1,4 +1,5 @@
 import { JobController, JobTeam } from '../../../shared/application/jobs/job-controller.js';
+import { JobConcurrency } from '../../../shared/infrastructure/jobs/default-config.js';
 import { logger, SCOPES } from '../../../shared/infrastructure/utils/logger.js';
 import { CreateLearningContentReleaseJob } from '../../domain/models/CreateLearningReleaseJob.js';
 import { usecases } from '../../domain/usecases/index.js';
@@ -11,6 +12,7 @@ export class CreateLearningContentReleaseJobController extends JobController {
       team: JobTeam.CONTENU,
       isIdempotent: false,
       idempotencyDebt: 'Chaque exécution crée une nouvelle release dans le LCMS.',
+      localConcurrency: JobConcurrency.LOW,
     });
   }
 

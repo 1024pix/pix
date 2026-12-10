@@ -184,6 +184,7 @@ describe('Unit | Shared | Application | Jobs | JobController', function () {
       jobGroup,
       expireIn,
       isDeadLetterQueueEnabled: false,
+      localConcurrency: 2,
     });
   });
 

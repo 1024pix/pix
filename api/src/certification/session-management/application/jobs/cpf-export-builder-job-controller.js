@@ -7,6 +7,7 @@ import utc from 'dayjs/plugin/utc.js';
 
 import * as cpfCertificationXmlExportService from '../../../../../src/certification/session-management/domain/services/cpf-certification-xml-export-service.js';
 import { JobController, JobTeam } from '../../../../shared/application/jobs/job-controller.js';
+import { JobConcurrency } from '../../../../shared/infrastructure/jobs/default-config.js';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import { CpfExportBuilderJob } from '../../domain/models/CpfExportBuilderJob.js';
 import { usecases } from '../../domain/usecases/index.js';
@@ -22,6 +23,7 @@ export class CpfExportBuilderJobController extends JobController {
         "Génère le fichier XML compressé des résultats de certification d'un lot planifié par CpfExportPlannerJob, le dépose sur le stockage objet et marque les certifications comme exportées vers le CPF (Compte personnel de formation).",
       team: JobTeam.CERTIFICATION,
       isIdempotent: true,
+      localConcurrency: JobConcurrency.LOW,
     });
   }
 
