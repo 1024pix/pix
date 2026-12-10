@@ -2,17 +2,11 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { certificationResultsController } from '../../../../../src/certification/results/application/certification-results-controller.js';
-import { CertificationResultsLinkToken } from '../../../../../src/certification/results/domain/models/tokens/CertificationResultsLinkToken.js';
 import { usecases } from '../../../../../src/certification/results/domain/usecases/index.js';
-import { getI18nFromRequest } from '../../../../../src/shared/infrastructure/i18n/i18n.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 import { hFake } from '../../../../tooling/mocks/hapi.mock.js';
-import { useFeatureToggle } from '../../../../tooling/test-utils/use-feature-toggle.js';
 
 describe('Certification | Results | Unit | Controller | certification results', function () {
-  beforeEach(async function () {
-    await useFeatureToggle('readNewCertificationResults', false);
-  });
   describe('#getCleaCertifiedCandidateDataCsv', function () {
     it('should return a response with CSV results', async function () {
       // given
@@ -53,34 +47,6 @@ describe('Certification | Results | Unit | Controller | certification results', 
       expect(response.headers['Content-Disposition']).to.equal(
         'attachment; filename=20210101_1430_candidats_certifies_clea_1.csv',
       );
-    });
-  });
-
-  describe('#postSessionResultsToDownload ', function () {
-    it('should return results to download', async function () {
-      // given
-      const userId = 274939274;
-      const sessionId = 1;
-      const fileName = `20200101_1200_resultats_session_${sessionId}.csv`;
-      const token = Symbol('a beautiful token');
-      const request = {
-        payload: { token },
-        auth: { credentials: { userId } },
-      };
-      const i18n = getI18nFromRequest(request);
-
-      sinon
-        .stub(usecases, 'getSessionCertificationResultsCsv')
-        .withArgs({ sessionId, i18n })
-        .resolves({ content: 'csv-string', filename: fileName });
-      sinon.stub(CertificationResultsLinkToken, 'decode').withArgs(token).returns({ sessionId });
-
-      // when
-      const response = await certificationResultsController.postSessionResultsToDownload(request, hFake);
-
-      // then
-      expect(response.source).to.deep.equal('csv-string');
-      expect(response.headers['Content-Disposition']).to.equal(`attachment; filename=${fileName}`);
     });
   });
 
