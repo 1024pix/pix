@@ -26,6 +26,7 @@ import {
   STRUCTURE_CATEGORY_SUP_ID,
 } from './constants.js';
 import {
+  acceptPixAppTermsOfService,
   acceptPixOrgaTermsOfService,
   createPixAppTermsOfService,
   createPixCertifTermsOfService,
@@ -190,6 +191,7 @@ function _createSuperAdmin(databaseBuilder) {
     userId: REAL_PIX_SUPER_ADMIN_ID,
     role: ROLES.SUPER_ADMIN,
   });
+  acceptPixAppTermsOfService(databaseBuilder, REAL_PIX_SUPER_ADMIN_ID);
   acceptPixOrgaTermsOfService(databaseBuilder, REAL_PIX_SUPER_ADMIN_ID);
 }
 
@@ -202,6 +204,7 @@ function _createMetierAdmin(databaseBuilder) {
     email: 'metieradmin@example.net',
   });
   databaseBuilder.factory.buildPixAdminRole({ userId, role: ROLES.METIER });
+  acceptPixAppTermsOfService(databaseBuilder, userId);
   acceptPixOrgaTermsOfService(databaseBuilder, userId);
 }
 
@@ -214,6 +217,7 @@ function _createSupportAdmin(databaseBuilder) {
     email: 'supportadmin@example.net',
   });
   databaseBuilder.factory.buildPixAdminRole({ userId, role: ROLES.SUPPORT });
+  acceptPixAppTermsOfService(databaseBuilder, userId);
   acceptPixOrgaTermsOfService(databaseBuilder, userId);
 }
 
@@ -226,6 +230,7 @@ function _createCertifAdmin(databaseBuilder) {
     email: 'certifadmin@example.net',
   });
   databaseBuilder.factory.buildPixAdminRole({ userId, role: ROLES.CERTIF });
+  acceptPixAppTermsOfService(databaseBuilder, userId);
   acceptPixOrgaTermsOfService(databaseBuilder, userId);
 }
 

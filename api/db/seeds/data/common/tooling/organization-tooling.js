@@ -1,4 +1,5 @@
 import { COUNTRY_FRANCE_CODE } from '../constants.js';
+import { acceptPixAppTermsOfService } from './legal-documents.js';
 
 /**
  * Fonction générique pour créer une organisation selon une configuration donnée.
@@ -122,6 +123,7 @@ export async function createOrganization({
   _buildOrganizationLearners({
     databaseBuilder,
     organizationId,
+    isScoManagingStudents: type === 'SCO' && isManagingStudents,
     configOrganization,
   });
 
@@ -129,7 +131,7 @@ export async function createOrganization({
   return { organizationId };
 }
 
-function _buildOrganizationLearners({ databaseBuilder, organizationId, configOrganization }) {
+function _buildOrganizationLearners({ databaseBuilder, organizationId, isScoManagingStudents, configOrganization }) {
   const divisions = ['1ere A', '2nde B', 'Terminale C'];
   if (configOrganization && configOrganization.learnerCount > 0) {
     for (let index = 0; index < configOrganization.learnerCount; index++) {
@@ -137,12 +139,12 @@ function _buildOrganizationLearners({ databaseBuilder, organizationId, configOrg
         firstName: `first-name${index}`,
         lastName: `last-name${index}`,
         email: `learneremail${organizationId}_${index}@example.net`,
-        cgu: true,
-        lastTermsOfServiceValidatedAt: new Date(),
-        mustValidateTermsOfService: false,
         hasSeenAssessmentInstructions: true,
         shouldChangePassword: false,
       }).id;
+      if (!isScoManagingStudents) {
+        acceptPixAppTermsOfService(databaseBuilder, userId);
+      }
       databaseBuilder.factory.buildOrganizationLearner({
         firstName: `first-name${index}`,
         lastName: `last-name${index}`,
