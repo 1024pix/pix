@@ -174,6 +174,53 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | run-simu
     expect(dependencies.publishReport).to.have.been.calledOnce;
   });
 
+  describe('family 2: target profile', function () {
+    const FAMILY_2_PLAN_KEY = 'plans/20261210/famille-2.json';
+    // skills of competences 0 and 1 of the test bank, plus one skill absent from the bank
+    const PROFILE_SKILL_IDS = [
+      ...buildChallengeBank()
+        .filter(({ skill }) => ['competence0', 'competence1'].includes(skill.competenceId))
+        .map(({ skill }) => skill.id),
+      'skillAbsentFromBank',
+    ];
+
+    function buildFamily2Plan(skillIds) {
+      return {
+        name: 'famille-2',
+        locale: 'fr-fr',
+        challengesConfiguration: { ...FAMILY_1_OVERRIDES, questionNumberToPickFromSkillList: [4, 9, 14, 19] },
+        targetProfiles: [{ id: 'profil-1', skillIds }],
+        grid: { initialCapacity: [-3], variationPercent: [0.5], targetProfileId: ['profil-1'], capacity: [0] },
+      };
+    }
+
+    it('controls the profile, then imposes its skills at the imposed positions', async function () {
+      await storage.uploadJson({ key: FAMILY_2_PLAN_KEY, value: buildFamily2Plan(PROFILE_SKILL_IDS) });
+
+      await run({ planKey: FAMILY_2_PLAN_KEY });
+
+      expect(LOGGER.info).to.have.been.calledWithMatch(
+        { targetProfileSummary: { targetProfileId: 'profil-1', numberOfSkills: 17, numberOfSkillsInBank: 16 } },
+        'Profil profil-1 : 16/17 acquis avec des questions calibrées',
+      );
+      const passations = await readAnalysedPassations(storage, 'sim-1');
+      expect(passations).to.have.lengthOf(2);
+      passations.forEach((passation) => {
+        expect(passation.cell.targetProfileId).to.equal('profil-1');
+        expect(PROFILE_SKILL_IDS).to.include(passation.answers[3].skillId);
+      });
+    });
+
+    it('stops before simulating when a profile has no calibrated challenge', async function () {
+      await storage.uploadJson({ key: FAMILY_2_PLAN_KEY, value: buildFamily2Plan(['skillAbsentFromBank']) });
+
+      await expect(run({ planKey: FAMILY_2_PLAN_KEY })).to.be.rejectedWith(
+        'Target profiles without any calibrated challenge: profil-1',
+      );
+      expect(await storage.listKeys({ prefix: 'simulations/' })).to.be.empty;
+    });
+  });
+
   describe('reuse of a previous run', function () {
     const WIDER_PLAN_KEY = 'plans/20261210/famille-1.json';
     const WIDER_PLAN = { ...PLAN, grid: { ...PLAN.grid, capacity: [-1, 2, 4] } };
