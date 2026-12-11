@@ -1,6 +1,8 @@
 import { render, within } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
+import { click } from '@ember/test-helpers';
 import Sidebar from 'pix-orga/components/layout/sidebar';
+import { EVENT_NAME } from 'pix-orga/constants/metrics-event-name';
 import { t } from 'pix-orga/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
@@ -140,6 +142,51 @@ module('Integration | Component | Layout::Sidebar', function (hooks) {
       const screen = await render(<template><Sidebar /></template>);
 
       assert.dom(screen.getByRole('link', { name: t('navigation.main.user-guide') })).exists();
+    });
+
+    module('metrics tracking', function (hooks) {
+      let pixMetrics;
+
+      hooks.beforeEach(function () {
+        pixMetrics = this.owner.lookup('service:pix-metrics');
+        sinon.stub(pixMetrics, 'trackEvent');
+      });
+
+      test('should track an event when clicking on the documentation link', async function (assert) {
+        // given
+        class CurrentUserStub extends Service {
+          organization = Object.create({ id: '1', documentationUrl: 'https://pix.fr' });
+        }
+        this.owner.register('service:current-user', CurrentUserStub);
+        const screen = await render(<template><Sidebar /></template>);
+        const link = screen.getByRole('link', { name: t('navigation.main.documentation') });
+        link.addEventListener('click', (event) => event.preventDefault());
+
+        // when
+        await click(link);
+
+        // then
+        sinon.assert.calledOnceWithExactly(pixMetrics.trackEvent, EVENT_NAME.USER_GUIDE.DOCUMENTATION);
+        assert.ok(true);
+      });
+
+      test('should track an event when clicking on the user guide link', async function (assert) {
+        // given
+        class CurrentUserStub extends Service {
+          organization = Object.create({ id: '1', type: 'PRO' });
+        }
+        this.owner.register('service:current-user', CurrentUserStub);
+        const screen = await render(<template><Sidebar /></template>);
+        const link = screen.getByRole('link', { name: t('navigation.main.user-guide') });
+        link.addEventListener('click', (event) => event.preventDefault());
+
+        // when
+        await click(link);
+
+        // then
+        sinon.assert.calledOnceWithExactly(pixMetrics.trackEvent, EVENT_NAME.USER_GUIDE.HELP_CENTER);
+        assert.ok(true);
+      });
     });
     module('canAccessCataloguePage', function () {
       test('displays Catalogue menu if user can access campaign page ', async function (assert) {

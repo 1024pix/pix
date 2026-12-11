@@ -1,10 +1,14 @@
+import { on } from '@ember/modifier';
+import { action } from '@ember/object';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { t } from 'ember-intl';
 import { eq } from 'ember-truth-helpers';
+import { EVENT_NAME } from 'pix-orga/constants/metrics-event-name';
 
 export default class FooterLinks extends Component {
   @service url;
+  @service pixMetrics;
 
   get legalNoticeUrl() {
     return this.url.legalNoticeUrl;
@@ -25,6 +29,11 @@ export default class FooterLinks extends Component {
   get currentYear() {
     const date = new Date();
     return date.getFullYear().toString();
+  }
+
+  @action
+  trackHelpCenterClick() {
+    this.pixMetrics.trackEvent(EVENT_NAME.USER_GUIDE.HELP_CENTER);
   }
 
   <template>
@@ -54,7 +63,12 @@ export default class FooterLinks extends Component {
           </li>
 
           <li>
-            <a href="{{this.supportHomeUrl}}" target="_blank" rel="noopener noreferrer">
+            <a
+              href="{{this.supportHomeUrl}}"
+              target="_blank"
+              rel="noopener noreferrer"
+              {{on "click" this.trackHelpCenterClick}}
+            >
               {{t "navigation.footer.help-center"}}
             </a>
           </li>
