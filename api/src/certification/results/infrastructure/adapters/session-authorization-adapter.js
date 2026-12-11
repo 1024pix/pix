@@ -1,4 +1,4 @@
-import * as sessionAuthorizationApi from '../../../session-management/application/api/session-authorization-api.js';
+import * as sessionAuthorizationApi from '../../../session-management/application/api/session-authorization-api.ts';
 import { SessionAuthorization } from '../../domain/models/SessionAuthorization.js';
 
 /**

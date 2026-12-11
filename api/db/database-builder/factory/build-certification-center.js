@@ -6,6 +6,23 @@ import {
 } from './build-fact-structure.js';
 import { buildStructure } from './build-structure.js';
 
+/**
+ * @param {undefined | object} params
+ * @param {undefined | number} params.id
+ * @param {undefined | string} params.name
+ * @param {undefined | string} params.type
+ * @param {undefined | string} params.externalId
+ * @param {undefined | Date} params.createdAt
+ * @param {undefined | number | null} params.createdBy
+ * @param {undefined | Date} params.updatedAt
+ * @param {undefined | boolean} params.isScoBlockedAccessWhitelist
+ * @param {undefined | Date | null} params.archivedAt
+ * @param {undefined | number | null} params.archivedBy
+ * @param {undefined | number | null} params.structureId
+ * @param {undefined | number} params.categoryId
+ * @param {undefined | number | null} params.organizationId
+ * @param {undefined | boolean} params.withoutStructure
+ */
 const buildCertificationCenter = function ({
   id = databaseBuffer.getNextId(),
   name = 'some name',
@@ -49,8 +66,6 @@ const buildCertificationCenter = function ({
 };
 
 /**
- * Creates a certificationCenter with a structure attached (certif center + structure + fct_structure).
- *
  * @param {object} options
  * @param {object} [options.certificationCenterData] - Any parameter accepted by buildCertificationCenter
  * @param {number} [options.organizationId] - optional organization id to link to the certification center
