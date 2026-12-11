@@ -1,6 +1,10 @@
 @use '../../../globals/breakpoints';
 
 .challenge-media {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
   &__placeholder {
     display: flex;
     align-items: center;
