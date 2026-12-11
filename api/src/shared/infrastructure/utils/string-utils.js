@@ -1,13 +1,5 @@
 import { _ } from './lodash-utils.js';
 
-function getArrayOfUpperStrings(commaSeparatedStrings) {
-  if (!commaSeparatedStrings) return [];
-  return commaSeparatedStrings
-    .split(',')
-    .map((string) => _.trim(string))
-    .map((string) => _.toUpper(string));
-}
-
 function isNumeric(string) {
   if (typeof string != 'string') {
     return false;
@@ -64,7 +56,6 @@ function normalizeAndRemoveAccents(str) {
 
 export {
   cleanStringAndParseFloat,
-  getArrayOfUpperStrings,
   isNumeric,
   normalize,
   normalizeAndRemoveAccents,
