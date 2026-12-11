@@ -84,36 +84,6 @@ describe('Unit | LTI | Domain | Model | LtiCampaignParticipation', function () {
 
       const decodedToken = jsonwebtoken.verify(parsed.value, config.authentication.secret, { complete: true });
       expect(decodedToken.header).to.deep.equal({ alg: 'HS256', typ: 'JWT' });
-      expect(decodedToken.payload).to.deep.contain({
-        [LtiCampaignParticipation.CLAIMS.LTI_CLIENT_ID]: 'Abcd1234',
-        [LtiCampaignParticipation.CLAIMS.LTI_SUB]: 'moodle-user-sub',
-        [LtiCampaignParticipation.CLAIMS.CAMPAIGN_ID]: 123,
-        [LTI_CLAIMS.CORE_RESOURCELINK]: { id: 'resourceId' },
-        [LTI_CLAIMS.AGS_ENDPOINT]: { lineitems: 'https://example.net/some/endpoint' },
-      });
-      expect(decodedToken.payload).to.have.property('iat').which.is.a('number');
-      expect(decodedToken.payload).to.have.property('exp').which.is.a('number');
-    });
-  });
-
-  describe('encoded', function () {
-    it('returns an encoded token typed as LTI user token', function () {
-      // given
-      const token = new LtiCampaignParticipation({
-        clientId: 'Abcd1234',
-        platformUserSub: 'moodle-user-sub',
-        campaignId: 123,
-        resourceLink: { id: 'resourceId' },
-        assignmentAndGradeService: { lineitems: 'https://example.net/some/endpoint' },
-      });
-
-      // when
-      const encodedToken = token.encoded;
-
-      // then
-      const decodedToken = jsonwebtoken.verify(encodedToken, config.authentication.secret, { complete: true });
-      expect(decodedToken.header).to.deep.equal({ alg: 'HS256', typ: 'JWT' });
-
       const { iat, exp, ...claims } = decodedToken.payload;
       expect(claims).to.deep.equal({
         [LtiCampaignParticipation.CLAIMS.LTI_CLIENT_ID]: 'Abcd1234',
@@ -123,6 +93,7 @@ describe('Unit | LTI | Domain | Model | LtiCampaignParticipation', function () {
         [LTI_CLAIMS.AGS_ENDPOINT]: { lineitems: 'https://example.net/some/endpoint' },
       });
       expect(iat).to.be.a('number');
+      expect(exp).to.be.a('number');
       expect(exp - iat).to.equal(ms(config.lti.campaignParticipationTokenLifespan) / 1000);
     });
   });
@@ -155,23 +126,6 @@ describe('Unit | LTI | Domain | Model | LtiCampaignParticipation', function () {
           assignmentAndGradeService: { lineitems: 'https://example.net/some/endpoint' },
         }),
       );
-    });
-
-    it('decodes a token produced by encoded', function () {
-      // given
-      const token = new LtiCampaignParticipation({
-        clientId: 'Abcd1234',
-        platformUserSub: 'moodle-user-sub',
-        campaignId: 123,
-        resourceLink: { id: 'resourceId' },
-        assignmentAndGradeService: { lineitems: 'https://example.net/some/endpoint' },
-      });
-
-      // when
-      const decodedToken = LtiCampaignParticipation.decode(token.encoded);
-
-      // then
-      expect(decodedToken).to.deepEqualInstance(token);
     });
 
     describe('when token is invalid', function () {

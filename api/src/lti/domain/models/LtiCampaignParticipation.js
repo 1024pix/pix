@@ -56,11 +56,11 @@ export class LtiCampaignParticipation {
   get encodedForSetCookieHeader() {
     return stringifySetCookie({
       ...COOKIE_CONFIG,
-      value: this.encoded,
+      value: this.#encoded,
     });
   }
 
-  get encoded() {
+  get #encoded() {
     return tokenService.encodeToken(
       {
         [CLAIMS.LTI_CLIENT_ID]: this.clientId,
