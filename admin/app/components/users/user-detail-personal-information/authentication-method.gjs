@@ -37,11 +37,6 @@ export default class AuthenticationMethod extends Component {
     return this.authenticationMethods.some((authenticationMethod) => authenticationMethod.identityProvider === 'PIX');
   }
 
-  get shouldChangePassword() {
-    return !!this.authenticationMethods.find((authenticationMethod) => authenticationMethod.identityProvider === 'PIX')
-      ?.authenticationComplement?.shouldChangePassword;
-  }
-
   get hasEmailAuthenticationMethod() {
     return (
       this.args.user.email &&
@@ -60,6 +55,10 @@ export default class AuthenticationMethod extends Component {
     return this.authenticationMethods.some((authenticationMethod) => authenticationMethod.identityProvider === 'GAR');
   }
 
+  get shouldChangePassword() {
+    return !!this.authenticationMethods.find((authenticationMethod) => authenticationMethod.identityProvider === 'PIX')
+      ?.authenticationComplement?.shouldChangePassword;
+  }
   get isAllowedToRemoveEmailAuthenticationMethod() {
     return this.hasEmailAuthenticationMethod && this._hasMultipleAuthenticationMethods();
   }
