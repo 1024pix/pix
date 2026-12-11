@@ -22,7 +22,6 @@ export async function extractTableDataFromOdsFile({ odsBuffer, tableHeaderTarget
   }
   const sheetDataRowsBelowHeader = _extractRowsBelowHeader(sheetHeaderRow, sheetDataRows);
   const sheetHeaderPropertyMap = _mapSheetHeadersWithProperties(sheetHeaderRow, tableHeaderTargetPropertyMap);
-
   const dataByLine = _transformSheetDataRows(sheetDataRowsBelowHeader, sheetHeaderPropertyMap);
   if (isEmpty(dataByLine)) {
     throw new UnprocessableEntityError('No data in table');

@@ -242,7 +242,7 @@ describe('Integration | Shared | Infrastructure | Utils | Ods | read-ods-utils',
   });
 
   describe('#getSheetDataRowsFromOdsBuffer', function () {
-    const candidatesRange = { range: 'B12:M13' };
+    const candidatesRange = { range: 'B12:N13' };
 
     before(async function () {
       odsBuffer = await readFile(SIMPLE_ATTENDANCE_ODS_FILE_PATH);
@@ -280,6 +280,7 @@ describe('Integration | Shared | Infrastructure | Utils | Ods | read-ods-utils',
         'Nom de la commune': 'Paris',
         Pays: 'France',
         'Temps majoré ?': '30 %',
+        Accessibilité: 'oui',
       };
 
       // when
