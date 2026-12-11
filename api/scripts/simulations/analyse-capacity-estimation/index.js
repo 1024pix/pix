@@ -20,7 +20,7 @@ export class AnalyseCapacityEstimation extends Script {
   constructor() {
     super({
       description:
-        'Analyse de la famille 1 (estimation de la capacité) ou 2 (positions imposées, selon le plan) : lit les passations sur le bucket DIAG_NEXTGEN',
+        'Analyse de la famille 1 (estimation de la capacité) ou 2 (positions imposées) ou 3 (arrêt anticipé), selon le plan : lit les passations sur le bucket DIAG_NEXTGEN',
       permanent: false,
       options: {
         simulationIds: {
@@ -37,6 +37,10 @@ export class AnalyseCapacityEstimation extends Script {
           type: 'number',
           description:
             'Famille 2, analyse intermédiaire : passations visées au temps 2 (500 par défaut) ; les jumelles de la famille 1 en dessous sont à compléter',
+        },
+        tuningAnalysisId: {
+          type: 'string',
+          description: 'Famille 3, étape validation : UUID de l’analyse de réglage (configuration retenue)',
         },
         stage: {
           type: 'string',

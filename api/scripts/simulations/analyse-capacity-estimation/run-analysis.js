@@ -1,7 +1,7 @@
 import { recordStepInCampaignSafely } from '../shared/campaign-store.js';
 import { toAnalysisStep } from '../shared/campaigns.js';
 import { RUN_STATUSES } from '../shared/manifests.js';
-import { isFamily2Plan } from '../simulate-capacity-estimation/configuration.js';
+import { isFamily2Plan, isFamily3Plan } from '../simulate-capacity-estimation/configuration.js';
 import { buildRunKeys } from '../simulate-capacity-estimation/passation-files.js';
 import { assertConsistentRuns, assertNoDuplicatePassations, parseSimulationIds } from './analysis-inputs.js';
 import { completeAnalysisRun, readRunPassations, readSimulationManifests, startAnalysisRun } from './analysis-run.js';
@@ -9,11 +9,12 @@ import { summarizeCells } from './cell-statistics.js';
 import { computeDepartureEffects } from './departure-effect.js';
 import { createChallengeExposureCollector, summarizeExposure } from './exposure.js';
 import { analyseFamily2Passations } from './family-2-analysis.js';
+import { analyseFamily3Passations } from './family-3-analysis.js';
 import { buildRunConfiguration, toPassationFeatures } from './features.js';
 import { summarizePreliminaryChecks } from './preliminary-checks.js';
 import { buildSimulationConfiguration } from './simulation-configuration.js';
 import { ANALYSIS_STAGE, buildStageOutputs } from './stage-outputs.js';
-import { CURRENT_SETTING, FAMILY_2_THRESHOLDS, THRESHOLDS } from './thresholds.js';
+import { CURRENT_SETTING, EARLY_STOP_THRESHOLDS, FAMILY_2_THRESHOLDS, THRESHOLDS } from './thresholds.js';
 
 const PROGRESS_EVERY_PASSATIONS = 10_000;
 
@@ -80,6 +81,22 @@ async function analysePassations({ storage, now, stage, manifest, runs, simulati
   });
 }
 
+const EARLY_STOP_STAGES = Object.freeze(['reglage', 'validation']);
+
+/**
+ * Family 3 is analysed at the tuning and validation stages only, families 1 and 2 at the intermediate and final ones.
+ * @param {{ stage: string, isFamily3: boolean }} params
+ */
+export function assertStageMatchesFamily({ stage, isFamily3 }) {
+  if (EARLY_STOP_STAGES.includes(stage) !== isFamily3) {
+    throw new Error(
+      isFamily3
+        ? `A family 3 plan is analysed at the stages ${EARLY_STOP_STAGES.join(' and ')}, not ${stage}`
+        : `The stage ${stage} is for a family 3 plan (earlyStop)`,
+    );
+  }
+}
+
 /**
  * `--referenceSimulationIds`: family 1 complements simulated for the pairing (family 2 second round), optional.
  * @param {string|undefined} referenceSimulationIdsOption
@@ -119,10 +136,17 @@ export async function runAnalysis({
   const simulationManifests = await readSimulationManifests({ storage, simulationIds });
   const runs = assertConsistentRuns(simulationManifests);
   const plan = await storage.readJson({ key: buildRunKeys(simulationIds[0]).plan });
-  const isFamily2 = isFamily2Plan(plan);
+  const isFamily3 = isFamily3Plan(plan);
+  // a family 3 plan also names the target profiles of family 2, whose passations it reuses
+  const isFamily2 = !isFamily3 && isFamily2Plan(plan);
   if (isFamily2 && !plan.referenceAnalysisId) {
     throw new Error('A family 2 plan needs referenceAnalysisId (final analysis of family 1)');
   }
+  if (isFamily3 && !plan.referenceAnalysisId) {
+    throw new Error('A family 3 plan needs referenceAnalysisId (final analysis of family 2)');
+  }
+  assertStageMatchesFamily({ stage, isFamily3 });
+  const familyThresholds = isFamily2 ? FAMILY_2_THRESHOLDS : THRESHOLDS;
   const referenceSimulationIds = parseReferenceSimulationIds(options.referenceSimulationIds);
 
   const manifest = await startAnalysisRun({
@@ -131,10 +155,11 @@ export async function runAnalysis({
     generateId,
     stage,
     simulationIds,
-    referenceAnalysisId: isFamily2 ? plan.referenceAnalysisId : null,
+    referenceAnalysisId: isFamily2 || isFamily3 ? plan.referenceAnalysisId : null,
     referenceSimulationIds,
+    tuningAnalysisId: options.tuningAnalysisId ?? null,
     campaignId,
-    thresholds: isFamily2 ? FAMILY_2_THRESHOLDS : THRESHOLDS,
+    thresholds: isFamily3 ? EARLY_STOP_THRESHOLDS : familyThresholds,
   });
   logger.info(
     `Analyse ${manifest.analysisId} (${stage}) : lancements ${simulationIds.join(', ')}${runs.reusedSimulationIds.length > 0 ? ` (passations réutilisées de ${runs.reusedSimulationIds.join(', ')})` : ''}, plan ${runs.planName}, version ${runs.versionId}`,
@@ -143,7 +168,8 @@ export async function runAnalysis({
 
   let finalManifest = manifest;
   try {
-    const analysePassationsOfFamily = isFamily2 ? analyseFamily2Passations : analysePassations;
+    const analysePassationsOfFamilyOneOrTwo = isFamily2 ? analyseFamily2Passations : analysePassations;
+    const analysePassationsOfFamily = isFamily3 ? analyseFamily3Passations : analysePassationsOfFamilyOneOrTwo;
     const { files, pages, summary } = await analysePassationsOfFamily({
       storage,
       now,
@@ -155,6 +181,7 @@ export async function runAnalysis({
       plan,
       referenceSimulationIds,
       referenceTargetCount: options.referenceTargetCount,
+      tuningAnalysisId: options.tuningAnalysisId ?? null,
       loadCompetenceIndexes,
       logger,
     });
