@@ -7,7 +7,6 @@ import { ScriptWithJob } from '../../shared/application/scripts/script-with-job.
 import { usecases } from '../domain/usecases/index.js';
 
 const CHUNK_SIZE = 1000;
-const DELAY = 1000;
 
 const columnSchemas = [{ name: 'userId', schema: joi.number().required() }];
 
@@ -38,11 +37,6 @@ export class AnonymizeUsersInBatchScript extends ScriptWithJob {
           describe: 'Chunk size to process the file',
           default: CHUNK_SIZE,
         },
-        delayInMilliseconds: {
-          type: 'number',
-          describe: 'Delay between each chunk in milliseconds',
-          default: DELAY,
-        },
         dryRun: {
           type: 'boolean',
           describe: 'If present, the script will not make any changes to the database',
@@ -61,34 +55,32 @@ export class AnonymizeUsersInBatchScript extends ScriptWithJob {
   async handle({
     options,
     logger,
-    anonymizeUser = usecases.anonymizeUser,
+    anonymizeUsers = usecases.anonymizeUsers,
     userRepository = defaultUserRepository,
     jobClient,
   }) {
-    const { file: streamFile, anonymizerId, force, chunkSize, delayInMilliseconds, dryRun } = options;
+    const { file: streamFile, anonymizerId, force, chunkSize, dryRun } = options;
 
     await userRepository.get(anonymizerId);
 
     await super.handle({ jobClient });
 
     await streamFile(async (chunk) => {
-      logger.info(`Processing chunk ${this.currentChunkNumber + 1} (${chunk.length} rows)...`);
       this.currentChunkNumber++;
+      logger.info(`Processing chunk ${this.currentChunkNumber} (${chunk.length} rows)...`);
 
-      await new Promise((resolve) => setTimeout(resolve, delayInMilliseconds)); // delay between chunks to avoid overloading the database
+      this.currentLineNumber += chunk.length;
+      if (dryRun) return;
 
-      for (const { userId } of chunk) {
-        this.currentLineNumber += 1;
-        if (dryRun) continue;
+      const userIds = chunk.map(({ userId }) => userId);
 
-        try {
-          await anonymizeUser({ userId, updatedByUserId: anonymizerId, force });
-          this.successLines++;
-        } catch (error) {
-          this.errorOccured = true;
-          this.failedLines++;
-          logger.error(`Error on line ${this.currentLineNumber}. ${error}`);
-        }
+      try {
+        await anonymizeUsers({ userIds, updatedByUserId: anonymizerId, force });
+        this.successLines += chunk.length;
+      } catch (err) {
+        this.errorOccured = true;
+        this.failedLines += chunk.length;
+        logger.error({ err }, `Error in chunk ${this.currentChunkNumber}`);
       }
     }, chunkSize);
 

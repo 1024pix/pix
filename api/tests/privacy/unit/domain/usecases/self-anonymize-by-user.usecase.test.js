@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { selfAnonymizeByUser } from '../../../../../src/privacy/domain/usecases/self-anonymize-by-user.usecase.js';
 import { ForbiddenAccess, UserAlreadyAnonymizedError } from '../../../../../src/shared/domain/errors.js';
-import { AnonymizeUserEvent } from '../../../../../src/shared/domain/events/AnonymizeUserEvent.js';
+import { AnonymizeUsersEvent } from '../../../../../src/shared/domain/events/AnonymizeUsersEvent.js';
 import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Privacy | Domain | usecases | self anonymize by user', function () {
@@ -82,7 +82,7 @@ describe('Unit | Privacy | Domain | usecases | self anonymize by user', function
     const userId = 1234;
     anonymizeServices.canSelfAnonymize.withArgs({ userId }).resolves(true);
     userRepository.get.withArgs(userId).resolves({ email: null, firstName: 'John', hasBeenAnonymised: false });
-    const event = new AnonymizeUserEvent({ userId, updatedByUserId: userId });
+    const event = new AnonymizeUsersEvent({ userId, updatedByUserId: userId });
 
     // when
     await selfAnonymizeByUser({

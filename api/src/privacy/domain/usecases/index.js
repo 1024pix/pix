@@ -6,8 +6,8 @@ import * as emailRepository from '../../../shared/mail/infrastructure/repositori
 import { adminMemberRepository } from '../../../team/infrastructure/repositories/admin-member.repository.js';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
 import { anonymizeServices } from '../services/anonymize-services/index.js';
-import { anonymizeUser } from './anonymize-user.usecase.js';
 import { anonymizeUserByAdmin } from './anonymize-user-by-admin.usecase.js';
+import { anonymizeUsers } from './anonymize-users.usecase.js';
 import { selfAnonymizeByUser } from './self-anonymize-by-user.usecase.js';
 
 const repositories = {
@@ -24,7 +24,7 @@ const services = {
 
 const usecasesWithoutInjectedDependencies = {
   anonymizeUserByAdmin,
-  anonymizeUser,
+  anonymizeUsers,
   selfAnonymizeByUser,
 };
 

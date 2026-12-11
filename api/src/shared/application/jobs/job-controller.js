@@ -72,6 +72,9 @@ export class JobController {
     return true;
   }
 
+  /**
+   * @returns {string | null}
+   */
   get legacyName() {
     return null;
   }

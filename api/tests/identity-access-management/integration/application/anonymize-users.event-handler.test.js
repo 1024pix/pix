@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { AnonymizeUserEventHandler } from '../../../../src/identity-access-management/application/jobs/anonymize-user.event-handler.js';
+import { AnonymizeUsersEventHandler } from '../../../../src/identity-access-management/application/jobs/anonymize-users.event-handler.js';
 import { RefreshToken } from '../../../../src/identity-access-management/domain/models/RefreshToken.js';
 import { refreshTokenRepository } from '../../../../src/identity-access-management/infrastructure/repositories/refresh-token.repository.js';
 import { revokedUserAccessRepository } from '../../../../src/identity-access-management/infrastructure/repositories/revoked-user-access.repository.js';
@@ -11,7 +11,7 @@ const revokedUserAccessTemporaryStorage = temporaryStorage.withPrefix('revoked-u
 const refreshTokenTemporaryStorage = temporaryStorage.withPrefix('refresh-tokens:');
 const userRefreshTokensTemporaryStorage = temporaryStorage.withPrefix('user-refresh-tokens:');
 
-describe('Integration | Identity Access Management | Application | anonymize-user-event-handler', function () {
+describe('Integration | Identity Access Management | Application | anonymize-users-event-handler', function () {
   beforeEach(async function () {
     await revokedUserAccessTemporaryStorage.flushAll();
     await refreshTokenTemporaryStorage.flushAll();
@@ -19,7 +19,7 @@ describe('Integration | Identity Access Management | Application | anonymize-use
   });
 
   describe('#handle', function () {
-    it('should anonymize the user information', async function () {
+    it('anonymizes the user information', async function () {
       // given
       const user = databaseBuilder.factory.buildUser({
         email: 'user@example.net',
@@ -61,7 +61,7 @@ describe('Integration | Identity Access Management | Application | anonymize-use
       await databaseBuilder.commit();
 
       // when
-      const handler = new AnonymizeUserEventHandler();
+      const handler = new AnonymizeUsersEventHandler();
       const data = {
         userId: user.id,
         updatedByUserId: pixAgentWithAdminRole.id,
@@ -107,6 +107,33 @@ describe('Integration | Identity Access Management | Application | anonymize-use
         userId: user.id,
       });
       expect(authenticationMethods).to.have.lengthOf(0);
+    });
+
+    it('handles several users', async function () {
+      // given
+      const user1 = databaseBuilder.factory.buildUser({
+        email: 'user1@example.net',
+      });
+      const user2 = databaseBuilder.factory.buildUser({
+        email: 'user2@example.net',
+      });
+      const pixAgentWithAdminRole = databaseBuilder.factory.buildUser.withRole({
+        role: 'SUPER_ADMIN',
+      });
+      await databaseBuilder.commit();
+
+      const handler = new AnonymizeUsersEventHandler();
+      const data = {
+        userIds: [user1.id, user2.id],
+        updatedByUserId: pixAgentWithAdminRole.id,
+      };
+
+      // when
+      await handler.handle({ data });
+
+      // then
+      const anonymizedUsers = await knex.select('email').from('users').whereIn('id', [user1.id, user2.id]);
+      expect(anonymizedUsers).to.deep.equal([{ email: null }, { email: null }]);
     });
   });
 });

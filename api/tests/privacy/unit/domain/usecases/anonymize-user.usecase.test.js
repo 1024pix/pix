@@ -1,13 +1,13 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { anonymizeUser } from '../../../../../src/privacy/domain/usecases/anonymize-user.usecase.js';
+import { anonymizeUsers } from '../../../../../src/privacy/domain/usecases/anonymize-users.usecase.js';
 import { UserAlreadyAnonymizedError } from '../../../../../src/shared/domain/errors.js';
-import { AnonymizeUserEvent } from '../../../../../src/shared/domain/events/AnonymizeUserEvent.js';
+import { AnonymizeUsersEvent } from '../../../../../src/shared/domain/events/AnonymizeUsersEvent.js';
 import { AuditLoggingJob } from '../../../../../src/shared/domain/models/jobs/AuditLoggingJob.js';
 import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
-describe('Unit | Privacy | Domain | usecases | anonymize user', function () {
+describe('Unit | Privacy | Domain | usecases | anonymize users', function () {
   let userRepository, eventJobPublisherService, auditLoggingJobRepository;
   let clock;
   const now = new Date('2026-12-02T10:00:00Z');
@@ -16,7 +16,7 @@ describe('Unit | Privacy | Domain | usecases | anonymize user', function () {
     clock = sinon.useFakeTimers({ now, toFake: ['Date'] });
 
     userRepository = {
-      get: sinon.stub(),
+      getByIds: sinon.stub(),
     };
 
     eventJobPublisherService = {
@@ -34,14 +34,17 @@ describe('Unit | Privacy | Domain | usecases | anonymize user', function () {
 
   it('publishes an event', async function () {
     // given
-    const userId = 1234;
+    const userIds = [1234, 7890];
     const updatedByUserId = 456;
-    userRepository.get.resolves({ id: userId, hasBeenAnonymised: false });
-    const event = new AnonymizeUserEvent({ userId, updatedByUserId });
+    userRepository.getByIds.resolves([
+      { id: 1234, hasBeenAnonymised: false },
+      { id: 7890, hasBeenAnonymised: false },
+    ]);
+    const event = new AnonymizeUsersEvent({ userIds, updatedByUserId });
 
     // when
-    await anonymizeUser({
-      userId,
+    await anonymizeUsers({
+      userIds,
       updatedByUserId,
       userRepository,
       eventJobPublisherService,
@@ -54,13 +57,16 @@ describe('Unit | Privacy | Domain | usecases | anonymize user', function () {
 
   it('logs anonymization through the AuditLoggingJob with SCRIPT client and SUPER_ADMIN role', async function () {
     // given
-    const userId = 1234;
+    const userIds = [1234, 7890];
     const updatedByUserId = 456;
-    userRepository.get.resolves({ id: userId, hasBeenAnonymised: false });
+    userRepository.getByIds.resolves([
+      { id: 1234, hasBeenAnonymised: false },
+      { id: 7890, hasBeenAnonymised: false },
+    ]);
 
     // when
-    await anonymizeUser({
-      userId,
+    await anonymizeUsers({
+      userIds,
       updatedByUserId,
       userRepository,
       eventJobPublisherService,
@@ -74,21 +80,24 @@ describe('Unit | Privacy | Domain | usecases | anonymize user', function () {
         action: 'ANONYMIZATION',
         role: 'SUPER_ADMIN',
         userId: updatedByUserId,
-        targetUserIds: [userId],
+        targetUserIds: userIds,
       }),
     );
   });
 
-  context('when the user has already been anonymized', function () {
+  context('when a user has already been anonymized', function () {
     it('throws a UserAlreadyAnonymizedError and does not publish an event', async function () {
       // given
-      const userId = 1234;
+      const userIds = [1234, 7890];
       const updatedByUserId = 456;
-      userRepository.get.resolves({ id: userId, hasBeenAnonymised: true });
+      userRepository.getByIds.resolves([
+        { id: 1234, hasBeenAnonymised: false },
+        { id: 7890, hasBeenAnonymised: true },
+      ]);
 
       // when
-      const error = await catchErr(anonymizeUser)({
-        userId,
+      const error = await catchErr(anonymizeUsers)({
+        userIds,
         updatedByUserId,
         userRepository,
         eventJobPublisherService,
@@ -105,13 +114,13 @@ describe('Unit | Privacy | Domain | usecases | anonymize user', function () {
   context('with the force option', function () {
     it('does not fetch the user and publishes an event', async function () {
       // given
-      const userId = 1234;
+      const userIds = [1234, 7890];
       const updatedByUserId = 456;
-      const event = new AnonymizeUserEvent({ userId, updatedByUserId });
+      const event = new AnonymizeUsersEvent({ userIds, updatedByUserId });
 
       // when
-      await anonymizeUser({
-        userId,
+      await anonymizeUsers({
+        userIds,
         updatedByUserId,
         force: true,
         userRepository,
@@ -120,7 +129,7 @@ describe('Unit | Privacy | Domain | usecases | anonymize user', function () {
       });
 
       // then
-      expect(userRepository.get).to.not.have.been.called;
+      expect(userRepository.getByIds).to.not.have.been.called;
       expect(eventJobPublisherService.publishEvent).to.have.been.calledOnceWithExactly(event);
       expect(auditLoggingJobRepository.performAsync).to.have.been.calledOnce;
     });
