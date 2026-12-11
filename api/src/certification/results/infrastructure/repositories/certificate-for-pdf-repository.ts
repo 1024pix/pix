@@ -65,21 +65,37 @@ export async function getByCertificationCourseId({
   certificationCourseId: number;
   locale: string;
 }) {
-  const [certificate] = await findCertificates({
-    filter: { 'user_certification_results.certificationCourseId': certificationCourseId },
-    locale,
-  });
+  const rows = await selectValidatedRows().where(
+    'user_certification_results.certificationCourseId',
+    certificationCourseId,
+  );
+  const [certificate] = await toCertificates({ rows, locale });
   return certificate ?? null;
 }
 
 export async function findBySessionId({ sessionId, locale }: { sessionId: number; locale: string }) {
-  return findCertificates({ filter: { 'user_certification_results.sessionId': sessionId }, locale });
+  const rows = await selectValidatedRows()
+    .where('user_certification_results.sessionId', sessionId)
+    .orderBy('user_certification_results.certificationCourseId');
+  return toCertificates({ rows, locale });
 }
 
-async function findCertificates({ filter, locale }: { filter: Record<string, number>; locale: string }) {
+export async function findMostRecentByLearners({ learnerIds, locale }: { learnerIds: number[]; locale: string }) {
+  const rows = await selectValidatedRows()
+    .whereIn('user_certification_results.organizationLearnerId', learnerIds)
+    .distinctOn('user_certification_results.organizationLearnerId')
+    .orderBy('user_certification_results.organizationLearnerId')
+    .orderBy('certification_results.startedAt', 'desc');
+  const sortedRows = rows.toSorted(
+    (a, b) => a.lastName.localeCompare(b.lastName) || a.firstName.localeCompare(b.firstName),
+  );
+  return toCertificates({ rows: sortedRows, locale });
+}
+
+function selectValidatedRows() {
   const knexConn = DomainTransaction.getConnection();
 
-  const rows = await knexConn('certification_results')
+  return knexConn('certification_results')
     .select<Row[]>({
       id: 'certification_results.id',
       certificationCourseId: 'user_certification_results.certificationCourseId',
@@ -141,14 +157,15 @@ async function findCertificates({ filter, locale }: { filter: Record<string, num
       'voletExterneBadges.id',
       'certification_results.v2EduVoletExterneBadgeId',
     )
-    .where(filter)
-    .where('certification_results.status', CERTIFICATION_RESULT_STATUSES.VALIDATED)
-    .orderBy('user_certification_results.certificationCourseId');
+    .where('certification_results.status', CERTIFICATION_RESULT_STATUSES.VALIDATED);
+}
 
+async function toCertificates({ rows, locale }: { rows: Row[]; locale: string }) {
   if (rows.length === 0) {
     return [];
   }
 
+  const knexConn = DomainTransaction.getConnection();
   const competenceResults = await knexConn<CompetenceResultRow>('certification_competence_results')
     .select('certificationResultId', 'competenceId', 'level')
     .whereIn(

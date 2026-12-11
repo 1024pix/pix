@@ -590,7 +590,130 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       expect(certificates).to.deep.equal([]);
     });
   });
+
+  describe('#findMostRecentByLearners', function () {
+    const locale = 'fr';
+    const competence1 = { id: 'recComp1', index: '1.1', name_i18n: { fr: 'competence 1' } };
+    let area;
+
+    beforeEach(function () {
+      area = domainBuilder.buildArea({
+        id: 'recArea1',
+        code: '1',
+        competences: [{ ...competence1, name: competence1.name_i18n[locale] }],
+        title: 'titre test',
+        frameworkId: 'Pix',
+      });
+      databaseBuilder.factory.learningContent.build(
+        learningContentBuilder.fromAreas([{ ...area, title_i18n: { fr: area.title } }]),
+      );
+    });
+
+    it('returns the most recent validated certificate of each learner ordered by last name and first name', async function () {
+      // given
+      const zoeLearnerId = databaseBuilder.factory.buildOrganizationLearner().id;
+      const adaLearnerId = databaseBuilder.factory.buildOrganizationLearner().id;
+      const otherLearnerId = databaseBuilder.factory.buildOrganizationLearner().id;
+      const { certificationResult: zoeCertificationResult } = buildLearnerCertificationResult({
+        organizationLearnerId: zoeLearnerId,
+        certificationCourseId: 3001,
+        lastName: 'Zola',
+        firstName: 'Zoé',
+        startedAt: new Date('2025-01-01'),
+        competenceMarks: [{ competenceId: competence1.id, level: 3 }],
+      });
+      buildLearnerCertificationResult({
+        organizationLearnerId: adaLearnerId,
+        certificationCourseId: 3002,
+        lastName: 'Abel',
+        firstName: 'Ada',
+        startedAt: new Date('2024-01-01'),
+      });
+      buildLearnerCertificationResult({
+        organizationLearnerId: adaLearnerId,
+        certificationCourseId: 3003,
+        lastName: 'Abel',
+        firstName: 'Ada',
+        startedAt: new Date('2025-01-01'),
+      });
+      buildLearnerCertificationResult({
+        organizationLearnerId: adaLearnerId,
+        certificationCourseId: 3004,
+        lastName: 'Abel',
+        firstName: 'Ada',
+        startedAt: new Date('2026-01-01'),
+        status: CERTIFICATION_RESULT_STATUSES.REJECTED,
+      });
+      buildLearnerCertificationResult({ organizationLearnerId: otherLearnerId, certificationCourseId: 3005 });
+      await databaseBuilder.commit();
+
+      // when
+      const certificates = await certificateForPdfRepository.findMostRecentByLearners({
+        learnerIds: [zoeLearnerId, adaLearnerId],
+        locale,
+      });
+
+      // then
+      expect(certificates.map(({ id }) => id)).to.deep.equal([3003, 3001]);
+      expect(certificates[1].resultCompetenceTree).to.deepEqualInstance(
+        domainBuilder.buildResultCompetenceTree({
+          id: `3001-${zoeCertificationResult.id}`,
+          competenceTree: domainBuilder.buildCompetenceTree({ areas: [area] }),
+          competenceMarks: [
+            domainBuilder.buildCompetenceMark({
+              competenceId: competence1.id,
+              competence_code: competence1.index,
+              level: 3,
+              score: 0,
+            }),
+          ],
+        }),
+      );
+    });
+
+    it('returns an empty array when the learners have no validated certificate', async function () {
+      // given
+      const learnerId = databaseBuilder.factory.buildOrganizationLearner().id;
+      buildLearnerCertificationResult({
+        organizationLearnerId: learnerId,
+        certificationCourseId: 3001,
+        status: CERTIFICATION_RESULT_STATUSES.CANCELLED,
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const certificates = await certificateForPdfRepository.findMostRecentByLearners({
+        learnerIds: [learnerId],
+        locale,
+      });
+
+      // then
+      expect(certificates).to.deep.equal([]);
+    });
+  });
 });
+
+function buildLearnerCertificationResult({
+  organizationLearnerId,
+  certificationCourseId,
+  status = CERTIFICATION_RESULT_STATUSES.VALIDATED,
+  competenceMarks = [],
+  ...certificationResultData
+}) {
+  databaseBuilder.factory.buildCertificationCourse({ id: certificationCourseId, version: AlgorithmEngineVersion.V2 });
+  const certificationResult = databaseBuilder.factory.buildCertificationResult({
+    algorithmEngineVersion: AlgorithmEngineVersion.V2,
+    status,
+    competenceMarks,
+    ...certificationResultData,
+  });
+  databaseBuilder.factory.buildUserCertificationResult({
+    certificationResultId: certificationResult.id,
+    certificationCourseId,
+    organizationLearnerId,
+  });
+  return { certificationResult };
+}
 
 function buildSessionCertificationResult({
   sessionId,
