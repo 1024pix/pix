@@ -1,6 +1,7 @@
 import { EventHandler } from '../../shared/application/jobs/event-handler.js';
 import { JobTeam } from '../../shared/application/jobs/job-controller.js';
 import { AnonymizeUsersEvent } from '../../shared/domain/events/AnonymizeUsersEvent.js';
+import { JobConcurrency } from '../../shared/infrastructure/jobs/default-config.js';
 import { logger } from '../../shared/infrastructure/utils/logger.js';
 import * as userAcceptanceRepository from '../infrastructure/repositories/user-acceptance.repository.js';
 
@@ -11,6 +12,7 @@ export class RemoveLegalDocumentByUsersEventHandler extends EventHandler {
         "À l'anonymisation d'un utilisateur, supprime ses acceptations de documents légaux (CGU, politique de confidentialité).",
       team: JobTeam.ACCES,
       isIdempotent: true,
+      localConcurrency: JobConcurrency.LOW,
     });
   }
 

@@ -1,6 +1,7 @@
 import { EventHandler } from '../../../../shared/application/jobs/event-handler.js';
 import { JobTeam } from '../../../../shared/application/jobs/job-controller.js';
 import { AnonymizeUsersEvent } from '../../../../shared/domain/events/AnonymizeUsersEvent.js';
+import { JobConcurrency } from '../../../../shared/infrastructure/jobs/default-config.js';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import { usecases } from '../../domain/usecases/index.js';
 
@@ -11,6 +12,7 @@ export class AnonymizeLearnersAndCampaignParticipationsEventHandler extends Even
         "À l'anonymisation d'un utilisateur, anonymise ses prescrits (organization learners) et ses participations aux campagnes.",
       team: JobTeam.PRESCRIPTION,
       isIdempotent: true,
+      localConcurrency: JobConcurrency.LOW,
     });
   }
 
