@@ -45,7 +45,7 @@ describe('Unit | Scripts | Simulations | shared | manifests', function () {
         versionId: 12,
         deployedCommit: null,
         versionConfiguration: { maximumAssessmentLength: 32 },
-        parameters: { from: 0, to: 200, numberOfCells: 290, batchSize: 100, capacityFromBank: null },
+        parameters: { from: 0, to: 200, numberOfCells: 290, batchSize: 100, capacityFromBank: null, capacityFromEarlyStopThreshold: null },
         links: { fromAnalysisId: 'ana-1', reusedSimulationIds: [], reusedPassations: [], campaignId: null },
         outputs: { numberOfPassations: 0, files: [] },
       });

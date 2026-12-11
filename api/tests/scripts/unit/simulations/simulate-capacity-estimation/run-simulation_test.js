@@ -115,6 +115,26 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | run-simu
     expect(manifest.parameters.capacityFromBank).to.deep.include({ from: -5, to: 5, rank: 10 });
   });
 
+  it('writes the plan with its capacities around θ_seuil of the early stop (family 3), and records θ_seuil', async function () {
+    const thresholdPlan = {
+      ...PLAN,
+      grid: {
+        ...PLAN.grid,
+        capacity: { aroundEarlyStopThreshold: { easiestShare: 0.1, successRate: 0.15, indifferenceZone: 1 } },
+      },
+    };
+    await storage.uploadJson({ key: PLAN_KEY, value: thresholdPlan });
+
+    const manifest = await run({});
+
+    const { capacityFromEarlyStopThreshold } = manifest.parameters;
+    const recordedPlan = await storage.readJson({ key: buildRunKeys('sim-1').plan });
+    expect(recordedPlan.grid.capacity).to.deep.equal(capacityFromEarlyStopThreshold.capacities);
+    expect(capacityFromEarlyStopThreshold.capacities).to.have.lengthOf(3);
+    expect(capacityFromEarlyStopThreshold).to.deep.include({ easiestShare: 0.1, successRate: 0.15, indifferenceZone: 1 });
+    expect(manifest.parameters.numberOfCells).to.equal(6);
+  });
+
   it('simulates only the cells to complete of an intermediate analysis (second round)', async function () {
     await storage.uploadJson({
       key: 'analyses/ana-1/cellules-a-completer.json',

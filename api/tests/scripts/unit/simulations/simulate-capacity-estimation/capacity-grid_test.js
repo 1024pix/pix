@@ -2,7 +2,9 @@ import { expect } from 'chai';
 
 import {
   computeBankCapacityRange,
+  computeCapacitiesAroundThreshold,
   resolveCapacityGrid,
+  resolveEarlyStopThresholdGrid,
 } from '../../../../../scripts/simulations/simulate-capacity-estimation/capacity-grid.js';
 
 // 12 difficulties: the 2nd lowest is -3.54, the 2nd highest 7.55
@@ -48,6 +50,46 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | capacity
       const plan = { name: 'famille-1', grid: { capacity: { from: -7, to: 7, step: 0.5 } } };
 
       expect(resolveCapacityGrid(plan, DIFFICULTIES)).to.deep.equal({ plan, capacityFromBank: null });
+    });
+  });
+
+  describe('#computeCapacitiesAroundThreshold', function () {
+    it('gives θ_seuil − δ, θ_seuil and θ_seuil + δ, θ_seuil rounded to the hundredth', function () {
+      expect(computeCapacitiesAroundThreshold({ thetaThreshold: -3.4567, indifferenceZone: 1 })).to.deep.equal([
+        -4.46, -3.46, -2.46,
+      ]);
+    });
+  });
+
+  describe('#resolveEarlyStopThresholdGrid', function () {
+    const CHALLENGES = Array.from({ length: 20 }, (_, index) => ({ difficulty: -5 + index * 0.5, discriminant: 1 }));
+
+    it('replaces the grid around θ_seuil by the three capacities computed on the bank, and keeps θ_seuil', function () {
+      const plan = {
+        name: 'famille-3',
+        grid: {
+          initialCapacity: [-3],
+          capacity: { aroundEarlyStopThreshold: { easiestShare: 0.1, successRate: 0.15, indifferenceZone: 1 } },
+        },
+      };
+
+      const { plan: resolvedPlan, capacityFromEarlyStopThreshold } = resolveEarlyStopThresholdGrid(plan, CHALLENGES);
+
+      const roundedThreshold = Number(capacityFromEarlyStopThreshold.thetaThreshold.toFixed(2));
+      expect(resolvedPlan.grid).to.deep.equal({
+        initialCapacity: [-3],
+        capacity: [roundedThreshold - 1, roundedThreshold, roundedThreshold + 1].map((capacity) =>
+          Number(capacity.toFixed(2)),
+        ),
+      });
+      expect(capacityFromEarlyStopThreshold).to.deep.include({ numberOfEasiestChallenges: 2, indifferenceZone: 1 });
+      expect(plan.grid.capacity).to.have.property('aroundEarlyStopThreshold');
+    });
+
+    it('keeps another grid as is', function () {
+      const plan = { name: 'famille-1', grid: { capacity: [0, 1] } };
+
+      expect(resolveEarlyStopThresholdGrid(plan, CHALLENGES)).to.deep.equal({ plan, capacityFromEarlyStopThreshold: null });
     });
   });
 });

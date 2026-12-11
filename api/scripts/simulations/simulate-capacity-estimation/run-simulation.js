@@ -2,7 +2,7 @@ import { buildAnalysisKeys } from '../analyse-capacity-estimation/analysis-run.j
 import { recordStepInCampaignSafely } from '../shared/campaign-store.js';
 import { CAMPAIGN_STEPS, toSimulationStep } from '../shared/campaigns.js';
 import { createBatchRecordsGenerator } from './batch-records.js';
-import { resolveCapacityGrid } from './capacity-grid.js';
+import { resolveCapacityGrid, resolveEarlyStopThresholdGrid } from './capacity-grid.js';
 import { assertValidCellConfigurations, expandGrid, parseSimulationPlan } from './configuration.js';
 import { muteFallbackWarnings } from './fallback-warnings.js';
 import { buildRunKeys, planBatches } from './passation-files.js';
@@ -143,10 +143,17 @@ export async function runSimulation({
   const simulatedChallenges = selectSimulatedChallenges(challenges, {
     accessibilityAdjustmentNeeded: writtenPlan.accessibilityAdjustmentNeeded,
   });
-  const { plan, capacityFromBank } = resolveCapacityGrid(
+  const { plan: bankResolvedPlan, capacityFromBank } = resolveCapacityGrid(
     writtenPlan,
     simulatedChallenges.map((challenge) => challenge.difficulty),
   );
+  const { plan, capacityFromEarlyStopThreshold } = resolveEarlyStopThresholdGrid(bankResolvedPlan, simulatedChallenges);
+  if (capacityFromEarlyStopThreshold) {
+    logger.info(
+      { capacityFromEarlyStopThreshold },
+      `θ autour du seuil de l'arrêt anticipé : θ_seuil = ${capacityFromEarlyStopThreshold.thetaThreshold} (${capacityFromEarlyStopThreshold.numberOfEasiestChallenges} questions les plus faciles), θ simulés ${capacityFromEarlyStopThreshold.capacities.join(', ')}`,
+    );
+  }
   if (capacityFromBank) {
     logger.info(
       { capacityFromBank },
@@ -217,6 +224,7 @@ export async function runSimulation({
         versionConfiguration: loadedVersion.challengesConfiguration,
         deployedCommit,
         capacityFromBank,
+        capacityFromEarlyStopThreshold,
         reusedSimulationIds,
         reusedPassations,
         campaignId,

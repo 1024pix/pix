@@ -88,6 +88,21 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | configur
       ).to.throw(/Invalid simulation plan/);
     });
 
+    it('accepts true capacities around θ_seuil of the early stop, and refuses an incomplete one', function () {
+      const thresholdGrid = {
+        ...FAMILY_1_GRID,
+        capacity: { aroundEarlyStopThreshold: { easiestShare: 0.1, successRate: 0.15, indifferenceZone: 1 } },
+      };
+      const incompleteGrid = { ...FAMILY_1_GRID, capacity: { aroundEarlyStopThreshold: { easiestShare: 0.1 } } };
+
+      expect(parseSimulationPlan({ name: 'famille-3', locale: 'fr-fr', grid: thresholdGrid }).grid.capacity).to.deep.equal(
+        thresholdGrid.capacity,
+      );
+      expect(() => parseSimulationPlan({ name: 'famille-3', locale: 'fr-fr', grid: incompleteGrid })).to.throw(
+        /Invalid simulation plan/,
+      );
+    });
+
     it('refuses a grid without true capacity', function () {
       const invalidPlan = { name: 'famille-1', locale: 'fr-fr', grid: { initialCapacity: [-3] } };
 
