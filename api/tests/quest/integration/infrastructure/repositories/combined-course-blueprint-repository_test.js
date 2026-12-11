@@ -450,4 +450,38 @@ describe('Quest | Integration | Repository | combined-course-blueprint', functio
       expect(result.organizationIds).not.contain(organization4.id);
     });
   });
+
+  describe('#findDurationSpanByCombinedCourseIds', function () {
+    it('should return combined course blueprints for given ids', async function () {
+      //given
+      const combinedCourseBlueprint1 = databaseBuilder.factory.buildCombinedCourseBlueprint();
+      const combinedCourseBlueprint2 = databaseBuilder.factory.buildCombinedCourseBlueprint();
+
+      const combinedCourse = databaseBuilder.factory.buildCombinedCourse({
+        code: 'COMBINIX1',
+        blueprintId: combinedCourseBlueprint1.id,
+      });
+      const combinedCourse2 = databaseBuilder.factory.buildCombinedCourse({
+        code: 'COMBINIX2',
+        blueprintId: combinedCourseBlueprint2.id,
+      });
+
+      databaseBuilder.factory.buildCombinedCourseBlueprint();
+      databaseBuilder.factory.buildCombinedCourse({ code: 'COMBINIX3' });
+
+      await databaseBuilder.commit();
+
+      // when
+      const result = await combinedCourseBluePrintRepository.findDurationSpanByCombinedCourseIds({
+        combinedCourseIds: [combinedCourse.id, combinedCourse2.id],
+      });
+
+      // then
+      expect(result.length).to.equal(2);
+      expect(result).deep.equal([
+        { durationSpan: combinedCourseBlueprint1.durationSpan, combinedCourseId: combinedCourse.id },
+        { durationSpan: combinedCourseBlueprint2.durationSpan, combinedCourseId: combinedCourse2.id },
+      ]);
+    });
+  });
 });

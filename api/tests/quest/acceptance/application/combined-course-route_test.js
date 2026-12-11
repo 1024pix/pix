@@ -194,8 +194,8 @@ ${organizationId};"{""name"":""Combinix"",""content"":[],""description"":""ma de
     });
   });
 
-  describe('GET /api/combined-course-participations/', function () {
-    it('should return 200 status code with hasParticipationForExploreIA object response', async function () {
+  describe('GET /api/combined-course-participation-overviews/', function () {
+    it('should return 200 status code with correct data', async function () {
       //given
       const userId = databaseBuilder.factory.buildUser().id;
 
@@ -203,7 +203,7 @@ ${organizationId};"{""name"":""Combinix"",""content"":[],""description"":""ma de
 
       const options = {
         method: 'GET',
-        url: `/api/combined-course-participations`,
+        url: `/api/explore-ia-combined-course-participation-overviews`,
         headers: generateAuthenticatedUserRequestHeaders({ userId }),
       };
 
@@ -212,14 +212,14 @@ ${organizationId};"{""name"":""Combinix"",""content"":[],""description"":""ma de
 
       // then
       expect(response.statusCode).to.equal(200);
-      expect(response.result.data).to.deep.equal([]);
+      expect(response.result.data.attributes).to.deep.include({ 'should-display-banner': false });
     });
 
     it('should return 401 status code when no user is authenticated', async function () {
       //given
       const options = {
         method: 'GET',
-        url: `/api/combined-course-participations`,
+        url: `/api/explore-ia-combined-course-participation-overviews`,
       };
 
       // when

@@ -122,7 +122,7 @@ export default function routes() {
   this.get('/verified-codes/:code', getVerifiedCodes);
   this.patch('/combined-courses/:code/reassess-status', () => new Response(204));
   this.get('/combined-courses', getCombinedCourses);
-  this.get('/combined-course-participations', getCombinedCourseExploreIaParticipations);
+  this.get('/explore-ia-combined-course-participation-overviews', getCombinedCourseExploreIaParticipations);
 
   this.get('/certifications/:framework/info', (schema, request) => {
     const framework = request.params.framework;

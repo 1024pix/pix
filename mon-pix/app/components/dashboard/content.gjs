@@ -138,7 +138,7 @@ export default class Content extends Component {
   }
 
   get hasParticipationForExploreIA() {
-    return this.args.model.combinedCourseParticipationsForExploreIA?.length !== 0;
+    return this.args.model.combinedCourseParticipationsForExploreIA.shouldDisplayBanner;
   }
 
   get hasNewInformationToShow() {

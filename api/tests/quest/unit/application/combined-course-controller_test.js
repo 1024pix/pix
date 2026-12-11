@@ -126,15 +126,15 @@ describe('Unit | Quest | Application | Controller | CombinedCourse', function ()
     });
   });
 
-  describe('#findCombinedCourseParticipationForUser', function () {
+  describe('#findExploreIaParticipationsForUser', function () {
     it('should return a 403 status code when user credentials are missing', async function () {
       // given
       const request = {};
 
-      const usecaseStub = sinon.stub(usecases, 'findCombinedCourseParticipationsForUser');
+      const usecaseStub = sinon.stub(usecases, 'findExploreIaBannerForUser');
 
       // when
-      const response = await combinedCourseController.findCombinedCourseParticipationForUser(request, hFake, {});
+      const response = await combinedCourseController.findExploreIaParticipationsForUser(request, hFake, {});
 
       // then
       expect(usecaseStub).to.not.have.been.called;
@@ -150,15 +150,12 @@ describe('Unit | Quest | Application | Controller | CombinedCourse', function ()
       const usecaseParticipations = Symbol('exploreIAParticipations');
       const serializedParticipations = Symbol('serializedParticipations');
 
-      sinon
-        .stub(usecases, 'findCombinedCourseParticipationsForUser')
-        .withArgs({ userId })
-        .resolves(usecaseParticipations);
+      sinon.stub(usecases, 'findExploreIaBannerForUser').withArgs({ userId }).resolves(usecaseParticipations);
       const exploreIAParticipationsSerializer = { serialize: sinon.stub() };
       exploreIAParticipationsSerializer.serialize.withArgs(usecaseParticipations).returns(serializedParticipations);
 
       // when
-      const response = await combinedCourseController.findCombinedCourseParticipationForUser(request, hFake, {
+      const response = await combinedCourseController.findExploreIaParticipationsForUser(request, hFake, {
         exploreIAParticipationsSerializer,
       });
 

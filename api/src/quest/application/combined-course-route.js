@@ -196,12 +196,12 @@ const register = async function (server) {
     },
     {
       method: 'GET',
-      path: '/api/combined-course-participations',
+      path: '/api/explore-ia-combined-course-participation-overviews',
       config: {
         auth: {
           strategy: jwtUserAuthenticationStrategyName,
         },
-        handler: combinedCourseController.findCombinedCourseParticipationForUser,
+        handler: combinedCourseController.findExploreIaParticipationsForUser,
         notes: ["- Récupération de la participation aux parcours combinés Explore IA à partir d'un userID"],
         tags: ['api', 'combined-course-participations'],
       },

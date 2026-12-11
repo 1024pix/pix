@@ -20,7 +20,6 @@ import certificationCourse from './models/certification-course.js';
 import certificationInfo from './models/certification-info.js';
 import challenge from './models/challenge.js';
 import combinedCourse from './models/combined-course.js';
-import combinedCourseExploreIaParticipation from './models/combined-course-explore-ia-participation.js';
 import combinedCourseItem from './models/combined-course-item.js';
 import combinedCourseReward from './models/combined-course-reward.js';
 import competence from './models/competence.js';
@@ -31,6 +30,7 @@ import correctionResponse from './models/correction-response.js';
 import course from './models/course.js';
 import dependentUser from './models/dependent-user.js';
 import elementAnswer from './models/element-answer.js';
+import exploreIaCombinedCourseParticipationOverview from './models/explore-ia-combined-course-participation-overview.js';
 import externalUser from './models/external-user.js';
 import externalUserAuthenticationRequest from './models/external-user-authentication-request.js';
 import featureToggle from './models/feature-toggle.js';
@@ -89,7 +89,7 @@ export default {
   certificationInfo,
   challenge,
   combinedCourse,
-  combinedCourseExploreIaParticipation,
+  exploreIaCombinedCourseParticipationOverview,
   combinedCourseItem,
   combinedCourseReward,
   competence,

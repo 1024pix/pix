@@ -9,7 +9,6 @@ import campaignParticipationResult from './serializers/campaign-participation-re
 import certification from './serializers/certification.js';
 import certificationCourse from './serializers/certification-course.js';
 import combinedCourse from './serializers/combined-course.js';
-import combinedCourseExploreIAParticipation from './serializers/combined-course-explore-ia-participation.js';
 import competenceEvaluation from './serializers/competence-evaluation.js';
 import correction from './serializers/correction.js';
 import elementAnswer from './serializers/element-answer.js';
@@ -36,7 +35,6 @@ export default {
   certificationCourse,
   certification,
   combinedCourse,
-  combinedCourseExploreIAParticipation,
   competenceEvaluation,
   correction,
   elementAnswer,

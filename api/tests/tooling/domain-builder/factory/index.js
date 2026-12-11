@@ -1,3 +1,4 @@
+import { buildOrganizationLearnerParticipation as questBuildOrganizationLearnerParticipation } from '../factory/quest/build-organization-learner-participation.js';
 import { buildCreditsLot } from './acquisition/build-credits-lot.js';
 import { buildCreditsLotConsumption } from './acquisition/build-credits-lot-consumption.js';
 import { buildNetwork } from './acquisition/build-network.js';
@@ -393,6 +394,10 @@ const llm = {
   buildUserMessage,
 };
 
+const quest = {
+  buildOrganizationLearnerParticipation: questBuildOrganizationLearnerParticipation,
+};
+
 export {
   acquisition,
   banner,
@@ -572,4 +577,5 @@ export {
   maddo,
   organizationalEntities,
   prescription,
+  quest,
 };

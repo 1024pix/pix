@@ -22,7 +22,7 @@ module('Unit | Route | User-Dashboard', function (hooks) {
         },
       });
       const campaignParticipationOverviews = [Symbol('campaignParticipationOverview')];
-      const combinedCourseParticipationsForExploreIA = [Symbol('exploreIAParticipation')];
+      const combinedCourseParticipationsForExploreIA = Symbol('exploreIAParticipation');
 
       const store = this.owner.lookup('service:store');
       sinon.stub(store, 'query');
@@ -34,8 +34,9 @@ module('Unit | Route | User-Dashboard', function (hooks) {
         })
         .returns(campaignParticipationOverviews);
 
-      store.query
-        .withArgs('combined-course-explore-ia-participation', {})
+      sinon.stub(store, 'queryRecord');
+      store.queryRecord
+        .withArgs('explore-ia-combined-course-participation-overview', {})
         .returns(combinedCourseParticipationsForExploreIA);
 
       const route = this.owner.lookup('route:authenticated.user-dashboard');
