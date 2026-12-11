@@ -1202,6 +1202,25 @@
     },
     "credits": {
       "before-date": "au",
+      "credits-lots": {
+        "statuses": {
+          "active": "Actif",
+          "expired": "Expiré",
+          "pending": "À venir"
+        },
+        "table": {
+          "caption": "Tableau répertoriant les achats de crédits de votre organisation. Pour chaque achat, il indique : le nombre de crédits, la date d'activation, la date d'expiration, la référence et le statut (actif, à venir ou expiré). Il est trié par date d'activation et par date d'expiration.",
+          "empty-state": "Aucun crédit pour le moment !",
+          "headers": {
+            "activation-date": "Date d'activation",
+            "count": "Nombre de crédits",
+            "expiration-date": "Date d'expiration",
+            "reference": "Référence",
+            "status": "Statut"
+          },
+          "title": "Historique d'achat de crédits"
+        }
+      },
       "info": {
         "description": "La gestion des crédits évolue pour s’adapter à vos usages. Pour en savoir plus, consultez le guide d’utilisation.",
         "title": "L’offre de Pix évolue à partir du 1er janvier 2027"

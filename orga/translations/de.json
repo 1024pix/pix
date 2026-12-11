@@ -1202,6 +1202,25 @@
     },
     "credits": {
       "before-date": "am",
+      "credits-lots": {
+        "statuses": {
+          "active": "Aktiv",
+          "expired": "Abgelaufen",
+          "pending": "Ausstehend"
+        },
+        "table": {
+          "caption": "Eine Tabelle mit den Guthabenkäufen Ihrer Organisation. Für jeden Kauf werden folgende Angaben angezeigt: die Anzahl der Guthabenpunkte, das Aktivierungsdatum, das Ablaufdatum, die Referenznummer und der Status (aktiv, ausstehend oder abgelaufen). Die Tabelle ist nach Aktivierungsdatum und Ablaufdatum sortiert.",
+          "empty-state": "Derzeit keine Credits!",
+          "headers": {
+            "activation-date": "Aktivierungsdatum",
+            "count": "Anzahl der Credits",
+            "expiration-date": "Ablaufdatum",
+            "reference": "Referenz",
+            "status": "Status"
+          },
+          "title": "Verlauf der gekauften Guthabenpakete"
+        }
+      },
       "info": {
         "description": "Die Verwaltung der Leistungspunkte ändert sich, um sich Ihrer Nutzung anzupassen. Weitere Informationen finden Sie im Benutzerhandbuch.",
         "title": "Das Angebot von Pix ändert sich ab dem 1. Januar 2027"

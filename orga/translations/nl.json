@@ -1202,6 +1202,25 @@
     },
     "credits": {
       "before-date": "op",
+      "credits-lots": {
+        "statuses": {
+          "active": "Actief",
+          "expired": "Verlopen",
+          "pending": "In behandeling"
+        },
+        "table": {
+          "caption": "Een tabel met een overzicht van de kredietaankopen van uw organisatie. Voor elke aankoop worden de volgende gegevens weergegeven: het aantal kredieten, de activeringsdatum, de vervaldatum, het referentienummer en de status (actief, in behandeling of verlopen). De tabel is gesorteerd op activeringsdatum en vervaldatum.",
+          "empty-state": "Momenteel geen credits!",
+          "headers": {
+            "activation-date": "Activeringsdatum",
+            "count": "Aantal credits",
+            "expiration-date": "Vervaldatum",
+            "reference": "Referentie",
+            "status": "Status"
+          },
+          "title": "Overzicht van aangeschafte credits-pakketten"
+        }
+      },
       "info": {
         "description": "Het beheer van de credits verandert om beter aan te sluiten bij uw gebruik. Raadpleeg de gebruikershandleiding voor meer informatie.",
         "title": "Het aanbod van Pix verandert vanaf 1 januari 2027"
