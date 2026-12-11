@@ -92,6 +92,8 @@ function _getDataFromColumnNames({ expectedHeadersKeys, headers, line }) {
       data[key] = currentValue || null;
     } else if (key === 'prepaymentCode') {
       data[key] = currentValue || null;
+    } else if (key === 'accessibilityAdjustmentNeeded') {
+      data[key] = _isTrueValue(currentValue);
     } else {
       data[key] = currentValue;
     }
@@ -115,9 +117,9 @@ function _extractComplementaryCertificationLabelsFromLine(line) {
   return complementaryCertificationLabels;
 }
 
-function _isTrueValue(complementaryCertificationValue) {
+function _isTrueValue(value) {
   const TRUE_VALUE = 'OUI';
-  return complementaryCertificationValue?.trim().toUpperCase() === TRUE_VALUE;
+  return value?.trim().toUpperCase() === TRUE_VALUE;
 }
 
 function _isComplementaryCertification(header) {
@@ -253,6 +255,7 @@ function _createCandidate(
     extraTimePercentage,
     billingMode,
     prepaymentCode,
+    accessibilityAdjustmentNeeded,
     sex,
     complementarySubscriptionLabels,
     line,
@@ -279,6 +282,7 @@ function _createCandidate(
     extraTimePercentage,
     billingMode,
     prepaymentCode,
+    accessibilityAdjustmentNeeded,
     sex,
     subscriptionKeys,
     line,
