@@ -96,7 +96,13 @@ describe('Unit | Scripts | Simulations | shared | manifests', function () {
         status: 'en-cours',
         startedAt: '2026-12-01T12:00:00.000Z',
         endedAt: null,
-        links: { simulationIds: ['sim-1', 'sim-2'], referenceAnalysisId: null, referenceSimulationIds: [], campaignId: null },
+        links: {
+          simulationIds: ['sim-1', 'sim-2'],
+          referenceAnalysisId: null,
+          referenceSimulationIds: [],
+          tuningAnalysisId: null,
+          campaignId: null,
+        },
         thresholds: { bias: 0.25 },
         outputs: { files: [], summary: null },
       });

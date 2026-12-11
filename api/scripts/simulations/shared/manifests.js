@@ -6,9 +6,18 @@ export const RUN_STATUSES = Object.freeze({
   INTERRUPTED: 'interrompue',
 });
 
-export const SIMULATION_KINDS = Object.freeze(['essai', 'temps-1', 'temps-2', 'complement-appariement']);
+// family 3: `reglage` and `validation` series at the capacities around θ_seuil
+export const SIMULATION_KINDS = Object.freeze([
+  'essai',
+  'temps-1',
+  'temps-2',
+  'complement-appariement',
+  'reglage',
+  'validation',
+]);
 
-export const ANALYSIS_STAGES = Object.freeze(['intermediaire', 'finale']);
+// family 3: `reglage` chooses the configuration of R4, `validation` checks it on new passations
+export const ANALYSIS_STAGES = Object.freeze(['intermediaire', 'finale', 'reglage', 'validation']);
 
 function assertOneOf(value, allowedValues, fieldName) {
   if (!allowedValues.includes(value)) {
@@ -105,6 +114,7 @@ export function buildSimulationManifest({
  * @param {string[]} params.simulationIds - simulation runs read by the analysis
  * @param {string|null} [params.referenceAnalysisId] - final analysis of family 1 (family 2 only)
  * @param {string[]} [params.referenceSimulationIds] - family 1 complements simulated for the pairing (family 2 only)
+ * @param {string|null} [params.tuningAnalysisId] - family 3 validation: analysis that retained the configuration
  * @param {string|null} [params.campaignId] - campaign the run is a step of (`rapport/campagnes/`)
  * @param {object} params.thresholds - copy of the thresholds used
  * @param {string} params.startedAt - ISO date
@@ -116,6 +126,7 @@ export function buildAnalysisManifest({
   simulationIds,
   referenceAnalysisId = null,
   referenceSimulationIds = [],
+  tuningAnalysisId = null,
   campaignId = null,
   thresholds,
   startedAt,
@@ -132,6 +143,7 @@ export function buildAnalysisManifest({
       simulationIds: [...simulationIds],
       referenceAnalysisId,
       referenceSimulationIds: [...referenceSimulationIds],
+      tuningAnalysisId,
       campaignId,
     },
     thresholds: structuredClone(thresholds),

@@ -5,6 +5,7 @@ import {
   buildChallengesConfiguration,
   expandGrid,
   expandRange,
+  isFamily3Plan,
   parseSimulationPlan,
   withChallengesConfiguration,
 } from '../../../../../scripts/simulations/simulate-capacity-estimation/configuration.js';
@@ -101,6 +102,46 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | configur
       expect(() => parseSimulationPlan({ name: 'famille-3', locale: 'fr-fr', grid: incompleteGrid })).to.throw(
         /Invalid simulation plan/,
       );
+    });
+
+    describe('family 3: configurations of R4', function () {
+      const EARLY_STOP = {
+        grid: {
+          earlyStopConsecutiveFailures: [3, 4, 5],
+          earlyStopMinimumLength: [4, 6, 8, 10],
+          earlyStopConfidence: [0.8, 0.9, 0.95, 0.99],
+        },
+      };
+      const THRESHOLD_CAPACITY = {
+        aroundEarlyStopThreshold: { easiestShare: 0.1, successRate: 0.15, indifferenceZone: 1 },
+      };
+
+      it('accepts the grid of R4 with the capacities around θ_seuil, and recognizes a family 3 plan', function () {
+        const simulationPlan = parseSimulationPlan({
+          name: 'famille-3',
+          locale: 'fr-fr',
+          earlyStop: EARLY_STOP,
+          grid: { ...FAMILY_1_GRID, capacity: THRESHOLD_CAPACITY },
+        });
+
+        expect(simulationPlan.earlyStop).to.deep.equal(EARLY_STOP);
+        expect(isFamily3Plan(simulationPlan)).to.be.true;
+        expect(isFamily3Plan({ name: 'famille-1', grid: FAMILY_1_GRID })).to.be.false;
+      });
+
+      it('refuses the grid of R4 without the capacities around θ_seuil, and an invalid confidence', function () {
+        expect(() =>
+          parseSimulationPlan({ name: 'famille-3', locale: 'fr-fr', earlyStop: EARLY_STOP, grid: FAMILY_1_GRID }),
+        ).to.throw(/earlyStop needs the capacities around θ_seuil/);
+        expect(() =>
+          parseSimulationPlan({
+            name: 'famille-3',
+            locale: 'fr-fr',
+            earlyStop: { grid: { ...EARLY_STOP.grid, earlyStopConfidence: [1] } },
+            grid: { ...FAMILY_1_GRID, capacity: THRESHOLD_CAPACITY },
+          }),
+        ).to.throw(/Invalid simulation plan/);
+      });
     });
 
     it('refuses a grid without true capacity', function () {
