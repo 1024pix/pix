@@ -47,15 +47,60 @@ function _buildUsers(databaseBuilder) {
   databaseBuilder.factory.buildUserLogin({ userId: userWithoutLastLoggedAt.id, lastLoggedAt: null });
 }
 
-function _buildOidcUser(databaseBuilder) {
-  const user = databaseBuilder.factory.buildUser({
-    firstName: 'Oidc',
+function _buildOidcUsers(databaseBuilder) {
+  const classicalOidcUser = databaseBuilder.factory.buildUser({
+    firstName: 'Oidc classical',
     lastName: 'OIDC',
-    email: 'oidc-user@example.net',
+    email: null,
+    username: null,
   });
   databaseBuilder.factory.buildAuthenticationMethod.withOidcProviderAsIdentityProvider({
-    userId: user.id,
+    userId: classicalOidcUser.id,
     identityProviderCode: OIDC_PROVIDER_EXAMPLE_NET_IDENTITY_PROVIDER,
+  });
+
+  const oidcUserWithEmail = databaseBuilder.factory.buildUser({
+    firstName: 'Oidc with email',
+    lastName: 'OIDC',
+    email: 'oidc-user@example.net',
+    username: null,
+  });
+  databaseBuilder.factory.buildAuthenticationMethod.withOidcProviderAsIdentityProvider({
+    userId: oidcUserWithEmail.id,
+    identityProviderCode: OIDC_PROVIDER_EXAMPLE_NET_IDENTITY_PROVIDER,
+  });
+
+  databaseBuilder.factory.buildAuthenticationMethod.withPixAsIdentityProviderAndPassword({
+    userId: oidcUserWithEmail.id,
+  });
+
+  const oidcUserWithUsername = databaseBuilder.factory.buildUser({
+    firstName: 'Oidc with username',
+    lastName: 'OIDC',
+    username: 'oidc-123',
+  });
+  databaseBuilder.factory.buildAuthenticationMethod.withOidcProviderAsIdentityProvider({
+    userId: oidcUserWithUsername.id,
+    identityProviderCode: OIDC_PROVIDER_EXAMPLE_NET_IDENTITY_PROVIDER,
+  });
+
+  databaseBuilder.factory.buildAuthenticationMethod.withPixAsIdentityProviderAndPassword({
+    userId: oidcUserWithUsername.id,
+  });
+
+  const oidcUserWithEmailAndUsername = databaseBuilder.factory.buildUser({
+    firstName: 'Oidc with email and username',
+    lastName: 'OIDC',
+    email: 'oidc-user-email-username@example.net',
+    username: 'oidc-456',
+  });
+  databaseBuilder.factory.buildAuthenticationMethod.withOidcProviderAsIdentityProvider({
+    userId: oidcUserWithEmailAndUsername.id,
+    identityProviderCode: OIDC_PROVIDER_EXAMPLE_NET_IDENTITY_PROVIDER,
+  });
+
+  databaseBuilder.factory.buildAuthenticationMethod.withPixAsIdentityProviderAndPassword({
+    userId: oidcUserWithEmailAndUsername.id,
   });
 }
 
@@ -84,7 +129,7 @@ function _buildAnonymisedUser(databaseBuilder) {
 
 export function buildUsers(databaseBuilder) {
   _buildUsers(databaseBuilder);
-  _buildOidcUser(databaseBuilder);
+  _buildOidcUsers(databaseBuilder);
   _buildGarUser(databaseBuilder);
   _buildAnonymisedUser(databaseBuilder);
 }

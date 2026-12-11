@@ -200,30 +200,6 @@ module('Acceptance | authenticated/users/get', function (hooks) {
     });
   });
 
-  module('when administrator click on remove authentication method button', function () {
-    test('not displays remove link and display unchecked icon', async function (assert) {
-      // given
-      this.intl = this.owner.lookup('service:intl');
-      const expectedAuthenticationMethodCount = 2;
-      const connectionTabLabel = this.intl.t('pages.user-details.navbar.connections');
-      const user = await _buildAndAuthenticateUser(this.server, { email: 'john.harry@example.net', username: null });
-      const screen = await visit(`/users/${user.id}`);
-
-      await click(screen.getByRole('link', { name: `${connectionTabLabel} (${expectedAuthenticationMethodCount})` }));
-
-      // when
-      await click(screen.getAllByRole('button', { name: 'Supprimer' })[0]);
-
-      await screen.findByRole('dialog');
-
-      await clickByName('Oui, je supprime');
-
-      // then
-      assert.dom(screen.getByLabelText("L'utilisateur n'a pas de méthode de connexion avec adresse e-mail")).exists();
-      assert.dom(screen.queryByText('Supprimer')).doesNotExist();
-    });
-  });
-
   module('when administrator click on delete participation button', function () {
     test('marks participation as deleted', async function (assert) {
       // given

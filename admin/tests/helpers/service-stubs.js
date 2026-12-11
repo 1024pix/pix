@@ -8,24 +8,14 @@ const PIX_APP_APPLICATION_NAME = 'app';
  * @param {Object} owner - The owner object.
  * @returns {Service} The stubbed oidcIdentityProviders service.
  */
-export function stubOidcIdentityProvidersService(
-  owner,
-  { oidcIdentityProviders = [], hostWithoutApplicationNorTld = 'pix' } = {},
-) {
+export function stubOidcIdentityProvidersService(owner, { oidcIdentityProviders = [] } = {}) {
   class OidcProvidersServiceStub extends Service {
     constructor() {
       super();
-      this.oidcIdentityProviders = oidcIdentityProviders.map((oidcIdentityProvider) => {
-        const oidcIdentityProviderModel = Object.assign(
-          {
-            contextualizedName: `${oidcIdentityProvider.organizationName} – ${oidcIdentityProvider.application}.${hostWithoutApplicationNorTld}${oidcIdentityProvider.applicationTld}`,
-          },
-          oidcIdentityProvider,
-        );
+      this.oidcIdentityProviders = oidcIdentityProviders || [];
 
-        this[oidcIdentityProvider.id] = oidcIdentityProviderModel;
-
-        return oidcIdentityProviderModel;
+      this.oidcIdentityProviders.forEach((oidcIdentityProvider) => {
+        this[oidcIdentityProvider.id] = oidcIdentityProvider;
       });
     }
 
