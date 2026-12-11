@@ -1,6 +1,6 @@
 import { serializeLine } from '../../../../../shared/infrastructure/helpers/csv.js';
 import { getI18n } from '../../../../../shared/infrastructure/i18n/i18n.js';
-import chunk from '../../../../../shared/infrastructure/utils/chunk.js';
+import chunk from '../../../../../shared/infrastructure/utils/chunk.ts';
 import { CHUNK_SIZE_CAMPAIGN_PROFILES_COLLECTION_EXPORT } from '../../../domain/constants.js';
 import { CampaignProfilesCollectionResultLine } from '../../exports/campaigns/campaign-profiles-collection-result-line.js';
 
