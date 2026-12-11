@@ -22,7 +22,7 @@ const findUserCampaignParticipationOverviews = async function ({
   ];
   const campaignParticipationIds = campaignParticipationOverviews.map(({ id }) => id);
 
-  const stages = await stageRepository.getByTargetProfileIds(targetProfileIds);
+  const { stages } = await stageRepository.getByTargetProfileIds(targetProfileIds);
   const acquiredStages = await stageAcquisitionRepository.getByCampaignParticipations(campaignParticipationIds);
 
   const stagesByTargetProfileId = Map.groupBy(stages, ({ targetProfileId }) => targetProfileId);

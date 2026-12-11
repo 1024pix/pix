@@ -3,6 +3,7 @@ import sinon from 'sinon';
 
 import { getUserCampaignAssessmentResult } from '../../../../../../src/prescription/campaign-participation/domain/usecases/get-user-campaign-assessment-result.js';
 import { CampaignParticipationStatuses } from '../../../../../../src/prescription/shared/domain/constants.ts';
+import { StageCollection } from '../../../../../../src/prescription/stages/domain/models/StageCollection.js';
 import {
   NoCampaignParticipationForUserAndCampaign,
   NotFoundError,
@@ -89,7 +90,7 @@ describe('Unit | UseCase | get-user-campaign-assessment-result', function () {
       const stage1 = domainBuilder.buildStage();
       const stage2 = domainBuilder.buildStage();
       const stageAcquisition = domainBuilder.buildStageAcquisition();
-      stageRepository.getByCampaignId.withArgs(campaignId).resolves([stage1, stage2]);
+      stageRepository.getByCampaignId.withArgs(campaignId).resolves(new StageCollection({ stages: [stage1, stage2] }));
       stageAcquisitionRepository.getByCampaignParticipation
         .withArgs(campaignParticipationId)
         .resolves([stageAcquisition]);

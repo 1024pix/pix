@@ -45,7 +45,7 @@ const getUserCampaignAssessmentResult = async function ({
       acquisitionPercentage: acquisitionPercentagesByBadgeId.get(badge.id) ?? null,
     }));
 
-    const stages = await stageRepository.getByCampaignId(campaignId);
+    const { stages } = await stageRepository.getByCampaignId(campaignId);
     const acquiredStages = await stageAcquisitionRepository.getByCampaignParticipation(campaignParticipation.id);
 
     const stagesAndAcquiredStagesComparison = compareStagesAndAcquiredStages.compare(stages, acquiredStages);

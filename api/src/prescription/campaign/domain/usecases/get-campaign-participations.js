@@ -14,7 +14,7 @@ const getStagesAndStageAcquisitions = async (
   stageAcquisitionRepository,
   participationIds,
 ) => {
-  const stages = await stageRepository.getByCampaignId(campaignId);
+  const { stages } = await stageRepository.getByCampaignId(campaignId);
   const stageAcquisitions = stages.length
     ? await stageAcquisitionRepository.getByCampaignParticipations(participationIds)
     : [];

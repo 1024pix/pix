@@ -1,5 +1,6 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import * as skillRepository from '../../../../shared/infrastructure/repositories/skill-repository.js';
+import { Stage } from '../../domain/models/Stage.js';
 import { StageCollection } from '../../domain/models/StageCollection.js';
 import { TargetProfileStageCollection } from '../../domain/models/TargetProfileStageCollection.js';
 
@@ -57,12 +58,11 @@ const findStageCollection = async function ({ campaignId }) {
   const stages = await knexConn('stages')
     .select('stages.*')
     .join('campaigns', 'campaigns.targetProfileId', 'stages.targetProfileId')
-    .where('campaigns.id', campaignId)
-    .orderBy(['stages.threshold', 'stages.level']);
+    .where('campaigns.id', campaignId);
 
   await _computeStagesThresholdForCampaign(stages, campaignId);
 
-  return new StageCollection({ campaignId, stages });
+  return new StageCollection({ campaignId, stages: stages.map((stage) => new Stage(stage)) });
 };
 
 async function _computeStagesThresholdForCampaign(stages, campaignId) {
