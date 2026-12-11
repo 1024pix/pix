@@ -1,7 +1,7 @@
 import { CHART_DIALOG_HTML, CHARTS_CLIENT_SCRIPT } from './charts-client-html.js';
 import { STYLE, toEmbeddedJson, VEGA_SCRIPTS } from './results-html.js';
 import { findOutdatedRules, formatNumber as formatNumberFr, formatPercent as formatPercentFr } from './results-page.js';
-import { renderRunParameterTables } from './simulation-parameters-html.js';
+import { formatSetting, renderRunParameterTables } from './simulation-parameters-html.js';
 import { FAMILY_2_RULES_VERSION } from './thresholds.js';
 
 const CAUSE_LABELS = Object.freeze({
@@ -84,14 +84,14 @@ function describeFailureGroup({ label, failures }) {
 }
 
 /**
- * Decision on a profile, in plain words (family 2 analysis plan, section 4): verdict, then why.
- * @param {{ targetProfileId: string, numberOfSkills: number, acceptable: boolean, heldRange: number[]|null,
+ * Decision on a profile for one setting, in plain words (family 2 analysis plan, section 4): verdict, then why.
+ * @param {{ targetProfileId: string, setting?: { initialCapacity: number, variationPercent: number }, numberOfSkills: number, acceptable: boolean, heldRange: number[]|null,
  *   referenceRange?: number[]|null, failures: { capacity: number, failedHypotheses: string[], insideReferenceRange?: boolean }[] }} profile
  * @returns {{ text: string, details: { text: string, details?: object[] }[] }} HTML items, values escaped
  */
 export function describeProfileDecision(profile) {
   const verdict = profile.acceptable ? '<span class="ok">acceptable</span>' : '<span class="ko">non acceptable</span>';
-  const text = `<strong>${escapeHtml(profile.targetProfileId)}</strong> (${formatNumber(profile.numberOfSkills)} acquis) : ${verdict}`;
+  const text = `<strong>${escapeHtml(profile.targetProfileId)}</strong> (${formatNumber(profile.numberOfSkills)} acquis)${profile.setting ? `, ${formatSetting(profile.setting)}` : ''} : ${verdict}`;
   const heldRange = {
     text: profile.heldRange
       ? `Plage tenue (H2.1, H2.2 et H2.3 réussies, autour de θ = 0) : ${formatRange(profile.heldRange)}.`
@@ -241,7 +241,14 @@ export function summarizeFamily2Run({ results, preliminaryChecks }) {
 }
 
 const CAPACITY_AXIS = { field: 'capacity', type: 'quantitative', title: 'θ réel du candidat simulé' };
-const PROFILE_COLOR = { field: 'targetProfileId', type: 'nominal', title: 'Profil cible' };
+const SERIES_COLOR = { field: 'series', type: 'nominal', title: 'Profil cible, paramétrage' };
+const SETTING_DASH = { field: 'setting', type: 'nominal', title: 'Paramétrage' };
+const SETTING_TOOLTIP = { field: 'setting', title: 'Paramétrage' };
+
+function describeCellSeries(cell) {
+  const setting = formatSetting(cell);
+  return { setting, series: `${cell.targetProfileId}, ${setting}` };
+}
 
 function ruleLayer(value, color = '#b42318') {
   return { mark: { type: 'rule', strokeDash: [4, 4], color }, encoding: { y: { datum: value } } };
@@ -264,6 +271,7 @@ export function buildFamily2ChartSpecs({ cells, thresholds }) {
   const rows = cells.map((cell) => ({
     capacity: cell.cell.capacity,
     targetProfileId: cell.cell.targetProfileId,
+    ...describeCellSeries(cell.cell),
     n: cell.n,
     meanCost: cell.meanCost,
     costLow: cell.costInterval?.[0] ?? null,
@@ -281,6 +289,7 @@ export function buildFamily2ChartSpecs({ cells, thresholds }) {
     cell.servedByPosition.map(({ position, servedShare }) => ({
       capacity: cell.cell.capacity,
       targetProfileId: cell.cell.targetProfileId,
+      ...describeCellSeries(cell.cell),
       position: `${position}e question`,
       servedShare,
     })),
@@ -289,6 +298,7 @@ export function buildFamily2ChartSpecs({ cells, thresholds }) {
     Object.entries(cell.unservedByCause).map(([cause, count]) => ({
       capacity: cell.cell.capacity,
       targetProfileId: cell.cell.targetProfileId,
+      ...describeCellSeries(cell.cell),
       cause: CAUSE_LABELS[cause] ?? cause,
       count,
     })),
@@ -301,7 +311,7 @@ export function buildFamily2ChartSpecs({ cells, thresholds }) {
         x: CAPACITY_AXIS,
         y: { field: lowField, type: 'quantitative', title, ...(format && { axis: { format } }) },
         y2: { field: highField },
-        color: PROFILE_COLOR,
+        color: SERIES_COLOR,
       },
     },
     {
@@ -309,9 +319,10 @@ export function buildFamily2ChartSpecs({ cells, thresholds }) {
       encoding: {
         x: CAPACITY_AXIS,
         y: { field: valueField, type: 'quantitative' },
-        color: PROFILE_COLOR,
+        color: SERIES_COLOR,
         tooltip: [
           { field: 'capacity', title: 'θ' },
+          SETTING_TOOLTIP,
           { field: 'n', title: 'Passations' },
           { field: valueField, title: 'Valeur' },
           { field: lowField, title: 'IC bas' },
@@ -340,10 +351,12 @@ export function buildFamily2ChartSpecs({ cells, thresholds }) {
                 axis: { format: '%' },
               },
               color: { field: 'position', type: 'nominal', title: 'Position imposée (n° de question)' },
+              strokeDash: SETTING_DASH,
               tooltip: [
                 { field: 'capacity', title: 'θ' },
-                { field: 'position' },
-                { field: 'servedShare', format: '.1%' },
+                SETTING_TOOLTIP,
+                { field: 'position', title: 'Position' },
+                { field: 'servedShare', title: 'Servies', format: '.1%' },
               ],
             },
           },
@@ -379,9 +392,10 @@ export function buildFamily2ChartSpecs({ cells, thresholds }) {
             encoding: {
               x: CAPACITY_AXIS,
               y: { field: 'family1Coverage', type: 'quantitative' },
-              color: PROFILE_COLOR,
+              color: SERIES_COLOR,
               tooltip: [
                 { field: 'capacity', title: 'θ' },
+                SETTING_TOOLTIP,
                 { field: 'family1Coverage', title: 'Famille 1 (paires)', format: '.1%' },
               ],
             },
@@ -423,10 +437,12 @@ export function buildFamily2ChartSpecs({ cells, thresholds }) {
             aggregate: 'sum',
             title: 'Positions imposées non servies (nombre)',
           },
+          xOffset: { field: 'setting', type: 'nominal', sort: 'ascending' },
           color: { field: 'cause', type: 'nominal', title: 'Cause de la position non servie' },
           tooltip: [
             { field: 'capacity', title: 'θ' },
-            { field: 'cause' },
+            SETTING_TOOLTIP,
+            { field: 'cause', title: 'Cause' },
             { field: 'count', aggregate: 'sum', title: 'Positions' },
           ],
         },
@@ -450,9 +466,10 @@ export function buildFamily2ChartSpecs({ cells, thresholds }) {
             encoding: {
               x: CAPACITY_AXIS,
               y: { field: 'meanImposedDifficulty', type: 'quantitative' },
-              color: PROFILE_COLOR,
+              color: SERIES_COLOR,
               tooltip: [
                 { field: 'capacity', title: 'θ' },
+                SETTING_TOOLTIP,
                 { field: 'meanImposedDifficulty', title: 'Difficulté moyenne' },
               ],
             },
@@ -465,7 +482,7 @@ export function buildFamily2ChartSpecs({ cells, thresholds }) {
 
 const CHART_KEYS = Object.freeze({
   'chart-served': [
-    'Une courbe par position imposée (4e, 9e, 14e, 19e question).',
+    'Une courbe par position imposée (4e, 9e, 14e, 19e question) et par paramétrage (trait plein ou pointillé, voir la légende).',
     'Lecture : part des passations où la question posée à cette position vient du profil ; la ligne rouge pointillée (100 %) est le critère de H2.1.',
     'Une courbe sous 100 % : la position n’a pas toujours été servie ; l’onglet Cellules et le graphique I5 disent pourquoi.',
   ],
@@ -484,7 +501,7 @@ const CHART_KEYS = Object.freeze({
     'Descriptif : montre combien le test parcourt le profil, positions imposées comprises.',
   ],
   'chart-causes': [
-    'Nombre de positions imposées non servies, empilé par cause, pour chaque θ.',
+    'Nombre de positions imposées non servies, empilé par cause, pour chaque θ ; une barre par paramétrage, côte à côte dans l’ordre des départs (survol : paramétrage).',
     'Écart entre compétences : les acquis restants du profil sont tous dans une compétence des 6 dernières réponses ; acquis épuisés : tous déjà vus.',
     'Aucune barre : toutes les positions ont été servies.',
   ],
@@ -513,8 +530,8 @@ ${renderNestedList(results.profiles.map(describeProfileDecision), 'reading')}
 ${preliminaryChecks.pairing.unpairedPassations + preliminaryChecks.pairing.seedMismatches > 0 ? '<p class="notice">Appariement incomplet : des passations n\'ont pas de jumelle de même graine en famille 1 (voir les contrôles) ; H2.2 ne porte que sur les paires.</p>' : ''}
 
 ${renderKey('Comment lire ce rapport', [
-  'Une <strong>cellule</strong> = (profil, θ réel), avec le paramétrage ci-dessus ; une cellule est réussie si H2.1, H2.2 et H2.3 le sont.',
-  'Un <strong>profil</strong> est acceptable si toutes ses cellules réussissent <strong>sur la bande de validité de la famille 1</strong> pour le même paramétrage (règle du 2026-12-11) ; hors de cette bande, la référence elle-même ne tient pas : les échecs y sont listés, hors verdict.',
+  'Une <strong>cellule</strong> = (profil, paramétrage, θ réel) ; une cellule est réussie si H2.1, H2.2 et H2.3 le sont.',
+  'Un <strong>profil</strong> est jugé pour chaque paramétrage : acceptable si toutes ses cellules réussissent <strong>sur la bande de validité de la famille 1</strong> pour le même paramétrage (règle du 2026-12-11) ; hors de cette bande, la référence elle-même ne tient pas : les échecs y sont listés, hors verdict.',
   'Sa <strong>plage tenue</strong> est le plus grand intervalle de θ autour de 0 où toutes ses cellules réussissent.',
   'Chaque passation de la famille 2 a sa <strong>jumelle</strong> en famille 1 (même θ, même numéro, même graine) : jusqu’à la 3e question elles sont identiques, puis les positions imposées les font diverger ; le coût se mesure passation par passation.',
   'Au bord haut de l’échelle, la référence (famille 1, même paramétrage) peut déjà ne plus tenir ses propres seuils : comparer avec ses biais et sa couverture (colonnes F1) avant d’attribuer un échec aux positions imposées.',
@@ -562,10 +579,19 @@ function renderChecks(preliminaryChecks) {
 
 function renderProfiles(profiles) {
   return renderTable(
-    ['Profil', 'Acquis', 'Acceptable', 'Bande de la famille 1 (θ)', 'Plage tenue (θ)', 'Échecs (θ : hypothèses)'],
+    [
+      'Profil',
+      'Acquis',
+      'Paramétrage',
+      'Acceptable',
+      'Bande de la famille 1 (θ)',
+      'Plage tenue (θ)',
+      'Échecs (θ : hypothèses)',
+    ],
     profiles.map((profile) => [
       escapeHtml(profile.targetProfileId),
       formatNumber(profile.numberOfSkills),
+      profile.setting ? escapeHtml(formatSetting(profile.setting)) : '—',
       formatVerdict(profile.acceptable),
       profile.referenceRange
         ? `${formatNumber(profile.referenceRange[0])} à ${formatNumber(profile.referenceRange[1])}`
@@ -593,6 +619,7 @@ function renderFailedCells(cells) {
   return renderTable(
     [
       'Profil',
+      'Paramétrage',
       'θ',
       'Hypothèses en échec',
       'I1 servies',
@@ -603,6 +630,7 @@ function renderFailedCells(cells) {
     ],
     failedCells.map((cell) => [
       escapeHtml(cell.cell.targetProfileId),
+      escapeHtml(formatSetting(cell.cell)),
       formatNumber(cell.cell.capacity),
       cell.failedHypotheses.join(', '),
       formatPercent(cell.servedShare),
@@ -618,6 +646,7 @@ function renderCells(cells, positions) {
   return renderTable(
     [
       'Profil',
+      'Paramétrage',
       'θ',
       'n',
       'I1 servies',
@@ -636,6 +665,7 @@ function renderCells(cells, positions) {
     ],
     cells.map((cell) => [
       escapeHtml(cell.cell.targetProfileId),
+      escapeHtml(formatSetting(cell.cell)),
       formatNumber(cell.cell.capacity),
       formatNumber(cell.n),
       formatPercent(cell.servedShare),
@@ -703,7 +733,7 @@ ${renderSummaryTab({
 ${renderReading([
   'Verdict sur la bande de validité de la famille 1 (même paramétrage) : un échec hors de cette bande est marqué « hors bande » et n’empêche pas le profil d’être acceptable.',
   'Plage tenue : plus grand intervalle de θ autour de 0 où toutes les cellules réussissent.',
-  'Chaque profil est jugé séparément ; il n’y a pas de choix entre profils.',
+  'Chaque profil est jugé séparément pour chaque paramétrage ; il n’y a pas de choix entre profils ni entre paramétrages.',
 ])}
 ${renderProfiles(results.profiles)}
 
@@ -734,7 +764,7 @@ ${renderCells(results.cells, results.positions)}
 
 <section class="tab-panel" id="tab-charts" role="tabpanel">
 ${renderKey('Lecture commune à tous les graphiques', [
-  '<strong>Axe horizontal</strong> = θ réel du candidat simulé ; <strong>couleur</strong> = profil (ou position, pour I1).',
+  '<strong>Axe horizontal</strong> = θ réel du candidat simulé ; <strong>couleur</strong> = profil et paramétrage (ou position, pour I1, le paramétrage y étant donné par le trait).',
   '<strong>Point</strong> = valeur de la cellule ; <strong>barre verticale</strong> = intervalle de confiance à 95 % (plus elle est courte, plus la valeur est sûre).',
   '<strong>Bande verte</strong> = zone de réussite ; <strong>ligne rouge pointillée</strong> = seuil.',
   'Survol d’un point : détail de la cellule.',

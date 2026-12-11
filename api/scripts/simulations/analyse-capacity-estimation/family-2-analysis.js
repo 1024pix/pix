@@ -8,12 +8,7 @@ import { toImposedPositionFeatures } from './imposed-positions.js';
 import { summarizeImposedPositionsCell } from './imposed-positions-statistics.js';
 import { toReferenceCellKey } from './pairing.js';
 import { summarizePreliminaryChecks } from './preliminary-checks.js';
-import {
-  collectReferenceFeatures,
-  findMissingReferenceCellKeys,
-  findReferenceValidityRange,
-  readReferenceRuns,
-} from './reference-passations.js';
+import { collectReferenceFeatures, findMissingReferenceCellKeys, readReferenceRuns } from './reference-passations.js';
 import { buildSimulationConfiguration } from './simulation-configuration.js';
 import { FAMILY_2_THRESHOLDS } from './thresholds.js';
 
@@ -154,11 +149,7 @@ export async function analyseFamily2Passations({
       [...referenceFeaturesByCellKey.entries()].map(([cellKey, features]) => [cellKey, features.length]),
     ),
     referenceTargetCount,
-    referenceRange: findReferenceValidityRange({
-      referenceResults: referenceRuns.referenceResults,
-      // one setting per family 2 plan, the one of its cells
-      setting: cellStatistics[0].cell,
-    }),
+    referenceResults: referenceRuns.referenceResults,
     thresholds: FAMILY_2_THRESHOLDS,
     generatedAt: now(),
   });

@@ -193,6 +193,7 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | imposed-p
 
       expect(profileDecision).to.deep.equal({
         targetProfileId: 'profil-1',
+        setting: { initialCapacity: -3, variationPercent: 0.5 },
         acceptable: true,
         heldRange: [-1, 0],
         referenceRange: [-1, 0],
@@ -205,6 +206,7 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | imposed-p
 
       expect(profileDecision).to.deep.equal({
         targetProfileId: 'profil-1',
+        setting: { initialCapacity: -3, variationPercent: 0.5 },
         acceptable: true,
         heldRange: [-1, 1],
         referenceRange: [-1, 1],
