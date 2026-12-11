@@ -85,7 +85,7 @@ describe('Integration | LTI | Domain | Usecases | startLtiCampaign', function ()
   function mockLineItemsListing({ status = 200, existingLineItems = [] } = {}) {
     return nock(platformOrigin, { reqheaders: { authorization: 'Bearer platform-access-token' } })
       .get('/mod/lti/services.php/2/lineitems')
-      .query({ type_id: '3', resourceLinkId, tag: `pix-campaign-${campaignId}`, limit: '1000' })
+      .query({ type_id: '3', resource_link_id: resourceLinkId, tag: `pix-campaign-${campaignId}`, limit: '1000' })
       .reply(status, existingLineItems);
   }
 
