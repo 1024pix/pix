@@ -42,6 +42,17 @@ export const FAMILY_2_THRESHOLDS = Object.freeze({
   confidence: THRESHOLDS.confidence,
 });
 
+/**
+ * Thresholds of family 3, validated by the user on 2026-12-01 (family 3 sheet, section 7; analysis plan, section 4).
+ */
+export const EARLY_STOP_THRESHOLDS = Object.freeze({
+  // H3.1: one-sided upper bound of the false stop rate at θ_seuil + δ at most falseStopRate
+  falseStopRate: 0.01,
+  // H3.2: one-sided lower bound of the stop rate at θ_seuil − δ at least usefulStopRate
+  usefulStopRate: 0.8,
+  confidence: 0.95,
+});
+
 // setting kept on a tie of the largest validity band (rule decided on 2026-12-03)
 export const CURRENT_SETTING = Object.freeze({ initialCapacity: -3, variationPercent: 0.5 });
 
