@@ -2,7 +2,7 @@ import { JoiDate } from '@joi/date';
 import BaseJoi from 'joi';
 
 import { validateEntity } from '../../../shared/domain/validators/entity-validator.js';
-import { generateCode as generateCodeService } from '../../../shared/infrastructure/utils/code-generator.js';
+import { generateCode as generateCodeService } from '../../../shared/infrastructure/utils/code-generator.ts';
 
 const Joi = BaseJoi.extend(JoiDate);
 

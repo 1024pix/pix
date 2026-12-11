@@ -1,4 +1,4 @@
-import { generateCode } from '../../../shared/infrastructure/utils/code-generator.js';
+import { generateCode } from '../../../shared/infrastructure/utils/code-generator.ts';
 
 export function generateSimplePassword() {
   const letterPart = generateCode(6, 'alphaSafe').toLowerCase();

@@ -7,9 +7,11 @@ const CHARSETS = {
   alphaSafe: 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ',
   alphanumeric: 'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789',
   alphanumericSafe: 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789',
-};
+} as const;
 
-export function generateCode(length, charset) {
+export type Charset = keyof typeof CHARSETS;
+
+export function generateCode(length: number, charset: Charset): string {
   const alphabet = CHARSETS[charset];
   let result = '';
   for (let i = 0; i < length; i++) {
