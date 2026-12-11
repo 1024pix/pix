@@ -64,8 +64,18 @@ const targetProfileSchema = Joi.object({
   skillIds: Joi.array().min(1).unique().items(Joi.string()).required(),
 });
 
+// family 3: configurations of R4 explored a posteriori, θ_seuil and δ being those of the capacities around θ_seuil
+const earlyStopSchema = Joi.object({
+  grid: Joi.object({
+    earlyStopConsecutiveFailures: Joi.array().min(1).unique().items(Joi.number().integer().min(1)).required(),
+    earlyStopMinimumLength: Joi.array().min(1).unique().items(Joi.number().integer().min(1)).required(),
+    earlyStopConfidence: Joi.array().min(1).unique().items(Joi.number().greater(0).less(1)).required(),
+  }).required(),
+});
+
 const simulationPlanSchema = Joi.object({
   name: Joi.string().required(),
+  earlyStop: earlyStopSchema,
   referenceAnalysisId: Joi.string().guid(),
   targetProfiles: Joi.array().min(1).unique('id').items(targetProfileSchema),
   locale: Joi.string().required(),
@@ -92,6 +102,10 @@ export function parseSimulationPlan(simulationPlanJson) {
   if (targetProfileErrors.length > 0) {
     throw new Error(`Invalid simulation plan: ${targetProfileErrors.join('; ')}`);
   }
+  const earlyStopErrors = listEarlyStopErrors(value);
+  if (earlyStopErrors.length > 0) {
+    throw new Error(`Invalid simulation plan: ${earlyStopErrors.join('; ')}`);
+  }
   return value;
 }
 
@@ -102,6 +116,27 @@ export function parseSimulationPlan(simulationPlanJson) {
  */
 export function isFamily2Plan(plan) {
   return Array.isArray(plan.targetProfiles) && plan.targetProfiles.length > 0;
+}
+
+/**
+ * A simulation plan of family 3 explores configurations of R4 (`earlyStop`); it also names the target profiles of
+ * family 2, whose passations it reuses: check it before `isFamily2Plan`.
+ * @param {object} plan
+ * @returns {boolean}
+ */
+export function isFamily3Plan(plan) {
+  return plan.earlyStop !== undefined;
+}
+
+/**
+ * A family 3 plan simulates the capacities around θ_seuil: the criteria of R4 are judged there.
+ * @param {object} plan - plan validated by its schema, before its grid is resolved
+ * @returns {string[]} errors, empty when consistent
+ */
+export function listEarlyStopErrors(plan) {
+  return isFamily3Plan(plan) && !plan.grid.capacity.aroundEarlyStopThreshold
+    ? ['earlyStop needs the capacities around θ_seuil (grid.capacity.aroundEarlyStopThreshold)']
+    : [];
 }
 
 function hasImposedPositions(plan) {

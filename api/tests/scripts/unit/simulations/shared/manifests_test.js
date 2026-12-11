@@ -107,6 +107,7 @@ describe('Unit | Scripts | Simulations | shared | manifests', function () {
           simulationIds: ['sim-1', 'sim-2'],
           referenceAnalysisId: null,
           referenceSimulationIds: [],
+          tuningAnalysisId: null,
           campaignId: null,
         },
         thresholds: { bias: 0.25 },
