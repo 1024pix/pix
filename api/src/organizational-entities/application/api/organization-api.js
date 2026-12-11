@@ -33,3 +33,15 @@ import { OrganizationDTO } from './OrganizationDTO.js';
 export const getOrganization = async (id) => {
   return new OrganizationDTO(await usecases.getOrganizationById({ id }));
 };
+
+/**
+ * @function
+ * @name findOrganizationsByExternalIds
+ *
+ * @param {string[]} externalIds
+ * @returns {Promise<OrganizationDTO[]>}
+ */
+export const findOrganizationsByExternalIds = async (externalIds) => {
+  const organizations = await usecases.findActiveOrganizationsByExternalIds({ externalIds });
+  return organizations.map((organization) => new OrganizationDTO(organization));
+};
