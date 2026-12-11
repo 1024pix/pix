@@ -18,7 +18,7 @@ export default class ChallengeMedia extends Component {
   }
 
   <template>
-    <div>
+    <div class="challenge-media">
       {{#if this.displayPlaceholder}}
         <div class="challenge-media__placeholder" aria-label="{{t 'pages.challenge.media.placeholder'}}">
           {{#if (eq @type "video")}}
