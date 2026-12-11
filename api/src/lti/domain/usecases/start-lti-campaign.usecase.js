@@ -12,7 +12,6 @@ const LINE_ITEMS_LOCALE = 'fr';
  * @param {string} args.lineItemsUrl AGS line items container URL
  * @param {string} args.resourceLinkId LTI resource link id
  * @param {import('../models/LtiPlatformRegistration.js').LtiPlatformRegistration} args.registration registration of the platform the campaign is launched from
- * @param {string} args.platformUserSub user id on the platform
  * @param {typeof import('../../infrastructure/repositories/lti-campaign.repository.js').ltiCampaignRepository} args.ltiCampaignRepository
  * @param {typeof import('../../infrastructure/repositories/lti-campaign-participation.repository.js').ltiCampaignParticipationRepository} args.ltiCampaignParticipationRepository
  * @param {typeof import('../services/lti.service.js').ltiService} args.ltiService
@@ -27,9 +26,7 @@ export async function startLtiCampaign({
   lineItemsUrl,
   resourceLinkId,
   registration,
-  platformUserSub,
   ltiCampaignRepository,
-  ltiCampaignParticipationRepository,
   ltiService,
   ltiScoringService,
   getI18n,
@@ -53,12 +50,12 @@ export async function startLtiCampaign({
     accessToken,
   });
 
-  await ltiCampaignParticipationRepository.save({
-    clientId: registration.clientId,
-    platformUserSub,
-    lineItemContainerUrl: lineItemsUrl,
-    campaignId: campaign.id,
-  });
+  // await ltiCampaignParticipationRepository.save({
+  //   clientId: registration.clientId,
+  //   platformUserSub,
+  //   lineItemContainerUrl: lineItemsUrl,
+  //   campaignId: campaign.id,
+  // });
 
   return campaign;
 }
