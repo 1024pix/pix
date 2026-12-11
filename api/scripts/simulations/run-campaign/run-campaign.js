@@ -1,8 +1,13 @@
 import { buildAnalysisKeys } from '../analyse-capacity-estimation/analysis-run.js';
 import { createCampaign, loadCampaign } from '../shared/campaign-store.js';
-import { buildCampaignCommand, buildCampaignKey, describeNextStep } from '../shared/campaigns.js';
+import {
+  buildCampaignCommand,
+  buildCampaignKey,
+  DEFAULT_EARLY_STOP_ROUNDS,
+  describeNextStep,
+} from '../shared/campaigns.js';
 import { RUN_TYPES } from '../shared/manifests.js';
-import { isFamily2Plan } from '../simulate-capacity-estimation/configuration.js';
+import { isFamily2Plan, isFamily3Plan } from '../simulate-capacity-estimation/configuration.js';
 import { parseReusedSimulationIds } from '../simulate-capacity-estimation/reuse.js';
 import { describeCampaignEnd, describeCampaignStart, renderBanner } from './campaign-banner.js';
 
@@ -36,7 +41,7 @@ export function toCampaignFields(options) {
  * @returns {{ analysisId: string, planKey: string }|null}
  */
 export function toCampaignReference({ plan, referenceResults }) {
-  if (!isFamily2Plan(plan)) {
+  if (!isFamily2Plan(plan) || isFamily3Plan(plan)) {
     return null;
   }
   const planKeys = referenceResults?.planKeys ?? [];
@@ -52,7 +57,7 @@ async function loadCampaignReference({ storage, planKey }) {
   const plan = await storage.readJson({ key: planKey }).catch((readError) => {
     throw new Error(`Simulation plan not found on the bucket: ${planKey}`, { cause: readError });
   });
-  if (!isFamily2Plan(plan)) {
+  if (!isFamily2Plan(plan) || isFamily3Plan(plan)) {
     return null;
   }
   const referenceResults = await storage
@@ -61,6 +66,15 @@ async function loadCampaignReference({ storage, planKey }) {
       throw new Error(`Reference analysis ${plan.referenceAnalysisId} not found on the bucket`, { cause: readError });
     });
   return toCampaignReference({ plan, referenceResults });
+}
+
+/**
+ * Family 3: rounds of the tuning and validation series; other families have none.
+ * @param {object} plan
+ * @returns {{ tuningTo: number, validationTo: number }|null}
+ */
+export function toEarlyStopRounds(plan) {
+  return isFamily3Plan(plan) ? DEFAULT_EARLY_STOP_ROUNDS : null;
 }
 
 /**
@@ -121,6 +135,8 @@ export async function runCampaign({ options, storage, now, generateId, simulate,
         campaignFields: {
           ...toCampaignFields(options),
           reference: await loadCampaignReference({ storage, planKey: options.planKey }),
+          // the plan has just been read by `loadCampaignReference`, which says when it is missing
+          earlyStopRounds: toEarlyStopRounds(await storage.readJson({ key: options.planKey })),
         },
       });
   if (!options.campaignId) {

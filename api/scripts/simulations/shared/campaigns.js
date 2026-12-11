@@ -10,10 +10,18 @@ export const CAMPAIGN_STEPS = Object.freeze({
   FINAL_ANALYSIS: 'analyse-finale',
   // family 2: family 1 twins of the undecided cells, completed so that the pairing stays complete
   PAIRING_COMPLEMENT: 'complement-appariement',
+  // family 3: series around θ_seuil, the configuration of R4 chosen on the first one and checked on the second one
+  TUNING_SERIES: 'reglage',
+  TUNING_ANALYSIS: 'analyse-reglage',
+  VALIDATION_SERIES: 'validation',
+  VALIDATION_ANALYSIS: 'analyse-validation',
 });
 
 // two rounds of family 1 (simulation plan, section 3): passations 0 to 200, then the undecided cells up to 500
 export const DEFAULT_ROUNDS = Object.freeze({ firstRoundTo: 200, secondRoundTo: 500 });
+
+// family 3 simulation plan: passations 0 to 2 000 (tuning), then 2 000 new ones (validation) at each capacity
+export const DEFAULT_EARLY_STOP_ROUNDS = Object.freeze({ tuningTo: 2000, validationTo: 4000 });
 
 export const CAMPAIGN_SCRIPT = 'scripts/simulations/run-campaign/index.js';
 
@@ -57,6 +65,8 @@ export function buildCampaignCommand(campaignId) {
  * @param {{ firstRoundTo: number, secondRoundTo: number }} [params.rounds]
  * @param {{ analysisId: string, planKey: string }|null} [params.reference] - family 2: final analysis of family 1
  *   and the plan of its runs, to complete the family 1 twins
+ * @param {{ tuningTo: number, validationTo: number }|null} [params.earlyStopRounds] - family 3: passations of the
+ *   tuning and validation series
  * @returns {object}
  */
 export function buildCampaign({
@@ -68,6 +78,7 @@ export function buildCampaign({
   reusedSimulationIds = {},
   rounds = DEFAULT_ROUNDS,
   reference = null,
+  earlyStopRounds = null,
 }) {
   const campaign = {
     type: 'campagne',
@@ -83,6 +94,7 @@ export function buildCampaign({
     },
     rounds: { ...rounds },
     reference: reference === null ? null : { ...reference },
+    earlyStopRounds: earlyStopRounds === null ? null : { ...earlyStopRounds },
     steps: [],
   };
   return { ...campaign, nextStep: describeNextStep(campaign) };
@@ -116,7 +128,11 @@ function buildSimulationRun(campaign, { kind, from, to, fromAnalysisId = null, r
   };
 }
 
-function buildAnalysisRun(stage, simulationIds, { referenceSimulationIds = [], referenceTargetCount = null } = {}) {
+function buildAnalysisRun(
+  stage,
+  simulationIds,
+  { referenceSimulationIds = [], referenceTargetCount = null, tuningAnalysisId = null } = {},
+) {
   return {
     type: RUN_TYPES.ANALYSIS,
     options: {
@@ -124,6 +140,7 @@ function buildAnalysisRun(stage, simulationIds, { referenceSimulationIds = [], r
       simulationIds: simulationIds.join(','),
       ...(referenceSimulationIds.length === 0 ? {} : { referenceSimulationIds: referenceSimulationIds.join(',') }),
       ...(referenceTargetCount === null ? {} : { referenceTargetCount }),
+      ...(tuningAnalysisId === null ? {} : { tuningAnalysisId }),
     },
   };
 }
@@ -211,10 +228,77 @@ function describeStepAfterSecondRound(campaign, secondRoundStep) {
   };
 }
 
+// family 3: the tuning analysis checks the passations, the essai is followed directly by the tuning series
+function describeStepAfterSmokeTest(campaign, smokeTestStep) {
+  if (campaign.earlyStopRounds === null) {
+    return describeAnalysisOf(campaign, smokeTestStep, 'Contrôles préalables de l’essai (analyse intermédiaire)');
+  }
+  return {
+    step: CAMPAIGN_STEPS.TUNING_SERIES,
+    description: `Série de réglage : passations 0 à ${campaign.earlyStopRounds.tuningTo} autour de θ_seuil`,
+    run: buildSimulationRun(campaign, {
+      kind: CAMPAIGN_STEPS.TUNING_SERIES,
+      from: 0,
+      to: campaign.earlyStopRounds.tuningTo,
+    }),
+  };
+}
+
+/**
+ * Family 3, after the tuning analysis: the retained configuration is checked on new passations; without one,
+ * the campaign ends (R4 not recommended as it is).
+ * @param {object} campaign
+ * @param {object} tuningAnalysisStep
+ * @returns {object}
+ */
+function describeStepAfterTuningAnalysis(campaign, tuningAnalysisStep) {
+  if (!tuningAnalysisStep.outputs.summary?.retainedConfigurationKey) {
+    return {
+      step: null,
+      description: `Campagne terminée sans validation : aucune configuration de R4 retenue, résultats dans analyses/${tuningAnalysisStep.runId}/rapport.html`,
+      run: null,
+    };
+  }
+  return {
+    step: CAMPAIGN_STEPS.VALIDATION_SERIES,
+    description: `Série de validation : passations ${campaign.earlyStopRounds.tuningTo} à ${campaign.earlyStopRounds.validationTo} (neuves) pour ${tuningAnalysisStep.outputs.summary.retainedConfigurationKey}`,
+    run: buildSimulationRun(campaign, {
+      kind: CAMPAIGN_STEPS.VALIDATION_SERIES,
+      from: campaign.earlyStopRounds.tuningTo,
+      to: campaign.earlyStopRounds.validationTo,
+    }),
+  };
+}
+
+function describeValidationAnalysis(campaign, validationStep) {
+  const tuningAnalysisId = findLatestCompletedStep(campaign, [CAMPAIGN_STEPS.TUNING_ANALYSIS]).runId;
+  return {
+    step: CAMPAIGN_STEPS.VALIDATION_ANALYSIS,
+    description: `Analyse de validation (H3.3) : lancement ${validationStep.runId}, configuration retenue par ${tuningAnalysisId}`,
+    run: buildAnalysisRun('validation', [validationStep.runId], { tuningAnalysisId }),
+  };
+}
+
 function describeStepAfterCompletion(campaign, lastStep) {
   switch (lastStep.step) {
     case CAMPAIGN_STEPS.SMOKE_TEST:
-      return describeAnalysisOf(campaign, lastStep, 'Contrôles préalables de l’essai (analyse intermédiaire)');
+      return describeStepAfterSmokeTest(campaign, lastStep);
+    case CAMPAIGN_STEPS.TUNING_SERIES:
+      return {
+        step: CAMPAIGN_STEPS.TUNING_ANALYSIS,
+        description: 'Analyse de réglage : 48 configurations de R4, choix de la configuration',
+        run: buildAnalysisRun('reglage', [lastStep.runId]),
+      };
+    case CAMPAIGN_STEPS.TUNING_ANALYSIS:
+      return describeStepAfterTuningAnalysis(campaign, lastStep);
+    case CAMPAIGN_STEPS.VALIDATION_SERIES:
+      return describeValidationAnalysis(campaign, lastStep);
+    case CAMPAIGN_STEPS.VALIDATION_ANALYSIS:
+      return {
+        step: null,
+        description: `Campagne terminée : validation dans analyses/${lastStep.runId}/rapport.html`,
+        run: null,
+      };
     case CAMPAIGN_STEPS.FIRST_ROUND:
       return describeAnalysisOf(campaign, lastStep, 'Analyse intermédiaire du temps 1 : cellules indécises à compléter');
     case CAMPAIGN_STEPS.INTERMEDIATE_ANALYSIS:
@@ -242,6 +326,7 @@ function describeRestart(campaign, lastStep) {
       run: buildAnalysisRun(lastStep.step.replace('analyse-', ''), lastStep.parameters.simulationIds, {
         referenceSimulationIds: lastStep.parameters.referenceSimulationIds ?? [],
         referenceTargetCount: lastStep.step === CAMPAIGN_STEPS.INTERMEDIATE_ANALYSIS ? referenceTargetCountOf(campaign) : null,
+        tuningAnalysisId: lastStep.parameters.tuningAnalysisId ?? null,
       }),
     };
   }
@@ -283,7 +368,9 @@ function describeNextRun(campaign) {
 /**
  * Next step of a campaign, from its last recorded step:
  * essai → analysis of the essai → temps 1 → intermediate analysis → temps 2 → final analysis;
- * family 2 (campaign with a `reference`): family 1 complement between temps 2 and the final analysis, when needed.
+ * family 2 (campaign with a `reference`): family 1 complement between temps 2 and the final analysis, when needed;
+ * family 3 (campaign with `earlyStopRounds`): essai → tuning series → tuning analysis → validation series (only with a
+ * retained configuration) → validation analysis.
  * A step in progress is waited for (`waiting`); an interrupted one is resumed (simulation) or run again (analysis).
  * @param {object} campaign
  * @returns {{ step: string|null, description: string, waiting: boolean, run: { type: string, options: object }|null, command: string|null }}
@@ -343,6 +430,7 @@ export function toAnalysisStep(manifest) {
     parameters: {
       simulationIds: [...manifest.links.simulationIds],
       referenceSimulationIds: [...(manifest.links.referenceSimulationIds ?? [])],
+      tuningAnalysisId: manifest.links.tuningAnalysisId ?? null,
     },
     outputs: { summary: manifest.outputs?.summary ?? null },
   };

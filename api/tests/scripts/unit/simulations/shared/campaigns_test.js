@@ -41,6 +41,7 @@ function buildAnalysisManifest({
   status = 'terminee',
   summary = { cellsToComplete: 12 },
   referenceSimulationIds = [],
+  tuningAnalysisId = null,
 }) {
   return {
     type: 'analysis',
@@ -49,7 +50,7 @@ function buildAnalysisManifest({
     status,
     startedAt: '2026-12-09T11:00:00.000Z',
     endedAt: '2026-12-09T11:05:00.000Z',
-    links: { simulationIds, referenceAnalysisId: null, referenceSimulationIds, campaignId: 'camp-1' },
+    links: { simulationIds, referenceAnalysisId: null, referenceSimulationIds, tuningAnalysisId, campaignId: 'camp-1' },
     outputs: { files: [], summary },
   };
 }
@@ -364,6 +365,79 @@ describe('Unit | Scripts | Simulations | shared | campaigns', function () {
       );
 
       expect(withSteps([firstRound, intermediate, secondRound]).nextStep.step).to.equal('analyse-finale');
+    });
+  });
+
+  describe('family 3: tuning and validation of R4', function () {
+    const FAMILY_3_CAMPAIGN = buildCampaign({
+      campaignId: 'camp-3',
+      createdAt: '2026-12-11T08:00:00.000Z',
+      planKey: 'plans/20261211/famille-3.json',
+      versionId: 23,
+      earlyStopRounds: { tuningTo: 2000, validationTo: 4000 },
+    });
+
+    function record(campaign, step) {
+      return recordCampaignStep(campaign, step, '2026-12-11T12:00:00.000Z');
+    }
+
+    const SMOKE_TEST = toSimulationStep(buildSimulationManifest({ simulationId: 'sim-essai', kind: 'essai', to: 10 }));
+    const TUNING_SERIES = toSimulationStep(buildSimulationManifest({ simulationId: 'sim-reglage', kind: 'reglage', to: 2000 }));
+
+    function tuningAnalysis(retainedConfigurationKey) {
+      return toAnalysisStep(
+        buildAnalysisManifest({
+          analysisId: 'ana-reglage',
+          stage: 'reglage',
+          simulationIds: ['sim-reglage'],
+          summary: { stage: 'reglage', retainedConfigurationKey },
+        }),
+      );
+    }
+
+    it('goes from the essai straight to the tuning series, then to its analysis', function () {
+      const afterSmokeTest = record(FAMILY_3_CAMPAIGN, SMOKE_TEST);
+      const afterTuningSeries = record(afterSmokeTest, TUNING_SERIES);
+
+      expect(afterSmokeTest.nextStep.step).to.equal('reglage');
+      expect(afterSmokeTest.nextStep.run.options).to.deep.include({ kind: 'reglage', from: 0, to: 2000 });
+      expect(afterTuningSeries.nextStep.step).to.equal('analyse-reglage');
+      expect(afterTuningSeries.nextStep.run.options).to.deep.equal({ stage: 'reglage', simulationIds: 'sim-reglage' });
+    });
+
+    it('validates the retained configuration on new passations, with the tuning analysis', function () {
+      const afterTuning = [SMOKE_TEST, TUNING_SERIES, tuningAnalysis('k4')].reduce(record, FAMILY_3_CAMPAIGN);
+      const validationSeries = toSimulationStep(
+        buildSimulationManifest({ simulationId: 'sim-validation', kind: 'validation', from: 2000, to: 4000 }),
+      );
+      const afterValidationSeries = record(afterTuning, validationSeries);
+      const validationAnalysis = toAnalysisStep(
+        buildAnalysisManifest({
+          analysisId: 'ana-validation',
+          stage: 'validation',
+          simulationIds: ['sim-validation'],
+          tuningAnalysisId: 'ana-reglage',
+          status: 'interrompue',
+        }),
+      );
+
+      expect(afterTuning.nextStep.step).to.equal('validation');
+      expect(afterTuning.nextStep.run.options).to.deep.include({ kind: 'validation', from: 2000, to: 4000 });
+      expect(afterValidationSeries.nextStep.run.options).to.deep.equal({
+        stage: 'validation',
+        simulationIds: 'sim-validation',
+        tuningAnalysisId: 'ana-reglage',
+      });
+      expect(record(afterValidationSeries, validationAnalysis).nextStep.run.options).to.deep.equal(
+        afterValidationSeries.nextStep.run.options,
+      );
+    });
+
+    it('ends without validation when the tuning retained no configuration', function () {
+      const { nextStep } = [SMOKE_TEST, TUNING_SERIES, tuningAnalysis(null)].reduce(record, FAMILY_3_CAMPAIGN);
+
+      expect(nextStep).to.deep.include({ step: null, run: null });
+      expect(nextStep.description).to.contain('aucune configuration de R4 retenue');
     });
   });
 });

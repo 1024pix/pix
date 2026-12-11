@@ -4,7 +4,7 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { runAnalysis } from '../../../../../scripts/simulations/analyse-capacity-estimation/run-analysis.js';
-import { runCampaign, toCampaignFields, toCampaignReference } from '../../../../../scripts/simulations/run-campaign/run-campaign.js';
+import { runCampaign, toCampaignFields, toCampaignReference, toEarlyStopRounds } from '../../../../../scripts/simulations/run-campaign/run-campaign.js';
 import { createCampaign, loadCampaign } from '../../../../../scripts/simulations/shared/campaign-store.js';
 import { createSimulationStorage } from '../../../../../scripts/simulations/shared/storage.js';
 import { buildRunKeys } from '../../../../../scripts/simulations/simulate-capacity-estimation/passation-files.js';
@@ -313,6 +313,7 @@ describe('Unit | Scripts | Simulations | run-campaign', function () {
       expect(finalAnalysis.parameters).to.deep.equal({
         simulationIds: [firstRound.runId, secondRound.runId],
         referenceSimulationIds: [complement.runId],
+        tuningAnalysisId: null,
       });
       const preliminaryChecks = await storage.readJson({ key: `analyses/${finalAnalysis.runId}/controles-prealables.json` });
       expect(preliminaryChecks.pairing).to.deep.include({ unpairedPassations: 0, seedMismatches: 0 });
@@ -333,6 +334,92 @@ describe('Unit | Scripts | Simulations | run-campaign', function () {
       expect(() =>
         toCampaignReference({ plan: FAMILY_2_PLAN, referenceResults: { planKeys: ['plans/a.json', 'plans/b.json'] } }),
       ).to.throw('Reference analysis ana-f1: one family 1 plan expected to complete its cells, found 2');
+    });
+  });
+
+  describe('family 3', function () {
+    it('chains the essai, the tuning series and its analysis, then validates or ends according to the retained configuration', async function () {
+      const publishReport = sinon.stub().resolves();
+      simulate = ({ options, campaignId }) =>
+        runSimulation({
+          options,
+          campaignId,
+          storage,
+          loadVersion: async () => LOADED_VERSION,
+          findChallenges: async () => buildChallengeBank(),
+          now,
+          generateId: randomUUID,
+          measureMilliseconds: () => 0,
+          environment: { CONTAINER_VERSION: 'abc123' },
+          publishReport,
+          logger,
+        });
+      analyse = ({ options, campaignId }) =>
+        runAnalysis({
+          options,
+          campaignId,
+          storage,
+          now,
+          generateId: randomUUID,
+          loadCompetenceIndexes: async () => new Map(),
+          publishReport,
+          logger,
+        });
+      const family2AnalysisId = randomUUID();
+      const baseRun = await simulate({
+        options: { versionId: 23, planKey: PLAN_KEY, kind: 'temps-1', from: 0, to: 4, smokeTest: false },
+      });
+      await storage.uploadJson({
+        key: `analyses/${family2AnalysisId}/resultats.json`,
+        value: { analysisId: family2AnalysisId, simulationIds: [baseRun.simulationId] },
+      });
+      await storage.uploadJson({
+        key: 'plans/20261211/famille-3.json',
+        value: {
+          ...PLAN,
+          name: 'famille-3',
+          referenceAnalysisId: family2AnalysisId,
+          earlyStop: { grid: { earlyStopConsecutiveFailures: [3], earlyStopMinimumLength: [4], earlyStopConfidence: [0.8] } },
+          grid: {
+            ...PLAN.grid,
+            capacity: { aroundEarlyStopThreshold: { easiestShare: 0.1, successRate: 0.15, indifferenceZone: 1 } },
+          },
+        },
+      });
+      const campaign = await createCampaign({
+        storage,
+        now,
+        generateId: () => 'camp-3',
+        campaignFields: {
+          planKey: 'plans/20261211/famille-3.json',
+          versionId: 23,
+          earlyStopRounds: { tuningTo: 10, validationTo: 20 },
+        },
+      });
+
+      const ranSteps = [];
+      for (let stepIndex = 0; stepIndex < 3; stepIndex++) {
+        const { nextStep } = await runNextStep({ campaignId: campaign.campaignId });
+        ranSteps.push(nextStep.step);
+      }
+
+      const campaignAfterTuning = await loadCampaign({ storage, campaignId: 'camp-3' });
+      const tuningAnalysis = campaignAfterTuning.steps.at(-1);
+      expect(ranSteps).to.deep.equal(['essai', 'reglage', 'analyse-reglage']);
+      expect(tuningAnalysis).to.deep.include({ step: 'analyse-reglage', status: 'terminee' });
+      expect(campaignAfterTuning.nextStep.step).to.equal(
+        tuningAnalysis.outputs.summary.retainedConfigurationKey ? 'validation' : null,
+      );
+    });
+  });
+
+  describe('#toEarlyStopRounds', function () {
+    it('gives the rounds of the tuning and validation series to a family 3 plan only, which has no reference', function () {
+      const family3Plan = { referenceAnalysisId: 'ana-2', targetProfiles: [{ id: 'profil-1', skillIds: ['skill1'] }], earlyStop: { grid: {} } };
+
+      expect(toEarlyStopRounds(family3Plan)).to.deep.equal({ tuningTo: 2000, validationTo: 4000 });
+      expect(toEarlyStopRounds({ name: 'famille-1' })).to.be.null;
+      expect(toCampaignReference({ plan: family3Plan, referenceResults: { planKeys: [] } })).to.be.null;
     });
   });
 
