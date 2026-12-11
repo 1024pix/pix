@@ -15,7 +15,7 @@ export class DomainTransaction {
     transactionConfig?: Knex.TransactionConfig,
   ): Result | Promise<Awaited<Result>>;
   static addSuccessHandler(handler: () => unknown): Promise<void>;
-  static getConnection(): Knex;
+  static getConnection(): Knex | Knex.Transaction;
   static emptyTransaction(): DomainTransaction;
 }
 
