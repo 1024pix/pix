@@ -1,4 +1,4 @@
-// Results page from files downloaded from the bucket, without database, cache or bucket access:
+// Results page of any family from files downloaded from the bucket, without database, cache or bucket access:
 //   node scripts/simulations/analyse-capacity-estimation/render-results-page-locally.js \
 //     --results resultats.json [--checks controles-prealables.json] [--plan plan.json] --output rapport.html
 // --plan: plan.json of a simulation run, for results computed before the configuration was recorded in them.
@@ -6,8 +6,7 @@ import { readFile, writeFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 
 import { buildRunConfiguration } from './features.js';
-import { renderResultsHtml } from './results-html.js';
-import { buildResultsPageData } from './results-page.js';
+import { renderResultsPageOfFamily } from './results-page-of-family.js';
 import { buildSimulationConfiguration } from './simulation-configuration.js';
 
 async function readJsonFile(path) {
@@ -41,8 +40,6 @@ const configuration =
     : null);
 const results = { ...storedResults, configuration };
 const preliminaryChecks = options.checks ? await readJsonFile(options.checks) : null;
-const html = renderResultsHtml(
-  buildResultsPageData({ results, preliminaryChecks, generatedAt: new Date().toISOString() }),
-);
+const html = renderResultsPageOfFamily({ results, preliminaryChecks, generatedAt: new Date().toISOString() });
 await writeFile(options.output, html);
 process.stdout.write(`Page des résultats écrite : ${options.output}\n`);

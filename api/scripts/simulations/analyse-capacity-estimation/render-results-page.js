@@ -4,8 +4,7 @@ import { createSimulationStorage, readStorageConfiguration } from '../shared/sto
 import { buildRunKeys } from '../simulate-capacity-estimation/passation-files.js';
 import { buildAnalysisKeys } from './analysis-run.js';
 import { buildRunConfiguration } from './features.js';
-import { renderResultsHtml } from './results-html.js';
-import { buildResultsPageData } from './results-page.js';
+import { renderResultsPageOfFamily } from './results-page-of-family.js';
 import { buildSimulationConfiguration } from './simulation-configuration.js';
 
 // same exception as the scripts at the root of scripts/ (eslint.config.js): bucket variables
@@ -36,10 +35,11 @@ async function readConfiguration(storage, results) {
 export class RenderResultsPage extends Script {
   constructor() {
     super({
-      description: 'Page HTML des résultats d’une analyse finale, déposée sur le bucket DIAG_NEXTGEN',
+      description:
+        'Page HTML des résultats d’une analyse (famille 1 ou 2 : finale ; famille 3 : réglage ou validation), régénérée à partir de resultats.json et déposée sur le bucket DIAG_NEXTGEN',
       permanent: false,
       options: {
-        analysisId: { type: 'string', demandOption: true, description: 'UUID de l’analyse finale' },
+        analysisId: { type: 'string', demandOption: true, description: 'UUID de l’analyse' },
       },
     });
   }
@@ -50,9 +50,7 @@ export class RenderResultsPage extends Script {
     const storedResults = await storage.readJson({ key: analysisKeys.results });
     const results = { ...storedResults, configuration: await readConfiguration(storage, storedResults) };
     const preliminaryChecks = await storage.readJson({ key: analysisKeys.preliminaryChecks }).catch(() => null);
-    const html = renderResultsHtml(
-      buildResultsPageData({ results, preliminaryChecks, generatedAt: new Date().toISOString() }),
-    );
+    const html = renderResultsPageOfFamily({ results, preliminaryChecks, generatedAt: new Date().toISOString() });
     await storage.uploadHtml({ key: analysisKeys.resultsPage, html });
     logger.info(`Page des résultats déposée : ${analysisKeys.resultsPage}`);
   }
