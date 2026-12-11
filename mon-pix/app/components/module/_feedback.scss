@@ -50,8 +50,11 @@
 
   &__content {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--pix-spacing-2x);
     height: 100%;
-    padding: var(--pix-spacing-4x) var(--pix-spacing-6x);
+    padding: var(--pix-spacing-3x) var(--pix-spacing-4x);
     color: var(--modulix-feedback-text-color);
     background-color: var(--modulix-feedback-background-color);
     border-radius: var(--pix-spacing-4x);
@@ -93,6 +96,8 @@
 
 .feedback-content {
   &__state {
+    display: flex;
+    gap: var(--pix-spacing-2x);
     color: var(--modulix-feedback-state-color);
     font-weight: var(--pix-font-bold);
   }
