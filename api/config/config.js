@@ -392,6 +392,10 @@ export const config = {
         cron: process.env.SCHEDULE_PURGE_MIGRATED_USER_KE_JOB_CRON,
       },
     },
+    scheduleSendParticipationReminder: {
+      // Mardi à 7h
+      cron: process.env.SCHEDULE_SEND_PARTICIPATION_REMINDER_JOB_CRON || '0 7 * * 2',
+    },
   },
   featureToggles: {
     deprecatePoleEmploiPushNotification: toBoolean(process.env.DEPRECATE_PE_PUSH_NOTIFICATION),
@@ -543,6 +547,7 @@ export const config = {
         emailVerificationCodeTemplateId: process.env.BREVO_EMAIL_VERIFICATION_CODE_TEMPLATE_ID,
         organizationInvitationTemplateId: process.env.BREVO_ORGANIZATION_INVITATION_TEMPLATE_ID,
         organizationInvitationScoTemplateId: process.env.BREVO_ORGANIZATION_INVITATION_SCO_TEMPLATE_ID,
+        participationReminderTemplateId: process.env.BREVO_PARTICIPATION_REMINDER_TEMPLATE_ID,
         passwordResetTemplateId: process.env.BREVO_PASSWORD_RESET_TEMPLATE_ID,
         selfAccountDeletionTemplateId: process.env.BREVO_SELF_ACCOUNT_DELETION_TEMPLATE_ID,
         targetProfileNotCertifiableTemplateId: process.env.BREVO_TARGET_PROFILE_NOT_CERTIFIABLE_TEMPLATE_ID,
@@ -603,6 +608,7 @@ export const config = {
     superviseIntervalSeconds: _getNumber(process.env.PGBOSS_SUPERVISE_INTERVAL_SECONDS, 60),
     monitorIntervalSeconds: _getNumber(process.env.PGBOSS_MONITOR_INTERVAL_SECONDS, 60),
     queueCacheIntervalSeconds: _getNumber(process.env.PGBOSS_QUEUE_CACHE_INTERVAL_SECONDS, 60),
+    sendParticipationReminderJobEnabled: toBoolean(process.env.PGBOSS_SEND_PARTICIPATION_REMINDER_JOB_ENABLED, false),
   },
   poleEmploi: {
     poleEmploiSendingsLimit: _getNumber(process.env.POLE_EMPLOI_SENDING_LIMIT, 100),

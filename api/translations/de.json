@@ -562,6 +562,18 @@
     },
     "subject": "Einladung, sich Pix Orga anzuschließen"
   },
+  "participation-reminder-email": {
+    "params": {
+      "action": "Meinen Pfad fortsetzen",
+      "content_1": "Sie haben vor Kurzem einen Pfad auf der Pix-Plattform begonnen. Bleiben Sie jetzt dran!",
+      "content_2": "Setzen Sie diesen Pfad genau dort fort, wo Sie aufgehört haben, und entwickeln Sie Ihre digitalen Kompetenzen weiter.",
+      "content_3": "Klicken Sie unten, um zu Ihren laufenden Pfaden zu gelangen:",
+      "description": "Entwickeln Sie Ihre digitalen Kompetenzen auf Pix weiter.",
+      "hello": "Hallo {firstName}",
+      "title": "Sie haben einen Pfad abzuschließen!"
+    },
+    "subject": "Bereit, bei Ihrem Pfad wieder durchzustarten?"
+  },
   "pix-account-creation-email": {
     "params": {
       "askForHelp": "Brauchen Sie Hilfe, kontaktieren Sie uns",

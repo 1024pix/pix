@@ -548,6 +548,18 @@
     },
     "subject": "Uitnodiging om mee te doen aan Pix Orga"
   },
+  "participation-reminder-email": {
+    "params": {
+      "action": "Mijn traject hervatten",
+      "content_1": "U bent onlangs begonnen aan een traject op het Pix-platform. Stop nu niet op zo'n goed punt!",
+      "content_2": "Pak dit traject weer op waar u gebleven was en blijf uw digitale vaardigheden ontwikkelen.",
+      "content_3": "Klik hieronder om naar uw lopende trajecten te gaan:",
+      "description": "Blijf uw digitale vaardigheden ontwikkelen op Pix.",
+      "hello": "Hallo {firstName}",
+      "title": "U hebt nog een traject af te ronden!"
+    },
+    "subject": "Klaar om uw traject weer op te pakken?"
+  },
   "pix-account-creation-email": {
     "params": {
       "askForHelp": "Hulp nodig, neem contact met ons op",

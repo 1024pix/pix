@@ -907,9 +907,9 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
       expect(response.statusCode).to.equal(204);
       const updatedVersion = await knex('certification_versions').where({ id: 42 }).first();
       expect(updatedVersion.globalScoringConfiguration).to.deep.equal(globalScoringConfiguration);
-      await expect('ScoreCertificationJob').to.have.been.performed.withJobPayload(
-        sinon.match({ certificationCourseId: course.id }),
-      );
+      await expect('ScoreCertificationJob').to.have.been.performed.withJobPayload({
+        certificationCourseId: course.id,
+      });
     });
 
     it('returns 403 when the user is not a super admin', async function () {

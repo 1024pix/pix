@@ -103,8 +103,13 @@ class Mailer {
   get selfAccountDeletionTemplateId() {
     return mailing[this._providerName].templates.selfAccountDeletionTemplateId;
   }
+
   get warningConnectionTemplateId() {
     return mailing[this._providerName].templates.warningConnectionTemplateId;
+  }
+
+  get participationReminderTemplateId() {
+    return mailing[this._providerName].templates.participationReminderTemplateId;
   }
 }
 

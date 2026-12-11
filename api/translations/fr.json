@@ -1124,6 +1124,18 @@
     },
     "subject": "Invitation à rejoindre Pix Orga"
   },
+  "participation-reminder-email": {
+    "params": {
+      "action": "Reprendre mon parcours",
+      "content_1": "Vous avez récemment commencé un parcours sur la plateforme Pix. Ne vous arrêtez pas en si bon chemin !",
+      "content_2": "Reprenez ce parcours là où vous l’aviez arrêté et continuez à développer vos compétences numériques.",
+      "content_3": "Cliquez ci-dessous pour accéder à vos parcours en cours :",
+      "description": "Continuez à développer vos compétences numériques sur Pix.",
+      "hello": "Bonjour {firstName}",
+      "title": "Vous avez un parcours à terminer !"
+    },
+    "subject": "Prêt(e) à reprendre votre parcours ?"
+  },
   "pix-account-creation-email": {
     "params": {
       "askForHelp": "Besoin d’aide, contactez-nous",
