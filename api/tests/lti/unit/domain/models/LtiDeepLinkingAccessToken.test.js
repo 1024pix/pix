@@ -3,6 +3,7 @@ import { parseSetCookie } from 'cookie';
 import jsonwebtoken from 'jsonwebtoken';
 
 import { config } from '../../../../../config/config.js';
+import { LTI_CLAIMS } from '../../../../../src/lti/domain/constants.js';
 import { LtiDeepLinkingAccessToken } from '../../../../../src/lti/domain/models/LtiDeepLinkingAccessToken.js';
 import { InvalidInputDataError, ObjectValidationError } from '../../../../../src/shared/domain/errors.js';
 
@@ -58,9 +59,9 @@ describe('Unit | LTI | Domain | Model | LtiDeepLinkingAccessToken', function () 
       const decodedToken = jsonwebtoken.verify(parsed.value, config.authentication.secret, { complete: true });
       expect(decodedToken.header).to.deep.equal({ alg: 'HS256', typ: 'at+jwt' });
       expect(decodedToken.payload).to.deep.contain({
-        'https://pix.org/claims/organization_ids': [123, 456],
+        [LtiDeepLinkingAccessToken.CLAIMS.ORGANIZATION_IDS]: [123, 456],
         client_id: 'Abcd1234',
-        'https://purl.imsglobal.org/spec/lti-dl/claim/deep_linking_settings': {},
+        [LTI_CLAIMS.DL_DEEP_LINKING_SETTINGS]: {},
         scope: 'lti-campaigns:read',
         aud: 'https://orga.dev.pix.fr',
         sid: '6934a1f4-45c7-4bb4-9203-bc5fbe02a244',
@@ -89,9 +90,9 @@ describe('Unit | LTI | Domain | Model | LtiDeepLinkingAccessToken', function () 
       const decodedToken = jsonwebtoken.verify(encodedToken, config.authentication.secret, { complete: true });
       expect(decodedToken.header).to.deep.equal({ alg: 'HS256', typ: 'at+jwt' });
       expect(decodedToken.payload).to.deep.contain({
-        'https://pix.org/claims/organization_ids': [123, 456],
+        [LtiDeepLinkingAccessToken.CLAIMS.ORGANIZATION_IDS]: [123, 456],
         client_id: 'Abcd1234',
-        'https://purl.imsglobal.org/spec/lti-dl/claim/deep_linking_settings': {},
+        [LTI_CLAIMS.DL_DEEP_LINKING_SETTINGS]: {},
         scope: 'lti-campaigns:read',
         aud: 'https://orga.dev.pix.fr',
         sid: '6934a1f4-45c7-4bb4-9203-bc5fbe02a244',
@@ -106,9 +107,9 @@ describe('Unit | LTI | Domain | Model | LtiDeepLinkingAccessToken', function () 
       // given
       const encodedToken = jsonwebtoken.sign(
         {
-          'https://pix.org/claims/organization_ids': [123, 456],
+          [LtiDeepLinkingAccessToken.CLAIMS.ORGANIZATION_IDS]: [123, 456],
           client_id: 'Abcd1234',
-          'https://purl.imsglobal.org/spec/lti-dl/claim/deep_linking_settings': {},
+          [LTI_CLAIMS.DL_DEEP_LINKING_SETTINGS]: {},
           scope: 'lti-campaigns:read',
           aud: 'https://orga.dev.pix.fr',
           sid: '6934a1f4-45c7-4bb4-9203-bc5fbe02a244',
@@ -156,7 +157,7 @@ describe('Unit | LTI | Domain | Model | LtiDeepLinkingAccessToken', function () 
           {
             organizationIds: [123, 456],
             client_id: 'Abcd1234',
-            'https://purl.imsglobal.org/spec/lti-dl/claim/deep_linking_settings': {},
+            [LTI_CLAIMS.DL_DEEP_LINKING_SETTINGS]: {},
             scope: 'lti-campaigns:read',
             aud: audience,
             sid: '6934a1f4-45c7-4bb4-9203-bc5fbe02a244',
