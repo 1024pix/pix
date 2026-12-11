@@ -41,10 +41,21 @@ const bankRangeSchema = Joi.object({
   step: Joi.number().greater(0).required(),
 });
 
+// family 3: θ_seuil of the early stop and the capacities around it, computed from the bank when the run starts
+const earlyStopThresholdRangeSchema = Joi.object({
+  aroundEarlyStopThreshold: Joi.object({
+    easiestShare: Joi.number().greater(0).max(1).required(),
+    successRate: Joi.number().greater(0).less(1).required(),
+    indifferenceZone: Joi.number().greater(0).required(),
+  }).required(),
+});
+
 const gridSchemaByKey = Object.fromEntries(
   GRID_KEYS.map((key) => [
     key,
-    key === 'capacity' ? Joi.alternatives().try(gridValuesSchema, bankRangeSchema) : gridValuesSchema,
+    key === 'capacity'
+      ? Joi.alternatives().try(gridValuesSchema, bankRangeSchema, earlyStopThresholdRangeSchema)
+      : gridValuesSchema,
   ]),
 );
 

@@ -33,6 +33,8 @@ function assertOneOf(value, allowedValues, fieldName) {
  * @param {object|null} [params.versionConfiguration] - `challengesConfiguration` of the version, read by the analysis
  * @param {string|null} [params.fromAnalysisId] - intermediate analysis giving the cells to complete
  * @param {object|null} [params.capacityFromBank] - true capacities computed from the bank (see `resolveCapacityGrid`)
+ * @param {object|null} [params.capacityFromEarlyStopThreshold] - family 3: θ_seuil and the capacities around it
+ *   (see `resolveEarlyStopThresholdGrid`)
  * @param {string[]} [params.reusedSimulationIds] - previous runs given to lend their passations
  * @param {{ simulationId: string, cellKeys: string[] }[]} [params.reusedPassations] - cells whose passations
  *   (same range) are read from a previous run instead of being simulated again
@@ -55,6 +57,7 @@ export function buildSimulationManifest({
   versionConfiguration = null,
   fromAnalysisId = null,
   capacityFromBank = null,
+  capacityFromEarlyStopThreshold = null,
   reusedSimulationIds = [],
   reusedPassations = [],
   campaignId = null,
@@ -81,6 +84,8 @@ export function buildSimulationManifest({
       numberOfCells,
       batchSize,
       capacityFromBank: capacityFromBank === null ? null : { ...capacityFromBank },
+      capacityFromEarlyStopThreshold:
+        capacityFromEarlyStopThreshold === null ? null : structuredClone(capacityFromEarlyStopThreshold),
     },
     links: {
       fromAnalysisId,
