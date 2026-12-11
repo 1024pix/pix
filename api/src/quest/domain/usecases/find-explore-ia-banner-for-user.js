@@ -20,8 +20,9 @@ export const findExploreIaBannerForUser = async ({
 
   const organizationLearners = await organizationLearnerRepository.findByUserId({ userId });
   const organizationLearnerForExploreIA = organizationLearners.find(
-    (organizationLearner) => organizationLearner.organizationId === exploreIAOrganizationId,
+    (organizationLearner) => Number(organizationLearner.organizationId) === Number(exploreIAOrganizationId),
   );
+
   if (!organizationLearnerForExploreIA) {
     return new CombinedCourseExploreIaCarousel({ shouldDisplayBanner: false });
   }
@@ -48,6 +49,7 @@ export const findExploreIaBannerForUser = async ({
         shouldDisplayBanner: true,
         combinedCourses,
         participations: participationsExploreIA,
+        exploreIaCombinedCourseIds: idsExploreIA,
       });
     }
   }
@@ -60,6 +62,7 @@ export const findExploreIaBannerForUser = async ({
         shouldDisplayBanner: true,
         combinedCourses,
         participations: participationsExploreIA,
+        exploreIaCombinedCourseIds: idsExploreIA,
       });
     }
   }
