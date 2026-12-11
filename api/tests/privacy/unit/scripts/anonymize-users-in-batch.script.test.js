@@ -7,7 +7,7 @@ import { UserNotFoundError } from '../../../../src/shared/domain/errors.js';
 describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
   let script;
   let logger;
-  let anonymizeUser;
+  let anonymizeUsers;
   let jobClient;
   let userRepository;
 
@@ -17,7 +17,7 @@ describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
       info: sinon.spy(),
       error: sinon.spy(),
     };
-    anonymizeUser = sinon.stub();
+    anonymizeUsers = sinon.stub();
     jobClient = { initialize: sinon.stub(), stop: sinon.stub() };
     userRepository = { get: sinon.stub().resolves({ id: 1234 }) };
   });
@@ -26,7 +26,6 @@ describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
     context('when the anonymizer user does not exist', function () {
       it('throws an error and does not anonymize any user', async function () {
         // given
-        const file = [{ userId: 1 }, { userId: 2 }, { userId: 3 }];
         const error = new UserNotFoundError('User not found for ID 1234');
         userRepository.get.withArgs(1234).rejects(error);
 
@@ -34,21 +33,18 @@ describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
         await expect(
           script.handle({
             options: {
-              file: async (callback) => {
-                await callback(file);
-              },
               dryRun: false,
               anonymizerId: 1234,
             },
             logger,
-            anonymizeUser,
+            anonymizeUsers,
             userRepository,
             jobClient,
             delay: 0,
           }),
         ).to.be.rejectedWith(error);
 
-        expect(anonymizeUser).to.not.have.been.called;
+        expect(anonymizeUsers).to.not.have.been.called;
         expect(jobClient.initialize).to.not.have.been.called;
       });
     });
@@ -56,19 +52,19 @@ describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
     context('dryRun mode', function () {
       it('displays the dryRun message', async function () {
         // given
-        const file = [{ userId: 1 }, { userId: 2 }, { userId: 3 }];
+        const chunks = [[{ userId: 1 }, { userId: 2 }], [{ userId: 3 }]];
 
         // when
         await script.handle({
           options: {
             file: async (callback) => {
-              await callback(file);
+              while (chunks.length) await callback(chunks.shift());
             },
             dryRun: true,
             anonymizerId: 1234,
           },
           logger,
-          anonymizeUser,
+          anonymizeUsers,
           userRepository,
           jobClient,
           delay: 0,
@@ -82,19 +78,19 @@ describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
     context('without dryRun mode', function () {
       it('returns anonymizes successfully', async function () {
         // given
-        const file = [{ userId: 1 }, { userId: 2 }, { userId: 3 }];
+        const chunks = [[{ userId: 1 }, { userId: 2 }], [{ userId: 3 }]];
 
         // when
         await script.handle({
           options: {
             file: async (callback) => {
-              await callback(file);
+              while (chunks.length) await callback(chunks.shift());
             },
             dryRun: false,
             anonymizerId: 1234,
           },
           logger,
-          anonymizeUser,
+          anonymizeUsers,
           userRepository,
           jobClient,
           delay: 0,
@@ -102,61 +98,76 @@ describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
 
         // then
         expect(userRepository.get).to.have.been.calledOnceWithExactly(1234);
-        expect(anonymizeUser.callCount).to.equal(3);
-        expect(anonymizeUser).to.have.been.calledWith({ userId: 1, updatedByUserId: 1234, force: undefined });
-        expect(anonymizeUser).to.have.been.calledWith({ userId: 2, updatedByUserId: 1234, force: undefined });
-        expect(anonymizeUser).to.have.been.calledWith({ userId: 3, updatedByUserId: 1234, force: undefined });
+        expect(anonymizeUsers).to.have.been.calledTwice;
+        expect(anonymizeUsers).to.have.been.calledWithExactly({
+          userIds: [1, 2],
+          updatedByUserId: 1234,
+          force: undefined,
+        });
+        expect(anonymizeUsers).to.have.been.calledWithExactly({
+          userIds: [3],
+          updatedByUserId: 1234,
+          force: undefined,
+        });
         expect(logger.info).to.have.been.calledWith('3 user accounts processed successfully.');
       });
 
       context('with the force option', function () {
         it('passes the force option to the usecase', async function () {
           // given
-          const file = [{ userId: 1 }, { userId: 2 }, { userId: 3 }];
+          const chunks = [[{ userId: 1 }, { userId: 2 }], [{ userId: 3 }]];
 
           // when
           await script.handle({
             options: {
               file: async (callback) => {
-                await callback(file);
+                while (chunks.length) await callback(chunks.shift());
               },
               anonymizerId: 1234,
               force: true,
               dryRun: false,
             },
             logger,
-            anonymizeUser,
+            anonymizeUsers,
             userRepository,
             jobClient,
             delay: 0,
           });
 
           // then
-          expect(anonymizeUser).to.have.been.calledWith({ userId: 1, updatedByUserId: 1234, force: true });
-          expect(anonymizeUser).to.have.been.calledWith({ userId: 2, updatedByUserId: 1234, force: true });
-          expect(anonymizeUser).to.have.been.calledWith({ userId: 3, updatedByUserId: 1234, force: true });
+          expect(anonymizeUsers).to.have.been.calledTwice;
+          expect(anonymizeUsers).to.have.been.calledWithExactly({
+            userIds: [1, 2],
+            updatedByUserId: 1234,
+            force: true,
+          });
+          expect(anonymizeUsers).to.have.been.calledWithExactly({
+            userIds: [3],
+            updatedByUserId: 1234,
+            force: true,
+          });
         });
       });
 
       context('when there are errors', function () {
         it('continues the process and reports the errors', async function () {
           // given
-          const file = [{ userId: 1 }, { userId: 2 }, { userId: 3 }];
+          const chunks = [[{ userId: 1 }, { userId: 2 }], [{ userId: 3 }]];
           const error = new Error('An error occurred');
-          anonymizeUser.onCall(1).rejects(error);
+          anonymizeUsers.onCall(0).rejects(error);
 
           // when // then
           await expect(
             script.handle({
               options: {
                 file: async (callback) => {
-                  await callback(file);
+                  while (chunks.length) await callback(chunks.shift());
                 },
                 dryRun: false,
                 anonymizerId: 1234,
               },
               logger,
-              anonymizeUser,
+              anonymizeUsers,
               userRepository,
               jobClient,
               delay: 0,
@@ -164,10 +175,9 @@ describe('Unit | Privacy | Scripts | Anonymize users in batch', function () {
           ).to.be.rejectedWith('There was some errors during the process.');
 
           // then
-          expect(anonymizeUser.callCount).to.equal(file.length);
-          expect(logger.info).to.have.been.calledWith(`2 user accounts processed successfully.`);
-          expect(logger.error).to.have.been.calledWith(`Error on line 2. ${error}`);
-          expect(script.successLines).to.equal(2);
+          expect(anonymizeUsers).to.have.been.calledTwice;
+          expect(logger.error).to.have.been.calledOnceWithExactly({ err: error }, 'Error in chunk 1');
+          expect(script.successLines).to.equal(1);
         });
       });
     });

@@ -5,13 +5,13 @@ import { AuditLoggingJob } from '../../../shared/domain/models/jobs/AuditLogging
 
 /**
  * @param params
- * @param {string} params.userId
+ * @param {string[]} params.userIds
  * @param {string} params.updatedByUserId
  * @param {boolean} params.force
  * @returns {Promise<void>}
  */
-export const anonymizeUser = async function ({
-  userId,
+export const anonymizeUsers = async function ({
+  userIds,
   updatedByUserId,
   force,
   userRepository,
@@ -19,19 +19,19 @@ export const anonymizeUser = async function ({
   auditLoggingJobRepository,
 }) {
   if (!force) {
-    const targetUser = await userRepository.get(userId);
-    if (targetUser.hasBeenAnonymised) {
+    const targetUsers = await userRepository.getByIds(userIds);
+    if (targetUsers.some((targetUser) => targetUser.hasBeenAnonymised)) {
       throw new UserAlreadyAnonymizedError();
     }
   }
 
-  await eventJobPublisherService.publishEvent(new AnonymizeUsersEvent({ userId, updatedByUserId }));
+  await eventJobPublisherService.publishEvent(new AnonymizeUsersEvent({ userIds, updatedByUserId }));
 
   await auditLoggingJobRepository.performAsync(
-    AuditLoggingJob.forUser({
+    AuditLoggingJob.forUsers({
       client: 'SCRIPT',
       action: 'ANONYMIZATION',
-      userId,
+      userIds,
       updatedByUserId,
       role: PIX_ADMIN.ROLES.SUPER_ADMIN,
     }),
