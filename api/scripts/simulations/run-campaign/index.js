@@ -8,7 +8,7 @@ import { publishReportSafely } from '../report-simulations/publish-report.js';
 import { createSimulationStorage, readStorageConfiguration } from '../shared/storage.js';
 import { findChallenges, loadVersion } from '../simulate-capacity-estimation/database-access.js';
 import { runSimulation } from '../simulate-capacity-estimation/run-simulation.js';
-import { runCampaign } from './run-campaign.js';
+import { runCampaignSteps } from './run-campaign.js';
 
 // same exception as the scripts at the root of scripts/ (eslint.config.js): bucket variables and deployed commit
 // eslint-disable-next-line n/no-process-env
@@ -22,7 +22,7 @@ export class RunCampaign extends Script {
   constructor() {
     super({
       description:
-        'Campagne de simulation de la famille 1 ou 2 : lance la prochaine étape (essai, temps 1, analyses, temps 2, complément de la famille 1), suivie dans rapport/campagnes/ sur le bucket DIAG_NEXTGEN',
+        'Campagne de simulation de la famille 1 ou 2 : lance la prochaine étape (essai, temps 1, analyses, temps 2, complément de la famille 1), ou toutes à la suite avec --chainSteps, suivie dans rapport/campagnes/ sur le bucket DIAG_NEXTGEN',
       permanent: false,
       options: {
         campaignId: { type: 'string', description: 'UUID de la campagne à poursuivre ; sans lui, une campagne est créée' },
@@ -43,6 +43,12 @@ export class RunCampaign extends Script {
           default: false,
           description: 'Relance une étape restée en cours (conteneur arrêté) : reprise sous le même UUID',
         },
+        chainSteps: {
+          type: 'boolean',
+          default: false,
+          description:
+            'Enchaîne les étapes dans le même conteneur jusqu’à la fin de la campagne ; s’arrête à la première étape en échec',
+        },
       },
     });
   }
@@ -50,7 +56,7 @@ export class RunCampaign extends Script {
   async handle({ options, logger }) {
     const storage = createSimulationStorage({ configuration: readStorageConfiguration(environment) });
     const publishReport = () => publishReportSafely({ storage, now, logger });
-    await runCampaign({
+    await runCampaignSteps({
       options,
       storage,
       now,

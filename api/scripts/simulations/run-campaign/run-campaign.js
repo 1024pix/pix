@@ -166,3 +166,40 @@ export async function runCampaign({ options, storage, now, generateId, simulate,
     throw stepError;
   }
 }
+
+// a chain longer than every campaign (family 1: 6 steps, family 2: 7, family 3: 5) means a step that never ends
+const MAXIMUM_CHAINED_STEPS = 20;
+
+/**
+ * Whether a chained campaign goes on: a step is left to run, and the next one is not still in progress elsewhere.
+ * @param {{ run: object|null, waiting?: boolean }} nextStep - see `describeNextStep`
+ * @returns {boolean}
+ */
+export function hasStepToChain(nextStep) {
+  return nextStep.run !== null && !nextStep.waiting;
+}
+
+/**
+ * Runs the next step of a campaign (see `runCampaign`), then, with `--chainSteps`, every following step in the same
+ * container until nothing is left to run: the end of the campaign, or a family 3 tuning without retained
+ * configuration. A failed step stops the chain with its error; the campaign says how to resume it.
+ * @param {object} params - see `runCampaign`
+ * @returns {Promise<{ campaign: object, nextStep: object, manifest: object|null }[]>} result of each step run
+ */
+export async function runCampaignSteps(params) {
+  const firstResult = await runCampaign(params);
+  if (!params.options.chainSteps || params.options.dryRun) {
+    return [firstResult];
+  }
+  const results = [firstResult];
+  let campaign = firstResult.campaign;
+  while (hasStepToChain(describeNextStep(campaign))) {
+    if (results.length >= MAXIMUM_CHAINED_STEPS) {
+      throw new Error(`Campaign ${campaign.campaignId}: more than ${MAXIMUM_CHAINED_STEPS} chained steps, stopped`);
+    }
+    const result = await runCampaign({ ...params, options: { campaignId: campaign.campaignId, chainSteps: true } });
+    results.push(result);
+    campaign = result.campaign;
+  }
+  return results;
+}
