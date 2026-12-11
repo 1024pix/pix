@@ -31,13 +31,15 @@ export class LtiCampaignParticipation {
    * @param {string} args.clientId
    * @param {string} args.platformUserSub
    * @param {number} args.campaignId
+   * @param {number} args.campaignParticipationId
    * @param {object=} args.resourceLink
    * @param {object=} args.assignmentAndGradeService
    */
-  constructor({ clientId, platformUserSub, campaignId, resourceLink, assignmentAndGradeService }) {
+  constructor({ clientId, platformUserSub, campaignId, campaignParticipationId, resourceLink, assignmentAndGradeService }) {
     this.clientId = clientId;
     this.platformUserSub = platformUserSub;
     this.campaignId = campaignId;
+    this.campaignParticipationId = campaignParticipationId;
     this.resourceLink = resourceLink;
     this.assignmentAndGradeService = assignmentAndGradeService;
 
@@ -46,6 +48,7 @@ export class LtiCampaignParticipation {
         platformUserSub: Joi.string().required(),
         clientId: Joi.string().required(),
         campaignId: Joi.number().required(),
+        campaignParticipationId: Joi.number().optional(),
         resourceLink: Joi.object().optional(),
         assignmentAndGradeService: Joi.object().optional(),
       }),
