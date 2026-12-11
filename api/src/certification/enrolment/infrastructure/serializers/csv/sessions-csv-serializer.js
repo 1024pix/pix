@@ -92,6 +92,8 @@ function _getDataFromColumnNames({ expectedHeadersKeys, headers, line }) {
       data[key] = currentValue || null;
     } else if (key === 'prepaymentCode') {
       data[key] = currentValue || null;
+    } else if (key === 'accessibilityAdjustmentNeeded') {
+      data[key] = _isTrueValue(currentValue);
     } else {
       data[key] = currentValue;
     }
@@ -115,9 +117,9 @@ function _extractComplementaryCertificationLabelsFromLine(line) {
   return complementaryCertificationLabels;
 }
 
-function _isTrueValue(complementaryCertificationValue) {
+function _isTrueValue(value) {
   const TRUE_VALUE = 'OUI';
-  return complementaryCertificationValue?.trim().toUpperCase() === TRUE_VALUE;
+  return value?.trim().toUpperCase() === TRUE_VALUE;
 }
 
 function _isComplementaryCertification(header) {
@@ -165,14 +167,35 @@ function _verifiyFileIntegrity({
 }
 
 function _verifyColumnsValueAgainstConstraints({ csvLines, headers, hasBillingMode }) {
-  for (const key in headers) {
-    if (!hasBillingMode && (key === 'billingMode' || key === 'prepaymentCode')) {
-      break;
-    }
+  const expectedHeaders = _getExpectedHeaders({ headers, hasBillingMode });
 
-    if (csvLines.map((line) => line[headers[key]]).some((e) => e === undefined)) {
-      throw new FileValidationError('CSV_DATA_REQUIRED');
-    }
+  _verifyNoHeaderIsMissing({ csvLines, expectedHeaders });
+  _verifyNoValueIsMissing({ csvLines, expectedHeaders });
+}
+
+function _getExpectedHeaders({ headers, hasBillingMode }) {
+  if (hasBillingMode) {
+    return Object.values(headers);
+  }
+
+  const billingModeHeaders = [headers.billingMode, headers.prepaymentCode];
+  return Object.values(headers).filter((header) => !billingModeHeaders.includes(header));
+}
+
+function _verifyNoHeaderIsMissing({ csvLines, expectedHeaders }) {
+  const [firstCsvLine = {}] = csvLines;
+  const missingHeaders = expectedHeaders.filter((header) => !(header in firstCsvLine));
+
+  if (missingHeaders.length > 0) {
+    throw new FileValidationError('CSV_HEADERS_MISSING', { missingHeaders });
+  }
+}
+
+function _verifyNoValueIsMissing({ csvLines, expectedHeaders }) {
+  const hasMissingValue = csvLines.some((line) => expectedHeaders.some((header) => line[header] === undefined));
+
+  if (hasMissingValue) {
+    throw new FileValidationError('CSV_DATA_REQUIRED');
   }
 }
 
@@ -232,6 +255,7 @@ function _createCandidate(
     extraTimePercentage,
     billingMode,
     prepaymentCode,
+    accessibilityAdjustmentNeeded,
     sex,
     complementarySubscriptionLabels,
     line,
@@ -258,6 +282,7 @@ function _createCandidate(
     extraTimePercentage,
     billingMode,
     prepaymentCode,
+    accessibilityAdjustmentNeeded,
     sex,
     subscriptionKeys,
     line,

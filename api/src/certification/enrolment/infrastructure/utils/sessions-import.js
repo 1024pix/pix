@@ -15,12 +15,15 @@ function _getComplementaryCertificationsHeaders(habilitationLabels) {
 }
 
 function _getHeadersAsArray(complementaryCertificationsHeaders = [], shouldDisplayBillingModeColumns) {
-  // eslint-disable-next-line no-unused-vars
-  const { billingMode, prepaymentCode, ...headersWithoutBillingMode } = headers;
-  const certificationCenterCsvHeaders = shouldDisplayBillingModeColumns ? headers : headersWithoutBillingMode;
+  const { billingMode, prepaymentCode, accessibilityAdjustmentNeeded, ...commonHeaders } = headers;
+  const billingModeHeaders = shouldDisplayBillingModeColumns ? [billingMode, prepaymentCode] : [];
 
-  const csvHeaders = Object.keys(certificationCenterCsvHeaders).reduce((arr, key) => [...arr, headers[key]], []);
-  return [...csvHeaders, ...complementaryCertificationsHeaders];
+  return [
+    ...Object.values(commonHeaders),
+    ...billingModeHeaders,
+    ...complementaryCertificationsHeaders,
+    accessibilityAdjustmentNeeded,
+  ];
 }
 
 export { getCsvHeaders };
