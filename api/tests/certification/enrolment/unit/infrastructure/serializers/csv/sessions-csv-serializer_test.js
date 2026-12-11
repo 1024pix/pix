@@ -233,6 +233,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
               'Temps majoré ? (exemple format: 33%)': '',
               '* Tarification part Pix (Gratuite, Prépayée ou Payante)': '',
               'Code de prépaiement (si Tarification part Pix Prépayée)': '',
+              'Accessibilité': '',
             },
           ];
 
@@ -1096,6 +1097,7 @@ function _line({
   billingMode = '',
   prepaymentCode = '',
   shouldSubscribeToComplementaryCertification = '',
+  accessibilityAdjustmentNeeded = '',
 }) {
   return {
     'Numéro de session préexistante': sessionId,
@@ -1120,6 +1122,7 @@ function _line({
     '* Tarification part Pix (Gratuite, Prépayée ou Payante)': billingMode,
     'Code de prépaiement (si Tarification part Pix Prépayée)': prepaymentCode,
     "CléA Numérique ('oui' ou laisser vide)": shouldSubscribeToComplementaryCertification,
+    "Accessibilité": accessibilityAdjustmentNeeded
   };
 }
 

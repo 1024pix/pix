@@ -19,7 +19,7 @@ function _getHeadersAsArray(complementaryCertificationsHeaders = [], shouldDispl
   const { billingMode, prepaymentCode, ...headersWithoutBillingMode } = headers;
   const certificationCenterCsvHeaders = shouldDisplayBillingModeColumns ? headers : headersWithoutBillingMode;
 
-  const csvHeaders = Object.keys(certificationCenterCsvHeaders).reduce((arr, key) => [...arr, headers[key]], []);
+  const csvHeaders = Object.values(certificationCenterCsvHeaders);
   return [...csvHeaders, ...complementaryCertificationsHeaders];
 }
 
