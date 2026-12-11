@@ -1,7 +1,7 @@
 import { Page } from '@playwright/test';
 
+import { waitForJobToBeCompleted } from '../../helpers/certification/db.ts';
 import { PixCertifiableUserData } from '../../helpers/certification/types.ts';
-import { knex } from '../../helpers/db.ts';
 import { CERTIFICATIONS_DATA } from '../../helpers/db-data.ts';
 import { HomePage } from '../../pages/pix-app/index.ts';
 import { InvigilatorLoginPage, InvigilatorOverviewPage, SessionListPage } from '../../pages/pix-certif/index.ts';
@@ -73,6 +73,7 @@ export const certifSetupFixtures = baseCertifTest.extend<{
   passManyCertificationExams: (args: PassManyCertificationExamsParams) => Promise<PassManyCertificationExamsResults>;
   enrollCandidateAndPassExam: (args: EnrollCandidateAndPassExamParams) => Promise<EnrollCandidateAndPassExamResult>;
   waitForScoringJobToBeCompleted: (args: string) => Promise<void>;
+  waitForSessionPublicationJobToBeCompleted: (args: string) => Promise<void>;
 }>({
   enrollCandidate: async ({ pixCertifProPage }, use) => {
     const enrollCandidate = async ({
@@ -298,28 +299,21 @@ export const certifSetupFixtures = baseCertifTest.extend<{
   },
   // eslint-disable-next-line no-empty-pattern
   waitForScoringJobToBeCompleted: async ({}, use) => {
-    const waitForScoringJobToBeCompleted = async (certificationNumber: string) => {
-      const start = Date.now();
-
-      while (Date.now() - start < 10_000) {
-        const job = await knex('pgboss.job')
-          .where({
-            name: 'CertificationCompletedJob',
-          })
-          .whereRaw(`data @> ?::jsonb`, [JSON.stringify({ certificationCourseId: parseInt(certificationNumber) })])
-          .orderBy('created_on', 'desc')
-          .first();
-
-        if (job?.state === 'completed') {
-          return;
-        }
-
-        await new Promise((r) => setTimeout(r, 1_000));
-      }
-
-      throw new Error('Certification job did not reach completed state in time or never existed');
-    };
+    const waitForScoringJobToBeCompleted = (certificationNumber: string) =>
+      waitForJobToBeCompleted({
+        name: 'CertificationCompletedJob',
+        data: { certificationCourseId: parseInt(certificationNumber) },
+      });
     await use(waitForScoringJobToBeCompleted);
+  },
+  // eslint-disable-next-line no-empty-pattern
+  waitForSessionPublicationJobToBeCompleted: async ({}, use) => {
+    const waitForSessionPublicationJobToBeCompleted = (sessionNumber: string) =>
+      waitForJobToBeCompleted({
+        name: 'PublishSessionJob',
+        data: { sessionId: parseInt(sessionNumber) },
+      });
+    await use(waitForSessionPublicationJobToBeCompleted);
   },
 });
 
