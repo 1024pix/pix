@@ -1,9 +1,12 @@
 import { PixNavigation, PixNavigationButton, PixNavigationSeparator } from '@1024pix/nebulix-ember';
 import { hash } from '@ember/helper';
+import { on } from '@ember/modifier';
+import { action } from '@ember/object';
 import { LinkTo } from '@ember/routing';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { t } from 'ember-intl';
+import { EVENT_NAME } from 'pix-orga/constants/metrics-event-name';
 
 import OrganizationPlacesInfo from './organization-places-info';
 import SchoolSessionManagement from './school-session-management';
@@ -14,6 +17,7 @@ export default class SidebarMenu extends Component {
   @service url;
   @service router;
   @service featureToggles;
+  @service pixMetrics;
 
   get redirectionRoute() {
     if (this.shouldDisplayMissionsEntry) {
@@ -102,6 +106,11 @@ export default class SidebarMenu extends Component {
     }
   }
 
+  @action
+  trackDocumentationClick() {
+    this.pixMetrics.trackEvent(EVENT_NAME.USER_GUIDE.DOCUMENTATION);
+  }
+
   <template>
     <PixNavigation
       @variant="orga"
@@ -177,7 +186,13 @@ export default class SidebarMenu extends Component {
         {{/if}}
 
         {{#if this.documentationUrl}}
-          <PixNavigationButton href={{this.documentationUrl}} @target="_blank" rel="noopener noreferrer" @icon="book">
+          <PixNavigationButton
+            href={{this.documentationUrl}}
+            @target="_blank"
+            rel="noopener noreferrer"
+            @icon="book"
+            {{on "click" this.trackDocumentationClick}}
+          >
             {{t "navigation.main.documentation"}}
           </PixNavigationButton>
         {{/if}}
