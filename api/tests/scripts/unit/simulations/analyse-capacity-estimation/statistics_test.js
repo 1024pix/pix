@@ -3,6 +3,7 @@ import { expect } from 'chai';
 import {
   computeClopperPearsonInterval,
   computeClopperPearsonLowerBound,
+  computeClopperPearsonUpperBound,
   computeMeanConfidenceInterval,
   mean,
   quantile,
@@ -56,6 +57,20 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | statistic
     it('gives the one-sided lower bound', function () {
       expect(computeClopperPearsonLowerBound(90, 100, 0.95)).to.be.closeTo(0.8363, 1e-4);
       expect(computeClopperPearsonLowerBound(0, 100, 0.95)).to.equal(0);
+    });
+  });
+
+  describe('#computeClopperPearsonUpperBound', function () {
+    it('gives the one-sided upper bound: with 2 000 passations, at most 12 stops stay at or under 1 %', function () {
+      expect(computeClopperPearsonUpperBound(0, 2000, 0.95)).to.be.closeTo(0.0015, 1e-4);
+      expect(computeClopperPearsonUpperBound(12, 2000, 0.95)).to.be.at.most(0.01);
+      expect(computeClopperPearsonUpperBound(13, 2000, 0.95)).to.be.above(0.01);
+      expect(computeClopperPearsonUpperBound(100, 100, 0.95)).to.equal(1);
+    });
+
+    it('matches the lower bound repère of family 3: at least 1 630 stops out of 2 000 for 80 %', function () {
+      expect(computeClopperPearsonLowerBound(1630, 2000, 0.95)).to.be.at.least(0.8);
+      expect(computeClopperPearsonLowerBound(1629, 2000, 0.95)).to.be.below(0.8);
     });
   });
 });

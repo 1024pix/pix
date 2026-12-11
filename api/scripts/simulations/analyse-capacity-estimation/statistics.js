@@ -78,6 +78,17 @@ export function computeClopperPearsonLowerBound(successes, total, confidence) {
 }
 
 /**
+ * One-sided Clopper-Pearson upper bound of a proportion.
+ * @param {number} successes
+ * @param {number} total
+ * @param {number} confidence
+ * @returns {number}
+ */
+export function computeClopperPearsonUpperBound(successes, total, confidence) {
+  return successes === total ? 1 : jStat.beta.inv(confidence, successes + 1, total - successes);
+}
+
+/**
  * Two-sided Clopper-Pearson confidence interval of a proportion.
  * @param {number} successes
  * @param {number} total
