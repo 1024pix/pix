@@ -1596,6 +1596,11 @@
         "link-to-competences": "Ver mis competencias",
         "message": "<h2>¡Enhorabuena, has completado las competencias recomendadas!</h2> <p> Para avanzar, sigue practicando volviendo a probar competencias. </p>"
       },
+      "explore-ia-dashboard": {
+        "completed": "Acceder a los resultados",
+        "resume": "Reanudar el curso",
+        "start": "Iniciar el curso"
+      },
       "improvable-competences": {
         "extra-information": "Accede a todas las competencias que puedes volver a intentar",
         "profile-link": "Todas las competencias",

@@ -18,7 +18,7 @@ let initialPageFirstCardIndex;
 export default class InformationForExploreIa extends Component {
   constructor() {
     super(...arguments);
-    initialPageFirstCardIndex = this.args.focusedCardIndex;
+    initialPageFirstCardIndex = this.args.courses.focusedCardIndex;
   }
 
   @service intl;
@@ -55,7 +55,7 @@ export default class InformationForExploreIa extends Component {
   }
 
   get areNavigationButtonsVisible() {
-    return this.args.cards.length > this.numberOfCardsPerPage;
+    return this.args.courses.cards.length > this.numberOfCardsPerPage;
   }
 
   get listedCards() {
@@ -71,11 +71,11 @@ export default class InformationForExploreIa extends Component {
   }
 
   get isNextButtonDisabled() {
-    return this.currentPageFirstCardIndex + this.numberOfCardsPerPage >= this.args.cards.length;
+    return this.currentPageFirstCardIndex + this.numberOfCardsPerPage >= this.args.courses.cards.length;
   }
 
   get paginationAnnouncement() {
-    const total = this.args.cards.length;
+    const total = this.args.courses.cards.length;
     const from = this.currentPageFirstCardIndex + 1;
     const to = Math.min(this.currentPageFirstCardIndex + this.numberOfCardsPerPage, total);
 
@@ -90,7 +90,7 @@ export default class InformationForExploreIa extends Component {
   slideAriaLabel(index) {
     return this.intl.t('pages.skill-review.recommended-engine.cards.slide-aria-label', {
       position: index + 1,
-      total: this.args.cards.length,
+      total: this.args.courses.cards.length,
     });
   }
 
@@ -115,7 +115,7 @@ export default class InformationForExploreIa extends Component {
   scrollToNextTrainings() {
     this.args.onNavigationButtonClick('next');
     this.goToCardIndex(
-      Math.min(this.currentPageFirstCardIndex + this.numberOfCardsPerPage, this.args.cards.length - 1),
+      Math.min(this.currentPageFirstCardIndex + this.numberOfCardsPerPage, this.args.courses.cards.length - 1),
     );
   }
 
@@ -181,7 +181,7 @@ export default class InformationForExploreIa extends Component {
         aria-live="{{if this.areNavigationButtonsVisible 'polite'}}"
         {{this.registerList}}
       >
-        {{#each @cards as |card index|}}
+        {{#each @courses.cards as |course index|}}
           <li
             class="results-recommendation-engine-training-list__item
               {{if (this.isCardDisabled index) 'results-recommendation-engine-training-list__item--disabled'}}"
@@ -193,7 +193,7 @@ export default class InformationForExploreIa extends Component {
               id={{concat "explore-ia-combined-course-carousel-list-item" index}}
               aria-label={{if this.areNavigationButtonsVisible (this.slideAriaLabel index)}}
             ><CombinedCourseOverviewCard
-                @card={{card}}
+                @card={{course}}
                 @onCardClick={{@onCardClick}}
                 @disabled={{this.isCardDisabled index}}
               /></div>

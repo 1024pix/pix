@@ -8,5 +8,9 @@ export default class CombinedCourseOverviewCard extends Component {
   @service locale;
   @service media;
 
-  <template><PixCard /></template>
+  <template>
+    <PixCard @image={{@card.icon}} @title={{@card.title}}><:description><span>{{@card.status}}</span>
+        {{@card.durationSpan}}
+        {{@card.code}}</:description></PixCard>
+  </template>
 }

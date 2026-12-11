@@ -1596,6 +1596,11 @@
         "link-to-competences": "Meine Kompetenzen ansehen",
         "message": "<h2>Bravo Du hast die empfohlenen Kompetenzen abgeschlossen!</h2> <p> Um weiterzukommen, übe weiter, indem du Kompetenzen erneut versuchst. </p>"
       },
+      "explore-ia-dashboard": {
+        "completed": "Zu den Ergebnissen",
+        "resume": "Pfad fortsetzen",
+        "start": "Pfad starten"
+      },
       "improvable-competences": {
         "extra-information": "Zugriff auf alle Kompetenzen zum erneuten Versuch",
         "profile-link": "Alle Kompetenzen",

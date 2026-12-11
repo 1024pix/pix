@@ -1596,6 +1596,11 @@
         "link-to-competences": "Voir mes compétences",
         "message": "<h2>Bravo vous avez terminé les compétences recommandées !</h2> <p> Pour aller plus loin continuez à vous entraîner en retentant des compétences. </p>"
       },
+      "explore-ia-dashboard": {
+        "completed": "Accéder aux résultats",
+        "resume": "Reprendre le parcours",
+        "start": "Démarrer le parcours"
+      },
       "improvable-competences": {
         "extra-information": "Accéder à toutes les compétences à retenter",
         "profile-link": "Toutes les compétences",

@@ -1596,6 +1596,11 @@
         "link-to-competences": "See my skills",
         "message": "<h2>Congrats! You've finished all the competences recommended for you!</h2> <p> Want to continue your Pix experience? You can try a competence again. </p>"
       },
+      "explore-ia-dashboard": {
+        "completed": "Access results",
+        "resume": "Resume course",
+        "start": "Start course"
+      },
       "improvable-competences": {
         "extra-information": "Access all the competences to retry",
         "profile-link": "See all",

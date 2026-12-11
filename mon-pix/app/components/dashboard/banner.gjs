@@ -7,7 +7,7 @@ import InformationForExploreIA from './information-for-explore-ia';
   {{#if @show}}
     <section class="dashboard-banner">
       {{#if @shouldDisplayBannerForExploreIA}}
-        <InformationForExploreIA @cards={{@combinedCourseParticipationsForExploreIA}} />
+        <InformationForExploreIA @courses={{@combinedCourseParticipationsForExploreIA}} />
       {{else}}
         {{#unless @hasSeenNewDashboardInfo}}
           <NewInformation

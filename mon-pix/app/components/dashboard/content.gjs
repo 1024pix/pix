@@ -25,6 +25,7 @@ export default class Content extends Component {
         {{! This banner is displayed on tablet }}
         <Banner
           @show={{this.hasNewInformationToShow}}
+          @combinedCourseParticipationsForExploreIA={{@model.combinedCourseParticipationsForExploreIA}}
           @hasSeenNewDashboardInfo={{this.hasSeenNewDashboardInfo}}
           @shouldDisplayBannerForExploreIA={{this.hasParticipationForExploreIA}}
           @newDashboardInfoLink={{this.newDashboardInfoLink}}
@@ -50,7 +51,7 @@ export default class Content extends Component {
           {{! This banner is displayed on large screens }}
           <Banner
             @show={{this.hasNewInformationToShow}}
-            @combinedCourseParticipationsForExploreIA={{@combinedCourseParticipationsForExploreIA}}
+            @combinedCourseParticipationsForExploreIA={{@model.combinedCourseParticipationsForExploreIA}}
             @hasSeenNewDashboardInfo={{this.hasSeenNewDashboardInfo}}
             @shouldDisplayBannerForExploreIA={{this.hasParticipationForExploreIA}}
             @newDashboardInfoLink={{this.newDashboardInfoLink}}
@@ -139,7 +140,7 @@ export default class Content extends Component {
   }
 
   get hasParticipationForExploreIA() {
-    return this.args.model.shouldDisplayBannerForExploreIA;
+    return this.args.model.combinedCourseParticipationsForExploreIA.shouldDisplayBanner;
   }
 
   get hasNewInformationToShow() {

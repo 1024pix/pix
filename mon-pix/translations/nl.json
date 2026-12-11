@@ -1596,6 +1596,11 @@
         "link-to-competences": "Mijn competenties",
         "message": "<h2>Gefeliciteerd, je hebt de aanbevolen vaardigheden voltooid!</h2> <p> Om verder te komen, blijf je oefenen door de vaardigheden opnieuw te proberen. </p>"
       },
+      "explore-ia-dashboard": {
+        "completed": "Naar de resultaten",
+        "resume": "Traject hervatten",
+        "start": "Traject starten"
+      },
       "improvable-competences": {
         "extra-information": "Alle competenties bekijken die je opnieuw kunt proberen",
         "profile-link": "Alle competenties",
