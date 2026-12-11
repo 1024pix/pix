@@ -1,3 +1,4 @@
+import * as creditsApi from '../../../organizational-entities/application/api/credits-api.js';
 import * as organizationLearnerPrescriptionRepository from '../../../prescription/organization-learner/infrastructure/repositories/organization-learner-repository.js';
 import * as accessCodeGenerator from '../../../shared/domain/services/access-code-generator.js';
 import * as organizationFeatureRepository from '../../../shared/infrastructure/repositories/organization-feature-repository.js';
@@ -56,6 +57,7 @@ const dependencies = {
   cappedTubeRepository: repositories.cappedTubeRepository,
   accessCodeGenerator,
   logger,
+  creditsApi,
 };
 
 import { attachOrganizationsToCombinedCourseBlueprint } from './attach-organizations-to-combined-course-blueprint.js';

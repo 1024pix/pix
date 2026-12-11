@@ -1,9 +1,13 @@
 import { expect } from 'chai';
+import dayjs from 'dayjs';
 
+import { NoCreditAvailableError } from '../../../../../src/organizational-entities/domain/errors.js';
 import { ORGANIZATION_LEARNER_PARTICIPATION_STATUSES } from '../../../../../src/quest/domain/constants.js';
 import { usecases } from '../../../../../src/quest/domain/usecases/index.js';
+import { ORGANIZATION_FEATURE } from '../../../../../src/shared/constants.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Combined course | Domain | UseCases | start-combined-course', function () {
   describe('when combined-course participation does not exist', function () {
@@ -67,6 +71,112 @@ describe('Integration | Combined course | Domain | UseCases | start-combined-cou
 
         expect(createdOrganizationLearner).lengthOf(1);
         expect(participation.organizationLearnerId).to.deep.equal(createdOrganizationLearner[0].id);
+      });
+    });
+    context('Credits consumption', function () {
+      describe('when a credit is consumed', function () {
+        it('consumes a credit for the given organization learner and creates a participation', async function () {
+          //given
+          const { organization, structure } = databaseBuilder.factory.buildOrganizationWithStructure();
+
+          const creditsFeatureId = databaseBuilder.factory.buildFeature(ORGANIZATION_FEATURE.CREDITS_MANAGEMENT).id;
+          databaseBuilder.factory.buildOrganizationFeature({
+            organizationId: organization.id,
+            featureId: creditsFeatureId,
+          });
+
+          const creditsLotId = databaseBuilder.factory.buildCreditsLot({
+            structureId: structure.id,
+            count: 2,
+            activationDate: dayjs().subtract(1, 'month').toDate(),
+            expirationDate: dayjs().add(1, 'year').toDate(),
+          }).id;
+
+          const organizationLearner = databaseBuilder.factory.buildOrganizationLearner({
+            organizationId: organization.id,
+          });
+          databaseBuilder.factory.buildCombinedCourse({
+            organizationId: organization.id,
+            code: 'COMBINIX8',
+          });
+
+          await databaseBuilder.commit();
+
+          //when
+          await usecases.startCombinedCourse({
+            userId: organizationLearner.userId,
+            code: 'COMBINIX8',
+          });
+
+          //then
+          const participation = await knex('organization_learner_participations')
+            .where({
+              organizationLearnerId: organizationLearner.id,
+            })
+            .first();
+          const consumption = await knex('credits_consumptions')
+            .where({
+              credit_lot_id: creditsLotId,
+            })
+            .first();
+
+          expect(consumption.organization_learner_id).to.equal(organizationLearner.id);
+          expect(participation.organizationLearnerId).to.equal(organizationLearner.id);
+        });
+      });
+      describe('When credits are not available', function () {
+        it('should not consume a credit nor create a participation', async function () {
+          //given
+          const { organization, structure } = databaseBuilder.factory.buildOrganizationWithStructure();
+
+          const creditsFeatureId = databaseBuilder.factory.buildFeature(ORGANIZATION_FEATURE.CREDITS_MANAGEMENT).id;
+          databaseBuilder.factory.buildOrganizationFeature({
+            organizationId: organization.id,
+            featureId: creditsFeatureId,
+          });
+
+          const creditsLotId = databaseBuilder.factory.buildCreditsLot({
+            structureId: structure.id,
+            count: 2,
+            activationDate: dayjs().subtract(2, 'month').toDate(),
+            expirationDate: dayjs().subtract(1, 'month').toDate(),
+            reference: 'EXPIRED',
+          }).id;
+
+          const organizationLearner = databaseBuilder.factory.buildOrganizationLearner({
+            organizationId: organization.id,
+          });
+          const combinedCourseId = databaseBuilder.factory.buildCombinedCourse({
+            organizationId: organization.id,
+            code: 'COMBINIX8',
+          }).id;
+
+          await databaseBuilder.commit();
+
+          //when
+          const error = await catchErr(usecases.startCombinedCourse)({
+            userId: organizationLearner.userId,
+            code: 'COMBINIX8',
+          });
+
+          //then
+          const participation = await knex('organization_learner_participations')
+            .where({
+              organizationLearnerId: organizationLearner.id,
+              referenceId: combinedCourseId.toString(),
+            })
+            .first();
+          const consumption = await knex('credits_consumptions')
+            .where({
+              credit_lot_id: creditsLotId,
+              organization_learner_id: organizationLearner.id,
+            })
+            .first();
+
+          expect(error).to.be.instanceOf(NoCreditAvailableError);
+          expect(participation).to.be.undefined;
+          expect(consumption).to.be.undefined;
+        });
       });
     });
   });
