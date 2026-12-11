@@ -2,7 +2,6 @@ import { expect } from 'chai';
 
 import {
   cleanStringAndParseFloat,
-  getArrayOfStrings,
   getArrayOfUpperStrings,
   isNumeric,
   normalize,
@@ -83,38 +82,6 @@ describe('Unit | Shared | infrastructure | Utils | string-utils', function () {
   describe('#normalize', function () {
     it(`should normalize chars of a string with non canonical, zero-width and special characters: "Féd '. 4àBç - 2 (îHg)K${zeroWidthSpaceChar}J"`, function () {
       expect(normalize("Féd '. 4àBç - 2 (îHg)K​J")).to.equal('FED4ABC2IHGKJ');
-    });
-  });
-
-  describe('#getArrayOfStrings', function () {
-    context('given value is undefined', function () {
-      it('should return an empty array', function () {
-        // when
-        const array = getArrayOfStrings(undefined);
-
-        // then
-        expect(array).to.be.empty;
-      });
-    });
-
-    context('given value has only one string', function () {
-      it('should return array of 1 string, trimmed', function () {
-        // when
-        const array = getArrayOfStrings('uN');
-
-        // then
-        expect(array).to.deep.equal(['uN']);
-      });
-    });
-
-    context('given value has more than one string', function () {
-      it('should return an array containing the strings, trimmed', function () {
-        // when
-        const array = getArrayOfStrings('uN, DoS');
-
-        // then
-        expect(array).to.deep.equal(['uN', 'DoS']);
-      });
     });
   });
 
