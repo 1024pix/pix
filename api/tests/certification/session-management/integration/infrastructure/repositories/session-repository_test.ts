@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 
 import type {
   CertificationCourse,
@@ -33,7 +32,6 @@ type SessionRow = {
   version: number;
 };
 
-const knexConn = knex as Knex;
 // domainBuilder.certification is inferred as `any` (builders import the domainBuilder index: circular inference).
 const certificationDomainBuilder = domainBuilder.certification as {
   sessionManagement: {
@@ -206,7 +204,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       await sessionRepository.saveCertification({ certificationCourse: certificationCourseToSave });
 
       // then
-      const savedCertificationCourse = await knexConn<CertificationCourseRow>('certification-courses')
+      const savedCertificationCourse = await knex<CertificationCourseRow>('certification-courses')
         .select('id', 'updatedAt', 'abortReason', 'isRejectedForFraud')
         .where({ id: certificationCourse.id })
         .first();
@@ -219,7 +217,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       });
       expect(savedCertificationCourseUpdatedAt).to.be.above(oldDate);
 
-      const untouchedCertificationCourse = await knexConn<CertificationCourseRow>('certification-courses')
+      const untouchedCertificationCourse = await knex<CertificationCourseRow>('certification-courses')
         .select('id', 'updatedAt', 'abortReason', 'isRejectedForFraud')
         .where({ id: otherCertificationCourse.id })
         .first();
@@ -230,14 +228,14 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
         isRejectedForFraud: false,
       });
 
-      const savedAssessment = await knexConn<AssessmentRow>('assessments')
+      const savedAssessment = await knex<AssessmentRow>('assessments')
         .select('id', 'updatedAt', 'state')
         .where({ id: assessment.id })
         .first();
       expect(savedAssessment!.state).to.equal(CERTIFICATION_ASSESSMENT_STATES.ENDED_DUE_TO_FINALIZATION);
       expect(savedAssessment!.updatedAt).to.be.above(oldDate);
 
-      const untouchedAssessment = await knexConn<AssessmentRow>('assessments')
+      const untouchedAssessment = await knex<AssessmentRow>('assessments')
         .select('id', 'updatedAt', 'state')
         .where({ id: otherAssessment.id })
         .first();
@@ -277,7 +275,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       });
 
       // then
-      const sessionRow = await knexConn<SessionRow>('sessions')
+      const sessionRow = await knex<SessionRow>('sessions')
         .select(
           'id',
           'createdBy',
@@ -341,7 +339,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       });
 
       // then
-      const savedSession = await knexConn<SessionRow>('sessions')
+      const savedSession = await knex<SessionRow>('sessions')
         .select('address', 'room', 'date', 'time', 'examiner', 'description')
         .where({ id: session.id })
         .first();
@@ -353,7 +351,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
         examiner: 'Nouveau surveillant',
         description: null,
       });
-      const untouchedSession = await knexConn<SessionRow>('sessions')
+      const untouchedSession = await knex<SessionRow>('sessions')
         .select('address')
         .where({ id: otherSession.id })
         .first();

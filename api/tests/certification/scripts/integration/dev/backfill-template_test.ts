@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 import sinon from 'sinon';
 
 import { BackfillTemplate } from '../../../../../src/certification/scripts/dev/backfill-template.ts';
@@ -10,7 +9,6 @@ type ScriptParams = Parameters<BackfillTemplate['handle']>[0];
 type Item = { id: number; isInvalid: boolean; updatedAt: Date | null };
 
 describe('Certification | Scripts | Integration | Dev | BackfillTemplate', function () {
-  const knexConn = knex as Knex;
   let script: BackfillTemplate;
   let logger: { info: sinon.SinonStub; error: sinon.SinonStub };
   let sleep: sinon.SinonStub;
@@ -18,7 +16,7 @@ describe('Certification | Scripts | Integration | Dev | BackfillTemplate', funct
   // The template works on a fake "items" table, created for these tests only.
   // An invalid item cannot be updated: it makes the batch containing it fail.
   before(async function () {
-    await knexConn.schema.createTable('items', (table) => {
+    await knex.schema.createTable('items', (table) => {
       table.increments('id').primary();
       table.boolean('isInvalid').notNullable().defaultTo(false);
       table.dateTime('updatedAt').nullable();
@@ -27,7 +25,7 @@ describe('Certification | Scripts | Integration | Dev | BackfillTemplate', funct
   });
 
   after(async function () {
-    await knexConn.schema.dropTable('items');
+    await knex.schema.dropTable('items');
   });
 
   beforeEach(function () {
@@ -37,15 +35,15 @@ describe('Certification | Scripts | Integration | Dev | BackfillTemplate', funct
   });
 
   afterEach(async function () {
-    await knexConn('items').truncate();
+    await knex('items').truncate();
   });
 
   function insertItems(ids: number[], { invalidIds = [] }: { invalidIds?: number[] } = {}) {
-    return knexConn('items').insert(ids.map((id) => ({ id, isInvalid: invalidIds.includes(id) })));
+    return knex('items').insert(ids.map((id) => ({ id, isInvalid: invalidIds.includes(id) })));
   }
 
   async function findUpdatedItemIds() {
-    const items = await knexConn<Item>('items').select('id').whereNotNull('updatedAt').orderBy('id');
+    const items = await knex<Item>('items').select('id').whereNotNull('updatedAt').orderBy('id');
     return items.map(({ id }) => id);
   }
 

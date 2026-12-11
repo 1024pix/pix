@@ -1,7 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 import sinon, { type SinonStub } from 'sinon';
 
 import { BackfillPendingCertificationResults } from '../../../../src/certification/scripts/backfill-pending-certification-results.ts';
@@ -10,8 +9,6 @@ import { Frameworks } from '../../../../src/certification/shared/domain/models/F
 import type { logger as defaultLogger } from '../../../../src/shared/infrastructure/utils/logger.js';
 import { databaseBuilder, knex } from '../../../tooling/databases.js';
 import { catchErr } from '../../../tooling/test-utils/error.ts';
-
-const knexConn = knex as Knex;
 
 describe('Certification | Scripts | Integration | BackfillPendingCertificationResults', function () {
   let script: BackfillPendingCertificationResults;
@@ -35,7 +32,7 @@ describe('Certification | Scripts | Integration | BackfillPendingCertificationRe
     await handle({});
 
     // then
-    const certificationResults = await knexConn('certification_results').select(
+    const certificationResults = await knex('certification_results').select(
       'id',
       'algorithmEngineVersion',
       'verificationCode',
@@ -44,7 +41,7 @@ describe('Certification | Scripts | Integration | BackfillPendingCertificationRe
       'deliveredAt',
       'pixScore',
     );
-    const userCertificationResults = await knexConn('user_certification_results').select(
+    const userCertificationResults = await knex('user_certification_results').select(
       'certificationResultId',
       'certificationCourseId',
       'sessionId',
@@ -64,7 +61,7 @@ describe('Certification | Scripts | Integration | BackfillPendingCertificationRe
     expect(userCertificationResults).to.deep.equal([
       { certificationResultId, certificationCourseId: 1, sessionId: finalizedSessionId },
     ]);
-    expect(await knexConn('certification_competence_results').select('*')).to.deep.equal([]);
+    expect(await knex('certification_competence_results').select('*')).to.deep.equal([]);
   });
 
   context('dryRun', function () {
@@ -115,7 +112,7 @@ describe('Certification | Scripts | Integration | BackfillPendingCertificationRe
 
       // then
       expect(await findBackfilledCertificationCourseIds()).to.deep.equal([1, 2, 6]);
-      const linkedCertificationResultIds = await knexConn<{
+      const linkedCertificationResultIds = await knex<{
         certificationResultId: string;
         certificationCourseId: number;
       }>('user_certification_results')
@@ -249,7 +246,7 @@ function buildCertification({
 }
 
 async function findBackfilledCertificationCourseIds(): Promise<number[]> {
-  return knexConn<{ certificationCourseId: number }>('user_certification_results')
+  return knex<{ certificationCourseId: number }>('user_certification_results')
     .pluck('certificationCourseId')
     .orderBy('certificationCourseId');
 }
