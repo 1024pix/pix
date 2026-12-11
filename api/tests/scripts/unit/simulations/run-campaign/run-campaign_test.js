@@ -5,7 +5,9 @@ import sinon from 'sinon';
 
 import { runAnalysis } from '../../../../../scripts/simulations/analyse-capacity-estimation/run-analysis.js';
 import {
+  hasStepToChain,
   runCampaign,
+  runCampaignSteps,
   toCampaignFields,
   toCampaignReference,
   toEarlyStopRounds,
@@ -97,6 +99,20 @@ describe('Unit | Scripts | Simulations | run-campaign', function () {
     });
   }
 
+  async function runChainedSteps(options) {
+    const results = await runCampaignSteps({
+      options,
+      storage,
+      now,
+      generateId: buildIdGenerator('camp'),
+      simulate,
+      analyse,
+      logger,
+      print,
+    });
+    return results.map(({ nextStep }) => nextStep.step);
+  }
+
   it('creates the campaign with its first step, the essai, and files it under its date', async function () {
     const { campaign, manifest } = await runNextStep({ planKey: PLAN_KEY, versionId: 23 });
 
@@ -183,6 +199,81 @@ describe('Unit | Scripts | Simulations | run-campaign', function () {
     expect(nextStep.step).to.equal('essai');
     expect(manifest).to.be.null;
     expect(await storage.listKeys({ prefix: 'simulations/' })).to.be.empty;
+  });
+
+  describe('--chainSteps', function () {
+    it('runs every step of the campaign in a row, then stops with nothing left to run', async function () {
+      await createCampaign({
+        storage,
+        now,
+        generateId: () => 'camp-1',
+        campaignFields: { planKey: PLAN_KEY, versionId: 23, rounds: { firstRoundTo: 2, secondRoundTo: 4 } },
+      });
+
+      const ranSteps = await runChainedSteps({ campaignId: 'camp-1', chainSteps: true });
+
+      expect(ranSteps).to.deep.equal([
+        'essai',
+        'analyse-intermediaire',
+        'temps-1',
+        'analyse-intermediaire',
+        'temps-2',
+        'analyse-finale',
+      ]);
+      const finalCampaign = await loadCampaign({ storage, campaignId: 'camp-1' });
+      expect(finalCampaign.steps.every(({ status }) => status === 'terminee')).to.be.true;
+      expect(hasStepToChain(finalCampaign.nextStep)).to.be.false;
+    });
+
+    it('runs one step without the option, and none on a dry run', async function () {
+      await createCampaign({
+        storage,
+        now,
+        generateId: () => 'camp-1',
+        campaignFields: { planKey: PLAN_KEY, versionId: 23, rounds: { firstRoundTo: 2, secondRoundTo: 4 } },
+      });
+
+      expect(await runChainedSteps({ campaignId: 'camp-1', chainSteps: true, dryRun: true })).to.deep.equal(['essai']);
+      expect(await storage.listKeys({ prefix: 'simulations/' })).to.be.empty;
+      expect(await runChainedSteps({ campaignId: 'camp-1' })).to.deep.equal(['essai']);
+    });
+
+    it('stops the chain at the first failed step, which the campaign records', async function () {
+      await createCampaign({
+        storage,
+        now,
+        generateId: () => 'camp-1',
+        campaignFields: { planKey: PLAN_KEY, versionId: 23, rounds: { firstRoundTo: 2, secondRoundTo: 4 } },
+      });
+      const runAnalysisForReal = analyse;
+      analyse = async ({ options, campaignId }) => {
+        if (options.stage === 'finale') {
+          throw new Error('analyse finale en échec');
+        }
+        return runAnalysisForReal({ options, campaignId });
+      };
+
+      await expect(runChainedSteps({ campaignId: 'camp-1', chainSteps: true })).to.be.rejectedWith(
+        'analyse finale en échec',
+      );
+      const campaign = await loadCampaign({ storage, campaignId: 'camp-1' });
+      expect(campaign.steps.map(({ step }) => step)).to.deep.equal([
+        'essai',
+        'analyse-intermediaire',
+        'temps-1',
+        'analyse-intermediaire',
+        'temps-2',
+      ]);
+      expect(campaign.nextStep.step).to.equal('analyse-finale');
+    });
+  });
+
+  describe('#hasStepToChain', function () {
+    it('goes on while a step is left to run and none is in progress', function () {
+      expect(hasStepToChain({ run: { type: 'simulation' } })).to.be.true;
+      expect(hasStepToChain({ run: { type: 'simulation' }, waiting: true })).to.be.false;
+      expect(hasStepToChain({ run: null })).to.be.false;
+    });
   });
 
   it('waits for a step in progress, and resumes it under its UUID with --forceRestart', async function () {
@@ -279,6 +370,28 @@ describe('Unit | Scripts | Simulations | run-campaign', function () {
       });
       return family1Analysis;
     }
+
+    it('chains every step with --chainSteps, the family 1 complement included', async function () {
+      const family1Analysis = await prepareReferenceAndPlan();
+      await createCampaign({
+        storage,
+        now,
+        generateId: () => 'camp-2',
+        campaignFields: {
+          planKey: FAMILY_2_PLAN_KEY,
+          versionId: 23,
+          rounds: { firstRoundTo: 2, secondRoundTo: 4 },
+          reference: { analysisId: family1Analysis.analysisId, planKey: FAMILY_1_PLAN_KEY },
+        },
+      });
+
+      const ranSteps = await runChainedSteps({ campaignId: 'camp-2', chainSteps: true });
+
+      expect(ranSteps[0]).to.equal('essai');
+      expect(ranSteps.at(-1)).to.equal('analyse-finale');
+      expect(ranSteps).to.include('complement-appariement');
+      expect(hasStepToChain((await loadCampaign({ storage, campaignId: 'camp-2' })).nextStep)).to.be.false;
+    });
 
     it('records the family 1 reference when the campaign is created', async function () {
       const family1Analysis = await prepareReferenceAndPlan();
@@ -428,6 +541,13 @@ describe('Unit | Scripts | Simulations | run-campaign', function () {
       expect(campaignAfterTuning.nextStep.step).to.equal(
         tuningAnalysis.outputs.summary.retainedConfigurationKey ? 'validation' : null,
       );
+
+      // --chainSteps from there: the validation and its analysis with a retained configuration, nothing otherwise
+      const chainedSteps = await runChainedSteps({ campaignId: 'camp-3', chainSteps: true });
+      expect(chainedSteps).to.deep.equal(
+        tuningAnalysis.outputs.summary.retainedConfigurationKey ? ['validation', 'analyse-validation'] : [null],
+      );
+      expect(hasStepToChain((await loadCampaign({ storage, campaignId: 'camp-3' })).nextStep)).to.be.false;
     });
   });
 
