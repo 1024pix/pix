@@ -165,14 +165,35 @@ function _verifiyFileIntegrity({
 }
 
 function _verifyColumnsValueAgainstConstraints({ csvLines, headers, hasBillingMode }) {
-  for (const key in headers) {
-    if (!hasBillingMode && (key === 'billingMode' || key === 'prepaymentCode')) {
-      break;
-    }
+  const expectedHeaders = _getExpectedHeaders({ headers, hasBillingMode });
 
-    if (csvLines.map((line) => line[headers[key]]).some((e) => e === undefined)) {
-      throw new FileValidationError('CSV_DATA_REQUIRED');
-    }
+  _verifyNoHeaderIsMissing({ csvLines, expectedHeaders });
+  _verifyNoValueIsMissing({ csvLines, expectedHeaders });
+}
+
+function _getExpectedHeaders({ headers, hasBillingMode }) {
+  if (hasBillingMode) {
+    return Object.values(headers);
+  }
+
+  const billingModeHeaders = [headers.billingMode, headers.prepaymentCode];
+  return Object.values(headers).filter((header) => !billingModeHeaders.includes(header));
+}
+
+function _verifyNoHeaderIsMissing({ csvLines, expectedHeaders }) {
+  const [firstCsvLine = {}] = csvLines;
+  const missingHeaders = expectedHeaders.filter((header) => !(header in firstCsvLine));
+
+  if (missingHeaders.length > 0) {
+    throw new FileValidationError('CSV_HEADERS_MISSING', { missingHeaders });
+  }
+}
+
+function _verifyNoValueIsMissing({ csvLines, expectedHeaders }) {
+  const hasMissingValue = csvLines.some((line) => expectedHeaders.some((header) => line[header] === undefined));
+
+  if (hasMissingValue) {
+    throw new FileValidationError('CSV_DATA_REQUIRED');
   }
 }
 

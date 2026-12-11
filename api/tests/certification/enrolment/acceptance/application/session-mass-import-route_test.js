@@ -150,7 +150,10 @@ describe('Acceptance | Controller | Session | session-mass-import-route', functi
 
           // then
           expect(response.statusCode).to.equal(422);
-          expect(response.result.errors[0].code).to.equal('CSV_DATA_REQUIRED');
+          expect(response.result.errors[0].code).to.equal('CSV_HEADERS_MISSING');
+          expect(response.result.errors[0].meta).to.deep.equal({
+            missingHeaders: ['* Pays de naissance', 'Accessibilité'],
+          });
         });
       });
     });

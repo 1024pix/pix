@@ -664,6 +664,51 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
               });
             });
 
+            module('when some headers are missing', function () {
+              test('it should display an error message with the missing headers', async function (assert) {
+                //given
+                const blob = new Blob(['foo']);
+                const file = new File([blob], 'fichier.csv', { type: 'text/csv' });
+                this.server.post(
+                  '/certification-centers/:id/sessions/validate-for-mass-import',
+                  () =>
+                    new Response(
+                      422,
+                      { some: 'header' },
+                      {
+                        errors: [
+                          {
+                            code: 'CSV_HEADERS_MISSING',
+                            meta: { missingHeaders: ['* Pays de naissance', 'Accessibilité'] },
+                          },
+                        ],
+                      },
+                    ),
+                );
+
+                // when
+                const screen = await visit('/sessions/import');
+                const input = await screen.findByLabelText(
+                  t('pages.sessions.import.step-one.actions.session-import-upload.extra-information'),
+                );
+                await triggerEvent(input, 'change', { files: [file] });
+                const importButton = screen.getByRole('button', { name: t('common.actions.continue') });
+                await click(importButton);
+                await settled();
+
+                // then
+                assert
+                  .dom(
+                    screen.getByText(
+                      t('pages.sessions.import.step-one.errors.CSV_HEADERS_MISSING', {
+                        missingHeaders: '* Pays de naissance, Accessibilité',
+                      }),
+                    ),
+                  )
+                  .exists();
+              });
+            });
+
             module('when sessions validation fails', function () {
               module('when cancelling the import', function () {
                 test('it should remove the error message', async function (assert) {

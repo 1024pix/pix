@@ -22,7 +22,9 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
 
         // then
         expect(error).to.be.instanceOf(FileValidationError);
-        expect(error.code).to.equal('CSV_DATA_REQUIRED');
+        expect(error.code).to.equal('CSV_HEADERS_MISSING');
+        expect(error.meta.missingHeaders).to.include('* Nom de la salle');
+        expect(error.meta.missingHeaders).not.to.include('* Nom du site');
       });
 
       context('when billing mode header is missing', function () {
@@ -60,7 +62,14 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
 
             // then
             expect(error).to.be.instanceOf(FileValidationError);
-            expect(error.code).to.equal('CSV_DATA_REQUIRED');
+            expect(error.code).to.equal('CSV_HEADERS_MISSING');
+            expect(error.meta).to.deep.equal({
+              missingHeaders: [
+                '* Tarification part Pix (Gratuite, Prépayée ou Payante)',
+                'Code de prépaiement (si Tarification part Pix Prépayée)',
+                'Accessibilité',
+              ],
+            });
           });
         });
 
@@ -87,6 +96,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
                 'E-mail de convocation': '',
                 'Identifiant externe': '',
                 'Temps majoré ? (exemple format: 33%)': '',
+                'Accessibilité': '',
               },
             ];
 
@@ -1035,6 +1045,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
             '* Tarification part Pix (Gratuite, Prépayée ou Payante)': 'Gratuite',
             'Code de prépaiement (si Tarification part Pix Prépayée)': '',
             "Pix certif complementaire ('oui' ou laisser vide)": '',
+            'Accessibilité': '',
           },
           {
             'Numéro de session préexistante': '',
@@ -1059,6 +1070,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
             '* Tarification part Pix (Gratuite, Prépayée ou Payante)': 'Gratuite',
             'Code de prépaiement (si Tarification part Pix Prépayée)': '',
             "Pix certif complementaire ('oui' ou laisser vide)": '',
+            'Accessibilité': '',
           },
         ];
 
