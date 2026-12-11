@@ -87,7 +87,6 @@ import { buildComplementaryCertificationHabilitation } from './build-complementa
 import { buildComplementaryCertificationTargetProfileHistory } from './build-complementary-certification-target-profile-history-for-admin.js';
 import { buildCountry } from './build-country.js';
 import { buildCourse } from './build-course.js';
-import { buildCpfCertificationResult } from './build-cpf-certification-result.js';
 import { buildCreditsLotBalance } from './build-credits-lot-balance.js';
 import * as buildDataProtectionOfficer from './build-data-protection-officer.js';
 import { buildFeedback } from './build-feedback.js';
@@ -480,7 +479,6 @@ export {
   buildComplementaryCertificationTargetProfileHistory,
   buildCountry,
   buildCourse,
-  buildCpfCertificationResult,
   buildCreditsLotBalance,
   buildDataProtectionOfficer,
   buildFeedback,

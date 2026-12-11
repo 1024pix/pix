@@ -6,18 +6,21 @@ import { JobGroup, JobTeam } from '../../../../../src/shared/application/jobs/jo
 import { getCorrelationInfo } from '../../../../../src/shared/infrastructure/execution-context-manager.js';
 import { JobExpireIn } from '../../../../../src/shared/infrastructure/jobs/default-config.js';
 import { JobClient } from '../../../../../src/shared/infrastructure/jobs/JobClient.js';
-import { TestCpfExportSenderJobController } from './test-cpf-export-sender-job-controller.js';
 import { TestEvent } from './test-event.js';
 import { TestPlainJobController } from './test-plain-job-controller.js';
 import { TestScheduleComputeOrganizationLearnersCertificabilityJobController } from './test-schedule-compute-organization-learners-certificability-job-controller.js';
 import { TestToDeleteEventHandler } from './test-to-delete.event-handler.js';
 import { TestToRegisterEventHandler } from './test-to-register.event-handler.js';
 import { TestToggleableJobController } from './test-toggleable-job-controller.js';
+import {
+  TestToggleableScheduleJobController,
+  testToggleableScheduleJobSettings,
+} from './test-toggleable-schedule-job-controller.js';
 
 const jobControllers = [
   TestPlainJobController,
   TestToggleableJobController,
-  TestCpfExportSenderJobController,
+  TestToggleableScheduleJobController,
   TestScheduleComputeOrganizationLearnersCertificabilityJobController,
   TestToDeleteEventHandler,
   TestToRegisterEventHandler,
@@ -396,8 +399,8 @@ describe('Unit | JobClient', function () {
           //given
           const pgBossStub = new FakePgBoss();
           sinon.stub(pgBossStub, 'unschedule');
-          sinon.stub(config.cpf.sendEmailJob, 'cron').value('0 21 * * *');
-          sinon.stub(config.pgBoss, 'exportSenderJobEnabled').value(false);
+          sinon.stub(testToggleableScheduleJobSettings, 'cron').value('0 21 * * *');
+          sinon.stub(testToggleableScheduleJobSettings, 'isEnabled').value(false);
 
           // when
           const jobClient = new JobClient();
@@ -412,7 +415,7 @@ describe('Unit | JobClient', function () {
           );
 
           // then
-          expect(pgBossStub.unschedule).to.have.been.calledWith('Test.CpfExportSenderJob');
+          expect(pgBossStub.unschedule).to.have.been.calledWith('Test.ToggleableScheduleJob');
         });
 
         it('unschedule the job even when its cron is not set', async function () {
@@ -420,7 +423,8 @@ describe('Unit | JobClient', function () {
           const pgBossStub = new FakePgBoss();
           sinon.stub(pgBossStub, 'unschedule');
           sinon.stub(pgBossStub, 'schedule');
-          sinon.stub(config.cpf.sendEmailJob, 'cron').value(undefined);
+          sinon.stub(testToggleableScheduleJobSettings, 'cron').value(undefined);
+          sinon.stub(testToggleableScheduleJobSettings, 'isEnabled').value(false);
 
           // when
           const jobClient = new JobClient();
@@ -435,8 +439,8 @@ describe('Unit | JobClient', function () {
           );
 
           // then
-          expect(pgBossStub.unschedule).to.have.been.calledWith('Test.CpfExportSenderJob');
-          expect(pgBossStub.schedule).to.not.have.been.calledWith('Test.CpfExportSenderJob');
+          expect(pgBossStub.unschedule).to.have.been.calledWith('Test.ToggleableScheduleJob');
+          expect(pgBossStub.schedule).to.not.have.been.calledWith('Test.ToggleableScheduleJob');
         });
       });
 
