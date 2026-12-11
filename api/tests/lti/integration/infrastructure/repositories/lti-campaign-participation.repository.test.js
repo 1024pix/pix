@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 
 import { CampaignParticipationResult } from '../../../../../src/lti/domain/models/CampaignParticipationResult.js';
+import { LtiCampaignParticipation } from '../../../../../src/lti/domain/models/LtiCampaignParticipation.js';
 import { repositories } from '../../../../../src/lti/infrastructure/repositories/index.js';
 import {
   CampaignParticipationStatuses,
@@ -175,104 +176,174 @@ describe('Integration | LTI | Infrastructure | Repository | lti-campaign-partici
   });
 
   describe('#save', function () {
-    let clientId, campaignId;
+    let clientId, campaignId, campaignParticipationId;
 
     beforeEach(async function () {
       const platform = databaseBuilder.factory.buildLtiPlatform();
       clientId = databaseBuilder.factory.buildLtiPlatformRegistration({ platformId: platform.id }).clientId;
       campaignId = databaseBuilder.factory.buildCampaign().id;
+      campaignParticipationId = databaseBuilder.factory.buildCampaignParticipation({ campaignId }).id;
       await databaseBuilder.commit();
     });
 
     it('inserts an LTI campaign participation', async function () {
-      // when
-      await repositories.ltiCampaignParticipationRepository.save({
+      // given
+      const ltiCampaignParticipation = new LtiCampaignParticipation({
         clientId,
         platformUserSub: '1234',
-        lineItemContainerUrl: 'https://moodle.example.net/mod/lti/services.php/2/lineitems?type_id=3',
         campaignId,
+        campaignParticipationId,
+        assignmentAndGradeService: {
+          scope: [
+            'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem.readonly',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/score',
+          ],
+          lineitems: 'https://moodle.example.net/mod/lti/services.php/2/lineitems?type_id=2',
+        },
+        resourceLink: {
+          title: "Campagne d'évaluation SCO",
+          description: 'Pix (Niv1 ~ 5)',
+          id: '3',
+        },
       });
+
+      // when
+      await repositories.ltiCampaignParticipationRepository.save(ltiCampaignParticipation);
 
       // then
       const rows = await knex('lti_campaign_participations').select(
         'clientId',
         'platformUserSub',
-        'lineItemContainerUrl',
-        'campaignId',
+        'campaignParticipationId',
+        'assignmentAndGradeService',
+        'resourceLink',
       );
       expect(rows).to.deep.equal([
         {
           clientId,
           platformUserSub: '1234',
-          lineItemContainerUrl: 'https://moodle.example.net/mod/lti/services.php/2/lineitems?type_id=3',
-          campaignId,
+          campaignParticipationId,
+          assignmentAndGradeService: {
+            scope: [
+              'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem',
+              'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem.readonly',
+              'https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly',
+              'https://purl.imsglobal.org/spec/lti-ags/scope/score',
+            ],
+            lineitems: 'https://moodle.example.net/mod/lti/services.php/2/lineitems?type_id=2',
+          },
+          resourceLink: {
+            title: "Campagne d'évaluation SCO",
+            description: 'Pix (Niv1 ~ 5)',
+            id: '3',
+          },
         },
       ]);
     });
 
-    describe('when the participation already exists', function () {
-      it('does nothing', async function () {
+    describe('when participation already exists', function () {
+      it('updates assignmentGradeService and resourceLink', async function () {
         // given
-        const existingParticipation = databaseBuilder.factory.buildLtiCampaignParticipation({ clientId, campaignId });
-        await databaseBuilder.commit();
-
-        // when
-        await repositories.ltiCampaignParticipationRepository.save({
-          clientId: existingParticipation.clientId,
-          platformUserSub: existingParticipation.platformUserSub,
-          lineItemContainerUrl: existingParticipation.lineItemContainerUrl,
-          campaignId: existingParticipation.campaignId,
-        });
-
-        // then
-        const rows = await knex('lti_campaign_participations');
-        expect(rows).to.deep.equal([existingParticipation]);
-      });
-    });
-
-    describe('when the user participates to another campaign in the same course', function () {
-      it('inserts another LTI campaign participation', async function () {
-        // given
-        const otherCampaignId = databaseBuilder.factory.buildCampaign().id;
-        const participation = {
+        const existingParticipation = databaseBuilder.factory.buildLtiCampaignParticipation({
           clientId,
-          platformUserSub: '1234',
-          lineItemContainerUrl: 'https://moodle.example.net/mod/lti/services.php/2/lineitems?type_id=3',
-        };
-        databaseBuilder.factory.buildLtiCampaignParticipation({ ...participation, campaignId });
+          campaignParticipationId,
+          assignmentAndGradeService: {
+            scope: [
+              'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem',
+              'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem.readonly',
+              'https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly',
+              'https://purl.imsglobal.org/spec/lti-ags/scope/score',
+            ],
+            lineitems: 'https://moodle.example.net/mod/lti/services.php/2/lineitems?type_id=2',
+          },
+          resourceLink: {
+            title: "Campagne d'évaluation SCO",
+            description: 'Pix (Niv1 ~ 5)',
+            id: '3',
+          },
+        });
         await databaseBuilder.commit();
 
+        const ltiCampaignParticipation = new LtiCampaignParticipation({
+          ...existingParticipation,
+          campaignId,
+          assignmentAndGradeService: {
+            scope: [
+              'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem',
+              'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem.readonly',
+              'https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly',
+              'https://purl.imsglobal.org/spec/lti-ags/scope/score',
+            ],
+            lineitems: 'https://moodle.example.net/mod/lti/services.php/3/lineitems?type_id=2',
+          },
+          resourceLink: {
+            title: "Campagne d'évaluation SUP",
+            description: 'Pix (Niv2 ~ 3)',
+            id: '4',
+          },
+        });
+
         // when
-        await repositories.ltiCampaignParticipationRepository.save({ ...participation, campaignId: otherCampaignId });
+        await repositories.ltiCampaignParticipationRepository.save(ltiCampaignParticipation);
 
         // then
-        const campaignIds = await knex('lti_campaign_participations').pluck('campaignId');
-        expect(campaignIds).to.have.members([campaignId, otherCampaignId]);
+        const rows = await knex('lti_campaign_participations').select(
+          'clientId',
+          'platformUserSub',
+          'campaignParticipationId',
+          'assignmentAndGradeService',
+          'resourceLink',
+        );
+        expect(rows).to.deep.equal([
+          {
+            clientId,
+            platformUserSub: existingParticipation.platformUserSub,
+            campaignParticipationId,
+            assignmentAndGradeService: {
+              scope: [
+                'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem',
+                'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem.readonly',
+                'https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly',
+                'https://purl.imsglobal.org/spec/lti-ags/scope/score',
+              ],
+              lineitems: 'https://moodle.example.net/mod/lti/services.php/3/lineitems?type_id=2',
+            },
+            resourceLink: {
+              title: "Campagne d'évaluation SUP",
+              description: 'Pix (Niv2 ~ 3)',
+              id: '4',
+            },
+          },
+        ]);
+        const [updatedAt] = await knex('lti_campaign_participations').pluck('updatedAt');
+        expect(updatedAt).to.be.greaterThan(existingParticipation.updatedAt);
       });
     });
 
-    describe('when the user participates to the same campaign in two different courses', function () {
-      it('inserts another LTI campaign participation', async function () {
+    describe('when participation is not the same', function () {
+      it('updates assignmentGradeService and resourceLink', async function () {
         // given
-        const participation = { clientId, platformUserSub: '1234', campaignId };
-        databaseBuilder.factory.buildLtiCampaignParticipation({
-          ...participation,
-          lineItemContainerUrl: 'https://moodle.example.net/mod/lti/services.php/2/lineitems?type_id=3',
+        const existingParticipation = databaseBuilder.factory.buildLtiCampaignParticipation({
+          clientId,
+          campaignParticipationId,
         });
+        const otherCampaignParticipationId = databaseBuilder.factory.buildCampaignParticipation({ campaignId }).id;
         await databaseBuilder.commit();
 
-        // when
-        await repositories.ltiCampaignParticipationRepository.save({
-          ...participation,
-          lineItemContainerUrl: 'https://moodle.example.net/mod/lti/services.php/5/lineitems?type_id=3',
+        const ltiCampaignParticipation = new LtiCampaignParticipation({
+          ...existingParticipation,
+          campaignParticipationId: otherCampaignParticipationId,
+          campaignId,
         });
 
+        // when
+        await repositories.ltiCampaignParticipationRepository.save(ltiCampaignParticipation);
+
         // then
-        const lineItemContainerUrls = await knex('lti_campaign_participations').pluck('lineItemContainerUrl');
-        expect(lineItemContainerUrls).to.have.members([
-          'https://moodle.example.net/mod/lti/services.php/2/lineitems?type_id=3',
-          'https://moodle.example.net/mod/lti/services.php/5/lineitems?type_id=3',
-        ]);
+        const { count } = await knex('lti_campaign_participations').count().first();
+        expect(count).to.equal(2);
       });
     });
   });

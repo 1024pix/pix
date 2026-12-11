@@ -1,5 +1,6 @@
 import { DomainTransaction } from '../../../shared/domain/DomainTransaction.js';
 import { CampaignParticipationResult } from '../../domain/models/CampaignParticipationResult.js';
+
 /**
  * @typedef {typeof import('../../../prescription/campaign-participation/application/api/campaign-participations-api.js')} CampaignParticipationApi
  */
@@ -32,20 +33,19 @@ export const ltiCampaignParticipationRepository = {
   },
 
   /**
-   * Idempotent: does nothing when a row already exists for the same clientId, platformUserSub, lineItemContainerUrl and campaignId.
-   *
-   * @param {object} args
-   * @param {string} args.clientId
-   * @param {string} args.platformUserSub
-   * @param {string} args.lineItemContainerUrl
-   * @param {number} args.campaignId
+   * @param {import('../../domain/models/LtiCampaignParticipation.js').LtiCampaignParticipation} args
    * @returns {Promise<void>}
    */
-  async save({ clientId, platformUserSub, lineItemContainerUrl, campaignId }) {
+  async save({ clientId, platformUserSub, campaignParticipationId, assignmentAndGradeService, resourceLink }) {
     const knexConn = DomainTransaction.getConnection();
-    await knexConn(TABLE_NAME)
-      .insert({ clientId, platformUserSub, lineItemContainerUrl, campaignId })
-      .onConflict(['clientId', 'platformUserSub', 'lineItemContainerUrl', 'campaignId'])
-      .ignore();
+    await knexConn
+      .insert({ clientId, platformUserSub, campaignParticipationId, assignmentAndGradeService, resourceLink })
+      .into(TABLE_NAME)
+      .onConflict(['clientId', 'platformUserSub', 'campaignParticipationId'])
+      .merge({
+        assignmentAndGradeService,
+        resourceLink,
+        updatedAt: knexConn.fn.now(),
+      });
   },
 };
