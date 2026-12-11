@@ -1,4 +1,13 @@
 export class OrganizationDTO {
+  /**
+   * @param {object} props
+   * @param {number} props.id
+   * @param {string} props.name
+   * @param {string} props.type
+   * @param {string | null} props.logoUrl
+   * @param {boolean} props.isManagingStudents
+   * @param {string | null} props.identityProviderForCampaigns
+   */
   constructor({ id, name, type, logoUrl, isManagingStudents, identityProviderForCampaigns }) {
     this.id = id;
     this.name = name;

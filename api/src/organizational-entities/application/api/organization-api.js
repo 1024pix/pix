@@ -5,14 +5,7 @@ import { OrganizationDTO } from './OrganizationDTO.js';
  */
 
 /**
- * @typedef OrganizationDTO
- * @type {object}
- * @property {number} id
- * @property {string} name
- * @property {string} type
- * @property {string} logoUrl
- * @property {boolean} isManagingStudents
- * @property {string} identityProvider
+ * @typedef {typeof import('./organization-api.js')} OrganizationApi
  */
 
 /**
@@ -32,4 +25,16 @@ import { OrganizationDTO } from './OrganizationDTO.js';
  */
 export const getOrganization = async (id) => {
   return new OrganizationDTO(await usecases.getOrganizationById({ id }));
+};
+
+/**
+ * @function
+ * @name findOrganizationsByExternalIds
+ *
+ * @param {string[]} externalIds
+ * @returns {Promise<OrganizationDTO[]>}
+ */
+export const findOrganizationsByExternalIds = async (externalIds) => {
+  const organizations = await usecases.findActiveOrganizationsByExternalIds({ externalIds });
+  return organizations.map((organization) => new OrganizationDTO(organization));
 };

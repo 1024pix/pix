@@ -30,9 +30,9 @@ describe('Unit | LTI | Domain | Model | LtiPlatformRegistration', function () {
       });
 
       // when
-      const result1 = ltiPlatformRegistration.hasAccessToOrganization({ id: 123 });
-      const result2 = ltiPlatformRegistration.hasAccessToOrganization({ id: 456 });
-      const result3 = ltiPlatformRegistration.hasAccessToOrganization({ id: 789 });
+      const result1 = ltiPlatformRegistration.hasAccessToOrganization(123);
+      const result2 = ltiPlatformRegistration.hasAccessToOrganization(456);
+      const result3 = ltiPlatformRegistration.hasAccessToOrganization(789);
 
       // then
       expect(result1).to.be.true;
