@@ -54,6 +54,7 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | early-sto
 
       expect(features).to.deep.equal({
         cellKey: 'capacity=-4_initialCapacity=-3',
+        settingKey: 'initialCapacity=-3_variationPercent=null',
         capacity: -4,
         passationIndex: 7,
         stopSteps: [3, null],
