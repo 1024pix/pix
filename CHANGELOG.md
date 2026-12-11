@@ -1,5 +1,32 @@
 # Pix Changelog
 
+# [5.563.0](https://github.com/1024pix/pix/compare/v5.562.0...v5.563.0) (2026-12-11)
+
+### :rocket: Amélioration
+
+- [#19332](https://github.com/1024pix/pix/pull/19332) Afficher les deux indicatorCards pour les crédits (PIX-25432)
+- [#19348](https://github.com/1024pix/pix/pull/19348) Ajouter le tableau d'historique des credits (PIX-25433)
+- [#19310](https://github.com/1024pix/pix/pull/19310) Envoyer des emails de relance aux participants n'ayant pas terminé leur parcours (PIX-25450).
+- [#19334](https://github.com/1024pix/pix/pull/19334) Laisser la possibilité d'activer la feature de gestion de crédits en même temps que celle des places (PIX-25449)
+- [#19347](https://github.com/1024pix/pix/pull/19347) Ne pas bloquer un participant dont l'organisation a encore des places actives (PIX-25452)
+
+### :building_construction: Tech
+
+- [#19349](https://github.com/1024pix/pix/pull/19349) Corriger des tests sur le bloc définition (PIX-25521).
+- [#19345](https://github.com/1024pix/pix/pull/19345) Optimisation de la configuration de PGBoss
+
+### :arrow_up: Montée de version
+
+- [#19340](https://github.com/1024pix/pix/pull/19340) Update dependency @1024pix/stylelint-config to v7.0.2 (orga,mon-pix,junior,certif,admin)
+- [#19354](https://github.com/1024pix/pix/pull/19354) Update dependency @1024pix/stylelint-config to v7.0.3 (orga,mon-pix,junior,certif,admin)
+- [#19352](https://github.com/1024pix/pix/pull/19352) Update dependency @embroider/core to v4.6.11 (orga,mon-pix,junior,certif,admin)
+- [#19357](https://github.com/1024pix/pix/pull/19357) Update dependency eslint-plugin-import-x to v4.19.0 (certif,audit-logger)
+- [#19343](https://github.com/1024pix/pix/pull/19343) Update dependency hyparquet-writer to v0.18.3 (api)
+- [#19353](https://github.com/1024pix/pix/pull/19353) Update dependency knip to v6.51.0 (api)
+- [#19356](https://github.com/1024pix/pix/pull/19356) Update dependency knip to v6.51.1 (api)
+- [#19355](https://github.com/1024pix/pix/pull/19355) Update dependency pg-boss to v12.41.0 (api)
+- [#19344](https://github.com/1024pix/pix/pull/19344) Update dependency prettier to v3.10.2 (root,orga,mon-pix,junior,certif,audit-logger,admin)
+
 # [5.562.0](https://github.com/1024pix/pix/compare/v5.561.0...v5.562.0) (2026-12-10)
 
 ### :rocket: Amélioration
