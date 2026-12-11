@@ -141,9 +141,9 @@ export function summarizeImposedPositionsCell({ passationFeatures, referencePass
  * Decision for one target profile (analysis plan of family 2, section 4, decided on 2026-12-11): acceptable when every
  * cell passes on the validity range of family 1 for the same setting; the failures outside that range are listed,
  * out of the verdict (the reference itself does not hold there). Without a range in family 1, not acceptable.
- * @param {object[]} cellsOfProfile - results of `summarizeImposedPositionsCell` for one profile
+ * @param {object[]} cellsOfProfile - results of `summarizeImposedPositionsCell` for one profile and one setting
  * @param {[number, number]|null} referenceRange - validity range of family 1 for the setting of the profile cells
- * @returns {{ targetProfileId: string, acceptable: boolean, heldRange: [number, number]|null, referenceRange: [number, number]|null, failures: { capacity: number, failedHypotheses: string[], insideReferenceRange: boolean }[] }}
+ * @returns {{ targetProfileId: string, setting: { initialCapacity: number, variationPercent: number }, acceptable: boolean, heldRange: [number, number]|null, referenceRange: [number, number]|null, failures: { capacity: number, failedHypotheses: string[], insideReferenceRange: boolean }[] }}
  */
 export function summarizeTargetProfileCells(cellsOfProfile, referenceRange) {
   const isInsideReferenceRange = (capacity) =>
@@ -158,6 +158,10 @@ export function summarizeTargetProfileCells(cellsOfProfile, referenceRange) {
     }));
   return {
     targetProfileId: cellsOfProfile[0].cell.targetProfileId,
+    setting: {
+      initialCapacity: cellsOfProfile[0].cell.initialCapacity,
+      variationPercent: cellsOfProfile[0].cell.variationPercent,
+    },
     acceptable: referenceRange !== null && failures.every(({ insideReferenceRange }) => !insideReferenceRange),
     heldRange: findHeldCapacityRange(cellsOfProfile),
     referenceRange,

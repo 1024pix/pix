@@ -1,4 +1,4 @@
-import { toPageConfiguration } from './results-page.js';
+import { formatNumber, toPageConfiguration } from './results-page.js';
 
 function escapeHtml(text) {
   return String(text)
@@ -16,6 +16,15 @@ function renderTable(headers, rows) {
 
 function renderReading(items) {
   return `<ul class="reading">${items.map((item) => `<li>${item}</li>`).join('')}</ul>`;
+}
+
+/**
+ * Setting of a cell or a decision, in plain words: `départ -3, variationPercent 0,5`.
+ * @param {{ initialCapacity: number, variationPercent: number }} setting
+ * @returns {string}
+ */
+export function formatSetting({ initialCapacity, variationPercent }) {
+  return `départ ${formatNumber(initialCapacity)}, variationPercent ${formatNumber(variationPercent)}`;
 }
 
 /**

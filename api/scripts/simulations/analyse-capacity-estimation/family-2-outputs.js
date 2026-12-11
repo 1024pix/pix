@@ -3,6 +3,7 @@ import { buildCellsToComplete } from './decisions.js';
 import { renderFamily2ResultsHtml } from './family-2-results-html.js';
 import { summarizeTargetProfileCells } from './imposed-positions-statistics.js';
 import { toReferenceCellKey } from './pairing.js';
+import { findReferenceValidityRange } from './reference-passations.js';
 import { ANALYSIS_STAGE } from './stage-outputs.js';
 import { round } from './statistics.js';
 import { FAMILY_2_RULES_VERSION } from './thresholds.js';
@@ -85,6 +86,21 @@ export function buildReferenceCellsToComplete({ cellStatistics, referenceCountsB
   };
 }
 
+function compareSettings(first, second) {
+  return first.initialCapacity - second.initialCapacity || first.variationPercent - second.variationPercent;
+}
+
+/**
+ * Cells of one profile grouped by setting (start, `variationPercent`), settings in increasing order: each group is
+ * judged on the validity range of family 1 for its own setting.
+ * @param {object[]} cellsOfProfile - cells of one target profile
+ * @returns {object[][]}
+ */
+export function groupCellsBySetting(cellsOfProfile) {
+  const cellsBySettingKey = Map.groupBy(cellsOfProfile, ({ cell }) => `${cell.initialCapacity}|${cell.variationPercent}`);
+  return [...cellsBySettingKey.values()].toSorted((first, second) => compareSettings(first[0].cell, second[0].cell));
+}
+
 /**
  * Content of `resultats.json` of the family 2 final analysis (analysis plan of family 2, section 6).
  * @param {object} params
@@ -94,10 +110,10 @@ export function buildReferenceCellsToComplete({ cellStatistics, referenceCountsB
  * @param {object} params.configuration - see `buildSimulationConfiguration`
  * @param {object} params.thresholds
  * @param {object[]} params.cellStatistics - exact statistics, rounded here for the file
- * @param {[number, number]|null} params.referenceRange - validity range of family 1 for the same setting
- * @returns {object}
+ * @param {{ settings?: object[] }} params.referenceResults - `resultats.json` of family 1: validity range of each setting
+ * @returns {object} one decision per profile and setting in `profiles`
  */
-export function buildFamily2Results({ manifest, runs, plan, configuration, thresholds, cellStatistics, referenceRange }) {
+export function buildFamily2Results({ manifest, runs, plan, configuration, thresholds, cellStatistics, referenceResults }) {
   const cellsByProfileId = Map.groupBy(cellStatistics, (cell) => cell.cell.targetProfileId);
   return {
     analysisId: manifest.analysisId,
@@ -114,10 +130,15 @@ export function buildFamily2Results({ manifest, runs, plan, configuration, thres
     positions: configuration.fixed.questionNumberToPickFromSkillList ?? [],
     profiles: plan.targetProfiles
       .filter(({ id }) => cellsByProfileId.has(id))
-      .map(({ id, skillIds }) => ({
-        ...summarizeTargetProfileCells(cellsByProfileId.get(id), referenceRange),
-        numberOfSkills: skillIds.length,
-      })),
+      .flatMap(({ id, skillIds }) =>
+        groupCellsBySetting(cellsByProfileId.get(id)).map((cellsOfSetting) => ({
+          ...summarizeTargetProfileCells(
+            cellsOfSetting,
+            findReferenceValidityRange({ referenceResults, setting: cellsOfSetting[0].cell }),
+          ),
+          numberOfSkills: skillIds.length,
+        })),
+      ),
     cells: cellStatistics.map(roundImposedPositionsCell),
   };
 }
@@ -137,7 +158,7 @@ export function buildFamily2Results({ manifest, runs, plan, configuration, thres
  * @param {object[]} params.cellStatistics - see `summarizeImposedPositionsCell`
  * @param {Map<string, number>} params.referenceCountsByCellKey
  * @param {number} params.referenceTargetCount
- * @param {[number, number]|null} params.referenceRange - validity range of family 1 for the same setting
+ * @param {{ settings?: object[] }} params.referenceResults - `resultats.json` of family 1
  * @param {object} params.thresholds
  * @param {string} params.generatedAt
  * @returns {{ files: { key: string, value: object }[], pages: { key: string, html: string }[], summary: object }}
@@ -152,7 +173,7 @@ export function buildFamily2StageOutputs({
   cellStatistics,
   referenceCountsByCellKey,
   referenceTargetCount,
-  referenceRange,
+  referenceResults,
   thresholds,
   generatedAt,
 }) {
@@ -188,17 +209,26 @@ export function buildFamily2StageOutputs({
     };
   }
 
-  const results = buildFamily2Results({ manifest, runs, plan, configuration, thresholds, cellStatistics, referenceRange });
+  const results = buildFamily2Results({
+    manifest,
+    runs,
+    plan,
+    configuration,
+    thresholds,
+    cellStatistics,
+    referenceResults,
+  });
   return {
     files: [checksFile, { key: analysisKeys.results, value: results }],
     pages: [{ key: analysisKeys.resultsPage, html: renderFamily2ResultsHtml({ results, preliminaryChecks: checks, generatedAt }) }],
     summary: {
       ...commonSummary,
-      profiles: results.profiles.map(({ targetProfileId, acceptable, heldRange, referenceRange: profileReferenceRange }) => ({
+      profiles: results.profiles.map(({ targetProfileId, setting, acceptable, heldRange, referenceRange }) => ({
         targetProfileId,
+        setting,
         acceptable,
         heldRange,
-        referenceRange: profileReferenceRange,
+        referenceRange,
       })),
     },
   };

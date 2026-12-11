@@ -107,7 +107,11 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-2-
     expect(results.cells).to.have.lengthOf(2);
     expect(results.cells[0].servedByPosition.map(({ reached }) => reached)).to.deep.equal([4, 4, 4, 4]);
     expect(results.profiles).to.have.lengthOf(1);
-    expect(results.profiles[0]).to.deep.include({ targetProfileId: 'profil-1', numberOfSkills: 32 });
+    expect(results.profiles[0]).to.deep.include({
+      targetProfileId: 'profil-1',
+      setting: { initialCapacity: -3, variationPercent: 0.5 },
+      numberOfSkills: 32,
+    });
     const family1Results = await storage.readJson({ key: buildAnalysisKeys(family1Analysis.analysisId).results });
     expect(results.profiles[0].referenceRange).to.deep.equal(family1Results.settings[0].heldRange);
     expect(await storage.readText({ key: analysisKeys.resultsPage })).to.contain('Famille 2');

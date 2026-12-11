@@ -8,6 +8,7 @@ import {
   renderFamily2ResultsHtml,
   summarizeFamily2Run,
 } from '../../../../../scripts/simulations/analyse-capacity-estimation/family-2-results-html.js';
+import { formatSetting } from '../../../../../scripts/simulations/analyse-capacity-estimation/simulation-parameters-html.js';
 import {
   FAMILY_2_RULES_VERSION,
   FAMILY_2_THRESHOLDS,
@@ -213,6 +214,38 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-2-
         'Sur toute la grille : 2 cellule(s) en échec.',
         'Plage tenue : aucune, la cellule θ = 0 échoue.',
       ]);
+    });
+
+    it('names the setting of the decision when there is one', function () {
+      const decision = describeProfileDecision({ ...profile, setting: { initialCapacity: 0, variationPercent: 0.5 } });
+
+      expect(decision.text).to.equal(
+        '<strong>profil-1</strong> (153 acquis), départ 0, variationPercent 0,5 : <span class="ok">acceptable</span>',
+      );
+    });
+  });
+
+  describe('#formatSetting', function () {
+    it('gives the start and the variationPercent of a setting', function () {
+      expect(formatSetting({ initialCapacity: -3, variationPercent: 0.5 })).to.equal('départ -3, variationPercent 0,5');
+    });
+  });
+
+  describe('#buildFamily2ChartSpecs', function () {
+    it('gives each profile and setting its own series, so that the curves of the starts do not merge', function () {
+      const chartSpecs = buildFamily2ChartSpecs({
+        thresholds: FAMILY_2_THRESHOLDS,
+        cells: [-3, 0, 3].map((initialCapacity) => buildCellStatistics({ capacity: 0, initialCapacity })),
+      });
+
+      const costChart = chartSpecs.find(({ id }) => id === 'chart-cost');
+      const servedChart = chartSpecs.find(({ id }) => id === 'chart-served');
+      expect(costChart.spec.data.values.map(({ series }) => series)).to.deep.equal([
+        '<profil>, départ -3, variationPercent 0,5',
+        '<profil>, départ 0, variationPercent 0,5',
+        '<profil>, départ 3, variationPercent 0,5',
+      ]);
+      expect(servedChart.spec.layer[1].encoding.strokeDash.field).to.equal('setting');
     });
   });
 });

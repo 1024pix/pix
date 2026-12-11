@@ -1,12 +1,18 @@
 /**
  * Statistics of a family 2 cell, as `summarizeImposedPositionsCell` rounds them, for the tests of the outputs and the page.
- * @param {{ capacity: number, undecided?: boolean, unpairedIndexes?: number[], seedMismatchIndexes?: number[] }} params
+ * @param {{ capacity: number, initialCapacity?: number, undecided?: boolean, unpairedIndexes?: number[], seedMismatchIndexes?: number[] }} params
  * @returns {object}
  */
-export function buildFamily2CellStatistics({ capacity, undecided = false, unpairedIndexes = [], seedMismatchIndexes = [] }) {
+export function buildFamily2CellStatistics({
+  capacity,
+  initialCapacity = -3,
+  undecided = false,
+  unpairedIndexes = [],
+  seedMismatchIndexes = [],
+}) {
   return {
-    cellKey: `capacity=${capacity}_initialCapacity=-3_targetProfileId=<profil>_variationPercent=0.5`,
-    cell: { initialCapacity: -3, variationPercent: 0.5, targetProfileId: '<profil>', capacity },
+    cellKey: `capacity=${capacity}_initialCapacity=${initialCapacity}_targetProfileId=<profil>_variationPercent=0.5`,
+    cell: { initialCapacity, variationPercent: 0.5, targetProfileId: '<profil>', capacity },
     n: 4,
     servedShare: 1,
     servedByPosition: [{ position: 4, reached: 4, served: 4, servedShare: 1 }],
