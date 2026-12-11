@@ -47,9 +47,14 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | results-p
           tuningAnalysisId: null,
           thresholds: EARLY_STOP_THRESHOLDS,
           earlyStopThreshold: EARLY_STOP_THRESHOLD,
-          retainedConfigurationKey: null,
-          validationPassed: null,
-          configurations: [buildJudgedConfiguration({ k: 3 })],
+          settings: [
+            {
+              setting: { initialCapacity: -3, variationPercent: 0.5 },
+              retainedConfigurationKey: null,
+              validationPassed: null,
+              configurations: [buildJudgedConfiguration({ k: 3 })],
+            },
+          ],
         },
         preliminaryChecks: {
           numberOfSeriesPassations: 6000,

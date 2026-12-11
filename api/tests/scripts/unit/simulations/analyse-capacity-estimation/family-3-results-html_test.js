@@ -3,15 +3,26 @@ import { expect } from 'chai';
 import {
   buildConfusionMatrix,
   buildFamily3ChartSpecs,
+  buildFamily3ChartSpecsBySetting,
+  describeSettingDecision,
   formatConfiguration,
   listEstimatedParameters,
   renderFamily3ResultsHtml,
   sortConfigurationsForReading,
+  toSettingView,
 } from '../../../../../scripts/simulations/analyse-capacity-estimation/family-3-results-html.js';
 import { EARLY_STOP_THRESHOLDS } from '../../../../../scripts/simulations/analyse-capacity-estimation/thresholds.js';
 import { buildJudgedConfiguration, EARLY_STOP_THRESHOLD } from '../helpers/family-3-fixtures.js';
 
-function buildResults({ stage = 'reglage', configurations, retainedConfigurationKey = null, validationPassed = null }) {
+const START_MINUS_3 = { initialCapacity: -3, variationPercent: 0.5 };
+const START_3 = { initialCapacity: 3, variationPercent: 0.5 };
+
+function buildSettingResults({ setting = START_MINUS_3, configurations, retainedConfigurationKey = null, validationPassed = null }) {
+  return { setting, retainedConfigurationKey, validationPassed, configurations };
+}
+
+// one start by default; `settings` for several
+function buildResults({ stage = 'reglage', settings = null, ...settingResults }) {
   return {
     analysisId: 'ana-3',
     stage,
@@ -22,10 +33,14 @@ function buildResults({ stage = 'reglage', configurations, retainedConfiguration
     tuningAnalysisId: stage === 'reglage' ? null : 'ana-3-reglage',
     thresholds: EARLY_STOP_THRESHOLDS,
     earlyStopThreshold: EARLY_STOP_THRESHOLD,
-    retainedConfigurationKey,
-    validationPassed,
-    configurations,
+    settings: settings ?? [buildSettingResults(settingResults)],
   };
+}
+
+// the results of the single start, as the charts of a start read them
+function buildSettingView(params) {
+  const results = buildResults(params);
+  return toSettingView(results, results.settings[0]);
 }
 
 const PRELIMINARY_CHECKS = {
@@ -104,7 +119,7 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
     it('draws the retained configuration in green, the others in colours without green, with explicit legends and axes', function () {
       const retained = buildJudgedConfiguration({ k: 4 });
       const specs = buildFamily3ChartSpecs(
-        buildResults({
+        buildSettingView({
           configurations: [buildJudgedConfiguration({ k: 3, passes: false }), retained, buildJudgedConfiguration({ k: 5 })],
           retainedConfigurationKey: retained.configurationKey,
         }),
@@ -130,7 +145,7 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
     });
 
     it('builds the map of the configurations and their stop curves', function () {
-      const specs = buildFamily3ChartSpecs(buildResults({ configurations: [buildJudgedConfiguration({ k: 3 })] }));
+      const specs = buildFamily3ChartSpecs(buildSettingView({ configurations: [buildJudgedConfiguration({ k: 3 })] }));
 
       expect(specs.map(({ id }) => id)).to.deep.equal(['chart-map', 'chart-curves', 'chart-gain']);
       specs.forEach(({ spec }) => expect(spec).to.include({ width: 640, height: 300 }));
@@ -147,7 +162,7 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
       });
 
       expect(html).to.contain('<dialog class="chart-dialog" id="chart-dialog">');
-      expect(html).to.match(/<div class="chart" id="chart-[a-z-]+" data-title="[^"]+"><\/div>/);
+      expect(html).to.match(/<div class="chart" id="chart-[a-z]+-1" data-title="[^"]+"><\/div>/);
       expect(html).to.contain('id="key-chart-');
       expect(html).to.contain("actions: { export: true, source: false, compiled: false, editor: false }");
       expect(html).to.contain('moveTooltipTo(chartDialog)');
@@ -204,7 +219,9 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
         generatedAt: '2026-12-11T10:00:00.000Z',
       });
 
-      expect(html).to.contain('Configuration retenue : <strong>k = 4, n_min = 6, 1 − α = 0,95</strong>');
+      expect(html).to.contain(
+        '<strong>départ -3, variationPercent 0,5</strong> : configuration retenue <strong>k = 4, n_min = 6, 1 − α = 0,95</strong>',
+      );
       expect(html).not.to.contain('Résultats à ne pas utiliser');
     });
 
@@ -257,8 +274,66 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
         generatedAt: '2026-12-11T10:00:00.000Z',
       });
 
-      expect(html).to.contain('Validation (H3.3)');
+      expect(html).to.contain('validation (H3.3) de k = 4, n_min = 6, 1 − α = 0,95 : <span class="ok">oui</span>');
       expect(html).to.contain('Séries de réglage et de validation disjointes');
+    });
+
+    it('analyses each start apart: a decision, retained values, configuration tables and charts per start', function () {
+      const retainedForMinus3 = buildJudgedConfiguration({ k: 4 });
+      const html = renderFamily3ResultsHtml({
+        results: buildResults({
+          settings: [
+            buildSettingResults({
+              setting: START_MINUS_3,
+              configurations: [buildJudgedConfiguration({ k: 3, passes: false }), retainedForMinus3],
+              retainedConfigurationKey: retainedForMinus3.configurationKey,
+            }),
+            buildSettingResults({ setting: START_3, configurations: [buildJudgedConfiguration({ k: 3, passes: false })] }),
+          ],
+        }),
+        preliminaryChecks: PRELIMINARY_CHECKS,
+        generatedAt: '2026-12-11T10:00:00.000Z',
+      });
+
+      expect(html).to.contain('<h2>Décision par départ</h2>');
+      expect(html).to.contain('<strong>départ 3, variationPercent 0,5</strong> : <span class="ko">aucune configuration ne réussit H3.1 et H3.2</span>');
+      expect(html).to.contain('<th>Retenue, départ -3, variationPercent 0,5</th><th>Retenue, départ 3, variationPercent 0,5</th>');
+      // tables of the synthesis and of every configuration, for each start
+      expect(html.match(/<h3>départ 3, variationPercent 0,5<\/h3>/g)).to.have.lengthOf(2);
+      expect(html).to.contain('id="chart-map-1"').and.to.contain('id="chart-map-2"');
+      expect(html.match(/<strong>Clés de lecture<\/strong>/g)).to.have.lengthOf(6);
+    });
+  });
+
+  describe('#buildFamily3ChartSpecsBySetting', function () {
+    it('gives each start its own charts, with unique ids and the start in the title', function () {
+      const specs = buildFamily3ChartSpecsBySetting(
+        buildResults({
+          settings: [
+            buildSettingResults({ setting: START_MINUS_3, configurations: [buildJudgedConfiguration({ k: 3 })] }),
+            buildSettingResults({ setting: START_3, configurations: [buildJudgedConfiguration({ k: 4 })] }),
+          ],
+        }),
+      );
+
+      expect(specs.map(({ id }) => id)).to.deep.equal([
+        'chart-map-1',
+        'chart-curves-1',
+        'chart-gain-1',
+        'chart-map-2',
+        'chart-curves-2',
+        'chart-gain-2',
+      ]);
+      expect(specs[3].keyId).to.equal('chart-map');
+      expect(specs[3].title).to.contain('; départ 3, variationPercent 0,5');
+    });
+  });
+
+  describe('#describeSettingDecision', function () {
+    it('says that a start without retained configuration has nothing to validate', function () {
+      expect(
+        describeSettingDecision({ stage: 'validation' }, buildSettingResults({ setting: START_3, configurations: [] })),
+      ).to.equal('<strong>départ 3, variationPercent 0,5</strong> : aucune configuration retenue au réglage, rien à valider.');
     });
   });
 });

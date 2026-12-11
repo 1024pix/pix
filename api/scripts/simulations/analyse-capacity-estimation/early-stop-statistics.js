@@ -19,11 +19,29 @@ export function expandEarlyStopGrid(earlyStopGrid) {
 }
 
 /**
+ * Setting of a cell (start, `variationPercent`): family 3 analyses and retains a configuration of R4 for each one.
+ * @param {{ initialCapacity?: number, variationPercent?: number }} cell
+ * @returns {{ initialCapacity: number|null, variationPercent: number|null }}
+ */
+export function toSettingOfCell({ initialCapacity = null, variationPercent = null }) {
+  return { initialCapacity, variationPercent };
+}
+
+/**
+ * Stable key of a setting, e.g. `initialCapacity=-3_variationPercent=0.5`.
+ * @param {{ initialCapacity: number|null, variationPercent: number|null }} setting
+ * @returns {string}
+ */
+export function toSettingKey(setting) {
+  return buildCellKey(toSettingOfCell(setting));
+}
+
+/**
  * Early stop features of one passation, kept in memory instead of the passation: for each configuration (same order),
  * the stop step, the failures spared and θ̂ at the stop minus θ̂ at the end (null without stop).
  * @param {{ cell: object, passationIndex: number, answers: object[] }} passationRecord
  * @param {{ configurations: object[], capacityThreshold: number, maximumLength: number }} context
- * @returns {{ cellKey: string, capacity: number, passationIndex: number, stopSteps: (number|null)[], sparedFailures: number[], informationLosses: (number|null)[] }}
+ * @returns {{ cellKey: string, settingKey: string, capacity: number, passationIndex: number, stopSteps: (number|null)[], sparedFailures: number[], informationLosses: (number|null)[] }}
  */
 export function toEarlyStopFeatures({ cell, passationIndex, answers }, { configurations, capacityThreshold, maximumLength }) {
   const answersForEarlyStop = toAnswersForEarlyStop(answers);
@@ -35,6 +53,7 @@ export function toEarlyStopFeatures({ cell, passationIndex, answers }, { configu
   );
   return {
     cellKey: buildCellKey(cell),
+    settingKey: toSettingKey(cell),
     capacity: cell.capacity,
     passationIndex,
     stopSteps: stops.map(({ stopStep }) => stopStep),

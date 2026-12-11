@@ -524,13 +524,13 @@ describe('Unit | Scripts | Simulations | run-campaign', function () {
       expect(ranSteps).to.deep.equal(['essai', 'reglage', 'analyse-reglage']);
       expect(tuningAnalysis).to.deep.include({ step: 'analyse-reglage', status: 'terminee' });
       expect(campaignAfterTuning.nextStep.step).to.equal(
-        tuningAnalysis.outputs.summary.retainedConfigurationKey ? 'validation' : null,
+        tuningAnalysis.outputs.summary.retainedConfigurationKeys.length > 0 ? 'validation' : null,
       );
 
       // --chainSteps from there: the validation and its analysis with a retained configuration, nothing otherwise
       const chainedSteps = await runChainedSteps({ campaignId: 'camp-3', chainSteps: true });
       expect(chainedSteps).to.deep.equal(
-        tuningAnalysis.outputs.summary.retainedConfigurationKey ? ['validation', 'analyse-validation'] : [null],
+        tuningAnalysis.outputs.summary.retainedConfigurationKeys.length > 0 ? ['validation', 'analyse-validation'] : [null],
       );
       expect(hasStepToChain((await loadCampaign({ storage, campaignId: 'camp-3' })).nextStep)).to.be.false;
     });

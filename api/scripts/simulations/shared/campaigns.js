@@ -245,14 +245,15 @@ function describeStepAfterSmokeTest(campaign, smokeTestStep) {
 }
 
 /**
- * Family 3, after the tuning analysis: the retained configuration is checked on new passations; without one,
- * the campaign ends (R4 not recommended as it is).
+ * Family 3, after the tuning analysis: the configuration retained for each start is checked on new passations;
+ * without any, the campaign ends (R4 not recommended as it is).
  * @param {object} campaign
  * @param {object} tuningAnalysisStep
  * @returns {object}
  */
 function describeStepAfterTuningAnalysis(campaign, tuningAnalysisStep) {
-  if (!tuningAnalysisStep.outputs.summary?.retainedConfigurationKey) {
+  const retainedConfigurationKeys = tuningAnalysisStep.outputs.summary?.retainedConfigurationKeys ?? [];
+  if (retainedConfigurationKeys.length === 0) {
     return {
       step: null,
       description: `Campagne terminée sans validation : aucune configuration de R4 retenue, résultats dans analyses/${tuningAnalysisStep.runId}/rapport.html`,
@@ -261,7 +262,7 @@ function describeStepAfterTuningAnalysis(campaign, tuningAnalysisStep) {
   }
   return {
     step: CAMPAIGN_STEPS.VALIDATION_SERIES,
-    description: `Série de validation : passations ${campaign.earlyStopRounds.tuningTo} à ${campaign.earlyStopRounds.validationTo} (neuves) pour ${tuningAnalysisStep.outputs.summary.retainedConfigurationKey}`,
+    description: `Série de validation : passations ${campaign.earlyStopRounds.tuningTo} à ${campaign.earlyStopRounds.validationTo} (neuves) pour ${[...new Set(retainedConfigurationKeys)].join(', ')}`,
     run: buildSimulationRun(campaign, {
       kind: CAMPAIGN_STEPS.VALIDATION_SERIES,
       from: campaign.earlyStopRounds.tuningTo,
@@ -274,7 +275,7 @@ function describeValidationAnalysis(campaign, validationStep) {
   const tuningAnalysisId = findLatestCompletedStep(campaign, [CAMPAIGN_STEPS.TUNING_ANALYSIS]).runId;
   return {
     step: CAMPAIGN_STEPS.VALIDATION_ANALYSIS,
-    description: `Analyse de validation (H3.3) : lancement ${validationStep.runId}, configuration retenue par ${tuningAnalysisId}`,
+    description: `Analyse de validation (H3.3) : lancement ${validationStep.runId}, configurations retenues par ${tuningAnalysisId}`,
     run: buildAnalysisRun('validation', [validationStep.runId], { tuningAnalysisId }),
   };
 }

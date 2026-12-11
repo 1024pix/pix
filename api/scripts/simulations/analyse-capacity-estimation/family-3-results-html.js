@@ -1,7 +1,7 @@
 import { CHART_DIALOG_HTML, CHARTS_CLIENT_SCRIPT } from './charts-client-html.js';
 import { STYLE, toEmbeddedJson, VEGA_SCRIPTS } from './results-html.js';
 import { formatNumber as formatNumberFr, formatPercent as formatPercentFr } from './results-page.js';
-import { renderRunParameterTables } from './simulation-parameters-html.js';
+import { formatSetting, renderRunParameterTables } from './simulation-parameters-html.js';
 
 const TUNING_STAGE = 'reglage';
 
@@ -145,8 +145,11 @@ export function summarizeFamily3Run({ results, preliminaryChecks }) {
     stage: results.stage,
     thetaThreshold: results.earlyStopThreshold.thetaThreshold,
     capacities: results.earlyStopThreshold.capacities,
-    numberOfConfigurations: results.configurations.length,
-    passingConfigurations: results.configurations.filter(passes).length,
+    numberOfConfigurations: Math.max(0, ...results.settings.map(({ configurations }) => configurations.length)),
+    settings: results.settings.map(({ setting, configurations }) => ({
+      setting,
+      passingConfigurations: configurations.filter(passes).length,
+    })),
     numberOfSeriesPassations: preliminaryChecks.numberOfSeriesPassations,
     numberOfBasePassations: preliminaryChecks.numberOfBasePassations,
   };
@@ -305,6 +308,34 @@ export function buildFamily3ChartSpecs({ configurations, thresholds, retainedCon
   ];
 }
 
+/**
+ * Results of one start seen as the results of the whole analysis (configurations, retained one, validation), so that
+ * the tables and charts of a start are those of a single setting.
+ * @param {object} results - `resultats.json`
+ * @param {{ setting: object, configurations: object[], retainedConfigurationKey: string|null, validationPassed: boolean|null }} settingResults
+ * @returns {object}
+ */
+export function toSettingView(results, settingResults) {
+  return { ...results, ...settingResults };
+}
+
+/**
+ * Charts of every start, one group per start: ids made unique by the rank of the start, titles naming the start.
+ * @param {object} results - `resultats.json`
+ * @returns {{ id: string, keyId: string, title: string, setting: object, spec: object }[]}
+ */
+export function buildFamily3ChartSpecsBySetting(results) {
+  return results.settings.flatMap((settingResults, settingIndex) =>
+    buildFamily3ChartSpecs(toSettingView(results, settingResults)).map(({ id, title, spec }) => ({
+      id: `${id}-${settingIndex + 1}`,
+      keyId: id,
+      title: `${title} ; ${formatSetting(settingResults.setting)}`,
+      setting: settingResults.setting,
+      spec,
+    })),
+  );
+}
+
 const CHART_KEYS = Object.freeze({
   'chart-map': [
     'Un point par configuration de R4 ; couleur : <strong>vert</strong> = configuration retenue (gros point), <strong>bleu</strong> = réussit H3.1 et H3.2, <strong>gris</strong> = échoue à l’une des deux.',
@@ -355,31 +386,36 @@ export function listEstimatedParameters(configurations) {
   }));
 }
 
+function findRetainedConfiguration({ configurations, retainedConfigurationKey }) {
+  return configurations.find(({ configurationKey }) => configurationKey === retainedConfigurationKey) ?? null;
+}
+
 function renderEstimatedParameters(results) {
   const isTuning = results.stage === TUNING_STAGE;
-  const parameters = listEstimatedParameters(results.configurations);
-  const retained = results.configurations.find(
-    ({ configurationKey }) => configurationKey === results.retainedConfigurationKey,
-  );
-  const formatValue = (name, value) =>
-    retained && isTuning && retained[name] === value
-      ? `<span class="retained-value" title="Valeur de la configuration retenue">${escapeHtml(formatNumber(value))}</span>`
-      : escapeHtml(formatNumber(value));
+  const parameters = listEstimatedParameters(results.settings.flatMap(({ configurations }) => configurations));
+  const retainedBySetting = results.settings.map(findRetainedConfiguration);
+  const formatRetainedValue = (retained, name) =>
+    retained
+      ? `<span class="retained-value" title="Valeur de la configuration retenue">${escapeHtml(formatNumber(retained[name]))}</span>`
+      : '—';
+  const settingColumns = results.settings.map(({ setting }) => `Retenue, ${formatSetting(setting)}`);
+  const emptySettingCells = results.settings.map(() => '');
   return `<h2>Paramètres à estimer</h2>
 ${renderReading([
   'Réglages de l’arrêt anticipé (R4) : désactivés pendant la simulation, appliqués ensuite à chaque passation avec chaque configuration.',
   isTuning
-    ? 'Une configuration = une combinaison de ces valeurs ; le réglage les juge toutes et retient la meilleure (valeurs sur fond vert).'
-    : 'Validation : seule la configuration retenue au réglage est rejouée, sur des passations neuves.',
+    ? 'Une configuration = une combinaison de ces valeurs ; le réglage les juge toutes, pour chaque départ séparément, et retient la meilleure de chaque départ (colonnes « Retenue », sur fond vert ; « — » : aucune).'
+    : 'Validation : pour chaque départ, seule la configuration retenue au réglage est rejouée, sur des passations neuves.',
 ])}
 ${renderTable(
-  ['Paramètre', 'Rôle', isTuning ? 'Valeurs testées' : 'Valeur retenue', 'Nombre'],
+  ['Paramètre', 'Rôle', isTuning ? 'Valeurs testées' : 'Valeurs rejouées', 'Nombre', ...settingColumns],
   [
     ...parameters.map(({ name, label, role, values }) => [
       escapeHtml(label),
       escapeHtml(role),
-      `<strong>${values.map((value) => formatValue(name, value)).join(' ; ')}</strong>`,
+      `<strong>${values.map((value) => escapeHtml(formatNumber(value))).join(' ; ')}</strong>`,
       formatNumber(values.length),
+      ...retainedBySetting.map((retained) => formatRetainedValue(retained, name)),
     ]),
     [
       'θ_seuil (earlyStopCapacityThreshold)',
@@ -388,27 +424,40 @@ ${renderTable(
       ),
       `<strong>${formatNumber(results.earlyStopThreshold.thetaThreshold)}</strong>`,
       '1',
+      ...emptySettingCells,
     ],
     [
-      '<strong>Configurations</strong> (produit des valeurs)',
+      '<strong>Configurations</strong> (produit des valeurs, pour chaque départ)',
       '',
       '',
       `<strong>${formatNumber(parameters.reduce((product, { values }) => product * values.length, 1))}</strong>`,
+      ...emptySettingCells,
     ],
   ],
 )}`;
 }
 
-function renderDecision(results) {
-  const retained = results.configurations.find(
-    ({ configurationKey }) => configurationKey === results.retainedConfigurationKey,
-  );
+/**
+ * Decision of one start, in plain words: configuration retained at the tuning, or validation of the retained one.
+ * @param {{ stage: string }} results
+ * @param {{ setting: object, configurations: object[], retainedConfigurationKey: string|null, validationPassed: boolean|null }} settingResults
+ * @returns {string} HTML
+ */
+export function describeSettingDecision(results, settingResults) {
+  const label = `<strong>${escapeHtml(formatSetting(settingResults.setting))}</strong>`;
+  const retained = findRetainedConfiguration(settingResults);
   if (results.stage === TUNING_STAGE) {
     return retained
-      ? `<p class="key">Configuration retenue : <strong>${escapeHtml(formatConfiguration(retained))}</strong> (le plus d'échecs épargnés à θ_seuil − δ, puis le moins de faux arrêts). À vérifier sur la série de validation (H3.3).</p>`
-      : '<p class="notice">Aucune configuration ne réussit H3.1 et H3.2 : R4 n\'est pas recommandée en l\'état ; les courbes d\'arrêt disent ce qui manque.</p>';
+      ? `${label} : configuration retenue <strong>${escapeHtml(formatConfiguration(retained))}</strong> (le plus d'échecs épargnés à θ_seuil − δ, puis le moins de faux arrêts) ; à vérifier sur la série de validation (H3.3).`
+      : `${label} : <span class="ko">aucune configuration ne réussit H3.1 et H3.2</span> ; R4 n'est pas recommandée en l'état pour ce départ, les courbes d'arrêt disent ce qui manque.`;
   }
-  return `<p class="key">Validation (H3.3) de ${escapeHtml(retained ? formatConfiguration(retained) : 'la configuration retenue')} : ${formatVerdict(results.validationPassed)}.</p>`;
+  return retained
+    ? `${label} : validation (H3.3) de ${escapeHtml(formatConfiguration(retained))} : ${formatVerdict(settingResults.validationPassed)}.`
+    : `${label} : aucune configuration retenue au réglage, rien à valider.`;
+}
+
+function renderDecision(results) {
+  return renderReading(results.settings.map((settingResults) => describeSettingDecision(results, settingResults)));
 }
 
 function renderSummaryTab({ results, runSummary }) {
@@ -426,15 +475,17 @@ ${renderReading([
   'Question : existe-t-il un paramétrage de l’arrêt anticipé (R4) qui arrête la grande majorité des candidats nettement sous θ_seuil, sans presque jamais arrêter ceux qui sont au-dessus ?',
   `Étape : ${isTuning ? 'réglage (toutes les configurations, choix de la meilleure)' : 'validation (la configuration retenue au réglage, sur des passations neuves)'}.`,
   `θ_seuil = ${formatNumber(runSummary.thetaThreshold)} : capacité où la réussite moyenne aux ${formatPercent(results.earlyStopThreshold.easiestShare)} de questions les plus faciles vaut ${formatPercent(results.earlyStopThreshold.successRate)} ; θ simulés : ${escapeHtml(runSummary.capacities.map(formatNumber).join(' ; '))} (δ = ${formatNumber(results.earlyStopThreshold.indifferenceZone)}).`,
-  `R4 appliquée après coup à chaque passation, sans nouvelle simulation : ${formatNumber(runSummary.numberOfConfigurations)} configuration(s), ${formatNumber(runSummary.passingConfigurations)} réussissent H3.1 et H3.2.`,
+  `Départs analysés séparément : ${escapeHtml(runSummary.settings.map(({ setting }) => formatSetting(setting)).join(' ; '))} ; une configuration retenue par départ.`,
+  `R4 appliquée après coup à chaque passation, sans nouvelle simulation : ${formatNumber(runSummary.numberOfConfigurations)} configuration(s) par départ ; réussissent H3.1 et H3.2 : ${escapeHtml(runSummary.settings.map(({ setting, passingConfigurations }) => `${formatSetting(setting)} : ${formatNumber(passingConfigurations)}`).join(' ; '))}.`,
   `Volume : ${formatNumber(runSummary.numberOfSeriesPassations)} passations autour du seuil${isTuning ? ` ; ${formatNumber(runSummary.numberOfBasePassations)} passations de la famille 2 pour les courbes d’arrêt (analyse <code>${escapeHtml(results.referenceAnalysisId)}</code>)` : ''}.`,
   results.tuningAnalysisId ? `Réglage : analyse <code>${escapeHtml(results.tuningAnalysisId)}</code>.` : 'Lancements lus : voir l’en-tête.',
 ])}
 
-<h2>Décision</h2>
+<h2>Décision par départ</h2>
 ${renderDecision(results)}
 
 ${renderKey('Comment lire ce rapport', [
+  'Chaque <strong>départ</strong> (capacité de départ du test) est analysé à part : ses passations seules, ses 48 configurations jugées, sa configuration retenue.',
   'Une <strong>configuration</strong> = (k échecs consécutifs, n_min réponses au moins, confiance 1 − α) ; R4 arrête le test quand les k dernières réponses sont fausses et que θ est probablement sous θ_seuil.',
   'Les critères se jugent à θ_seuil − δ (on veut arrêter) et à θ_seuil + δ (on ne veut pas arrêter) ; autour de θ_seuil, arrêter ou non est acceptable.',
   'R4 est rejouée sur les passations déjà simulées, avec la fonction de l’API : une passation arrêtée est identique, jusqu’à l’arrêt, à la passation complète.',
@@ -586,13 +637,25 @@ const TABS = Object.freeze([
  * @returns {string}
  */
 export function renderFamily3ResultsHtml({ results, preliminaryChecks, generatedAt }) {
-  const chartSpecs = buildFamily3ChartSpecs(results);
+  const chartSpecs = buildFamily3ChartSpecsBySetting(results);
   const runSummary = summarizeFamily3Run({ results, preliminaryChecks });
   const scripts = VEGA_SCRIPTS.map((source) => `<script src="${source}"></script>`).join('\n');
   const thresholdWarning = preliminaryChecks.earlyStopThreshold.consistent
     ? ''
     : '<p class="notice">θ_seuil recalculé différent de celui de la série : banque différente ? Résultats à ne pas utiliser.</p>';
-  const passingConfigurations = sortConfigurationsForReading(results.configurations.filter(passes));
+  const settingViews = results.settings.map((settingResults) => toSettingView(results, settingResults));
+  const renderPassingConfigurations = (settingView) => {
+    const passingConfigurations = sortConfigurationsForReading(settingView.configurations.filter(passes));
+    return passingConfigurations.length === 0
+      ? '<p>Aucune configuration ne réussit H3.1 et H3.2.</p>'
+      : renderConfigurations(passingConfigurations, settingView);
+  };
+  const renderAllConfigurations = (settingView) =>
+    settingView.configurations.length === 0
+      ? '<p>Aucune configuration retenue au réglage pour ce départ : rien à valider.</p>'
+      : renderConfigurations(settingView.configurations, settingView);
+  const renderBySetting = (renderSetting) =>
+    settingViews.map((settingView) => `<h3>${escapeHtml(formatSetting(settingView.setting))}</h3>\n${renderSetting(settingView)}`).join('\n');
   return `<!doctype html>
 <html lang="fr">
 <head>
@@ -614,13 +677,13 @@ ${TABS.map(({ id, label }) => `  <button type="button" role="tab" data-tab="${id
 ${renderSummaryTab({ results, runSummary })}
 
 <section class="tab-panel" id="tab-synthesis" role="tabpanel">
-<h2>Configurations qui réussissent H3.1 et H3.2</h2>
+<h2>Configurations qui réussissent H3.1 et H3.2, par départ</h2>
 ${renderReading([
-  'Règle de choix : parmi elles, celle qui épargne le plus d’échecs à θ_seuil − δ ; à égalité, celle qui a le moins de faux arrêts à θ_seuil + δ.',
+  'Règle de choix, appliquée à chaque départ : parmi elles, celle qui épargne le plus d’échecs à θ_seuil − δ ; à égalité, celle qui a le moins de faux arrêts à θ_seuil + δ.',
   'Aucune : R4 n’est pas recommandée en l’état ; l’onglet Graphiques montre ce qui manque (faux arrêts ou arrêts utiles).',
   ...CONFUSION_MATRIX_READING,
 ])}
-${passingConfigurations.length === 0 ? '<p>Aucune configuration ne réussit H3.1 et H3.2.</p>' : renderConfigurations(passingConfigurations, results)}
+${renderBySetting(renderPassingConfigurations)}
 
 <h2>Contrôles préalables</h2>
 ${renderReading([
@@ -631,24 +694,29 @@ ${renderChecks(preliminaryChecks)}
 </section>
 
 <section class="tab-panel" id="tab-configurations" role="tabpanel">
-<h2>Toutes les configurations</h2>
+<h2>Toutes les configurations, par départ</h2>
 ${renderReading([
   'Ordre : configurations qui réussissent d’abord, puis par échecs épargnés décroissants.',
   'Bornes : borne haute unilatérale des faux arrêts (H3.1), borne basse unilatérale des arrêts utiles (H3.2), à 95 %.',
   'Différence avec θ̂ du test complet : θ̂ estimé à l’arrêt moins θ̂ estimé à la 20e réponse (si le test n’avait pas été arrêté), médiane sur les passations arrêtées ; négative : l’arrêt sous-estime le candidat ; courbe décroissante : le taux d’arrêt ne remonte jamais avec θ.',
   ...CONFUSION_MATRIX_READING,
 ])}
-${renderConfigurations(results.configurations, results)}
+${renderBySetting(renderAllConfigurations)}
 </section>
 
 <section class="tab-panel" id="tab-charts" role="tabpanel">
 ${renderKey('Lecture commune à tous les graphiques', [
-  '<strong>Point</strong> ou <strong>courbe</strong> = une configuration de R4 ; la configuration retenue est mise en évidence (forme ou trait épais).',
+  'Un groupe de graphiques par départ ; <strong>point</strong> ou <strong>courbe</strong> = une configuration de R4 ; la configuration retenue pour ce départ est mise en évidence (forme ou trait épais).',
   '<strong>Ligne rouge pointillée</strong> = seuil d’un critère.',
   'Survol : détail de la configuration.',
 ])}
-${chartSpecs
-  .map(({ id, title }) => `<h2>${escapeHtml(title)}</h2>\n${renderKey('Clés de lecture', CHART_KEYS[id], id)}\n<div class="chart" id="${id}" data-title="${escapeHtml(title)}"></div>`)
+${results.settings
+  .map(
+    ({ setting }) => `<h2>${escapeHtml(formatSetting(setting))}</h2>\n${chartSpecs
+      .filter((chartSpec) => chartSpec.setting === setting)
+      .map(({ id, keyId, title }) => `<h3>${escapeHtml(title)}</h3>\n${renderKey('Clés de lecture', CHART_KEYS[keyId], id)}\n<div class="chart" id="${id}" data-title="${escapeHtml(title)}"></div>`)
+      .join('\n')}`,
+  )
   .join('\n')}
 </section>
 

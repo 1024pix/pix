@@ -384,13 +384,14 @@ describe('Unit | Scripts | Simulations | shared | campaigns', function () {
     const SMOKE_TEST = toSimulationStep(buildSimulationManifest({ simulationId: 'sim-essai', kind: 'essai', to: 10 }));
     const TUNING_SERIES = toSimulationStep(buildSimulationManifest({ simulationId: 'sim-reglage', kind: 'reglage', to: 2000 }));
 
-    function tuningAnalysis(retainedConfigurationKey) {
+    // retained configurations of the starts (one per start, a start without one left out)
+    function tuningAnalysis(retainedConfigurationKeys) {
       return toAnalysisStep(
         buildAnalysisManifest({
           analysisId: 'ana-reglage',
           stage: 'reglage',
           simulationIds: ['sim-reglage'],
-          summary: { stage: 'reglage', retainedConfigurationKey },
+          summary: { stage: 'reglage', retainedConfigurationKeys },
         }),
       );
     }
@@ -405,8 +406,8 @@ describe('Unit | Scripts | Simulations | shared | campaigns', function () {
       expect(afterTuningSeries.nextStep.run.options).to.deep.equal({ stage: 'reglage', simulationIds: 'sim-reglage' });
     });
 
-    it('validates the retained configuration on new passations, with the tuning analysis', function () {
-      const afterTuning = [SMOKE_TEST, TUNING_SERIES, tuningAnalysis('k4')].reduce(record, FAMILY_3_CAMPAIGN);
+    it('validates the retained configurations on new passations, with the tuning analysis', function () {
+      const afterTuning = [SMOKE_TEST, TUNING_SERIES, tuningAnalysis(['k4', 'k3', 'k4'])].reduce(record, FAMILY_3_CAMPAIGN);
       const validationSeries = toSimulationStep(
         buildSimulationManifest({ simulationId: 'sim-validation', kind: 'validation', from: 2000, to: 4000 }),
       );
@@ -422,6 +423,7 @@ describe('Unit | Scripts | Simulations | shared | campaigns', function () {
       );
 
       expect(afterTuning.nextStep.step).to.equal('validation');
+      expect(afterTuning.nextStep.description).to.contain('pour k4, k3');
       expect(afterTuning.nextStep.run.options).to.deep.include({ kind: 'validation', from: 2000, to: 4000 });
       expect(afterValidationSeries.nextStep.run.options).to.deep.equal({
         stage: 'validation',
@@ -433,8 +435,8 @@ describe('Unit | Scripts | Simulations | shared | campaigns', function () {
       );
     });
 
-    it('ends without validation when the tuning retained no configuration', function () {
-      const { nextStep } = [SMOKE_TEST, TUNING_SERIES, tuningAnalysis(null)].reduce(record, FAMILY_3_CAMPAIGN);
+    it('ends without validation when the tuning retained no configuration for any start', function () {
+      const { nextStep } = [SMOKE_TEST, TUNING_SERIES, tuningAnalysis([])].reduce(record, FAMILY_3_CAMPAIGN);
 
       expect(nextStep).to.deep.include({ step: null, run: null });
       expect(nextStep.description).to.contain('aucune configuration de R4 retenue');

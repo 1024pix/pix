@@ -6,7 +6,8 @@ import sinon from 'sinon';
 import { buildAnalysisKeys } from '../../../../../scripts/simulations/analyse-capacity-estimation/analysis-run.js';
 import {
   findRecordedEarlyStopThreshold,
-  selectRetainedConfiguration,
+  listSeriesSettings,
+  selectRetainedConfigurations,
 } from '../../../../../scripts/simulations/analyse-capacity-estimation/family-3-analysis.js';
 import {
   assertStageMatchesFamily,
@@ -30,7 +31,8 @@ const FAMILY_2_PLAN = {
   locale: 'fr-fr',
   challengesConfiguration: { ...FAMILY_1_OVERRIDES, questionNumberToPickFromSkillList: [4, 9, 14, 19] },
   targetProfiles: [{ id: 'profil-1', skillIds: PROFILE_SKILL_IDS }],
-  grid: { initialCapacity: [-3], variationPercent: [0.5], targetProfileId: ['profil-1'], capacity: [-4, 0, 2] },
+  // two starts: family 3 analyses and retains a configuration for each one
+  grid: { initialCapacity: [-3, 3], variationPercent: [0.5], targetProfileId: ['profil-1'], capacity: [-4, 0, 2] },
 };
 const EARLY_STOP_GRID = { earlyStopConsecutiveFailures: [3], earlyStopMinimumLength: [4, 6], earlyStopConfidence: [0.8] };
 const FAMILY_3_PLAN = {
@@ -43,6 +45,10 @@ const FAMILY_3_PLAN = {
     capacity: { aroundEarlyStopThreshold: { easiestShare: 0.1, successRate: 0.15, indifferenceZone: 1 } },
   },
 };
+const KEY_MINIMUM_LENGTH_4 = 'earlyStopConfidence=0.8_earlyStopConsecutiveFailures=3_earlyStopMinimumLength=4';
+const KEY_MINIMUM_LENGTH_6 = 'earlyStopConfidence=0.8_earlyStopConsecutiveFailures=3_earlyStopMinimumLength=6';
+const START_MINUS_3 = { initialCapacity: -3, variationPercent: 0.5 };
+const START_3 = { initialCapacity: 3, variationPercent: 0.5 };
 const LOGGER = { info: sinon.stub(), warn: sinon.stub() };
 
 describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-analysis', function () {
@@ -100,7 +106,7 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
     sinon.restore();
   });
 
-  it('judges every configuration on the tuning series, with the family 2 passations on the stop curves', async function () {
+  it('judges every configuration for each start on the tuning series, with the family 2 passations of the same start on the stop curves', async function () {
     await simulateFamily2Base();
     const tuningRun = await simulate({ planKey: FAMILY_3_PLAN_KEY, kind: 'reglage', from: 0, to: 10 });
 
@@ -112,20 +118,26 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
     const { capacities } = tuningRun.parameters.capacityFromEarlyStopThreshold;
     expect(manifest).to.deep.include({ stage: 'reglage', status: 'terminee', thresholds: EARLY_STOP_THRESHOLDS });
     expect(manifest.links.referenceAnalysisId).to.equal(FAMILY_2_ANALYSIS_ID);
-    expect(preliminaryChecks).to.deep.include({ numberOfSeriesPassations: 30, numberOfBasePassations: 18 });
+    expect(preliminaryChecks).to.deep.include({ numberOfSeriesPassations: 60, numberOfBasePassations: 36 });
     expect(preliminaryChecks.earlyStopThreshold.consistent).to.be.true;
     expect(results).to.deep.include({ family: 'famille-3', stage: 'reglage' });
-    expect(results.configurations).to.have.lengthOf(2);
+    expect(results.settings.map(({ setting }) => setting)).to.deep.equal([START_MINUS_3, START_3]);
     expect(results.configuration.grid.capacity).to.deep.equal(capacities);
     expect(results.configuration.fixed).to.have.property('maximumAssessmentLength');
-    expect(results.configurations[0].statisticsBelow.n).to.equal(10);
-    expect(results.configurations[0].stopCurve.map(({ capacity }) => capacity)).to.deep.equal(
-      [...capacities, -4, 0, 2].toSorted((first, second) => first - second),
-    );
+    results.settings.forEach(({ configurations }) => {
+      expect(configurations).to.have.lengthOf(2);
+      // passations of the start alone: 10 per capacity of the series, 6 per capacity of family 2
+      expect(configurations[0].statisticsBelow.n).to.equal(10);
+      expect(configurations[0].stopCurve.map(({ capacity }) => capacity)).to.deep.equal(
+        [...capacities, -4, 0, 2].toSorted((first, second) => first - second),
+      );
+      expect(configurations[0].stopCurve.find(({ capacity }) => capacity === 0).n).to.equal(6);
+    });
+    expect(manifest.outputs.summary.settings).to.have.lengthOf(2);
     expect(await storage.readText({ key: analysisKeys.resultsPage })).to.contain('Famille 3');
   });
 
-  it('checks only the retained configuration on new passations at the validation stage', async function () {
+  it('checks, for each start, only its retained configuration on new passations at the validation stage', async function () {
     await simulateFamily2Base();
     const tuningRun = await simulate({ planKey: FAMILY_3_PLAN_KEY, kind: 'reglage', from: 0, to: 10 });
     const validationRun = await simulate({ planKey: FAMILY_3_PLAN_KEY, kind: 'validation', from: 10, to: 20 });
@@ -135,7 +147,10 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
       value: {
         analysisId: tuningAnalysisId,
         simulationIds: [tuningRun.simulationId],
-        retainedConfigurationKey: 'earlyStopConfidence=0.8_earlyStopConsecutiveFailures=3_earlyStopMinimumLength=6',
+        settings: [
+          { setting: START_MINUS_3, retainedConfigurationKey: KEY_MINIMUM_LENGTH_6 },
+          { setting: START_3, retainedConfigurationKey: null },
+        ],
       },
     });
 
@@ -145,8 +160,12 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
     const results = await storage.readJson({ key: analysisKeys.results });
     const preliminaryChecks = await storage.readJson({ key: analysisKeys.preliminaryChecks });
     expect(manifest.links.tuningAnalysisId).to.equal(tuningAnalysisId);
-    expect(results.configurations.map(({ earlyStopMinimumLength }) => earlyStopMinimumLength)).to.deep.equal([6]);
-    expect(results.validationPassed).to.be.a('boolean');
+    const [startMinus3, start3] = results.settings;
+    expect(startMinus3.setting).to.deep.equal(START_MINUS_3);
+    expect(startMinus3.configurations.map(({ earlyStopMinimumLength }) => earlyStopMinimumLength)).to.deep.equal([6]);
+    expect(startMinus3.validationPassed).to.be.a('boolean');
+    // start 3 had no retained configuration: nothing validated
+    expect(start3).to.deep.include({ setting: START_3, retainedConfigurationKey: null, validationPassed: null, configurations: [] });
     expect(preliminaryChecks.disjointSeries.disjoint).to.be.true;
     expect(preliminaryChecks.numberOfBasePassations).to.equal(0);
   });
@@ -161,7 +180,7 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
       value: {
         analysisId: tuningAnalysisId,
         simulationIds: [tuningRun.simulationId],
-        retainedConfigurationKey: 'earlyStopConfidence=0.8_earlyStopConsecutiveFailures=3_earlyStopMinimumLength=4',
+        settings: [{ setting: START_MINUS_3, retainedConfigurationKey: KEY_MINIMUM_LENGTH_4 }],
       },
     });
 
@@ -177,7 +196,14 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
     const tuningAnalysisId = randomUUID();
     await storage.uploadJson({
       key: buildAnalysisKeys(tuningAnalysisId).results,
-      value: { analysisId: tuningAnalysisId, simulationIds: [], retainedConfigurationKey: null },
+      value: {
+        analysisId: tuningAnalysisId,
+        simulationIds: [],
+        settings: [
+          { setting: START_MINUS_3, retainedConfigurationKey: null },
+          { setting: START_3, retainedConfigurationKey: null },
+        ],
+      },
     });
 
     await expect(
@@ -197,7 +223,7 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
     });
   });
 
-  describe('#findRecordedEarlyStopThreshold and #selectRetainedConfiguration', function () {
+  describe('#findRecordedEarlyStopThreshold, #selectRetainedConfigurations and #listSeriesSettings', function () {
     it('refuses runs not simulated around θ_seuil, or recording different θ_seuil', function () {
       expect(() => findRecordedEarlyStopThreshold([{ parameters: { capacityFromEarlyStopThreshold: null } }])).to.throw(
         'Family 3 runs must be simulated around θ_seuil',
@@ -210,12 +236,47 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
       ).to.throw('The runs of the series record different θ_seuil');
     });
 
-    it('keeps only the retained configuration', function () {
-      const configurations = [{ configurationKey: 'k3' }, { configurationKey: 'k4' }];
+    it('keeps only the configurations retained for a start, each once, and the one of each start', function () {
+      const configurations = [{ configurationKey: 'k3' }, { configurationKey: 'k4' }, { configurationKey: 'k5' }];
+      const tuningResults = {
+        analysisId: 'ana-1',
+        settings: [
+          { setting: { initialCapacity: -3, variationPercent: 0.5 }, retainedConfigurationKey: 'k5' },
+          { setting: { initialCapacity: 0, variationPercent: 0.5 }, retainedConfigurationKey: null },
+          { setting: { initialCapacity: 3, variationPercent: 0.5 }, retainedConfigurationKey: 'k5' },
+          { setting: { initialCapacity: 6, variationPercent: 0.5 }, retainedConfigurationKey: 'k3' },
+        ],
+      };
 
-      expect(
-        selectRetainedConfiguration({ configurations, tuningResults: { analysisId: 'ana-1', retainedConfigurationKey: 'k4' } }),
-      ).to.deep.equal([{ configurationKey: 'k4' }]);
+      const { configurations: retainedConfigurations, retainedKeyBySettingKey } = selectRetainedConfigurations({
+        configurations,
+        tuningResults,
+      });
+
+      expect(retainedConfigurations).to.deep.equal([{ configurationKey: 'k3' }, { configurationKey: 'k5' }]);
+      expect(Object.fromEntries(retainedKeyBySettingKey)).to.deep.equal({
+        'initialCapacity=-3_variationPercent=0.5': 'k5',
+        'initialCapacity=3_variationPercent=0.5': 'k5',
+        'initialCapacity=6_variationPercent=0.5': 'k3',
+      });
+    });
+
+    it('refuses a tuning that retained no configuration for any start', function () {
+      expect(() =>
+        selectRetainedConfigurations({
+          configurations: [{ configurationKey: 'k3' }],
+          tuningResults: { analysisId: 'ana-1', settings: [{ setting: { initialCapacity: 0, variationPercent: 0.5 }, retainedConfigurationKey: null }] },
+        }),
+      ).to.throw('Tuning analysis ana-1 retained no configuration of this plan: nothing to validate');
+    });
+
+    it('lists the settings of a series, starts in increasing order', function () {
+      const seriesBySettingKey = new Map([
+        ['initialCapacity=3_variationPercent=0.5', { setting: { initialCapacity: 3, variationPercent: 0.5 } }],
+        ['initialCapacity=-3_variationPercent=0.5', { setting: { initialCapacity: -3, variationPercent: 0.5 } }],
+      ]);
+
+      expect(listSeriesSettings(seriesBySettingKey).map(({ setting }) => setting.initialCapacity)).to.deep.equal([-3, 3]);
     });
   });
 });

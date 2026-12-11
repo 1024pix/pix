@@ -106,6 +106,9 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
   });
 
   describe('#buildFamily3StageOutputs', function () {
+    const START_MINUS_3 = { initialCapacity: -3, variationPercent: 0.5 };
+    const START_0 = { initialCapacity: 0, variationPercent: 0.5 };
+    const START_3 = { initialCapacity: 3, variationPercent: 0.5 };
     const MANIFEST = {
       analysisId: 'ana-3',
       links: { simulationIds: ['sim-reglage'], referenceAnalysisId: 'ana-2', tuningAnalysisId: null },
@@ -125,10 +128,24 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
         runs: RUNS,
         earlyStopThreshold: EARLY_STOP_THRESHOLD,
         preliminaryChecks: PRELIMINARY_CHECKS,
-        judgedConfigurations: [
-          buildJudgedConfiguration({ k: 3, meanSparedFailures: 3 }),
-          buildJudgedConfiguration({ k: 4, meanSparedFailures: 5 }),
-          buildJudgedConfiguration({ k: 5, passes: false, meanSparedFailures: 9 }),
+        judgedSettings: [
+          {
+            setting: START_MINUS_3,
+            judgedConfigurations: [
+              buildJudgedConfiguration({ k: 3, meanSparedFailures: 3 }),
+              buildJudgedConfiguration({ k: 4, meanSparedFailures: 5 }),
+              buildJudgedConfiguration({ k: 5, passes: false, meanSparedFailures: 9 }),
+            ],
+          },
+          // each start its own choice: here the start 0 keeps k = 3
+          {
+            setting: START_0,
+            judgedConfigurations: [
+              buildJudgedConfiguration({ k: 3, meanSparedFailures: 6 }),
+              buildJudgedConfiguration({ k: 4, meanSparedFailures: 5 }),
+            ],
+          },
+          { setting: START_3, judgedConfigurations: [buildJudgedConfiguration({ k: 3, passes: false })] },
         ],
         thresholds: EARLY_STOP_THRESHOLDS,
         generatedAt: '2026-12-11T10:00:00.000Z',
@@ -142,27 +159,52 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
       expect(summary).to.deep.equal({
         stage: 'reglage',
         thetaThreshold: -2.4567,
-        numberOfConfigurations: 3,
-        passingConfigurations: 2,
-        retainedConfigurationKey: 'earlyStopConfidence=0.95_earlyStopConsecutiveFailures=4_earlyStopMinimumLength=6',
-        validationPassed: null,
+        settings: [
+          {
+            setting: START_MINUS_3,
+            numberOfConfigurations: 3,
+            passingConfigurations: 2,
+            retainedConfigurationKey: 'earlyStopConfidence=0.95_earlyStopConsecutiveFailures=4_earlyStopMinimumLength=6',
+            validationPassed: null,
+          },
+          {
+            setting: START_0,
+            numberOfConfigurations: 2,
+            passingConfigurations: 2,
+            retainedConfigurationKey: 'earlyStopConfidence=0.95_earlyStopConsecutiveFailures=3_earlyStopMinimumLength=6',
+            validationPassed: null,
+          },
+          { setting: START_3, numberOfConfigurations: 1, passingConfigurations: 0, retainedConfigurationKey: null, validationPassed: null },
+        ],
+        retainedConfigurationKeys: [
+          'earlyStopConfidence=0.95_earlyStopConsecutiveFailures=4_earlyStopMinimumLength=6',
+          'earlyStopConfidence=0.95_earlyStopConsecutiveFailures=3_earlyStopMinimumLength=6',
+        ],
       });
+      expect(files[1].value.settings.map(({ setting }) => setting)).to.deep.equal([START_MINUS_3, START_0, START_3]);
       expect(files[1].value).to.deep.include({ family: 'famille-3', stage: 'reglage', referenceAnalysisId: 'ana-2' });
     });
 
-    it('checks the retained configuration on new passations at the validation stage (H3.3)', function () {
+    it('checks the configuration retained for each start on new passations at the validation stage (H3.3)', function () {
       const { summary } = buildFamily3StageOutputs({
         stage: 'validation',
         manifest: { ...MANIFEST, links: { ...MANIFEST.links, tuningAnalysisId: 'ana-3-reglage' } },
         runs: RUNS,
         earlyStopThreshold: EARLY_STOP_THRESHOLD,
         preliminaryChecks: { ...PRELIMINARY_CHECKS, disjointSeries: { disjoint: true } },
-        judgedConfigurations: [buildJudgedConfiguration({ k: 4, passes: false })],
+        judgedSettings: [
+          { setting: START_MINUS_3, judgedConfigurations: [buildJudgedConfiguration({ k: 4, passes: false })] },
+          { setting: START_0, judgedConfigurations: [buildJudgedConfiguration({ k: 3 })] },
+          // no configuration retained for this start at the tuning: nothing validated
+          { setting: START_3, judgedConfigurations: [] },
+        ],
         thresholds: EARLY_STOP_THRESHOLDS,
         generatedAt: '2026-12-11T10:00:00.000Z',
       });
 
-      expect(summary).to.deep.include({ stage: 'validation', validationPassed: false, numberOfConfigurations: 1 });
+      expect(summary.stage).to.equal('validation');
+      expect(summary.settings.map(({ validationPassed }) => validationPassed)).to.deep.equal([false, true, null]);
+      expect(summary.settings.map(({ numberOfConfigurations }) => numberOfConfigurations)).to.deep.equal([1, 1, 0]);
     });
   });
 });
