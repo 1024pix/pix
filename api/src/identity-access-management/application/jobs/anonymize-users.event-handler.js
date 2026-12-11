@@ -11,6 +11,7 @@ export class AnonymizeUsersEventHandler extends EventHandler {
         "À l'anonymisation d'un utilisateur, anonymise son compte : données personnelles, méthodes d'authentification et données associées gérées par le contexte identité.",
       team: JobTeam.ACCES,
       isIdempotent: true,
+      localConcurrency: 1,
     });
   }
 

@@ -11,6 +11,7 @@ export class RemoveLegalDocumentByUsersEventHandler extends EventHandler {
         "À l'anonymisation d'un utilisateur, supprime ses acceptations de documents légaux (CGU, politique de confidentialité).",
       team: JobTeam.ACCES,
       isIdempotent: true,
+      localConcurrency: 1,
     });
   }
 

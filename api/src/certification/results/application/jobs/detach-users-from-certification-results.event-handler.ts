@@ -10,6 +10,7 @@ export class DetachUsersFromCertificationResultsEventHandler extends EventHandle
       description: "À l'anonymisation d'un compte Pix, détache le compte utilisateur de ses résultats de certification",
       team: JobTeam.CERTIFICATION,
       isIdempotent: true,
+      localConcurrency: 1,
     });
   }
 

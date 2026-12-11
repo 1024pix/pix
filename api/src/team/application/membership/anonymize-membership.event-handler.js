@@ -12,6 +12,7 @@ export class AnonymizeMembershipEventHandler extends EventHandler {
         "À l'anonymisation d'un utilisateur, généralise la date de dernier accès de ses rattachements à des organisations et les désactive.",
       team: JobTeam.ACQUISITION,
       isIdempotent: true,
+      localConcurrency: 1,
     });
   }
 
