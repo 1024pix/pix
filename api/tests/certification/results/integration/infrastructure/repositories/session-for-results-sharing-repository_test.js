@@ -14,7 +14,6 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         time: '14:30:00',
         certificationCenter: 'Centre de test',
         certificationCenterId,
-        version: 3,
       }).id;
       await databaseBuilder.commit();
 
@@ -28,7 +27,6 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
           date: '2024-06-15',
           time: '14:30:00',
           certificationCenter: 'Centre de test',
-          version: 3,
         }),
       );
     });

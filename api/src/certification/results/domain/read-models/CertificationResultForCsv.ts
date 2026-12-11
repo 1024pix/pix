@@ -4,6 +4,7 @@ import type { CertificationResultStatus } from '../types.ts';
 
 type props = {
   certificationId: number;
+  algorithmEngineVersion: number;
   firstName: string;
   lastName: string;
   birthdate: string;
@@ -16,6 +17,7 @@ type props = {
   pixScore: number | null;
   competenceMarks: CompetenceMark[];
   hasAcquiredClea: boolean | null;
+  v2ComplementaryCertification: V2ComplementaryCertification | null;
   commentForOrganization: string | null;
   commentByAutoJury: AutoJuryCommentKey | null;
   sessionId: number;
@@ -28,8 +30,14 @@ export type CompetenceMark = {
   level: number;
 };
 
+export type V2ComplementaryCertification = {
+  label: string;
+  acquired: boolean;
+};
+
 export class CertificationResultForCsv {
   readonly certificationId: number;
+  readonly algorithmEngineVersion: number;
   readonly firstName: string;
   readonly lastName: string;
   readonly birthdate: string;
@@ -41,6 +49,7 @@ export class CertificationResultForCsv {
   readonly pixScore: number | null;
   readonly competenceMarks: CompetenceMark[];
   readonly hasAcquiredClea: boolean | null;
+  readonly v2ComplementaryCertification: V2ComplementaryCertification | null;
   readonly #commentForOrganization: string | null;
   readonly #commentByAutoJury: AutoJuryCommentKey | null;
   readonly sessionId: number;
@@ -49,6 +58,7 @@ export class CertificationResultForCsv {
 
   constructor(props: props) {
     this.certificationId = props.certificationId;
+    this.algorithmEngineVersion = props.algorithmEngineVersion;
     this.firstName = props.firstName;
     this.lastName = props.lastName;
     this.birthdate = props.birthdate;
@@ -60,6 +70,7 @@ export class CertificationResultForCsv {
     this.pixScore = props.pixScore;
     this.competenceMarks = props.competenceMarks;
     this.hasAcquiredClea = props.hasAcquiredClea;
+    this.v2ComplementaryCertification = props.v2ComplementaryCertification;
     this.#commentForOrganization = props.commentForOrganization;
     this.#commentByAutoJury = props.commentByAutoJury;
     this.sessionId = props.sessionId;

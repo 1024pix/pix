@@ -2,12 +2,14 @@ import { expect } from 'chai';
 
 import { CERTIFICATION_RESULT_STATUSES } from '../../../../../../src/certification/results/domain/constants.ts';
 import { CertificationResultForCsv } from '../../../../../../src/certification/results/domain/read-models/CertificationResultForCsv.ts';
+import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 
 describe('Certification | Results | Unit | Domain | Read-models | CertificationResultForCsv', function () {
   describe('#constructor', function () {
     const commonData = {
       certificationId: 123,
+      algorithmEngineVersion: AlgorithmEngineVersion.V3,
       firstName: 'Jean',
       lastName: 'Bon',
       birthdate: '2000-03-20',
@@ -19,6 +21,7 @@ describe('Certification | Results | Unit | Domain | Read-models | CertificationR
       pixScore: 250,
       competenceMarks: [],
       hasAcquiredClea: null,
+      v2ComplementaryCertification: null,
       commentForOrganization: null,
       commentByAutoJury: null,
       sessionId: 456,

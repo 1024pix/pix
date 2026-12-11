@@ -2,13 +2,17 @@ import { expect } from 'chai';
 import { I18n } from 'i18n';
 
 import { CERTIFICATION_RESULT_STATUSES } from '../../../../../../../src/certification/results/domain/constants.ts';
+import type { V2ComplementaryCertification } from '../../../../../../../src/certification/results/domain/read-models/CertificationResultForCsv.ts';
 import { CertificationResultForCsv } from '../../../../../../../src/certification/results/domain/read-models/CertificationResultForCsv.ts';
+import type { CertificationResultStatus } from '../../../../../../../src/certification/results/domain/types.ts';
 import {
   serialize,
   serializeFilename,
 } from '../../../../../../../src/certification/results/infrastructure/serializers/csv/certification-results.ts';
+import { AlgorithmEngineVersion } from '../../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { AutoJuryCommentKeys } from '../../../../../../../src/certification/shared/domain/models/JuryComment.js';
+import type { Framework } from '../../../../../../../src/certification/shared/domain/types.ts';
 import { getI18n } from '../../../../../../../src/shared/infrastructure/i18n/i18n.js';
 
 describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | certification-results', function () {
@@ -33,6 +37,8 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
               birthdate: '1986-07-14',
               birthplace: 'puit-en-velin',
               birthCountry: 'FRANCE',
+              v2ComplementaryCertification: null,
+              algorithmEngineVersion: AlgorithmEngineVersion.V3,
               externalId: 'uuid',
               framework: Frameworks.CORE,
               status,
@@ -71,6 +77,8 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
             birthdate: '1986-07-14',
             birthplace: 'puit-en-velin',
             birthCountry: 'FRANCE',
+            v2ComplementaryCertification: null,
+            algorithmEngineVersion: AlgorithmEngineVersion.V3,
             externalId: 'uuid',
             framework: Frameworks.CORE,
             status: CERTIFICATION_RESULT_STATUSES.REJECTED,
@@ -119,6 +127,8 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
               birthdate: '1986-07-14',
               birthplace: 'puit-en-velin',
               birthCountry: 'FRANCE',
+              v2ComplementaryCertification: null,
+              algorithmEngineVersion: AlgorithmEngineVersion.V3,
               externalId: 'uuid',
               framework: Frameworks.CORE,
               status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
@@ -228,6 +238,8 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
               birthdate: '1986-07-14',
               birthplace: 'puit-en-velin',
               birthCountry: 'FRANCE',
+              v2ComplementaryCertification: null,
+              algorithmEngineVersion: AlgorithmEngineVersion.V3,
               externalId: 'uuid',
               framework: Frameworks.CLEA,
               status,
@@ -266,6 +278,8 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
             birthdate: '1986-07-14',
             birthplace: 'puit-en-velin',
             birthCountry: 'FRANCE',
+            v2ComplementaryCertification: null,
+            algorithmEngineVersion: AlgorithmEngineVersion.V3,
             externalId: 'uuid',
             framework: Frameworks.CLEA,
             status: CERTIFICATION_RESULT_STATUSES.REJECTED,
@@ -318,6 +332,8 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
                 birthdate: '1986-07-14',
                 birthplace: 'puit-en-velin',
                 birthCountry: 'FRANCE',
+                v2ComplementaryCertification: null,
+                algorithmEngineVersion: AlgorithmEngineVersion.V3,
                 externalId: 'uuid',
                 framework: Frameworks.CLEA,
                 status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
@@ -436,6 +452,8 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
                   birthdate: '1986-07-14',
                   birthplace: 'puit-en-velin',
                   birthCountry: 'FRANCE',
+                  v2ComplementaryCertification: null,
+                  algorithmEngineVersion: AlgorithmEngineVersion.V3,
                   externalId: 'uuid',
                   framework,
                   status,
@@ -495,6 +513,8 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
               birthdate: '1986-07-14',
               birthplace: 'puit-en-velin',
               birthCountry: 'FRANCE',
+              v2ComplementaryCertification: null,
+              algorithmEngineVersion: AlgorithmEngineVersion.V3,
               externalId: 'uuid',
               framework,
               status: CERTIFICATION_RESULT_STATUSES.REJECTED,
@@ -601,6 +621,8 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
               birthdate: '1986-07-14',
               birthplace: 'puit-en-velin',
               birthCountry: 'FRANCE',
+              v2ComplementaryCertification: null,
+              algorithmEngineVersion: AlgorithmEngineVersion.V3,
               externalId: 'uuid',
               framework,
               status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
@@ -630,6 +652,235 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
       });
     });
 
+    context('V1 and V2', function () {
+      [
+        {
+          algorithmEngineVersion: AlgorithmEngineVersion.V1,
+          framework: Frameworks.CORE,
+          hasAcquiredClea: null,
+          expectedCsvHeaders:
+            '"Numéro de certification";"Prénom";"Nom";"Date de naissance";"Lieu de naissance";"Identifiant Externe";"Type de certification";"Statut";"Niveau";"Score en Pix";"1.1";"1.2";"1.3";"2.1";"2.2";"2.3";"2.4";"3.1";"3.2";"3.3";"3.4";"4.1";"4.2";"4.3";"5.1";"5.2";"Commentaire jury pour l’organisation";"Session";"Centre de certification";"Date de passage de la certification"\n',
+          expectedFrameworkColumns: '"Pix"',
+        },
+        {
+          algorithmEngineVersion: AlgorithmEngineVersion.V2,
+          framework: Frameworks.CORE,
+          hasAcquiredClea: null,
+          expectedCsvHeaders:
+            '"Numéro de certification";"Prénom";"Nom";"Date de naissance";"Lieu de naissance";"Identifiant Externe";"Type de certification";"Statut";"Niveau";"Score en Pix";"1.1";"1.2";"1.3";"2.1";"2.2";"2.3";"2.4";"3.1";"3.2";"3.3";"3.4";"4.1";"4.2";"4.3";"5.1";"5.2";"Commentaire jury pour l’organisation";"Session";"Centre de certification";"Date de passage de la certification"\n',
+          expectedFrameworkColumns: '"Pix"',
+        },
+        {
+          algorithmEngineVersion: AlgorithmEngineVersion.V2,
+          framework: Frameworks.CLEA,
+          hasAcquiredClea: true,
+          expectedCsvHeaders:
+            '"Numéro de certification";"Prénom";"Nom";"Date de naissance";"Lieu de naissance";"Identifiant Externe";"Type de certification";"Statut";"Certification CléA";"Niveau";"Score en Pix";"1.1";"1.2";"1.3";"2.1";"2.2";"2.3";"2.4";"3.1";"3.2";"3.3";"3.4";"4.1";"4.2";"4.3";"5.1";"5.2";"Commentaire jury pour l’organisation";"Session";"Centre de certification";"Date de passage de la certification"\n',
+          expectedFrameworkColumns: '"CléA Numérique by Pix"',
+        },
+      ].forEach(
+        ({ algorithmEngineVersion, framework, hasAcquiredClea, expectedCsvHeaders, expectedFrameworkColumns }) => {
+          context(`V${algorithmEngineVersion} ${framework}`, function () {
+            it('writes "-" as reached level when certification is validated', function () {
+              // given
+              const certificationResult = new CertificationResultForCsv({
+                certificationId: 123,
+                algorithmEngineVersion,
+                firstName: 'jean',
+                lastName: 'coulignant',
+                birthdate: '1986-07-14',
+                birthplace: 'puit-en-velin',
+                birthCountry: 'FRANCE',
+                v2ComplementaryCertification: null,
+                externalId: 'uuid',
+                framework,
+                status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+                reachedMeshIndex: null,
+                pixScore: 250,
+                competenceMarks: [{ competenceCode: '1.1', level: 3 }],
+                hasAcquiredClea,
+                commentForOrganization: 'c super',
+                commentByAutoJury: null,
+                sessionId: 123654,
+                certificationCenter: 'autre part',
+                startedAt: new Date('2023-01-08'),
+              });
+
+              // when
+              const csv = serialize([certificationResult], i18n);
+
+              // then
+              const expectedCleaColumn = hasAcquiredClea ? '"Validée";' : '';
+              const expectedContent =
+                '\uFEFF' +
+                expectedCsvHeaders +
+                `"123";"jean";"coulignant";"14/07/1986";"puit-en-velin";"uuid";${expectedFrameworkColumns};"Validée";${expectedCleaColumn}"-";"250";"3";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"c super";"123654";"autre part";"08/01/2023"`;
+              expect(csv).to.equal(expectedContent);
+            });
+
+            it('writes "-" as reached level when certification is rejected', function () {
+              // given
+              const certificationResult = new CertificationResultForCsv({
+                certificationId: 123,
+                algorithmEngineVersion,
+                firstName: 'jean',
+                lastName: 'coulignant',
+                birthdate: '1986-07-14',
+                birthplace: 'puit-en-velin',
+                birthCountry: 'FRANCE',
+                v2ComplementaryCertification: null,
+                externalId: 'uuid',
+                framework,
+                status: CERTIFICATION_RESULT_STATUSES.REJECTED,
+                reachedMeshIndex: null,
+                pixScore: 0,
+                competenceMarks: [],
+                hasAcquiredClea: hasAcquiredClea === null ? null : false,
+                commentForOrganization: 'c super',
+                commentByAutoJury: null,
+                sessionId: 123654,
+                certificationCenter: 'autre part',
+                startedAt: new Date('2023-01-08'),
+              });
+
+              // when
+              const csv = serialize([certificationResult], i18n);
+
+              // then
+              const expectedCleaColumn = hasAcquiredClea ? '"Non obtenue";' : '';
+              const expectedContent =
+                '\uFEFF' +
+                expectedCsvHeaders +
+                `"123";"jean";"coulignant";"14/07/1986";"puit-en-velin";"uuid";${expectedFrameworkColumns};"Non obtenue";${expectedCleaColumn}"-";"0";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"c super";"123654";"autre part";"08/01/2023"`;
+              expect(csv).to.equal(expectedContent);
+            });
+          });
+        },
+      );
+    });
+
+    context('V2 Pix+', function () {
+      const expectedCompetenceHeaders =
+        '"Score en Pix";"1.1";"1.2";"1.3";"2.1";"2.2";"2.3";"2.4";"3.1";"3.2";"3.3";"3.4";"4.1";"4.2";"4.3";"5.1";"5.2";"Commentaire jury pour l’organisation";"Session";"Centre de certification";"Date de passage de la certification"\n';
+      const expectedCompetenceValues =
+        '"300";"3";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"c super";"123654";"autre part";"08/01/2023"';
+
+      function buildV2PixPlusResult({
+        certificationId,
+        lastName,
+        framework,
+        status = CERTIFICATION_RESULT_STATUSES.VALIDATED,
+        v2ComplementaryCertification,
+      }: {
+        certificationId: number;
+        lastName: string;
+        framework: Framework;
+        status?: CertificationResultStatus;
+        v2ComplementaryCertification: V2ComplementaryCertification | null;
+      }) {
+        return new CertificationResultForCsv({
+          certificationId,
+          algorithmEngineVersion: AlgorithmEngineVersion.V2,
+          firstName: 'jean',
+          lastName,
+          birthdate: '1986-07-14',
+          birthplace: 'puit-en-velin',
+          birthCountry: 'FRANCE',
+          externalId: 'uuid',
+          framework,
+          status,
+          reachedMeshIndex: null,
+          pixScore: 300,
+          competenceMarks: [{ competenceCode: '1.1', level: 3 }],
+          hasAcquiredClea: null,
+          v2ComplementaryCertification,
+          commentForOrganization: 'c super',
+          commentByAutoJury: null,
+          sessionId: 123654,
+          certificationCenter: 'autre part',
+          startedAt: new Date('2023-01-08'),
+        });
+      }
+
+      it('writes one column per complementary certification badge, with score and competences', function () {
+        // given
+        const proSanteResult = buildV2PixPlusResult({
+          certificationId: 2,
+          lastName: 'b',
+          framework: Frameworks.PRO_SANTE,
+          v2ComplementaryCertification: { label: 'Pix+ Pro Santé Avancé', acquired: false },
+        });
+        const droitResult = buildV2PixPlusResult({
+          certificationId: 1,
+          lastName: 'a',
+          framework: Frameworks.DROIT,
+          v2ComplementaryCertification: { label: 'Pix+ Droit Expert', acquired: true },
+        });
+        const anotherDroitResult = buildV2PixPlusResult({
+          certificationId: 3,
+          lastName: 'c',
+          framework: Frameworks.DROIT,
+          v2ComplementaryCertification: { label: 'Pix+ Droit Expert', acquired: false },
+        });
+
+        // when
+        const csv = serialize([proSanteResult, anotherDroitResult, droitResult], i18n);
+
+        // then
+        const expectedContent =
+          '\uFEFF' +
+          '"Numéro de certification";"Prénom";"Nom";"Date de naissance";"Lieu de naissance";"Identifiant Externe";"Type de certification";"Statut";"Certification Pix+ Droit Expert";"Certification Pix+ Pro Santé Avancé";"Niveau";' +
+          expectedCompetenceHeaders +
+          `"1";"jean";"a";"14/07/1986";"puit-en-velin";"uuid";"Pix+ Droit";"Validée";"Validée";"Non passée";"-";${expectedCompetenceValues}\n` +
+          `"2";"jean";"b";"14/07/1986";"puit-en-velin";"uuid";"Pix+ Pro Santé";"Validée";"Non passée";"Non obtenue";"-";${expectedCompetenceValues}\n` +
+          `"3";"jean";"c";"14/07/1986";"puit-en-velin";"uuid";"Pix+ Droit";"Validée";"Non obtenue";"Non passée";"-";${expectedCompetenceValues}`;
+        expect(csv).to.equal(expectedContent);
+      });
+
+      it('writes "Annulée" in the complementary certification columns when certification is cancelled', function () {
+        // given
+        const cancelledResult = buildV2PixPlusResult({
+          certificationId: 1,
+          lastName: 'a',
+          framework: Frameworks.DROIT,
+          status: CERTIFICATION_RESULT_STATUSES.CANCELLED,
+          v2ComplementaryCertification: { label: 'Pix+ Droit Expert', acquired: false },
+        });
+
+        // when
+        const csv = serialize([cancelledResult], i18n);
+
+        // then
+        const expectedContent =
+          '\uFEFF' +
+          '"Numéro de certification";"Prénom";"Nom";"Date de naissance";"Lieu de naissance";"Identifiant Externe";"Type de certification";"Statut";"Certification Pix+ Droit Expert";"Niveau";' +
+          expectedCompetenceHeaders +
+          '"1";"jean";"a";"14/07/1986";"puit-en-velin";"uuid";"Pix+ Droit";"Annulée";"Annulée";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"-";"c super";"123654";"autre part";"08/01/2023"';
+        expect(csv).to.equal(expectedContent);
+      });
+
+      it('does not write complementary certification columns when showV2ComplementaryCertifications option is false', function () {
+        // given
+        const droitResult = buildV2PixPlusResult({
+          certificationId: 1,
+          lastName: 'a',
+          framework: Frameworks.DROIT,
+          v2ComplementaryCertification: { label: 'Pix+ Droit Expert', acquired: true },
+        });
+
+        // when
+        const csv = serialize([droitResult], i18n, { showV2ComplementaryCertifications: false });
+
+        // then
+        const expectedContent =
+          '\uFEFF' +
+          '"Numéro de certification";"Prénom";"Nom";"Date de naissance";"Lieu de naissance";"Identifiant Externe";"Type de certification";"Statut";"Niveau";' +
+          expectedCompetenceHeaders +
+          `"1";"jean";"a";"14/07/1986";"puit-en-velin";"uuid";"Pix+ Droit";"Validée";"-";${expectedCompetenceValues}`;
+        expect(csv).to.equal(expectedContent);
+      });
+    });
+
     context('session with multiple results', function () {
       it('renders all lines in csv with correct headers', function () {
         const expectedCsvHeaders =
@@ -641,6 +892,8 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
           birthdate: '1986-07-14',
           birthplace: 'puit-en-velin-CORE',
           birthCountry: 'FRANCE',
+          v2ComplementaryCertification: null,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
           externalId: 'uuid-CORE',
           framework: Frameworks.CORE,
           status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
@@ -726,6 +979,8 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
           birthdate: '1986-07-14',
           birthplace: 'puit-en-velin-CLEA',
           birthCountry: 'FRANCE',
+          v2ComplementaryCertification: null,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
           externalId: 'uuid-CLEA',
           framework: Frameworks.CLEA,
           status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
@@ -811,6 +1066,8 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
           birthdate: '1986-07-14',
           birthplace: 'puit-en-velin-EDU',
           birthCountry: 'FRANCE',
+          v2ComplementaryCertification: null,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
           externalId: 'uuid-EDU',
           framework: Frameworks.EDU_2ND_DEGRE,
           status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
@@ -846,6 +1103,8 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
           birthdate: '1986-07-14',
           birthplace: 'puit-en-velin-EDU1',
           birthCountry: 'FRANCE',
+          v2ComplementaryCertification: null,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
           externalId: 'uuid-EDU',
           framework: Frameworks.EDU_2ND_DEGRE,
           status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
@@ -866,6 +1125,8 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
           birthdate: '1986-07-14',
           birthplace: 'puit-en-velin-EDU2',
           birthCountry: 'FRANCE',
+          v2ComplementaryCertification: null,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
           externalId: 'uuid-EDU',
           framework: Frameworks.EDU_2ND_DEGRE,
           status: CERTIFICATION_RESULT_STATUSES.REJECTED,
@@ -886,6 +1147,8 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
           birthdate: '1986-07-14',
           birthplace: 'puit-en-velin-EDU3',
           birthCountry: 'FRANCE',
+          v2ComplementaryCertification: null,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
           externalId: 'uuid-EDU',
           framework: Frameworks.EDU_2ND_DEGRE,
           status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
@@ -923,6 +1186,8 @@ describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | c
           birthdate: '1986-07-14',
           birthplace: 'puit-en-velin-EDU1',
           birthCountry: 'FRANCE',
+          v2ComplementaryCertification: null,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
           externalId: 'uuid-EDU',
           framework: Frameworks.EDU_2ND_DEGRE,
           status: CERTIFICATION_RESULT_STATUSES.VALIDATED,

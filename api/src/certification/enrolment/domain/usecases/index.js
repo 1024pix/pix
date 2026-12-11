@@ -58,7 +58,6 @@ import { validateSessions } from './validate-sessions.js';
  * @typedef {import('../../infrastructure/repositories/session-for-attendance-sheet-repository.js').SessionForAttendanceSheetRepository} SessionForAttendanceSheetRepository
  * @typedef {import('../../../../organizational-entities/infrastructure/repositories/center-repository.js').CenterRepository} CenterRepository
  * @typedef {import('../../../../shared/infrastructure/repositories/index.js').CountryRepository} CountryRepository
- * @typedef {import('../../../results/infrastructure/repositories/sco-certification-candidate-repository.js').ScoCertificationCandidateRepository} ScoCertificationCandidateRepository
  * @typedef {import('../../../../shared/infrastructure/repositories/index.js').UserRepository} UserRepository
  * @typedef {import('../validators/session-validator.js')} SessionValidator
  * @typedef {import('../../../shared/domain/services/certification-cpf-service.js')} CertificationCpfService
@@ -88,7 +87,6 @@ import { validateSessions } from './validate-sessions.js';
  * @typedef {CountryRepository} CountryRepository
  * @typedef {organizationLearnerRepository} OrganizationLearnerRepository
  * @typedef {UserRepository} UserRepository
- * @typedef {ScoCertificationCandidateRepository} ScoCertificationCandidateRepository
  * @typedef {certificationCpfService} CertificationCpfService
  * @typedef {SessionForInvigilatorKitRepository} SessionForInvigilatorKitRepository
  * @typedef {TemporarySessionsStorageForMassImportService} TemporarySessionsStorageForMassImportService

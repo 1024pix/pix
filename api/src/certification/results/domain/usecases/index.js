@@ -10,15 +10,11 @@ import * as certificateSummaryRepository from '../../infrastructure/repositories
 import * as certificationCourseRepository from '../../infrastructure/repositories/certification-course-repository.js';
 import * as certificationLivretScolaireRepository from '../../infrastructure/repositories/certification-livret-scolaire-repository.js';
 import * as certificationResultForCsvRepository from '../../infrastructure/repositories/certification-result-for-csv-repository.ts';
-import * as certificationResultRepository from '../../infrastructure/repositories/certification-result-repository.js';
 import * as cleaCertifiedCandidateRepository from '../../infrastructure/repositories/clea-certified-candidate-repository.js';
 import * as competenceTreeRepository from '../../infrastructure/repositories/competence-tree-repository.js';
 import * as newCertificationResultRepository from '../../infrastructure/repositories/new-certification-result-repository.ts';
 import * as parcoursupCertificationResultRepository from '../../infrastructure/repositories/parcoursup-certification-result-repository.js';
-import * as resultRecipientRepository from '../../infrastructure/repositories/result-recipient-repository.js';
-import * as scoCertificationCandidateRepository from '../../infrastructure/repositories/sco-certification-candidate-repository.js';
 import * as sessionForResultsSharingRepository from '../../infrastructure/repositories/session-for-results-sharing-repository.js';
-import { getSessionCertificationResultsCsv } from '../../infrastructure/utils/csv/certification-results/get-session-certification-results-csv.js';
 import { detachOrganizationLearnersFromCertificationResults } from './detach-organization-learners-from-certification-results.ts';
 import { detachUserFromCertificationResults } from './detach-user-from-certification-results.ts';
 import { filterPublishedSessionIds } from './filter-published-session-ids.js';
@@ -35,7 +31,6 @@ import { getCertificationResultsForDivision } from './get-certification-results-
 import { getCertificationsResultsForLivretScolaire } from './get-certifications-results-for-livret-scolaire.js';
 import { getCleaCertifiedCandidateBySession } from './get-clea-certified-candidate-by-session.js';
 import { getPrivateCertificate } from './get-private-certificate.js';
-import { getScoCertificationResultsByDivision } from './get-sco-certification-results-by-division.js';
 import { getSessionCertificationReports } from './get-session-certification-reports.js';
 import { getSessionResults } from './get-session-results.ts';
 import { getSessionResultsForRecipient } from './get-session-results-for-recipient.js';
@@ -47,8 +42,6 @@ import { updateEduV3ExternalJuryResult } from './update-edu-v3-external-jury-res
  * Using {@link https://jsdoc.app/tags-type "Closure Compiler's syntax"} to document injected dependencies
  *
  * @typedef {sessionAuthorizationAdapter} SessionAuthorizationAdapter
- * @typedef {certificationResultRepository} CertificationResultRepository
- * @typedef {scoCertificationCandidateRepository} ScoCertificationCandidateRepository
  * @typedef {certificationCourseRepository} CertificationCourseRepository
  * @typedef {sharedCertificationCourseRepository} SharedCertificationCourseRepository
  * @typedef {certificateRepository} CertificateRepository
@@ -56,7 +49,6 @@ import { updateEduV3ExternalJuryResult } from './update-edu-v3-external-jury-res
  * @typedef {certificationReportRepository} CertificationReportRepository
  * @typedef {cleaCertifiedCandidateRepository} CleaCertifiedCandidateRepository
  * @typedef {sessionEnrolmentRepository} SessionEnrolmentRepository
- * @typedef {resultRecipientRepository} resultRecipientRepository
  * @typedef {certificationLivretScolaireRepository} CertificationLivretScolaireRepository
  * @typedef {competenceTreeRepository} CompetenceTreeRepository
  * @typedef {certificateSummaryRepository} CertificateSummaryRepository
@@ -71,14 +63,11 @@ const dependencies = {
   certificationResultForCsvRepository,
   certificationCourseRepository,
   sharedCertificationCourseRepository,
-  certificationResultRepository,
-  scoCertificationCandidateRepository,
   certificateRepository,
   parcoursupCertificationResultRepository,
   certificationReportRepository,
   cleaCertifiedCandidateRepository,
   sessionEnrolmentRepository,
-  resultRecipientRepository,
   sessionAuthorizationAdapter,
   organizationLearnerAdapter,
   sessionForResultsSharingRepository,
@@ -104,9 +93,7 @@ const usecasesWithoutInjectedDependencies = {
   getCertificationsResultsForLivretScolaire,
   getCleaCertifiedCandidateBySession,
   getPrivateCertificate,
-  getScoCertificationResultsByDivision,
   getSessionCertificationReports,
-  getSessionCertificationResultsCsv,
   getShareableCertificate,
   getSessionResultsForRecipient,
   getSessionResults,

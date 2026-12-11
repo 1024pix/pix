@@ -56,7 +56,6 @@ import { buildCertificationIssueReport } from './build-certification-issue-repor
 import { buildCertificationOfficer } from './build-certification-officer.js';
 import { buildCertificationPointOfContact } from './build-certification-point-of-contact.js';
 import { buildCertificationReport } from './build-certification-report.js';
-import { buildCertificationResult } from './build-certification-result.js';
 import { buildCertificationSessionCandidate } from './build-certification-session-candidate.js';
 import { buildCertifiedArea } from './build-certified-area.js';
 import { buildCertifiedCompetence } from './build-certified-competence.js';
@@ -209,7 +208,6 @@ import { buildCertificateSummary } from './certification/results/build-certifica
 import { buildLearner } from './certification/results/build-learner.ts';
 import { buildNewCertificationResult } from './certification/results/build-new-certification-result.js';
 import { buildPendingCertificationResult } from './certification/results/build-pending-certification-result.ts';
-import { buildResultRecipient } from './certification/results/build-result-recipient.js';
 import { buildSession as buildSessionForResults } from './certification/results/build-session.js';
 import { sessionAuthorizationBuilder as sessionAuthorizationBuilderForResults } from './certification/results/build-session-authorization.js';
 import { buildSessionForResultsSharing } from './certification/results/build-session-for-results-sharing.js';
@@ -327,7 +325,6 @@ const certification = {
     buildCertificate,
     buildSession: buildSessionForResults,
     buildCertificateSummary,
-    buildResultRecipient,
     buildSessionForResultsSharing,
     buildNewCertificationResult,
     buildPendingCertificationResult,
@@ -450,7 +447,6 @@ export {
   buildCertificationOfficer,
   buildCertificationPointOfContact,
   buildCertificationReport,
-  buildCertificationResult,
   buildCertifiedArea,
   buildCertifiedCompetence,
   buildCertifiedProfile,

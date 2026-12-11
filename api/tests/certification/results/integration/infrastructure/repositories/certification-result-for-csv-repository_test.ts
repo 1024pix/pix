@@ -6,6 +6,7 @@ import {
 } from '../../../../../../src/certification/results/domain/constants.ts';
 import { CertificationResultForCsv } from '../../../../../../src/certification/results/domain/read-models/CertificationResultForCsv.ts';
 import * as certificationResultForCsvRepository from '../../../../../../src/certification/results/infrastructure/repositories/certification-result-for-csv-repository.ts';
+import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { AutoJuryCommentKeys } from '../../../../../../src/certification/shared/domain/models/JuryComment.js';
 import type { Framework } from '../../../../../../src/certification/shared/domain/types.ts';
@@ -186,6 +187,39 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
 
     // then
     expect(certificationResult.birthplace).to.equal('FRANCE');
+  });
+
+  it('returns the V2 complementary certification with its badge label', async function () {
+    // given
+    const sessionId = databaseBuilder.factory.buildSession().id;
+    const userId = databaseBuilder.factory.buildUser().id;
+    const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({ sessionId, userId }).id;
+    const complementaryCertificationBadgeId = databaseBuilder.factory.buildComplementaryCertificationBadge({
+      label: 'Pix+ Droit Expert',
+    }).id;
+    const certificationResultId = databaseBuilder.factory.buildCertificationResult({
+      algorithmEngineVersion: AlgorithmEngineVersion.V2,
+      framework: Frameworks.DROIT,
+      v2ComplementaryVoletPixBadgeId: complementaryCertificationBadgeId,
+      v2ComplementaryVoletPixAcquired: true,
+      competenceMarks: null,
+    }).id;
+    databaseBuilder.factory.buildUserCertificationResult({
+      userId,
+      sessionId,
+      certificationCourseId,
+      certificationResultId,
+    });
+    await databaseBuilder.commit();
+
+    // when
+    const [certificationResult] = await certificationResultForCsvRepository.findBySession({ sessionId });
+
+    // then
+    expect(certificationResult.v2ComplementaryCertification).to.deep.equal({
+      label: 'Pix+ Droit Expert',
+      acquired: true,
+    });
   });
 
   describe('#findMostRecentByLearners', function () {
@@ -385,6 +419,7 @@ function buildCertificationResult(
   }
   const data = {
     certificationId: certificationCourseId,
+    algorithmEngineVersion: AlgorithmEngineVersion.V3,
     firstName: learnerFirstName ?? `firstName ${certificationCourseId}`,
     lastName: learnerLastName ?? `lastName ${certificationCourseId}`,
     birthdate: '1990-01-01',
@@ -397,6 +432,7 @@ function buildCertificationResult(
     pixScore,
     competenceMarks,
     hasAcquiredClea,
+    v2ComplementaryCertification: null,
     commentForOrganization: `commentForOrganization ${certificationCourseId}`,
     commentByAutoJury: AutoJuryCommentKeys.REJECTED_DUE_TO_ZERO_PIX_SCORE,
     certificationCenter: `certificationCenter ${certificationCourseId}`,
@@ -417,6 +453,7 @@ function buildCertificationResult(
   });
   const certificationResultId = databaseBuilder.factory.buildCertificationResult({
     id: `20000002-2002-2002-2002-20000000000${certificationCourseId}`,
+    algorithmEngineVersion: data.algorithmEngineVersion,
     firstName: data.firstName,
     lastName: data.lastName,
     birthdate: data.birthdate,

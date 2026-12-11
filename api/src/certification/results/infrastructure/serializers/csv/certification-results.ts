@@ -1,6 +1,7 @@
 import { I18n } from 'i18n';
 import papa from 'papaparse';
 
+import { AlgorithmEngineVersion } from '../../../../shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../shared/domain/models/Frameworks.js';
 import { CERTIFICATION_RESULT_STATUSES } from '../../../domain/constants.ts';
 import type { CertificationResultForCsv } from '../../../domain/read-models/CertificationResultForCsv.ts';
@@ -209,7 +210,9 @@ const ALL_HEADERS = [
 type Row = (string | number | null | undefined)[];
 type Options = {
   showCertificationCenter?: boolean;
+  showV2ComplementaryCertifications?: boolean;
 };
+type Header = (typeof ALL_HEADERS)[number] & { v2ComplementaryCertificationLabel?: string };
 
 type SessionInfo = {
   id: number;
@@ -228,18 +231,26 @@ export function serializeFilename({ id, date, time }: SessionInfo, i18n: I18n): 
 export function serialize(
   certificationResults: CertificationResultForCsv[],
   i18n: I18n,
-  { showCertificationCenter = true }: Options = {},
+  { showCertificationCenter = true, showV2ComplementaryCertifications = true }: Options = {},
 ): string {
   const data: Row[] = [];
-  const frameworksInCertification = new Set(certificationResults.map(({ framework }) => framework));
-  let headersToKeep = structuredClone(ALL_HEADERS).filter(
+  const sortedCertificationResults = certificationResults.toSorted(sortByLastNameThenFirstName(i18n.getLocale()));
+  const frameworksInCertification = new Set(sortedCertificationResults.flatMap(getFrameworks));
+  let headersToKeep: Header[] = structuredClone(ALL_HEADERS).filter(
     ({ frameworks }) => frameworksInCertification.intersection(new Set(frameworks)).size > 0,
   );
   if (!showCertificationCenter) {
     headersToKeep = headersToKeep.filter((header) => header.key !== 'certificationCenter');
   }
+  if (showV2ComplementaryCertifications) {
+    const reachedLevelIndex = headersToKeep.findIndex((header) => header.key === 'reachedMeshIndex');
+    headersToKeep.splice(reachedLevelIndex, 0, ...buildV2ComplementaryCertificationHeaders(sortedCertificationResults));
+  }
   data.push(
     headersToKeep.map((header) => {
+      if (header.v2ComplementaryCertificationLabel) {
+        return i18n.__(header.label, { label: header.v2ComplementaryCertificationLabel });
+      }
       if (header.toTranslate) {
         return i18n.__(header.label);
       }
@@ -249,7 +260,6 @@ export function serialize(
 
   const competenceCodeRegex = /^\d\.\d$/;
 
-  const sortedCertificationResults = certificationResults.toSorted(sortByLastNameThenFirstName(i18n.getLocale()));
   for (const certificationResult of sortedCertificationResults) {
     const row: Row = [];
     for (const header of headersToKeep) {
@@ -279,6 +289,11 @@ export function serialize(
       }
       if (header.key === 'cleaStatus') {
         row.push(formatCleaStatus(certificationResult, i18n));
+      }
+      if (header.v2ComplementaryCertificationLabel) {
+        row.push(
+          formatV2ComplementaryCertification(certificationResult, header.v2ComplementaryCertificationLabel, i18n),
+        );
       }
       if (header.key === 'reachedMeshIndex') {
         row.push(formatReachedLevel(certificationResult, i18n));
@@ -348,12 +363,47 @@ function formatCleaStatus(certificationResult: CertificationResultForCsv, i18n: 
   }
 }
 
+function formatV2ComplementaryCertification(certificationResult: CertificationResultForCsv, label: string, i18n: I18n) {
+  if (isCancelled(certificationResult)) {
+    return i18n.__(`${I18N_VALUES_PREFIX}.COMPLEMENTARY_CERTIFICATION_CANCELLED`);
+  }
+  if (certificationResult.v2ComplementaryCertification?.label !== label) {
+    return i18n.__(`${I18N_VALUES_PREFIX}.COMPLEMENTARY_CERTIFICATION_NOT_DONE`);
+  }
+  if (certificationResult.v2ComplementaryCertification.acquired) {
+    return i18n.__(`${I18N_VALUES_PREFIX}.COMPLEMENTARY_CERTIFICATION_VALIDATED`);
+  }
+  return i18n.__(`${I18N_VALUES_PREFIX}.COMPLEMENTARY_CERTIFICATION_REJECTED`);
+}
+
+function buildV2ComplementaryCertificationHeaders(certificationResults: CertificationResultForCsv[]): Header[] {
+  const labels = new Set(
+    certificationResults.flatMap(({ v2ComplementaryCertification }) =>
+      v2ComplementaryCertification ? [v2ComplementaryCertification.label] : [],
+    ),
+  );
+  return [...labels].map((label) => ({
+    key: 'v2ComplementaryCertification',
+    label: `${I18N_HEADERS_PREFIX}.CERTIFICATION_LABEL`,
+    toTranslate: true,
+    frameworks: [],
+    v2ComplementaryCertificationLabel: label,
+  }));
+}
+
+function getFrameworks({ algorithmEngineVersion, framework }: CertificationResultForCsv) {
+  if (AlgorithmEngineVersion.isV3(algorithmEngineVersion)) {
+    return [framework];
+  }
+  return [framework, Frameworks.CORE];
+}
+
 function formatDate(date: Date | string, i18n: I18n) {
   return new Intl.DateTimeFormat(i18n.getLocale()).format(new Date(date));
 }
 
 function formatReachedLevel(certificationResult: CertificationResultForCsv, i18n: I18n) {
-  if (isCancelled(certificationResult)) {
+  if (!AlgorithmEngineVersion.isV3(certificationResult.algorithmEngineVersion) || isCancelled(certificationResult)) {
     return '-';
   }
   if (certificationResult.status === CERTIFICATION_RESULT_STATUSES.REJECTED) {
