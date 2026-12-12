@@ -11,17 +11,20 @@ export class Certificate {
    * @param {number} props.id - certification course id
    * @param {string} props.firstName
    * @param {string} props.lastName
-   * @param {Date} props.birthdate
-   * @param {string} props.birthplace
-   * @param {string} props.birthCountry
+   * @param {string} props.birthdate
+   * @param {string | null} props.birthplace
+   * @param {string | null} props.birthCountry
    * @param {string} props.certificationCenter - center name
-   * @param {string} props.pixScore
-   * @param {CertificateMeshLevel} props.[globalLevel] - auto calculated
+   * @param {Date} props.deliveredAt
+   * @param {number | null} props.pixScore
+   * @param {number | null} props.reachedMeshIndex
+   * @param {string | null} [props.eduV3ExternalJuryResult]
    * @param {string} props.verificationCode
-   * @param {Array<ResultCompetenceTree>} props.resultCompetenceTree
+   * @param {ResultCompetenceTree} props.resultCompetenceTree
    * @param {AlgorithmEngineVersion} props.algorithmEngineVersion
    * @param {Date} props.certificationDate - date of certification
-   * @param {CertifiedBadge} props.acquiredComplementaryCertification
+   * @param {string} props.certificationFramework
+   * @param {CertifiedBadge | null} props.acquiredComplementaryCertification
    */
   constructor({
     id,
