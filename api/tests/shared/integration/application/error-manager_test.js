@@ -84,6 +84,16 @@ describe('Integration | API | Controller Error', function () {
       expect(responseDetail(response)).to.equal('Il reste 2 jours avant de pouvoir réinitiliser la compétence.');
     });
 
+    it('responds Precondition Failed when a ImproveCompetenceEvaluationTooSoonError error occurs', async function () {
+      routeHandler.throws(new EvaluationDomainErrors.ImproveCompetenceEvaluationTooSoonError());
+      const response = await server.requestObject(request);
+
+      expect(response.statusCode).to.equal(PRECONDITION_FAILED);
+      expect(responseDetail(response)).to.equal("Le délai avant de retenter cette compétence n'est pas écoulé.");
+      expect(responseTitle(response)).to.equal('Precondition Failed');
+      expect(responseCode(response)).to.equal('IMPROVE_COMPETENCE_EVALUATION_TOO_SOON');
+    });
+
     it('responds Precondition Failed when a AlreadyExistingMembershipError error occurs', async function () {
       routeHandler.throws(new DomainErrors.AlreadyExistingMembershipError('Le membership existe déjà.'));
       const response = await server.requestObject(request);
