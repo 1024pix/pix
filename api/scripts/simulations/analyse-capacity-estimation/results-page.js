@@ -1,7 +1,8 @@
 import { buildCellKey } from '../simulate-capacity-estimation/cells.js';
-import { DECISIVE_HYPOTHESES } from './cell-statistics.js';
+import { DECISIVE_HYPOTHESES, estimateCellPassationsToDecide } from './cell-statistics.js';
 import { DEPARTURE_CURVE_CAPACITIES, toDepartureGroupKey } from './departure-effect.js';
 import { SLOPE_QUESTIONS } from './features.js';
+import { combineRequiredPassations } from './required-passations.js';
 import { RULES_VERSION } from './thresholds.js';
 
 export const HYPOTHESES = Object.freeze(['H1.1', 'H1.2', 'H1.3', 'H1.4', 'H1.5']);
@@ -142,13 +143,19 @@ export function buildIndicatorDefinitions(thresholds) {
  *   `departureEffects` of `resultats.json` (`departureSpreads` for results computed before the paired comparison)
  * @returns {object[]}
  */
-export function toPageCells(cellStatistics, departureEffects) {
+export function toPageCells(cellStatistics, departureEffects, thresholds = null) {
   const effectByGroupKey = new Map(departureEffects.map((effect) => [effect.groupKey, effect]));
   return cellStatistics.map(({ cell, verdicts, ...statistics }) => {
     const departureEffect = effectByGroupKey.get(toDepartureGroupKey(cell));
+    // results computed before the estimate: recomputed from the rounded statistics of the file
+    const passationsToDecide =
+      statistics.passationsToDecide ??
+      (thresholds === null ? {} : estimateCellPassationsToDecide(statistics, thresholds));
     return {
       ...statistics,
       ...cell,
+      passationsToDecide,
+      passationsToConclude: combineRequiredPassations(Object.values(passationsToDecide)),
       departureSpread: departureEffect?.spread ?? null,
       verdicts: { ...verdicts, 'H1.4': departureEffect?.withinThreshold ?? null },
     };
@@ -279,11 +286,36 @@ export function findUndecidedFailures(pageCells) {
   );
 }
 
+/**
+ * Failed cells still undecided, with the passations each one would need to conclude (estimated on its results), the
+ * fewest first; those out of reach (beyond 50 000) last.
+ * @param {object[]} pageCells - see `toPageCells`
+ * @returns {{ initialCapacity: number, variationPercent: number, capacity: number, n: number, failedHypotheses: string[], passationsToConclude: number|null }[]}
+ */
+export function listPassationsToConclude(pageCells) {
+  return findUndecidedFailures(pageCells)
+    .map(({ initialCapacity, variationPercent, capacity, n, failedHypotheses, passationsToConclude }) => ({
+      initialCapacity,
+      variationPercent,
+      capacity,
+      n,
+      failedHypotheses,
+      passationsToConclude,
+    }))
+    .toSorted(
+      (first, second) =>
+        (first.passationsToConclude ?? Infinity) - (second.passationsToConclude ?? Infinity) ||
+        first.initialCapacity - second.initialCapacity ||
+        first.capacity - second.capacity,
+    );
+}
+
 function summarizeUndecidedFailures(pageCells) {
   const undecidedFailures = findUndecidedFailures(pageCells);
   const byHypotheses = Map.groupBy(undecidedFailures, (cell) => cell.failedHypotheses.join(' + '));
   return {
     cellCount: undecidedFailures.length,
+    passationsToConclude: listPassationsToConclude(pageCells),
     failedCellCount: pageCells.filter((cell) => !cell.passed).length,
     byHypotheses: [...byHypotheses.entries()]
       .map(([hypotheses, cells]) => ({ hypotheses, cellCount: cells.length }))
@@ -424,7 +456,7 @@ function toPageSetting(settingSummary) {
  */
 export function buildResultsPageData({ results, preliminaryChecks, generatedAt, currentRulesVersion = RULES_VERSION }) {
   const departureEffects = results.departureEffects ?? results.departureSpreads ?? [];
-  const cells = toPageCells(results.cells, departureEffects);
+  const cells = toPageCells(results.cells, departureEffects, results.thresholds);
   const passationCounts = cells.map((cell) => cell.n);
   return {
     analysisId: results.analysisId,

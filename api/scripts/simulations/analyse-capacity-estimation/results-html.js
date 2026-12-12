@@ -100,14 +100,42 @@ function renderRulesNotice() {
     '. Relancer l’analyse pour appliquer les règles actuelles.';
 }
 
+function formatPassationsToConclude(passationsToConclude) {
+  return passationsToConclude === null ? 'plus de 50 000' : passationsToConclude.toLocaleString('fr-FR');
+}
+
+function describePassationsToConclude(cells) {
+  const reachable = cells.map((cell) => cell.passationsToConclude).filter((value) => value !== null);
+  const outOfReach = cells.length - reachable.length;
+  const fewest = Math.min(...reachable); const most = Math.max(...reachable);
+  const range = reachable.length === 0 ? '' : (fewest === most ? formatPassationsToConclude(fewest)
+    : 'de ' + formatPassationsToConclude(fewest) + ' à ' + formatPassationsToConclude(most)) + ' passations par cellule';
+  return ' Passations pour conclure, estimées sur les résultats obtenus (même valeur observée, même dispersion) : ' +
+    [range, outOfReach > 0 ? outOfReach + ' cellule(s) hors de portée (plus de 50 000)' : ''].filter(Boolean).join(' ; ') + '.';
+}
+
+function renderPassationsToConclude(cells) {
+  const details = document.getElementById('passations-to-conclude');
+  if (cells.length === 0) { details.hidden = true; return; }
+  const header = ['Départ', 'variationPercent', 'θ', 'Passations', 'Hypothèses indécises', 'Passations pour conclure'];
+  const rows = cells.map((cell) => [cell.initialCapacity, cell.variationPercent, cell.capacity, cell.n,
+    cell.failedHypotheses.join(', '), formatPassationsToConclude(cell.passationsToConclude)]);
+  details.innerHTML = '<summary>Cellules indécises : passations pour conclure</summary>' +
+    '<p class="muted">Plus petit nombre de passations (par pas de 100) où l’intervalle ne contiendrait plus le seuil, si la valeur observée et sa dispersion se maintiennent ; une estimation, à refaire après les nouvelles passations.</p>' +
+    '<div class="table-wrapper"><table><thead><tr>' + header.map((title) => '<th>' + title + '</th>').join('') + '</tr></thead><tbody>' +
+    rows.map((row) => '<tr>' + row.map((value) => '<td>' + value + '</td>').join('') + '</tr>').join('') + '</tbody></table></div>';
+}
+
 function renderNotice() {
   const undecided = page.undecidedFailures;
   const notice = document.getElementById('notice');
+  renderPassationsToConclude(undecided.passationsToConclude ?? []);
   if (undecided.cellCount === 0) { notice.hidden = true; return; }
   notice.textContent = undecided.cellCount + ' cellules en échec sur ' + undecided.failedCellCount +
     ' le sont seulement sur des hypothèses encore indécises (intervalle qui contient le seuil) : ' +
     undecided.byHypotheses.map((group) => group.hypotheses + ' (' + group.cellCount + ')').join(', ') +
-    '. Leur verdict peut changer avec plus de passations : la bande de validité et le paramétrage retenu en dépendent.';
+    '. Leur verdict peut changer avec plus de passations : la bande de validité et le paramétrage retenu en dépendent.' +
+    describePassationsToConclude(undecided.passationsToConclude ?? []);
 }
 
 function vegaConfig() {
@@ -147,7 +175,7 @@ function intervalChart({ cells, valueField, lowField, highField, title, layers =
     { field: 'initialCapacity', title: 'Départ' }, { field: 'variationPercent', title: 'variationPercent' },
     { field: 'capacity', title: 'θ' }, { field: 'n', title: 'Passations' }, { field: valueField, title, format: '.3f' },
     ...boundTooltips,
-    { field: 'undecidedText', title: 'Indécises' }];
+    { field: 'undecidedText', title: 'Indécises' }, { field: 'passationsToConcludeText', title: 'Passations pour conclure' }];
   const shape = shapeField
     ? { shape: { field: shapeField, type: 'nominal', title: 'Zone de H1.5', scale: { domain: [SLOPE_ZONE.inside, SLOPE_ZONE.outside], range: ['circle', 'triangle-up'] } } }
     : {};
@@ -167,6 +195,7 @@ function intervalChart({ cells, valueField, lowField, highField, title, layers =
 function withFlatIntervals(cells) {
   return cells.map((cell) => ({ ...cell,
     undecidedText: cell.undecidedHypotheses.join(', ') || '—',
+    passationsToConcludeText: cell.undecidedHypotheses.length === 0 ? '—' : formatPassationsToConclude(cell.passationsToConclude ?? null),
     slopeZone: cell.inSlopeZone ? SLOPE_ZONE.inside : SLOPE_ZONE.outside,
     biasLow: cell.biasInterval?.[0] ?? null, biasHigh: cell.biasInterval?.[1] ?? null,
     coverageLow: cell.coverageInterval?.[0] ?? null, coverageHigh: cell.coverageInterval?.[1] ?? null,
@@ -465,6 +494,7 @@ ${scripts}
 <p class="muted" id="subtitle"></p>
 <p class="notice" id="rules-notice"></p>
 <p class="notice" id="notice"></p>
+<details id="passations-to-conclude"></details>
 
 <nav class="tabs" role="tablist">
   <button type="button" role="tab" data-tab="summary">1. Résumé</button>
