@@ -12,7 +12,7 @@ import * as versionApi from '../../../configuration/application/api/version-api.
 import * as certificationCpfCityRepository from '../../../enrolment/infrastructure/repositories/certification-cpf-city-repository.js';
 import * as certificationCpfCountryRepository from '../../../enrolment/infrastructure/repositories/certification-cpf-country-repository.js';
 import { createLiveAlert } from '../../../evaluation/domain/usecases/create-live-alert.js';
-import * as certificationEvaluationRepository from '../../../session-management/infrastructure/repositories/certification-evaluation-repository.js';
+import * as certificationEvaluationRepository from '../../../session-management/infrastructure/adapters/certification-evaluation-repository.ts';
 import * as certificationCpfService from '../../../shared/domain/services/certification-cpf-service.js';
 import * as sessionCodeService from '../../../shared/domain/services/session-code-service.ts';
 import * as certificationAssessmentRepository from '../../../shared/infrastructure/repositories/certification-assessment-repository.js';
@@ -120,7 +120,6 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {import('../../../../shared/domain/services/placement-profile-service.js')} PlacementProfileService
  * @typedef {import('../../../shared/domain/services/certification-cpf-service.js')} CertificationCpfService
  * @typedef {import('../../infrastructure/repositories/certification-companion-alert-repository.js').CertificationCompanionAlertRepository} CertificationCompanionAlertRepository
- * @typedef {import('../../infrastructure/repositories/certification-evaluation-repository.js').CertificationEvaluationRepository} CertificationEvaluationRepository
  * @typedef {import('../../../../identity-access-management/infrastructure/repositories/user.repository.js')} UserRepository
  * @typedef {import('../../../../team/infrastructure/repositories/certification-center-membership.repository.js')} CertificationCenterMembershipRepository
  * @typedef {import('../../infrastructure/repositories/certification-center-access-repository.js').CertificationCenterAccessRepository} CertificationCenterAccessRepository

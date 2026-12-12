@@ -1,11 +1,11 @@
 import { expect } from 'chai';
 
-import * as certificationEvaluationRepository from '../../../../../../src/certification/session-management/infrastructure/repositories/certification-evaluation-repository.js';
+import * as certificationEvaluationRepository from '../../../../../../src/certification/session-management/infrastructure/adapters/certification-evaluation-repository.ts';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import CertificationCancelled from '../../../../../../src/shared/domain/events/deprecated/CertificationCancelled.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
-describe('Integration | Repository | certification-evaluation-repository', function () {
+describe('Certification | Session Management | Integration | Infrastructure | Adapters | certification-evaluation-repository', function () {
   describe('#rescoreV2Certification', function () {
     it('should trigger a rescoring', async function () {
       // given
@@ -18,8 +18,9 @@ describe('Integration | Repository | certification-evaluation-repository', funct
       });
 
       // then
-      expect(error).to.deepEqualInstance(
-        new NotFoundError(`Session does not exist for certificationCourseId ${certificationCourseId}`),
+      expect(error).to.be.instanceOf(NotFoundError);
+      expect((error as NotFoundError).message).to.equal(
+        `Session does not exist for certificationCourseId ${certificationCourseId}`,
       );
     });
   });
@@ -35,7 +36,8 @@ describe('Integration | Repository | certification-evaluation-repository', funct
       });
 
       // then
-      expect(error).to.deepEqualInstance(new NotFoundError('No AssessmentSheet found for certificationCourseId 444'));
+      expect(error).to.be.instanceOf(NotFoundError);
+      expect((error as NotFoundError).message).to.equal('No AssessmentSheet found for certificationCourseId 444');
     });
   });
 });
