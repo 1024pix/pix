@@ -11,9 +11,6 @@ const serialize = function (users, meta) {
       'lastName',
       'email',
       'username',
-      'cgu',
-      'lastTermsOfServiceValidatedAt',
-      'mustValidateTermsOfService',
       'pixCertifTermsOfServiceAccepted',
       'lang',
       'locale',
@@ -65,11 +62,8 @@ const deserialize = function (json) {
     firstName: json.data.attributes['first-name'],
     lastName: json.data.attributes['last-name'],
     email: json.data.attributes.email,
-    hasAcceptedLegalDocuments: json.data.attributes['has-accepted-legal-documents'],
     lang: json.data.attributes.lang,
     locale: json.data.attributes.locale,
-    lastTermsOfServiceValidatedAt: json.data.attributes['lastTermsOfServiceValidatedAt'],
-    mustValidateTermsOfService: json.data.attributes['must-validate-terms-of-service'],
     pixCertifTermsOfServiceAccepted: json.data.attributes['pix-certif-terms-of-service-accepted'],
   });
 };

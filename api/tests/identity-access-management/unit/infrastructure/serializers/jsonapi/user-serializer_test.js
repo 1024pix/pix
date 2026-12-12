@@ -14,12 +14,9 @@ describe('Unit | Shared | Infrastructure | Serializer | JSONAPI | user-serialize
         lastName: 'Skywalker',
         email: 'lskywalker@deathstar.empire',
         username: 'luke.skywalker1234',
-        cgu: true,
         lang: 'fr',
         locale: 'fr-FR',
         isAnonymous: false,
-        lastTermsOfServiceValidatedAt: '2020-05-04T13:18:26.323Z',
-        mustValidateTermsOfService: true,
         pixCertifTermsOfServiceAccepted: false,
         hasSeenAssessmentInstructions: false,
         hasSeenNewDashboardInfo: false,
@@ -39,12 +36,9 @@ describe('Unit | Shared | Infrastructure | Serializer | JSONAPI | user-serialize
               'last-name': userModelObject.lastName,
               email: userModelObject.email,
               username: userModelObject.username,
-              cgu: userModelObject.cgu,
               lang: userModelObject.lang,
               locale: userModelObject.locale,
               'is-anonymous': userModelObject.isAnonymous,
-              'last-terms-of-service-validated-at': userModelObject.lastTermsOfServiceValidatedAt,
-              'must-validate-terms-of-service': userModelObject.mustValidateTermsOfService,
               'pix-certif-terms-of-service-accepted': userModelObject.pixCertifTermsOfServiceAccepted,
               'has-seen-assessment-instructions': userModelObject.hasSeenAssessmentInstructions,
               'has-seen-new-dashboard-info': userModelObject.hasSeenNewDashboardInfo,
@@ -109,7 +103,6 @@ describe('Unit | Shared | Infrastructure | Serializer | JSONAPI | user-serialize
       expect(user.lastName).to.equal('Skywalker');
       expect(user.email).to.equal('lskywalker@deathstar.empire');
       expect(user.lang).to.equal('en');
-      expect(user.hasAcceptedLegalDocuments).to.equal(true);
     });
 
     it('should contain an ID attribute', function () {

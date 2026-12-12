@@ -7,11 +7,8 @@ export class UserToCreate {
     firstName = '',
     lastName = '',
     email = null,
-    hasAcceptedLegalDocuments = false,
     hasSeenAssessmentInstructions = false,
     username = null,
-    mustValidateTermsOfService = false,
-    lastTermsOfServiceValidatedAt = null,
     lastDataProtectionPolicySeenAt = null,
     lang = 'fr',
     locale,
@@ -23,11 +20,8 @@ export class UserToCreate {
     this.firstName = firstName;
     this.lastName = lastName;
     this.email = email;
-    this.cgu = hasAcceptedLegalDocuments;
     this.hasSeenAssessmentInstructions = hasSeenAssessmentInstructions;
     this.username = username;
-    this.mustValidateTermsOfService = mustValidateTermsOfService;
-    this.lastTermsOfServiceValidatedAt = lastTermsOfServiceValidatedAt;
     this.lastDataProtectionPolicySeenAt = lastDataProtectionPolicySeenAt;
     this.lang = lang;
     this.locale = getNearestSupportedLocale(locale);
@@ -47,12 +41,10 @@ export class UserToCreate {
     });
   }
 
-  static createWithTermsOfServiceAccepted(user) {
+  static createWithLastDataProtectionPolicySeen(user) {
     const now = new Date();
     return new UserToCreate({
       ...user,
-      hasAcceptedLegalDocuments: true,
-      lastTermsOfServiceValidatedAt: now,
       lastDataProtectionPolicySeenAt: now,
       createdAt: now,
       updatedAt: now,

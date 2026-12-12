@@ -312,18 +312,15 @@ export {
 function _toDomainFromDTO({ userDTO, authenticationMethodsDTO = [] }) {
   return new User({
     id: userDTO.id,
-    cgu: userDTO.cgu,
     email: userDTO.email,
     emailConfirmedAt: userDTO.emailConfirmedAt,
     username: userDTO.username,
     firstName: userDTO.firstName,
     lastName: userDTO.lastName,
-    lastTermsOfServiceValidatedAt: userDTO.lastTermsOfServiceValidatedAt,
     pixCertifTermsOfServiceAccepted: userDTO.pixCertifTermsOfServiceAccepted,
     lastPixCertifTermsOfServiceValidatedAt: userDTO.lastPixCertifTermsOfServiceValidatedAt,
     hasSeenAssessmentInstructions: userDTO.hasSeenAssessmentInstructions,
     hasSeenNewDashboardInfo: userDTO.hasSeenNewDashboardInfo,
-    mustValidateTermsOfService: userDTO.mustValidateTermsOfService,
     lang: userDTO.lang,
     locale: userDTO.locale,
     isAnonymous: userDTO.isAnonymous,

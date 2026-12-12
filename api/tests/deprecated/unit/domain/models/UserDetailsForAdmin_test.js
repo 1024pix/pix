@@ -49,11 +49,7 @@ describe('Unit | Domain | Models | UserDetailsForAdmin', function () {
       context('when the user TOS statuses are ACCEPTED for pix app, pix orga and pix certif', function () {
         it('returns the userDetailsForAdmin with accepted Pix App, Pix Orga and Pix Certif TOS status', async function () {
           // given
-          const user = domainBuilder.buildUser({
-            cgu: false, // irrelevant data to enlighten the fact that values come now from tosStatus
-            mustValidateTermsOfService: true, // irrelevant data to enlighten the fact that values come from tosStatus
-            lastPixAppTermsOfServiceValidatedAt: null,
-          });
+          const user = domainBuilder.buildUser();
 
           const pixAppTosAcceptedAt = new Date('2025-01-15');
           const pixOrgaTosAcceptedAt = new Date('2026-01-15');
@@ -81,7 +77,6 @@ describe('Unit | Domain | Models | UserDetailsForAdmin', function () {
           userDetailsForAdmin.setTosStatus({ pixAppTosStatus, pixOrgaTosStatus, pixCertifTosStatus });
 
           // then
-          expect(userDetailsForAdmin.cgu).to.be.true;
           expect(userDetailsForAdmin.lastPixAppTermsOfServiceValidatedAt).to.deep.equal(pixAppTosAcceptedAt);
           expect(userDetailsForAdmin.lastPixOrgaTermsOfServiceValidatedAt).to.deep.equal(pixOrgaTosAcceptedAt);
           expect(userDetailsForAdmin.lastPixCertifTermsOfServiceValidatedAt).to.deep.equal(pixCertifTosAcceptedAt);
@@ -113,11 +108,7 @@ describe('Unit | Domain | Models | UserDetailsForAdmin', function () {
         function () {
           it('returns the user with not accepted Pix App TOS status and accepted Pix Orga and Pix Certif TOS status', function () {
             // given
-            const user = domainBuilder.buildUser({
-              cgu: true, // irrelevant data to enlighten the fact that values come now from tosStatus
-              mustValidateTermsOfService: false, // irrelevant data to enlighten the fact that values come from tosStatus
-              lastPixAppTermsOfServiceValidatedAt: new Date('2025-01-15'), // irrelevant data to enlighten the fact that values come from tosStatus
-            });
+            const user = domainBuilder.buildUser();
             const userDetailsForAdmin = new UserDetailsForAdmin({
               userId: user.id,
             });
@@ -135,7 +126,6 @@ describe('Unit | Domain | Models | UserDetailsForAdmin', function () {
             userDetailsForAdmin.setTosStatus({ pixAppTosStatus, pixOrgaTosStatus, pixCertifTosStatus });
 
             // then
-            expect(userDetailsForAdmin.cgu).to.be.false;
             expect(userDetailsForAdmin.lastPixAppTermsOfServiceValidatedAt).to.be.null;
             expect(userDetailsForAdmin.pixAppTermsOfServiceAccepted).to.be.false;
             expect(userDetailsForAdmin.pixCertifTermsOfServiceAccepted).to.be.true;
@@ -149,11 +139,7 @@ describe('Unit | Domain | Models | UserDetailsForAdmin', function () {
       context('when the user TOS statuses for Pix App, Pix Orga and Pix Certif are UPDATE-REQUESTED', function () {
         it('returns the user with update-requested Pix App, Pix Orga and Pix Certif TOS statuses', function () {
           // given
-          const user = domainBuilder.buildUser({
-            cgu: false, // irrelevant data to enlighten the fact that values come now from tosStatus
-            mustValidateTermsOfService: false, // irrelevant data to enlighten the fact that values come from tosStatus
-            lastPixAppTermsOfServiceValidatedAt: new Date('2020-01-15'),
-          });
+          const user = domainBuilder.buildUser();
           const userDetailsForAdmin = new UserDetailsForAdmin({
             userId: user.id,
           });
@@ -165,7 +151,6 @@ describe('Unit | Domain | Models | UserDetailsForAdmin', function () {
           userDetailsForAdmin.setTosStatus({ pixAppTosStatus, pixOrgaTosStatus, pixCertifTosStatus });
 
           // then
-          expect(userDetailsForAdmin.cgu).to.be.true;
           expect(userDetailsForAdmin.lastPixAppTermsOfServiceValidatedAt).to.be.null;
           expect(userDetailsForAdmin.lastPixOrgaTermsOfServiceValidatedAt).to.be.null;
           expect(userDetailsForAdmin.lastPixCertifTermsOfServiceValidatedAt).to.be.null;
@@ -178,11 +163,7 @@ describe('Unit | Domain | Models | UserDetailsForAdmin', function () {
       context('when the user Pix App TOS status is NOT-APPLICABLE', function () {
         it('returns the user with update-requested TOS status', function () {
           // given
-          const user = domainBuilder.buildUser({
-            cgu: true, // irrelevant data to enlighten the fact that values come now from tosStatus
-            mustValidateTermsOfService: false, // irrelevant data to enlighten the fact that values come from tosStatus
-            lastPixAppTermsOfServiceValidatedAt: new Date('2020-01-15'), // irrelevant data to enlighten the fact that values come from tosStatus
-          });
+          const user = domainBuilder.buildUser();
           const userDetailsForAdmin = new UserDetailsForAdmin({
             userId: user.id,
           });
@@ -194,7 +175,6 @@ describe('Unit | Domain | Models | UserDetailsForAdmin', function () {
           userDetailsForAdmin.setTosStatus({ pixAppTosStatus, pixOrgaTosStatus, pixCertifTosStatus });
 
           // then
-          expect(userDetailsForAdmin.cgu).to.be.false;
           expect(userDetailsForAdmin.lastPixAppTermsOfServiceValidatedAt).to.be.null;
           expect(userDetailsForAdmin.pixAppTermsOfServiceAccepted).to.be.false;
         });

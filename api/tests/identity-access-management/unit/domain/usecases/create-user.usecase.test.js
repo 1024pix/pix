@@ -65,9 +65,43 @@ describe('Unit | Identity Access Management | Domain | UseCase | create-user', f
   });
 
   context('step validation of data', function () {
+    context('when the user has not accepted the legal documents', function () {
+      it('rejects with an EntityValidationError and does not validate nor create the user', async function () {
+        // when
+        const error = await catchErr(createUser)({
+          user,
+          locale,
+          password,
+          hasAcceptedLegalDocuments: false,
+          campaignCode,
+          authenticationMethodRepository,
+          campaignRepository,
+          emailRepository,
+          emailValidationDemandRepository,
+          userRepository,
+          userToCreateRepository,
+          legalDocumentApiRepository,
+          cryptoService,
+          userService,
+          userValidator,
+          passwordValidator,
+        });
+
+        // then
+        expect(error).to.be.instanceOf(EntityValidationError);
+        expect(error.invalidAttributes).to.deep.equal([
+          { attribute: 'hasAcceptedLegalDocuments', message: 'ACCEPT_LEGAL_DOCUMENTS' },
+        ]);
+        expect(userService.validateUserWithPasswordForCreation).to.not.have.been.called;
+        expect(userService.createUserWithPassword).to.not.have.been.called;
+        expect(legalDocumentApiRepository.acceptPixAppTos).to.not.have.been.called;
+      });
+    });
+
     it('should validate user and password', async function () {
       // when
       await createUser({
+        hasAcceptedLegalDocuments: true,
         user,
         locale,
         password,
@@ -115,6 +149,7 @@ describe('Unit | Identity Access Management | Domain | UseCase | create-user', f
 
         // when
         const error = await catchErr(createUser)({
+          hasAcceptedLegalDocuments: true,
           user,
           locale,
           password,
@@ -146,6 +181,7 @@ describe('Unit | Identity Access Management | Domain | UseCase | create-user', f
 
       // when
       await createUser({
+        hasAcceptedLegalDocuments: true,
         user,
         locale,
         password,
@@ -172,6 +208,7 @@ describe('Unit | Identity Access Management | Domain | UseCase | create-user', f
       it('should encrypt the password', async function () {
         // when
         await createUser({
+          hasAcceptedLegalDocuments: true,
           user,
           locale,
           password,
@@ -199,6 +236,7 @@ describe('Unit | Identity Access Management | Domain | UseCase | create-user', f
 
         // when
         const error = await catchErr(createUser)({
+          hasAcceptedLegalDocuments: true,
           user,
           locale,
           password,
@@ -221,6 +259,7 @@ describe('Unit | Identity Access Management | Domain | UseCase | create-user', f
       it('should save the user with a properly encrypted password', async function () {
         // when
         await createUser({
+          hasAcceptedLegalDocuments: true,
           user,
           locale,
           password,
@@ -270,6 +309,7 @@ describe('Unit | Identity Access Management | Domain | UseCase | create-user', f
 
         // when
         await createUser({
+          hasAcceptedLegalDocuments: true,
           user,
           locale,
           password,
@@ -305,6 +345,7 @@ describe('Unit | Identity Access Management | Domain | UseCase | create-user', f
 
           // when
           await createUser({
+            hasAcceptedLegalDocuments: true,
             user,
             locale,
             password,
@@ -343,6 +384,7 @@ describe('Unit | Identity Access Management | Domain | UseCase | create-user', f
 
           // when
           await createUser({
+            hasAcceptedLegalDocuments: true,
             user,
             locale,
             password,
@@ -382,6 +424,7 @@ describe('Unit | Identity Access Management | Domain | UseCase | create-user', f
 
       // when
       const createdUser = await createUser({
+        hasAcceptedLegalDocuments: true,
         user,
         locale,
         password,

@@ -1,4 +1,5 @@
 import { config } from '../../../../config/config.js';
+import { acceptPixAppTermsOfService } from '../common/tooling/legal-documents.js';
 
 function _buildBlockedUser(databaseBuilder) {
   const blockedUser = databaseBuilder.factory.buildUser.withRawPassword({
@@ -6,8 +7,9 @@ function _buildBlockedUser(databaseBuilder) {
     lastName: 'Locks',
     email: 'blocked@example.net',
     username: 'goldi.locks',
-    cgu: false,
   });
+
+  acceptPixAppTermsOfService(databaseBuilder, blockedUser.id);
 
   databaseBuilder.factory.buildUserLogin({
     userId: blockedUser.id,
@@ -22,8 +24,9 @@ function _buildAlmostBlockedUser(databaseBuilder) {
     lastName: 'Locks',
     email: 'almost-blocked@example.net',
     username: 'silveri.locks',
-    cgu: false,
   });
+
+  acceptPixAppTermsOfService(databaseBuilder, almostBlockedUser.id);
 
   databaseBuilder.factory.buildUserLogin({
     userId: almostBlockedUser.id,
@@ -37,8 +40,9 @@ function _buildAlmostTemporarilyBlockedUser(databaseBuilder) {
     lastName: 'Bear',
     email: 'almost-temporarily-blocked@example.net',
     username: 'small.bear',
-    cgu: false,
   });
+
+  acceptPixAppTermsOfService(databaseBuilder, temporaryBlockedUser.id);
 
   databaseBuilder.factory.buildUserLogin({
     userId: temporaryBlockedUser.id,

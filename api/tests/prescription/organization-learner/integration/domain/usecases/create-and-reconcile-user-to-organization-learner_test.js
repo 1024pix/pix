@@ -17,7 +17,7 @@ import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 const i18n = getI18n();
 
 describe('Integration | UseCases | create-and-reconcile-user-to-organization-learner', function () {
-  const pickUserAttributes = ['firstName', 'lastName', 'email', 'username', 'cgu', 'locale'];
+  const pickUserAttributes = ['firstName', 'lastName', 'email', 'username', 'locale'];
   let locale = 'fr';
 
   let organizationId;
@@ -204,7 +204,6 @@ describe('Integration | UseCases | create-and-reconcile-user-to-organization-lea
             lastName: userAttributes.lastName,
             email,
             username: null,
-            cgu: false,
             locale: 'fr-FR',
           });
         });
@@ -278,7 +277,6 @@ describe('Integration | UseCases | create-and-reconcile-user-to-organization-lea
             lastName: userAttributes.lastName,
             username,
             email: null,
-            cgu: false,
             locale,
           };
 

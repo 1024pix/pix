@@ -52,6 +52,13 @@ export function createPixAppTermsOfService(databaseBuilder) {
   });
 }
 
+export function acceptPixAppTermsOfService(databaseBuilder, userId) {
+  databaseBuilder.factory.buildLegalDocumentVersionUserAcceptance({
+    legalDocumentVersionId: LEGAL_DOCUMENT_PIX_APP_TOS_ID_V2,
+    userId,
+  });
+}
+
 export function createPixCertifTermsOfService(databaseBuilder) {
   databaseBuilder.factory.buildLegalDocumentVersion({
     id: LEGAL_DOCUMENT_PIX_CERTIF_TOS_ID_V1,

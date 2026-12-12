@@ -1,12 +1,14 @@
+import { acceptPixAppTermsOfService } from '../common/tooling/legal-documents.js';
+
 function _buildUserWithShouldChangePassword(databaseBuilder) {
-  databaseBuilder.factory.buildUser.withRawPassword({
+  const user = databaseBuilder.factory.buildUser.withRawPassword({
     firstName: 'Kaa',
     lastName: 'Reboot',
     email: 'change-password@example.net',
     username: 'kaa.reboot',
     shouldChangePassword: true,
-    cgu: false,
   });
+  acceptPixAppTermsOfService(databaseBuilder, user.id);
 }
 
 export function buildResetPasswordUsers(databaseBuilder) {

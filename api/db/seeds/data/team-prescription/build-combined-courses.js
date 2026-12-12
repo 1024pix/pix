@@ -10,6 +10,7 @@ import {
   SCO_ORGANIZATION_ID,
   SUP_ORGANIZATION_ID,
 } from '../common/constants.js';
+import { acceptPixAppTermsOfService } from '../common/tooling/legal-documents.js';
 import { PRO_COMBINED_COURSE } from './fixtures/pro-combined-course.js';
 import { COMBINED_COURSE_WITHOUT_CAMPAIGN } from './fixtures/pro-combined-course-without-campaign.js';
 import { COMBINED_COURSE_WITHOUT_MODULES } from './fixtures/pro-combined-course-without-modules.js';
@@ -160,12 +161,17 @@ const buildCombinixQuest = (databaseBuilder, combinedCourseData) => {
     description: combinedCourseData.blueprint.description,
   });
 
+  const isScoManagingStudents = combinedCourseData.organizationId === SCO_MANAGING_ORGANIZATION_ID;
+
   combinedCourseData.participations.forEach((participation) => {
     const { id: userId } = buildUser.withRawPassword({
       firstName: participation.firstName,
       lastName: participation.lastName,
       email: participation.email,
     });
+    if (!isScoManagingStudents) {
+      acceptPixAppTermsOfService(databaseBuilder, userId);
+    }
 
     const { id: organizationLearnerId } = buildOrganizationLearner({
       firstName: participation.firstName,

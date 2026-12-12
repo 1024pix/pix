@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 
 import * as tooling from '../../common/tooling/index.js';
-import { acceptPixOrgaTermsOfService } from '../../common/tooling/legal-documents.js';
+import { acceptPixAppTermsOfService, acceptPixOrgaTermsOfService } from '../../common/tooling/legal-documents.js';
 import { TEAM_EVALUATION_OFFSET_ID } from '../constants.js';
 
 export default async function initUser(databaseBuilder) {
@@ -16,15 +16,13 @@ export default async function initUser(databaseBuilder) {
     firstName: 'User campaign with stages',
     lastName: 'Team Eval',
     email: 'eval-campaign-with-stages@example.net',
-    cgu: true,
     lang: 'fr',
-    lastTermsOfServiceValidatedAt: new Date(),
-    mustValidateTermsOfService: false,
     pixCertifTermsOfServiceAccepted: false,
     hasSeenAssessmentInstructions: false,
   });
 
-  // 2. Accept Pix Orga Terms of Service
+  // 2. Accept Pix App and Pix Orga Terms of Service
+  acceptPixAppTermsOfService(databaseBuilder, ALL_PURPOSE_ID);
   acceptPixOrgaTermsOfService(databaseBuilder, ALL_PURPOSE_ID);
 
   // 3. Link user to organization

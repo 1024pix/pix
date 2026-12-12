@@ -13,7 +13,6 @@ export default class User extends Model {
   @attr() lastName;
   @attr() email;
   @attr() username;
-  @attr('boolean') cgu;
   @attr('boolean') pixAppTermsOfServiceAccepted;
   @attr('boolean') pixOrgaTermsOfServiceAccepted;
   @attr('boolean') pixCertifTermsOfServiceAccepted;

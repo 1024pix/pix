@@ -31,7 +31,6 @@ describe('Acceptance | Identity Access Management | Route | Token', function () 
       userId = databaseBuilder.factory.buildUser.withRawPassword({
         email: userEmailAddress,
         rawPassword: userPassword,
-        cgu: true,
       }).id;
       const organizationId = databaseBuilder.factory.buildOrganization().id;
       databaseBuilder.factory.buildMembership({ userId, organizationId, organizationRoleId: orgaRoleInDB.id });
@@ -67,7 +66,6 @@ describe('Acceptance | Identity Access Management | Route | Token', function () 
       databaseBuilder.factory.buildUser.withRawPassword({
         username: 'beth.rave1212',
         rawPassword: userPassword,
-        cgu: true,
         shouldChangePassword: true,
       });
 
@@ -139,7 +137,6 @@ describe('Acceptance | Identity Access Management | Route | Token', function () 
           const user = databaseBuilder.factory.buildUser.withRawPassword({
             email: 'email@example.net',
             rawPassword: userPassword,
-            cgu: true,
           });
           databaseBuilder.factory.buildPixAdminRole({
             userId: user.id,
@@ -204,7 +201,6 @@ describe('Acceptance | Identity Access Management | Route | Token', function () 
           const userId = databaseBuilder.factory.buildUser.withRawPassword({
             email: 'email@without.mb',
             rawPassword: userPassword,
-            cgu: true,
           }).id;
           databaseBuilder.factory.buildUserLogin({ userId, failureCount: 9 });
           await databaseBuilder.commit();
@@ -234,7 +230,6 @@ describe('Acceptance | Identity Access Management | Route | Token', function () 
           const userId = databaseBuilder.factory.buildUser.withRawPassword({
             email: 'email@without.mb',
             rawPassword: userPassword,
-            cgu: true,
           }).id;
           databaseBuilder.factory.buildUserLogin({
             userId,
@@ -265,7 +260,6 @@ describe('Acceptance | Identity Access Management | Route | Token', function () 
           const userId = databaseBuilder.factory.buildUser.withRawPassword({
             email: 'email@without.mb',
             rawPassword: userPassword,
-            cgu: true,
           }).id;
           databaseBuilder.factory.buildUserLogin({
             userId,

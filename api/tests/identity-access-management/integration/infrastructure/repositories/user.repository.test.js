@@ -23,7 +23,6 @@ describe('Integration | Identity Access Management | Infrastructure | Repository
     firstName: 'Jojo',
     lastName: 'LaFripouille',
     email: 'user_name_with_mix_of_lower_AND_UPPER_case_letters@example.net',
-    cgu: true,
     locale: 'fr-FR',
     createdAt: creationDate,
     updatedAt: creationDate,
@@ -713,7 +712,6 @@ describe('Integration | Identity Access Management | Infrastructure | Repository
         expect(user.firstName).to.equal(userInDb.firstName);
         expect(user.lastName).to.equal(userInDb.lastName);
         expect(user.email).to.equal(userInDb.email.toLowerCase());
-        expect(user.cgu).to.be.true;
         expect(user.createdAt.toISOString()).to.equal('2019-03-12T19:37:03.000Z');
         expect(user.updatedAt.toISOString()).to.equal('2019-03-12T19:37:03.000Z');
       });
@@ -772,7 +770,6 @@ describe('Integration | Identity Access Management | Infrastructure | Repository
         expect(foundUser.lastName).to.equal(expectedUser.lastName);
         expect(foundUser.username).to.equal(expectedUser.username);
         expect(foundUser.email).to.equal(expectedUser.email);
-        expect(foundUser.cgu).to.equal(expectedUser.cgu);
         expect(foundUser.locale).to.equal(expectedUser.locale);
       });
 
@@ -796,7 +793,6 @@ describe('Integration | Identity Access Management | Infrastructure | Repository
           username: 'thomas123',
           firstName: 'Thomas',
           lastName: 'Dupont',
-          cgu: true,
         });
         await databaseBuilder.commit();
 
@@ -810,7 +806,6 @@ describe('Integration | Identity Access Management | Infrastructure | Repository
         expect(foundUser.lastName).to.equal(savedUser.lastName);
         expect(foundUser.username).to.equal(savedUser.username);
         expect(foundUser.email).to.equal(savedUser.email);
-        expect(foundUser.cgu).to.equal(savedUser.cgu);
       });
 
       it('returns authenticationMethods associated to the user', async function () {
@@ -917,7 +912,7 @@ describe('Integration | Identity Access Management | Infrastructure | Repository
       let userInDb;
 
       beforeEach(async function () {
-        userInDb = databaseBuilder.factory.buildUser({ ...userToInsert, email: 'old_email@example.net', cgu: false });
+        userInDb = databaseBuilder.factory.buildUser({ ...userToInsert, email: 'old_email@example.net' });
         await databaseBuilder.commit();
       });
 
@@ -925,7 +920,6 @@ describe('Integration | Identity Access Management | Infrastructure | Repository
         // given
         const newEmail = 'new_email@example.net';
         const userAttributes = {
-          cgu: true,
           email: newEmail,
           emailConfirmedAt: new Date('2020-12-15T00:00:00Z'),
         };
@@ -937,7 +931,6 @@ describe('Integration | Identity Access Management | Infrastructure | Repository
         const [updatedUser] = await knex('users').where({ id: userInDb.id });
         expect(updatedUser.emailConfirmedAt.toString()).to.equal(userAttributes.emailConfirmedAt.toString());
         expect(updatedUser.email).to.equal(userAttributes.email);
-        expect(updatedUser.cgu).to.equal(userAttributes.cgu);
         expect(updatedUser.updatedAt).to.deep.equal(now);
       });
 
@@ -945,7 +938,6 @@ describe('Integration | Identity Access Management | Infrastructure | Repository
         // given
         const newEmail = 'new_email@example.net';
         const userAttributes = {
-          cgu: true,
           email: newEmail,
           emailConfirmedAt: new Date('2020-12-15T00:00:00Z'),
         };
@@ -962,7 +954,6 @@ describe('Integration | Identity Access Management | Infrastructure | Repository
         const [updatedUser] = await knex('users').where({ id: userInDb.id });
         expect(updatedUser.emailConfirmedAt).to.be.null;
         expect(updatedUser.email).to.equal(userInDb.email);
-        expect(updatedUser.cgu).to.be.false;
       });
     });
 

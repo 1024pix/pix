@@ -1,5 +1,6 @@
 import { UnauthorizedError } from '../../../shared/application/errors/http-errors.js';
 import { DomainTransaction } from '../../../shared/domain/DomainTransaction.js';
+import { EntityValidationError } from '../../../shared/domain/errors.js';
 import { NON_OIDC_IDENTITY_PROVIDERS } from '../constants/identity-providers.js';
 import { createAccountCreationEmail } from '../emails/create-account-creation.email.js';
 import { AuthenticationMethod } from '../models/AuthenticationMethod.js';
@@ -7,6 +8,7 @@ import { AuthenticationMethod } from '../models/AuthenticationMethod.js';
 export async function upgradeToRealUser({
   userId,
   userAttributes,
+  hasAcceptedLegalDocuments,
   password,
   locale,
   userRepository,
@@ -19,6 +21,12 @@ export async function upgradeToRealUser({
   userValidator,
   passwordValidator,
 }) {
+  if (hasAcceptedLegalDocuments !== true) {
+    throw new EntityValidationError({
+      invalidAttributes: [{ attribute: 'hasAcceptedLegalDocuments', message: 'ACCEPT_LEGAL_DOCUMENTS' }],
+    });
+  }
+
   const { realUser, token } = await DomainTransaction.execute(async () => {
     const user = await userRepository.get(userId);
     if (!user.isAnonymous) {

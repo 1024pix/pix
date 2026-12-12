@@ -67,7 +67,6 @@ const createUserAndReconcileToOrganizationLearnerFromExternalUser = async functi
       const domainUser = new User({
         firstName,
         lastName,
-        cgu: false,
       });
       await DomainTransaction.execute(async () => {
         userId = await userService.createUserWithGarOrPassword({

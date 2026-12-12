@@ -60,13 +60,12 @@ describe('Acceptance | Identity Access Management | Application | Route | accoun
     context('when user has no pix authentication method', function () {
       it('proceeds to the account recover by create pix authentication method', async function () {
         // given
-        const userWithGarAuthenticationMethod = databaseBuilder.factory.buildUser.withoutPixAuthenticationMethod({
-          cgu: false,
-        });
+        const userWithGarAuthenticationMethod = databaseBuilder.factory.buildUser.withoutPixAuthenticationMethod();
         databaseBuilder.factory.buildAuthenticationMethod.withGarAsIdentityProvider({
           externalIdentifier: '123ABC',
           userId: userWithGarAuthenticationMethod.id,
         });
+        const pixAppTos = databaseBuilder.factory.buildPixAppTos();
         databaseBuilder.factory.buildAccountRecoveryDemand({
           temporaryKey: 'SOME_SUPER_SUPER_SUPER_SUPER_LONG_TEMPORARY_KEY',
           userId: userWithGarAuthenticationMethod.id,
@@ -94,14 +93,18 @@ describe('Acceptance | Identity Access Management | Application | Route | accoun
         const userAuthenticationMethods = await knex('authentication-methods')
           .select('identityProvider')
           .where({ userId: userWithGarAuthenticationMethod.id });
-        const { email: newUserEmail, cgu } = await knex('users')
-          .select('email', 'cgu')
+        const { email: newUserEmail } = await knex('users')
+          .select('email')
           .where({ id: userWithGarAuthenticationMethod.id })
           .first();
+        const legalDocumentUserAcceptance = await knex('legal-document-version-user-acceptances').select('*').where({
+          userId: userWithGarAuthenticationMethod.id,
+          legalDocumentVersionId: pixAppTos.id,
+        });
         expect(response.statusCode).to.equal(204);
         expect(newUserEmail).to.equal('new-email@example.net');
-        expect(cgu).to.equal(true);
         expect(userAuthenticationMethods).to.have.deep.members([{ identityProvider: 'PIX' }]);
+        expect(legalDocumentUserAcceptance).to.exist;
       });
     });
   });

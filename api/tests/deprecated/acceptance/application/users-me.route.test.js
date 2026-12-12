@@ -20,6 +20,16 @@ describe('Deprecated | Acceptance | Application | Route | User', function () {
 
     beforeEach(async function () {
       user = databaseBuilder.factory.buildUser();
+      const pixAppLegalDocument = databaseBuilder.factory.buildLegalDocumentVersion({
+        service: 'pix-app',
+        type: 'TOS',
+        versionAt: new Date('2026-10-10'),
+      });
+      databaseBuilder.factory.buildLegalDocumentVersionUserAcceptance({
+        legalDocumentVersionId: pixAppLegalDocument.id,
+        userId: user.id,
+        acceptedAt: new Date('2026-12-12'),
+      });
       const campaign = databaseBuilder.factory.buildCampaign({ type: 'PROFILES_COLLECTION', code: 'SOMECODE' });
       const assessmentCampaign = databaseBuilder.factory.buildCampaign({ type: 'ASSESSMENT' });
       expectedCode = campaign.code;
@@ -66,11 +76,8 @@ describe('Deprecated | Acceptance | Application | Route | User', function () {
             email: user.email.toLowerCase(),
             'email-confirmed': false,
             username: user.username,
-            cgu: user.cgu,
             lang: 'fr',
             'is-anonymous': false,
-            'last-terms-of-service-validated-at': user.lastTermsOfServiceValidatedAt,
-            'must-validate-terms-of-service': user.mustValidateTermsOfService,
             'has-seen-assessment-instructions': user.hasSeenAssessmentInstructions,
             'has-seen-new-dashboard-info': user.hasSeenNewDashboardInfo,
             'has-assessment-participations': true,
@@ -79,7 +86,7 @@ describe('Deprecated | Acceptance | Application | Route | User', function () {
             'should-see-data-protection-policy-information-banner': true,
             'last-data-protection-policy-seen-at': null,
             'pix-app-terms-of-service-status': 'accepted',
-            'pix-app-terms-of-service-document-path': null,
+            'pix-app-terms-of-service-document-path': 'pix-app-tos-2026-10-10',
           },
           relationships: {
             'account-info': {
