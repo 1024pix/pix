@@ -430,21 +430,6 @@ describe('Unit | Domain | Models | CertificationAssessment', function () {
     });
   });
 
-  describe('#endByInvigilator', function () {
-    it('should change the assessment state to "endedByInvigilator"', function () {
-      // given
-      const certificationAssessment = domainBuilder.buildCertificationAssessment({
-        state: Assessment.states.STARTED,
-      });
-
-      // when
-      certificationAssessment.endByInvigilator();
-
-      // then
-      expect(certificationAssessment.state).to.equal(Assessment.states.ENDED_BY_INVIGILATOR);
-    });
-  });
-
   describe('#findAnswersAndChallengesForCertifiableBadgeKey', function () {
     it('returns the answers and challenges for a certifiableBadgeKey', function () {
       // given
@@ -513,26 +498,6 @@ describe('Unit | Domain | Models | CertificationAssessment', function () {
       // then
       expect(certificationAnswers).to.be.empty;
       expect(certificationChallenges).to.be.empty;
-    });
-  });
-
-  describe('#isCompleted', function () {
-    it('returns true when completed', function () {
-      // given
-      const certificationAssessment = domainBuilder.buildCertificationAssessment({
-        state: Assessment.states.COMPLETED,
-      });
-      // when / then
-      expect(certificationAssessment.isCompleted()).to.be.true;
-    });
-
-    it('returns false when only started', function () {
-      // given
-      const certificationAssessment = domainBuilder.buildCertificationAssessment({
-        state: Assessment.states.STARTED,
-      });
-      // when / then
-      expect(certificationAssessment.isCompleted()).to.be.false;
     });
   });
 

@@ -91,10 +91,6 @@ export class CertificationAssessment {
     }
   }
 
-  endByInvigilator() {
-    this.state = Assessment.states.ENDED_BY_INVIGILATOR;
-  }
-
   neutralizeChallengeByNumberIfKoOrSkipped(questionNumber) {
     const toBeNeutralizedChallengeAnswer = this.getAnswerByQuestionNumber(questionNumber);
     if (!toBeNeutralizedChallengeAnswer) {
@@ -149,10 +145,6 @@ export class CertificationAssessment {
       certificationChallenges: certificationChallengesForBadge,
       certificationAnswers: answersForBadge,
     };
-  }
-
-  isCompleted() {
-    return this.state === Assessment.states.COMPLETED;
   }
 
   getChallengeRecIdByQuestionNumber(questionNumber) {
