@@ -142,6 +142,22 @@ describe('Unit | Scripts | Simulations | simulate-capacity-estimation | configur
           }),
         ).to.throw(/Invalid simulation plan/);
       });
+
+      it('accepts the passations of the tuning and validation series, the validation ending after the tuning', function () {
+        const parseWithRounds = (rounds) =>
+          parseSimulationPlan({
+            name: 'famille-3',
+            locale: 'fr-fr',
+            earlyStop: { ...EARLY_STOP, rounds },
+            grid: { ...FAMILY_1_GRID, capacity: THRESHOLD_CAPACITY },
+          });
+
+        expect(parseWithRounds({ tuningTo: 5000, validationTo: 10000 }).earlyStop.rounds).to.deep.equal({
+          tuningTo: 5000,
+          validationTo: 10000,
+        });
+        expect(() => parseWithRounds({ tuningTo: 5000, validationTo: 5000 })).to.throw(/Invalid simulation plan/);
+      });
     });
 
     it('refuses a grid without true capacity', function () {

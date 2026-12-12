@@ -69,12 +69,13 @@ async function loadCampaignReference({ storage, planKey }) {
 }
 
 /**
- * Family 3: rounds of the tuning and validation series; other families have none.
+ * Family 3: rounds of the tuning and validation series, those of the plan (`earlyStop.rounds`) or the default ones;
+ * other families have none.
  * @param {object} plan
  * @returns {{ tuningTo: number, validationTo: number }|null}
  */
 export function toEarlyStopRounds(plan) {
-  return isFamily3Plan(plan) ? DEFAULT_EARLY_STOP_ROUNDS : null;
+  return isFamily3Plan(plan) ? { ...(plan.earlyStop.rounds ?? DEFAULT_EARLY_STOP_ROUNDS) } : null;
 }
 
 /**
