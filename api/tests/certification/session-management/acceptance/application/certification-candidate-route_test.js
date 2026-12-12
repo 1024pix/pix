@@ -126,28 +126,21 @@ describe('Certification | Session Management | Acceptance | Application | Routes
           const sessionId = databaseBuilder.factory.buildSession({
             certificationCenterId: certificationCenter.id,
           }).id;
-          const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({
-            sessionId,
-            userId: candidateUserId,
-          }).id;
           databaseBuilder.factory.buildCertificationCandidate({
             id: 1001,
             sessionId,
             userId: candidateUserId,
           });
+          const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({
+            sessionId,
+            userId: candidateUserId,
+            candidateId: 1001,
+          }).id;
           databaseBuilder.factory.buildAssessment({
             state: 'started',
             userId: candidateUserId,
             type: 'CERTIFICATION',
             certificationCourseId,
-          });
-          const certificationChallenge = databaseBuilder.factory.buildCertificationChallenge({
-            courseId: certificationCourseId,
-          });
-          databaseBuilder.factory.learningContent.buildSkill({ id: 'skillId' });
-          databaseBuilder.factory.learningContent.buildChallenge({
-            id: certificationChallenge.challengeId,
-            skillId: 'skillId',
           });
 
           const invigilatorUserId = databaseBuilder.factory.buildUser({}).id;

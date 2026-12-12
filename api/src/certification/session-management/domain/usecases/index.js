@@ -58,7 +58,7 @@ import { createSession } from './create-session.ts';
 import { deleteCertificationIssueReport } from './delete-certification-issue-report.js';
 import { deleteSessionJuryComment } from './delete-session-jury-comment.js';
 import { dismissLiveAlert } from './dismiss-live-alert.js';
-import { endAssessmentByInvigilator } from './end-assessment-by-invigilator.js';
+import { endAssessmentByInvigilator } from './end-assessment-by-invigilator.ts';
 import { finalizeSession } from './finalize-session.js';
 import { findFinalizedSessionsToPublish } from './find-finalized-sessions-to-publish.js';
 import { findFinalizedSessionsWithRequiredAction } from './find-finalized-sessions-with-required-action.js';
