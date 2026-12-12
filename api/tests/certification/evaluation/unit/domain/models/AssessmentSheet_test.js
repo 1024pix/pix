@@ -454,4 +454,64 @@ describe('Certification | Evaluation | Unit | Domain | Models | AssessmentSheet'
       );
     });
   });
+
+  context('#endByInvigilator', function () {
+    let assessmentSheetBaseData;
+    const now = new Date();
+
+    beforeEach(function () {
+      assessmentSheetBaseData = {
+        certificationCourseId: 123,
+        assessmentId: 456,
+        answers: [domainBuilder.buildAnswer()],
+      };
+      sinon.useFakeTimers({ now, toFake: ['Date'] });
+    });
+
+    it(`should set state to ${STATES.ENDED_BY_INVIGILATOR} and update assessmentUpdatedAt when assessment sheet is in state ${STATES.STARTED}`, function () {
+      // given
+      const assessmentSheet = domainBuilder.certification.evaluation.buildAssessmentSheet({
+        ...assessmentSheetBaseData,
+        state: STATES.STARTED,
+        assessmentUpdatedAt: new Date('2021-10-29'),
+      });
+
+      // when
+      assessmentSheet.endByInvigilator();
+
+      // then
+      expect(assessmentSheet).to.deepEqualInstance(
+        domainBuilder.certification.evaluation.buildAssessmentSheet({
+          ...assessmentSheetBaseData,
+          state: STATES.ENDED_BY_INVIGILATOR,
+          assessmentUpdatedAt: now,
+        }),
+      );
+    });
+
+    Object.values(STATES)
+      .filter((state) => state !== STATES.STARTED)
+      .forEach((state) => {
+        it(`should do nothing when state is ${state}`, function () {
+          // given
+          const assessmentSheet = domainBuilder.certification.evaluation.buildAssessmentSheet({
+            ...assessmentSheetBaseData,
+            state,
+            assessmentUpdatedAt: new Date('2021-10-29'),
+          });
+
+          // when
+          assessmentSheet.endByInvigilator();
+
+          // then
+          expect(assessmentSheet).to.deepEqualInstance(
+            domainBuilder.certification.evaluation.buildAssessmentSheet({
+              ...assessmentSheetBaseData,
+              state,
+              assessmentUpdatedAt: new Date('2021-10-29'),
+            }),
+          );
+        });
+      });
+  });
 });

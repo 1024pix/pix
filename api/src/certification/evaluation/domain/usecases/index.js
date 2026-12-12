@@ -33,6 +33,7 @@ import { completeCertificationAssessment } from './complete-certification-assess
 import { createCompanionAlert } from './create-companion-alert.js';
 import { createLiveAlert } from './create-live-alert.js';
 import { deneutralizeChallenge } from './deneutralize-challenge.js';
+import { endAssessmentByInvigilator } from './end-assessment-by-invigilator.ts';
 import { evaluateAndSaveAnswer } from './evaluate-and-save-answer.js';
 import { getAssessmentLiveAlerts } from './get-assessment-live-alerts.js';
 import { getNextChallenge } from './get-next-challenge.js';
@@ -113,6 +114,7 @@ const usecasesWithoutInjectedDependencies = {
   simulateFlashAssessmentScenario,
   scoreV3Certification,
   completeCertificationAssessment,
+  endAssessmentByInvigilator,
   simulateCapacityFromScore,
   simulateScoreFromCapacity,
   evaluateAndSaveAnswer,

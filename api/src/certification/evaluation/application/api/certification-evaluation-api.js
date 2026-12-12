@@ -103,6 +103,19 @@ export async function evaluateAndSaveAnswer({ answer, userId, certificationCours
 
 /**
  * @function
+ * @name endAssessmentByInvigilator
+ *
+ * @param {object} params
+ * @param {number} params.certificationCourseId
+ *
+ * @returns {Promise<void>}
+ */
+export async function endAssessmentByInvigilator({ certificationCourseId }) {
+  return usecases.endAssessmentByInvigilator({ certificationCourseId });
+}
+
+/**
+ * @function
  * @name completeCertificationAssessment
  *
  * @param {object} params

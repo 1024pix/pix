@@ -26,6 +26,19 @@ describe('Unit | Application | Certification | Evaluation | API', function () {
     });
   });
 
+  describe('#endAssessmentByInvigilator', function () {
+    it('should call endAssessmentByInvigilator usecase', async function () {
+      // given
+      sinon.stub(usecases, 'endAssessmentByInvigilator').resolves();
+
+      // when
+      await certificationEvaluationApi.endAssessmentByInvigilator({ certificationCourseId: 123 });
+
+      // then
+      expect(usecases.endAssessmentByInvigilator).to.have.been.calledOnceWithExactly({ certificationCourseId: 123 });
+    });
+  });
+
   describe('#completeCertificationAssessment', function () {
     it('should call completeCertificationAssessment', async function () {
       // given
