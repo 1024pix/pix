@@ -5,11 +5,13 @@ import {
   buildFamily3ChartSpecs,
   buildFamily3ChartSpecsBySetting,
   describeSettingDecision,
+  describeUndecidedNotice,
   formatConfiguration,
   listEstimatedParameters,
   renderFamily3ResultsHtml,
   sortConfigurationsForReading,
   toSettingView,
+  withUndecidedConfigurations,
 } from '../../../../../scripts/simulations/analyse-capacity-estimation/family-3-results-html.js';
 import { EARLY_STOP_THRESHOLDS } from '../../../../../scripts/simulations/analyse-capacity-estimation/thresholds.js';
 import { buildJudgedConfiguration, EARLY_STOP_THRESHOLD } from '../helpers/family-3-fixtures.js';
@@ -17,8 +19,14 @@ import { buildJudgedConfiguration, EARLY_STOP_THRESHOLD } from '../helpers/famil
 const START_MINUS_3 = { initialCapacity: -3, variationPercent: 0.5 };
 const START_3 = { initialCapacity: 3, variationPercent: 0.5 };
 
-function buildSettingResults({ setting = START_MINUS_3, configurations, retainedConfigurationKey = null, validationPassed = null }) {
-  return { setting, retainedConfigurationKey, validationPassed, configurations };
+function buildSettingResults({
+  setting = START_MINUS_3,
+  configurations,
+  retainedConfigurationKey = null,
+  validationPassed = null,
+  undecidedConfigurations = [],
+}) {
+  return { setting, retainedConfigurationKey, validationPassed, undecidedConfigurations, configurations };
 }
 
 // one start by default; `settings` for several
@@ -125,11 +133,11 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
         }),
       );
 
-      const mapLayer = specs[0].spec.layer[2];
+      const mapLayer = specs[0].spec.layer.find(({ mark }) => mark.type === 'point');
       expect(mapLayer.encoding.color.legend).to.deep.include({ title: 'Configuration (k, n_min, 1 − α)', orient: 'bottom' });
       // every channel of the status shares the legend: a channel without legend would hide the merged one
       expect(mapLayer.encoding.size.legend).to.deep.equal(mapLayer.encoding.color.legend);
-      expect(specs[1].spec.layer[1].encoding.strokeWidth.legend).to.deep.equal(mapLayer.encoding.color.legend);
+      expect(specs[1].spec.layer.find(({ mark }) => mark.type === 'line').encoding.strokeWidth.legend).to.deep.equal(mapLayer.encoding.color.legend);
       expect(mapLayer.encoding.color.scale).to.deep.equal({
         domain: ['Retenue', 'Réussit H3.1 et H3.2', 'Échoue à H3.1 ou H3.2'],
         range: ['#1f7a3d', '#2f6fdf', '#a3a8b0'],
@@ -141,7 +149,7 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
         'Réussit H3.1 et H3.2',
       ]);
       expect(specs[2].spec.encoding.y.title).to.equal('Échecs épargnés en moyenne (par passation)');
-      expect(specs[1].spec.layer[1].data.values.at(-1).status).to.equal('Retenue');
+      expect(specs[1].spec.layer.find(({ mark }) => mark.type === 'line').data.values.at(-1).status).to.equal('Retenue');
     });
 
     it('builds the map of the configurations and their stop curves', function () {
@@ -149,7 +157,16 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
 
       expect(specs.map(({ id }) => id)).to.deep.equal(['chart-map', 'chart-curves', 'chart-gain']);
       specs.forEach(({ spec }) => expect(spec).to.include({ width: 640, height: 300 }));
-      expect(specs[1].spec.layer[1].data.values).to.have.lengthOf(3);
+      const curveRows = specs[1].spec.layer.find(({ mark }) => mark.type === 'line').data.values;
+      expect(curveRows).to.have.lengthOf(3);
+      // bounds of each point, drawn as bars, and the criteria at θ_seuil − δ and θ_seuil + δ
+      expect(curveRows[1].lowerBound).to.be.within(0.88, 0.9);
+      expect(curveRows[1].upperBound).to.be.within(0.9, 0.92);
+      expect(specs[1].spec.layer.find(({ mark }) => mark.type === 'tick').data.values).to.deep.equal([
+        { capacity: -3.46, criterion: 0.8 },
+        { capacity: -1.46, criterion: 0.01 },
+      ]);
+      expect(specs[0].spec.layer.filter(({ mark }) => mark.type === 'rule' && !mark.strokeDash)).to.have.lengthOf(2);
     });
   });
 
@@ -334,6 +351,69 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
       expect(
         describeSettingDecision({ stage: 'validation' }, buildSettingResults({ setting: START_3, configurations: [] })),
       ).to.equal('<strong>départ 3, variationPercent 0,5</strong> : aucune configuration retenue au réglage, rien à valider.');
+    });
+
+    it('says, without passing configuration, which one fails only for lack of passations and how many would conclude', function () {
+      const undecided = buildJudgedConfiguration({ k: 3, passes: false, falseStopRate: 0.007, usefulStopRate: 0.824 });
+      const settingResults = buildSettingResults({
+        configurations: [undecided],
+        undecidedConfigurations: [
+          { configurationKey: undecided.configurationKey, failedHypotheses: ['H3.1'], requiredPassations: 3500 },
+        ],
+      });
+
+      const decision = describeSettingDecision({ stage: 'reglage' }, settingResults);
+      const html = renderFamily3ResultsHtml({
+        results: buildResults({ settings: [settingResults] }),
+        preliminaryChecks: { numberOfSeriesPassations: 6000, numberOfBasePassations: 0, earlyStopThreshold: {}, disjointSeries: null },
+        generatedAt: '2026-12-12T10:00:00.000Z',
+      });
+
+      expect(decision).to.contain('1 configuration(s) échouent seulement faute de passations');
+      expect(decision).to.contain(`${(2000).toLocaleString('fr-FR')} passations par θ ne suffisent pas à conclure`);
+      expect(decision).to.contain(`il faudrait environ ${(3500).toLocaleString('fr-FR')} passations par θ`);
+      expect(html).to.contain('<h2>Ce qui manque pour conclure</h2>');
+      expect(html).to.contain('<div class="notice"><p>Aucune configuration retenue pour 1 départ(s)');
+      expect(html).to.contain(`avec ${(2000).toLocaleString('fr-FR')} passations : 12 faux arrêts au plus`);
+    });
+  });
+
+  describe('#withUndecidedConfigurations', function () {
+    it('recomputes the undecided configurations of results analysed before they were recorded', function () {
+      const undecided = buildJudgedConfiguration({ k: 3, passes: false, falseStopRate: 0.007, usefulStopRate: 0.824 });
+      const results = buildResults({ configurations: [undecided] });
+      delete results.settings[0].undecidedConfigurations;
+
+      const [settingResults] = withUndecidedConfigurations(results).settings;
+
+      expect(settingResults.undecidedConfigurations.map(({ configurationKey }) => configurationKey)).to.deep.equal([
+        undecided.configurationKey,
+      ]);
+    });
+  });
+
+  describe('#describeUndecidedNotice', function () {
+    it('tells for each start without passing configuration whether more passations could conclude', function () {
+      const undecided = buildJudgedConfiguration({ k: 3, passes: false, falseStopRate: 0.007, usefulStopRate: 0.824 });
+      const results = buildResults({
+        settings: [
+          buildSettingResults({
+            configurations: [undecided],
+            undecidedConfigurations: [
+              { configurationKey: undecided.configurationKey, failedHypotheses: ['H3.1'], requiredPassations: 3200 },
+            ],
+          }),
+          buildSettingResults({ setting: START_3, configurations: [buildJudgedConfiguration({ k: 3, passes: false })] }),
+          buildSettingResults({ setting: START_3, configurations: [buildJudgedConfiguration({ k: 4 })] }),
+        ],
+      });
+
+      const sentences = describeUndecidedNotice(results);
+
+      expect(sentences).to.have.lengthOf(2);
+      expect(sentences[0]).to.contain('1 configuration(s) échouent seulement faute de passations');
+      expect(sentences[0]).to.contain(`environ ${(3200).toLocaleString('fr-FR')} passations par θ suffiraient`);
+      expect(sentences[1]).to.contain('plus de passations n\'y changeraient rien');
     });
   });
 });

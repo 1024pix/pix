@@ -2,6 +2,7 @@ import { findHeldCapacityRange } from './decisions.js';
 import { UNSERVED_CAUSES } from './imposed-positions.js';
 import { overlaps, straddles } from './intervals.js';
 import { computePairedCost, pairPassations } from './pairing.js';
+import { estimatePassationsForMean } from './required-passations.js';
 import { computeClopperPearsonInterval, computeMeanConfidenceInterval, mean, quantile } from './statistics.js';
 
 export const FAMILY_2_DECISIVE_HYPOTHESES = Object.freeze(['H2.1', 'H2.2', 'H2.3']);
@@ -95,6 +96,8 @@ export function summarizeImposedPositionsCell({ passationFeatures, referencePass
     'H2.2': costInterval !== null && costInterval[1] < thresholds.nonInferiorityMargin,
     'H2.3': overlaps(coverageInterval, thresholds.coverage),
   };
+  const undecidedHypotheses =
+    verdicts['H2.1'] && straddles(costInterval, thresholds.nonInferiorityMargin) ? ['H2.2'] : [];
 
   return {
     cellKey,
@@ -132,8 +135,18 @@ export function summarizeImposedPositionsCell({ passationFeatures, referencePass
     failedHypotheses: FAMILY_2_DECISIVE_HYPOTHESES.filter((hypothesis) => !verdicts[hypothesis]),
     // H2.1 is a finding (one unserved position fails the cell) and H2.3 follows the overlap rule of H1.3:
     // only H2.2 can call for more passations, and not for a cell already failed on H2.1 (decided on 2026-12-10, C1)
-    undecidedHypotheses:
-      verdicts['H2.1'] && straddles(costInterval, thresholds.nonInferiorityMargin) ? ['H2.2'] : [],
+    undecidedHypotheses,
+    // passations the cell would need for H2.2 to be decided, the mean cost and its spread staying the same
+    passationsToDecide: Object.fromEntries(
+      undecidedHypotheses.map((hypothesis) => [
+        hypothesis,
+        estimatePassationsForMean({
+          interval: costInterval,
+          threshold: thresholds.nonInferiorityMargin,
+          numberOfPassations: pairs.length,
+        }),
+      ]),
+    ),
   };
 }
 

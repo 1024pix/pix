@@ -91,6 +91,8 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | imposed-p
       expect(cellStatistics.costInterval[0]).to.be.below(0.1);
       expect(cellStatistics.costInterval[1]).to.be.above(0.1);
       expect(cellStatistics.undecidedHypotheses).to.deep.equal(['H2.2']);
+      // mean cost exactly on the margin: no number of passations would decide
+      expect(cellStatistics.passationsToDecide).to.deep.equal({ 'H2.2': null });
     });
 
     it('does not send to the second round a cell already failed on H2.1, even with H2.2 undecided', function () {

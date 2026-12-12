@@ -1,7 +1,13 @@
 import { CHART_DIALOG_HTML, CHARTS_CLIENT_SCRIPT } from './charts-client-html.js';
+import {
+  computeMaximumFalseStops,
+  computeMinimumUsefulStops,
+  listUndecidedConfigurations,
+} from './early-stop-decisions.js';
 import { STYLE, toEmbeddedJson, VEGA_SCRIPTS } from './results-html.js';
 import { formatNumber as formatNumberFr, formatPercent as formatPercentFr } from './results-page.js';
 import { formatSetting, renderRunParameterTables } from './simulation-parameters-html.js';
+import { computeClopperPearsonLowerBound, computeClopperPearsonUpperBound } from './statistics.js';
 
 const TUNING_STAGE = 'reglage';
 
@@ -80,21 +86,25 @@ export function sortConfigurationsForReading(configurations) {
  * @param {object} thresholds - EARLY_STOP_THRESHOLDS
  * @returns {{ hypothesis: string, statement: string, indicator: string, rule: string, validation: string }[]}
  */
-export function buildFamily3HypothesisDefinitions(thresholds) {
+export function buildFamily3HypothesisDefinitions(thresholds, numberOfPassations = null) {
+  const withPassations = (describeCount) =>
+    numberOfPassations === null ? '' : ` ; avec ${formatNumber(numberOfPassations)} passations : ${describeCount}`;
+  const maximumFalseStops = numberOfPassations && computeMaximumFalseStops({ numberOfPassations, thresholds });
+  const minimumUsefulStops = numberOfPassations && computeMinimumUsefulStops({ numberOfPassations, thresholds });
   return [
     {
       hypothesis: 'H3.1',
       statement: 'Peu de faux arrêts : un candidat nettement au-dessus de θ_seuil n’est presque jamais arrêté',
       indicator: 'I1',
       rule: `Faux arrêts à θ_seuil + δ au plus ${formatPercent(thresholds.falseStopRate)}`,
-      validation: `Borne haute unilatérale à ${formatPercent(thresholds.confidence)} (Clopper-Pearson) ; avec 2 000 passations : 12 faux arrêts au plus`,
+      validation: `Borne haute unilatérale à ${formatPercent(thresholds.confidence)} (Clopper-Pearson)${withPassations(`${formatNumber(maximumFalseStops)} faux arrêts au plus`)}`,
     },
     {
       hypothesis: 'H3.2',
       statement: 'Beaucoup d’arrêts utiles : un candidat nettement sous θ_seuil est le plus souvent arrêté',
       indicator: 'I2',
       rule: `Arrêts à θ_seuil − δ au moins ${formatPercent(thresholds.usefulStopRate)}`,
-      validation: `Borne basse unilatérale à ${formatPercent(thresholds.confidence)} (Clopper-Pearson) ; avec 2 000 passations : 1 630 arrêts au moins`,
+      validation: `Borne basse unilatérale à ${formatPercent(thresholds.confidence)} (Clopper-Pearson)${withPassations(`${formatNumber(minimumUsefulStops)} arrêts au moins`)}`,
     },
     {
       hypothesis: 'H3.3',
@@ -183,6 +193,22 @@ const STATUS_STROKE_SCALE = { domain: STATUS_DOMAIN, range: [3.5, 1.2, 0.8] };
 const STATUS_OPACITY_SCALE = { domain: STATUS_DOMAIN, range: [1, 0.7, 0.35] };
 
 /**
+ * One-sided bounds of a stop rate, those of H3.1 (upper) and H3.2 (lower), from the passations of a point of a curve.
+ * @param {{ n: number, stopRate: number|null, confidence: number }} params
+ * @returns {{ lowerBound: number|null, upperBound: number|null }}
+ */
+export function computeStopRateBounds({ n, stopRate, confidence }) {
+  if (stopRate === null || !n) {
+    return { lowerBound: null, upperBound: null };
+  }
+  const stoppedCount = Math.round(stopRate * n);
+  return {
+    lowerBound: computeClopperPearsonLowerBound(stoppedCount, n, confidence),
+    upperBound: computeClopperPearsonUpperBound(stoppedCount, n, confidence),
+  };
+}
+
+/**
  * Vega-Lite specifications of the family 3 charts, with fixed sizes: map of the configurations (false stops against
  * useful stops, thresholds drawn), stop curves along θ (retained configuration highlighted), gain of the configurations.
  * @param {{ configurations: object[], thresholds: object, retainedConfigurationKey: string|null, earlyStopThreshold: object }} results
@@ -200,7 +226,11 @@ export function buildFamily3ChartSpecs({ configurations, thresholds, retainedCon
     status: statusOf(configuration),
     statusRank: STATUS_RANKS[statusOf(configuration)],
     falseStopRate: configuration.statisticsAbove.stopRate,
+    falseStopLowerBound: configuration.statisticsAbove.stopRateLowerBound,
+    falseStopUpperBound: configuration.statisticsAbove.stopRateUpperBound,
     usefulStopRate: configuration.statisticsBelow.stopRate,
+    usefulStopLowerBound: configuration.statisticsBelow.stopRateLowerBound,
+    usefulStopUpperBound: configuration.statisticsBelow.stopRateUpperBound,
     sparedFailures: configuration.statisticsBelow.meanSparedFailures,
     savedQuestions: configuration.statisticsBelow.meanSavedQuestions,
   }));
@@ -208,13 +238,15 @@ export function buildFamily3ChartSpecs({ configurations, thresholds, retainedCon
   const curveRows = configurations
     .toSorted((first, second) => STATUS_RANKS[statusOf(first)] - STATUS_RANKS[statusOf(second)])
     .flatMap((configuration) =>
-    configuration.stopCurve.map(({ capacity, stopRate }) => ({
+    configuration.stopCurve.map(({ capacity, n, stopRate }) => ({
       configuration: formatConfiguration(configuration),
       status: statusOf(configuration),
       capacity,
       stopRate,
+      ...computeStopRateBounds({ n, stopRate, confidence: thresholds.confidence }),
     })),
   );
+  const [lowerCapacity, , upperCapacity] = earlyStopThreshold.capacities;
   const configurationTooltip = { field: 'configuration', title: 'Configuration (k, n_min, 1 − α)' };
   const statusTooltip = { field: 'status', title: 'Statut' };
   const sized = (spec) => ({ width: CHART_WIDTH, height: CHART_HEIGHT, ...spec });
@@ -227,6 +259,27 @@ export function buildFamily3ChartSpecs({ configurations, thresholds, retainedCon
         layer: [
           { mark: { type: 'rule', strokeDash: [4, 4], color: '#b42318' }, encoding: { x: { datum: thresholds.falseStopRate } } },
           { mark: { type: 'rule', strokeDash: [4, 4], color: '#b42318' }, encoding: { y: { datum: thresholds.usefulStopRate } } },
+          // bounds of the verdicts: horizontal bar = false stops, vertical bar = useful stops
+          {
+            mark: { type: 'rule' },
+            encoding: {
+              x: { field: 'falseStopLowerBound', type: 'quantitative' },
+              x2: { field: 'falseStopUpperBound' },
+              y: { field: 'usefulStopRate', type: 'quantitative' },
+              color: STATUS_COLOR,
+              opacity: { field: 'status', type: 'nominal', scale: STATUS_OPACITY_SCALE, legend: null },
+            },
+          },
+          {
+            mark: { type: 'rule' },
+            encoding: {
+              x: { field: 'falseStopRate', type: 'quantitative' },
+              y: { field: 'usefulStopLowerBound', type: 'quantitative' },
+              y2: { field: 'usefulStopUpperBound' },
+              color: STATUS_COLOR,
+              opacity: { field: 'status', type: 'nominal', scale: STATUS_OPACITY_SCALE, legend: null },
+            },
+          },
           {
             mark: { type: 'point', filled: true },
             encoding: {
@@ -249,7 +302,9 @@ export function buildFamily3ChartSpecs({ configurations, thresholds, retainedCon
                 configurationTooltip,
                 statusTooltip,
                 { field: 'falseStopRate', title: 'Faux arrêts', format: '.2%' },
+                { field: 'falseStopUpperBound', title: 'Faux arrêts : borne haute (H3.1)', format: '.2%' },
                 { field: 'usefulStopRate', title: 'Arrêts utiles', format: '.2%' },
+                { field: 'usefulStopLowerBound', title: 'Arrêts utiles : borne basse (H3.2)', format: '.2%' },
                 { field: 'sparedFailures', title: 'Échecs épargnés en moyenne', format: '.2f' },
               ],
             },
@@ -268,6 +323,29 @@ export function buildFamily3ChartSpecs({ configurations, thresholds, retainedCon
             mark: { type: 'rule', strokeDash: [4, 4], color: '#5f6672' },
             encoding: { x: { datum: earlyStopThreshold.thetaThreshold } },
           },
+          // criteria where they are judged: at least 80 % at θ_seuil − δ, at most 1 % at θ_seuil + δ
+          {
+            data: {
+              values: [
+                { capacity: lowerCapacity, criterion: thresholds.usefulStopRate },
+                { capacity: upperCapacity, criterion: thresholds.falseStopRate },
+              ],
+            },
+            mark: { type: 'tick', color: '#b42318', thickness: 2, size: 24 },
+            encoding: { x: { field: 'capacity', type: 'quantitative' }, y: { field: 'criterion', type: 'quantitative' } },
+          },
+          {
+            data: { values: curveRows },
+            mark: { type: 'rule' },
+            encoding: {
+              x: { field: 'capacity', type: 'quantitative' },
+              y: { field: 'lowerBound', type: 'quantitative' },
+              y2: { field: 'upperBound' },
+              detail: { field: 'configuration' },
+              color: STATUS_COLOR,
+              opacity: { field: 'status', type: 'nominal', scale: STATUS_OPACITY_SCALE, legend: STATUS_LEGEND },
+            },
+          },
           {
             data: { values: curveRows },
             mark: { type: 'line', point: true },
@@ -278,7 +356,14 @@ export function buildFamily3ChartSpecs({ configurations, thresholds, retainedCon
               color: STATUS_COLOR,
               strokeWidth: { field: 'status', type: 'nominal', scale: STATUS_STROKE_SCALE, legend: STATUS_LEGEND },
               opacity: { field: 'status', type: 'nominal', scale: STATUS_OPACITY_SCALE, legend: STATUS_LEGEND },
-              tooltip: [configurationTooltip, statusTooltip, { field: 'capacity', title: 'θ' }, { field: 'stopRate', title: 'Taux d’arrêt', format: '.1%' }],
+              tooltip: [
+                configurationTooltip,
+                statusTooltip,
+                { field: 'capacity', title: 'θ' },
+                { field: 'stopRate', title: 'Taux d’arrêt', format: '.1%' },
+                { field: 'lowerBound', title: 'Borne basse à 95 %', format: '.1%' },
+                { field: 'upperBound', title: 'Borne haute à 95 %', format: '.1%' },
+              ],
             },
           },
         ],
@@ -339,12 +424,14 @@ export function buildFamily3ChartSpecsBySetting(results) {
 const CHART_KEYS = Object.freeze({
   'chart-map': [
     'Un point par configuration de R4 ; couleur : <strong>vert</strong> = configuration retenue (gros point), <strong>bleu</strong> = réussit H3.1 et H3.2, <strong>gris</strong> = échoue à l’une des deux.',
-    'Zone de réussite : à gauche de la ligne verticale (faux arrêts au plus 1 %) et au-dessus de la ligne horizontale (arrêts utiles au moins 80 %) ; les verdicts portent sur les bornes des IC, pas sur les points.',
+    'Zone de réussite : à gauche de la ligne verticale (faux arrêts au plus 1 %) et au-dessus de la ligne horizontale (arrêts utiles au moins 80 %) ; les verdicts portent sur les bornes, pas sur les points.',
+    'Barres : bornes unilatérales à 95 % (Clopper-Pearson) ; une configuration réussit si sa barre horizontale finit à gauche de la ligne verticale et que sa barre verticale commence au-dessus de la ligne horizontale ; une barre qui chevauche une ligne = pas assez de passations pour conclure.',
     'Plus un point est haut et à gauche, plus la configuration arrête les candidats faibles sans gêner les autres.',
   ],
   'chart-curves': [
     'Une courbe par configuration : part des passations arrêtées avant la 20e réponse, selon θ ; mêmes couleurs que la carte, la configuration retenue en vert épais ; ligne grise pointillée : θ_seuil.',
-    'Attendu : proche de 100 % sous θ_seuil, proche de 0 % au-dessus ; une courbe qui remonte avec θ signale un problème (banque, positions imposées).',
+    'Barres verticales : bornes à 95 % du taux d’arrêt en chaque θ (plus larges sur la grille de la famille 2, 200 passations, que près du seuil) ; traits rouges : critères, au moins 80 % à θ_seuil − δ (H3.2, borne basse au-dessus), au plus 1 % à θ_seuil + δ (H3.1, borne haute en dessous).',
+    'Attendu : proche de 100 % sous θ_seuil, proche de 0 % au-dessus ; une courbe qui remonte avec θ signale un problème (banque, positions imposées), sauf si les barres se chevauchent (bruit).',
   ],
   'chart-gain': [
     'Un point par configuration : à θ_seuil − δ, échecs épargnés (réponses fausses évitées) et questions économisées par passation ; mêmes couleurs que la carte.',
@@ -384,6 +471,40 @@ export function listEstimatedParameters(configurations) {
       (first, second) => first - second,
     ),
   }));
+}
+
+/**
+ * Passations per capacity around θ_seuil (θ_seuil + δ) of the series read, null without any configuration.
+ * @param {{ settings: { configurations: object[] }[] }} results
+ * @returns {number|null}
+ */
+export function findNumberOfPassationsPerCapacity(results) {
+  const [firstConfiguration] = results.settings.flatMap(({ configurations }) => configurations);
+  return firstConfiguration?.statisticsAbove.n ?? null;
+}
+
+function findConfiguration(configurations, configurationKey) {
+  return configurations.find((configuration) => configuration.configurationKey === configurationKey) ?? null;
+}
+
+/**
+ * What is missing to conclude for one start: the configurations whose observed stop rates hold the thresholds but whose
+ * bounds do not, with the passations needed (see `listUndecidedConfigurations`), in plain words.
+ * @param {{ undecidedConfigurations?: object[], configurations: object[] }} settingResults
+ * @returns {string} HTML, empty without such a configuration
+ */
+export function describeMissingPassations(settingResults) {
+  const [closest] = settingResults.undecidedConfigurations ?? [];
+  if (!closest) {
+    return '';
+  }
+  const configuration = findConfiguration(settingResults.configurations, closest.configurationKey);
+  const numberOfPassations = configuration.statisticsAbove.n;
+  const needed =
+    closest.requiredPassations === null
+      ? 'même 50 000 passations par θ ne suffiraient pas'
+      : `il faudrait environ ${formatNumber(closest.requiredPassations)} passations par θ (si les taux observés se maintiennent)`;
+  return ` ${formatNumber(settingResults.undecidedConfigurations.length)} configuration(s) échouent seulement faute de passations : leurs taux observés tiennent les seuils, leurs bornes à 95 % non, ${formatNumber(numberOfPassations)} passations par θ ne suffisent pas à conclure ; la plus proche, ${escapeHtml(formatConfiguration(configuration))}, ${needed}.`;
 }
 
 function findRetainedConfiguration({ configurations, retainedConfigurationKey }) {
@@ -449,15 +570,86 @@ export function describeSettingDecision(results, settingResults) {
   if (results.stage === TUNING_STAGE) {
     return retained
       ? `${label} : configuration retenue <strong>${escapeHtml(formatConfiguration(retained))}</strong> (le plus d'échecs épargnés à θ_seuil − δ, puis le moins de faux arrêts) ; à vérifier sur la série de validation (H3.3).`
-      : `${label} : <span class="ko">aucune configuration ne réussit H3.1 et H3.2</span> ; R4 n'est pas recommandée en l'état pour ce départ, les courbes d'arrêt disent ce qui manque.`;
+      : `${label} : <span class="ko">aucune configuration ne réussit H3.1 et H3.2</span> ; R4 n'est pas recommandée en l'état pour ce départ.${describeMissingPassations(settingResults)}`;
   }
   return retained
-    ? `${label} : validation (H3.3) de ${escapeHtml(formatConfiguration(retained))} : ${formatVerdict(settingResults.validationPassed)}.`
+    ? `${label} : validation (H3.3) de ${escapeHtml(formatConfiguration(retained))} : ${formatVerdict(settingResults.validationPassed)}.${describeMissingPassations(settingResults)}`
     : `${label} : aucune configuration retenue au réglage, rien à valider.`;
 }
 
 function renderDecision(results) {
   return renderReading(results.settings.map((settingResults) => describeSettingDecision(results, settingResults)));
+}
+
+/**
+ * Rows of the configurations failing only for lack of passations, for every start without a passing configuration.
+ * @param {{ settings: object[] }} results
+ * @returns {{ setting: object, configuration: object, failedHypotheses: string[], requiredPassations: number|null }[]}
+ */
+export function listMissingPassationRows(results) {
+  return results.settings
+    .filter(({ configurations }) => !configurations.some(passes))
+    .flatMap(({ setting, configurations, undecidedConfigurations = [] }) =>
+      undecidedConfigurations.map(({ configurationKey, failedHypotheses, requiredPassations }) => ({
+        setting,
+        configuration: findConfiguration(configurations, configurationKey),
+        failedHypotheses,
+        requiredPassations,
+      })),
+    );
+}
+
+/**
+ * Banner of the page when no configuration passes for a start: for each such start, whether more passations could
+ * conclude (configurations undecided for lack of passations, the closest one first) or not.
+ * @param {{ settings: object[] }} results - with `undecidedConfigurations` (see `withUndecidedConfigurations`)
+ * @returns {string[]} one sentence per start without passing configuration, empty when every start has one
+ */
+export function describeUndecidedNotice(results) {
+  return results.settings
+    .filter(({ configurations }) => configurations.length > 0 && !configurations.some(passes))
+    .map(({ setting, configurations, undecidedConfigurations = [] }) => {
+      const label = formatSetting(setting);
+      const [closest] = undecidedConfigurations;
+      if (!closest) {
+        return `${label} : aucune configuration ne réussit H3.1 et H3.2, et aucune n'échoue seulement faute de passations : plus de passations n'y changeraient rien.`;
+      }
+      const needed =
+        closest.requiredPassations === null
+          ? 'même 50 000 passations par θ ne suffiraient pas'
+          : `environ ${formatNumber(closest.requiredPassations)} passations par θ suffiraient (si les taux observés se maintiennent)`;
+      return `${label} : ${formatNumber(undecidedConfigurations.length)} configuration(s) échouent seulement faute de passations (taux observés dans les seuils, bornes à 95 % non) ; pour la plus proche, ${formatConfiguration(findConfiguration(configurations, closest.configurationKey))}, ${needed}.`;
+    });
+}
+
+function renderUndecidedNotice(results) {
+  const sentences = describeUndecidedNotice(results);
+  return sentences.length === 0
+    ? ''
+    : `<div class="notice"><p>Aucune configuration retenue pour ${formatNumber(sentences.length)} départ(s) ; détail dans « Ce qui manque pour conclure » (onglet Résumé).</p><ul>${sentences.map((sentence) => `<li>${escapeHtml(sentence)}</li>`).join('')}</ul></div>`;
+}
+
+function renderMissingPassations(results) {
+  const rows = listMissingPassationRows(results);
+  if (rows.length === 0) {
+    return '';
+  }
+  return `<h2>Ce qui manque pour conclure</h2>
+${renderReading([
+  'Configurations dont les taux observés tiennent les seuils, mais pas les bornes unilatérales à 95 % : le nombre de passations par θ ne suffit pas à conclure.',
+  'Passations nécessaires : plus petit nombre par θ (par pas de 100) où H3.1 et H3.2 réussiraient avec les mêmes taux observés ; une estimation, les taux bougeront avec de nouvelles passations.',
+])}
+${renderTable(
+  ['Départ', 'Configuration', 'Critère non tenu', 'Faux arrêts à θ_seuil + δ (observé ; borne haute)', 'Arrêts à θ_seuil − δ (observé ; borne basse)', 'Passations nécessaires par θ'],
+  rows.map(({ setting, configuration, failedHypotheses, requiredPassations }) => [
+    escapeHtml(formatSetting(setting)),
+    escapeHtml(formatConfiguration(configuration)),
+    escapeHtml(failedHypotheses.join(', ')),
+    `${formatPercent(configuration.statisticsAbove.stopRate)} ; ${formatPercent(configuration.statisticsAbove.stopRateUpperBound)}`,
+    `${formatPercent(configuration.statisticsBelow.stopRate)} ; ${formatPercent(configuration.statisticsBelow.stopRateLowerBound)}`,
+    requiredPassations === null ? 'plus de 50 000' : formatNumber(requiredPassations),
+  ]),
+)}`;
 }
 
 function renderSummaryTab({ results, runSummary }) {
@@ -484,6 +676,8 @@ ${renderReading([
 <h2>Décision par départ</h2>
 ${renderDecision(results)}
 
+${renderMissingPassations(results)}
+
 ${renderKey('Comment lire ce rapport', [
   'Chaque <strong>départ</strong> (capacité de départ du test) est analysé à part : ses passations seules, ses 48 configurations jugées, sa configuration retenue.',
   'Une <strong>configuration</strong> = (k échecs consécutifs, n_min réponses au moins, confiance 1 − α) ; R4 arrête le test quand les k dernières réponses sont fausses et que θ est probablement sous θ_seuil.',
@@ -495,7 +689,7 @@ ${renderKey('Comment lire ce rapport', [
 <h2>Hypothèses testées</h2>
 ${renderTable(
   ['Hypothèse', 'Énoncé', 'Indicateur', 'Critère', 'Validation'],
-  buildFamily3HypothesisDefinitions(results.thresholds).map(({ hypothesis, statement, indicator, rule, validation }) => [
+  buildFamily3HypothesisDefinitions(results.thresholds, findNumberOfPassationsPerCapacity(results)).map(({ hypothesis, statement, indicator, rule, validation }) => [
     hypothesis,
     escapeHtml(statement),
     escapeHtml(indicator),
@@ -636,7 +830,26 @@ const TABS = Object.freeze([
  * @param {{ results: object, preliminaryChecks: object, generatedAt: string }} params
  * @returns {string}
  */
-export function renderFamily3ResultsHtml({ results, preliminaryChecks, generatedAt }) {
+/**
+ * Results with the configurations undecided for lack of passations of each start, recomputed from the rounded
+ * statistics of the file for analyses computed before they were recorded.
+ * @param {{ settings: object[], thresholds: object }} results - `resultats.json`
+ * @returns {object}
+ */
+export function withUndecidedConfigurations(results) {
+  return {
+    ...results,
+    settings: results.settings.map((settingResults) => ({
+      ...settingResults,
+      undecidedConfigurations:
+        settingResults.undecidedConfigurations ??
+        listUndecidedConfigurations({ judgedConfigurations: settingResults.configurations, thresholds: results.thresholds }),
+    })),
+  };
+}
+
+export function renderFamily3ResultsHtml({ results: storedResults, preliminaryChecks, generatedAt }) {
+  const results = withUndecidedConfigurations(storedResults);
   const chartSpecs = buildFamily3ChartSpecsBySetting(results);
   const runSummary = summarizeFamily3Run({ results, preliminaryChecks });
   const scripts = VEGA_SCRIPTS.map((source) => `<script src="${source}"></script>`).join('\n');
@@ -669,6 +882,7 @@ ${scripts}
 <h1>Résultats de la famille 3 : arrêt anticipé (R4), ${results.stage === TUNING_STAGE ? 'réglage' : 'validation'}</h1>
 <p class="muted">Analyse <code>${escapeHtml(results.analysisId)}</code>, générée le ${escapeHtml(generatedAt)} ; plan <code>${escapeHtml(results.planName)}</code>, version ${escapeHtml(results.versionId)} ; lancements <code>${escapeHtml(results.simulationIds.join(', '))}</code>.</p>
 ${thresholdWarning}
+${renderUndecidedNotice(results)}
 
 <nav class="tabs" role="tablist">
 ${TABS.map(({ id, label }) => `  <button type="button" role="tab" data-tab="${id}">${label}</button>`).join('\n')}

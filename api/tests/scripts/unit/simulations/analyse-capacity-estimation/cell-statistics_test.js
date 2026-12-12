@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 
 import {
+  estimateCellPassationsToDecide,
   findUndecidedHypotheses,
   isInSlopeZone,
   roundCellStatistics,
@@ -275,6 +276,22 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | cell-stat
         [0, 3],
         [1, 2],
       ]);
+    });
+  });
+
+  describe('#estimateCellPassationsToDecide', function () {
+    it('estimates from the observed values the passations deciding each undecided hypothesis', function () {
+      // mean error 0.2, half-width 0.1: the interval leaves 0.3 at four times the passations
+      const passationsToDecide = estimateCellPassationsToDecide(
+        { undecidedHypotheses: ['H1.1', 'H1.2'], biasInterval: [0.1, 0.3], precisionShare: 0.62, n: 500 },
+        { ...THRESHOLDS, bias: 0.15, precisionShare: 0.6 },
+      );
+
+      expect(passationsToDecide['H1.1']).to.equal(2000);
+      expect(passationsToDecide['H1.2']).to.be.within(1000, 3000);
+      expect(
+        estimateCellPassationsToDecide({ undecidedHypotheses: [], biasInterval: [0, 0.1], precisionShare: 0.9, n: 500 }, THRESHOLDS),
+      ).to.deep.equal({});
     });
   });
 });

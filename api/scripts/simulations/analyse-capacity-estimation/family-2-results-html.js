@@ -1,4 +1,5 @@
 import { CHART_DIALOG_HTML, CHARTS_CLIENT_SCRIPT } from './charts-client-html.js';
+import { estimatePassationsForMean } from './required-passations.js';
 import { STYLE, toEmbeddedJson, VEGA_SCRIPTS } from './results-html.js';
 import {
   findOutdatedRules,
@@ -491,6 +492,7 @@ ${renderReading([
 
 <h2>Décision</h2>
 ${renderNestedList(results.profiles.map(describeProfileDecision), 'reading')}
+${renderUndecidedNotice(results)}
 ${preliminaryChecks.pairing.unpairedPassations + preliminaryChecks.pairing.seedMismatches > 0 ? '<p class="notice">Appariement incomplet : des passations n\'ont pas de jumelle de même graine en famille 1 (voir les contrôles) ; H2.2 ne porte que sur les paires.</p>' : ''}
 
 ${renderKey('Comment lire ce rapport', [
@@ -560,13 +562,85 @@ function renderProfiles(profiles) {
   );
 }
 
-function renderFailedCells(cells) {
+/**
+ * Passations a cell would need for its undecided hypotheses (H2.2) to be decided, estimated on its results (mean cost
+ * and its spread); recomputed for results analysed before the estimate. Null when nothing is undecided, or beyond 50 000.
+ * @param {object} cell - see `summarizeImposedPositionsCell`
+ * @param {object} thresholds - FAMILY_2_THRESHOLDS
+ * @returns {number|null}
+ */
+export function findFamily2PassationsToConclude(cell, thresholds) {
+  if (!cell.undecidedHypotheses.includes('H2.2')) {
+    return null;
+  }
+  return (
+    cell.passationsToDecide?.['H2.2'] ??
+    estimatePassationsForMean({
+      interval: cell.costInterval,
+      threshold: thresholds.nonInferiorityMargin,
+      numberOfPassations: cell.pairing.numberOfPairs,
+    })
+  );
+}
+
+/**
+ * Failed cells whose every failed hypothesis is still undecided, with the passations they would need to conclude.
+ * @param {{ cells: object[], thresholds: object }} results
+ * @returns {{ cell: object, passationsToConclude: number|null }[]}
+ */
+export function listFamily2UndecidedFailures({ cells, thresholds }) {
+  return cells
+    .filter(
+      ({ passed, failedHypotheses, undecidedHypotheses }) =>
+        !passed && failedHypotheses.every((hypothesis) => undecidedHypotheses.includes(hypothesis)),
+    )
+    .map((cell) => ({ cell, passationsToConclude: findFamily2PassationsToConclude(cell, thresholds) }));
+}
+
+function formatPassationsToConclude(passationsToConclude) {
+  return passationsToConclude === null ? 'plus de 50 000' : formatNumber(passationsToConclude);
+}
+
+function formatRangeOfPassations(fewest, most) {
+  return fewest === most ? formatNumber(fewest) : `de ${formatNumber(fewest)} à ${formatNumber(most)}`;
+}
+
+function renderUndecidedNotice(results) {
+  const undecidedFailures = listFamily2UndecidedFailures(results);
+  if (undecidedFailures.length === 0) {
+    return '';
+  }
+  const reachable = undecidedFailures
+    .map(({ passationsToConclude }) => passationsToConclude)
+    .filter((passationsToConclude) => passationsToConclude !== null);
+  const outOfReach = undecidedFailures.length - reachable.length;
+  const parts = [
+    reachable.length === 0
+      ? null
+      : `${formatRangeOfPassations(Math.min(...reachable), Math.max(...reachable))} passations par cellule`,
+    outOfReach === 0 ? null : `${formatNumber(outOfReach)} cellule(s) hors de portée (plus de 50 000)`,
+  ].filter(Boolean);
+  return `<p class="notice">${formatNumber(undecidedFailures.length)} cellule(s) en échec le sont seulement sur H2.2 encore indécise (IC du coût qui contient la marge) : leur verdict peut changer avec plus de passations. Passations pour conclure, estimées sur les résultats obtenus (même coût moyen, même dispersion) : ${parts.join(' ; ')} ; détail dans « Cellules en échec ».</p>`;
+}
+
+function renderFailedCells(cells, thresholds) {
   const failedCells = cells.filter(({ passed }) => !passed);
   if (failedCells.length === 0) {
     return '<p>Aucune cellule en échec.</p>';
   }
   return renderTable(
-    ['Profil', 'Paramétrage', 'θ', 'Hypothèses en échec', 'I1 servies', "I2 coût [IC]", 'I3 couverture [IC]', 'Couverture F1', 'Biais F2 / F1'],
+    [
+      'Profil',
+      'Paramétrage',
+      'θ',
+      'Hypothèses en échec',
+      'I1 servies',
+      'I2 coût [IC]',
+      'I3 couverture [IC]',
+      'Couverture F1',
+      'Biais F2 / F1',
+      'Passations pour conclure',
+    ],
     failedCells.map((cell) => [
       escapeHtml(cell.cell.targetProfileId),
       escapeHtml(formatSetting(cell.cell)),
@@ -577,6 +651,9 @@ function renderFailedCells(cells) {
       `${formatPercent(cell.coverage)} ${formatInterval(cell.coverageInterval, formatPercent)}`,
       formatPercent(cell.family1.coverage),
       `${formatNumber(cell.family2.bias)} / ${formatNumber(cell.family1.bias)}`,
+      cell.undecidedHypotheses.includes('H2.2')
+        ? formatPassationsToConclude(findFamily2PassationsToConclude(cell, thresholds))
+        : '—',
     ]),
   );
 }
@@ -681,8 +758,9 @@ ${renderProfiles(results.profiles)}
 ${renderReading([
   'Pour chaque cellule en échec : hypothèses en cause et valeurs qui les expliquent.',
   'Biais F2 / F1 et couverture F1 : calculés sur les mêmes passations appariées, pour séparer l’effet des positions imposées de celui de la banque.',
+  'Passations pour conclure (H2.2 indécise) : plus petit nombre de paires (par pas de 100) où l’IC du coût ne contiendrait plus la marge, si le coût moyen et sa dispersion se maintiennent ; une estimation, à refaire après les nouvelles passations.',
 ])}
-${renderFailedCells(results.cells)}
+${renderFailedCells(results.cells, results.thresholds)}
 
 <h2>Contrôles préalables</h2>
 ${renderReading([

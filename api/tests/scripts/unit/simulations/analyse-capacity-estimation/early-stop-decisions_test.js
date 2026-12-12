@@ -2,7 +2,11 @@ import { expect } from 'chai';
 
 import {
   chooseEarlyStopConfiguration,
+  computeMaximumFalseStops,
+  computeMinimumUsefulStops,
+  estimateRequiredPassations,
   judgeEarlyStopConfiguration,
+  listUndecidedConfigurations,
 } from '../../../../../scripts/simulations/analyse-capacity-estimation/early-stop-decisions.js';
 import { EARLY_STOP_THRESHOLDS } from '../../../../../scripts/simulations/analyse-capacity-estimation/thresholds.js';
 
@@ -62,6 +66,63 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | early-sto
 
     it('retains nothing when no configuration passes', function () {
       expect(chooseEarlyStopConfiguration([buildJudged({ configurationKey: 'k3', passes: false })])).to.be.null;
+    });
+  });
+
+  describe('#computeMaximumFalseStops and #computeMinimumUsefulStops', function () {
+    it('gives the counts holding H3.1 and H3.2 for a number of passations', function () {
+      expect(computeMaximumFalseStops({ numberOfPassations: 2000, thresholds: EARLY_STOP_THRESHOLDS })).to.equal(12);
+      expect(computeMinimumUsefulStops({ numberOfPassations: 2000, thresholds: EARLY_STOP_THRESHOLDS })).to.equal(1630);
+      expect(computeMaximumFalseStops({ numberOfPassations: 100, thresholds: EARLY_STOP_THRESHOLDS })).to.be.null;
+    });
+  });
+
+  describe('#estimateRequiredPassations', function () {
+    it('finds the passations per capacity concluding with the same observed stop rates, null beyond 50 000', function () {
+      // k = 3, n_min = 10, 1 − α = 0.9 at the start −3 (tuning of 2026-12-12): 0.7 % false stops, 82.4 % useful stops
+      expect(
+        estimateRequiredPassations({
+          stopRateBelow: 0.824,
+          stopRateAbove: 0.007,
+          fromPassations: 2000,
+          thresholds: EARLY_STOP_THRESHOLDS,
+        }),
+      ).to.equal(3200);
+      expect(
+        estimateRequiredPassations({
+          stopRateBelow: 0.8,
+          stopRateAbove: 0.007,
+          fromPassations: 2000,
+          thresholds: EARLY_STOP_THRESHOLDS,
+        }),
+      ).to.be.null;
+    });
+  });
+
+  describe('#listUndecidedConfigurations', function () {
+    it('keeps the failing configurations whose observed stop rates hold the thresholds, fewest passations needed first', function () {
+      const judge = ({ configurationKey, verdicts, stopRateBelow, stopRateAbove }) => ({
+        configurationKey,
+        verdicts,
+        statisticsBelow: buildStatistics({ stopRate: stopRateBelow }),
+        statisticsAbove: buildStatistics({ stopRate: stopRateAbove }),
+      });
+
+      const undecided = listUndecidedConfigurations({
+        judgedConfigurations: [
+          judge({ configurationKey: 'far', verdicts: { 'H3.1': true, 'H3.2': false }, stopRateBelow: 0.8065, stopRateAbove: 0.0045 }),
+          judge({ configurationKey: 'close', verdicts: { 'H3.1': false, 'H3.2': true }, stopRateBelow: 0.824, stopRateAbove: 0.007 }),
+          // observed false stops above 1 %: more passations would not help
+          judge({ configurationKey: 'too-many-false-stops', verdicts: { 'H3.1': false, 'H3.2': true }, stopRateBelow: 0.827, stopRateAbove: 0.0105 }),
+          judge({ configurationKey: 'passing', verdicts: { 'H3.1': true, 'H3.2': true }, stopRateBelow: 0.95, stopRateAbove: 0.001 }),
+        ],
+        thresholds: EARLY_STOP_THRESHOLDS,
+      });
+
+      expect(undecided).to.deep.equal([
+        { configurationKey: 'close', failedHypotheses: ['H3.1'], requiredPassations: 3200 },
+        { configurationKey: 'far', failedHypotheses: ['H3.2'], requiredPassations: 10400 },
+      ]);
     });
   });
 });

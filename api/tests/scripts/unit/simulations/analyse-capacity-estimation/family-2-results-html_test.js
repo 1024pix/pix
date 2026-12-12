@@ -5,6 +5,8 @@ import {
   buildFamily2HypothesisDefinitions,
   buildFamily2IndicatorDefinitions,
   describeProfileDecision,
+  findFamily2PassationsToConclude,
+  listFamily2UndecidedFailures,
   renderFamily2ResultsHtml,
   summarizeFamily2Run,
 } from '../../../../../scripts/simulations/analyse-capacity-estimation/family-2-results-html.js';
@@ -246,6 +248,32 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-2-
         '<profil>, départ 3, variationPercent 0,5',
       ]);
       expect(servedChart.spec.layer[1].encoding.strokeDash.field).to.equal('setting');
+    });
+  });
+
+  describe('#listFamily2UndecidedFailures', function () {
+    it('gives the failed cells undecided on H2.2 with the passations estimated on their results', function () {
+      // mean cost 0.08, half-width 0.04: the interval leaves the margin of 0.1 at four times the 200 pairs
+      const undecidedCell = {
+        ...buildCellStatistics({ capacity: 5, undecided: true }),
+        pairing: { numberOfPairs: 200, unpairedIndexes: [], seedMismatchIndexes: [] },
+        costInterval: [0.04, 0.12],
+        passed: false,
+        failedHypotheses: ['H2.2'],
+      };
+      const thresholds = { ...FAMILY_2_THRESHOLDS, nonInferiorityMargin: 0.1 };
+
+      const undecidedFailures = listFamily2UndecidedFailures({
+        cells: [buildCellStatistics({ capacity: 0 }), undecidedCell],
+        thresholds,
+      });
+
+      expect(undecidedFailures).to.deep.equal([{ cell: undecidedCell, passationsToConclude: 800 }]);
+      // estimate recorded by the analysis, used as is
+      expect(
+        findFamily2PassationsToConclude({ ...undecidedCell, passationsToDecide: { 'H2.2': 900 } }, thresholds),
+      ).to.equal(900);
+      expect(findFamily2PassationsToConclude(buildCellStatistics({ capacity: 0 }), thresholds)).to.be.null;
     });
   });
 });

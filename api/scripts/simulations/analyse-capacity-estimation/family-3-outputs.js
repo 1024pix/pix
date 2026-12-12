@@ -1,5 +1,9 @@
 import { buildAnalysisKeys } from './analysis-run.js';
-import { chooseEarlyStopConfiguration, judgeEarlyStopConfiguration } from './early-stop-decisions.js';
+import {
+  chooseEarlyStopConfiguration,
+  judgeEarlyStopConfiguration,
+  listUndecidedConfigurations,
+} from './early-stop-decisions.js';
 import { summarizeConfigurationAtCapacity } from './early-stop-statistics.js';
 import { renderFamily3ResultsHtml } from './family-3-results-html.js';
 import { round } from './statistics.js';
@@ -141,12 +145,14 @@ function roundJudgedConfiguration(judgedConfiguration) {
 
 /**
  * Decision of one setting (start, `variationPercent`): the configuration retained at the tuning (rule of 2026-12-01),
- * or the validation of the one retained for this start (H3.3); the configurations rounded for the file.
- * @param {{ stage: string, setting: object, judgedConfigurations: object[] }} params - at the validation,
- *   `judgedConfigurations` holds the retained configuration of the start alone, or nothing without one
- * @returns {{ setting: object, retainedConfigurationKey: string|null, validationPassed: boolean|null, configurations: object[] }}
+ * or the validation of the one retained for this start (H3.3); the configurations failing only for lack of passations,
+ * with the passations needed to conclude; the configurations rounded for the file.
+ * @param {{ stage: string, setting: object, judgedConfigurations: object[], thresholds: object }} params - at the
+ *   validation, `judgedConfigurations` holds the retained configuration of the start alone, or nothing without one
+ * @returns {{ setting: object, retainedConfigurationKey: string|null, validationPassed: boolean|null,
+ *   undecidedConfigurations: object[], configurations: object[] }}
  */
-export function decideSetting({ stage, setting, judgedConfigurations }) {
+export function decideSetting({ stage, setting, judgedConfigurations, thresholds }) {
   const isTuning = stage === TUNING_STAGE;
   return {
     setting,
@@ -155,6 +161,7 @@ export function decideSetting({ stage, setting, judgedConfigurations }) {
       : (judgedConfigurations[0]?.configurationKey ?? null),
     validationPassed:
       isTuning || judgedConfigurations.length !== 1 ? null : Object.values(judgedConfigurations[0].verdicts).every(Boolean),
+    undecidedConfigurations: listUndecidedConfigurations({ judgedConfigurations, thresholds }),
     configurations: judgedConfigurations.map(roundJudgedConfiguration),
   };
 }
@@ -163,7 +170,8 @@ export function decideSetting({ stage, setting, judgedConfigurations }) {
  * Files deposited by a family 3 analysis, and the summary of its manifest:
  * - `controles-prealables.json`: passations read, θ_seuil recomputed, disjoint series (validation);
  * - `resultats.json` and `rapport.html`: for each start (`settings`), every configuration judged and the retained one
- *   (tuning), or the configuration retained for the start checked on new passations (validation, H3.3).
+ *   (tuning), or the configuration retained for the start checked on new passations (validation, H3.3); the
+ *   configurations failing only for lack of passations, with the passations needed to conclude.
  * @param {object} params
  * @param {string} params.stage - `reglage` or `validation`
  * @param {object} params.manifest - manifest of the analysis run
@@ -189,7 +197,7 @@ export function buildFamily3StageOutputs({
 }) {
   const analysisKeys = buildAnalysisKeys(manifest.analysisId);
   const settings = judgedSettings.map(({ setting, judgedConfigurations }) =>
-    decideSetting({ stage, setting, judgedConfigurations }),
+    decideSetting({ stage, setting, judgedConfigurations, thresholds }),
   );
   const results = {
     analysisId: manifest.analysisId,
@@ -216,10 +224,11 @@ export function buildFamily3StageOutputs({
     summary: {
       stage,
       thetaThreshold: earlyStopThreshold.thetaThreshold,
-      settings: settings.map(({ setting, retainedConfigurationKey, validationPassed, configurations }) => ({
+      settings: settings.map(({ setting, retainedConfigurationKey, validationPassed, undecidedConfigurations, configurations }) => ({
         setting,
         numberOfConfigurations: configurations.length,
         passingConfigurations: configurations.filter(({ verdicts }) => Object.values(verdicts).every(Boolean)).length,
+        undecidedConfigurations: undecidedConfigurations.length,
         retainedConfigurationKey,
         validationPassed,
       })),

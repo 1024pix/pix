@@ -16,13 +16,21 @@ import {
 } from '../../../../../scripts/simulations/analyse-capacity-estimation/results-page.js';
 import { RULES_VERSION, THRESHOLDS } from '../../../../../scripts/simulations/analyse-capacity-estimation/thresholds.js';
 
-function buildCellStatistics({ initialCapacity, capacity, n = 200, failedHypotheses = [], undecidedHypotheses = [] }) {
+function buildCellStatistics({
+  initialCapacity,
+  capacity,
+  n = 200,
+  failedHypotheses = [],
+  undecidedHypotheses = [],
+  precisionShare = 0.9,
+}) {
   const cell = { initialCapacity, variationPercent: 0.5, capacity };
   return {
     cellKey: `capacity=${capacity}_initialCapacity=${initialCapacity}_variationPercent=0.5`,
     cell,
     n,
     bias: 0.01,
+    precisionShare,
     passed: failedHypotheses.length === 0,
     failedHypotheses,
     undecidedHypotheses,
@@ -41,6 +49,8 @@ const CELL_STATISTICS = [
     initialCapacity: -3,
     capacity: 0.5,
     n: 500,
+    // just above the 80 % of H1.2, its lower bound still under it: more passations would conclude
+    precisionShare: 0.82,
     failedHypotheses: ['H1.2'],
     undecidedHypotheses: ['H1.2'],
   }),
@@ -305,6 +315,17 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | results-p
         cellCount: 1,
         failedCellCount: 2,
         byHypotheses: [{ hypotheses: 'H1.2', cellCount: 1 }],
+        passationsToConclude: [
+          {
+            initialCapacity: -3,
+            variationPercent: 0.5,
+            capacity: 0.5,
+            n: 500,
+            failedHypotheses: ['H1.2'],
+            // estimated on the results: 82 % of 1 200 passations gives a lower bound of 80 %
+            passationsToConclude: 1200,
+          },
+        ],
       });
       expect(pageData.outdatedRules).to.deep.equal({ rulesVersion: null, currentRulesVersion: RULES_VERSION });
       expect(results).to.deep.equal(RESULTS);

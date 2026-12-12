@@ -1,6 +1,12 @@
 import { resolveCellSetting } from './features.js';
 import { isWithin, overlaps, straddles } from './intervals.js';
 import {
+  combineRequiredPassations,
+  estimatePassationsForMean,
+  estimatePassationsForProportion,
+  isDecidedOnLowerBound,
+} from './required-passations.js';
+import {
   computeClopperPearsonInterval,
   computeClopperPearsonLowerBound,
   computeMeanConfidenceInterval,
@@ -59,6 +65,31 @@ export function findUndecidedHypotheses({ biasInterval, precisionLowerBound, pre
 }
 
 /**
+ * Passations the cell would need for each of its undecided hypotheses to be decided, assuming the observed values stay
+ * the same (H1.1: mean error and its spread; H1.2: share of precise passations); null beyond 50 000.
+ * @param {{ undecidedHypotheses: string[], biasInterval: number[]|null, precisionShare: number|null, n: number }} cellStatistics
+ * @param {object} thresholds
+ * @returns {Object<string, number|null>} keyed by undecided hypothesis, empty when none
+ */
+export function estimateCellPassationsToDecide({ undecidedHypotheses, biasInterval, precisionShare, n }, thresholds) {
+  const estimators = {
+    'H1.1': () =>
+      combineRequiredPassations(
+        [-thresholds.bias, thresholds.bias]
+          .filter((threshold) => straddles(biasInterval, threshold))
+          .map((threshold) => estimatePassationsForMean({ interval: biasInterval, threshold, numberOfPassations: n })),
+      ),
+    'H1.2': () =>
+      estimatePassationsForProportion({
+        share: precisionShare,
+        numberOfPassations: n,
+        isDecided: isDecidedOnLowerBound({ threshold: thresholds.precisionShare, confidence: thresholds.confidence }),
+      }),
+  };
+  return Object.fromEntries(undecidedHypotheses.map((hypothesis) => [hypothesis, estimators[hypothesis]()]));
+}
+
+/**
  * Statistics of one cell (analysis plan, section 3): indicators, intervals, verdicts and undecided hypotheses,
  * exact (rounded only for the output files, see `roundCellStatistics`).
  * @param {object[]} passationFeatures - features of the passations of one cell (see `toPassationFeatures`)
@@ -101,13 +132,16 @@ export function summarizeCell(passationFeatures, { runConfiguration, thresholds 
     'H1.5': inSlopeZone && slopeInterval !== null ? slopeInterval[1] < thresholds.slope : null,
   };
 
+  const undecidedHypotheses = findUndecidedHypotheses({ biasInterval, precisionLowerBound, precisionInterval }, thresholds);
+  const precisionShare = numberOfCompletedPassations === 0 ? null : preciseCount / numberOfCompletedPassations;
+
   return {
     cellKey,
     cell: { ...cell },
     n: numberOfCompletedPassations,
     bias: meanError,
     biasInterval,
-    precisionShare: numberOfCompletedPassations === 0 ? null : preciseCount / numberOfCompletedPassations,
+    precisionShare,
     precisionLowerBound,
     precisionInterval,
     coverage: numberOfCompletedPassations === 0 ? null : coveredCount / numberOfCompletedPassations,
@@ -118,7 +152,11 @@ export function summarizeCell(passationFeatures, { runConfiguration, thresholds 
     verdicts,
     passed: DECISIVE_HYPOTHESES.every((hypothesis) => verdicts[hypothesis]),
     failedHypotheses: DECISIVE_HYPOTHESES.filter((hypothesis) => !verdicts[hypothesis]),
-    undecidedHypotheses: findUndecidedHypotheses({ biasInterval, precisionLowerBound, precisionInterval }, thresholds),
+    undecidedHypotheses,
+    passationsToDecide: estimateCellPassationsToDecide(
+      { undecidedHypotheses, biasInterval, precisionShare, n: numberOfCompletedPassations },
+      thresholds,
+    ),
     sdEstimate: sdError,
     meanSquaredError: meanError === null || sdError === null ? null : meanError ** 2 + sdError ** 2,
     errorRateRatio:

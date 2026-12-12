@@ -164,6 +164,8 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
             setting: START_MINUS_3,
             numberOfConfigurations: 3,
             passingConfigurations: 2,
+            // k = 5 fails with observed stop rates holding the thresholds: undecided for lack of passations
+            undecidedConfigurations: 1,
             retainedConfigurationKey: 'earlyStopConfidence=0.95_earlyStopConsecutiveFailures=4_earlyStopMinimumLength=6',
             validationPassed: null,
           },
@@ -171,10 +173,18 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
             setting: START_0,
             numberOfConfigurations: 2,
             passingConfigurations: 2,
+            undecidedConfigurations: 0,
             retainedConfigurationKey: 'earlyStopConfidence=0.95_earlyStopConsecutiveFailures=3_earlyStopMinimumLength=6',
             validationPassed: null,
           },
-          { setting: START_3, numberOfConfigurations: 1, passingConfigurations: 0, retainedConfigurationKey: null, validationPassed: null },
+          {
+            setting: START_3,
+            numberOfConfigurations: 1,
+            passingConfigurations: 0,
+            undecidedConfigurations: 1,
+            retainedConfigurationKey: null,
+            validationPassed: null,
+          },
         ],
         retainedConfigurationKeys: [
           'earlyStopConfidence=0.95_earlyStopConsecutiveFailures=4_earlyStopMinimumLength=6',
