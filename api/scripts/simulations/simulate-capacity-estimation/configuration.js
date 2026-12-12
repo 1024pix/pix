@@ -71,6 +71,11 @@ const earlyStopSchema = Joi.object({
     earlyStopMinimumLength: Joi.array().min(1).unique().items(Joi.number().integer().min(1)).required(),
     earlyStopConfidence: Joi.array().min(1).unique().items(Joi.number().greater(0).less(1)).required(),
   }).required(),
+  // passations of the tuning series (0 to tuningTo), then of the validation series (tuningTo to validationTo)
+  rounds: Joi.object({
+    tuningTo: Joi.number().integer().min(1).required(),
+    validationTo: Joi.number().integer().greater(Joi.ref('tuningTo')).required(),
+  }),
 });
 
 const simulationPlanSchema = Joi.object({

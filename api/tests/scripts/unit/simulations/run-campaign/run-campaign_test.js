@@ -562,6 +562,9 @@ describe('Unit | Scripts | Simulations | run-campaign', function () {
       };
 
       expect(toEarlyStopRounds(family3Plan)).to.deep.equal({ tuningTo: 2000, validationTo: 4000 });
+      expect(
+        toEarlyStopRounds({ ...family3Plan, earlyStop: { grid: {}, rounds: { tuningTo: 5000, validationTo: 10000 } } }),
+      ).to.deep.equal({ tuningTo: 5000, validationTo: 10000 });
       expect(toEarlyStopRounds({ name: 'famille-1' })).to.be.null;
       expect(toCampaignReference({ plan: family3Plan, referenceResults: { planKeys: [] } })).to.be.null;
     });
