@@ -1,7 +1,7 @@
 ARG MOODLE_DOCKER_PHP_VERSION=latest
 
 # Build image to clone Moodle version
-FROM alpine/git:v2.54.1
+FROM alpine/git:v2.56.1
 
 ARG MOODLE_DOCKER_WWWROOT
 ARG MOODLE_VERSION
