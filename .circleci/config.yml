@@ -45,10 +45,17 @@ parameters:
   GHA_Meta:
     type: string
     default: ''
+  # Set to true by the nightly schedule trigger (CircleCI project settings)
+  run-nightly-e2e-certif:
+    type: boolean
+    default: false
 
 workflows:
   instantiate-value-to-run-jobs:
-    when: << pipeline.parameters.GHA_Action >>
+    when:
+      or:
+        - << pipeline.parameters.GHA_Action >>
+        - << pipeline.parameters.run-nightly-e2e-certif >>
     jobs:
       - path-filtering/filter:
           base-revision: dev
