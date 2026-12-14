@@ -287,6 +287,7 @@ export async function updateIdentityByCertificationCourseId({
       firstName: identity.firstName,
       lastName: identity.lastName,
       birthdate: identity.birthdate,
+      sex: identity.sex,
       birthplace: identity.birthplace,
       birthCountry: identity.birthCountry,
       birthPostalCode: identity.birthPostalCode,

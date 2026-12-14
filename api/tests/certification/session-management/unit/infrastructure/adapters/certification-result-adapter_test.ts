@@ -169,7 +169,7 @@ describe('Certification | SessionManagement | Unit | Adapter | certification res
   });
 
   context('#updateCertificationResultIdentity', function () {
-    it('updates the identity by passing the certification course id and the identity without the sex', async function () {
+    it('updates the identity by passing the certification course id and the identity', async function () {
       // given
       const candidateIdentity = certificationDomainBuilder.sessionManagement.buildCandidateIdentity({
         certificationCourseId: 123,
@@ -193,11 +193,28 @@ describe('Certification | SessionManagement | Unit | Adapter | certification res
           firstName: 'Maurice',
           lastName: 'Dupont',
           birthdate: '2000-01-01',
+          sex: 'F',
           birthplace: 'PARIS 15',
           birthCountry: 'FRANCE',
           birthPostalCode: '75015',
           birthINSEECode: null,
         },
+      });
+    });
+
+    ['', null].forEach((sex) => {
+      it(`passes a null sex when the candidate sex is "${sex}"`, async function () {
+        // given
+        const candidateIdentity = certificationDomainBuilder.sessionManagement.buildCandidateIdentity({ sex });
+
+        // when
+        await certificationResultAdapter.updateCertificationResultIdentity({ candidateIdentity, dependencies });
+
+        // then
+        sinon.assert.calledOnceWithExactly(
+          certificationResultApi.updateIdentity,
+          sinon.match({ identity: sinon.match({ sex: null }) }),
+        );
       });
     });
   });

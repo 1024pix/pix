@@ -10,6 +10,7 @@ describe('Certification | Results | Unit | Domain | UseCases | update-certificat
       firstName: 'Maurice',
       lastName: 'Dupont',
       birthdate: '2000-01-01',
+      sex: 'M',
       birthplace: 'PARIS 15',
       birthCountry: 'FRANCE',
       birthPostalCode: '75015',

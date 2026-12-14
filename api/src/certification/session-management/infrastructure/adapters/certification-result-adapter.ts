@@ -105,6 +105,7 @@ export async function updateCertificationResultIdentity({
       firstName: candidateIdentity.firstName ?? null,
       lastName: candidateIdentity.lastName ?? null,
       birthdate: candidateIdentity.birthdate ?? null,
+      sex: candidateIdentity.sex || null,
       birthplace: candidateIdentity.birthplace,
       birthCountry: candidateIdentity.birthCountry,
       birthPostalCode: candidateIdentity.birthPostalCode,
