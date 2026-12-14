@@ -110,6 +110,33 @@ describe('Integration | Services | extractCertificationCandidatesFromCandidatesI
     });
   });
 
+  context('when some headers of the template are missing', function () {
+    it('should throw a CertificationCandidatesError listing the missing headers', async function () {
+      // given
+      const odsBuffer = await readFile(`${__dirname}/attendance_sheet_extract_missing_header_ko_test.ods`);
+
+      // when
+      const error = await catchErr(
+        certificationCandidatesOdsService.extractCertificationCandidatesFromCandidatesImportSheet,
+      )({
+        i18n,
+        session,
+        odsBuffer,
+        certificationCpfService,
+        certificationCpfCountryRepository,
+        certificationCpfCityRepository,
+        centerRepository,
+        isSco: true,
+        mailCheck,
+      });
+
+      // then
+      expect(error).to.be.instanceOf(CertificationCandidatesError);
+      expect(error.code).to.equal('CANDIDATES_IMPORT_MISSING_HEADERS');
+      expect(error.meta).to.deep.equal({ missingHeaders: ['Identifiant local'] });
+    });
+  });
+
   it('should throw a CertificationCandidatesError if there is an error in the birth information', async function () {
     // given
     const odsFilePath = `${__dirname}/attendance_sheet_extract_birth_ko_test.ods`;

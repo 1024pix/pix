@@ -30,7 +30,10 @@ export async function extractCertificationCandidatesFromCandidatesImportSheet({
       odsBuffer,
       headers: candidateImportStructs.requiredHeaders,
     });
-  } catch {
+  } catch (error) {
+    if (error instanceof readOdsUtils.OdsHeadersNotFoundError && error.missingHeaders.length > 0) {
+      _handleMissingHeadersError(error.missingHeaders);
+    }
     _handleVersionError();
   }
   const tableHeaderTargetPropertyMap = candidateImportStructs.transformStruct;
@@ -164,6 +167,14 @@ function _handleBirthInformationValidationError(cpfBirthInformation, line) {
   throw new CertificationCandidatesError({
     code: firstErrorCode,
     meta: { line: parseInt(line) + 1, birthCountry, birthINSEECode, birthPostalCode, birthCity },
+  });
+}
+
+function _handleMissingHeadersError(missingHeaders) {
+  throw new CertificationCandidatesError({
+    code: 'CANDIDATES_IMPORT_MISSING_HEADERS',
+    message: 'Some headers are missing in the candidates import file.',
+    meta: { missingHeaders },
   });
 }
 

@@ -6,6 +6,18 @@ import { loadOdsZip } from './common-ods-utils.js';
 
 const CONTENT_XML_IN_ODS = 'content.xml';
 
+export class OdsHeadersNotFoundError extends UnprocessableEntityError {
+  /**
+   * @param {Object} params
+   * @param {Array<string>} params.missingHeaders - expected headers absent from the row that looks the most like
+   * the header row; empty when no row looks like it (the file is probably not a candidates list at all)
+   */
+  constructor({ missingHeaders = [] } = {}) {
+    super('Unknown attendance sheet version');
+    this.missingHeaders = missingHeaders;
+  }
+}
+
 export async function getContentXml({ odsFilePath }) {
   const zip = await loadOdsZip(odsFilePath);
   const contentXmlBufferCompressed = zip.file(CONTENT_XML_IN_ODS);
@@ -33,7 +45,7 @@ export async function validateOdsHeaders({ odsBuffer, headers }) {
   const sheetDataRows = await getSheetDataRowsFromOdsBuffer({ odsBuffer });
   const headerRow = _findHeaderRow(sheetDataRows, headers);
   if (!headerRow) {
-    throw new UnprocessableEntityError('Unknown attendance sheet version');
+    throw new OdsHeadersNotFoundError({ missingHeaders: _findMissingHeadersInClosestRow(sheetDataRows, headers) });
   }
 }
 
@@ -73,6 +85,24 @@ function _allHeadersValuesAreInTheRow(row, headers) {
   const strippedHeaders = headers.map(_removeNewlineCharacters);
   const headersInRow = strippedCellValuesInRow.filter((value) => strippedHeaders.includes(value));
   return headersInRow.length === headers.length;
+}
+
+// A row is considered to be an altered header row when it holds at least half of the expected headers.
+// Below that, listing the "missing" headers would not help: the file is most likely not a candidates list.
+function _findMissingHeadersInClosestRow(sheetDataRows, headers) {
+  const strippedHeaders = headers.map(_removeNewlineCharacters);
+  let missingHeadersInClosestRow = strippedHeaders;
+
+  for (const row of sheetDataRows) {
+    const strippedCellValuesInRow = new Set(Object.values(row).map(_removeNewlineCharacters));
+    const missingHeaders = strippedHeaders.filter((header) => !strippedCellValuesInRow.has(header));
+    if (missingHeaders.length < missingHeadersInClosestRow.length) {
+      missingHeadersInClosestRow = missingHeaders;
+    }
+  }
+
+  const foundHeadersCount = strippedHeaders.length - missingHeadersInClosestRow.length;
+  return foundHeadersCount >= strippedHeaders.length / 2 ? missingHeadersInClosestRow : [];
 }
 
 function _removeNewlineCharacters(header) {
