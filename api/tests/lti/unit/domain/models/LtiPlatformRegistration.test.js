@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
+import { InvalidLtiPlatformRegistrationError } from '../../../../../src/lti/domain/errors.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Unit | LTI | Domain | Model | LtiPlatformRegistration', function () {
@@ -10,7 +11,7 @@ describe('Unit | LTI | Domain | Model | LtiPlatformRegistration', function () {
       const ltiPlatformRegistration = domainBuilder.lti.buildLtiPlatformRegistration();
       const platformOpenIdConfig = Symbol('platformOpenIdConfig');
       const httpAgent = {
-        get: sinon.stub().resolves({ data: platformOpenIdConfig }),
+        get: sinon.stub().resolves({ data: platformOpenIdConfig, isSuccessful: true }),
       };
 
       // when
@@ -18,6 +19,22 @@ describe('Unit | LTI | Domain | Model | LtiPlatformRegistration', function () {
 
       // then
       expect(ltiPlatformRegistration.platformOpenIdConfig).to.equal(platformOpenIdConfig);
+    });
+
+    describe('when the request is not successful', function () {
+      it('throws an InvalidLtiPlatformRegistrationError', async function () {
+        // given
+        const ltiPlatformRegistration = domainBuilder.lti.buildLtiPlatformRegistration();
+        const httpAgent = {
+          get: sinon.stub().resolves({ data: undefined, isSuccessful: false }),
+        };
+
+        // when
+        const call = ltiPlatformRegistration.fetchPlatformOpenIdConfig({ httpAgent });
+
+        // then
+        await expect(call).to.be.rejectedWith(InvalidLtiPlatformRegistrationError);
+      });
     });
   });
 

@@ -1,4 +1,8 @@
+import { child, SCOPES } from '../../../shared/infrastructure/utils/logger.js';
 import { LTI_TOOL_CONFIGURATION } from '../constants.js';
+import { InvalidLtiPlatformRegistrationError } from '../errors.js';
+
+const logger = child('lti:platform-registration', { event: SCOPES.LTI });
 
 export class LtiPlatformRegistration {
   static status = Object.freeze({
@@ -21,10 +25,14 @@ export class LtiPlatformRegistration {
   }
 
   async fetchPlatformOpenIdConfig({ httpAgent }) {
-    const { data: platformOpenIdConfig } = await httpAgent.get({
+    const { data, isSuccessful } = await httpAgent.get({
       url: this.platformOpenIdConfigUrl,
     });
-    this.platformOpenIdConfig = platformOpenIdConfig;
+    if (!isSuccessful) {
+      logger.error('error while fetching platform’s openID configuration');
+      throw new InvalidLtiPlatformRegistrationError();
+    }
+    this.platformOpenIdConfig = data;
   }
 
   async fetchJwks({ httpAgent }) {
