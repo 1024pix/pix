@@ -133,3 +133,6 @@
 /api/tests/db-history/ @1024pix/team-staff
 /api/src/deprecated/ @1024pix/team-staff
 /api/tests/deprecated/ @1024pix/team-staff
+
+# ----- Team Sécu ------
+/.github/workflows/security.yml @1024pix/team-secu
