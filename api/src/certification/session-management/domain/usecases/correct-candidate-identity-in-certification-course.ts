@@ -1,3 +1,4 @@
+import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { CertificationCandidatesError, NotFoundError } from '../../../../shared/domain/errors.js';
 import { type CertificationCpfCity } from '../../../shared/domain/models/CertificationCpfCity.js';
 import { type CertificationCpfCountry } from '../../../shared/domain/models/CertificationCpfCountry.js';
@@ -29,6 +30,10 @@ type CertificationCpfService = {
   }) => Promise<CpfBirthInformationValidation>;
 };
 
+type CertificationResultAdapter = {
+  updateCertificationResultIdentity: (params: { candidateIdentity: CandidateIdentity }) => Promise<void>;
+};
+
 type CorrectCandidateIdentityCommand = {
   certificationCourseId: number;
   firstName: string | null | undefined;
@@ -57,12 +62,14 @@ export async function correctCandidateIdentityInCertificationCourse({
   certificationCpfService,
   certificationCpfCountryRepository,
   certificationCpfCityRepository,
+  certificationResultAdapter,
 }: {
   command: CorrectCandidateIdentityCommand;
   candidateIdentityRepository: CandidateIdentityRepository;
   certificationCpfService: CertificationCpfService;
   certificationCpfCountryRepository: CertificationCpfCountryRepository;
   certificationCpfCityRepository: CertificationCpfCityRepository;
+  certificationResultAdapter: CertificationResultAdapter;
 }): Promise<CandidateIdentity> {
   const cpfBirthInformation = await certificationCpfService.getBirthInformation({
     birthCountry,
@@ -77,23 +84,26 @@ export async function correctCandidateIdentityInCertificationCourse({
     throw new CertificationCandidatesError({ message: cpfBirthInformation.firstErrorMessage });
   }
 
-  const candidateIdentity = await candidateIdentityRepository.get({ certificationCourseId });
-  if (!candidateIdentity) {
-    throw new NotFoundError(`Certification course of id ${certificationCourseId} does not exist.`);
-  }
+  return DomainTransaction.execute(async () => {
+    const candidateIdentity = await candidateIdentityRepository.get({ certificationCourseId });
+    if (!candidateIdentity) {
+      throw new NotFoundError(`Certification course of id ${certificationCourseId} does not exist.`);
+    }
 
-  candidateIdentity.correct({
-    firstName,
-    lastName,
-    birthdate,
-    sex,
-    birthCountry: cpfBirthInformation.birthCountry ?? null,
-    birthCity: cpfBirthInformation.birthCity ?? null,
-    birthPostalCode: cpfBirthInformation.birthPostalCode ?? null,
-    birthINSEECode: cpfBirthInformation.birthINSEECode ?? null,
+    candidateIdentity.correct({
+      firstName,
+      lastName,
+      birthdate,
+      sex,
+      birthCountry: cpfBirthInformation.birthCountry ?? null,
+      birthCity: cpfBirthInformation.birthCity ?? null,
+      birthPostalCode: cpfBirthInformation.birthPostalCode ?? null,
+      birthINSEECode: cpfBirthInformation.birthINSEECode ?? null,
+    });
+
+    await candidateIdentityRepository.save({ candidateIdentity });
+    await certificationResultAdapter.updateCertificationResultIdentity({ candidateIdentity });
+
+    return candidateIdentity;
   });
-
-  await candidateIdentityRepository.save({ candidateIdentity });
-
-  return candidateIdentity;
 }
