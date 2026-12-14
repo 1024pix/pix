@@ -1,5 +1,3 @@
-import type { Knex } from 'knex';
-
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
 import { ComplementaryCertificationCourseResult } from '../../../shared/domain/models/ComplementaryCertificationCourseResult.js';
@@ -16,8 +14,6 @@ import type {
   PixPlusV2VoletPixDataProps,
 } from '../../domain/models/factories/CertificationResultSourceData.ts';
 
-type QueryFilter = (queryBuilder: Knex.QueryBuilder) => Knex.QueryBuilder;
-
 const PIX_PLUS_V2_FRAMEWORKS: Framework[] = [
   Frameworks.EDU_1ER_DEGRE,
   Frameworks.EDU_CPE,
@@ -26,37 +22,9 @@ const PIX_PLUS_V2_FRAMEWORKS: Framework[] = [
   Frameworks.DROIT,
 ];
 
-export async function findBySessionId(sessionId: number): Promise<CertificationResultSourceData> {
-  return findSourceData((queryBuilder) => queryBuilder.where('sessions.id', sessionId));
-}
-
-export async function findByCertificationCourseIds(
-  certificationCourseIds: number[],
-): Promise<CertificationResultSourceData> {
-  if (certificationCourseIds.length === 0) {
-    return emptySourceData();
-  }
-  return findSourceData((queryBuilder) => queryBuilder.whereIn('certification-courses.id', certificationCourseIds));
-}
-
 export async function findPendingBySessionId(sessionId: number): Promise<PendingCertificationResultSourceData> {
-  return findPendingSourceData((queryBuilder) => queryBuilder.where('certification-courses.sessionId', sessionId));
-}
-
-export async function findPendingByCertificationCourseIds(
-  certificationCourseIds: number[],
-): Promise<PendingCertificationResultSourceData> {
-  if (certificationCourseIds.length === 0) {
-    return { certificationData: [], learnerData: [] };
-  }
-  return findPendingSourceData((queryBuilder) =>
-    queryBuilder.whereIn('certification-courses.id', certificationCourseIds),
-  );
-}
-
-async function findPendingSourceData(applyFilter: QueryFilter): Promise<PendingCertificationResultSourceData> {
   const knexConn = DomainTransaction.getConnection();
-  const query = knexConn
+  const certificationData = (await knexConn
     .select({
       certificationCourseId: 'certification-courses.id',
       userId: knexConn.raw(`
@@ -92,9 +60,8 @@ async function findPendingSourceData(applyFilter: QueryFilter): Promise<PendingC
     .leftJoin('certification-candidates', 'certification-candidates.id', 'certification-courses.candidateId')
     .leftJoin('organization-learners', 'organization-learners.id', 'certification-candidates.organizationLearnerId')
     .leftJoin('users', 'users.id', 'certification-courses.userId')
-    .orderBy('certification-courses.id');
-  applyFilter(query);
-  const certificationData = (await query) as PendingCertificationDataProps[];
+    .where('certification-courses.sessionId', sessionId)
+    .orderBy('certification-courses.id')) as PendingCertificationDataProps[];
 
   const organizationLearnerIds = certificationData
     .map(({ organizationLearnerId }) => organizationLearnerId)
@@ -104,8 +71,8 @@ async function findPendingSourceData(applyFilter: QueryFilter): Promise<PendingC
   return { certificationData, learnerData };
 }
 
-async function findSourceData(applyFilter: QueryFilter): Promise<CertificationResultSourceData> {
-  const certificationData = await findCertificationData(applyFilter);
+export async function findBySessionId(sessionId: number): Promise<CertificationResultSourceData> {
+  const certificationData = await findCertificationData(sessionId);
   if (certificationData.length === 0) {
     return emptySourceData();
   }
@@ -161,9 +128,9 @@ function emptySourceData(): CertificationResultSourceData {
   };
 }
 
-async function findCertificationData(applyFilter: QueryFilter): Promise<CertificationDataProps[]> {
+async function findCertificationData(sessionId: number): Promise<CertificationDataProps[]> {
   const knexConn = DomainTransaction.getConnection();
-  const query = knexConn
+  const certificationData = (await knexConn
     .select({
       certificationCourseId: 'certification-courses.id',
       userId: knexConn.raw(`
@@ -211,6 +178,7 @@ async function findCertificationData(applyFilter: QueryFilter): Promise<Certific
       certificationCenterType: 'certification-centers.type',
     })
     .where('certification-courses.isPublished', true)
+    .where('sessions.id', sessionId)
     .from('certification-courses')
     .leftJoin('certification_versions', 'certification_versions.id', 'certification-courses.versionId')
     .leftJoin('certification-candidates', 'certification-candidates.id', 'certification-courses.candidateId')
@@ -245,9 +213,7 @@ async function findCertificationData(applyFilter: QueryFilter): Promise<Certific
       'users.id',
       'user_certification_results.certificationResultId',
     )
-    .orderBy('certification-courses.id');
-  applyFilter(query);
-  const certificationData = (await query) as CertificationDataProps[];
+    .orderBy('certification-courses.id')) as CertificationDataProps[];
 
   for (const certificationItem of certificationData) {
     if (certificationItem.competenceMarks[0].competenceId === null) {
