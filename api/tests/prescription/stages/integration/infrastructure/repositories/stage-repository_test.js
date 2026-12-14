@@ -5,7 +5,6 @@ import { StageCollection } from '../../../../../../src/prescription/stages/domai
 import {
   get,
   getByCampaignId,
-  getByCampaignIds,
   getByCampaignParticipationId,
   getByTargetProfileIds,
   saveAll,
@@ -46,58 +45,6 @@ describe('Integration | Repository | Stage Acquisition', function () {
         expect(error).to.be.instanceOf(NotFoundError);
         expect(error.message).to.equal('Erreur, palier introuvable');
       });
-    });
-  });
-
-  describe('getByCampaignIds', function () {
-    let campaigns;
-    let stages;
-
-    beforeEach(async function () {
-      campaigns = [databaseBuilder.factory.buildCampaign(), databaseBuilder.factory.buildCampaign()];
-      stages = [
-        databaseBuilder.factory.buildStage({ targetProfileId: campaigns[0].targetProfileId, threshold: 10 }),
-        databaseBuilder.factory.buildStage({ targetProfileId: campaigns[0].targetProfileId, threshold: 0 }),
-        databaseBuilder.factory.buildStage({ targetProfileId: campaigns[1].targetProfileId, threshold: 20 }),
-        databaseBuilder.factory.buildStage({ targetProfileId: campaigns[1].targetProfileId, threshold: 10 }),
-        databaseBuilder.factory.buildStage({ targetProfileId: campaigns[1].targetProfileId, threshold: 0 }),
-      ];
-
-      await databaseBuilder.commit();
-    });
-
-    it('returns a StageCollection', async function () {
-      const result = await getByCampaignIds(campaigns.map((campaign) => campaign.id));
-      expect(result).to.be.instanceof(StageCollection);
-    });
-
-    it('returns the expected stages', async function () {
-      const result = await getByCampaignIds(campaigns.map((campaign) => campaign.id));
-      expect(result.totalStages).to.equal(5);
-    });
-
-    it('sorts stages by threshold', async function () {
-      const result = await getByCampaignIds(campaigns.map((campaign) => campaign.id));
-      expect(result.stages[4].id).to.deep.equal(stages[2].id);
-    });
-
-    it('sorts stages by threshold ordered as zero stage, first skill stage, then others', async function () {
-      // given
-      const firstSkillStage = databaseBuilder.factory.buildStage.firstSkill({
-        targetProfileId: campaigns[1].targetProfileId,
-      });
-      await databaseBuilder.commit();
-
-      // when
-      const result = await getByCampaignIds(campaigns.map((campaign) => campaign.id));
-
-      // then
-      expect(result.stages[0].id).to.deep.equal(stages[1].id);
-      expect(result.stages[1].id).to.deep.equal(stages[4].id);
-      expect(result.stages[2].id).to.deep.equal(firstSkillStage.id);
-      expect(result.stages[3].id).to.deep.equal(stages[0].id);
-      expect(result.stages[4].id).to.deep.equal(stages[3].id);
-      expect(result.stages[5].id).to.deep.equal(stages[2].id);
     });
   });
 

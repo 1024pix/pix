@@ -46,18 +46,6 @@ const get = async (id) => {
 };
 
 /**
- * Return stage collection for multiple campaign ids
- *
- * @param {number[]} campaignIds
- *
- * @returns Promise<StageCollection>
- */
-const getByCampaignIds = async (campaignIds) => {
-  const knexConnection = DomainTransaction.getConnection();
-  return toDomain(await buildBaseQuery(knexConnection).whereIn('campaigns.id', campaignIds));
-};
-
-/**
  * Return stage collection for one campaign id
  *
  * @param {number} campaignId
@@ -115,4 +103,4 @@ const saveAll = async (stages) => {
   return toDomain(createdStages);
 };
 
-export { get, getByCampaignId, getByCampaignIds, getByCampaignParticipationId, getByTargetProfileIds, saveAll, update };
+export { get, getByCampaignId, getByCampaignParticipationId, getByTargetProfileIds, saveAll, update };
