@@ -20,6 +20,7 @@ const headers = {
   extraTimePercentage: 'Temps majoré ? (exemple format: 33%)',
   billingMode: '* Tarification part Pix (Gratuite, Prépayée ou Payante)',
   prepaymentCode: 'Code de prépaiement (si Tarification part Pix Prépayée)',
+  accessibilityAdjustmentNeeded: 'Accessibilité',
 };
 
 const emptySession = {
@@ -44,6 +45,7 @@ const emptySession = {
   extraTimePercentage: '',
   billingMode: '',
   prepaymentCode: '',
+  accessibilityAdjustmentNeeded: '',
   candidates: [],
 };
 

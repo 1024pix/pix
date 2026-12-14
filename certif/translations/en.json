@@ -840,6 +840,7 @@
           },
           "errors": {
             "CSV_DATA_REQUIRED": "The imported template has not been filled in, please complete it before importing it again",
+            "CSV_HEADERS_MISSING": "The imported template is incomplete, missing column(s): {missingHeaders}. Please download the template again",
             "CSV_HEADERS_NOT_VALID": "The template has been altered, please download it again",
             "download": "An error occurred during download",
             "forbidden": "Creating and editing multiple sessions at once is not available for your certification centre. Please use individual session creation and editing."
