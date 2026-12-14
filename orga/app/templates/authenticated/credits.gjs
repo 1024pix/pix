@@ -8,6 +8,6 @@ import Title from 'pix-orga/components/credits/title';
   {{pageTitle (t "pages.credits.title")}}
   <Title />
   <CreditInfo />
-  <Statistics @creditsLots={{@model}} />
-  <CreditsLotTable @creditsLots={{@model}} />
+  <Statistics @creditsLots={{@model.creditsLots}} />
+  <CreditsLotTable @creditsLots={{@model.creditsLots}} />
 </template>

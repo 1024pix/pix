@@ -12,9 +12,12 @@ export default class AuthenticatedCreditsRoute extends Route {
     }
   }
 
-  model() {
-    return this.store.query('organization-credits-lot', {
-      filter: { organizationId: this.currentUser.organization.id },
-    });
+  async model() {
+    const filter = { organizationId: this.currentUser.organization.id };
+    const [creditsLots, placesLots] = await Promise.all([
+      this.store.query('organization-credits-lot', { filter }),
+      this.store.query('organization-places-lot', { filter }),
+    ]);
+    return { creditsLots, placesLots };
   }
 }
