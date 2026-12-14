@@ -28,18 +28,18 @@ export async function updateJuryComment({
   sharedCompetenceMarkRepository,
   certificationResultAdapter,
 }) {
+  const latestAssessmentResult = await courseAssessmentResultRepository.getLatestAssessmentResult({
+    certificationCourseId,
+  });
+  if (!latestAssessmentResult) {
+    throw new NotFoundError('No assessment result found');
+  }
+
+  const updatedAssessmentResult = latestAssessmentResult.clone();
+  updatedAssessmentResult.commentByJury = assessmentResultCommentByJury;
+  updatedAssessmentResult.juryId = juryId;
+
   await DomainTransaction.execute(async () => {
-    const latestAssessmentResult = await courseAssessmentResultRepository.getLatestAssessmentResult({
-      certificationCourseId,
-    });
-    if (!latestAssessmentResult) {
-      throw new NotFoundError('No assessment result found');
-    }
-
-    const updatedAssessmentResult = latestAssessmentResult.clone();
-    updatedAssessmentResult.commentByJury = assessmentResultCommentByJury;
-    updatedAssessmentResult.juryId = juryId;
-
     const { id: assessmentResultId } = await assessmentResultRepository.save({
       certificationCourseId,
       assessmentResult: updatedAssessmentResult,

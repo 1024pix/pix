@@ -142,7 +142,7 @@ export async function updateEduV3ExternalJuryResult({
   certificationCourseId: number;
   v3EduExternalJuryResult: string | null;
 }): Promise<void> {
-  return usecases.updateEduV3ExternalJuryResult({ certificationCourseId, v3EduExternalJuryResult });
+  await usecases.updateEduV3ExternalJuryResult({ certificationCourseId, v3EduExternalJuryResult });
 }
 
 export async function updateCommentByJury({
@@ -158,7 +158,7 @@ export async function updateCommentByJury({
   if (!writeNewCertificationResults) {
     return;
   }
-  return usecases.updateCommentByJury({ certificationCourseId, commentByJury });
+  await usecases.updateCommentByJury({ certificationCourseId, commentByJury });
 }
 
 export async function updateIdentity({
@@ -174,7 +174,7 @@ export async function updateIdentity({
   if (!writeNewCertificationResults) {
     return;
   }
-  return usecases.updateCertificationResultIdentity({ certificationCourseId, identity });
+  await usecases.updateCertificationResultIdentity({ certificationCourseId, identity });
 }
 
 export async function updateEduV2ExternalJuryResult({
@@ -186,7 +186,7 @@ export async function updateEduV2ExternalJuryResult({
   v2EduVoletExterneBadgeId: number | null;
   v2EduVoletExterneAcquired: boolean | null;
 }): Promise<void> {
-  return usecases.updateEduV2ExternalJuryResult({
+  await usecases.updateEduV2ExternalJuryResult({
     certificationCourseId,
     v2EduVoletExterneBadgeId,
     v2EduVoletExterneAcquired,

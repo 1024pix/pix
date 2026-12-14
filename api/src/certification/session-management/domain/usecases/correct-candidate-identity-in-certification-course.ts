@@ -84,23 +84,23 @@ export async function correctCandidateIdentityInCertificationCourse({
     throw new CertificationCandidatesError({ message: cpfBirthInformation.firstErrorMessage });
   }
 
+  const candidateIdentity = await candidateIdentityRepository.get({ certificationCourseId });
+  if (!candidateIdentity) {
+    throw new NotFoundError(`Certification course of id ${certificationCourseId} does not exist.`);
+  }
+
+  candidateIdentity.correct({
+    firstName,
+    lastName,
+    birthdate,
+    sex,
+    birthCountry: cpfBirthInformation.birthCountry ?? null,
+    birthCity: cpfBirthInformation.birthCity ?? null,
+    birthPostalCode: cpfBirthInformation.birthPostalCode ?? null,
+    birthINSEECode: cpfBirthInformation.birthINSEECode ?? null,
+  });
+
   return DomainTransaction.execute(async () => {
-    const candidateIdentity = await candidateIdentityRepository.get({ certificationCourseId });
-    if (!candidateIdentity) {
-      throw new NotFoundError(`Certification course of id ${certificationCourseId} does not exist.`);
-    }
-
-    candidateIdentity.correct({
-      firstName,
-      lastName,
-      birthdate,
-      sex,
-      birthCountry: cpfBirthInformation.birthCountry ?? null,
-      birthCity: cpfBirthInformation.birthCity ?? null,
-      birthPostalCode: cpfBirthInformation.birthPostalCode ?? null,
-      birthINSEECode: cpfBirthInformation.birthINSEECode ?? null,
-    });
-
     await candidateIdentityRepository.save({ candidateIdentity });
     await certificationResultAdapter.updateCertificationResultIdentity({ candidateIdentity });
 

@@ -6,10 +6,10 @@ export async function updateEduV3ExternalJuryResult({
   juryCertificationRepository,
   certificationResultAdapter,
 }) {
-  return DomainTransaction.execute(async () => {
-    const juryCertification = await juryCertificationRepository.get({ certificationCourseId });
-    juryCertification.updateEduV3ExternalJuryResult(eduV3ExternalJuryResult);
+  const juryCertification = await juryCertificationRepository.get({ certificationCourseId });
+  juryCertification.updateEduV3ExternalJuryResult(eduV3ExternalJuryResult);
 
+  return DomainTransaction.execute(async () => {
     await juryCertificationRepository.update(juryCertification);
     await certificationResultAdapter.updateEduV3ExternalJuryResult({ certificationCourseId, eduV3ExternalJuryResult });
 
