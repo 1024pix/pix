@@ -39,22 +39,6 @@ const get = async function (id) {
   });
 };
 
-const findLastCompletedAssessmentsForEachCompetenceByUser = async function (userId, limitDate) {
-  const knexConn = DomainTransaction.getConnection();
-  const lastCompletedAssessments = await knexConn('assessments')
-    .select('assessments.*')
-    .join('assessment-results', 'assessment-results.assessmentId', 'assessments.id')
-    .where({ 'assessments.userId': userId })
-    .where({ 'assessments.type': 'PLACEMENT' })
-    .where('assessments.createdAt', '<', limitDate)
-    .where('assessment-results.createdAt', '<', limitDate)
-    .where('assessments.state', '=', 'completed')
-    .orderBy('assessments.createdAt', 'desc');
-  return _selectMostRecentAssessmentForEachCompetence(lastCompletedAssessments).map(
-    (assessment) => new Assessment(assessment),
-  );
-};
-
 const existsForUser = async function (assessmentId, userId) {
   const knexConn = DomainTransaction.getConnection();
   const assessment = await knexConn('assessments').select('id').where({ id: assessmentId, userId }).first();
@@ -181,7 +165,6 @@ export {
   batchRemoveParticipationId,
   completeByAssessmentId,
   existsForUser,
-  findLastCompletedAssessmentsForEachCompetenceByUser,
   findNotAbortedCampaignAssessmentsByUserId,
   get,
   getByAssessmentIdAndUserId,
@@ -194,11 +177,6 @@ export {
   updateLastQuestionState,
   updateWhenNewChallengeIsAsked,
 };
-
-function _selectMostRecentAssessmentForEachCompetence(assessments) {
-  const assessmentsGroupedByCompetence = Object.groupBy(assessments, (assessment) => assessment.competenceId);
-  return Object.values(assessmentsGroupedByCompetence).map((group) => group[0]);
-}
 
 function _adaptModelToDb(assessment) {
   return omit(assessment, [
