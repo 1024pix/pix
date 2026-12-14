@@ -44,9 +44,14 @@ export default class ImportCandidates extends Component {
         })}`;
       }
 
-      return `${errorPrefix} ${this.intl.t(`common.api-error-messages.${error.code}`)}`;
+      return `${errorPrefix} ${this.intl.t(`common.api-error-messages.${error.code}`, this._formatErrorMeta(error.meta))}`;
     }
     return `${errorPrefix} ${this.intl.t('pages.sessions.import.candidates-list.try-again-or-contact')}`;
+  }
+
+  _formatErrorMeta(meta) {
+    if (!meta?.missingHeaders) return meta;
+    return { ...meta, missingHeaders: meta.missingHeaders.join(', ') };
   }
 
   <template>
