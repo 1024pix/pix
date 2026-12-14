@@ -1,5 +1,47 @@
 # Pix Changelog
 
+# [5.564.0](https://github.com/1024pix/pix/compare/v5.563.0...v5.564.0) (2026-12-14)
+
+### :rocket: Amélioration
+
+- [#19287](https://github.com/1024pix/pix/pull/19287) Fait remonter dans le endpoint combined-course-participation-overviews les données nécessaires pour le carousel Explore IA (PIX-25434)
+- [#19358](https://github.com/1024pix/pix/pull/19358) LTI : Permettre l'affichage de campagnes d'organisations de tout type (PIX-25189)
+- [#19329](https://github.com/1024pix/pix/pull/19329) Transmettre les infos de participation LTI lors de la rediction vers la campagne (PIX-25460)
+
+### :bug: Correction
+
+- [#19359](https://github.com/1024pix/pix/pull/19359) Centrer les images dans leur conteneur sur les épreuves Junior (PIX-25140).
+
+### :building_construction: Tech
+
+- [#19350](https://github.com/1024pix/pix/pull/19350) Gérer la V1 et la V2 dans les résultats de certification en CSV avec la nouvelle table (PIX-25286)
+- [#19367](https://github.com/1024pix/pix/pull/19367) Réparer les flakys sur les E2E certif lié à de la race condition autour de la publication de session
+- [#19327](https://github.com/1024pix/pix/pull/19327) Supprimer le vieux code lié au CPF (PIX-25493)
+
+### :arrow_up: Montée de version
+
+- [#19378](https://github.com/1024pix/pix/pull/19378) Update alpine/git Docker tag to v2.56.1 (docker/moodle)
+- [#19374](https://github.com/1024pix/pix/pull/19374) Update aws-sdk-js-v3 monorepo to v3.1185.0 (api)
+- [#19388](https://github.com/1024pix/pix/pull/19388) Update dependency @1024pix/oppsy to v1.1.13 (api)
+- [#19387](https://github.com/1024pix/pix/pull/19387) Update dependency @1024pix/stylelint-config to v7.0.4 (orga,mon-pix,junior,certif,admin)
+- [#19375](https://github.com/1024pix/pix/pull/19375) Update dependency @formatjs/intl-durationformat to v0.13.3 (mon-pix)
+- [#19370](https://github.com/1024pix/pix/pull/19370) Update dependency @glint/ember-tsc to v1.14.5 (orga)
+- [#19371](https://github.com/1024pix/pix/pull/19371) Update dependency @glint/template to v1.11.2 (orga)
+- [#19372](https://github.com/1024pix/pix/pull/19372) Update dependency @glint/tsserver-plugin to v2.7.18 (orga)
+- [#19382](https://github.com/1024pix/pix/pull/19382) Update dependency chart.js to v4.6.3 (orga)
+- [#19390](https://github.com/1024pix/pix/pull/19390) Update dependency ember-resolver to v13.3.0 (orga,mon-pix,junior,certif,admin)
+- [#19364](https://github.com/1024pix/pix/pull/19364) Update dependency flatted to v3.6.0 (orga,mon-pix,junior,certif,admin)
+- [#19373](https://github.com/1024pix/pix/pull/19373) Update dependency flatted to v3.6.1 (orga,mon-pix,junior,certif,admin)
+- [#19383](https://github.com/1024pix/pix/pull/19383) Update dependency hyparquet to v1.34.2 (api)
+- [#19389](https://github.com/1024pix/pix/pull/19389) Update dependency hyparquet to v1.34.3 (api)
+- [#19376](https://github.com/1024pix/pix/pull/19376) Update dependency jose to v6.3.0 (api)
+- [#19381](https://github.com/1024pix/pix/pull/19381) Update dependency js-yaml to v5.5.1 (mon-pix,api)
+- [#19377](https://github.com/1024pix/pix/pull/19377) Update dependency knip to v6.52.0 (api)
+- [#19380](https://github.com/1024pix/pix/pull/19380) Update dependency knip to v6.53.0 (api)
+- [#19379](https://github.com/1024pix/pix/pull/19379) Update dependency nodemailer to v10.6.4 (api)
+- [#19365](https://github.com/1024pix/pix/pull/19365) Update dependency undici to v8.14.1 (api)
+- [#19368](https://github.com/1024pix/pix/pull/19368) Update dependency xmlbuilder2 to v4.1.0 (api)
+
 # [5.563.0](https://github.com/1024pix/pix/compare/v5.562.0...v5.563.0) (2026-12-11)
 
 ### :rocket: Amélioration
