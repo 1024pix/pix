@@ -100,16 +100,6 @@ export async function addCandidateToSession({
       });
     }
   }
-  if (candidate.email) {
-    try {
-      await mailCheck.assertEmailDomainHasMx(candidate.email);
-    } catch {
-      throw new CertificationCandidatesError({
-        code: CERTIFICATION_CANDIDATES_ERRORS.CANDIDATE_EMAIL_NOT_VALID.code,
-        meta: { value: candidate.email },
-      });
-    }
-  }
 
   const [savedCandidate] = await candidateRepository.save({ candidates: [candidate] });
   await eventAdapter.onCandidateEnrolledIndividually({ candidate: savedCandidate });

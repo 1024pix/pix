@@ -56,7 +56,7 @@ export async function extractCertificationCandidatesFromCandidatesImportSheet({
 
   return PromiseUtils.mapSeries(Object.entries(candidatesDataByLine), async ([line, candidateData]) => {
     let { sex, birthINSEECode, birthPostalCode, billingMode } = candidateData;
-    const { email, resultRecipientEmail } = candidateData;
+    const { resultRecipientEmail } = candidateData;
 
     if (birthINSEECode && birthINSEECode !== '99' && birthINSEECode.length < 5)
       candidateData.birthINSEECode = `0${birthINSEECode}`;
@@ -92,17 +92,6 @@ export async function extractCertificationCandidatesFromCandidatesImportSheet({
         throw new CertificationCandidatesError({
           code: CERTIFICATION_CANDIDATES_ERRORS.CANDIDATE_RESULT_RECIPIENT_EMAIL_NOT_VALID.code,
           meta: { line, value: resultRecipientEmail },
-        });
-      }
-    }
-
-    if (email) {
-      try {
-        await mailCheck.assertEmailDomainHasMx(email);
-      } catch {
-        throw new CertificationCandidatesError({
-          code: CERTIFICATION_CANDIDATES_ERRORS.CANDIDATE_EMAIL_NOT_VALID.code,
-          meta: { line, value: email },
         });
       }
     }

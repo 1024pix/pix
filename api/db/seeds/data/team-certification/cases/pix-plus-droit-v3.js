@@ -93,7 +93,6 @@ export class PixPlusDroitV3Seed {
       sex: 'F',
       birthdate: '2000-10-30',
       birthINSEECode: '75115',
-      email: user.email,
       sessionId: V3_PUBLISHED_PIX_DROIT_SESSION,
       userId: user.id,
       authorizedToStartAt: new Date(),

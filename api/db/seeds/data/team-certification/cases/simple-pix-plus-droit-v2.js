@@ -180,7 +180,6 @@ export class PixPlusDroitV2Seed {
       sex: 'F',
       birthdate: '2000-10-30',
       birthINSEECode: '75115',
-      email: user.email,
       sessionId: V2_PUBLISHED_DOUBLE_CERTIFICATION_DROIT_SESSION,
       userId: user.id,
       authorizedToStartAt: new Date(),

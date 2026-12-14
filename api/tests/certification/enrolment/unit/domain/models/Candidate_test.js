@@ -30,7 +30,6 @@ describe('Certification | Enrolment | Unit | Domain | Models | Candidate', funct
       birthCity: 'Ma ville',
       birthProvinceCode: 'Mon département',
       birthCountry: 'Mon pays',
-      email: 'jc.quiberon@example.net',
       resultRecipientEmail: 'ma_maman@example.net',
       birthdate: '1990-05-06',
       extraTimePercentage: 0.3,
@@ -105,7 +104,6 @@ describe('Certification | Enrolment | Unit | Domain | Models | Candidate', funct
       const newBirthPostalCode = '44640';
       const newBirthINSEECode = '75115';
       const newAccessibilityAdjustmentNeeded = true;
-      const newEmail = 'guybrush.threepwood2@example.net';
       const newResultRecipientEmail = 'theotherone2@example.net';
       const newExternalId = '55BB4466';
       const newExtraTimePercentage = 0.18;
@@ -129,7 +127,6 @@ describe('Certification | Enrolment | Unit | Domain | Models | Candidate', funct
         birthPostalCode: newBirthPostalCode,
         birthINSEECode: newBirthINSEECode,
         accessibilityAdjustmentNeeded: newAccessibilityAdjustmentNeeded,
-        email: newEmail,
         resultRecipientEmail: newResultRecipientEmail,
         externalId: newExternalId,
         extraTimePercentage: newExtraTimePercentage,
@@ -173,7 +170,6 @@ describe('Certification | Enrolment | Unit | Domain | Models | Candidate', funct
       expect(candidate.birthPostalCode).equal(newBirthPostalCode);
       expect(candidate.birthINSEECode).equal(newBirthINSEECode);
       expect(candidate.accessibilityAdjustmentNeeded).equal(newAccessibilityAdjustmentNeeded);
-      expect(candidate.email).equal(newEmail);
       expect(candidate.resultRecipientEmail).equal(newResultRecipientEmail);
       expect(candidate.externalId).equal(newExternalId);
       expect(candidate.extraTimePercentage).equal(newExtraTimePercentage);
@@ -436,24 +432,6 @@ describe('Certification | Enrolment | Unit | Domain | Models | Candidate', funct
       const certificationCandidatesError = new CertificationCandidatesError({
         code: 'CANDIDATE_SEX_NOT_VALID',
         meta: 'salut',
-      });
-
-      // when
-      const error = await catchErr(candidate.validate, candidate)();
-
-      // then
-      expect(error).to.deepEqualInstanceOmitting(certificationCandidatesError, ['message', 'stack']);
-    });
-
-    it('should return a report when email is not a valid format', async function () {
-      // given
-      const candidate = new Candidate({
-        ...candidateData,
-        email: 'email@example.net, anotheremail@example.net',
-      });
-      const certificationCandidatesError = new CertificationCandidatesError({
-        code: 'CANDIDATE_EMAIL_NOT_VALID',
-        meta: 'email@example.net, anotheremail@example.net',
       });
 
       // when

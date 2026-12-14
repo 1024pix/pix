@@ -602,7 +602,6 @@ describe('Certification | Enrolment | Unit | Service | sessions import validatio
         // then
         expect(sessionErrors).to.have.deep.members([
           { line: 1, code: 'CANDIDATE_RESULT_RECIPIENT_EMAIL_NOT_VALID', isBlocking: true },
-          { line: 1, code: 'CANDIDATE_EMAIL_NOT_VALID', isBlocking: true },
         ]);
       });
     });
@@ -1103,7 +1102,6 @@ function _buildValidCandidateData({ lineNumber = 0, candidateNumber = 2 } = { ca
     birthCity: '',
     birthCountry: 'France',
     resultRecipientEmail: 'robindahood@email.fr',
-    email: 'robindahood2@email.fr',
     externalId: 'htehte',
     extraTimePercentage: 20,
     billingMode: 'PAID',
@@ -1129,7 +1127,6 @@ function _buildValidCandidateModel({ lineNumber = 0, candidateNumber = 2 } = { c
       birthCity: '',
       birthCountry: 'France',
       resultRecipientEmail: 'robindahood@email.fr',
-      email: 'robindahood2@email.fr',
       externalId: 'htehte',
       extraTimePercentage: 20,
       billingMode: 'PAID',

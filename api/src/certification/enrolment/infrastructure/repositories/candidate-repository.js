@@ -136,7 +136,6 @@ function buildBaseReadQuery(knexConn) {
  * @property {number} sessionId
  * @property {string} firstName
  * @property {string} lastName
- * @property {string} email
  * @property {Date} birthdate
  * @property {string} sex
  * @property {string} birthCity
@@ -172,7 +171,6 @@ function adaptModelToDb(candidate) {
     birthCity: candidate.birthCity,
     birthProvinceCode: candidate.birthProvinceCode,
     birthCountry: candidate.birthCountry,
-    email: candidate.email,
     resultRecipientEmail: candidate.resultRecipientEmail,
     externalId: candidate.externalId,
     birthdate: candidate.birthdate,
@@ -196,7 +194,6 @@ function adaptModelToDb(candidate) {
  * @property {number} sessionId
  * @property {string} firstName
  * @property {string} lastName
- * @property {string} email
  * @property {Date} birthdate
  * @property {string} sex
  * @property {string} birthCity

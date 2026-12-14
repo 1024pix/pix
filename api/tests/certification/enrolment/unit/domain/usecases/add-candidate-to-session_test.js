@@ -171,7 +171,7 @@ describe('Certification | Enrolment | Unit | UseCase | add-candidate-to-session'
         candidateToEnroll = domainBuilder.certification.enrolment
           .candidateBuilder()
           .withParameters({
-            email: 'toto@toto.fr;tutu@tutu.fr',
+            resultRecipientEmail: 'toto@toto.fr;tutu@tutu.fr',
           })
           .build();
 
@@ -184,7 +184,7 @@ describe('Certification | Enrolment | Unit | UseCase | add-candidate-to-session'
 
         // then
         expect(error).to.be.instanceOf(CertificationCandidatesError);
-        expect(error.code).to.equal('CANDIDATE_EMAIL_NOT_VALID');
+        expect(error.code).to.equal('CANDIDATE_RESULT_RECIPIENT_EMAIL_NOT_VALID');
         expect(error.meta).to.deep.equal({
           value: 'toto@toto.fr;tutu@tutu.fr',
         });
@@ -286,35 +286,7 @@ describe('Certification | Enrolment | Unit | UseCase | add-candidate-to-session'
             certificationCpfService.getBirthInformation.resolves(cpfBirthInformationValidation);
           });
 
-          context('when candidate emails validation fails', function () {
-            context('when candidate convocation email is not valid', function () {
-              it('should throw a CertificationCandidatesError', async function () {
-                // given
-                candidateToEnroll = domainBuilder.certification.enrolment
-                  .candidateBuilder()
-                  .withParameters({
-                    ...candidateToEnroll,
-                    email: 'jesuisunemail@incorrect.fr',
-                    resultRecipientEmail: 'jesuisunemail@correct.fr',
-                  })
-                  .build();
-                mailCheck.assertEmailDomainHasMx.withArgs('jesuisunemail@incorrect.fr').throws();
-                mailCheck.assertEmailDomainHasMx.withArgs('jesuisunemail@correct.fr').resolves();
-
-                // when
-                const error = await catchErr(addCandidateToSession)({
-                  sessionId,
-                  candidate: candidateToEnroll,
-                  ...dependencies,
-                });
-
-                // then
-                expect(error).to.be.instanceOf(CertificationCandidatesError);
-                expect(error.code).to.equal(CERTIFICATION_CANDIDATES_ERRORS.CANDIDATE_EMAIL_NOT_VALID.code);
-                expect(error.meta).to.deep.equal({ value: 'jesuisunemail@incorrect.fr' });
-              });
-            });
-
+          context('when candidate result recipient email validation fails', function () {
             context('when candidate recipient email is not valid', function () {
               it('should throw a CertificationCandidatesError', async function () {
                 // given
@@ -322,7 +294,6 @@ describe('Certification | Enrolment | Unit | UseCase | add-candidate-to-session'
                   .candidateBuilder()
                   .withParameters({
                     ...candidateToEnroll,
-                    email: 'jesuisunemail@correct.fr',
                     resultRecipientEmail: 'jesuisunemail@incorrect.fr',
                   })
                   .build();

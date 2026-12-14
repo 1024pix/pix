@@ -123,7 +123,6 @@
       "candidates": "Deelnemers",
       "candidates-list": "Kandidatenlijst",
       "date": "Datum",
-      "email-convocation": "Uitnodigingse-mail",
       "email-results": "E-mailadres van de voorschrijver (leraar, opleider) voor de ontvangst van de resultaten.",
       "externalid": "Lokale gebruikersnaam",
       "extra-time": "Extra tijd?",
@@ -147,7 +146,6 @@
     "tooltip-line-3": "Als je geen factuur hebt, moet er via Pix een vooruitbetalingscode worden aangemaakt.",
     "tooltips": {
       "date-format": "Gebruik het datumformaat dd/mm/jjjj",
-      "email-format": "Je e-mailadres moet een ‘@’ en een ‘.’ bevatten, \n. Voorbeeld: nom@exemple.fr. Dit veld is optioneel, \n en dient om het uitnodigen van kandidaten te vergemakkelijken.",
       "email-results": "E-mailadres van de voorschrijver (leraar, opleider) voor de ontvangst van de resultaten.\n De kandidaten kunnen hun resultaten direct in hun Pix-account bekijken. Geef in dit veld het e-mailadres van de voorschrijver op, als deze ook toegang tot het resultaat wil hebben.",
       "extra-time": "Dit veld is verplicht als de kandidaat extra tijd krijgt om zijn certificering te behalen. \n Er wordt een heel getal tussen 1 en 99% verwacht, uitgedrukt in procenten (bijv.: 33%):",
       "gender-format": "M = man, V = vrouw"

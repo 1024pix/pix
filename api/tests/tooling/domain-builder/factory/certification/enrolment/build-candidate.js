@@ -27,7 +27,6 @@ class CandidateBuilder {
     this.prepaymentCode = null;
     this.organizationLearnerId = null;
     this.externalId = null;
-    this.email = null;
     this.birthProvinceCode = null;
     this.birthPostalCode = null;
     this.birthINSEECode = null;
@@ -79,7 +78,6 @@ class CandidateBuilder {
     birthPostalCode,
     birthINSEECode,
     birthProvinceCode,
-    email,
     resultRecipientEmail,
     extraTimePercentage,
     externalId,
@@ -97,7 +95,6 @@ class CandidateBuilder {
     this.birthPostalCode = birthPostalCode ?? this.birthPostalCode;
     this.birthINSEECode = birthINSEECode ?? this.birthINSEECode;
     this.birthProvinceCode = birthProvinceCode ?? this.birthProvinceCode;
-    this.email = email ?? this.email;
     this.resultRecipientEmail = resultRecipientEmail ?? this.resultRecipientEmail;
     this.extraTimePercentage = extraTimePercentage ?? this.extraTimePercentage;
     this.externalId = externalId ?? this.externalId;
@@ -156,7 +153,6 @@ class CandidateBuilder {
       birthPostalCode: candidate.birthPostalCode,
       birthINSEECode: candidate.birthINSEECode,
       birthProvinceCode: candidate.birthProvinceCode,
-      email: candidate.email,
       resultRecipientEmail: candidate.resultRecipientEmail,
       extraTimePercentage: candidate.extraTimePercentage,
       subscription: candidate.subscription,
@@ -204,7 +200,6 @@ class CandidateBuilder {
       birthPostalCode: this.birthPostalCode,
       birthINSEECode: this.birthINSEECode,
       birthProvinceCode: this.birthProvinceCode,
-      email: this.email,
       resultRecipientEmail: this.resultRecipientEmail,
       extraTimePercentage: this.extraTimePercentage,
       subscription: this.subscription,

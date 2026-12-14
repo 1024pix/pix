@@ -179,7 +179,6 @@ export class SupWithHabilitationsSeed {
       birthdate: candidateBirthdate,
       birthCountry: 'France',
       birthINSEECode: '75115',
-      email: pixAppUser.email,
       isLinked: true,
       hasSeenCertificationInstructions: false,
       accessibilityAdjustmentNeeded: false,

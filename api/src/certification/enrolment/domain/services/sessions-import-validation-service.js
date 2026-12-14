@@ -208,13 +208,6 @@ export async function validateCandidateEmails({ candidate, line, dependencies = 
     certificationCandidateErrors,
     line,
   });
-  await _validateEmail({
-    email: candidate.email,
-    mailCheck: dependencies.mailCheck,
-    errorCode: CERTIFICATION_CANDIDATES_ERRORS.CANDIDATE_EMAIL_NOT_VALID.code,
-    certificationCandidateErrors,
-    line,
-  });
 
   return certificationCandidateErrors;
 }

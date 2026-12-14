@@ -80,7 +80,6 @@ function toDTO(candidate) {
     birthPostalCode: candidate.birthPostalCode,
     birthINSEECode: candidate.birthINSEECode,
     sex: candidate.sex,
-    email: candidate.email,
     resultRecipientEmail: candidate.resultRecipientEmail,
     externalId: candidate.externalId,
     birthdate: candidate.birthdate,

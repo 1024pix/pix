@@ -269,7 +269,7 @@ describe('Integration | Shared | Infrastructure | Utils | Ods | read-ods-utils',
   });
 
   describe('#getSheetDataRowsFromOdsBuffer', function () {
-    const candidatesRange = { range: 'B12:N13' };
+    const candidatesRange = { range: 'B12:M13' };
 
     before(async function () {
       odsBuffer = await readFile(SIMPLE_ATTENDANCE_ODS_FILE_PATH);
@@ -301,7 +301,6 @@ describe('Integration | Shared | Infrastructure | Utils | Ods | read-ods-utils',
         '* Sexe (M ou F)': 'F',
         'Code Insee': ' ',
         'Code postal': '75001',
-        'E-mail de convocation': 'convocation@example.net',
         'E-mail du prescripteur (enseignant, formateur), pour la réception des résultats': 's.d@example.net',
         'Identifiant local': '1',
         'Nom de la commune': 'Paris',

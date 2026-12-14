@@ -19,7 +19,6 @@ export class CandidateData {
     birthCity = null,
     birthProvinceCode = null,
     birthCountry = null,
-    email = null,
     resultRecipientEmail = null,
     externalId = null,
     birthdate = null,
@@ -42,7 +41,6 @@ export class CandidateData {
     this.sex = sex || '';
     this.birthProvinceCode = birthProvinceCode || '';
     this.birthCountry = birthCountry || '';
-    this.email = email || '';
     this.resultRecipientEmail = resultRecipientEmail || '';
     this.externalId = externalId || '';
     this.birthdate = birthdate === null ? '' : dayjs(birthdate, 'YYYY-MM-DD').format('YYYY-MM-DD');

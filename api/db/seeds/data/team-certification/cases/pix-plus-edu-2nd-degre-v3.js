@@ -93,7 +93,6 @@ export class PixPlusEdu2ndDegreV3Seed {
       sex: 'F',
       birthdate: '2000-10-30',
       birthINSEECode: '75115',
-      email: user.email,
       sessionId: V3_PUBLISHED_PIX_EDU_2ND_DEGRE_SESSION,
       userId: user.id,
       authorizedToStartAt: new Date(),

@@ -80,7 +80,7 @@ function _addColumns({ odsBuilder, certificationCenterHabilitations, isScoCertif
 
     odsBuilder
       .withTooltipOnCell({
-        targetCellAddress: `${title}.P13`,
+        targetCellAddress: `${title}.O13`,
         tooltipName: 'val-prepayment-code',
         tooltipTitle: translate('candidate-list-template.prepayment'),
         tooltipContentLines: [

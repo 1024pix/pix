@@ -41,7 +41,6 @@ export async function get({ id }) {
           'birthCity', "certification-candidates"."birthCity",
           'birthProvinceCode', "certification-candidates"."birthProvinceCode",
           'birthCountry', "certification-candidates"."birthCountry",
-          'email', "certification-candidates"."email",
           'resultRecipientEmail', "certification-candidates"."resultRecipientEmail",
           'externalId', "certification-candidates"."externalId",
           'birthdate', "certification-candidates"."birthdate",
