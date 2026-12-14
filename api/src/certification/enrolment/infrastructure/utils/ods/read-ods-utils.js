@@ -15,7 +15,7 @@ export async function getContentXml({ odsFilePath }) {
 
 export async function extractTableDataFromOdsFile({ odsBuffer, tableHeaderTargetPropertyMap }) {
   const sheetDataRows = await getSheetDataRowsFromOdsBuffer({ odsBuffer });
-  const tableHeaders = tableHeaderTargetPropertyMap.map((tt) => tt.header);
+  const tableHeaders = tableHeaderTargetPropertyMap.filter(({ isOptional }) => !isOptional).map(({ header }) => header);
   const sheetHeaderRow = _findHeaderRow(sheetDataRows, tableHeaders);
   if (!sheetHeaderRow) {
     throw new UnprocessableEntityError('Table headers not found');

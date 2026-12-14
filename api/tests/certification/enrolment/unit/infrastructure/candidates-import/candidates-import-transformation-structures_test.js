@@ -17,6 +17,19 @@ describe('Unit | infrastructure | candidates-import | candidates-import-transfor
       expect(headers).to.include('Accessibilité');
     });
 
+    it('does not require the accessibility header, so that files from older templates can still be imported', function () {
+      // when
+      const { requiredHeaders } = getTransformationStructsForPixCertifCandidatesImport({
+        i18n: getI18n('fr'),
+        habilitations: [],
+        isSco: true,
+      });
+
+      // then
+      expect(requiredHeaders).not.to.include('Accessibilité');
+      expect(requiredHeaders).to.include('* Nom de naissance');
+    });
+
     describe('accessibilityAdjustmentNeeded transformation', function () {
       let transformFn;
 
