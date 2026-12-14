@@ -422,6 +422,107 @@ describe('Certification | Results | Unit | application | api | certif results', 
       });
     });
   });
+
+  describe('#updateCommentByJury', function () {
+    let featureToggles: { get: SinonStub };
+
+    beforeEach(function () {
+      sinon.stub(usecases, 'updateCommentByJury').resolves();
+      featureToggles = { get: sinon.stub() };
+    });
+
+    context('when FT writeNewCertificationResults is disabled', function () {
+      it('does not call the usecase', async function () {
+        // given
+        featureToggles.get.withArgs('writeNewCertificationResults').resolves(false);
+
+        // when
+        await certificationResultApi.updateCommentByJury({
+          certificationCourseId: 123,
+          commentByJury: 'Nouveau commentaire',
+          dependencies: { featureToggles },
+        });
+
+        // then
+        sinon.assert.notCalled(usecases.updateCommentByJury as SinonStub);
+      });
+    });
+
+    context('when FT writeNewCertificationResults is enabled', function () {
+      it('calls the usecase with the given parameters', async function () {
+        // given
+        featureToggles.get.withArgs('writeNewCertificationResults').resolves(true);
+
+        // when
+        await certificationResultApi.updateCommentByJury({
+          certificationCourseId: 123,
+          commentByJury: 'Nouveau commentaire',
+          dependencies: { featureToggles },
+        });
+
+        // then
+        expect(usecases.updateCommentByJury).to.have.been.calledOnceWithExactly({
+          certificationCourseId: 123,
+          commentByJury: 'Nouveau commentaire',
+        });
+      });
+    });
+  });
+
+  describe('#updateIdentity', function () {
+    const identity = {
+      firstName: 'Maurice',
+      lastName: 'Dupont',
+      birthdate: '2000-01-01',
+      birthplace: 'PARIS 15',
+      birthCountry: 'FRANCE',
+      birthPostalCode: '75015',
+      birthINSEECode: null,
+    };
+    let featureToggles: { get: SinonStub };
+
+    beforeEach(function () {
+      sinon.stub(usecases, 'updateCertificationResultIdentity').resolves();
+      featureToggles = { get: sinon.stub() };
+    });
+
+    context('when FT writeNewCertificationResults is disabled', function () {
+      it('does not call the usecase', async function () {
+        // given
+        featureToggles.get.withArgs('writeNewCertificationResults').resolves(false);
+
+        // when
+        await certificationResultApi.updateIdentity({
+          certificationCourseId: 123,
+          identity,
+          dependencies: { featureToggles },
+        });
+
+        // then
+        sinon.assert.notCalled(usecases.updateCertificationResultIdentity as SinonStub);
+      });
+    });
+
+    context('when FT writeNewCertificationResults is enabled', function () {
+      it('calls the usecase with the given parameters', async function () {
+        // given
+        featureToggles.get.withArgs('writeNewCertificationResults').resolves(true);
+
+        // when
+        await certificationResultApi.updateIdentity({
+          certificationCourseId: 123,
+          identity,
+          dependencies: { featureToggles },
+        });
+
+        // then
+        expect(usecases.updateCertificationResultIdentity).to.have.been.calledOnceWithExactly({
+          certificationCourseId: 123,
+          identity,
+        });
+      });
+    });
+  });
 });
 
 const pendingIdentity = {

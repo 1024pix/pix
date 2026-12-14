@@ -6,6 +6,16 @@ export type CertificationResultStatus =
 
 export type AccessModality = (typeof ACCESS_MODALITIES)[keyof typeof ACCESS_MODALITIES];
 
+export type CertificationResultIdentity = {
+  firstName: string | null;
+  lastName: string | null;
+  birthdate: string | null;
+  birthplace: string | null;
+  birthCountry: string | null;
+  birthPostalCode: string | null;
+  birthINSEECode: string | null;
+};
+
 export const CertificationResultStatusSchema = z.enum(Object.values(CERTIFICATION_RESULT_STATUSES));
 
 export const AccessModalitySchema = z.enum(Object.values(ACCESS_MODALITIES));

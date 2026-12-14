@@ -36,6 +36,8 @@ import { getSessionCertificationReports } from './get-session-certification-repo
 import { getSessionResults } from './get-session-results.ts';
 import { getSessionResultsForRecipient } from './get-session-results-for-recipient.js';
 import { getShareableCertificate } from './get-shareable-certificate.js';
+import { updateCertificationResultIdentity } from './update-certification-result-identity.ts';
+import { updateCommentByJury } from './update-comment-by-jury.ts';
 import { updateEduV2ExternalJuryResult } from './update-edu-v2-external-jury-result.ts';
 import { updateEduV3ExternalJuryResult } from './update-edu-v3-external-jury-result.ts';
 
@@ -101,6 +103,8 @@ const usecasesWithoutInjectedDependencies = {
   getSessionResultsForRecipient,
   getSessionResults,
   getCertificationResultsForDivision,
+  updateCertificationResultIdentity,
+  updateCommentByJury,
   updateEduV2ExternalJuryResult,
   updateEduV3ExternalJuryResult,
 };

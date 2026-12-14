@@ -940,6 +940,183 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
     });
   });
 
+  describe('#updateCommentByJuryByCertificationCourseId', function () {
+    it('updates the jury comment and the update date of the certification result of the given certification course only', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      const certificationResult = buildPublishedResultInSession(sessionId, { commentByJury: 'Ancien commentaire' });
+      const otherCertificationResult = buildPublishedResultInSession(sessionId, { commentByJury: 'Autre commentaire' });
+      await databaseBuilder.commit();
+      const { certificationCourseId } = await knexConn('user_certification_results')
+        .where({ certificationResultId: certificationResult.id })
+        .first<{ certificationCourseId: number }>();
+
+      // when
+      await newCertificationResultRepository.updateCommentByJuryByCertificationCourseId({
+        certificationCourseId,
+        commentByJury: 'Nouveau commentaire',
+      });
+
+      // then
+      const updatedCertificationResult = await knexConn('certification_results')
+        .where({ id: certificationResult.id })
+        .first<{ updatedAt: Date }>();
+      expect(updatedCertificationResult).to.deep.equal({
+        ...certificationResult,
+        commentByJury: 'Nouveau commentaire',
+        updatedAt: updatedCertificationResult.updatedAt,
+      });
+      expect(updatedCertificationResult.updatedAt).to.be.above(certificationResult.updatedAt as Date);
+      const untouchedCertificationResult = await knexConn('certification_results')
+        .where({ id: otherCertificationResult.id })
+        .first<Row>();
+      expect(untouchedCertificationResult).to.deep.equal(otherCertificationResult);
+    });
+
+    it('also updates a pending certification result', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      const pendingCertificationResult = buildPublishedResultInSession(sessionId, {
+        status: 'pending',
+        deliveredAt: null,
+        franceCompetencesMinScore: null,
+        maxReachableLevel: null,
+        reachedMeshIndex: null,
+        pixScore: null,
+        competenceMarks: null,
+        commentByJury: null,
+      });
+      await databaseBuilder.commit();
+      const { certificationCourseId } = await knexConn('user_certification_results')
+        .where({ certificationResultId: pendingCertificationResult.id })
+        .first<{ certificationCourseId: number }>();
+
+      // when
+      await newCertificationResultRepository.updateCommentByJuryByCertificationCourseId({
+        certificationCourseId,
+        commentByJury: 'Nouveau commentaire',
+      });
+
+      // then
+      const updatedCertificationResult = await knexConn('certification_results')
+        .where({ id: pendingCertificationResult.id })
+        .first<{ updatedAt: Date }>();
+      expect(updatedCertificationResult).to.deep.equal({
+        ...pendingCertificationResult,
+        commentByJury: 'Nouveau commentaire',
+        updatedAt: updatedCertificationResult.updatedAt,
+      });
+      expect(updatedCertificationResult.updatedAt).to.be.above(pendingCertificationResult.updatedAt as Date);
+    });
+  });
+
+  describe('#updateIdentityByCertificationCourseId', function () {
+    it('updates the identity and the update date of the certification result of the given certification course only', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      const certificationResult = buildPublishedResultInSession(sessionId, {
+        firstName: 'Peter',
+        lastName: 'Parker',
+        birthdate: '1990-01-01',
+        birthplace: 'New York',
+        birthCountry: 'ETATS-UNIS',
+        birthPostalCode: null,
+        birthINSEECode: '99404',
+      });
+      const otherCertificationResult = buildPublishedResultInSession(sessionId, { firstName: 'Mary Jane' });
+      await databaseBuilder.commit();
+      const { certificationCourseId } = await knexConn('user_certification_results')
+        .where({ certificationResultId: certificationResult.id })
+        .first<{ certificationCourseId: number }>();
+
+      // when
+      await newCertificationResultRepository.updateIdentityByCertificationCourseId({
+        certificationCourseId,
+        identity: {
+          firstName: 'Maurice',
+          lastName: 'Dupont',
+          birthdate: '2000-01-01',
+          birthplace: 'PARIS 15',
+          birthCountry: 'FRANCE',
+          birthPostalCode: '75015',
+          birthINSEECode: null,
+        },
+      });
+
+      // then
+      const updatedCertificationResult = await knexConn('certification_results')
+        .where({ id: certificationResult.id })
+        .first<{ updatedAt: Date }>();
+      expect(updatedCertificationResult).to.deep.equal({
+        ...certificationResult,
+        firstName: 'Maurice',
+        lastName: 'Dupont',
+        birthdate: '2000-01-01',
+        birthplace: 'PARIS 15',
+        birthCountry: 'FRANCE',
+        birthPostalCode: '75015',
+        birthINSEECode: null,
+        updatedAt: updatedCertificationResult.updatedAt,
+      });
+      expect(updatedCertificationResult.updatedAt).to.be.above(certificationResult.updatedAt as Date);
+      const untouchedCertificationResult = await knexConn('certification_results')
+        .where({ id: otherCertificationResult.id })
+        .first<Row>();
+      expect(untouchedCertificationResult).to.deep.equal(otherCertificationResult);
+    });
+
+    it('also updates a pending certification result', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      const pendingCertificationResult = buildPublishedResultInSession(sessionId, {
+        status: 'pending',
+        deliveredAt: null,
+        franceCompetencesMinScore: null,
+        maxReachableLevel: null,
+        reachedMeshIndex: null,
+        pixScore: null,
+        competenceMarks: null,
+        firstName: 'Peter',
+        lastName: 'Parker',
+      });
+      await databaseBuilder.commit();
+      const { certificationCourseId } = await knexConn('user_certification_results')
+        .where({ certificationResultId: pendingCertificationResult.id })
+        .first<{ certificationCourseId: number }>();
+
+      // when
+      await newCertificationResultRepository.updateIdentityByCertificationCourseId({
+        certificationCourseId,
+        identity: {
+          firstName: 'Maurice',
+          lastName: 'Dupont',
+          birthdate: '2000-01-01',
+          birthplace: 'PARIS 15',
+          birthCountry: 'FRANCE',
+          birthPostalCode: '75015',
+          birthINSEECode: null,
+        },
+      });
+
+      // then
+      const updatedCertificationResult = await knexConn('certification_results')
+        .where({ id: pendingCertificationResult.id })
+        .first<{ updatedAt: Date }>();
+      expect(updatedCertificationResult).to.deep.equal({
+        ...pendingCertificationResult,
+        firstName: 'Maurice',
+        lastName: 'Dupont',
+        birthdate: '2000-01-01',
+        birthplace: 'PARIS 15',
+        birthCountry: 'FRANCE',
+        birthPostalCode: '75015',
+        birthINSEECode: null,
+        updatedAt: updatedCertificationResult.updatedAt,
+      });
+      expect(updatedCertificationResult.updatedAt).to.be.above(pendingCertificationResult.updatedAt as Date);
+    });
+  });
+
   describe('#detachUser', function () {
     it('removes the link to the given user from all of their certification results', async function () {
       // given
