@@ -38,7 +38,7 @@ jobs:
 
       - name: Generates Monorepo SBoM and upload to OWASP DTrack
         id: riskscoreMonorepo
-        uses: 1024pix/check-dependency-track-action/node@3af0d15884ea8c4d13225457d3616590f9dec1db # v1.3.1
+        uses: 1024pix/check-dependency-track-action/node@07b77038ced395b6f52707554d6720aa7854b43c # v1.4.0
         with:
           url: '${{ secrets.DEPENDENCYTRACK_URL }}'
           key: '${{ secrets.DEPENDENCYTRACK_APIKEY }}'
@@ -46,6 +46,7 @@ jobs:
           wait_for_status: 'false'
           basic_user: '${{ vars.DEPENDENCYTRACK_BASIC_USER }}'
           basic_password: '${{ secrets.DEPENDENCYTRACK_BASIC_PASSWORD }}'
+          ignore_upload_errors: '${{ vars.IGNORE_DEPENDENCY_TRACK_CONNECTION_ERRORS }}'
 
   check_risk_score_app:
     runs-on: ubuntu-latest
@@ -61,7 +62,7 @@ jobs:
 
       - name: Generates PixApp SBoM and upload to OWASP DTrack
         id: riskscorePixApp
-        uses: 1024pix/check-dependency-track-action/node@3af0d15884ea8c4d13225457d3616590f9dec1db # v1.3.1
+        uses: 1024pix/check-dependency-track-action/node@07b77038ced395b6f52707554d6720aa7854b43c # v1.4.0
         with:
           url: '${{ secrets.DEPENDENCYTRACK_URL }}'
           key: '${{ secrets.DEPENDENCYTRACK_APIKEY }}'
@@ -69,6 +70,7 @@ jobs:
           wait_for_status: 'false'
           basic_user: '${{ vars.DEPENDENCYTRACK_BASIC_USER }}'
           basic_password: '${{ secrets.DEPENDENCYTRACK_BASIC_PASSWORD }}'
+          ignore_upload_errors: '${{ vars.IGNORE_DEPENDENCY_TRACK_CONNECTION_ERRORS }}'
 
   check_risk_score_orga:
     runs-on: ubuntu-latest
@@ -84,7 +86,7 @@ jobs:
 
       - name: Generates PixOrga SBoM and upload to OWASP DTrack
         id: riskscorePixOrga
-        uses: 1024pix/check-dependency-track-action/node@3af0d15884ea8c4d13225457d3616590f9dec1db # v1.3.1
+        uses: 1024pix/check-dependency-track-action/node@07b77038ced395b6f52707554d6720aa7854b43c # v1.4.0
         with:
           url: '${{ secrets.DEPENDENCYTRACK_URL }}'
           key: '${{ secrets.DEPENDENCYTRACK_APIKEY }}'
@@ -92,6 +94,7 @@ jobs:
           wait_for_status: 'false'
           basic_user: '${{ vars.DEPENDENCYTRACK_BASIC_USER }}'
           basic_password: '${{ secrets.DEPENDENCYTRACK_BASIC_PASSWORD }}'
+          ignore_upload_errors: '${{ vars.IGNORE_DEPENDENCY_TRACK_CONNECTION_ERRORS }}'
 
   check_risk_score_certif:
     runs-on: ubuntu-latest
@@ -107,7 +110,7 @@ jobs:
 
       - name: Generates PixCertif SBoM and upload to OWASP DTrack
         id: riskscorePixCertif
-        uses: 1024pix/check-dependency-track-action/node@3af0d15884ea8c4d13225457d3616590f9dec1db # v1.3.1
+        uses: 1024pix/check-dependency-track-action/node@07b77038ced395b6f52707554d6720aa7854b43c # v1.4.0
         with:
           url: '${{ secrets.DEPENDENCYTRACK_URL }}'
           key: '${{ secrets.DEPENDENCYTRACK_APIKEY }}'
@@ -115,6 +118,7 @@ jobs:
           wait_for_status: 'false'
           basic_user: '${{ vars.DEPENDENCYTRACK_BASIC_USER }}'
           basic_password: '${{ secrets.DEPENDENCYTRACK_BASIC_PASSWORD }}'
+          ignore_upload_errors: '${{ vars.IGNORE_DEPENDENCY_TRACK_CONNECTION_ERRORS }}'
 
   check_risk_score_admin:
     runs-on: ubuntu-latest
@@ -130,7 +134,7 @@ jobs:
 
       - name: Generates PixAdmin SBoM and upload to OWASP DTrack
         id: riskscorePixAdmin
-        uses: 1024pix/check-dependency-track-action/node@3af0d15884ea8c4d13225457d3616590f9dec1db # v1.3.1
+        uses: 1024pix/check-dependency-track-action/node@07b77038ced395b6f52707554d6720aa7854b43c # v1.4.0
         with:
           url: '${{ secrets.DEPENDENCYTRACK_URL }}'
           key: '${{ secrets.DEPENDENCYTRACK_APIKEY }}'
@@ -138,6 +142,7 @@ jobs:
           wait_for_status: 'false'
           basic_user: '${{ vars.DEPENDENCYTRACK_BASIC_USER }}'
           basic_password: '${{ secrets.DEPENDENCYTRACK_BASIC_PASSWORD }}'
+          ignore_upload_errors: '${{ vars.IGNORE_DEPENDENCY_TRACK_CONNECTION_ERRORS }}'
 
   check_risk_score_junior:
     runs-on: ubuntu-latest
@@ -153,7 +158,7 @@ jobs:
 
       - name: Generates PixJunior SBoM and upload to OWASP DTrack
         id: riskscorePixJunior
-        uses: 1024pix/check-dependency-track-action/node@3af0d15884ea8c4d13225457d3616590f9dec1db # v1.3.1
+        uses: 1024pix/check-dependency-track-action/node@07b77038ced395b6f52707554d6720aa7854b43c # v1.4.0
         with:
           url: '${{ secrets.DEPENDENCYTRACK_URL }}'
           key: '${{ secrets.DEPENDENCYTRACK_APIKEY }}'
@@ -161,6 +166,7 @@ jobs:
           wait_for_status: 'false'
           basic_user: '${{ vars.DEPENDENCYTRACK_BASIC_USER }}'
           basic_password: '${{ secrets.DEPENDENCYTRACK_BASIC_PASSWORD }}'
+          ignore_upload_errors: '${{ vars.IGNORE_DEPENDENCY_TRACK_CONNECTION_ERRORS }}'
 
   check_risk_score_api:
     runs-on: ubuntu-latest
@@ -176,7 +182,7 @@ jobs:
 
       - name: Generates PixAPI SBoM and upload to OWASP DTrack
         id: riskscorePixAPI
-        uses: 1024pix/check-dependency-track-action/node@3af0d15884ea8c4d13225457d3616590f9dec1db # v1.3.1
+        uses: 1024pix/check-dependency-track-action/node@07b77038ced395b6f52707554d6720aa7854b43c # v1.4.0
         with:
           url: '${{ secrets.DEPENDENCYTRACK_URL }}'
           key: '${{ secrets.DEPENDENCYTRACK_APIKEY }}'
@@ -184,6 +190,7 @@ jobs:
           wait_for_status: 'false'
           basic_user: '${{ vars.DEPENDENCYTRACK_BASIC_USER }}'
           basic_password: '${{ secrets.DEPENDENCYTRACK_BASIC_PASSWORD }}'
+          ignore_upload_errors: '${{ vars.IGNORE_DEPENDENCY_TRACK_CONNECTION_ERRORS }}'
 
   check_risk_score_audit_logger:
     runs-on: ubuntu-latest
@@ -199,7 +206,7 @@ jobs:
 
       - name: Generates AuditLogger SBoM and upload to OWASP DTrack
         id: riskscoreAuditLogger
-        uses: 1024pix/check-dependency-track-action/node@3af0d15884ea8c4d13225457d3616590f9dec1db # v1.3.1
+        uses: 1024pix/check-dependency-track-action/node@07b77038ced395b6f52707554d6720aa7854b43c # v1.4.0
         with:
           url: '${{ secrets.DEPENDENCYTRACK_URL }}'
           key: '${{ secrets.DEPENDENCYTRACK_APIKEY }}'
@@ -207,6 +214,7 @@ jobs:
           wait_for_status: 'false'
           basic_user: '${{ vars.DEPENDENCYTRACK_BASIC_USER }}'
           basic_password: '${{ secrets.DEPENDENCYTRACK_BASIC_PASSWORD }}'
+          ignore_upload_errors: '${{ vars.IGNORE_DEPENDENCY_TRACK_CONNECTION_ERRORS }}'
 
   check_risk_score_tests_e2e:
     runs-on: ubuntu-latest
@@ -222,7 +230,7 @@ jobs:
 
       - name: Generates TestsE2E SBoM and upload to OWASP DTrack
         id: riskscoreTestsE2E
-        uses: 1024pix/check-dependency-track-action/node@3af0d15884ea8c4d13225457d3616590f9dec1db # v1.3.1
+        uses: 1024pix/check-dependency-track-action/node@07b77038ced395b6f52707554d6720aa7854b43c # v1.4.0
         with:
           url: '${{ secrets.DEPENDENCYTRACK_URL }}'
           key: '${{ secrets.DEPENDENCYTRACK_APIKEY }}'
@@ -230,29 +238,7 @@ jobs:
           wait_for_status: 'false'
           basic_user: '${{ vars.DEPENDENCYTRACK_BASIC_USER }}'
           basic_password: '${{ secrets.DEPENDENCYTRACK_BASIC_PASSWORD }}'
-
-  check_risk_score_tests_playwright:
-    runs-on: ubuntu-latest
-    needs: gate
-    permissions:
-      contents: read
-    outputs:
-      upload: ${{ steps.riskscoreTestsPlaywright.outputs.upload_json }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - name: Generates TestsPlaywright SBoM and upload to OWASP DTrack
-        id: riskscoreTestsPlaywright
-        uses: 1024pix/check-dependency-track-action/node@3af0d15884ea8c4d13225457d3616590f9dec1db # v1.3.1
-        with:
-          url: '${{ secrets.DEPENDENCYTRACK_URL }}'
-          key: '${{ secrets.DEPENDENCYTRACK_APIKEY }}'
-          directory: 'high-level-tests/e2e-playwright'
-          wait_for_status: 'false'
-          basic_user: '${{ vars.DEPENDENCYTRACK_BASIC_USER }}'
-          basic_password: '${{ secrets.DEPENDENCYTRACK_BASIC_PASSWORD }}'
+          ignore_upload_errors: '${{ vars.IGNORE_DEPENDENCY_TRACK_CONNECTION_ERRORS }}'
 
   fetch_results:
     runs-on: ubuntu-latest
@@ -267,7 +253,6 @@ jobs:
       - check_risk_score_api
       - check_risk_score_audit_logger
       - check_risk_score_tests_e2e
-      - check_risk_score_tests_playwright
     if: ${{ !cancelled() && github.event_name == 'pull_request' && needs.gate.result == 'success' }}
     outputs:
       status: ${{ steps.fetch_all_scores.outputs.status }}
@@ -290,7 +275,6 @@ jobs:
             ${{ needs.check_risk_score_api.outputs.upload }}
             ${{ needs.check_risk_score_audit_logger.outputs.upload }}
             ${{ needs.check_risk_score_tests_e2e.outputs.upload }}
-            ${{ needs.check_risk_score_tests_playwright.outputs.upload }}
 
   comment_on_pr:
     runs-on: ubuntu-latest
