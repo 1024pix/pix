@@ -1,5 +1,5 @@
 /**
- * @typedef {import ('../../domain/usecases/index.js').CertificateRepository} CertificateRepository
+ * @typedef {import ('../../domain/usecases/index.js').CertificateForPdfRepository} CertificateForPdfRepository
  * @typedef {import('i18n').I18n} I18n
  */
 
@@ -15,18 +15,21 @@ import { getCertificatesPDF } from '../services/get-certificates-pdf.js';
  * @param {number} params.certificationCourseId
  * @param {I18n} params.i18n
  * @param {boolean} params.isFrenchDomainExtension
- * @param {CertificateRepository} params.certificateRepository
+ * @param {CertificateForPdfRepository} params.certificateForPdfRepository
  */
 export async function getCertificatePDF({
   certificationCourseId,
   i18n,
   isFrenchDomainExtension,
-  certificateRepository,
+  certificateForPdfRepository,
   dependencies = {
     getCertificatesPDF,
   },
 }) {
-  const certificate = await certificateRepository.getCertificate({ certificationCourseId, locale: i18n.getLocale() });
+  const certificate = await certificateForPdfRepository.getByCertificationCourseId({
+    certificationCourseId,
+    locale: i18n.getLocale(),
+  });
 
   if (!certificate) {
     throw new NotFoundError(`There is no certificate for certification course "${certificationCourseId}"`);

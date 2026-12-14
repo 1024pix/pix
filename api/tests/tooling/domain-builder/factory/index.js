@@ -208,7 +208,6 @@ import { buildCertificateSummary } from './certification/results/build-certifica
 import { buildLearner } from './certification/results/build-learner.ts';
 import { buildNewCertificationResult } from './certification/results/build-new-certification-result.js';
 import { buildPendingCertificationResult } from './certification/results/build-pending-certification-result.ts';
-import { buildSession as buildSessionForResults } from './certification/results/build-session.js';
 import { sessionAuthorizationBuilder as sessionAuthorizationBuilderForResults } from './certification/results/build-session-authorization.js';
 import { buildSessionForResultsSharing } from './certification/results/build-session-for-results-sharing.js';
 import { buildCertificate } from './certification/results/build-v3-certification-attestation.js';
@@ -323,7 +322,6 @@ const certification = {
   results: {
     buildCertificateMeshLevel,
     buildCertificate,
-    buildSession: buildSessionForResults,
     buildCertificateSummary,
     buildSessionForResultsSharing,
     buildNewCertificationResult,

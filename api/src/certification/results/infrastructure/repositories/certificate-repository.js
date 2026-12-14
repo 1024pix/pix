@@ -13,61 +13,6 @@ import { Certificate } from '../../domain/models/v3/Certificate.js';
 import { CertifiedBadge } from '../../domain/read-models/CertifiedBadge.js';
 import * as competenceTreeRepository from './competence-tree-repository.js';
 
-export async function findByDivisionForScoIsManagingStudentsOrganization({ organizationId, division, locale }) {
-  const knexConn = DomainTransaction.getConnection();
-  const certificationCourseDTOs = await _selectCertificationCourseDTOs(knexConn)
-    .select({ organizationLearnerId: 'view-active-organization-learners.id' })
-    .innerJoin('certification-candidates', function () {
-      this.on({ 'certification-candidates.sessionId': 'certification-courses.sessionId' }).andOn({
-        'certification-candidates.userId': 'certification-courses.userId',
-      });
-    })
-    .innerJoin(
-      'view-active-organization-learners',
-      'view-active-organization-learners.id',
-      'certification-candidates.organizationLearnerId',
-    )
-    .innerJoin('organizations', 'organizations.id', 'view-active-organization-learners.organizationId')
-    .where({
-      'view-active-organization-learners.organizationId': organizationId,
-      'view-active-organization-learners.isDisabled': false,
-    })
-    .whereRaw('LOWER("view-active-organization-learners"."division") = ?', division.toLowerCase())
-    .whereColumn('certification-candidates.userId', 'certification-courses.userId')
-    .whereColumn('certification-candidates.sessionId', 'certification-courses.sessionId')
-    .modify(_checkOrganizationIsScoIsManagingStudents)
-    .groupBy('view-active-organization-learners.id', 'certification-courses.id', 'sessions.id', 'assessment-results.id')
-    .orderBy('certification-courses.createdAt', 'DESC');
-
-  const competenceTree = await competenceTreeRepository.get({ locale });
-
-  const mostRecentCertificationsPerOrganizationLearner =
-    _filterMostRecentCertificationCoursePerOrganizationLearner(certificationCourseDTOs);
-
-  const readNewCertificationResults = await featureToggles.get('readNewCertificationResults');
-  const isV3Context = mostRecentCertificationsPerOrganizationLearner.find(
-    ({ algorithmEngineVersion }) => algorithmEngineVersion === AlgorithmEngineVersion.V3,
-  );
-
-  const certificates =
-    readNewCertificationResults && isV3Context
-      ? await _findV3CertificatesFromCertificationResults(knexConn, {
-          certificationCourseIds: mostRecentCertificationsPerOrganizationLearner.map(({ id }) => id),
-          competenceTree,
-        })
-      : await Promise.all(
-          mostRecentCertificationsPerOrganizationLearner.map((certificationCourseDTO) =>
-            _toDomainForCertificationAttestation({ certificationCourseDTO, competenceTree, certifiedBadges: [] }),
-          ),
-        );
-
-  return certificates.toSorted((a, b) => {
-    const akey = a.lastName + a.firstName;
-    const bkey = b.lastName + b.firstName;
-    return akey > bkey ? 1 : bkey > akey ? -1 : 0;
-  });
-}
-
 export async function getCertificate({ certificationCourseId, locale }) {
   const knexConn = DomainTransaction.getConnection();
 
@@ -347,20 +292,6 @@ function _getCertificateQuery(knexConn) {
       'certification-courses-last-assessment-results.lastAssessmentResultId',
     )
     .leftJoin('competence-marks', 'competence-marks.assessmentResultId', 'assessment-results.id');
-}
-
-function _checkOrganizationIsScoIsManagingStudents(qb) {
-  return qb.where('organizations.type', 'SCO').where('organizations.isManagingStudents', true);
-}
-
-function _filterMostRecentCertificationCoursePerOrganizationLearner(DTOs) {
-  const groupedByOrganizationLearner = Object.groupBy(DTOs, (DTO) => DTO.organizationLearnerId);
-
-  const mostRecent = [];
-  for (const certificationsForOneOrganizationLearner of Object.values(groupedByOrganizationLearner)) {
-    mostRecent.push(certificationsForOneOrganizationLearner[0]);
-  }
-  return mostRecent;
 }
 
 async function _toDomainForCertificationAttestation({ certificationCourseDTO, competenceTree, certifiedBadges }) {

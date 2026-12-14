@@ -5,6 +5,7 @@ import * as certificationReportRepository from '../../../shared/infrastructure/r
 import boundedContext from '../../dependencies.json' with { type: 'json' };
 import * as organizationLearnerAdapter from '../../infrastructure/adapters/organization-learner-adapter.ts';
 import * as sessionAuthorizationAdapter from '../../infrastructure/adapters/session-authorization-adapter.js';
+import * as certificateForPdfRepository from '../../infrastructure/repositories/certificate-for-pdf-repository.ts';
 import * as certificateRepository from '../../infrastructure/repositories/certificate-repository.js';
 import * as certificateSummaryRepository from '../../infrastructure/repositories/certificate-summary-repository.js';
 import * as certificationCourseRepository from '../../infrastructure/repositories/certification-course-repository.js';
@@ -18,7 +19,7 @@ import * as sessionForResultsSharingRepository from '../../infrastructure/reposi
 import { detachOrganizationLearnersFromCertificationResults } from './detach-organization-learners-from-certification-results.ts';
 import { detachUserFromCertificationResults } from './detach-user-from-certification-results.ts';
 import { filterPublishedSessionIds } from './filter-published-session-ids.js';
-import { findCertificatesForDivision } from './find-certificates-for-division.js';
+import { findCertificatesForDivision } from './find-certificates-for-division.ts';
 import { findUserCertificateSummaries } from './find-user-certificate-summaries.js';
 import { findUserCertificationCourses } from './find-user-certification-courses.js';
 import { getCertificate } from './get-certificate.js';
@@ -45,6 +46,7 @@ import { updateEduV3ExternalJuryResult } from './update-edu-v3-external-jury-res
  * @typedef {certificationCourseRepository} CertificationCourseRepository
  * @typedef {sharedCertificationCourseRepository} SharedCertificationCourseRepository
  * @typedef {certificateRepository} CertificateRepository
+ * @typedef {certificateForPdfRepository} CertificateForPdfRepository
  * @typedef {parcoursupCertificationResultRepository} ParcoursupCertificationResultRepository
  * @typedef {certificationReportRepository} CertificationReportRepository
  * @typedef {cleaCertifiedCandidateRepository} CleaCertifiedCandidateRepository
@@ -64,6 +66,7 @@ const dependencies = {
   certificationCourseRepository,
   sharedCertificationCourseRepository,
   certificateRepository,
+  certificateForPdfRepository,
   parcoursupCertificationResultRepository,
   certificationReportRepository,
   cleaCertifiedCandidateRepository,

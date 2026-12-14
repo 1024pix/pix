@@ -15,7 +15,7 @@ class CertificationAttestation {
     certificationCenter,
     pixScore,
     certifiedBadges,
-    resultCompetenceTree = null,
+    resultCompetenceTree,
     verificationCode,
     maxReachableLevelOnCertificationDate,
     version,
@@ -32,7 +32,7 @@ class CertificationAttestation {
     this.certificationCenter = certificationCenter;
     this.pixScore = pixScore;
     this.certifiedBadges = certifiedBadges;
-    this.resultCompetenceTree = resultCompetenceTree;
+    this.resultCompetenceTree = resultCompetenceTree ?? null;
     this.verificationCode = verificationCode;
     this.maxReachableLevelOnCertificationDate = maxReachableLevelOnCertificationDate;
     this.version = version;

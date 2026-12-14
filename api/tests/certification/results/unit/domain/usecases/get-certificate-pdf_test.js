@@ -14,7 +14,10 @@ describe('Unit | UseCase | get-certificate-pdf', function () {
     const certificate = domainBuilder.certification.results.buildCertificate({ deliveredAt: new Date('2026-10-30') });
     const generatedPDF = Symbol('pdf');
 
-    const certificateRepository = { getCertificate: sinon.stub().returns(certificate) };
+    const certificateForPdfRepository = { getByCertificationCourseId: sinon.stub() };
+    certificateForPdfRepository.getByCertificationCourseId
+      .withArgs({ certificationCourseId: 123, locale })
+      .resolves(certificate);
     const getCertificatesPDFStub = sinon.stub().returns(generatedPDF);
     const i18nStub = { getLocale: sinon.stub().returns(locale), __: sinon.stub().returns('filename') };
 
@@ -22,7 +25,7 @@ describe('Unit | UseCase | get-certificate-pdf', function () {
     const { filename, content } = await getCertificatePDF({
       certificationCourseId: 123,
       i18n: i18nStub,
-      certificateRepository,
+      certificateForPdfRepository,
       isFrenchDomainExtension: true,
       dependencies: {
         getCertificatesPDF: getCertificatesPDFStub,
@@ -30,7 +33,6 @@ describe('Unit | UseCase | get-certificate-pdf', function () {
     });
 
     // then
-    expect(certificateRepository.getCertificate).to.be.calledOnceWith({ certificationCourseId: 123, locale });
     expect(getCertificatesPDFStub).to.be.calledOnceWith({
       certificates: [certificate],
       i18n: i18nStub,
@@ -50,7 +52,10 @@ describe('Unit | UseCase | get-certificate-pdf', function () {
     });
     const generatedPDF = Symbol('pdf');
 
-    const certificateRepository = { getCertificate: sinon.stub().returns(certificate) };
+    const certificateForPdfRepository = { getByCertificationCourseId: sinon.stub() };
+    certificateForPdfRepository.getByCertificationCourseId
+      .withArgs({ certificationCourseId: 123, locale })
+      .resolves(certificate);
     const getCertificatesPDFStub = sinon.stub().returns(generatedPDF);
     const i18nStub = { getLocale: sinon.stub().returns(locale), __: sinon.stub().returns('filename') };
 
@@ -58,7 +63,7 @@ describe('Unit | UseCase | get-certificate-pdf', function () {
     const { filename, content } = await getCertificatePDF({
       certificationCourseId: 123,
       i18n: i18nStub,
-      certificateRepository,
+      certificateForPdfRepository,
       isFrenchDomainExtension: true,
       dependencies: {
         getCertificatesPDF: getCertificatesPDFStub,
@@ -66,7 +71,6 @@ describe('Unit | UseCase | get-certificate-pdf', function () {
     });
 
     // then
-    expect(certificateRepository.getCertificate).to.be.calledOnceWith({ certificationCourseId: 123, locale });
     expect(getCertificatesPDFStub).to.be.calledOnceWith({
       certificates: [certificate],
       i18n: i18nStub,
@@ -82,18 +86,26 @@ describe('Unit | UseCase | get-certificate-pdf', function () {
       // given
       const locale = 'fr';
 
-      const certificateRepository = { getCertificate: sinon.stub().returns(null) };
+      const certificateForPdfRepository = { getByCertificationCourseId: sinon.stub() };
+      certificateForPdfRepository.getByCertificationCourseId
+        .withArgs({ certificationCourseId: 123, locale })
+        .resolves(null);
+      const getCertificatesPDFStub = sinon.stub();
       const i18nStub = { getLocale: sinon.stub().returns(locale) };
 
       // when
       const error = await catchErr(getCertificatePDF)({
         certificationCourseId: 123,
         i18n: i18nStub,
-        certificateRepository,
+        certificateForPdfRepository,
+        dependencies: {
+          getCertificatesPDF: getCertificatesPDFStub,
+        },
       });
 
       // then
       expect(error).to.be.an.instanceOf(NotFoundError);
+      expect(getCertificatesPDFStub).not.to.have.been.called;
     });
   });
 });
