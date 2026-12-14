@@ -3,7 +3,7 @@ import {
   CampaignTypes,
 } from '../../../../../src/prescription/shared/domain/constants.ts';
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
-import { filterByFullName } from '../../../../shared/infrastructure/utils/filter-utils.js';
+import { filterByFullName } from '../../../../shared/infrastructure/utils/filter-utils.ts';
 import { fetchPage } from '../../../../shared/infrastructure/utils/knex-utils.js';
 import { IMPORT_KEY_FIELD } from '../../../learner-management/domain/constants.js';
 import { OrganizationParticipant } from '../../domain/read-models/OrganizationParticipant.js';

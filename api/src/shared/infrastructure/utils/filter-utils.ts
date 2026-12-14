@@ -1,8 +1,18 @@
-import { knex } from '../../../../db/knex-database-connection.js';
+import { type Knex } from 'knex';
+
+import { knex as defaultKnex } from '../../../../db/knex-database-connection.js';
+
+const knex = defaultKnex as Knex;
 
 const DEFAULT_DISTANCE = 0.8;
 
-const filterByFullName = function (queryBuilder, search, firstName, lastName, distance = DEFAULT_DISTANCE) {
+const filterByFullName = function (
+  queryBuilder: Knex.QueryBuilder,
+  search: string,
+  firstName: string,
+  lastName: string,
+  distance: number = DEFAULT_DISTANCE,
+) {
   const searchLowerCase = search.trim().toLowerCase();
   queryBuilder.where(function () {
     //the search is performed by pg_search which uses the distances between the pattern and the data
