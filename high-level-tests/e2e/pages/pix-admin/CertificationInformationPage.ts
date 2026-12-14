@@ -132,7 +132,10 @@ export class CertificationInformationPage {
     await this.page.waitForURL(/\/sessions\/certification\/\d+$/);
     await this.page.getByRole('button', { name: 'Re-scorer la certification' }).click();
 
-    await this.page.getByText('La certification a bien été rescorée').waitFor({ state: 'visible' });
+    const successToast = this.page.getByText('La certification a bien été rescorée');
+    await successToast.waitFor({ state: 'visible' });
+    await this.page.getByRole('button', { name: 'Fermer la notification' }).click();
+    await successToast.waitFor({ state: 'hidden' });
   }
 
   async setExternalJuryResult(externalJuryChoice: EXTERNAL_JURY_LEVELS) {
@@ -140,7 +143,9 @@ export class CertificationInformationPage {
     await this.page.getByRole('button', { name: 'Sélectionner un niveau' }).click();
     await this.page.getByRole('option', { name: externalJuryChoice }).click();
     await this.page.getByRole('button', { name: 'Enregistrer' }).click();
-    await this.page.getByText('Le résultat du volet jury externe a bien été enregistré').waitFor({ state: 'visible' });
+    const successToast = this.page.getByText('Le résultat du volet jury externe a bien été enregistré');
+    await successToast.waitFor({ state: 'visible' });
     await this.page.getByRole('button', { name: 'Fermer la notification' }).click();
+    await successToast.waitFor({ state: 'hidden' });
   }
 }
