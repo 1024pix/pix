@@ -88,10 +88,6 @@ class Mailer {
     return mailing[this._providerName].templates.emailVerificationCodeTemplateId;
   }
 
-  get cpfEmailTemplateId() {
-    return mailing[this._providerName].templates.cpfEmailTemplateId;
-  }
-
   get acquiredCleaResultTemplateId() {
     return mailing[this._providerName].templates.acquiredCleaResultTemplateId;
   }
