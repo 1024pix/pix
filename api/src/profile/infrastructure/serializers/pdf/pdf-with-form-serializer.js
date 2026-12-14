@@ -42,6 +42,11 @@ async function serializeArray(template, entries, creationDate) {
   // Récupère les dimensions du template pour créer des pages de même taille
   const { width, height } = embeddedTemplate;
 
+  // Measuring a text runs a full font layout, which is the expensive part of a page: it is done
+  // once per distinct text for the whole document (dates are the same on every page).
+  const measureWidthPerPoint = createWidthPerPointMeasurer(robotoFont);
+  const lineHeightPerPoint = robotoFont.heightAtSize(1);
+
   for (const entry of entries) {
     // Crée une nouvelle page vierge aux dimensions du template
     const page = mergedPdf.addPage([width, height]);
@@ -58,11 +63,13 @@ async function serializeArray(template, entries, creationDate) {
       // Ignore les champs absents du template ou sans valeur
       if (!pos || !value) continue;
 
-      // Si la taille est définie dans le template (DA ≠ 0), on l'utilise directement
-      // Sinon, on calcule la plus grande taille qui rentre dans les dimensions du champ
-      const fontSize = pos.daFontSize > 0 ? pos.daFontSize : autoFontSize(value, pos.width, pos.height, robotoFont);
-      // Mesure la largeur réelle du texte à cette taille (nécessaire pour le centrage horizontal)
-      const textWidth = robotoFont.widthOfTextAtSize(value, fontSize);
+      // The size declared in the template (DA ≠ 0) is the largest one allowed for the field,
+      // otherwise MAX_FONT_SIZE is. The text is only shrunk when it does not fit.
+      const widthPerPoint = measureWidthPerPoint(value);
+      const maxFontSize = pos.daFontSize > 0 ? pos.daFontSize : MAX_FONT_SIZE;
+      const fontSize = fitFontSize(widthPerPoint, lineHeightPerPoint, pos.width, pos.height, maxFontSize);
+      // Width of the text at that size, needed for horizontal alignment
+      const textWidth = widthPerPoint * fontSize;
       // Calcule x selon l'alignement du champ (gauche / centré / droite)
       const x = computeX(pos, textWidth);
       // Calcule y pour centrer verticalement le texte dans le champ
@@ -148,25 +155,39 @@ function parseAlignFromQ(field) {
   return ALIGN_LEFT;
 }
 
-// Calcule la plus grande taille de police qui rentre dans les dimensions du champ
-function autoFontSize(text, fieldWidth, fieldHeight, font) {
-  const PADDING = 4;
-  // Descend depuis 24pt jusqu'à 6pt par pas de 0.5
-  for (let size = 24; size >= 6; size -= 0.5) {
-    const textWidth = font.widthOfTextAtSize(text, size);
-    // heightAtSize() sans option retourne ascendants + descendants (hauteur totale de la ligne)
-    const textHeight = font.heightAtSize(size);
-    // Vérifie que le texte rentre en largeur ET en hauteur dans le champ (avec padding)
-    if (textWidth <= fieldWidth - PADDING && textHeight <= fieldHeight - PADDING) return size;
-  }
-  return 6;
+const MIN_FONT_SIZE = 6;
+const MAX_FONT_SIZE = 24;
+const FONT_SIZE_STEP = 0.5;
+const FIELD_PADDING = 4;
+
+// Returns a function giving the width of a text for a font size of 1 pt, remembering the texts
+// already measured. Width is proportional to the font size, so this is enough for any size.
+function createWidthPerPointMeasurer(font) {
+  const widthPerPointByText = new Map();
+  return (text) => {
+    if (!widthPerPointByText.has(text)) widthPerPointByText.set(text, font.widthOfTextAtSize(text, 1));
+    return widthPerPointByText.get(text);
+  };
+}
+
+// Largest font size, by steps of FONT_SIZE_STEP and never above maxFontSize, at which the text
+// fits the field in width and in height (with padding). Never below MIN_FONT_SIZE.
+function fitFontSize(widthPerPoint, lineHeightPerPoint, fieldWidth, fieldHeight, maxFontSize) {
+  const largestFittingSize = Math.min(
+    maxFontSize,
+    (fieldWidth - FIELD_PADDING) / widthPerPoint,
+    (fieldHeight - FIELD_PADDING) / lineHeightPerPoint,
+  );
+  const steppedSize = Math.floor(largestFittingSize / FONT_SIZE_STEP) * FONT_SIZE_STEP;
+  return Math.max(MIN_FONT_SIZE, steppedSize);
 }
 
 // Lit la taille de police depuis la Default Appearance string (DA) du champ
 // La DA est une chaîne PDF du type "/FontName 12 Tf 0 g" (nom police, taille, opérateur, couleur)
 function parseFontSizeFromDA(field) {
   try {
-    const da = field.acroField.DA?.();
+    // getDefaultAppearance() gives the DA entry as text, where DA() gives a PDFString object
+    const da = field.acroField.getDefaultAppearance();
     if (typeof da === 'string') {
       // Extrait le nombre qui précède "Tf" (ex: "12 Tf" → 12, "0 Tf" → 0 pour auto-size)
       const match = da.match(/(\d+(?:\.\d+)?)\s+Tf/);
