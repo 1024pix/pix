@@ -70,6 +70,7 @@ export default class Organization extends Model {
       'LEARNER_IMPORT',
       'COVER_RATE',
       'ATTESTATIONS_MANAGEMENT',
+      'CREDITS_MANAGEMENT',
     );
   }
 

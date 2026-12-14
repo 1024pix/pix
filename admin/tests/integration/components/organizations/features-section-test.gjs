@@ -577,7 +577,7 @@ module('Integration | Component | organizations/features-section', function (hoo
       this.owner.register('service:access-control', AccessControlStub);
     });
 
-    test('it shows a disabled checked checkbox when feature is active', async function (assert) {
+    test('it shows checked checkbox when feature is active', async function (assert) {
       // given
       const onSubmit = onSubmitStub;
       const organization = EmberObject.create({
@@ -594,10 +594,10 @@ module('Integration | Component | organizations/features-section', function (hoo
         t('components.organizations.information-section-view.features.CREDITS_MANAGEMENT'),
       );
       assert.true(checkbox.checked);
-      assert.true(checkbox.disabled);
+      assert.false(checkbox.disabled);
     });
 
-    test('it shows a disabled unchecked checkbox when feature is inactive', async function (assert) {
+    test('it shows unchecked checkbox when feature is inactive', async function (assert) {
       // given
       const onSubmit = onSubmitStub;
       const organization = EmberObject.create({
@@ -614,7 +614,7 @@ module('Integration | Component | organizations/features-section', function (hoo
         t('components.organizations.information-section-view.features.CREDITS_MANAGEMENT'),
       );
       assert.false(checkbox.checked);
-      assert.true(checkbox.disabled);
+      assert.false(checkbox.disabled);
     });
   });
 
