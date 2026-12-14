@@ -31,6 +31,7 @@ test.describe('Happy paths on all certifications, 32 wrong answers', () => {
         enrollCandidateAndPassExam,
         pixAdminRoleCertifPage,
         getCertifiableUserData,
+        waitForSessionPublicationJobToBeCompleted,
         waitForScoringJobToBeCompleted,
         snapshotHandler,
         testRef,
@@ -136,6 +137,7 @@ test.describe('Happy paths on all certifications, 32 wrong answers', () => {
         await test.step('Publish session', async () => {
           const sessionsMainPage = await adminHomepage.goToCertificationSessionsTab();
           await sessionsMainPage.publishSession(sessionNumber);
+          await waitForSessionPublicationJobToBeCompleted(sessionNumber);
         });
 
         await test.step('User checks their certification result', async () => {

@@ -28,6 +28,7 @@ test(
     enrollCandidateAndPassExam,
     pixAdminRoleCertifPage,
     getCertifiableUserData,
+    waitForSessionPublicationJobToBeCompleted,
     snapshotHandler,
     testRef,
     snapshotPath,
@@ -117,6 +118,7 @@ test(
     await test.step('Publish session', async () => {
       const sessionsMainPage = await adminHomepage.goToCertificationSessionsTab();
       await sessionsMainPage.publishSession(sessionNumber);
+      await waitForSessionPublicationJobToBeCompleted(sessionNumber);
     });
 
     await test.step('User checks their certification result', async () => {
