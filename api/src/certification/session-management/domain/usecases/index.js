@@ -34,7 +34,6 @@ import * as certificationRepository from '../../infrastructure/repositories/cert
 import * as competenceMarkRepository from '../../infrastructure/repositories/competence-mark-repository.js';
 import * as complementaryCertificationCourseRepository from '../../infrastructure/repositories/complementary-certification-course-repository.ts';
 import * as courseAssessmentResultRepository from '../../infrastructure/repositories/course-assessment-result-repository.js';
-import * as cpfExportRepository from '../../infrastructure/repositories/cpf-export-repository.js';
 import * as finalizedSessionRepository from '../../infrastructure/repositories/finalized-session-repository.js';
 import * as invigilatorAccessRepository from '../../infrastructure/repositories/invigilator-access-repository.js';
 import * as juryCertificationRepository from '../../infrastructure/repositories/jury-certification-repository.js';
@@ -48,7 +47,6 @@ import * as sessionManagementRepository from '../../infrastructure/repositories/
 import * as sessionRepository from '../../infrastructure/repositories/session-repository.js';
 import * as sessionSummaryRepository from '../../infrastructure/repositories/session-summary-repository.js';
 import * as v3CertificationCourseDetailsForAdministrationRepository from '../../infrastructure/repositories/v3-certification-course-details-for-administration-repository.js';
-import { cpfExportsStorage } from '../../infrastructure/storage/cpf-exports-storage.js';
 import { mailService } from '../services/mail-service.js';
 import { abortCertificationCourse } from './abort-certification-course.js';
 import { assignCertificationOfficerToJurySession } from './assign-certification-officer-to-jury-session.js';
@@ -66,7 +64,6 @@ import { findFinalizedSessionsToPublish } from './find-finalized-sessions-to-pub
 import { findFinalizedSessionsWithRequiredAction } from './find-finalized-sessions-with-required-action.js';
 import { findPaginatedFilteredCertificationCenterSessionSummaries } from './find-paginated-filtered-certification-center-session-summaries.js';
 import { getCertificationDetails } from './get-certification-details.js';
-import { getPreSignedUrls } from './get-cpf-presigned-urls.js';
 import { getInvigilatorKitSessionInfo } from './get-invigilator-kit-session-info.js';
 import { getJuryCertification } from './get-jury-certification.js';
 import { getJurySession } from './get-jury-session.js';
@@ -93,7 +90,6 @@ import { unrejectCertificationCourse } from './unreject-certification-course.js'
 import { updateEduV3ExternalJuryResult } from './update-edu-v3-external-jury-result.js';
 import { updateJuryComment } from './update-jury-comment.js';
 import { updateSession } from './update-session.ts';
-import { uploadCpfFiles } from './upload-cpf-files.js';
 import { validateLiveAlert } from './validate-live-alert.js';
 
 /**
@@ -121,7 +117,6 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {import('../../../enrolment/infrastructure/repositories/certification-cpf-city-repository.js').CertificationCpfCityRepository} CertificationCpfCityRepository
  * @typedef {import('../../../enrolment/infrastructure/repositories/certification-cpf-country-repository.js').CertificationCpfCountryRepository} CertificationCpfCountryRepository
  * @typedef {import('../../infrastructure/repositories/certification-candidate-repository.js').CertificationCandidateRepository} CertificationCandidateRepository
- * @typedef {import('../../infrastructure/storage/cpf-exports-storage.js').cpfExportsStorage} CpfExportsStorage
  * @typedef {import('../../../../shared/domain/services/placement-profile-service.js')} PlacementProfileService
  * @typedef {import('../../../shared/domain/services/certification-cpf-service.js')} CertificationCpfService
  * @typedef {import('../../infrastructure/repositories/certification-companion-alert-repository.js').CertificationCompanionAlertRepository} CertificationCompanionAlertRepository
@@ -157,10 +152,8 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {certificationReportRepository} CertificationReportRepository
  * @typedef {certificationCpfCountryRepository} CertificationCpfCountryRepository
  * @typedef {certificationCpfCityRepository} CertificationCpfCityRepository
- * @typedef {cpfExportsStorage} CpfExportsStorage
  * @typedef {placementProfileService} PlacementProfileService
  * @typedef {certificationCpfService} CertificationCpfService
- * @typedef {cpfExportRepository} CpfExportRepository
  * @typedef {certificationCandidateRepository} CertificationCandidateRepository
  * @typedef {certificationCompanionAlertRepository} CertificationCompanionAlertRepository
  * @typedef {userRepository} UserRepository
@@ -213,10 +206,8 @@ const dependencies = {
   candidateIdentityRepository,
   certificationEvaluationRepository,
   courseAssessmentResultRepository,
-  cpfExportsStorage,
   competenceRepository,
   v3CertificationCourseDetailsForAdministrationRepository,
-  cpfExportRepository,
   placementProfileService,
   finalizedSessionRepository,
   certificationCpfService,
@@ -256,7 +247,6 @@ const usecasesWithoutInjectedDependencies = {
   findFinalizedSessionsWithRequiredAction,
   findPaginatedFilteredCertificationCenterSessionSummaries,
   getCertificationDetails,
-  getPreSignedUrls,
   getInvigilatorKitSessionInfo,
   getJuryCertification,
   getJurySession,
@@ -280,7 +270,6 @@ const usecasesWithoutInjectedDependencies = {
   unrejectCertificationCourse,
   updateJuryComment,
   updateSession,
-  uploadCpfFiles,
   validateLiveAlert,
   updateEduV3ExternalJuryResult,
 };

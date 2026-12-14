@@ -1,21 +1,23 @@
-import { config } from '../../../../../config/config.js';
 import { JobTeam } from '../../../../../src/shared/application/jobs/job-controller.js';
 import { JobScheduleController } from '../../../../../src/shared/application/jobs/job-schedule-controller.js';
 
-const { cpf } = config;
+export const testToggleableScheduleJobSettings = {
+  cron: undefined,
+  isEnabled: false,
+};
 
-export class TestCpfExportSenderJobController extends JobScheduleController {
+export class TestToggleableScheduleJobController extends JobScheduleController {
   constructor() {
-    super('Test.CpfExportSenderJob', {
+    super('Test.ToggleableScheduleJob', {
       description: 'Test scheduled job, toggled by configuration.',
       team: JobTeam.STAFF,
       isIdempotent: true,
-      jobCron: cpf.sendEmailJob.cron,
+      jobCron: testToggleableScheduleJobSettings.cron,
     });
   }
 
   get isJobEnabled() {
-    return cpf.exportSenderJobEnabled;
+    return testToggleableScheduleJobSettings.isEnabled;
   }
 
   async handle() {
