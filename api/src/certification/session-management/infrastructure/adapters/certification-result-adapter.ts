@@ -1,4 +1,5 @@
 import * as certificationResultApi from '../../../results/application/api/certification-result-api.ts';
+import type { CandidateIdentity } from '../../domain/models/CandidateIdentity.ts';
 
 type CertificationResultApi = typeof certificationResultApi;
 
@@ -76,5 +77,38 @@ export async function updateEduV2ExternalJuryResult({
     certificationCourseId,
     v2EduVoletExterneBadgeId,
     v2EduVoletExterneAcquired,
+  });
+}
+
+export async function updateCommentByJury({
+  certificationCourseId,
+  commentByJury,
+  dependencies = { certificationResultApi },
+}: {
+  certificationCourseId: number;
+  commentByJury: string | null;
+  dependencies?: { certificationResultApi: Pick<CertificationResultApi, 'updateCommentByJury'> };
+}): Promise<void> {
+  await dependencies.certificationResultApi.updateCommentByJury({ certificationCourseId, commentByJury });
+}
+
+export async function updateCertificationResultIdentity({
+  candidateIdentity,
+  dependencies = { certificationResultApi },
+}: {
+  candidateIdentity: CandidateIdentity;
+  dependencies?: { certificationResultApi: Pick<CertificationResultApi, 'updateIdentity'> };
+}): Promise<void> {
+  await dependencies.certificationResultApi.updateIdentity({
+    certificationCourseId: candidateIdentity.certificationCourseId,
+    identity: {
+      firstName: candidateIdentity.firstName ?? null,
+      lastName: candidateIdentity.lastName ?? null,
+      birthdate: candidateIdentity.birthdate ?? null,
+      birthplace: candidateIdentity.birthplace,
+      birthCountry: candidateIdentity.birthCountry,
+      birthPostalCode: candidateIdentity.birthPostalCode,
+      birthINSEECode: candidateIdentity.birthINSEECode,
+    },
   });
 }
