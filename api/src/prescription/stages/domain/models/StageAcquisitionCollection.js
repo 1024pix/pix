@@ -14,6 +14,7 @@ class StageAcquisitionCollection {
    * @param {StageAcquisition[]} stageAcquisitions
    */
   constructor(availableStages, stageAcquisitions) {
+    // TODO: the sorting rule is duplicated in StageCollection. We could probably instantiate a StageCollection here
     this.#totalNumberOfStages = availableStages.length;
     this.#acquiredStages = availableStages
       .toSorted(this.#sortByLevelOrThreshold)
