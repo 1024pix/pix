@@ -7,6 +7,7 @@ import type {
 } from '../../../../../../src/certification/session-management/domain/models/CandidateIdentity.ts';
 import { correctCandidateIdentityInCertificationCourse } from '../../../../../../src/certification/session-management/domain/usecases/correct-candidate-identity-in-certification-course.ts';
 import { CpfBirthInformationValidation } from '../../../../../../src/certification/shared/domain/services/certification-cpf-service.js';
+import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
 import {
   CertificationCandidatesError,
   EntityValidationError,
@@ -40,22 +41,28 @@ describe('Certification | Session-management | Unit | Domain | UseCases | correc
   };
   let candidateIdentityRepository: { get: sinon.SinonStub; save: sinon.SinonStub };
   let certificationCpfService: { getBirthInformation: sinon.SinonStub };
+  let certificationResultAdapter: { updateCertificationResultIdentity: sinon.SinonStub };
   let dependencies: {
     candidateIdentityRepository: typeof candidateIdentityRepository;
     certificationCpfService: typeof certificationCpfService;
     certificationCpfCountryRepository: typeof certificationCpfCountryRepository;
     certificationCpfCityRepository: typeof certificationCpfCityRepository;
+    certificationResultAdapter: typeof certificationResultAdapter;
   };
+  let transactionStub: sinon.SinonStub;
 
   beforeEach(function () {
     candidateIdentityRepository = { get: sinon.stub(), save: sinon.stub() };
     certificationCpfService = { getBirthInformation: sinon.stub() };
+    certificationResultAdapter = { updateCertificationResultIdentity: sinon.stub().resolves() };
     dependencies = {
       candidateIdentityRepository,
       certificationCpfService,
       certificationCpfCountryRepository,
       certificationCpfCityRepository,
+      certificationResultAdapter,
     };
+    transactionStub = sinon.stub(DomainTransaction, 'execute').callsFake((callback: () => unknown) => callback());
   });
 
   function stubBirthInformation(cpfBirthInformationValidation: CpfBirthInformationValidation) {
@@ -82,7 +89,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | correc
     stubBirthInformation(cpfBirthInformationValidation);
   }
 
-  it('should correct the candidate identity, save it and return it', async function () {
+  it('should correct the candidate identity, save it, report it to the certification result and return it', async function () {
     // given
     candidateIdentityRepository.get.withArgs({ certificationCourseId }).resolves(
       buildCandidateIdentity({
@@ -117,6 +124,10 @@ describe('Certification | Session-management | Unit | Domain | UseCases | correc
     expect(candidateIdentityRepository.save).to.have.been.calledOnceWithExactly({
       candidateIdentity: expectedCandidateIdentity,
     });
+    expect(certificationResultAdapter.updateCertificationResultIdentity).to.have.been.calledOnceWithExactly({
+      candidateIdentity: expectedCandidateIdentity,
+    });
+    sinon.assert.calledOnce(transactionStub);
     expect(result).to.deep.equal(expectedCandidateIdentity);
   });
 
@@ -132,6 +143,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | correc
       // then
       expect(error).to.be.instanceOf(NotFoundError);
       expect(candidateIdentityRepository.save).to.have.callCount(0);
+      expect(certificationResultAdapter.updateCertificationResultIdentity).to.have.callCount(0);
     });
   });
 
@@ -152,6 +164,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | correc
       // then
       expect(error).to.be.instanceOf(EntityValidationError);
       expect(candidateIdentityRepository.save).to.have.callCount(0);
+      expect(certificationResultAdapter.updateCertificationResultIdentity).to.have.callCount(0);
     });
   });
 
@@ -172,6 +185,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | correc
       expect((error as CertificationCandidatesError).message).to.equal('Failure message');
       expect(candidateIdentityRepository.get).to.have.callCount(0);
       expect(candidateIdentityRepository.save).to.have.callCount(0);
+      expect(certificationResultAdapter.updateCertificationResultIdentity).to.have.callCount(0);
     });
   });
 });

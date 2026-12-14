@@ -3,6 +3,7 @@ import sinon from 'sinon';
 
 import { saveJuryComplementaryCertificationCourseResult } from '../../../../../../src/certification/session-management/domain/usecases/save-jury-complementary-certification-course-result.js';
 import { ComplementaryCertificationCourseResult } from '../../../../../../src/certification/shared/domain/models/ComplementaryCertificationCourseResult.js';
+import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
 import { InvalidJuryLevelError, NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
@@ -29,6 +30,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | save-j
       certificationResultAdapter = {
         updateEduV2ExternalJuryResult: sinon.stub().resolves(),
       };
+      sinon.stub(DomainTransaction, 'execute').callsFake((callback) => callback());
     });
 
     context('when no ComplementaryCertificationCourseResult from PIX source is found', function () {
@@ -114,6 +116,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | save-j
               v2EduVoletExterneBadgeId: null,
               v2EduVoletExterneAcquired: null,
             });
+            expect(DomainTransaction.execute).to.have.been.calledOnce;
           });
         });
 
@@ -156,6 +159,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | save-j
             v2EduVoletExterneBadgeId: 99,
             v2EduVoletExterneAcquired: true,
           });
+          expect(DomainTransaction.execute).to.have.been.calledOnce;
         });
       });
     });

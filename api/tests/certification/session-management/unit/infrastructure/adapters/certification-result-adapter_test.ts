@@ -1,8 +1,19 @@
 import type { SinonStub } from 'sinon';
 import sinon from 'sinon';
 
+import type {
+  CandidateIdentity,
+  CandidateIdentityProps,
+} from '../../../../../../src/certification/session-management/domain/models/CandidateIdentity.ts';
 import * as certificationResultAdapter from '../../../../../../src/certification/session-management/infrastructure/adapters/certification-result-adapter.ts';
 import { PIX_PLUS_EDU_EXTERNAL_LEVELS } from '../../../../../../src/certification/shared/domain/constants/mesh-configuration.js';
+import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
+
+const certificationDomainBuilder = domainBuilder.certification as {
+  sessionManagement: {
+    buildCandidateIdentity: (data?: Partial<CandidateIdentityProps>) => CandidateIdentity;
+  };
+};
 
 describe('Certification | SessionManagement | Unit | Adapter | certification result', function () {
   let certificationResultApi: {
@@ -24,6 +35,11 @@ describe('Certification | SessionManagement | Unit | Adapter | certification res
       ],
       Promise<void>
     >;
+    updateCommentByJury: SinonStub<[{ certificationCourseId: number; commentByJury: string | null }], Promise<void>>;
+    updateIdentity: SinonStub<
+      [{ certificationCourseId: number; identity: Record<string, string | null> }],
+      Promise<void>
+    >;
   };
   let dependencies: { certificationResultApi: typeof certificationResultApi };
 
@@ -35,6 +51,8 @@ describe('Certification | SessionManagement | Unit | Adapter | certification res
       deleteForSession: sinon.stub(),
       updateEduV3ExternalJuryResult: sinon.stub(),
       updateEduV2ExternalJuryResult: sinon.stub(),
+      updateCommentByJury: sinon.stub(),
+      updateIdentity: sinon.stub(),
     };
     certificationResultApi.buildForSession.resolves();
     certificationResultApi.buildPendingForSession.resolves();
@@ -42,6 +60,8 @@ describe('Certification | SessionManagement | Unit | Adapter | certification res
     certificationResultApi.deleteForSession.resolves();
     certificationResultApi.updateEduV3ExternalJuryResult.resolves();
     certificationResultApi.updateEduV2ExternalJuryResult.resolves();
+    certificationResultApi.updateCommentByJury.resolves();
+    certificationResultApi.updateIdentity.resolves();
     dependencies = {
       certificationResultApi,
     };
@@ -127,6 +147,57 @@ describe('Certification | SessionManagement | Unit | Adapter | certification res
         certificationCourseId: 123,
         v2EduVoletExterneBadgeId: 456,
         v2EduVoletExterneAcquired: true,
+      });
+    });
+  });
+
+  context('#updateCommentByJury', function () {
+    it('updates the jury comment by passing the certification course id and the comment', async function () {
+      // when
+      await certificationResultAdapter.updateCommentByJury({
+        certificationCourseId: 123,
+        commentByJury: 'Nouveau commentaire',
+        dependencies,
+      });
+
+      // then
+      sinon.assert.calledOnceWithExactly(certificationResultApi.updateCommentByJury, {
+        certificationCourseId: 123,
+        commentByJury: 'Nouveau commentaire',
+      });
+    });
+  });
+
+  context('#updateCertificationResultIdentity', function () {
+    it('updates the identity by passing the certification course id and the identity without the sex', async function () {
+      // given
+      const candidateIdentity = certificationDomainBuilder.sessionManagement.buildCandidateIdentity({
+        certificationCourseId: 123,
+        firstName: 'Maurice',
+        lastName: 'Dupont',
+        birthdate: '2000-01-01',
+        sex: 'F',
+        birthplace: 'PARIS 15',
+        birthCountry: 'FRANCE',
+        birthPostalCode: '75015',
+        birthINSEECode: null,
+      });
+
+      // when
+      await certificationResultAdapter.updateCertificationResultIdentity({ candidateIdentity, dependencies });
+
+      // then
+      sinon.assert.calledOnceWithExactly(certificationResultApi.updateIdentity, {
+        certificationCourseId: 123,
+        identity: {
+          firstName: 'Maurice',
+          lastName: 'Dupont',
+          birthdate: '2000-01-01',
+          birthplace: 'PARIS 15',
+          birthCountry: 'FRANCE',
+          birthPostalCode: '75015',
+          birthINSEECode: null,
+        },
       });
     });
   });

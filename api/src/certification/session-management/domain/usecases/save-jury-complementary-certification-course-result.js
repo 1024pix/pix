@@ -1,3 +1,4 @@
+import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { InvalidJuryLevelError, NotFoundError } from '../../../../shared/domain/errors.js';
 import { ComplementaryCertificationCourseResult } from '../../../shared/domain/models/ComplementaryCertificationCourseResult.js';
 
@@ -20,15 +21,18 @@ export async function saveJuryComplementaryCertificationCourseResult({
   }
 
   if (juryLevel === ComplementaryCertificationCourseResult.juryOptions.UNSET) {
-    await complementaryCertificationCourseResultRepository.removeExternalJuryResult({
+    const certificationCourseId = await complementaryCertificationCourseRepository.getCertificationCourseId({
       complementaryCertificationCourseId,
     });
-    await updateCertificationResult({
-      complementaryCertificationCourseId,
-      v2EduVoletExterneBadgeId: null,
-      v2EduVoletExterneAcquired: null,
-      complementaryCertificationCourseRepository,
-      certificationResultAdapter,
+    await DomainTransaction.execute(async () => {
+      await complementaryCertificationCourseResultRepository.removeExternalJuryResult({
+        complementaryCertificationCourseId,
+      });
+      await certificationResultAdapter.updateEduV2ExternalJuryResult({
+        certificationCourseId,
+        v2EduVoletExterneBadgeId: null,
+        v2EduVoletExterneAcquired: null,
+      });
     });
     return;
   }
@@ -48,30 +52,16 @@ export async function saveJuryComplementaryCertificationCourseResult({
     complementaryCertificationBadgeId,
     complementaryCertificationCourseId,
   });
-
-  await complementaryCertificationCourseResultRepository.save(externalComplementaryCertificationCourseResult);
-  await updateCertificationResult({
-    complementaryCertificationCourseId,
-    v2EduVoletExterneBadgeId: externalComplementaryCertificationCourseResult.complementaryCertificationBadgeId,
-    v2EduVoletExterneAcquired: externalComplementaryCertificationCourseResult.acquired,
-    complementaryCertificationCourseRepository,
-    certificationResultAdapter,
-  });
-}
-
-async function updateCertificationResult({
-  complementaryCertificationCourseId,
-  v2EduVoletExterneBadgeId,
-  v2EduVoletExterneAcquired,
-  complementaryCertificationCourseRepository,
-  certificationResultAdapter,
-}) {
   const certificationCourseId = await complementaryCertificationCourseRepository.getCertificationCourseId({
     complementaryCertificationCourseId,
   });
-  await certificationResultAdapter.updateEduV2ExternalJuryResult({
-    certificationCourseId,
-    v2EduVoletExterneBadgeId,
-    v2EduVoletExterneAcquired,
+
+  await DomainTransaction.execute(async () => {
+    await complementaryCertificationCourseResultRepository.save(externalComplementaryCertificationCourseResult);
+    await certificationResultAdapter.updateEduV2ExternalJuryResult({
+      certificationCourseId,
+      v2EduVoletExterneBadgeId: externalComplementaryCertificationCourseResult.complementaryCertificationBadgeId,
+      v2EduVoletExterneAcquired: externalComplementaryCertificationCourseResult.acquired,
+    });
   });
 }

@@ -8,7 +8,7 @@ import { CERTIFICATION_RESULT_STATUSES } from '../../domain/constants.ts';
 import type { Results } from '../../domain/models/NewCertificationResult.schema.ts';
 import { CertificationResult, type UserCertificationResult } from '../../domain/models/NewCertificationResult.ts';
 import type { PendingCertificationResult } from '../../domain/models/PendingCertificationResult.ts';
-import type { AccessModality, CertificationResultStatus } from '../../domain/types.ts';
+import type { AccessModality, CertificationResultIdentity, CertificationResultStatus } from '../../domain/types.ts';
 
 // Each Results variant only has its own fields, so TS refuses e.g. `results.pixScore`
 // on the union. The table stores them all flat: missing fields are left out (NULL).
@@ -248,6 +248,49 @@ export async function updateEduV2ExternalJuryResult({
   await knexConn('certification_results')
     .where('certification_results.id', certificationResultId)
     .update({ v2EduVoletExterneBadgeId, v2EduVoletExterneAcquired, updatedAt: knexConn.fn.now() });
+}
+
+export async function updateCommentByJuryByCertificationCourseId({
+  certificationCourseId,
+  commentByJury,
+}: {
+  certificationCourseId: number;
+  commentByJury: string | null;
+}): Promise<void> {
+  const knexConn = DomainTransaction.getConnection();
+
+  await knexConn('certification_results')
+    .whereIn(
+      'certification_results.id',
+      knexConn('user_certification_results').select('certificationResultId').where({ certificationCourseId }),
+    )
+    .update({ commentByJury, updatedAt: knexConn.fn.now() });
+}
+
+export async function updateIdentityByCertificationCourseId({
+  certificationCourseId,
+  identity,
+}: {
+  certificationCourseId: number;
+  identity: CertificationResultIdentity;
+}): Promise<void> {
+  const knexConn = DomainTransaction.getConnection();
+
+  await knexConn('certification_results')
+    .whereIn(
+      'certification_results.id',
+      knexConn('user_certification_results').select('certificationResultId').where({ certificationCourseId }),
+    )
+    .update({
+      firstName: identity.firstName,
+      lastName: identity.lastName,
+      birthdate: identity.birthdate,
+      birthplace: identity.birthplace,
+      birthCountry: identity.birthCountry,
+      birthPostalCode: identity.birthPostalCode,
+      birthINSEECode: identity.birthINSEECode,
+      updatedAt: knexConn.fn.now(),
+    });
 }
 
 export async function detachUser(userId: number): Promise<void> {

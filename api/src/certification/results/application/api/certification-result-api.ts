@@ -8,6 +8,16 @@ import { usecases } from '../../domain/usecases/index.js';
 import * as certificationResultSourceDataRepository from '../../infrastructure/repositories/certification-result-source-data-repository.ts';
 import * as newCertificationResultRepository from '../../infrastructure/repositories/new-certification-result-repository.ts';
 
+export type UpdateIdentityDTO = {
+  firstName: string | null;
+  lastName: string | null;
+  birthdate: string | null;
+  birthplace: string | null;
+  birthCountry: string | null;
+  birthPostalCode: string | null;
+  birthINSEECode: string | null;
+};
+
 type CertificationResultSourceDataRepository = typeof certificationResultSourceDataRepository;
 type NewCertificationResultRepository = typeof newCertificationResultRepository;
 
@@ -132,7 +142,39 @@ export async function updateEduV3ExternalJuryResult({
   certificationCourseId: number;
   v3EduExternalJuryResult: string | null;
 }): Promise<void> {
-  return usecases.updateEduV3ExternalJuryResult({ certificationCourseId, v3EduExternalJuryResult });
+  await usecases.updateEduV3ExternalJuryResult({ certificationCourseId, v3EduExternalJuryResult });
+}
+
+export async function updateCommentByJury({
+  certificationCourseId,
+  commentByJury,
+  dependencies = { featureToggles },
+}: {
+  certificationCourseId: number;
+  commentByJury: string | null;
+  dependencies?: { featureToggles: { get: (name: string) => Promise<boolean> } };
+}): Promise<void> {
+  const writeNewCertificationResults = await dependencies.featureToggles.get('writeNewCertificationResults');
+  if (!writeNewCertificationResults) {
+    return;
+  }
+  await usecases.updateCommentByJury({ certificationCourseId, commentByJury });
+}
+
+export async function updateIdentity({
+  certificationCourseId,
+  identity,
+  dependencies = { featureToggles },
+}: {
+  certificationCourseId: number;
+  identity: UpdateIdentityDTO;
+  dependencies?: { featureToggles: { get: (name: string) => Promise<boolean> } };
+}): Promise<void> {
+  const writeNewCertificationResults = await dependencies.featureToggles.get('writeNewCertificationResults');
+  if (!writeNewCertificationResults) {
+    return;
+  }
+  await usecases.updateCertificationResultIdentity({ certificationCourseId, identity });
 }
 
 export async function updateEduV2ExternalJuryResult({
@@ -144,7 +186,7 @@ export async function updateEduV2ExternalJuryResult({
   v2EduVoletExterneBadgeId: number | null;
   v2EduVoletExterneAcquired: boolean | null;
 }): Promise<void> {
-  return usecases.updateEduV2ExternalJuryResult({
+  await usecases.updateEduV2ExternalJuryResult({
     certificationCourseId,
     v2EduVoletExterneBadgeId,
     v2EduVoletExterneAcquired,

@@ -4,6 +4,7 @@ import { PIX_PLUS_EDU_EXTERNAL_LEVELS } from '../../../../../src/certification/s
 import { AlgorithmEngineVersion } from '../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { Assessment } from '../../../../../src/shared/domain/models/Assessment.js';
+import { featureToggles } from '../../../../../src/shared/infrastructure/feature-toggles/index.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 import { getServer } from '../../../../tooling/server/shared-server.js';
@@ -37,9 +38,11 @@ describe('Certification | Session Management | Acceptance | Application | Routes
     context('when the user does have role super admin', function () {
       let options;
       let certificationCourseId;
+      let certificationResultId;
       let server;
 
       beforeEach(async function () {
+        await featureToggles.set('writeNewCertificationResults', true);
         server = await getServer();
         const superAdmin = databaseBuilder.factory.buildUser.withRoleSuperAdmin();
 
@@ -80,6 +83,21 @@ describe('Certification | Session Management | Acceptance | Application | Routes
           versionId,
         });
         certificationCourseId = certificationCourse.id;
+        certificationResultId = databaseBuilder.factory.buildCertificationResult({
+          firstName: 'Goku',
+          lastName: 'Son',
+          birthdate: '1984-04-16',
+          birthplace: 'Mont Paozu',
+          birthCountry: 'JAPON',
+          birthPostalCode: null,
+          birthINSEECode: '99217',
+        }).id;
+        databaseBuilder.factory.buildUserCertificationResult({
+          certificationResultId,
+          userId: certificationCourse.userId,
+          sessionId: certificationCourse.sessionId,
+          certificationCourseId,
+        });
 
         options = {
           headers: generateAuthenticatedUserRequestHeaders({ userId: superAdmin.id }),
@@ -106,7 +124,7 @@ describe('Certification | Session Management | Acceptance | Application | Routes
         return databaseBuilder.commit();
       });
 
-      it('should update the certification course', async function () {
+      it('should update the certification course and its certification result', async function () {
         // when
         const response = await server.inject(options);
 
@@ -127,6 +145,28 @@ describe('Certification | Session Management | Acceptance | Application | Routes
           .first();
         expect(version).to.equal(2);
         expect(verificationCode).to.equal('ABCD123');
+        const certificationResultIdentity = await knex
+          .select(
+            'firstName',
+            'lastName',
+            'birthdate',
+            'birthplace',
+            'birthCountry',
+            'birthPostalCode',
+            'birthINSEECode',
+          )
+          .from('certification_results')
+          .where({ id: certificationResultId })
+          .first();
+        expect(certificationResultIdentity).to.deep.equal({
+          firstName: 'Freezer',
+          lastName: 'The all mighty',
+          birthdate: '1989-10-24',
+          birthplace: 'CHATILLON EN MICHAILLE',
+          birthCountry: 'FRANCE',
+          birthPostalCode: null,
+          birthINSEECode: '01091',
+        });
       });
 
       context('when birthdate is not a date', function () {
@@ -380,11 +420,21 @@ describe('Certification | Session Management | Acceptance | Application | Routes
 
   describe('POST /api/admin/certification-courses/{certificationCourseId}/assessment-results', function () {
     let certificationCourseId;
+    let certificationResultId;
     let options;
     let server;
 
     beforeEach(async function () {
-      certificationCourseId = databaseBuilder.factory.buildCertificationCourse().id;
+      await featureToggles.set('writeNewCertificationResults', true);
+      const certificationCourse = databaseBuilder.factory.buildCertificationCourse();
+      certificationCourseId = certificationCourse.id;
+      certificationResultId = databaseBuilder.factory.buildCertificationResult({ commentByJury: null }).id;
+      databaseBuilder.factory.buildUserCertificationResult({
+        certificationResultId,
+        userId: certificationCourse.userId,
+        sessionId: certificationCourse.sessionId,
+        certificationCourseId,
+      });
       const assessmentId = databaseBuilder.factory.buildAssessment({
         id: 567,
         certificationCourseId: certificationCourseId,
@@ -429,7 +479,7 @@ describe('Certification | Session Management | Acceptance | Application | Routes
       expect(response.statusCode).to.equal(403);
     });
 
-    it('should save a new assessment result and one mark and return a 204', async function () {
+    it('should save a new assessment result and one mark, update the certification result and return a 204', async function () {
       // when
       const response = await server.inject(options);
 
@@ -438,6 +488,8 @@ describe('Certification | Session Management | Acceptance | Application | Routes
       expect(assessmentResults).to.have.lengthOf(2);
       const competenceMarks = await knex('competence-marks').where({ assessmentResultId: assessmentResults[0].id });
       expect(competenceMarks).to.have.lengthOf(1);
+      const { commentByJury } = await knex('certification_results').where({ id: certificationResultId }).first();
+      expect(commentByJury).to.equal('Parce que voilà');
       expect(response.statusCode).to.equal(204);
     });
   });

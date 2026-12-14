@@ -1,3 +1,5 @@
+import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
+
 export async function updateEduV3ExternalJuryResult({
   certificationCourseId,
   eduV3ExternalJuryResult,
@@ -7,8 +9,10 @@ export async function updateEduV3ExternalJuryResult({
   const juryCertification = await juryCertificationRepository.get({ certificationCourseId });
   juryCertification.updateEduV3ExternalJuryResult(eduV3ExternalJuryResult);
 
-  await juryCertificationRepository.update(juryCertification);
-  await certificationResultAdapter.updateEduV3ExternalJuryResult({ certificationCourseId, eduV3ExternalJuryResult });
+  return DomainTransaction.execute(async () => {
+    await juryCertificationRepository.update(juryCertification);
+    await certificationResultAdapter.updateEduV3ExternalJuryResult({ certificationCourseId, eduV3ExternalJuryResult });
 
-  return juryCertification;
+    return juryCertification;
+  });
 }
