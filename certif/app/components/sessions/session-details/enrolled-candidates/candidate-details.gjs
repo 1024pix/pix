@@ -48,10 +48,6 @@ const FIELDS = [
     value: 'resultRecipientEmail',
   },
   {
-    label: 'forms.certification-labels.email-convocation',
-    value: 'email',
-  },
-  {
     label: 'forms.certification-labels.local-id',
     value: 'externalId',
   },

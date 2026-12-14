@@ -42,7 +42,6 @@ export default class CandidateForm extends Component {
     birthPostalCode: this.args.candidate?.birthPostalCode || null,
     birthInseeCode: this.args.candidate?.birthInseeCode || null,
     sex: this.args.candidate?.sex || 'F',
-    email: this.args.candidate?.email || null,
     externalId: this.args.candidate?.externalId || null,
     resultRecipientEmail: this.args.candidate?.resultRecipientEmail || null,
     extraTimePercentage: this.args.candidate?.extraTimePercentage
@@ -478,17 +477,6 @@ export default class CandidateForm extends Component {
           @subLabel={{t 'pages.sessions.detail.candidates.add-form.info-panel' htmlSafe=true}}
         >
           <:label>{{t 'common.forms.certification-labels.email-results'}}</:label>
-        </PixInput>
-
-        <PixInput
-          @id='email'
-          {{on 'input' (fn this.updateFieldFromEvent 'email')}}
-          type='email'
-          @value={{this.candidateData.email}}
-          autocomplete='nope'
-          @subLabel={{t 'pages.sessions.detail.candidates.add-form.email-convocation-info' htmlSafe=true}}
-        >
-          <:label>{{t 'common.forms.certification-labels.email-convocation'}}</:label>
         </PixInput>
       </fieldset>
 

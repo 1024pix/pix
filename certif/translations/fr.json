@@ -53,7 +53,6 @@
         "CANDIDATE_BIRTH_POSTAL_CODE_CITY_NOT_VALID": "Le code postal \"{birthPostalCode}\" ne correspond pas à la ville \"{birthCity}\"",
         "CANDIDATE_BIRTH_POSTAL_CODE_NOT_FOUND": "Le code postal \"{birthPostalCode}\" est invalide",
         "CANDIDATE_BIRTH_POSTAL_CODE_REQUIRED": "Le champ \"Code postal\" est obligatoire",
-        "CANDIDATE_EMAIL_NOT_VALID": "L'e-mail de convocation \"{value}\" est invalide",
         "CANDIDATE_EXTERNAL_ID_MUST_BE_A_STRING": "Le champ \"Identifiant externe\" est invalide",
         "CANDIDATE_EXTRA_TIME_OUT_OF_RANGE": "Le champ \"Temps majoré\" est invalide (exemple de format accepté: 30%)",
         "CANDIDATE_FIRST_NAME_MUST_BE_A_STRING": "Le champ \"Prénom\" est invalide",
@@ -118,7 +117,6 @@
           "ongoing": "En cours",
           "start": "Début"
         },
-        "email-convocation": "E-mail de convocation",
         "email-results": "E-mail du prescripteur (enseignant, formateur), pour la réception des résultats",
         "extratime": "Temps majoré",
         "extratime-percentage": "Temps majoré (%)",
@@ -656,7 +654,6 @@
               "back": "Retour à la liste des candidats",
               "enrol-the-candidate": "Inscrire le candidat"
             },
-            "email-convocation-info": "⚠️ L'envoi automatique de convocation par Pix n'est pas encore disponible.<br/>Le centre de certification se charge de convoquer les candidats.",
             "info-panel": "ℹ️ Les candidats verront leurs résultats affichés directement sur leur compte Pix.<br/>Dans ce champ, merci d'indiquer le mail du prescripteur, si celui-ci souhaite avoir accès au résultat également.",
             "notifications": {
               "error-add-duplicate": "Ce candidat est déjà dans la liste, vous ne pouvez pas l'ajouter à nouveau.",
@@ -890,7 +887,6 @@
               "CANDIDATE_BIRTH_POSTAL_CODE_CITY_NOT_VALID": "Le code postal et le nom de la commune ne correspondent pas",
               "CANDIDATE_BIRTH_POSTAL_CODE_NOT_FOUND": "Donnée du champ \"Code postal\" n'existe pas",
               "CANDIDATE_BIRTH_POSTAL_CODE_REQUIRED": "Champ obligatoire \"Code postal\" manquant",
-              "CANDIDATE_EMAIL_NOT_VALID": "Donnée du champ \"E-mail de convocation\" invalide",
               "CANDIDATE_EXTRA_TIME_INTEGER": "Donnée du champ \"Temps majoré\" invalide (exemple de format accepté: 30%)",
               "CANDIDATE_EXTRA_TIME_OUT_OF_RANGE": "Donnée du champ \"Temps majoré\" invalide (exemple de format accepté: 30%)",
               "CANDIDATE_FIRST_NAME_REQUIRED": "Champ obligatoire \"Prénom\" manquant",
