@@ -15,6 +15,7 @@ import {
   extractTableDataFromOdsFile,
   getContentXml,
   getSheetDataRowsFromOdsBuffer,
+  OdsHeadersNotFoundError,
   validateOdsHeaders,
 } from '../../../../../../src/certification/enrolment/infrastructure/utils/ods/read-ods-utils.js';
 import { UnprocessableEntityError } from '../../../../../../src/shared/application/errors/http-errors.js';
@@ -247,6 +248,42 @@ describe('Integration | Shared | Infrastructure | Utils | Ods | read-ods-utils',
 
         // then
         expect(error).to.be.instanceof(UnprocessableEntityError);
+        expect(error).to.be.instanceof(OdsHeadersNotFoundError);
+        expect(error.missingHeaders).to.deep.equal([]);
+      });
+    });
+
+    context('when a row holds most of the headers but some are missing', function () {
+      it('should throw an OdsHeadersNotFoundError listing the missing headers', async function () {
+        // given
+        odsBuffer = await readFile(DEFAULT_ODS_FILE_PATH);
+
+        // when
+        const error = await catchErr(validateOdsHeaders)({
+          odsBuffer,
+          headers: [...VALID_HEADERS, 'MISSING_HEADER'],
+        });
+
+        // then
+        expect(error).to.be.instanceof(OdsHeadersNotFoundError);
+        expect(error.missingHeaders).to.deep.equal(['MISSING_HEADER']);
+      });
+    });
+
+    context('when no row holds at least half of the headers', function () {
+      it('should throw an OdsHeadersNotFoundError without missing headers', async function () {
+        // given
+        odsBuffer = await readFile(DEFAULT_ODS_FILE_PATH);
+
+        // when
+        const error = await catchErr(validateOdsHeaders)({
+          odsBuffer,
+          headers: ['HEADER1', 'MISSING_HEADER_1', 'MISSING_HEADER_2'],
+        });
+
+        // then
+        expect(error).to.be.instanceof(OdsHeadersNotFoundError);
+        expect(error.missingHeaders).to.deep.equal([]);
       });
     });
 

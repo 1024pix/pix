@@ -364,6 +364,24 @@ describe('Certification | Enrolment | Acceptance | Application | Routes | enrolm
       });
     });
 
+    context('The ODS file comes from an altered template with missing headers', function () {
+      it('should return a 422 status with the missing headers', async function () {
+        // given
+        const odsFileName =
+          'files/1.5/import-certification-candidates-reports-categorization-test-ko-missing-header.ods';
+        const odsFilePath = `${__dirname}/${odsFileName}`;
+        const options = generateOptions({ odsFilePath, userId: user.id, sessionId: sessionIdAllowed });
+
+        // when
+        const response = await server.inject(options);
+
+        // then
+        expect(response.statusCode).to.equal(422);
+        expect(response.result.errors[0].code).to.equal('CANDIDATES_IMPORT_MISSING_HEADERS');
+        expect(response.result.errors[0].meta).to.deep.equal({ missingHeaders: ['Identifiant local'] });
+      });
+    });
+
     context('The ODS file has been extracted but the data contained is invalid', function () {
       it('should return a 422 status after error in data validity checker', async function () {
         // given

@@ -301,6 +301,29 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
             });
           });
 
+          module('when uploading a file with missing headers', function () {
+            test('it should display the missing headers', async function (assert) {
+              // given
+              const screen = await visit(`/sessions/${sessionWithCandidates.id}/candidats`);
+              const file = new Blob(['foo'], { type: 'missing-headers-file' });
+
+              // when
+              const input = find('#upload-attendance-sheet');
+              await triggerEvent(input, 'change', { files: [file] });
+              await settled();
+
+              // then
+              assert
+                .dom(
+                  screen.getByText(
+                    'Le modèle importé est incomplet, colonne(s) manquante(s) : Identifiant local, Temps majoré ?.',
+                    { exact: false },
+                  ),
+                )
+                .exists();
+            });
+          });
+
           module('when uploading a file with validation error', function () {
             test('it should display the error message', async function (assert) {
               // given

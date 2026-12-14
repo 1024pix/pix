@@ -22,6 +22,7 @@
       "validate": "Valider"
     },
     "api-error-messages": {
+      "CANDIDATES_IMPORT_MISSING_HEADERS": "Le modèle importé est incomplet, colonne(s) manquante(s) : {missingHeaders}.<br />Veuillez télécharger à nouveau le modèle de liste des candidats et l'importer à nouveau.",
       "CANDIDATE_NOT_FOUND": "Une erreur est survenue, le candidat {firstName} {lastName} n'a pas été trouvé.",
       "EMPTY_CANDIDATES_IMPORT": "Le fichier semble vide. Veuillez vérifier le contenu du fichier importé ou nous contacter.",
       "INDIVIDUAL_ENROL_NOT_ALLOWED": "Cette session est finalisée ou expirée, l'ajout de candidat n'est pas autorisé.",

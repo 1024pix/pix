@@ -155,6 +155,22 @@ export default function routes() {
         },
       );
     }
+    if (type === 'missing-headers-file') {
+      return new Response(
+        422,
+        { some: 'header' },
+        {
+          errors: [
+            {
+              code: 'CANDIDATES_IMPORT_MISSING_HEADERS',
+              status: '422',
+              title: 'Unprocessable Entity',
+              meta: { missingHeaders: ['Identifiant local', 'Temps majoré ?'] },
+            },
+          ],
+        },
+      );
+    }
     if (type === 'internal-error') {
       return new Response(
         500,
