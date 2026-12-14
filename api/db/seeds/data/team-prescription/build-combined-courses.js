@@ -90,6 +90,7 @@ const buildCombinixQuest = (databaseBuilder, combinedCourseData) => {
     questId: blueprintQuestId,
     surveyUrl: combinedCourseData.blueprint.surveyUrl,
     rewardRequirementsDescription: combinedCourseData.blueprint.rewardRequirementsDescription,
+    durationSpan: combinedCourseData.blueprint.durationSpan,
   });
 
   let campaignId;
