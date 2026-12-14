@@ -133,6 +133,7 @@ export default {
   organizationLearnerStatistic: Model.extend({
     organizationLearnerActivity: belongsTo('organizationLearnerActivity'),
   }),
+  organizationCreditsLot: Model.extend(),
   organizationParticipant: Model.extend(),
   organizationPlaceStatistic: Model.extend(),
   organizationPlacesLot: Model.extend(),
