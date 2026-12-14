@@ -67,7 +67,6 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
               missingHeaders: [
                 '* Tarification part Pix (Gratuite, Prépayée ou Payante)',
                 'Code de prépaiement (si Tarification part Pix Prépayée)',
-                'Accessibilité',
               ],
             });
           });
@@ -699,6 +698,31 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
             // then
             expect(session.candidates[0].accessibilityAdjustmentNeeded).to.equal(expectedAccessibilityAdjustmentNeeded);
           });
+        });
+      });
+
+      describe('when the accessibility column is absent (file filled from an older template)', function () {
+        it('should not throw and should consider that no accessibility adjustment is needed', function () {
+          // given
+          const csvLine = _line({
+            address: 'Site toto',
+            room: 'Salle toto',
+            date: '12/05/2023',
+            time: '01:00',
+            lastName: 'Pennyworth',
+            firstName: 'Alfred',
+            birthdate: '02/03/1951',
+          });
+          delete csvLine['Accessibilité'];
+
+          // when
+          const [session] = sessionsCsvSerializer.deserializeForSessionsImport({
+            parsedCsvData: [csvLine],
+            hasBillingMode: true,
+          });
+
+          // then
+          expect(session.candidates[0].accessibilityAdjustmentNeeded).to.be.false;
         });
       });
 

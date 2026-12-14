@@ -136,6 +136,29 @@ describe('Acceptance | Controller | Session | session-mass-import-route', functi
         });
       });
 
+      context('when the .csv file comes from a template without the accessibility column', function () {
+        it('should return status 200 with a validation report without errors', async function () {
+          // given
+          const options = _generateCsvFileOptions({
+            csvFileName: 'sessions-mass-import-ok-without-accessibility-column.csv',
+            certificationCenterId,
+            userId,
+          });
+
+          // when
+          const response = await server.inject(options);
+
+          // then
+          expect(response.statusCode).to.equal(200);
+          expect(omit(response.result, 'cachedValidatedSessionsKey')).to.deep.equal({
+            candidatesCount: 2,
+            errorReports: [],
+            sessionsCount: 1,
+            sessionsWithoutCandidatesCount: 0,
+          });
+        });
+      });
+
       context('when the .csv file is invalid', function () {
         it('should return status 422 when a required column is missing', async function () {
           // given
@@ -152,7 +175,7 @@ describe('Acceptance | Controller | Session | session-mass-import-route', functi
           expect(response.statusCode).to.equal(422);
           expect(response.result.errors[0].code).to.equal('CSV_HEADERS_MISSING');
           expect(response.result.errors[0].meta).to.deep.equal({
-            missingHeaders: ['* Pays de naissance', 'Accessibilité'],
+            missingHeaders: ['* Pays de naissance'],
           });
         });
       });
