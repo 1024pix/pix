@@ -1,6 +1,7 @@
 import { Frameworks } from '../../../shared/domain/models/Frameworks.js';
 
 const IMPORT_CANDIDATES_SESSION_TEMPLATE_HEADERS = [
+  'headers.accessibility-adjustment-needed',
   'headers.birthcity',
   'headers.birthcity-inseecode',
   'headers.birthcity-postcode',
@@ -118,6 +119,10 @@ const IMPORT_CANDIDATES_TEMPLATE_VALUES = [
   {
     placeholder: '999 %',
     propertyName: 'extraTimePercentage',
+  },
+  {
+    placeholder: 'ACCESSIBILITY_ADJUSTMENT_NEEDED',
+    propertyName: 'accessibilityAdjustmentNeeded',
   },
   {
     placeholder: 'billingMode',

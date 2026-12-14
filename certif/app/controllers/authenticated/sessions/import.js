@@ -81,7 +81,7 @@ export default class ImportController extends Controller {
         this.importErrorMessage = this.intl.t('pages.sessions.import.step-one.errors.forbidden');
         return;
       }
-      this.importErrorMessage = this.intl.t(this._handleApiError(responseError));
+      this.importErrorMessage = this._handleApiError(responseError);
       return;
     }
 
@@ -124,10 +124,20 @@ export default class ImportController extends Controller {
   }
 
   _handleApiError(responseError) {
-    const errorCodes = ['CSV_HEADERS_NOT_VALID', 'CSV_DATA_REQUIRED'];
+    const errorCodes = ['CSV_HEADERS_NOT_VALID', 'CSV_DATA_REQUIRED', 'CSV_HEADERS_MISSING'];
     const error = responseError?.errors[0];
-    return errorCodes.includes(error.code)
-      ? `pages.sessions.import.step-one.errors.${error.code}`
-      : ENV.APP.API_ERROR_MESSAGES.INTERNAL_SERVER_ERROR.I18N_KEY;
+
+    if (!errorCodes.includes(error?.code)) {
+      return this.intl.t(ENV.APP.API_ERROR_MESSAGES.INTERNAL_SERVER_ERROR.I18N_KEY);
+    }
+
+    if (error.code === 'CSV_HEADERS_MISSING') {
+      const missingHeaders = error.meta?.missingHeaders ?? [];
+      return this.intl.t('pages.sessions.import.step-one.errors.CSV_HEADERS_MISSING', {
+        missingHeaders: missingHeaders.join(', '),
+      });
+    }
+
+    return this.intl.t(`pages.sessions.import.step-one.errors.${error.code}`);
   }
 }

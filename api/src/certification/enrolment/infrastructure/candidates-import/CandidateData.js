@@ -32,6 +32,7 @@ export class CandidateData {
     subscription = null,
     billingMode = null,
     prepaymentCode = null,
+    accessibilityAdjustmentNeeded = false,
     i18n = null,
   }) {
     this.translate = i18n.__;
@@ -54,6 +55,9 @@ export class CandidateData {
       translate: this.translate,
     });
     this.prepaymentCode = prepaymentCode || '';
+    this.accessibilityAdjustmentNeeded = accessibilityAdjustmentNeeded
+      ? this.translate('candidate-list-template.yes')
+      : '';
     this.count = number;
     this.#setBirthCityAndPostalCode(birthCity, birthCountry, birthINSEECode, birthPostalCode);
     this.#setKindOfCertificationAttributes(subscription);

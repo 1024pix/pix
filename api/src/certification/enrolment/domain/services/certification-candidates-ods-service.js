@@ -28,7 +28,7 @@ export async function extractCertificationCandidatesFromCandidatesImportSheet({
   try {
     await readOdsUtils.validateOdsHeaders({
       odsBuffer,
-      headers: candidateImportStructs.headers,
+      headers: candidateImportStructs.requiredHeaders,
     });
   } catch {
     _handleVersionError();

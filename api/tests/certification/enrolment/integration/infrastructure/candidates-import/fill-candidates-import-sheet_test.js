@@ -4,6 +4,7 @@ import * as url from 'node:url';
 import { expect } from 'chai';
 
 import { usecases } from '../../../../../../src/certification/enrolment/domain/usecases/index.js';
+import { getTransformationStructsForPixCertifCandidatesImport } from '../../../../../../src/certification/enrolment/infrastructure/candidates-import/candidates-import-transformation-structures.js';
 import { fillCandidatesImportSheet } from '../../../../../../src/certification/enrolment/infrastructure/candidates-import/fill-candidates-import-sheet.js';
 import * as readOdsUtils from '../../../../../../src/certification/enrolment/infrastructure/utils/ods/read-ods-utils.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
@@ -650,6 +651,61 @@ describe('Integration | Infrastructure | Utils | Ods | fillCandidatesImportSheet
           odsFilePath: expectedOdsFilePath,
         });
         expect(actualResult).to.deep.equal(expectedResult);
+      });
+    });
+  });
+
+  context('when the downloaded sheet is imported back', function () {
+    it('should keep candidates birthdate, extra time and accessibility adjustment', async function () {
+      // given
+      actualOdsFilePath = `${__dirname}/candidates_import_template-round-trip.tmp.ods`;
+      const certificationCenterId = databaseBuilder.factory.buildCertificationCenter({
+        type: CERTIFICATION_CENTER_TYPES.SCO,
+      }).id;
+      userId = databaseBuilder.factory.buildUser().id;
+      databaseBuilder.factory.buildCertificationCenterMembership({ userId, certificationCenterId });
+      sessionId = databaseBuilder.factory.buildSession({ certificationCenterId }).id;
+      domainBuilder.certification.enrolment
+        .candidateBuilder()
+        .withIdentity({ lastName: 'Gallagher', firstName: 'Jack', birthdate: '1980-08-10' })
+        .withParameters({
+          sex: 'M',
+          birthINSEECode: '99132',
+          birthCity: 'Londres',
+          birthCountry: 'Angleterre',
+          sessionId,
+          extraTimePercentage: 0.15,
+          accessibilityAdjustmentNeeded: true,
+        })
+        .insertToDB({ databaseBuilder });
+      await databaseBuilder.commit();
+
+      const { session, enrolledCandidates } = await usecases.getCandidateImportSheetData({ sessionId, userId });
+      const odsBuffer = await fillCandidatesImportSheet({
+        session,
+        enrolledCandidates,
+        isScoCertificationCenter: true,
+        i18n,
+      });
+      await writeFile(actualOdsFilePath, odsBuffer);
+      const { transformStruct } = getTransformationStructsForPixCertifCandidatesImport({
+        i18n,
+        habilitations: [],
+        isSco: true,
+      });
+
+      // when
+      const candidatesDataByLine = await readOdsUtils.extractTableDataFromOdsFile({
+        odsBuffer,
+        tableHeaderTargetPropertyMap: transformStruct,
+      });
+
+      // then
+      const importedCandidate = Object.values(candidatesDataByLine).find(({ lastName }) => lastName === 'Gallagher');
+      expect(importedCandidate).to.include({
+        birthdate: '1980-08-10',
+        extraTimePercentage: 0.15,
+        accessibilityAdjustmentNeeded: true,
       });
     });
   });

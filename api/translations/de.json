@@ -104,6 +104,7 @@
     "complementary": "ergänzend",
     "filename": "liste-kandidaten-session-",
     "headers": {
+      "accessibility-adjustment-needed": "Barrierefreiheit",
       "birth-date": "* Geburtsdatum (Format: tt/mm/jjjj)",
       "birthcity": "Name der Gemeinde",
       "birthcity-inseecode": "Insee Code",

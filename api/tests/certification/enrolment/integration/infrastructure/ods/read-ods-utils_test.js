@@ -122,6 +122,33 @@ describe('Integration | Shared | Infrastructure | Utils | Ods | read-ods-utils',
       });
     });
 
+    context('when an optional header is not present in the ods file', function () {
+      it('should return the data extracted from the table without the optional property', async function () {
+        // given
+        const TRANSFORM_STRUCT_WITH_MISSING_OPTIONAL_HEADER = [
+          ...TRANSFORM_STRUCT,
+          {
+            header: 'OPTIONAL_HEADER_ABSENT_FROM_FILE',
+            property: 'optionalProperty',
+            transformFn: (a) => a,
+            isOptional: true,
+          },
+        ];
+
+        // when
+        const certificationCandidatesData = await extractTableDataFromOdsFile({
+          odsBuffer,
+          tableHeaderTargetPropertyMap: TRANSFORM_STRUCT_WITH_MISSING_OPTIONAL_HEADER,
+        });
+
+        // then
+        expect(certificationCandidatesData).to.deep.equal({
+          7: { property1: 'Valeur1_ligne1toto', property2: 'Valeur2_ligne1JAIMEPIX' },
+          8: { property1: 'Valeur1_ligne2toto', property2: 'Valeur2_ligne2JAIMEPIX' },
+        });
+      });
+    });
+
     context('when the headers are not present in the ods file', function () {
       it('should throw a UnprocessableEntityError', async function () {
         // given
@@ -242,7 +269,7 @@ describe('Integration | Shared | Infrastructure | Utils | Ods | read-ods-utils',
   });
 
   describe('#getSheetDataRowsFromOdsBuffer', function () {
-    const candidatesRange = { range: 'B12:M13' };
+    const candidatesRange = { range: 'B12:N13' };
 
     before(async function () {
       odsBuffer = await readFile(SIMPLE_ATTENDANCE_ODS_FILE_PATH);
@@ -280,6 +307,7 @@ describe('Integration | Shared | Infrastructure | Utils | Ods | read-ods-utils',
         'Nom de la commune': 'Paris',
         Pays: 'France',
         'Temps majoré ?': '30 %',
+        Accessibilité: 'oui',
       };
 
       // when

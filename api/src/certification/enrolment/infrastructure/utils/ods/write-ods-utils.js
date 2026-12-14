@@ -440,14 +440,17 @@ function _updateStringXmlElement(xmlElementTextChild, data) {
   xmlElementTextChild.textContent = data;
 }
 
+// The displayed text must be kept: ODS readers (such as the xlsx library used on import)
+// ignore cells that have a value attribute but no text content.
 function _updateDateXmlElement(xmlElement, xmlElementTextChild, data) {
   xmlElement.setAttribute('office:date-value', data);
-  xmlElement.removeChild(xmlElementTextChild);
+  const [year, month, day] = data.split('-');
+  xmlElementTextChild.textContent = `${day}/${month}/${year}`;
 }
 
 function _updatePercentageXmlElement(xmlElement, xmlElementTextChild, data) {
   xmlElement.setAttribute('office:value', data);
-  xmlElement.removeChild(xmlElementTextChild);
+  xmlElementTextChild.textContent = `${Math.round(data * 100)} %`;
 }
 
 function _findXmlDomElementByText(parsedXmlDom, text) {

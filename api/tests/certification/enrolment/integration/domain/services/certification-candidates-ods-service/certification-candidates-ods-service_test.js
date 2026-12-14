@@ -293,6 +293,46 @@ describe('Integration | Services | extractCertificationCandidatesFromCandidatesI
     expect(actualCandidates).to.deep.equal(expectedCandidates);
   });
 
+  context('when the file comes from a template without the accessibility column', function () {
+    it('should extract the same candidates, without accessibility adjustment', async function () {
+      // given
+      const isSco = true;
+      const dependencies = {
+        i18n,
+        session,
+        isSco,
+        certificationCpfService,
+        certificationCpfCountryRepository,
+        certificationCpfCityRepository,
+        centerRepository,
+        mailCheck,
+      };
+      const currentTemplateOdsBuffer = await readFile(`${__dirname}/attendance_sheet_extract_ok_test.ods`);
+      const olderTemplateOdsBuffer = await readFile(
+        `${__dirname}/attendance_sheet_extract_without_accessibility_column_ok_test.ods`,
+      );
+
+      // when
+      const candidatesFromCurrentTemplate =
+        await certificationCandidatesOdsService.extractCertificationCandidatesFromCandidatesImportSheet({
+          ...dependencies,
+          odsBuffer: currentTemplateOdsBuffer,
+        });
+      const candidatesFromOlderTemplate =
+        await certificationCandidatesOdsService.extractCertificationCandidatesFromCandidatesImportSheet({
+          ...dependencies,
+          odsBuffer: olderTemplateOdsBuffer,
+        });
+
+      // then
+      expect(candidatesFromOlderTemplate).to.have.lengthOf(2);
+      expect(candidatesFromOlderTemplate.map((c) => c.accessibilityAdjustmentNeeded)).to.deep.equal([false, false]);
+      expect(candidatesFromOlderTemplate.map(({ id: _id, ...c }) => c)).to.deep.equal(
+        candidatesFromCurrentTemplate.map(({ id: _id, ...c }) => c),
+      );
+    });
+  });
+
   context('when certification center has habilitations', function () {
     it('should return extracted and validated certification candidates with complementary certification', async function () {
       // given

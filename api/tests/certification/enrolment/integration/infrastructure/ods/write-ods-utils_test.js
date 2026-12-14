@@ -106,25 +106,25 @@ describe('Integration | Shared | Infrastructure | Utils | Ods | write-ods-utils'
       '<xml xmlns:some="some namespace" xmlns:text="text namespace" xmlns:office="office namespace">' +
       '<some:element>' +
       '<some:element>' +
-      '<some:element office:value-type="percentage" office:value="0.5"/>' +
+      '<some:element office:value-type="percentage" office:value="0.5"><text:p>50 %</text:p></some:element>' +
       '<some:element office:value-type="string">' +
       '<text:p>Bibidi</text:p>' +
       '</some:element>' +
-      '<some:element office:value-type="date" office:date-value="2001-01-01"/>' +
+      '<some:element office:value-type="date" office:date-value="2001-01-01"><text:p>01/01/2001</text:p></some:element>' +
       '</some:element>' +
       '<some:element>' +
-      '<some:element office:value-type="percentage" office:value="0.15"/>' +
+      '<some:element office:value-type="percentage" office:value="0.15"><text:p>15 %</text:p></some:element>' +
       '<some:element office:value-type="string">' +
       '<text:p>Babidi</text:p>' +
       '</some:element>' +
-      '<some:element office:value-type="date" office:date-value="2010-10-10"/>' +
+      '<some:element office:value-type="date" office:date-value="2010-10-10"><text:p>10/10/2010</text:p></some:element>' +
       '</some:element>' +
       '<some:element>' +
       '<some:element/>' +
       '<some:element office:value-type="string">' +
       '<text:p>Bou</text:p>' +
       '</some:element>' +
-      '<some:element office:value-type="date" office:date-value="2012-05-12"/>' +
+      '<some:element office:value-type="date" office:date-value="2012-05-12"><text:p>12/05/2012</text:p></some:element>' +
       '</some:element>' +
       '</some:element>' +
       '<some:element>' +
@@ -192,7 +192,9 @@ describe('Integration | Shared | Infrastructure | Utils | Ods | write-ods-utils'
                   office:value-type="date"
                   table:content-validation-name="validator2000"
                   office:date-value="2001-01-01"
-                />
+                >
+                  <text:p>01/01/2001</text:p>
+                </some:element>
               </some:element>
             </some:element>
             <some:element>

@@ -22,7 +22,9 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
 
         // then
         expect(error).to.be.instanceOf(FileValidationError);
-        expect(error.code).to.equal('CSV_DATA_REQUIRED');
+        expect(error.code).to.equal('CSV_HEADERS_MISSING');
+        expect(error.meta.missingHeaders).to.include('* Nom de la salle');
+        expect(error.meta.missingHeaders).not.to.include('* Nom du site');
       });
 
       context('when billing mode header is missing', function () {
@@ -60,7 +62,14 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
 
             // then
             expect(error).to.be.instanceOf(FileValidationError);
-            expect(error.code).to.equal('CSV_DATA_REQUIRED');
+            expect(error.code).to.equal('CSV_HEADERS_MISSING');
+            expect(error.meta).to.deep.equal({
+              missingHeaders: [
+                '* Tarification part Pix (Gratuite, Prépayée ou Payante)',
+                'Code de prépaiement (si Tarification part Pix Prépayée)',
+                'Accessibilité',
+              ],
+            });
           });
         });
 
@@ -87,6 +96,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
                 'E-mail de convocation': '',
                 'Identifiant externe': '',
                 'Temps majoré ? (exemple format: 33%)': '',
+                Accessibilité: '',
               },
             ];
 
@@ -233,6 +243,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
               'Temps majoré ? (exemple format: 33%)': '',
               '* Tarification part Pix (Gratuite, Prépayée ou Payante)': '',
               'Code de prépaiement (si Tarification part Pix Prépayée)': '',
+              Accessibilité: '',
             },
           ];
 
@@ -459,6 +470,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
                   extraTimePercentage: null,
                   billingMode: 'Prépayée',
                   prepaymentCode: '43',
+                  accessibilityAdjustmentNeeded: false,
                   subscriptionKeys: [],
                   line: 2,
                 },
@@ -477,6 +489,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
                   extraTimePercentage: null,
                   billingMode: 'Prépayée',
                   prepaymentCode: '43',
+                  accessibilityAdjustmentNeeded: false,
                   subscriptionKeys: [],
                   line: 4,
                 },
@@ -507,6 +520,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
                   extraTimePercentage: null,
                   billingMode: 'Prépayée',
                   prepaymentCode: '43',
+                  accessibilityAdjustmentNeeded: false,
                   subscriptionKeys: [],
                   line: 3,
                 },
@@ -560,6 +574,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
                   prepaymentCode: '43',
                   resultRecipientEmail: 'robindahood@email.fr',
                   sex: 'M',
+                  accessibilityAdjustmentNeeded: false,
                   subscriptionKeys: [],
                   line: 2,
                 },
@@ -578,6 +593,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
                   prepaymentCode: '43',
                   resultRecipientEmail: 'robindahood@email.fr',
                   sex: 'M',
+                  accessibilityAdjustmentNeeded: false,
                   subscriptionKeys: [],
                   line: 3,
                 },
@@ -631,6 +647,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
                   extraTimePercentage: null,
                   billingMode: 'Prépayée',
                   prepaymentCode: '43',
+                  accessibilityAdjustmentNeeded: false,
                   subscriptionKeys: [],
                   line: 3,
                 },
@@ -650,6 +667,41 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
     });
 
     describe('when there is candidate information', function () {
+      describe('when there is accessibility information', function () {
+        [
+          { accessibilityAdjustmentNeeded: 'oui', expectedAccessibilityAdjustmentNeeded: true },
+          { accessibilityAdjustmentNeeded: 'OUI', expectedAccessibilityAdjustmentNeeded: true },
+          { accessibilityAdjustmentNeeded: ' Oui ', expectedAccessibilityAdjustmentNeeded: true },
+          { accessibilityAdjustmentNeeded: 'non', expectedAccessibilityAdjustmentNeeded: false },
+          { accessibilityAdjustmentNeeded: '', expectedAccessibilityAdjustmentNeeded: false },
+        ].forEach(({ accessibilityAdjustmentNeeded, expectedAccessibilityAdjustmentNeeded }) => {
+          it(`should return ${expectedAccessibilityAdjustmentNeeded} when accessibility value is "${accessibilityAdjustmentNeeded}"`, function () {
+            // given
+            const csvLine = [
+              _line({
+                address: 'Site toto',
+                room: 'Salle toto',
+                date: '12/05/2023',
+                time: '01:00',
+                lastName: 'Pennyworth',
+                firstName: 'Alfred',
+                birthdate: '02/03/1951',
+                accessibilityAdjustmentNeeded,
+              }),
+            ];
+
+            // when
+            const [session] = sessionsCsvSerializer.deserializeForSessionsImport({
+              parsedCsvData: csvLine,
+              hasBillingMode: true,
+            });
+
+            // then
+            expect(session.candidates[0].accessibilityAdjustmentNeeded).to.equal(expectedAccessibilityAdjustmentNeeded);
+          });
+        });
+      });
+
       describe('when there is prepayment code information', function () {
         [
           { prepaymentCode: '', expectedParsedPrepaymentCode: null },
@@ -691,6 +743,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
                     billingMode: '',
                     prepaymentCode: expectedParsedPrepaymentCode,
                     sex: '',
+                    accessibilityAdjustmentNeeded: false,
                     subscriptionKeys: [],
                     line: 2,
                   },
@@ -738,6 +791,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
                 prepaymentCode: '43',
                 resultRecipientEmail: 'robindahood@email.fr',
                 sex: 'M',
+                accessibilityAdjustmentNeeded: false,
                 subscriptionKeys: [ComplementaryCertificationKeys.CLEA],
                 line: 2,
               },
@@ -1034,6 +1088,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
             '* Tarification part Pix (Gratuite, Prépayée ou Payante)': 'Gratuite',
             'Code de prépaiement (si Tarification part Pix Prépayée)': '',
             "Pix certif complementaire ('oui' ou laisser vide)": '',
+            Accessibilité: '',
           },
           {
             'Numéro de session préexistante': '',
@@ -1058,6 +1113,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
             '* Tarification part Pix (Gratuite, Prépayée ou Payante)': 'Gratuite',
             'Code de prépaiement (si Tarification part Pix Prépayée)': '',
             "Pix certif complementaire ('oui' ou laisser vide)": '',
+            Accessibilité: '',
           },
         ];
 
@@ -1096,6 +1152,7 @@ function _line({
   billingMode = '',
   prepaymentCode = '',
   shouldSubscribeToComplementaryCertification = '',
+  accessibilityAdjustmentNeeded = '',
 }) {
   return {
     'Numéro de session préexistante': sessionId,
@@ -1120,6 +1177,7 @@ function _line({
     '* Tarification part Pix (Gratuite, Prépayée ou Payante)': billingMode,
     'Code de prépaiement (si Tarification part Pix Prépayée)': prepaymentCode,
     "CléA Numérique ('oui' ou laisser vide)": shouldSubscribeToComplementaryCertification,
+    Accessibilité: accessibilityAdjustmentNeeded,
   };
 }
 

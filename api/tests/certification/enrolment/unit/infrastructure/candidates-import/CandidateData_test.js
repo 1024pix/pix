@@ -98,5 +98,17 @@ describe('Unit | infrastructure | candidates-import | CandidateData', function (
         expect(candidateData.extraTimePercentage).to.equal(25);
       });
     });
+
+    describe('accessibilityAdjustmentNeeded', function () {
+      it('set to translated "yes" when candidate needs an accessibility adjustment', function () {
+        const candidateData = new CandidateData({ i18n, accessibilityAdjustmentNeeded: true });
+        expect(candidateData.accessibilityAdjustmentNeeded).to.equal('YES');
+      });
+
+      it('set to empty string when candidate does not need an accessibility adjustment', function () {
+        const candidateData = new CandidateData({ i18n, accessibilityAdjustmentNeeded: false });
+        expect(candidateData.accessibilityAdjustmentNeeded).to.equal('');
+      });
+    });
   });
 });

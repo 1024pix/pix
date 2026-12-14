@@ -15,14 +15,13 @@ export async function getContentXml({ odsFilePath }) {
 
 export async function extractTableDataFromOdsFile({ odsBuffer, tableHeaderTargetPropertyMap }) {
   const sheetDataRows = await getSheetDataRowsFromOdsBuffer({ odsBuffer });
-  const tableHeaders = tableHeaderTargetPropertyMap.map((tt) => tt.header);
+  const tableHeaders = tableHeaderTargetPropertyMap.filter(({ isOptional }) => !isOptional).map(({ header }) => header);
   const sheetHeaderRow = _findHeaderRow(sheetDataRows, tableHeaders);
   if (!sheetHeaderRow) {
     throw new UnprocessableEntityError('Table headers not found');
   }
   const sheetDataRowsBelowHeader = _extractRowsBelowHeader(sheetHeaderRow, sheetDataRows);
   const sheetHeaderPropertyMap = _mapSheetHeadersWithProperties(sheetHeaderRow, tableHeaderTargetPropertyMap);
-
   const dataByLine = _transformSheetDataRows(sheetDataRowsBelowHeader, sheetHeaderPropertyMap);
   if (isEmpty(dataByLine)) {
     throw new UnprocessableEntityError('No data in table');
