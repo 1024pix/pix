@@ -173,13 +173,19 @@ function _verifyColumnsValueAgainstConstraints({ csvLines, headers, hasBillingMo
   _verifyNoValueIsMissing({ csvLines, expectedHeaders });
 }
 
-function _getExpectedHeaders({ headers, hasBillingMode }) {
-  if (hasBillingMode) {
-    return Object.values(headers);
-  }
+// Columns added to the template after some files were already downloaded and filled:
+// their absence must not invalidate those files (a missing value is read as an empty one).
+const OPTIONAL_HEADERS_KEYS = ['accessibilityAdjustmentNeeded'];
+const BILLING_MODE_HEADERS_KEYS = ['billingMode', 'prepaymentCode'];
 
-  const billingModeHeaders = [headers.billingMode, headers.prepaymentCode];
-  return Object.values(headers).filter((header) => !billingModeHeaders.includes(header));
+function _getExpectedHeaders({ headers, hasBillingMode }) {
+  const notExpectedKeys = hasBillingMode
+    ? OPTIONAL_HEADERS_KEYS
+    : [...OPTIONAL_HEADERS_KEYS, ...BILLING_MODE_HEADERS_KEYS];
+
+  return Object.entries(headers)
+    .filter(([key]) => !notExpectedKeys.includes(key))
+    .map(([, header]) => header);
 }
 
 function _verifyNoHeaderIsMissing({ csvLines, expectedHeaders }) {
