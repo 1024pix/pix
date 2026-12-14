@@ -587,6 +587,7 @@ function buildPendingCertificateData({
     birthPostalCode: `birthPostalCode_${framework}`,
     birthINSEECode: `birthINSEECode_${framework}`,
     birthCountry: `birthCountry_${framework}`,
+    sex: 'M',
     verificationCode: `CODEVERIF_${userId}`,
   };
   const startedAt = new Date('2026-01-01');
@@ -685,6 +686,7 @@ function buildCertificateData({
     birthPostalCode: `birthPostalCode_${framework}`,
     birthINSEECode: `birthINSEECode_${framework}`,
     birthCountry: `birthCountry_${framework}`,
+    sex: 'M',
     verificationCode: `CODEVERIF_${userId}`,
   };
   const startedAt = new Date('2026-01-01');

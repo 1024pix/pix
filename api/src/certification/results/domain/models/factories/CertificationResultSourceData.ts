@@ -17,6 +17,7 @@ export type CertificationDataProps = {
   birthPostalCode: string | null;
   birthINSEECode: string | null;
   birthCountry: string | null;
+  sex: string | null;
   verificationCode: string;
   certificationCenter: string;
   startedAt: Date;
@@ -83,6 +84,7 @@ export type PendingCertificationDataProps = {
   birthPostalCode: string | null;
   birthINSEECode: string | null;
   birthCountry: string | null;
+  sex: string | null;
   verificationCode: string;
   certificationCenter: string;
   startedAt: Date;

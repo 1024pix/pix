@@ -27,6 +27,7 @@ describe('Certification | Results | Unit | Domain | Models | PendingCertificatio
         birthPostalCode: '95000',
         birthINSEECode: '95001',
         birthCountry: 'France',
+        sex: 'F',
         verificationCode: 'P-VERIFCOD',
         certificationCenter: 'Centre de certification',
         startedAt: new Date('2025-12-30'),
@@ -97,6 +98,30 @@ describe('Certification | Results | Unit | Domain | Models | PendingCertificatio
       expect(error).to.contain('accessModality');
     });
 
+    it('returns null for sex "M"', function () {
+      // given
+      const pendingCertificationResult = new PendingCertificationResult({ ...validProps, sex: 'M' });
+
+      // when
+      const error = pendingCertificationResult.validate();
+
+      // then
+      expect(error).to.equal(null);
+    });
+
+    ['', 'X'].forEach((sex) => {
+      it(`returns an error for sex "${sex}"`, function () {
+        // given
+        const pendingCertificationResult = new PendingCertificationResult({ ...validProps, sex });
+
+        // when
+        const error = pendingCertificationResult.validate();
+
+        // then
+        expect(error).to.contain('sex');
+      });
+    });
+
     it('returns null when nullable fields are null', function () {
       // given
       const pendingCertificationResult = new PendingCertificationResult({
@@ -113,6 +138,7 @@ describe('Certification | Results | Unit | Domain | Models | PendingCertificatio
         birthPostalCode: null,
         birthINSEECode: null,
         birthCountry: null,
+        sex: null,
       });
 
       // when

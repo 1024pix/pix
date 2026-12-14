@@ -148,6 +148,7 @@ describe('Certification | Results | Unit | Domain | Models | Validators | V3Cert
         birthPostalCode: '75001',
         birthINSEECode: '75101',
         birthCountry: 'FRANCE',
+        sex: 'F',
         verificationCode: 'VERIFCODE',
         certificationCenter: 'Centre de certification',
         startedAt: new Date('2025-12-30'),

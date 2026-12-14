@@ -25,6 +25,7 @@ import { databaseBuffer } from '../database-buffer.ts';
  * @property {string | null} birthPostalCode
  * @property {string | null} birthINSEECode
  * @property {string | null} birthCountry
+ * @property {string | null} sex
  * @property {string} verificationCode
  * @property {string} certificationCenter
  * @property {Date} startedAt
@@ -69,6 +70,7 @@ import { databaseBuffer } from '../database-buffer.ts';
  * @param {undefined | string | null} params.birthPostalCode
  * @param {undefined | string | null} params.birthINSEECode
  * @param {undefined | string | null} params.birthCountry
+ * @param {undefined | string | null} params.sex
  * @param {undefined | string} params.verificationCode
  * @param {undefined | string} params.certificationCenter
  * @param {undefined | Date} params.startedAt
@@ -110,6 +112,7 @@ export function buildCertificationResult({
   birthPostalCode = '66000',
   birthINSEECode = null,
   birthCountry = 'FRANCE',
+  sex = 'F',
   verificationCode = 'VERIFCODE',
   certificationCenter = 'Meilleur centre de certif',
   startedAt = new Date('2026-01-01'),
@@ -156,6 +159,7 @@ export function buildCertificationResult({
     birthPostalCode,
     birthINSEECode,
     birthCountry,
+    sex,
     verificationCode,
     certificationCenter,
     startedAt,
