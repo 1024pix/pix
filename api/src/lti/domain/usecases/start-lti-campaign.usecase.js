@@ -1,6 +1,6 @@
+import { LTI_SCOPES } from '../constants.js';
 import { LtiCampaignNotFoundError, LtiLineItemsInitializationError } from '../errors.js';
 
-const LINE_ITEM_SCOPE = 'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem';
 const LINE_ITEMS_LOCALE = 'fr';
 
 /**
@@ -40,7 +40,7 @@ export async function startLtiCampaign({
     throw new LtiCampaignNotFoundError();
   }
 
-  const accessToken = await ltiService.getAccessToken({ scope: LINE_ITEM_SCOPE, registration });
+  const accessToken = await ltiService.getAccessToken({ scope: LTI_SCOPES.AGS_LINEITEM, registration });
   if (!accessToken) {
     throw new LtiLineItemsInitializationError('Could not get access token to initialize line items');
   }

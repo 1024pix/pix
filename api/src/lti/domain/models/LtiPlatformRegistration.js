@@ -1,3 +1,5 @@
+import { LTI_TOOL_CONFIGURATION } from '../constants.js';
+
 export class LtiPlatformRegistration {
   static status = Object.freeze({
     ACTIVE: 'active',
@@ -53,7 +55,7 @@ export class LtiPlatformRegistration {
   }
 
   get ltiToolConfiguration() {
-    return this.toolConfig['https://purl.imsglobal.org/spec/lti-tool-configuration'];
+    return this.toolConfig[LTI_TOOL_CONFIGURATION];
   }
 
   get deploymentId() {

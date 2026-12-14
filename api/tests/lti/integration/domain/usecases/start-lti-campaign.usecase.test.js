@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import nock from 'nock';
 
+import { LTI_SCOPES } from '../../../../../src/lti/domain/constants.js';
 import { LtiCampaignNotFoundError, LtiLineItemsInitializationError } from '../../../../../src/lti/domain/errors.js';
 import { LtiCampaign } from '../../../../../src/lti/domain/models/LtiCampaign.js';
 import { usecases } from '../../../../../src/lti/domain/usecases/index.js';
@@ -83,7 +84,7 @@ describe('Integration | LTI | Domain | Usecases | startLtiCampaign', function ()
 
   function mockAccessTokenRequest({ status = 200, body = accessToken } = {}) {
     return nock(platformOrigin)
-      .post('/mod/lti/token.php', ({ scope }) => scope === 'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem')
+      .post('/mod/lti/token.php', ({ scope }) => scope === LTI_SCOPES.AGS_LINEITEM)
       .reply(status, body);
   }
 

@@ -150,7 +150,7 @@ export default {
     type: 'boolean',
     description: 'Enables LTI endpoints',
     defaultValue: false,
-    devDefaultValues: { test: true, reviewApp: true },
+    devDefaultValues: { test: true, reviewApp: true, development: true },
     tags: ['team-acces', 'backend', 'pix-api'],
   },
   writeNewCertificationResults: {

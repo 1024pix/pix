@@ -1,3 +1,4 @@
+import { LTI_SCOPES, LTI_TOOL_CONFIGURATION } from '../../../src/lti/domain/constants.js';
 import { cryptoService } from '../../../src/shared/domain/services/crypto-service.js';
 import { databaseBuffer } from '../database-buffer.ts';
 
@@ -22,9 +23,8 @@ export function buildLtiPlatformRegistration({
     token_endpoint_auth_method: 'private_key_jwt',
     client_name: 'Pix',
     logo_uri: '',
-    scope:
-      'https://purl.imsglobal.org/spec/lti-ags/scope/score https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly https://purl.imsglobal.org/spec/lti-ags/scope/lineitem.readonly https://purl.imsglobal.org/spec/lti-ags/scope/lineitem https://purl.imsglobal.org/spec/lti-nrps/scope/contextmembership.readonly',
-    'https://purl.imsglobal.org/spec/lti-tool-configuration': {
+    scope: Object.values(LTI_SCOPES).join(' '),
+    [LTI_TOOL_CONFIGURATION]: {
       version: '1.3.0',
       deployment_id: '123',
       target_link_uri: 'https://pix.example.net/api/lti',

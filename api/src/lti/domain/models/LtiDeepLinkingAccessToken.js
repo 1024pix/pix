@@ -6,6 +6,7 @@ import { config } from '../../../../config/config.js';
 import { InvalidInputDataError } from '../../../shared/domain/errors.js';
 import { tokenService } from '../../../shared/domain/services/token-service.js';
 import { validateEntity } from '../../../shared/domain/validators/entity-validator.js';
+import { LTI_CLAIMS } from '../constants.js';
 
 const COOKIE_NAME = 'jwtLtiDeepLinking';
 
@@ -17,6 +18,10 @@ const COOKIE_CONFIG = Object.freeze({
   partitioned: true,
   path: '/api/lti',
   maxAge: ms(config.lti.deepLinkingAccessTokenLifespan) / 1000,
+});
+
+const CLAIMS = Object.freeze({
+  ORGANIZATION_IDS: 'https://pix.org/claims/organization_ids',
 });
 
 export class LtiDeepLinkingAccessToken {
@@ -60,9 +65,9 @@ export class LtiDeepLinkingAccessToken {
   get encoded() {
     return tokenService.encodeToken(
       {
-        'https://pix.org/claims/organization_ids': this.organizationIds,
+        [CLAIMS.ORGANIZATION_IDS]: this.organizationIds,
         client_id: this.clientId,
-        'https://purl.imsglobal.org/spec/lti-dl/claim/deep_linking_settings': this.deepLinkingSettings,
+        [LTI_CLAIMS.DL_DEEP_LINKING_SETTINGS]: this.deepLinkingSettings,
         scope: this.scope,
         aud: this.audience,
         sid: this.sessionId,
@@ -82,9 +87,9 @@ export class LtiDeepLinkingAccessToken {
     if (!decoded) throw new InvalidInputDataError();
 
     return new LtiDeepLinkingAccessToken({
-      organizationIds: decoded['https://pix.org/claims/organization_ids'],
+      organizationIds: decoded[CLAIMS.ORGANIZATION_IDS],
       clientId: decoded.client_id,
-      deepLinkingSettings: decoded['https://purl.imsglobal.org/spec/lti-dl/claim/deep_linking_settings'],
+      deepLinkingSettings: decoded[LTI_CLAIMS.DL_DEEP_LINKING_SETTINGS],
       scope: decoded.scope,
       audience: decoded.aud,
       sessionId: decoded.sid,
@@ -101,5 +106,9 @@ export class LtiDeepLinkingAccessToken {
 
   static get cookieName() {
     return COOKIE_NAME;
+  }
+
+  static get CLAIMS() {
+    return CLAIMS;
   }
 }

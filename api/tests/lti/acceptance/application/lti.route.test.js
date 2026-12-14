@@ -8,6 +8,7 @@ import ms from 'ms';
 import nock from 'nock';
 
 import { config } from '../../../../config/config.js';
+import { LTI_CLAIMS } from '../../../../src/lti/domain/constants.js';
 import { LtiDeepLinkingAccessToken } from '../../../../src/lti/domain/models/LtiDeepLinkingAccessToken.js';
 import { LtiPlatformRegistration } from '../../../../src/lti/domain/models/LtiPlatformRegistration.js';
 import { Organization } from '../../../../src/organizational-entities/domain/models/Organization.js';
@@ -359,9 +360,9 @@ describe('Acceptance | LTI | Route | LTI', function () {
       const ltiEncodedToken = jsonwebtoken.sign(
         {
           aud: clientId,
-          'https://purl.imsglobal.org/spec/lti/claim/message_type': 'LtiDeepLinkingRequest',
-          'https://purl.imsglobal.org/spec/lti-dl/claim/deep_linking_settings': { some: 'some setting' },
-          'https://purl.imsglobal.org/spec/lti/claim/custom': { pix_orgas: organization.externalId },
+          [LTI_CLAIMS.CORE_MESSAGE_TYPE]: 'LtiDeepLinkingRequest',
+          [LTI_CLAIMS.DL_DEEP_LINKING_SETTINGS]: { some: 'some setting' },
+          [LTI_CLAIMS.CORE_CUSTOM]: { pix_orgas: organization.externalId },
         },
         {
           format: 'jwk',
@@ -451,13 +452,13 @@ describe('Acceptance | LTI | Route | LTI', function () {
         {
           aud: clientId,
           sub,
-          'https://purl.imsglobal.org/spec/lti/claim/message_type': 'LtiResourceLinkRequest',
-          'https://purl.imsglobal.org/spec/lti/claim/custom': {
+          [LTI_CLAIMS.CORE_MESSAGE_TYPE]: 'LtiResourceLinkRequest',
+          [LTI_CLAIMS.CORE_CUSTOM]: {
             campaign_id: String(campaignId),
             campaign_code: campaignCode,
           },
-          'https://purl.imsglobal.org/spec/lti/claim/resource_link': { id: resourceLinkId },
-          'https://purl.imsglobal.org/spec/lti-ags/claim/endpoint': { lineitems: lineItemsUrl },
+          [LTI_CLAIMS.CORE_RESOURCELINK]: { id: resourceLinkId },
+          [LTI_CLAIMS.AGS_ENDPOINT]: { lineitems: lineItemsUrl },
         },
         { format: 'jwk', key: jwkPair.privateKey },
         { algorithm: 'RS256', keyid: jwkPair.publicKey.kid, expiresIn: 3600 },
@@ -490,9 +491,9 @@ describe('Acceptance | LTI | Route | LTI', function () {
       expect(response.headers).to.have.property('set-cookie');
       const parsedCookie = parseSetCookie(response.headers['set-cookie']);
       expect(parsedCookie).to.contain({
-        name: 'ltiUser',
+        name: 'ltiCampaignParticipation',
         path: '/api/campaign-participations',
-        maxAge: ms(config.lti.ltiUserTokenLifespan) / 1000,
+        maxAge: ms(config.lti.campaignParticipationTokenLifespan) / 1000,
       });
       expect(parsedCookie).to.have.property('value').that.is.not.empty;
     });

@@ -5,6 +5,7 @@ import * as urlService from '../../../shared/domain/services/url-service.js';
 import { httpAgent } from '../../../shared/infrastructure/http-agent.js';
 import { child, SCOPES } from '../../../shared/infrastructure/utils/logger.js';
 import { ltiPlatformRepository } from '../../infrastructure/repositories/lti-platform.repository.js';
+import { LTI_CLAIMS, LTI_SCOPES, LTI_TOOL_CONFIGURATION } from '../constants.js';
 import { InvalidLtiPlatformRegistrationError } from '../errors.js';
 import { validatePlatformConfiguration } from '../validators/platform-configuration.validator.js';
 
@@ -72,12 +73,12 @@ export const ltiService = {
       client_name: 'Pix',
       logo_uri: 'https://app.pix.fr/images/pix-logo.svg',
       scope: [
-        'https://purl.imsglobal.org/spec/lti-ags/scope/score',
-        'https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly',
-        'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem',
-        'https://purl.imsglobal.org/spec/lti-nrps/scope/contextmembership.readonly',
+        LTI_SCOPES.AGS_SCORE,
+        LTI_SCOPES.AGS_RESULT_READONLY,
+        LTI_SCOPES.AGS_LINEITEM,
+        LTI_SCOPES.NRPS_CONTEXTMEMBERSHIP_READONLY,
       ].join(' '),
-      'https://purl.imsglobal.org/spec/lti-tool-configuration': {
+      [LTI_TOOL_CONFIGURATION]: {
         target_link_uri: resourceLinkUrl,
         domain: new URL(resourceLinkUrl).hostname,
         description: 'Intégration avec la plateforme Pix',
@@ -111,11 +112,11 @@ export const ltiService = {
       {
         iss: registration.clientId,
         aud: deepLinkingSettings.deep_link_return_url,
-        'https://purl.imsglobal.org/spec/lti/claim/deployment_id': registration.deploymentId,
-        'https://purl.imsglobal.org/spec/lti/claim/message_type': 'LtiDeepLinkingResponse',
-        'https://purl.imsglobal.org/spec/lti/claim/version': '1.3.0',
-        'https://purl.imsglobal.org/spec/lti-dl/claim/data': deepLinkingSettings.data,
-        'https://purl.imsglobal.org/spec/lti-dl/claim/content_items': contentItems,
+        [LTI_CLAIMS.CORE_DEPLOYMENT_ID]: registration.deploymentId,
+        [LTI_CLAIMS.CORE_MESSAGE_TYPE]: 'LtiDeepLinkingResponse',
+        [LTI_CLAIMS.CORE_VERSION]: '1.3.0',
+        [LTI_CLAIMS.DL_DATA]: deepLinkingSettings.data,
+        [LTI_CLAIMS.DL_CONTENT_ITEMS]: contentItems,
       },
       privateKey,
       {
