@@ -45,7 +45,7 @@ describe('Integration | LTI | Domain | Services | LTI Scoring', function () {
         },
       })
         .get('/mod/lti/services.php/2/lineitems')
-        .query({ type_id: '3', resourceLinkId, tag, limit: '1000' })
+        .query({ type_id: '3', resource_link_id: resourceLinkId, tag, limit: '1000' })
         .reply(200, existingLineItems);
     }
 
