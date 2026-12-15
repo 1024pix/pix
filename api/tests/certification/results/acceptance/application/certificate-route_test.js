@@ -232,6 +232,13 @@ describe('Certification | Results | Acceptance | Application | Certification', f
         assessmentResultId: assessmentResult.id,
         acquiredComplementaryCertifications: [badge.key],
       });
+      const certificationResultId = databaseBuilder.factory.buildCertificationResult().id;
+      databaseBuilder.factory.buildUserCertificationResult({
+        certificationResultId,
+        userId,
+        sessionId: session.id,
+        certificationCourseId: certificationCourse.id,
+      });
       await databaseBuilder.commit();
 
       options = {
