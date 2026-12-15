@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 
+import { CERTIFICATION_RESULT_STATUSES } from '../../../../../src/certification/results/domain/constants.ts';
 import { Frameworks } from '../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { Assessment } from '../../../../../src/shared/domain/models/Assessment.js';
 import { PIX_EDU_2ND_DEGRE_COMPLEMENTARY_CERTIFICATION_ID } from '../../common/complementary-certification-builder.js';
@@ -11,6 +12,9 @@ import {
   SHARED_ORGANIZATION_USER_ID,
   V3_PUBLISHED_PIX_EDU_2ND_DEGRE_SESSION,
 } from '../shared/constants.js';
+import buildCertificationResultForCourse from '../tools/build-certification-result-for-course.js';
+
+const PIX_EDU_2ND_DEGRE_V3_MAX_REACHABLE_LEVEL = 0;
 
 export class PixPlusEdu2ndDegreV3Seed {
   constructor({ databaseBuilder }) {
@@ -101,7 +105,7 @@ export class PixPlusEdu2ndDegreV3Seed {
       subscription: Frameworks.EDU_2ND_DEGRE,
     }).id;
 
-    const certificationCourseId = this.databaseBuilder.factory.buildCertificationCourse({
+    const certificationCourse = this.databaseBuilder.factory.buildCertificationCourse({
       createdAt: now.toDate(),
       firstName: user.firstName,
       lastName: user.lastName,
@@ -115,7 +119,8 @@ export class PixPlusEdu2ndDegreV3Seed {
       framework: Frameworks.EDU_2ND_DEGRE,
       candidateId,
       versionId,
-    }).id;
+    });
+    const certificationCourseId = certificationCourse.id;
 
     const assessmentId = this.databaseBuilder.factory.buildAssessment({
       userId: user.id,
@@ -133,6 +138,20 @@ export class PixPlusEdu2ndDegreV3Seed {
       eduV3ExternalJuryResult: 'EXPERT',
       capacity: 2.0,
       versionId,
+    });
+
+    buildCertificationResultForCourse({
+      databaseBuilder: this.databaseBuilder,
+      certificationCourse,
+      certificationCenter: 'Pix+ Edu 2nd degré V3 Certification Center',
+      deliveredAt: now.toDate(),
+      status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+      franceCompetencesMinScore: null,
+      maxReachableLevel: PIX_EDU_2ND_DEGRE_V3_MAX_REACHABLE_LEVEL,
+      reachedMeshIndex: 0,
+      pixScore: null,
+      competenceMarks: null,
+      v3EduExternalJuryResult: 'EXPERT',
     });
   }
 }

@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 
+import { CERTIFICATION_RESULT_STATUSES } from '../../../../../src/certification/results/domain/constants.ts';
 import { Frameworks } from '../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { Assessment } from '../../../../../src/shared/domain/models/Assessment.js';
 import {
@@ -13,6 +14,7 @@ import {
   SHARED_ORGANIZATION_USER_ID,
   V2_PUBLISHED_DOUBLE_CERTIFICATION_DROIT_SESSION,
 } from '../shared/constants.js';
+import buildCertificationResultForCourse from '../tools/build-certification-result-for-course.js';
 import obtainDroitBadgeForUser from '../tools/double-certification/obtain-droit-badge-for-user.js';
 
 const PIX_DROIT_INITIE_COMPLEMENTARY_CERTIFICATION_BADGE_ID = 63;
@@ -188,7 +190,7 @@ export class PixPlusDroitV2Seed {
       subscription: Frameworks.DROIT,
     }).id;
 
-    const certificationCourseId = this.databaseBuilder.factory.buildCertificationCourse({
+    const certificationCourse = this.databaseBuilder.factory.buildCertificationCourse({
       firstName: user.firstName,
       lastName: user.lastName,
       birthdate: '2000-10-30',
@@ -200,7 +202,8 @@ export class PixPlusDroitV2Seed {
       sessionId: V2_PUBLISHED_DOUBLE_CERTIFICATION_DROIT_SESSION,
       framework: Frameworks.DROIT,
       candidateId,
-    }).id;
+    });
+    const certificationCourseId = certificationCourse.id;
 
     const assessmentId = this.databaseBuilder.factory.buildAssessment({
       userId: user.id,
@@ -236,6 +239,21 @@ export class PixPlusDroitV2Seed {
       complementaryCertificationCourseId,
       complementaryCertificationBadgeId: PIX_DROIT_INITIE_COMPLEMENTARY_CERTIFICATION_BADGE_ID,
       acquired: true,
+    });
+
+    buildCertificationResultForCourse({
+      databaseBuilder: this.databaseBuilder,
+      certificationCourse,
+      certificationCenter: 'Pix+Droit V2 Certification Center',
+      deliveredAt: now.toDate(),
+      status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+      franceCompetencesMinScore: null,
+      maxReachableLevel: certificationCourse.maxReachableLevelOnCertificationDate,
+      reachedMeshIndex: null,
+      pixScore: totalPixScore,
+      competenceMarks: COMPETENCE_MARKS.map(({ competenceId, level }) => ({ competenceId, level })),
+      v2ComplementaryVoletPixBadgeId: PIX_DROIT_INITIE_COMPLEMENTARY_CERTIFICATION_BADGE_ID,
+      v2ComplementaryVoletPixAcquired: true,
     });
   }
 }
