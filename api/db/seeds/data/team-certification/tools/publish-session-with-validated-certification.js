@@ -154,7 +154,7 @@ export default async function publishSessionWithValidatedCertification({
 }
 
 async function buildCertificationResults({ databaseBuilder, sessionId }) {
-  await deletePendingCertificationResults({ sessionId });
+  await deleteCertificationResultsOfSession({ sessionId });
 
   const certificationCourses = await knex('certification-courses')
     .select('certification-courses.*', {
@@ -247,7 +247,7 @@ async function buildCertificationResults({ databaseBuilder, sessionId }) {
   await databaseBuilder.commit();
 }
 
-async function deletePendingCertificationResults({ sessionId }) {
+async function deleteCertificationResultsOfSession({ sessionId }) {
   const certificationResultIds = await knex('user_certification_results')
     .where({ sessionId })
     .pluck('certificationResultId');

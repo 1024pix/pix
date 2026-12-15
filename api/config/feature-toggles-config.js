@@ -157,14 +157,14 @@ export default {
     type: 'boolean',
     description: 'Generate certification results at session publication',
     defaultValue: false,
-    devDefaultValues: { test: true, reviewApp: true },
+    devDefaultValues: { test: true, reviewApp: true, development: true },
     tags: ['team-certification', 'backend', 'pix-api'],
   },
   readNewCertificationResults: {
     type: 'boolean',
     description: 'Read certification results when needed',
     defaultValue: false,
-    devDefaultValues: { test: true, reviewApp: true },
+    devDefaultValues: { test: true, reviewApp: true, development: true },
     tags: ['team-certification', 'backend', 'pix-api'],
   },
   scheduleCertificabilityBatchMode: {

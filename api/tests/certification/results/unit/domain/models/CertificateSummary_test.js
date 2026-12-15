@@ -16,7 +16,7 @@ import {
 import { AssessmentResult } from '../../../../../../src/shared/domain/models/AssessmentResult.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
-describe('Unit | Domain | Models | CertificationSummary', function () {
+describe('Certification | Results | Unit | Domain | Models | CertificateSummary', function () {
   context('#static buildFrom', function () {
     const baseData = {
       id: 123,

@@ -25,7 +25,6 @@ describe('Certification | Results | Unit | Infrastructure | Serializers | certif
       certificationFramework: Frameworks.CORE,
       certificationCenterName: 'some certification center',
       pixScore: 123,
-      isExtraCertificationAcquired: true,
       status: CERTIFICATE_STATUSES.REJECTED,
       certificateType: CERTIFICATE_TYPES.CERTIFICATE,
       reachedMeshLevel: 'LEVEL_CONFIRMED',

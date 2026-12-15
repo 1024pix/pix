@@ -1,5 +1,3 @@
-import dayjs from 'dayjs';
-
 import { PENDING_CERTIFICATION_RESULT_STATUS } from '../../../../../src/certification/results/domain/constants.ts';
 import { AlgorithmEngineVersion } from '../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../src/certification/shared/domain/models/Frameworks.js';
@@ -57,7 +55,7 @@ export class FinalizedProSeed {
     });
     const versionId = CommonCertificationVersions.coreVersion.currentVersionId;
 
-    const now = dayjs();
+    const now = new Date();
 
     this.databaseBuilder.factory.buildSession({
       id: FINALIZED_PRO_SESSION,
@@ -66,11 +64,11 @@ export class FinalizedProSeed {
       address: 'Lyon',
       room: '69B',
       examiner: 'Ella Ttente',
-      date: now.format('YYYY-MM-DD'),
+      date: now.toISOString().slice(0, 10),
       time: '10:00',
       description: 'PRO session finalized, waiting for results',
       accessCode: 'PROFIN',
-      finalizedAt: now.toDate(),
+      finalizedAt: now,
       publishedAt: null,
       version: AlgorithmEngineVersion.V3,
       createdBy: SHARED_ORGANIZATION_USER_ID,
@@ -79,7 +77,7 @@ export class FinalizedProSeed {
     this.databaseBuilder.factory.buildFinalizedSession({
       sessionId: FINALIZED_PRO_SESSION,
       certificationCenterName: CERTIFICATION_CENTER_NAME,
-      finalizedAt: now.toDate(),
+      finalizedAt: now,
       isPublishable: true,
       publishedAt: null,
     });
@@ -93,14 +91,14 @@ export class FinalizedProSeed {
       email: user.email,
       sessionId: FINALIZED_PRO_SESSION,
       userId: user.id,
-      authorizedToStartAt: now.toDate(),
+      authorizedToStartAt: now,
       billingMode: 'FREE',
-      reconciledAt: now.toDate(),
+      reconciledAt: now,
       subscription: Frameworks.CORE,
     }).id;
 
     const certificationCourse = this.databaseBuilder.factory.buildCertificationCourse({
-      createdAt: now.toDate(),
+      createdAt: now,
       firstName: user.firstName,
       lastName: user.lastName,
       birthdate: '2000-10-30',
