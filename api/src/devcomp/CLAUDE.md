@@ -40,7 +40,9 @@ Module content (`sections → grains → components → elements`) is validated 
 
 ### Element types
 
-Elements are either **non-answerable** (Text, Video, Audio, Image, Separator, Expand…) or **answerable** (QCM, QCU, QCUDeclarative, QCUDiscovery, QROCM, Embed, Flashcards, QAB). Answerable elements have an `assess()` method and a corresponding `Validator*` class in `domain/models/validator/`.
+Elements have no domain class: they stay plain JSON, as published by Pix Editor. They are either **non-answerable** (text, video, audio, image, separator, expand…) or **answerable** (qcm, qcu, qcu-declarative, qcu-discovery, qcm-declarative, qrocm, embed with `isCompletionRequired`, flashcards, qab); the list lives in `module-content-enricher.js`.
+
+Answers verified by the API (qcu, qcm, qrocm, embed) go through `ElementForVerificationFactory` (`infrastructure/factories/element-for-verification-factory.js`), which builds a `*ForAnswerVerification` model (`domain/models/element/`) with an `assess()` method and a `Validator*` class from `domain/models/validator/`.
 
 ### Passage lifecycle
 
