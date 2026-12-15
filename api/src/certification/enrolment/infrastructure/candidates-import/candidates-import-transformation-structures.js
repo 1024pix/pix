@@ -67,11 +67,6 @@ function _getTransformationsStruct(translate) {
       transformFn: _toNotEmptyTrimmedStringOrNull,
     },
     {
-      header: translate('candidate-list-template.headers.email-convocation'),
-      property: 'email',
-      transformFn: _toNotEmptyTrimmedStringOrNull,
-    },
-    {
       header: translate('candidate-list-template.headers.email-results'),
       property: 'resultRecipientEmail',
       transformFn: _toNotEmptyTrimmedStringOrNull,

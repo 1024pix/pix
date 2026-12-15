@@ -179,7 +179,6 @@ export class ScoManagingStudent {
       birthdate: organizationLearner.birthdate,
       birthCountry: 'France',
       birthINSEECode: '75115',
-      email: organizationLearner.email,
       isLinked: true,
       hasSeenCertificationInstructions: false,
       accessibilityAdjustmentNeeded: false,

@@ -99,7 +99,6 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
     assert.dom(screen.queryByRole('cell', { name: certificationCandidates[0].birthCity })).doesNotExist();
     assert.dom(screen.queryByRole('cell', { name: certificationCandidates[0].birthProvinceCode })).doesNotExist();
     assert.dom(screen.queryByRole('cell', { name: certificationCandidates[0].birthCountry })).doesNotExist();
-    assert.dom(screen.queryByRole('cell', { name: certificationCandidates[0].email })).doesNotExist();
   });
 
   test('it should display details button', async function (assert) {
@@ -633,7 +632,6 @@ function _buildCertificationCandidate({
   birthCity = 'Sainte-Anne',
   birthProvinceCode = '01',
   birthCountry = 'France',
-  email = 'eddy.taurial@example.com',
   resultRecipientEmail = 'pat.atrak@example.com',
   externalId = 'an external id',
   extraTimePercentage = 0.3,
@@ -651,7 +649,6 @@ function _buildCertificationCandidate({
     birthCity,
     birthProvinceCode,
     birthCountry,
-    email,
     resultRecipientEmail,
     externalId,
     extraTimePercentage,

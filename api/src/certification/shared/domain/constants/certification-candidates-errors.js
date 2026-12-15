@@ -72,10 +72,6 @@ const CERTIFICATION_CANDIDATES_ERRORS = {
     getMessage: ({ birthPostalCode, birthCity }) =>
       `Le code postal "${birthPostalCode}" ne correspond pas à la ville "${birthCity}"`,
   },
-  CANDIDATE_EMAIL_NOT_VALID: {
-    code: 'CANDIDATE_EMAIL_NOT_VALID',
-    getMessage: () => '',
-  },
   CANDIDATE_EXTRA_TIME_OUT_OF_RANGE: {
     code: 'CANDIDATE_EXTRA_TIME_OUT_OF_RANGE',
     getMessage: () => `Le temps majoré doit être un pourcentage.`,

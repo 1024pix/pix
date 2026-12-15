@@ -32,7 +32,6 @@ module(
         lastName: 'Candidat',
         birthCity: 'Eu',
         birthCountry: 'France',
-        email: 'jeanpauldeu@pix.fr',
         resultRecipientEmail: 'suric@animal.fr',
         externalId: '12345',
         birthdate: '2000-12-25',
@@ -56,7 +55,6 @@ module(
       assert.dom(screen.getByText('76255')).exists();
       assert.dom(screen.getByText('Femme')).exists();
       assert.dom(screen.getByText('France')).exists();
-      assert.dom(screen.getByText('jeanpauldeu@pix.fr')).exists();
       assert.dom(screen.getByText('suric@animal.fr')).exists();
       assert.dom(screen.getByText('12345')).exists();
       assert.dom(screen.getByText('25/12/2000')).exists();
@@ -74,7 +72,6 @@ module(
         lastName: 'Candidat',
         birthCity: 'Eu',
         birthCountry: 'France',
-        email: 'jeanpauldeu@pix.fr',
         resultRecipientEmail: 'suric@animal.fr',
         externalId: '12345',
         birthdate: '2000-12-25',
@@ -104,7 +101,6 @@ module(
           birthCountry: undefined,
           birthdate: undefined,
           sex: undefined,
-          email: undefined,
           resultRecipientEmail: undefined,
           externalId: undefined,
           extraTimePercentage: undefined,
@@ -115,7 +111,7 @@ module(
         const screen = await render(<template><CandidateDetails @candidate={{candidate}} /></template>);
 
         // then
-        assert.strictEqual(screen.getAllByText('-').length, 13);
+        assert.strictEqual(screen.getAllByText('-').length, 12);
       });
     });
 
@@ -129,7 +125,6 @@ module(
           lastName: 'Candidat',
           birthCity: 'Eu',
           birthCountry: 'France',
-          email: 'jeanpauldeu@pix.fr',
           resultRecipientEmail: 'suric@animal.fr',
           externalId: '12345',
           birthdate: '2000-12-25',
@@ -155,7 +150,6 @@ module(
         assert.dom(screen.getByText('76255')).exists();
         assert.dom(screen.getByText('Femme')).exists();
         assert.dom(screen.getByText('France')).exists();
-        assert.dom(screen.getByText('jeanpauldeu@pix.fr')).exists();
         assert.dom(screen.getByText('suric@animal.fr')).exists();
         assert.dom(screen.getByText('12345')).exists();
         assert.dom(screen.getByText('25/12/2000')).exists();
@@ -175,7 +169,6 @@ module(
           lastName: 'Candidat',
           birthCity: 'Eu',
           birthCountry: 'France',
-          email: 'jeanpauldeu@pix.fr',
           resultRecipientEmail: 'suric@animal.fr',
           externalId: '12345',
           birthdate: '2000-12-25',
@@ -200,7 +193,6 @@ module(
         assert.dom(screen.getByText('76255')).exists();
         assert.dom(screen.getByText('Femme')).exists();
         assert.dom(screen.getByText('France')).exists();
-        assert.dom(screen.getByText('jeanpauldeu@pix.fr')).exists();
         assert.dom(screen.getByText('suric@animal.fr')).exists();
         assert.dom(screen.getByText('12345')).exists();
         assert.dom(screen.getByText('25/12/2000')).exists();

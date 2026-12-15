@@ -55,7 +55,6 @@ function serialize(candidates) {
       'birthProvinceCode',
       'birthCity',
       'birthCountry',
-      'email',
       'resultRecipientEmail',
       'externalId',
       'extraTimePercentage',

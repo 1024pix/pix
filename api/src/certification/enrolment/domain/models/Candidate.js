@@ -17,7 +17,6 @@ export class Candidate {
     birthCity,
     birthProvinceCode,
     birthCountry,
-    email,
     resultRecipientEmail,
     externalId,
     birthdate,
@@ -44,7 +43,6 @@ export class Candidate {
     this.birthPostalCode = birthPostalCode;
     this.birthINSEECode = birthINSEECode;
     this.sex = sex;
-    this.email = email;
     this.resultRecipientEmail = resultRecipientEmail;
     this.externalId = externalId;
     this.birthdate = birthdate;
@@ -96,7 +94,6 @@ export class Candidate {
     birthCountry,
     birthPostalCode,
     birthINSEECode,
-    email,
     resultRecipientEmail,
     externalId,
     extraTimePercentage,
@@ -114,7 +111,6 @@ export class Candidate {
     this.birthCountry = birthCountry;
     this.birthPostalCode = birthPostalCode;
     this.birthINSEECode = birthINSEECode;
-    this.email = email;
     this.resultRecipientEmail = resultRecipientEmail;
     this.externalId = externalId;
     this.extraTimePercentage = extraTimePercentage;

@@ -20,7 +20,6 @@ const IMPORT_CANDIDATES_SESSION_TEMPLATE_HEADERS = [
   'headers.candidates',
   'headers.candidates-list',
   'headers.date',
-  'headers.email-convocation',
   'headers.email-results',
   'headers.externalid',
   'headers.extra-time',
@@ -34,7 +33,6 @@ const IMPORT_CANDIDATES_SESSION_TEMPLATE_HEADERS = [
   'headers.session-number',
   'headers.site-name',
   'tooltips.date-format',
-  'tooltips.email-format',
   'tooltips.email-results',
   'tooltips.gender-format',
   'tooltips.extra-time',
@@ -107,10 +105,6 @@ const IMPORT_CANDIDATES_TEMPLATE_VALUES = [
   {
     placeholder: 'RESULT_RECIPIENT@EXAMPLE.FR',
     propertyName: 'resultRecipientEmail',
-  },
-  {
-    placeholder: 'CONVOCATION@EXAMPLE.FR',
-    propertyName: 'email',
   },
   {
     placeholder: 'EXTERNAL_ID',

@@ -126,10 +126,6 @@ module('Integration | Component | Import::StepTwoSection', function (hooks) {
           'Édition des candidats impossible, le numéro de session correspond à une session déjà démarrée',
       },
       {
-        error: 'CANDIDATE_EMAIL_NOT_VALID',
-        expectedMessage: 'Donnée du champ "E-mail de convocation" invalide',
-      },
-      {
         error: 'CANDIDATE_RESULT_RECIPIENT_EMAIL_NOT_VALID',
         expectedMessage:
           'Donnée du champ "E-mail du prescripteur (enseignant, formateur), pour la réception des résultats" invalide',

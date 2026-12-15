@@ -50,8 +50,7 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
     assert
       .dom(screen.getByText(/Les candidats verront leurs résultats affichés directement sur leur compte Pix/))
       .exists();
-    assert.dom(screen.getByRole('textbox', { name: /E-mail de convocation/ })).exists();
-    assert.dom(screen.getByText(/L'envoi automatique de convocation par Pix n'est pas encore disponible/)).exists();
+    assert.dom(screen.queryByRole('textbox', { name: /E-mail de convocation/ })).doesNotExist();
   });
 
   test('it should have some inputs required', async function (assert) {
@@ -87,7 +86,6 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
         birthCountry: 'FRANCE',
         birthInseeCode: '59386',
         birthPostalCode: null,
-        email: 'lara.pafromage@example.com',
         resultRecipientEmail: 'eddy.thaurial@example.com',
         externalId: '11AA2233',
         extraTimePercentage: '20',
@@ -125,7 +123,6 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
       await fillIn(screen.getByLabelText('Code INSEE de naissance *'), candidateData.birthInseeCode);
       await fillIn(screen.getByLabelText('Temps majoré (%)'), candidateData.extraTimePercentage);
       await fillIn(screen.getByLabelText(/E-mail du prescripteur/), candidateData.resultRecipientEmail);
-      await fillIn(screen.getByLabelText(/E-mail de convocation/), candidateData.email);
       await click(
         screen.getByRole('checkbox', {
           name: `${t('common.forms.certification-labels.accessibility-adjustment-needed')}`,
@@ -302,7 +299,6 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
         birthCountry: 'FRANCE',
         birthInseeCode: '59386',
         birthPostalCode: null,
-        email: null,
         resultRecipientEmail: null,
         externalId: null,
         extraTimePercentage: null,
@@ -526,7 +522,6 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
         sex: 'M',
         externalId: '11AA2233',
         extraTimePercentage: 0.2,
-        email: 'lara.pafromage@example.com',
         resultRecipientEmail: 'eddy.thaurial@example.com',
         subscription: 'DROIT',
         accessibilityAdjustmentNeeded: true,
@@ -555,7 +550,6 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
         sex: 'M',
         externalId: '11AA2233',
         extraTimePercentage: 0.2,
-        email: 'lara.pafromage@example.com',
         resultRecipientEmail: 'eddy.thaurial@example.com',
         subscription: 'DROIT',
         accessibilityAdjustmentNeeded: true,
@@ -579,7 +573,6 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
       assert.dom(screen.getByLabelText('Identifiant local (numéro étudiant, matricule)')).hasValue('11AA2233');
       assert.dom(screen.getByLabelText('Temps majoré (%)')).hasValue('20');
       assert.dom(screen.getByLabelText(/E-mail du prescripteur/)).hasValue('eddy.thaurial@example.com');
-      assert.dom(screen.getByLabelText(/E-mail de convocation/)).hasValue('lara.pafromage@example.com');
       assert
         .dom(
           screen.getByRole('checkbox', {

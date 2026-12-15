@@ -11,7 +11,6 @@ export default class CertificationCandidate extends Model {
   @attr('string') birthCountry;
   @attr('string') birthPostalCode;
   @attr('string') birthInseeCode;
-  @attr('string') email;
   @attr('string') resultRecipientEmail;
   @attr('string') externalId;
   @attr('number') extraTimePercentage;

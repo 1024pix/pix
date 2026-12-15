@@ -12,7 +12,6 @@ module('Unit | Serializer | certification-candidate', function (hooks) {
       lastName: 'Cendy',
       birthCity: 'Eu',
       birthCountry: 'France',
-      email: 'alaincendy@example.net',
       resultRecipientEmail: 'test@example.net',
       externalId: '12345',
       birthdate: '2000-12-25',
@@ -30,7 +29,6 @@ module('Unit | Serializer | certification-candidate', function (hooks) {
     assert.strictEqual(json.data.attributes['last-name'], 'Cendy');
     assert.strictEqual(json.data.attributes['birth-city'], 'Eu');
     assert.strictEqual(json.data.attributes['birth-country'], 'France');
-    assert.strictEqual(json.data.attributes.email, 'alaincendy@example.net');
     assert.strictEqual(json.data.attributes['result-recipient-email'], 'test@example.net');
     assert.strictEqual(json.data.attributes['external-id'], '12345');
     assert.strictEqual(json.data.attributes.birthdate, '2000-12-25');
