@@ -2,10 +2,8 @@ import { setTimeout } from 'node:timers/promises';
 
 import { Script } from '../../shared/application/scripts/script.js';
 import { ScriptRunner } from '../../shared/application/scripts/script-runner.js';
-import { CERTIFICATION_CENTER_TYPES } from '../../shared/constants.js';
 import { DomainTransaction } from '../../shared/domain/DomainTransaction.js';
 import type { logger as defaultLogger } from '../../shared/infrastructure/utils/logger.js';
-import { ACCESS_MODALITIES } from '../results/domain/constants.ts';
 import { executeInTransaction } from './tooling/transaction.ts';
 
 type Options = {
@@ -25,14 +23,15 @@ type ScriptParams = {
 
 type CertificationResultToBackfill = {
   certificationResultId: string;
-  certificationCenterType: string | null;
+  sex: string;
 };
 
-export class BackfillCertificationResultsAccessModality extends Script {
+const SEXES = ['M', 'F'];
+
+export class BackfillCertificationResultsSex extends Script {
   constructor() {
     super({
-      description:
-        'Backfill the access modality of the certification results, from the type of the certification center',
+      description: 'Backfill the sex of the certification results, from the certification course',
       permanent: false,
       options: {
         dryRun: {
@@ -71,24 +70,26 @@ export class BackfillCertificationResultsAccessModality extends Script {
     const endId = options.endId ?? (await findMaxCertificationCourseId());
     while (currentStartId <= endId) {
       const currentEndId = Math.min(currentStartId + chunkSize - 1, endId);
-      const certificationResultsToBackfill = await findCertificationResultsToBackfill({
-        startId: currentStartId,
-        endId: currentEndId,
-      });
-      if (certificationResultsToBackfill.length > 0) {
-        try {
-          await executeInTransaction({ dryRun }, () => backfill(certificationResultsToBackfill));
-        } catch (error) {
-          logger.error(`An error happened in batch ${currentStartId} - ${currentEndId} : ${String(error)}`);
-          logger.info(
-            `Script interrupted. Number of certification results processed so far : ${cntTotalCertificationResultsHandled}`,
-          );
-          logger.info(`To resume, run the script again with --startId=${currentStartId}`);
-          throw error;
-        }
+      let cntCertificationResultsHandled = 0;
+      try {
+        await executeInTransaction({ dryRun }, async () => {
+          const certificationResultsToBackfill = await findCertificationResultsToBackfill({
+            startId: currentStartId,
+            endId: currentEndId,
+          });
+          await backfill(certificationResultsToBackfill);
+          cntCertificationResultsHandled = certificationResultsToBackfill.length;
+        });
+      } catch (error) {
+        logger.error(`An error happened in batch ${currentStartId} - ${currentEndId} : ${String(error)}`);
+        logger.info(
+          `Script interrupted. Number of certification results processed so far : ${cntTotalCertificationResultsHandled}`,
+        );
+        logger.info(`To resume, run the script again with --startId=${currentStartId}`);
+        throw error;
       }
       logger.info(`Batch from ${currentStartId} to ${currentEndId} done`);
-      cntTotalCertificationResultsHandled += certificationResultsToBackfill.length;
+      cntTotalCertificationResultsHandled += cntCertificationResultsHandled;
       currentStartId += chunkSize;
       await dependencies.sleep(throttleDelay);
     }
@@ -99,22 +100,16 @@ export class BackfillCertificationResultsAccessModality extends Script {
 }
 
 async function backfill(certificationResultsToBackfill: CertificationResultToBackfill[]): Promise<void> {
-  const certificationResultsByAccessModality = Map.groupBy(
-    certificationResultsToBackfill,
-    ({ certificationCenterType }) =>
-      certificationCenterType === CERTIFICATION_CENTER_TYPES.SCO
-        ? ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE
-        : ACCESS_MODALITIES.CANDIDAT_LIBRE,
-  );
+  const certificationResultsBySex = Map.groupBy(certificationResultsToBackfill, ({ sex }) => sex);
   const knexConn = DomainTransaction.getConnection();
-  for (const [accessModality, certificationResults] of certificationResultsByAccessModality) {
+  for (const [sex, certificationResults] of certificationResultsBySex) {
     await knexConn('certification_results')
       .whereIn(
         'id',
         certificationResults.map(({ certificationResultId }) => certificationResultId),
       )
-      .whereNull('accessModality')
-      .update({ accessModality, updatedAt: knexConn.fn.now() });
+      .whereNull('sex')
+      .update({ sex, updatedAt: knexConn.fn.now() });
   }
 }
 
@@ -136,15 +131,15 @@ async function findCertificationResultsToBackfill({
   return DomainTransaction.getConnection()('user_certification_results')
     .select({
       certificationResultId: 'user_certification_results.certificationResultId',
-      certificationCenterType: 'certification-centers.type',
+      sex: 'certification-courses.sex',
     })
     .join('certification_results', 'certification_results.id', 'user_certification_results.certificationResultId')
-    .leftJoin('sessions', 'sessions.id', 'user_certification_results.sessionId')
-    .leftJoin('certification-centers', 'certification-centers.id', 'sessions.certificationCenterId')
+    .join('certification-courses', 'certification-courses.id', 'user_certification_results.certificationCourseId')
     .where('user_certification_results.certificationCourseId', '>=', startId)
     .where('user_certification_results.certificationCourseId', '<=', endId)
-    .whereNull('certification_results.accessModality')
+    .whereNull('certification_results.sex')
+    .whereIn('certification-courses.sex', SEXES)
     .orderBy('user_certification_results.certificationCourseId', 'asc');
 }
 
-await ScriptRunner.execute(import.meta.url, BackfillCertificationResultsAccessModality);
+await ScriptRunner.execute(import.meta.url, BackfillCertificationResultsSex);

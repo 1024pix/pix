@@ -22,6 +22,7 @@ export const PendingCertificationResultSchema = z.strictObject({
   birthPostalCode: z.string().nullable(),
   birthINSEECode: z.string().nullable(),
   birthCountry: z.string().nullable(),
+  sex: z.enum(['M', 'F']).nullable(),
   verificationCode: z.string(),
   certificationCenter: z.string(),
   startedAt: z.date(),

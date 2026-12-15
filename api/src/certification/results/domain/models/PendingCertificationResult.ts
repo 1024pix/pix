@@ -21,6 +21,7 @@ type PendingCertificationResultProps = {
   birthPostalCode: string | null;
   birthINSEECode: string | null;
   birthCountry: string | null;
+  sex: string | null;
   verificationCode: string;
   certificationCenter: string;
   startedAt: Date;
@@ -42,6 +43,7 @@ export class PendingCertificationResult {
   readonly birthPostalCode: string | null;
   readonly birthINSEECode: string | null;
   readonly birthCountry: string | null;
+  readonly sex: string | null;
   readonly verificationCode: string;
   readonly certificationCenter: string;
   readonly startedAt: Date;
@@ -63,6 +65,7 @@ export class PendingCertificationResult {
     this.birthPostalCode = props.birthPostalCode;
     this.birthINSEECode = props.birthINSEECode;
     this.birthCountry = props.birthCountry;
+    this.sex = props.sex;
     this.verificationCode = props.verificationCode;
     this.certificationCenter = props.certificationCenter;
     this.startedAt = props.startedAt;

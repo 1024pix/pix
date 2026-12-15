@@ -24,6 +24,7 @@ describe('Certification | Results | Unit | Domain | Models | Validators | V1Cert
         birthPostalCode: null,
         birthINSEECode: null,
         birthCountry: null,
+        sex: null,
         verificationCode: 'VERIFCODE',
         certificationCenter: 'Centre de certification',
         startedAt: new Date('2018-12-30'),

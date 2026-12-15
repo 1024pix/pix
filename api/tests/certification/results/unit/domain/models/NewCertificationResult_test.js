@@ -25,6 +25,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         birthPostalCode: null,
         birthINSEECode: '99001',
         birthCountry: 'États-Unis',
+        sex: 'F',
         verificationCode: 'VERIFCODE',
         certificationCenter: 'Centre',
         startedAt: new Date('2025-12-30'),
@@ -53,6 +54,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
           birthPostalCode: null,
           birthINSEECode: '99001',
           birthCountry: 'États-Unis',
+          sex: 'F',
           verificationCode: 'VERIFCODE',
           certificationCenter: 'Centre',
           startedAt: new Date('2025-12-30'),
@@ -91,6 +93,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
           commentForOrganization: 'commentForOrganization',
           commentForCandidate: 'commentForCandidate',
           accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
+          sex: 'M',
         };
       });
 
@@ -295,6 +298,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
           commentForOrganization: 'commentForOrganization',
           commentForCandidate: 'commentForCandidate',
           accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
+          sex: 'M',
         };
       });
 
@@ -479,6 +483,7 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
           commentForCandidate: null,
           franceCompetencesMinScore: null,
           accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
+          sex: 'M',
         };
       });
 

@@ -30,6 +30,7 @@ describe('Certification | Results | Unit | Domain | Models | Validators | Certif
         birthPostalCode: null,
         birthINSEECode: null,
         birthCountry: 'France',
+        sex: 'F',
         verificationCode: 'VERIFCODE',
         certificationCenter: 'Centre de certification',
         startedAt: new Date('2025-12-30'),
@@ -118,6 +119,26 @@ describe('Certification | Results | Unit | Domain | Models | Validators | Certif
 
       // then
       expect(result.success).to.equal(false);
+    });
+
+    ['M', 'F', null].forEach((sex) => {
+      it(`should accept sex "${sex}"`, function () {
+        // when
+        const result = BaseSchema.safeParse({ ...validData, sex });
+
+        // then
+        expect(result.success).to.equal(true);
+      });
+    });
+
+    ['', 'X'].forEach((sex) => {
+      it(`should reject sex "${sex}"`, function () {
+        // when
+        const result = BaseSchema.safeParse({ ...validData, sex });
+
+        // then
+        expect(result.success).to.equal(false);
+      });
     });
 
     it('should reject dates given as strings', function () {

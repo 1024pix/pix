@@ -2,38 +2,28 @@ import { expect } from 'chai';
 import type { Knex } from 'knex';
 import sinon, { type SinonStub } from 'sinon';
 
-import { ACCESS_MODALITIES } from '../../../../src/certification/results/domain/constants.ts';
-import { BackfillCertificationResultsAccessModality } from '../../../../src/certification/scripts/backfill-certification-results-access-modality.ts';
-import { CERTIFICATION_CENTER_TYPES } from '../../../../src/shared/constants.js';
+import { BackfillCertificationResultsSex } from '../../../../src/certification/scripts/backfill-certification-results-sex.ts';
 import type { logger as defaultLogger } from '../../../../src/shared/infrastructure/utils/logger.js';
 import { databaseBuilder, knex } from '../../../tooling/databases.js';
 
 const knexConn = knex as Knex;
 const OLD_DATE = new Date('2020-01-01');
 
-describe('Certification | Scripts | Integration | BackfillCertificationResultsAccessModality', function () {
-  let script: BackfillCertificationResultsAccessModality;
+describe('Certification | Scripts | Integration | BackfillCertificationResultsSex', function () {
+  let script: BackfillCertificationResultsSex;
   let logger: { info: SinonStub; error: SinonStub };
   let sleep: SinonStub;
-  let scoSessionId: number;
-  let supSessionId: number;
 
   beforeEach(function () {
-    script = new BackfillCertificationResultsAccessModality();
+    script = new BackfillCertificationResultsSex();
     logger = { info: sinon.stub(), error: sinon.stub() };
     sleep = sinon.stub().resolves();
-    scoSessionId = buildSession(CERTIFICATION_CENTER_TYPES.SCO);
-    supSessionId = buildSession(CERTIFICATION_CENTER_TYPES.SUP);
   });
 
-  it('fills the access modality of the certification results from the type of the certification center', async function () {
+  it('fills the sex of the certification results from the certification course', async function () {
     // given
-    const proSessionId = buildSession(CERTIFICATION_CENTER_TYPES.PRO);
-    const sessionWithoutCenterId = buildSession(null);
-    buildCertificationResult({ certificationCourseId: 1, sessionId: scoSessionId });
-    buildCertificationResult({ certificationCourseId: 2, sessionId: supSessionId });
-    buildCertificationResult({ certificationCourseId: 3, sessionId: proSessionId });
-    buildCertificationResult({ certificationCourseId: 4, sessionId: sessionWithoutCenterId });
+    buildCertificationResult({ certificationCourseId: 1, certificationCourseSex: 'F' });
+    buildCertificationResult({ certificationCourseId: 2, certificationCourseSex: 'M' });
     await databaseBuilder.commit();
 
     // when
@@ -42,27 +32,39 @@ describe('Certification | Scripts | Integration | BackfillCertificationResultsAc
     // then
     const certificationResults = await findCertificationResults();
     expect(
-      certificationResults.map(({ certificationCourseId, accessModality }) => ({
-        certificationCourseId,
-        accessModality,
-      })),
+      certificationResults.map(({ certificationCourseId, sex }) => ({ certificationCourseId, sex })),
     ).to.deep.equal([
-      { certificationCourseId: 1, accessModality: ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE },
-      { certificationCourseId: 2, accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE },
-      { certificationCourseId: 3, accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE },
-      { certificationCourseId: 4, accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE },
+      { certificationCourseId: 1, sex: 'F' },
+      { certificationCourseId: 2, sex: 'M' },
     ]);
     certificationResults.forEach(({ updatedAt }) => expect(updatedAt).to.be.above(OLD_DATE));
   });
 
-  it('does not touch the certification results whose access modality is already filled', async function () {
+  it('does not touch the certification results whose certification course has no sex', async function () {
     // given
-    buildCertificationResult({
-      certificationCourseId: 1,
-      sessionId: scoSessionId,
-      accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
-    });
-    buildCertificationResult({ certificationCourseId: 2, sessionId: scoSessionId });
+    buildCertificationResult({ certificationCourseId: 1, certificationCourseSex: null });
+    buildCertificationResult({ certificationCourseId: 2, certificationCourseSex: '' });
+    await databaseBuilder.commit();
+
+    // when
+    await handle({});
+
+    // then
+    const certificationResults = await findCertificationResults();
+    expect(certificationResults).to.deep.equal([
+      { certificationCourseId: 1, sex: null, updatedAt: OLD_DATE },
+      { certificationCourseId: 2, sex: null, updatedAt: OLD_DATE },
+    ]);
+    expect(infoLogs()).to.deep.equal([
+      'Batch from 1 to 2 done',
+      'Script finished. Number of certification results processed : 0, youpi',
+    ]);
+  });
+
+  it('does not touch the certification results whose sex is already filled', async function () {
+    // given
+    buildCertificationResult({ certificationCourseId: 1, certificationCourseSex: 'M', sex: 'F' });
+    buildCertificationResult({ certificationCourseId: 2, certificationCourseSex: 'M' });
     await databaseBuilder.commit();
 
     // when
@@ -70,9 +72,8 @@ describe('Certification | Scripts | Integration | BackfillCertificationResultsAc
 
     // then
     const [alreadyFilled, backfilled] = await findCertificationResults();
-    expect(alreadyFilled).to.include({ accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE });
-    expect(alreadyFilled.updatedAt).to.deep.equal(OLD_DATE);
-    expect(backfilled).to.include({ accessModality: ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE });
+    expect(alreadyFilled).to.deep.equal({ certificationCourseId: 1, sex: 'F', updatedAt: OLD_DATE });
+    expect(backfilled).to.include({ certificationCourseId: 2, sex: 'M' });
     expect(infoLogs()).to.deep.equal([
       'Batch from 1 to 2 done',
       'Script finished. Number of certification results processed : 1, youpi',
@@ -82,8 +83,8 @@ describe('Certification | Scripts | Integration | BackfillCertificationResultsAc
   context('dryRun', function () {
     it('does not persist anything when dryRun is true', async function () {
       // given
-      buildCertificationResult({ certificationCourseId: 1, sessionId: scoSessionId });
-      buildCertificationResult({ certificationCourseId: 4, sessionId: supSessionId });
+      buildCertificationResult({ certificationCourseId: 1, certificationCourseSex: 'F' });
+      buildCertificationResult({ certificationCourseId: 4, certificationCourseSex: 'M' });
       await databaseBuilder.commit();
 
       // when
@@ -91,7 +92,7 @@ describe('Certification | Scripts | Integration | BackfillCertificationResultsAc
 
       // then
       const certificationResults = await findCertificationResults();
-      expect(certificationResults.map(({ accessModality }) => accessModality)).to.deep.equal([null, null]);
+      expect(certificationResults.map(({ sex }) => sex)).to.deep.equal([null, null]);
       expect(infoLogs()).to.deep.equal([
         'Batch from 1 to 3 done',
         'Batch from 4 to 4 done',
@@ -104,7 +105,7 @@ describe('Certification | Scripts | Integration | BackfillCertificationResultsAc
     it('scans the certification results by chunks of certification course ids, including empty chunks', async function () {
       // given
       [1, 2, 10].forEach((certificationCourseId) =>
-        buildCertificationResult({ certificationCourseId, sessionId: scoSessionId }),
+        buildCertificationResult({ certificationCourseId, certificationCourseSex: 'F' }),
       );
       await databaseBuilder.commit();
 
@@ -125,7 +126,7 @@ describe('Certification | Scripts | Integration | BackfillCertificationResultsAc
     it('processes the certification results between startId and endId, both included', async function () {
       // given
       [1, 2, 3, 4, 5, 6].forEach((certificationCourseId) =>
-        buildCertificationResult({ certificationCourseId, sessionId: scoSessionId }),
+        buildCertificationResult({ certificationCourseId, certificationCourseSex: 'F' }),
       );
       await databaseBuilder.commit();
 
@@ -141,10 +142,28 @@ describe('Certification | Scripts | Integration | BackfillCertificationResultsAc
       ]);
     });
 
+    it('does not process the certification results created during the run', async function () {
+      // given
+      [1, 2].forEach((certificationCourseId) =>
+        buildCertificationResult({ certificationCourseId, certificationCourseSex: 'F' }),
+      );
+      await databaseBuilder.commit();
+      sleep.onFirstCall().callsFake(() => {
+        buildCertificationResult({ certificationCourseId: 4, certificationCourseSex: 'F' });
+        return databaseBuilder.commit();
+      });
+
+      // when
+      await handle({ chunkSize: 3 });
+
+      // then
+      expect(await findBackfilledCertificationCourseIds()).to.deep.equal([1, 2]);
+    });
+
     it('waits for the throttle delay after each chunk', async function () {
       // given
       [1, 2, 3, 4].forEach((certificationCourseId) =>
-        buildCertificationResult({ certificationCourseId, sessionId: scoSessionId }),
+        buildCertificationResult({ certificationCourseId, certificationCourseSex: 'F' }),
       );
       await databaseBuilder.commit();
 
@@ -178,27 +197,22 @@ describe('Certification | Scripts | Integration | BackfillCertificationResultsAc
   }
 });
 
-function buildSession(certificationCenterType: string | null): number {
-  const certificationCenterId = certificationCenterType
-    ? databaseBuilder.factory.buildCertificationCenter({ type: certificationCenterType }).id
-    : null;
-  return databaseBuilder.factory.buildSession({ certificationCenterId }).id;
-}
-
 function buildCertificationResult({
   certificationCourseId,
-  sessionId,
-  accessModality = null,
+  certificationCourseSex,
+  sex = null,
 }: {
   certificationCourseId: number;
-  sessionId: number;
-  accessModality?: string | null;
+  certificationCourseSex: string | null;
+  sex?: string | null;
 }): void {
-  const { userId } = databaseBuilder.factory.buildCertificationCourse({ id: certificationCourseId, sessionId });
-  const certificationResultId = databaseBuilder.factory.buildCertificationResult({
-    accessModality,
-    updatedAt: OLD_DATE,
-  }).id;
+  const sessionId = databaseBuilder.factory.buildSession().id;
+  const { userId } = databaseBuilder.factory.buildCertificationCourse({
+    id: certificationCourseId,
+    sessionId,
+    sex: certificationCourseSex,
+  });
+  const certificationResultId = databaseBuilder.factory.buildCertificationResult({ sex, updatedAt: OLD_DATE }).id;
   databaseBuilder.factory.buildUserCertificationResult({
     certificationResultId,
     userId,
@@ -208,10 +222,10 @@ function buildCertificationResult({
 }
 
 async function findCertificationResults(): Promise<
-  Array<{ certificationCourseId: number; accessModality: string | null; updatedAt: Date }>
+  Array<{ certificationCourseId: number; sex: string | null; updatedAt: Date }>
 > {
   return knexConn('certification_results')
-    .select('user_certification_results.certificationCourseId', 'accessModality', 'certification_results.updatedAt')
+    .select('user_certification_results.certificationCourseId', 'sex', 'certification_results.updatedAt')
     .join('user_certification_results', 'user_certification_results.certificationResultId', 'certification_results.id')
     .orderBy('user_certification_results.certificationCourseId');
 }
@@ -220,6 +234,6 @@ async function findBackfilledCertificationCourseIds(): Promise<number[]> {
   return knexConn('certification_results')
     .pluck('user_certification_results.certificationCourseId')
     .join('user_certification_results', 'user_certification_results.certificationResultId', 'certification_results.id')
-    .whereNotNull('certification_results.accessModality')
+    .whereNotNull('certification_results.sex')
     .orderBy('user_certification_results.certificationCourseId');
 }

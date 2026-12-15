@@ -12,6 +12,7 @@ export type UpdateIdentityDTO = {
   firstName: string | null;
   lastName: string | null;
   birthdate: string | null;
+  sex: string | null;
   birthplace: string | null;
   birthCountry: string | null;
   birthPostalCode: string | null;

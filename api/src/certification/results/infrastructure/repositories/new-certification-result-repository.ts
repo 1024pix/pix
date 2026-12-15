@@ -39,6 +39,7 @@ type CertificationResultRow = ResultsColumns & {
   birthPostalCode: string | null;
   birthINSEECode: string | null;
   birthCountry: string | null;
+  sex: string | null;
   verificationCode: string;
   certificationCenter: string;
   startedAt: Date;
@@ -105,6 +106,7 @@ export async function savePending({
     birthPostalCode: pendingCertificationResult.birthPostalCode,
     birthINSEECode: pendingCertificationResult.birthINSEECode,
     birthCountry: pendingCertificationResult.birthCountry,
+    sex: pendingCertificationResult.sex,
     verificationCode: pendingCertificationResult.verificationCode,
     certificationCenter: pendingCertificationResult.certificationCenter,
     startedAt: pendingCertificationResult.startedAt,
@@ -285,6 +287,7 @@ export async function updateIdentityByCertificationCourseId({
       firstName: identity.firstName,
       lastName: identity.lastName,
       birthdate: identity.birthdate,
+      sex: identity.sex,
       birthplace: identity.birthplace,
       birthCountry: identity.birthCountry,
       birthPostalCode: identity.birthPostalCode,
@@ -322,6 +325,7 @@ function toDB({ certificationResults, userCertificationResults }: SaveParams) {
       birthPostalCode: certificationResult.birthPostalCode,
       birthINSEECode: certificationResult.birthINSEECode,
       birthCountry: certificationResult.birthCountry,
+      sex: certificationResult.sex,
       verificationCode: certificationResult.verificationCode,
       certificationCenter: certificationResult.certificationCenter,
       startedAt: certificationResult.startedAt,
@@ -393,6 +397,7 @@ function toDomain({
     birthPostalCode: certificationResultDTO.birthPostalCode,
     birthINSEECode: certificationResultDTO.birthINSEECode,
     birthCountry: certificationResultDTO.birthCountry,
+    sex: certificationResultDTO.sex,
     verificationCode: certificationResultDTO.verificationCode,
     certificationCenter: certificationResultDTO.certificationCenter,
     startedAt: certificationResultDTO.startedAt,

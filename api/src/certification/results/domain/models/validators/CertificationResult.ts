@@ -22,6 +22,7 @@ export const BaseSchema = z.strictObject({
   birthPostalCode: z.null(),
   birthINSEECode: z.null(),
   birthCountry: z.string(),
+  sex: z.enum(['M', 'F']).nullable(),
   verificationCode: z.string(),
   certificationCenter: z.string(),
   startedAt: z.date(),

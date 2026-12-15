@@ -30,6 +30,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
       birthPostalCode: 'SomePostalCode',
       birthINSEECode: 'SomeINSEECode',
       birthCountry: 'USA',
+      sex: 'F',
       verificationCode: 'VERIFCODE',
       certificationCenter: 'Centre certification le meilleur',
       startedAt: new Date('2025-12-30'),
@@ -94,6 +95,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
               birthPostalCode: 'SomePostalCode',
               birthINSEECode: 'SomeINSEECode',
               birthCountry: 'USA',
+              sex: 'F',
               verificationCode: 'VERIFCODE',
               certificationCenter: 'Centre certification le meilleur',
               startedAt: new Date('2025-12-30'),
@@ -236,6 +238,39 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
             expect(certificationResults.map(({ accessModality }) => accessModality)).to.deep.equal([
               expectedAccessModality,
             ]);
+          });
+        });
+      });
+
+      context('sex', function () {
+        ['', null].forEach((sex) => {
+          it(`sets sex to null when the certification sex is "${sex}"`, function () {
+            // given
+            const certificationData = [
+              {
+                ...baseCertificationData,
+                ...baseResults,
+                algorithmEngineVersion: AlgorithmEngineVersion.V3,
+                framework: Frameworks.CORE,
+                sex,
+              },
+            ];
+
+            // when
+            const { certificationResults, errors } = CertificationResultFactory.buildAll(
+              {
+                certificationData,
+                learnerData: [],
+                cleaData: [],
+                pixPlusV2VoletPixData: [],
+                pixPlusV2VoletExterneData: [],
+              },
+              uuidGenerator,
+            );
+
+            // then
+            expect(errors).to.deep.equal({});
+            expect(certificationResults.map(({ sex }) => sex)).to.deep.equal([null]);
           });
         });
       });
@@ -1115,6 +1150,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
           birthPostalCode: 'SomePostalCode',
           birthINSEECode: 'SomeINSEECode',
           birthCountry: 'USA',
+          sex: 'F',
           verificationCode: 'VERIFCODE',
           certificationCenter: 'Centre certification le meilleur',
           startedAt: new Date('2025-12-30'),
@@ -1134,6 +1170,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
           birthPostalCode: 'SomePostalCode',
           birthINSEECode: 'SomeINSEECode',
           birthCountry: 'USA',
+          sex: 'F',
           verificationCode: 'VERIFCODE',
           certificationCenter: 'Centre certification le meilleur',
           startedAt: new Date('2025-12-30'),
@@ -1222,6 +1259,26 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
       });
     });
 
+    it('sets sex to null when the certification sex is empty', function () {
+      // given
+      const certificationData = [
+        {
+          ...buildPendingCertificationItem({ certificationCourseId: 111, userId: 222, organizationLearnerId: null }),
+          sex: '',
+        },
+      ];
+
+      // when
+      const { pendingCertificationResults, errors } = CertificationResultFactory.buildAllPending(
+        { certificationData, learnerData: [] },
+        uuidGenerator,
+      );
+
+      // then
+      expect(errors).to.deep.equal({});
+      expect(pendingCertificationResults.map(({ sex }) => sex)).to.deep.equal([null]);
+    });
+
     it('puts an invalid pending certification result in errors and builds the others', function () {
       // given
       const certificationData = [
@@ -1260,6 +1317,7 @@ function buildPendingCertificationItem({ certificationCourseId, userId, organiza
     birthPostalCode: 'SomePostalCode',
     birthINSEECode: 'SomeINSEECode',
     birthCountry: 'USA',
+    sex: 'F',
     verificationCode: 'VERIFCODE',
     certificationCenter: 'Centre certification le meilleur',
     startedAt: new Date('2025-12-30'),
@@ -1282,6 +1340,7 @@ function buildCertificationData(certificationCourseId) {
     birthPostalCode: `birthPostalCode_${certificationCourseId}`,
     birthINSEECode: `birthINSEECode_${certificationCourseId}`,
     birthCountry: `birthCountry_${certificationCourseId}`,
+    sex: 'M',
     verificationCode: 'VERIFCODE',
     certificationCenter: `certificationCenter_${certificationCourseId}`,
     startedAt: new Date('2025-12-30'),
