@@ -1,3 +1,5 @@
+import { notifyWebsocketClients as defaultNotifyWebsocketClient } from '../../../../../shared/infrastructure/websocket/websocket-relay.js';
+import { getOrganizationImportStatusChannel } from '../../../application/organization-import-subscription.js';
 import { GenericParser } from '../../../infrastructure/serializers/csv/parsers/generic-parser.js';
 import { AggregateImportError } from '../../errors.js';
 import { ImportOrganizationLearnerSet } from '../../models/ImportOrganizationLearnerSet.js';
@@ -9,6 +11,7 @@ const validateGenericFile = async function ({
   importFromGenericFileJobRepository,
   organizationImportRepository,
   importStorage,
+  notifyWebsocketClients = defaultNotifyWebsocketClient,
 }) {
   const errors = [];
 
@@ -43,9 +46,16 @@ const validateGenericFile = async function ({
   } finally {
     organizationImport.validate({ errors });
     await organizationImportRepository.save(organizationImport);
+    if (organizationImport.status.endsWith('ERROR')) {
+      notifyWebsocketClients(getOrganizationImportStatusChannel(organizationImport.organizationId), {
+        status: organizationImport.status,
+      });
+    }
   }
 
-  await importFromGenericFileJobRepository.performAsync(new ImportFromGenericFileJob({ organizationImportId }));
+  await importFromGenericFileJobRepository.performAsync(
+    new ImportFromGenericFileJob({ organizationImportId, organizationId: organizationImport.organizationId }),
+  );
 };
 
 export { validateGenericFile };

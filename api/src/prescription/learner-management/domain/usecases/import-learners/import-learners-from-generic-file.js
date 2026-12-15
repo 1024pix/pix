@@ -1,4 +1,6 @@
 import { DomainTransaction } from '../../../../../shared/domain/DomainTransaction.js';
+import { notifyWebsocketClients as defaultNotifyWebsocketClients } from '../../../../../shared/infrastructure/websocket/websocket-relay.js';
+import { getOrganizationImportStatusChannel } from '../../../application/organization-import-subscription.js';
 import { GenericParser } from '../../../infrastructure/serializers/csv/parsers/generic-parser.js';
 import { AggregateImportError } from '../../errors.js';
 import { ImportOrganizationLearnerSet } from '../../models/ImportOrganizationLearnerSet.js';
@@ -10,6 +12,7 @@ const importLearnersFromGenericFile = async function ({
   organizationLearnerFilterRepository,
   organizationImportRepository,
   importStorage,
+  notifyWebsocketClients = defaultNotifyWebsocketClients,
 }) {
   const errors = [];
   const organizationImport = await organizationImportRepository.get(organizationImportId);
@@ -68,6 +71,9 @@ const importLearnersFromGenericFile = async function ({
     if (errors.length === 0) {
       await importStorage.deleteFile({ filename: organizationImport.filename });
     }
+    notifyWebsocketClients(getOrganizationImportStatusChannel(organizationImport.organizationId), {
+      status: organizationImport.status,
+    });
   }
 };
 
