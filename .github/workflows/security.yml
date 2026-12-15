@@ -259,7 +259,7 @@ jobs:
       markdown: ${{ steps.fetch_all_scores.outputs.markdown }}
     steps:
       - id: fetch_all_scores
-        uses: 1024pix/check-dependency-track-action/fetch@3af0d15884ea8c4d13225457d3616590f9dec1db # v1.3.1
+        uses: 1024pix/check-dependency-track-action/fetch@07b77038ced395b6f52707554d6720aa7854b43c # v1.4.0
         with:
           url: '${{ secrets.DEPENDENCYTRACK_URL }}'
           key: '${{ secrets.DEPENDENCYTRACK_APIKEY }}'
