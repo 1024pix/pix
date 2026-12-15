@@ -6,7 +6,6 @@ import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmE
 import { CompetenceMark } from '../../../shared/domain/models/CompetenceMark.js';
 import { CERTIFICATION_RESULT_STATUSES } from '../../domain/constants.ts';
 import { CertificationAttestation } from '../../domain/models/CertificationAttestation.js';
-import { PrivateCertificate } from '../../domain/models/PrivateCertificate.js';
 import { ResultCompetenceTree } from '../../domain/models/ResultCompetenceTree.js';
 import { ShareableCertificate } from '../../domain/models/ShareableCertificate.js';
 import { Certificate } from '../../domain/models/v3/Certificate.js';
@@ -50,30 +49,6 @@ export async function getCertificate({ certificationCourseId, locale }) {
   const certifiedBadges = await _getCertifiedBadges(knexConn, certificationCourseDTO.id);
 
   return _toDomainForCertificationAttestation({ certificationCourseDTO, competenceTree, certifiedBadges });
-}
-
-export async function getPrivateCertificate(id, { locale } = {}) {
-  const knexConn = DomainTransaction.getConnection();
-  const certificationCourseDTO = await _selectPrivateCertificates(knexConn)
-    .where('certification-courses.id', '=', id)
-    .groupBy('certification-courses.id', 'sessions.id', 'assessment-results.id')
-    .where('certification-courses.isPublished', true)
-    .where('assessment-results.status', AssessmentResult.status.VALIDATED)
-    .first();
-
-  if (!certificationCourseDTO) {
-    throw new NotFoundError(`Certificate not found for ID ${id}`);
-  }
-
-  const certifiedBadges = await _getCertifiedBadges(knexConn, id);
-
-  const competenceTree = await competenceTreeRepository.get({ locale });
-
-  return _toDomainForPrivateCertificate({
-    certificationCourseDTO,
-    competenceTree,
-    certifiedBadges,
-  });
 }
 
 export async function getShareableCertificate({ certificationCourseId, locale }) {
@@ -220,36 +195,6 @@ function _selectCertificationCourseDTOs(knexConn) {
     .where('certification-courses.isPublished', true);
 }
 
-function _selectPrivateCertificates(knexConn) {
-  return _getCertificateQuery(knexConn).select({
-    id: 'certification-courses.id',
-    firstName: 'certification-courses.firstName',
-    lastName: 'certification-courses.lastName',
-    birthdate: 'certification-courses.birthdate',
-    birthplace: 'certification-courses.birthplace',
-    birthCountry: 'certification-courses.birthCountry',
-    isPublished: 'certification-courses.isPublished',
-    userId: 'certification-courses.userId',
-    date: 'certification-courses.createdAt',
-    verificationCode: 'certification-courses.verificationCode',
-    algorithmEngineVersion: 'certification-courses.version',
-    deliveredAt: 'sessions.publishedAt',
-    certificationCenter: 'sessions.certificationCenter',
-    maxReachableLevelOnCertificationDate: 'certification-courses.maxReachableLevelOnCertificationDate',
-    pixScore: 'assessment-results.pixScore',
-    commentForCandidate: 'assessment-results.commentForCandidate',
-    commentByAutoJury: 'assessment-results.commentByAutoJury',
-    assessmentResultStatus: 'assessment-results.status',
-    assessmentResultId: 'assessment-results.id',
-    competenceMarks: knexConn.raw(`
-        json_agg(
-          json_build_object('score', "competence-marks".score, 'level', "competence-marks".level, 'competence_code', "competence-marks"."competence_code")
-          ORDER BY "competence-marks"."competence_code" asc
-        )`),
-    version: 'sessions.version',
-  });
-}
-
 function _selectShareableCertificates(knexConn) {
   return _getCertificateQuery(knexConn)
     .select({
@@ -319,29 +264,6 @@ async function _toDomainForCertificationAttestation({ certificationCourseDTO, co
     ...certificationCourseDTO,
     resultCompetenceTree,
     certifiedBadges,
-  });
-}
-
-function _toDomainForPrivateCertificate({ certificationCourseDTO, competenceTree, certifiedBadges = [] }) {
-  let resultCompetenceTree = null;
-
-  if (competenceTree) {
-    const competenceMarks = certificationCourseDTO.competenceMarks
-      .filter(Boolean)
-      .map((competenceMark) => new CompetenceMark({ ...competenceMark }));
-
-    resultCompetenceTree = ResultCompetenceTree.generateTreeFromCompetenceMarks({
-      competenceTree,
-      competenceMarks,
-      certificationId: certificationCourseDTO.id,
-      assessmentResultId: certificationCourseDTO.assessmentResultId,
-    });
-  }
-
-  return PrivateCertificate.buildFrom({
-    ...certificationCourseDTO,
-    resultCompetenceTree,
-    certifiedBadgeImages: certifiedBadges,
   });
 }
 

@@ -58,26 +58,16 @@ async function getCertificate(request, h, dependencies = { certificateSerializer
 
   const certificationCourseId = request.params.certificationCourseId;
 
-  const certificationCourseVersion = await usecases.getCertificationCourseVersion({ certificationCourseId });
+  const certificate = await usecases.getPrivateCertificate({ certificationCourseId, locale });
 
-  let certificate;
-  if (certificationCourseVersion.isV3()) {
-    certificate = await usecases.getCertificate({
-      certificationCourseId,
-      locale,
-    });
+  if (certificate instanceof Certificate) {
     return dependencies.certificateSerializer.serialize({
       certificate,
       translate: i18n.__,
       context: CERTIFICATE_LABEL_CONTEXTS.USER,
     });
-  } else {
-    certificate = await usecases.getPrivateCertificate({
-      certificationCourseId,
-      locale,
-    });
-    return dependencies.privateCertificateSerializer.serialize(certificate, { translate: i18n.__ });
   }
+  return dependencies.privateCertificateSerializer.serialize(certificate, { translate: i18n.__ });
 }
 
 async function findUserCertificateSummaries(request) {

@@ -16,6 +16,7 @@ import * as competenceTreeRepository from '../../infrastructure/repositories/com
 import * as newCertificationResultRepository from '../../infrastructure/repositories/new-certification-result-repository.ts';
 import * as parcoursupCertificationResultRepository from '../../infrastructure/repositories/parcoursup-certification-result-repository.js';
 import * as sessionForResultsSharingRepository from '../../infrastructure/repositories/session-for-results-sharing-repository.js';
+import * as userCertificateRepository from '../../infrastructure/repositories/user-certificate-repository.ts';
 import { detachOrganizationLearnersFromCertificationResults } from './detach-organization-learners-from-certification-results.ts';
 import { detachUserFromCertificationResults } from './detach-user-from-certification-results.ts';
 import { filterPublishedSessionIds } from './filter-published-session-ids.js';
@@ -26,12 +27,11 @@ import { getCertificate } from './get-certificate.js';
 import { getCertificatePDF } from './get-certificate-pdf.js';
 import { getCertificatesForSession } from './get-certificates-for-session.js';
 import { getCertificationCourseByVerificationCode } from './get-certification-course-by-verification-code.js';
-import { getCertificationCourseVersion } from './get-certification-course-version.js';
 import { getCertificationResultForParcoursup } from './get-certification-result-for-parcoursup.js';
 import { getCertificationResultsForDivision } from './get-certification-results-for-division.js';
 import { getCertificationsResultsForLivretScolaire } from './get-certifications-results-for-livret-scolaire.js';
 import { getCleaCertifiedCandidateBySession } from './get-clea-certified-candidate-by-session.js';
-import { getPrivateCertificate } from './get-private-certificate.js';
+import { getPrivateCertificate } from './get-private-certificate.ts';
 import { getSessionCertificationReports } from './get-session-certification-reports.js';
 import { getSessionResults } from './get-session-results.ts';
 import { getSessionResultsForRecipient } from './get-session-results-for-recipient.js';
@@ -80,6 +80,7 @@ const dependencies = {
   certificationLivretScolaireRepository,
   certificateSummaryRepository,
   newCertificationResultRepository,
+  userCertificateRepository,
 };
 
 const usecasesWithoutInjectedDependencies = {
@@ -93,7 +94,6 @@ const usecasesWithoutInjectedDependencies = {
   getCertificatePDF,
   getCertificatesForSession,
   getCertificationCourseByVerificationCode,
-  getCertificationCourseVersion,
   getCertificationResultForParcoursup,
   getCertificationsResultsForLivretScolaire,
   getCleaCertifiedCandidateBySession,

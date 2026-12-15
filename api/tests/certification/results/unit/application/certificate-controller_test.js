@@ -5,7 +5,6 @@ import sinon from 'sinon';
 import { certificateController } from '../../../../../src/certification/results/application/certificate-controller.js';
 import { NoCertificationResultsToDownloadError } from '../../../../../src/certification/results/domain/errors.js';
 import { CERTIFICATE_LABEL_CONTEXTS } from '../../../../../src/certification/results/domain/models/v3/CertificateMeshLevel.js';
-import { CertificationCourseVersion } from '../../../../../src/certification/results/domain/read-models/CertificationCourseVersion.js';
 import { usecases } from '../../../../../src/certification/results/domain/usecases/index.js';
 import { AlgorithmEngineVersion } from '../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { JobTeam } from '../../../../../src/shared/application/jobs/job-controller.js';
@@ -118,7 +117,7 @@ describe('Certification | Results | Unit | Application | certificate-controller'
   });
 
   describe('#getCertificate', function () {
-    describe('when certification course version is V2', function () {
+    describe('when the certificate is a V1 or V2 private certificate', function () {
       it('should return a serialized private certificate', async function () {
         // given
         const userId = 1;
@@ -128,33 +127,31 @@ describe('Certification | Results | Unit | Application | certificate-controller'
           auth: { credentials: { userId } },
           params: { certificationCourseId },
         };
-        const certificationCourseVersion = new CertificationCourseVersion({
-          version: AlgorithmEngineVersion.V2,
+        const certificate = domainBuilder.buildPrivateCertificate({
+          id: certificationCourseId,
+          algorithmEngineVersion: AlgorithmEngineVersion.V2,
         });
-        const certificate = Symbol('V2 private certificate');
-        sinon.stub(usecases, 'getCertificationCourseVersion');
-        usecases.getCertificationCourseVersion.withArgs({ certificationCourseId }).resolves(certificationCourseVersion);
         sinon.stub(usecases, 'getPrivateCertificate');
         usecases.getPrivateCertificate.withArgs({ certificationCourseId, locale }).resolves(certificate);
 
-        const privateCertificateSerializerStub = {
-          serialize: sinon.stub(),
+        const dependencies = {
+          certificateSerializer: { serialize: sinon.stub() },
+          privateCertificateSerializer: { serialize: sinon.stub() },
         };
-
-        const dependencies = { privateCertificateSerializer: privateCertificateSerializerStub };
 
         // when
         await certificateController.getCertificate(request, hFake, dependencies);
 
         // then
         const translate = getI18nFromRequest(request).__;
-        expect(dependencies.privateCertificateSerializer.serialize).to.have.been.calledWithExactly(certificate, {
+        expect(dependencies.privateCertificateSerializer.serialize).to.have.been.calledOnceWithExactly(certificate, {
           translate,
         });
+        expect(dependencies.certificateSerializer.serialize).not.to.have.been.called;
       });
     });
 
-    describe('when certification course version is V3', function () {
+    describe('when the certificate is a V3 certificate', function () {
       it('should return a serialized certificate', async function () {
         // given
         const userId = 1;
@@ -164,34 +161,26 @@ describe('Certification | Results | Unit | Application | certificate-controller'
           auth: { credentials: { userId } },
           params: { certificationCourseId },
         };
+        const certificate = domainBuilder.certification.results.buildCertificate({ id: certificationCourseId });
+        sinon.stub(usecases, 'getPrivateCertificate');
+        usecases.getPrivateCertificate.withArgs({ certificationCourseId, locale }).resolves(certificate);
 
-        const certificationCourseVersion = new CertificationCourseVersion({
-          version: AlgorithmEngineVersion.V3,
-        });
-        const certificate = Symbol('V3 certificate');
-
-        sinon.stub(usecases, 'getCertificationCourseVersion');
-        usecases.getCertificationCourseVersion.withArgs({ certificationCourseId }).resolves(certificationCourseVersion);
-
-        sinon.stub(usecases, 'getCertificate');
-        usecases.getCertificate.withArgs({ certificationCourseId, locale }).resolves(certificate);
-
-        const certificateSerializerStub = {
-          serialize: sinon.stub(),
+        const dependencies = {
+          certificateSerializer: { serialize: sinon.stub() },
+          privateCertificateSerializer: { serialize: sinon.stub() },
         };
-
-        const dependencies = { certificateSerializer: certificateSerializerStub };
 
         // when
         await certificateController.getCertificate(request, hFake, dependencies);
 
         // then
         const translate = getI18nFromRequest(request).__;
-        expect(dependencies.certificateSerializer.serialize).to.have.been.calledWithExactly({
+        expect(dependencies.certificateSerializer.serialize).to.have.been.calledOnceWithExactly({
           translate,
           certificate,
           context: CERTIFICATE_LABEL_CONTEXTS.USER,
         });
+        expect(dependencies.privateCertificateSerializer.serialize).not.to.have.been.called;
       });
     });
   });

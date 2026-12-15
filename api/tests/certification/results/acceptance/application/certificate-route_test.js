@@ -219,31 +219,42 @@ describe('Certification | Results | Acceptance | Application | Certification', f
   });
 
   describe('GET /api/certifications/{certificationCourseId}', function () {
-    it('should return 200 HTTP status code and the certification with the result competence tree included', async function () {
+    it('should return 200 HTTP status code and the V2 certification with the result competence tree included', async function () {
       // given
       server = await getServer();
       const userId = databaseBuilder.factory.buildUser().id;
-      ({ session, badge, certificationCourse, assessmentResult } = await _buildDatabaseForV2Certification({ userId }));
-      databaseBuilder.factory.buildCompetenceMark({
-        level: 3,
-        score: 23,
-        area_code: '1',
-        competence_code: '1.1',
-        assessmentResultId: assessmentResult.id,
-        acquiredComplementaryCertifications: [badge.key],
+      const complementaryCertificationId = databaseBuilder.factory.buildComplementaryCertification({
+        hasExternalJury: false,
+      }).id;
+      const droitBadge = databaseBuilder.factory.buildComplementaryCertificationBadge({
+        complementaryCertificationId,
+        label: 'tarte à la mirabelle',
+        imageUrl: 'http://tarte.fr/mirabelle.png',
+        stickerUrl: 'http://example.net/stickers/macaron_pixclea.pdf',
+        certificateMessage: 'Miam',
       });
-      const certificationResultId = databaseBuilder.factory.buildCertificationResult().id;
-      databaseBuilder.factory.buildUserCertificationResult({
-        certificationResultId,
+      const certificationResult = databaseBuilder.factory.buildCertificationResult({
+        algorithmEngineVersion: AlgorithmEngineVersion.V2,
+        status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+        framework: Frameworks.DROIT,
+        pixScore: 51,
+        maxReachableLevel: 5,
+        reachedMeshIndex: null,
+        commentForCandidate: 'Bravo',
+        competenceMarks: [{ competenceId: 'Pix', level: 3 }],
+        v2ComplementaryVoletPixBadgeId: droitBadge.id,
+        v2ComplementaryVoletPixAcquired: true,
+      });
+      const certificationCourseId = _buildCertificationCourseLinkedToResult({
         userId,
-        sessionId: session.id,
-        certificationCourseId: certificationCourse.id,
+        certificationResultId: certificationResult.id,
+        version: AlgorithmEngineVersion.V2,
       });
       await databaseBuilder.commit();
 
       options = {
         method: 'GET',
-        url: `/api/certifications/${certificationCourse.id}`,
+        url: `/api/certifications/${certificationCourseId}`,
         headers: generateAuthenticatedUserRequestHeaders({ userId }),
       };
 
@@ -251,22 +262,22 @@ describe('Certification | Results | Acceptance | Application | Certification', f
       const response = await server.inject(options);
 
       // then
+      const resultCompetenceTreeId = `${certificationCourseId}-${certificationResult.id}`;
       const expectedBody = {
         data: {
           attributes: {
             'algorithm-engine-version': AlgorithmEngineVersion.V2,
-            birthdate: certificationCourse.birthdate,
-            birthplace: certificationCourse.birthplace,
-            'certification-center': session.certificationCenter,
-            'comment-for-candidate':
-              "Les conditions de passation du test de certification n'ayant pas été respectées et ayant fait l'objet d'un signalement pour fraude, votre certification a été invalidée en conséquence.",
-            date: certificationCourse.createdAt,
-            'first-name': certificationCourse.firstName,
-            'delivered-at': session.publishedAt,
-            'is-published': certificationCourse.isPublished,
-            'last-name': certificationCourse.lastName,
-            'pix-score': assessmentResult.pixScore,
-            status: assessmentResult.status,
+            birthdate: certificationResult.birthdate,
+            birthplace: certificationResult.birthplace,
+            'certification-center': certificationResult.certificationCenter,
+            'comment-for-candidate': 'Bravo',
+            date: certificationResult.startedAt,
+            'first-name': certificationResult.firstName,
+            'delivered-at': certificationResult.deliveredAt,
+            'is-published': true,
+            'last-name': certificationResult.lastName,
+            'pix-score': 51,
+            status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
             'certified-badge-images': [
               {
                 imageUrl: 'http://tarte.fr/mirabelle.png',
@@ -276,15 +287,15 @@ describe('Certification | Results | Acceptance | Application | Certification', f
                 message: 'Miam',
               },
             ],
-            'verification-code': certificationCourse.verificationCode,
-            'max-reachable-level-on-certification-date': certificationCourse.maxReachableLevelOnCertificationDate,
+            'verification-code': certificationResult.verificationCode,
+            'max-reachable-level-on-certification-date': 5,
             version: AlgorithmEngineVersion.V2,
           },
-          id: `${certificationCourse.id}`,
+          id: `${certificationCourseId}`,
           relationships: {
             'result-competence-tree': {
               data: {
-                id: `${certificationCourse.id}-${assessmentResult.id}`,
+                id: resultCompetenceTreeId,
                 type: 'result-competence-trees',
               },
             },
@@ -297,16 +308,16 @@ describe('Certification | Results | Acceptance | Application | Certification', f
               index: '1.1',
               level: 3,
               name: 'Mener une recherche et une veille d’information',
-              score: 23,
+              score: 0,
             },
             id: 'Pix',
             type: 'result-competences',
           },
           {
             attributes: {
-              id: `${certificationCourse.id}-${assessmentResult.id}`,
+              id: resultCompetenceTreeId,
             },
-            id: `${certificationCourse.id}-${assessmentResult.id}`,
+            id: resultCompetenceTreeId,
             relationships: {
               areas: {
                 data: [
@@ -341,6 +352,41 @@ describe('Certification | Results | Acceptance | Application | Certification', f
       expect(response.result.data).to.deep.equal(expectedBody.data);
       expect(response.result.included[0]).to.deep.equal(expectedBody.included[0]);
       expect(response.result.included[21]).to.deep.equal(expectedBody.included[1]);
+    });
+
+    it('should return 200 HTTP status code and the V3 certification', async function () {
+      // given
+      server = await getServer();
+      const userId = databaseBuilder.factory.buildUser().id;
+      const certificationResult = databaseBuilder.factory.buildCertificationResult({
+        algorithmEngineVersion: AlgorithmEngineVersion.V3,
+        status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+        framework: Frameworks.CORE,
+        pixScore: 123,
+        reachedMeshIndex: 1,
+      });
+      const certificationCourseId = _buildCertificationCourseLinkedToResult({
+        userId,
+        certificationResultId: certificationResult.id,
+        version: AlgorithmEngineVersion.V3,
+      });
+      await databaseBuilder.commit();
+
+      options = {
+        method: 'GET',
+        url: `/api/certifications/${certificationCourseId}`,
+        headers: generateAuthenticatedUserRequestHeaders({ userId }),
+      };
+
+      // when
+      const response = await server.inject(options);
+
+      // then
+      expect(response.statusCode).to.equal(200);
+      expect(response.result.data.type).to.equal('certifications');
+      expect(response.result.data.id).to.equal(`${certificationCourseId}`);
+      expect(response.result.data.attributes['pix-score']).to.equal(123);
+      expect(response.result.data.attributes['certification-framework']).to.equal(Frameworks.CORE);
     });
   });
 
@@ -1122,6 +1168,17 @@ function _buildCertificationResultForPdf({ userId, sessionId, organizationLearne
     organizationLearnerId,
   });
   return certificationCourse;
+}
+
+function _buildCertificationCourseLinkedToResult({ userId, certificationResultId, version }) {
+  const certificationCourse = databaseBuilder.factory.buildCertificationCourse({ userId, version });
+  databaseBuilder.factory.buildUserCertificationResult({
+    certificationResultId,
+    userId,
+    sessionId: certificationCourse.sessionId,
+    certificationCourseId: certificationCourse.id,
+  });
+  return certificationCourse.id;
 }
 
 function buildCertificationWithResult({ userId, certificationCenterId, certificationResult }) {
