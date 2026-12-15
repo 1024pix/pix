@@ -1,5 +1,6 @@
 import Oppsy from '@1024pix/oppsy';
 import Hapi from '@hapi/hapi';
+import Nes from '@hapi/nes';
 import { parse } from 'neoqs';
 
 import { config } from './config/config.js';
@@ -49,6 +50,7 @@ import { instrumentHapiServer } from './src/shared/infrastructure/open-telemetry
 import { isOpenTelemetryInitialized } from './src/shared/infrastructure/open-telemetry/state.js';
 import { plugins } from './src/shared/infrastructure/plugins/index.js';
 import { deserializer } from './src/shared/infrastructure/serializers/jsonapi/deserializer.js';
+import { registerWebsocketRelay } from './src/shared/infrastructure/websocket/websocket-relay.js';
 import { sharedRoutes } from './src/shared/routes.js';
 import { swaggers } from './src/shared/swaggers.js';
 import { handleFailAction } from './src/shared/validate.js';
@@ -80,6 +82,9 @@ const { logOpsMetrics, port, logging } = config;
 
 export const createServer = async () => {
   const server = await createBareServer();
+
+  await server.register(Nes);
+  registerWebsocketRelay(server);
 
   setupOpenTelemetry(server);
 
