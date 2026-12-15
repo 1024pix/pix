@@ -5,6 +5,7 @@ import type { Framework } from '../../../shared/domain/types.ts';
 import { CERTIFICATION_RESULT_STATUSES } from '../../domain/constants.ts';
 import { PrivateCertificate } from '../../domain/models/PrivateCertificate.js';
 import { ResultCompetenceTree } from '../../domain/models/ResultCompetenceTree.js';
+import { ShareableCertificate } from '../../domain/models/ShareableCertificate.js';
 import { Certificate } from '../../domain/models/v3/Certificate.js';
 import { CertifiedBadge } from '../../domain/read-models/CertifiedBadge.js';
 import * as competenceTreeRepository from './competence-tree-repository.js';
@@ -104,6 +105,46 @@ export async function getPrivateByCertificationCourseId({
     assessmentResultStatus: row.status,
     version: row.algorithmEngineVersion,
     algorithmEngineVersion: row.algorithmEngineVersion,
+  });
+}
+
+export async function getShareableByVerificationCode({
+  verificationCode,
+  locale,
+}: {
+  verificationCode: string;
+  locale: string;
+}) {
+  const row = await selectValidatedRows()
+    .where('certification_results.verificationCode', verificationCode)
+    .first<Row | undefined>();
+
+  if (!row) {
+    return null;
+  }
+
+  const resultCompetenceTree = await buildResultCompetenceTree({ row, locale });
+
+  if (AlgorithmEngineVersion.isV3(row.algorithmEngineVersion)) {
+    return toCertificate({ row, resultCompetenceTree });
+  }
+
+  return new ShareableCertificate({
+    id: row.certificationCourseId,
+    firstName: row.firstName,
+    lastName: row.lastName,
+    birthdate: row.birthdate,
+    birthplace: row.birthplace,
+    isPublished: true,
+    userId: row.userId,
+    date: row.startedAt,
+    deliveredAt: row.deliveredAt,
+    certificationCenter: row.certificationCenter,
+    pixScore: row.pixScore,
+    certifiedBadgeImages: [toCleaBadge(row), toV2ComplementaryBadge(row)].filter(Boolean),
+    resultCompetenceTree,
+    maxReachableLevelOnCertificationDate: row.maxReachableLevel,
+    version: row.algorithmEngineVersion,
   });
 }
 

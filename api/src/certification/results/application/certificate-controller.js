@@ -22,7 +22,6 @@ async function getCertificateByVerificationCode(request, h, dependencies = { cer
   const locale = getChallengeLocale(request);
   const i18n = getI18nFromRequest(request);
 
-  let certificate;
   const verificationCode = request.payload.verificationCode;
   setInContext('team', JobTeam.CERTIFICATION);
   addCorrelationInfo(
@@ -32,19 +31,8 @@ async function getCertificateByVerificationCode(request, h, dependencies = { cer
     }),
   );
 
-  const certificationCourse = await usecases.getCertificationCourseByVerificationCode({ verificationCode });
+  const certificate = await usecases.getShareableCertificate({ verificationCode, locale });
 
-  if (certificationCourse.isV3()) {
-    certificate = await usecases.getCertificate({
-      certificationCourseId: certificationCourse.getId(),
-      locale,
-    });
-  } else {
-    certificate = await usecases.getShareableCertificate({
-      certificationCourseId: certificationCourse.getId(),
-      locale,
-    });
-  }
   return dependencies.certificateSerializer.serialize({
     certificate,
     translate: i18n.__,

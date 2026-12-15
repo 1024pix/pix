@@ -6,9 +6,7 @@ import boundedContext from '../../dependencies.json' with { type: 'json' };
 import * as organizationLearnerAdapter from '../../infrastructure/adapters/organization-learner-adapter.ts';
 import * as sessionAuthorizationAdapter from '../../infrastructure/adapters/session-authorization-adapter.js';
 import * as certificateForPdfRepository from '../../infrastructure/repositories/certificate-for-pdf-repository.ts';
-import * as certificateRepository from '../../infrastructure/repositories/certificate-repository.js';
 import * as certificateSummaryRepository from '../../infrastructure/repositories/certificate-summary-repository.ts';
-import * as certificationCourseRepository from '../../infrastructure/repositories/certification-course-repository.js';
 import * as certificationLivretScolaireRepository from '../../infrastructure/repositories/certification-livret-scolaire-repository.js';
 import * as certificationResultForCsvRepository from '../../infrastructure/repositories/certification-result-for-csv-repository.ts';
 import * as cleaCertifiedCandidateRepository from '../../infrastructure/repositories/clea-certified-candidate-repository.js';
@@ -23,10 +21,8 @@ import { filterPublishedSessionIds } from './filter-published-session-ids.js';
 import { findCertificatesForDivision } from './find-certificates-for-division.ts';
 import { findUserCertificateSummaries } from './find-user-certificate-summaries.js';
 import { findUserCertificationCourses } from './find-user-certification-courses.js';
-import { getCertificate } from './get-certificate.js';
 import { getCertificatePDF } from './get-certificate-pdf.js';
 import { getCertificatesForSession } from './get-certificates-for-session.js';
-import { getCertificationCourseByVerificationCode } from './get-certification-course-by-verification-code.js';
 import { getCertificationResultForParcoursup } from './get-certification-result-for-parcoursup.js';
 import { getCertificationResultsForDivision } from './get-certification-results-for-division.js';
 import { getCertificationsResultsForLivretScolaire } from './get-certifications-results-for-livret-scolaire.js';
@@ -35,7 +31,7 @@ import { getPrivateCertificate } from './get-private-certificate.ts';
 import { getSessionCertificationReports } from './get-session-certification-reports.js';
 import { getSessionResults } from './get-session-results.ts';
 import { getSessionResultsForRecipient } from './get-session-results-for-recipient.js';
-import { getShareableCertificate } from './get-shareable-certificate.js';
+import { getShareableCertificate } from './get-shareable-certificate.ts';
 import { updateCertificationResultIdentity } from './update-certification-result-identity.ts';
 import { updateCommentByJury } from './update-comment-by-jury.ts';
 import { updateEduV2ExternalJuryResult } from './update-edu-v2-external-jury-result.ts';
@@ -45,9 +41,7 @@ import { updateEduV3ExternalJuryResult } from './update-edu-v3-external-jury-res
  * Using {@link https://jsdoc.app/tags-type "Closure Compiler's syntax"} to document injected dependencies
  *
  * @typedef {sessionAuthorizationAdapter} SessionAuthorizationAdapter
- * @typedef {certificationCourseRepository} CertificationCourseRepository
  * @typedef {sharedCertificationCourseRepository} SharedCertificationCourseRepository
- * @typedef {certificateRepository} CertificateRepository
  * @typedef {certificateForPdfRepository} CertificateForPdfRepository
  * @typedef {parcoursupCertificationResultRepository} ParcoursupCertificationResultRepository
  * @typedef {certificationReportRepository} CertificationReportRepository
@@ -65,9 +59,7 @@ import { updateEduV3ExternalJuryResult } from './update-edu-v3-external-jury-res
 
 const dependencies = {
   certificationResultForCsvRepository,
-  certificationCourseRepository,
   sharedCertificationCourseRepository,
-  certificateRepository,
   certificateForPdfRepository,
   parcoursupCertificationResultRepository,
   certificationReportRepository,
@@ -90,10 +82,8 @@ const usecasesWithoutInjectedDependencies = {
   findCertificatesForDivision,
   findUserCertificateSummaries,
   findUserCertificationCourses,
-  getCertificate,
   getCertificatePDF,
   getCertificatesForSession,
-  getCertificationCourseByVerificationCode,
   getCertificationResultForParcoursup,
   getCertificationsResultsForLivretScolaire,
   getCleaCertifiedCandidateBySession,
