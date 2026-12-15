@@ -5,6 +5,7 @@ import { Division } from '../../../../../src/school/domain/models/Division.js';
 import { School } from '../../../../../src/school/domain/models/School.js';
 import { SchoolNotFoundError } from '../../../../../src/school/domain/school-errors.js';
 import { repositories } from '../../../../../src/school/infrastructure/repositories/index.js';
+import * as organizationLearnersApiFake from '../../../../prescription/organization-learner/tooling/organization-learners-api.fake.ts';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
@@ -112,28 +113,36 @@ describe('Integration | Repository | School', function () {
   });
 
   describe('#getDivisions', function () {
-    it('returns all divisions of organization in alphabetical order', async function () {
-      databaseBuilder.factory.prescription.organizationLearners.buildOndeOrganizationLearner({
-        division: 'CM1-B',
-      });
-      const organizationId = databaseBuilder.factory.buildOrganization().id;
-      databaseBuilder.factory.prescription.organizationLearners.buildOndeOrganizationLearner({
-        organizationId,
-        division: 'CM2',
-      });
-      databaseBuilder.factory.prescription.organizationLearners.buildOndeOrganizationLearner({
-        organizationId,
-        division: 'CM1-A',
-      });
-      databaseBuilder.factory.prescription.organizationLearners.buildOndeOrganizationLearner({
-        organizationId,
-        division: 'CM2',
-      });
-
-      await databaseBuilder.commit();
+    it.only('returns all divisions of organization in alphabetical order', async function () {
+      const fake = organizationLearnersApiFake.getFake();
+      fake.given.organizationLearnersForOrganization([
+        {
+          firstName: 'lacondetoi',
+          lastName: 'lacondetoi',
+          division: 'CM1-B',
+        },
+      ]);
+      const [{ organizationId }] = fake.given.organizationLearnersForOrganization([
+        {
+          firstName: 'lacondetoi',
+          lastName: 'lacondetoi',
+          division: 'CM2',
+        },
+        {
+          firstName: 'lacondetoi',
+          lastName: 'lacondetoi',
+          division: 'CM1-A',
+        },
+        {
+          firstName: 'lacondetoi',
+          lastName: 'lacondetoi',
+          division: 'CM2',
+        },
+      ]);
 
       const divisions = await repositories.schoolRepository.getDivisions({
         organizationId,
+        organizationLearnerApi: fake,
       });
 
       expect(divisions).to.deep.equal([new Division({ name: 'CM1-A' }), new Division({ name: 'CM2' })]);

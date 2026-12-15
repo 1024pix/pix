@@ -28,37 +28,39 @@ describe('Certification | Session Management | Integration | Application | Api |
 
     it('returns the authorization of a created session in an archived certification center', async function () {
       // given
-      const { id, certificationCenterId } = fake.given.session({
-        id: 123,
+      const { sessionId, certificationCenterId } = fake.given.session({
         status: SESSION_STATUSES.CREATED,
         isCertificationCenterArchived: true,
         isCertificationCenterRelatedToScoManagingStudentsOrga: false,
       });
       databaseBuilder.factory.buildCertificationCenter({ id: certificationCenterId, archivedAt: new Date() });
-      databaseBuilder.factory.buildSession({ id, certificationCenterId, publishedAt: null, finalizedAt: null });
+      databaseBuilder.factory.buildSession({
+        id: sessionId,
+        certificationCenterId,
+        publishedAt: null,
+        finalizedAt: null,
+      });
       await databaseBuilder.commit();
 
       // when
-      const realResult = await sessionAuthorizationApi.findBySessionId({ sessionId: 123 });
-      const fakeResult = await fake.findBySessionId({ sessionId: 123 });
+      const realResult = await sessionAuthorizationApi.findBySessionId({ sessionId });
+      const fakeResult = await fake.findBySessionId({ sessionId });
 
       // then
       expect(realResult).to.deep.equal({
-        id: 123,
+        id: sessionId,
         sessionStatus: new SessionStatus({ status: SESSION_STATUSES.CREATED }),
         certificationCenterId,
         certificationCenterArchived: true,
         scoIsManagingStudentsOrganizationId: null,
       });
       expect(realResult).to.deep.equal(fakeResult);
-      expect(realResult?.sessionStatus.status).to.equal(SESSION_STATUSES.CREATED);
-      expect(fakeResult?.sessionStatus.status).to.equal(SESSION_STATUSES.CREATED);
+      expect(realResult?.sessionStatus.status).to.equal(fakeResult?.sessionStatus.status);
     });
 
     it('returns the authorization of a created session in a certification center linked to a SCO managing students organization', async function () {
       // given
-      const { id, certificationCenterId, organizationId } = fake.given.session({
-        id: 123,
+      const { sessionId, certificationCenterId, organizationId } = fake.given.session({
         status: SESSION_STATUSES.CREATED,
         isCertificationCenterArchived: false,
         isCertificationCenterRelatedToScoManagingStudentsOrga: true,
@@ -76,7 +78,7 @@ describe('Certification | Session Management | Integration | Application | Api |
         externalId: 'ABC123',
       });
       databaseBuilder.factory.buildSession({
-        id,
+        id: sessionId,
         certificationCenterId,
         publishedAt: null,
         finalizedAt: null,
@@ -84,28 +86,33 @@ describe('Certification | Session Management | Integration | Application | Api |
       await databaseBuilder.commit();
 
       // when
-      const realResult = await sessionAuthorizationApi.findBySessionId({ sessionId: 123 });
-      const fakeResult = await fake.findBySessionId({ sessionId: 123 });
+      const realResult = await sessionAuthorizationApi.findBySessionId({ sessionId });
+      const fakeResult = await fake.findBySessionId({ sessionId });
 
       // then
       expect(realResult).to.deep.equal({
-        id: 123,
+        id: sessionId,
         sessionStatus: new SessionStatus({ status: SESSION_STATUSES.CREATED }),
         certificationCenterId,
         certificationCenterArchived: false,
         scoIsManagingStudentsOrganizationId: organizationId,
       });
       expect(realResult).to.deep.equal(fakeResult);
-      expect(realResult?.sessionStatus.status).to.equal(SESSION_STATUSES.CREATED);
-      expect(fakeResult?.sessionStatus.status).to.equal(SESSION_STATUSES.CREATED);
+      expect(realResult?.sessionStatus.status).to.equal(fakeResult?.sessionStatus.status);
     });
 
     [
       {
         status: SESSION_STATUSES.CREATED,
-        buildSessionInDatabase: ({ id, certificationCenterId }: { id: number; certificationCenterId: number }) => {
+        buildSessionInDatabase: ({
+          sessionId,
+          certificationCenterId,
+        }: {
+          sessionId: number;
+          certificationCenterId: number;
+        }) => {
           databaseBuilder.factory.buildSession({
-            id,
+            id: sessionId,
             certificationCenterId,
             finalizedAt: null,
             assignedCertificationOfficerId: null,
@@ -115,35 +122,53 @@ describe('Certification | Session Management | Integration | Application | Api |
       },
       {
         status: SESSION_STATUSES.STARTED,
-        buildSessionInDatabase: ({ id, certificationCenterId }: { id: number; certificationCenterId: number }) => {
+        buildSessionInDatabase: ({
+          sessionId,
+          certificationCenterId,
+        }: {
+          sessionId: number;
+          certificationCenterId: number;
+        }) => {
           databaseBuilder.factory.buildSession({
-            id,
+            id: sessionId,
             certificationCenterId,
             finalizedAt: null,
             assignedCertificationOfficerId: null,
             publishedAt: null,
           });
-          databaseBuilder.factory.buildCertificationCourse({ sessionId: id, createdAt: hoursAgo(1) });
+          databaseBuilder.factory.buildCertificationCourse({ sessionId, createdAt: hoursAgo(1) });
         },
       },
       {
         status: SESSION_STATUSES.TO_FINALIZE,
-        buildSessionInDatabase: ({ id, certificationCenterId }: { id: number; certificationCenterId: number }) => {
+        buildSessionInDatabase: ({
+          sessionId,
+          certificationCenterId,
+        }: {
+          sessionId: number;
+          certificationCenterId: number;
+        }) => {
           databaseBuilder.factory.buildSession({
-            id,
+            id: sessionId,
             certificationCenterId,
             finalizedAt: null,
             assignedCertificationOfficerId: null,
             publishedAt: null,
           });
-          databaseBuilder.factory.buildCertificationCourse({ sessionId: id, createdAt: hoursAgo(48) });
+          databaseBuilder.factory.buildCertificationCourse({ sessionId, createdAt: hoursAgo(48) });
         },
       },
       {
         status: SESSION_STATUSES.FINALIZED,
-        buildSessionInDatabase: ({ id, certificationCenterId }: { id: number; certificationCenterId: number }) => {
+        buildSessionInDatabase: ({
+          sessionId,
+          certificationCenterId,
+        }: {
+          sessionId: number;
+          certificationCenterId: number;
+        }) => {
           databaseBuilder.factory.buildSession({
-            id,
+            id: sessionId,
             certificationCenterId,
             finalizedAt: new Date(),
             assignedCertificationOfficerId: null,
@@ -153,9 +178,15 @@ describe('Certification | Session Management | Integration | Application | Api |
       },
       {
         status: SESSION_STATUSES.IN_PROCESS,
-        buildSessionInDatabase: ({ id, certificationCenterId }: { id: number; certificationCenterId: number }) => {
+        buildSessionInDatabase: ({
+          sessionId,
+          certificationCenterId,
+        }: {
+          sessionId: number;
+          certificationCenterId: number;
+        }) => {
           databaseBuilder.factory.buildSession({
-            id,
+            id: sessionId,
             certificationCenterId,
             finalizedAt: new Date(),
             assignedCertificationOfficerId: databaseBuilder.factory.buildUser().id,
@@ -165,9 +196,15 @@ describe('Certification | Session Management | Integration | Application | Api |
       },
       {
         status: SESSION_STATUSES.PROCESSED,
-        buildSessionInDatabase: ({ id, certificationCenterId }: { id: number; certificationCenterId: number }) => {
+        buildSessionInDatabase: ({
+          sessionId,
+          certificationCenterId,
+        }: {
+          sessionId: number;
+          certificationCenterId: number;
+        }) => {
           databaseBuilder.factory.buildSession({
-            id,
+            id: sessionId,
             certificationCenterId,
             finalizedAt: new Date(),
             assignedCertificationOfficerId: null,
@@ -178,31 +215,29 @@ describe('Certification | Session Management | Integration | Application | Api |
     ].forEach(({ status, buildSessionInDatabase }) => {
       it(`returns the authorization of a "${status}" session in an active certification center`, async function () {
         // given
-        const { id, certificationCenterId } = fake.given.session({
-          id: 123,
+        const { sessionId, certificationCenterId } = fake.given.session({
           status,
           isCertificationCenterArchived: false,
           isCertificationCenterRelatedToScoManagingStudentsOrga: false,
         });
         databaseBuilder.factory.buildCertificationCenter({ id: certificationCenterId });
-        buildSessionInDatabase({ id, certificationCenterId });
+        buildSessionInDatabase({ sessionId, certificationCenterId });
         await databaseBuilder.commit();
 
         // when
-        const realResult = await sessionAuthorizationApi.findBySessionId({ sessionId: 123 });
-        const fakeResult = await fake.findBySessionId({ sessionId: 123 });
+        const realResult = await sessionAuthorizationApi.findBySessionId({ sessionId });
+        const fakeResult = await fake.findBySessionId({ sessionId });
 
         // then
         expect(realResult).to.deep.equal({
-          id: 123,
+          id: sessionId,
           sessionStatus: new SessionStatus({ status }),
           certificationCenterId,
           certificationCenterArchived: false,
           scoIsManagingStudentsOrganizationId: null,
         });
         expect(realResult).to.deep.equal(fakeResult);
-        expect(realResult?.sessionStatus.status).to.equal(status);
-        expect(fakeResult?.sessionStatus.status).to.equal(status);
+        expect(realResult?.sessionStatus.status).to.equal(fakeResult?.sessionStatus.status);
       });
     });
   });

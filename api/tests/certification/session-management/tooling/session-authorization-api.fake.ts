@@ -10,13 +10,12 @@ import {
 type SessionStatusValue = (typeof SESSION_STATUSES)[keyof typeof SESSION_STATUSES];
 
 type GivenSession = {
-  id: number;
   status: SessionStatusValue;
   isCertificationCenterArchived: boolean;
   isCertificationCenterRelatedToScoManagingStudentsOrga: boolean;
 };
 type GivenSessionResult = {
-  id: number;
+  sessionId: number;
   certificationCenterId: number;
   organizationId: number | null;
 };
@@ -54,22 +53,22 @@ function givenSession(
   sessionAuthorizationDTOs: Map<number, SessionAuthorizationDTO>,
   givenSessionArgs: GivenSession,
 ): GivenSessionResult {
-  const id = givenSessionArgs.id;
+  const sessionId = nextId();
   const sessionStatus = new SessionStatus({ status: givenSessionArgs.status });
   const certificationCenterId = nextId();
   const certificationCenterArchived = givenSessionArgs.isCertificationCenterArchived;
   const scoIsManagingStudentsOrganizationId = givenSessionArgs.isCertificationCenterRelatedToScoManagingStudentsOrga
     ? nextId()
     : null;
-  sessionAuthorizationDTOs.set(id, {
-    id,
+  sessionAuthorizationDTOs.set(sessionId, {
+    id: sessionId,
     sessionStatus,
     certificationCenterId,
     certificationCenterArchived,
     scoIsManagingStudentsOrganizationId,
   });
   return {
-    id,
+    sessionId,
     certificationCenterId,
     organizationId: scoIsManagingStudentsOrganizationId,
   };
