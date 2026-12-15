@@ -44,7 +44,7 @@ describe('Unit | Domain | Models | CertificationSummary', function () {
               ...baseData,
               assessmentResultStatus,
               isPublished: false,
-              isExtraCertificationAcquired: true,
+              hasAcquiredClea: true,
             });
 
             const expectedCertificateSummary = domainBuilder.certification.results.buildCertificateSummary({
@@ -95,13 +95,15 @@ describe('Unit | Domain | Models | CertificationSummary', function () {
           it(`should set the status of the certificate as ${status} when assessment result status is ${assessmentResultStatus}`, function () {
             const actualCertificateSummary = CertificateSummary.buildFrom({
               ...baseData,
+              certificationFramework: Frameworks.CLEA,
               assessmentResultStatus,
               isPublished: true,
-              isExtraCertificationAcquired: true,
+              hasAcquiredClea: true,
             });
 
             const expectedCertificateSummary = domainBuilder.certification.results.buildCertificateSummary({
               ...baseData,
+              certificationFramework: Frameworks.CLEA,
               juryComment: new JuryComment({
                 commentByAutoJury: baseData.commentByAutoJury,
                 fallbackComment: baseData.commentForCandidate,
@@ -121,17 +123,19 @@ describe('Unit | Domain | Models | CertificationSummary', function () {
 
     context('extra status computation', function () {
       context('when certification is not published', function () {
-        [true, false, null].forEach((isExtraCertificationAcquired) => {
-          it(`should set the extra certification status of the certificate as WAIT_FOR_RESULTS when "isExtraCertificationAcquired" is ${isExtraCertificationAcquired}`, function () {
+        [true, false, null].forEach((hasAcquiredClea) => {
+          it(`should set the extra certification status of the certificate to null when "hasAcquiredClea" is ${hasAcquiredClea}`, function () {
             const actualCertificateSummary = CertificateSummary.buildFrom({
               ...baseData,
-              isExtraCertificationAcquired,
+              certificationFramework: Frameworks.CLEA,
+              hasAcquiredClea,
               assessmentResultStatus: null,
               isPublished: false,
             });
 
             const expectedCertificateSummary = domainBuilder.certification.results.buildCertificateSummary({
               ...baseData,
+              certificationFramework: Frameworks.CLEA,
               juryComment: new JuryComment({
                 commentByAutoJury: baseData.commentByAutoJury,
                 fallbackComment: baseData.commentForCandidate,
@@ -151,40 +155,117 @@ describe('Unit | Domain | Models | CertificationSummary', function () {
       context('when certification is published', function () {
         [
           {
-            isExtraCertificationAcquired: true,
+            case: 'V3 CLEA acquired',
+            algorithmVersion: AlgorithmEngineVersion.V3,
+            certificationFramework: Frameworks.CLEA,
+            columns: { hasAcquiredClea: true },
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.ACQUIRED,
           },
           {
-            isExtraCertificationAcquired: false,
+            case: 'V3 CLEA not acquired',
+            algorithmVersion: AlgorithmEngineVersion.V3,
+            certificationFramework: Frameworks.CLEA,
+            columns: { hasAcquiredClea: false },
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_ACQUIRED,
           },
           {
-            isExtraCertificationAcquired: null,
+            case: 'V3 CORE',
+            algorithmVersion: AlgorithmEngineVersion.V3,
+            certificationFramework: Frameworks.CORE,
+            columns: {},
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_APPLICABLE,
           },
-        ].forEach(({ isExtraCertificationAcquired, extraCertificationStatus }) => {
-          it(`should set the extra certification status of the certificate as ${extraCertificationStatus} when "isExtraCertificationAcquired" is ${isExtraCertificationAcquired}`, function () {
+          {
+            case: 'V3 Pix+ EDU',
+            algorithmVersion: AlgorithmEngineVersion.V3,
+            certificationFramework: Frameworks.EDU_2ND_DEGRE,
+            columns: { v2ComplementaryVoletPixAcquired: true },
+            extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_APPLICABLE,
+          },
+          {
+            case: 'V1',
+            algorithmVersion: AlgorithmEngineVersion.V1,
+            certificationFramework: Frameworks.CORE,
+            columns: {},
+            extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_APPLICABLE,
+          },
+          {
+            case: 'V2 CORE',
+            algorithmVersion: AlgorithmEngineVersion.V2,
+            certificationFramework: Frameworks.CORE,
+            columns: {},
+            extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_APPLICABLE,
+          },
+          {
+            case: 'V2 CLEA acquired',
+            algorithmVersion: AlgorithmEngineVersion.V2,
+            certificationFramework: Frameworks.CLEA,
+            columns: { hasAcquiredClea: true },
+            extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.ACQUIRED,
+          },
+          {
+            case: 'V2 CLEA not acquired',
+            algorithmVersion: AlgorithmEngineVersion.V2,
+            certificationFramework: Frameworks.CLEA,
+            columns: { hasAcquiredClea: false },
+            extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_ACQUIRED,
+          },
+          {
+            case: 'V2 Pix+ DROIT acquired',
+            algorithmVersion: AlgorithmEngineVersion.V2,
+            certificationFramework: Frameworks.DROIT,
+            columns: { v2ComplementaryVoletPixAcquired: true },
+            extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.ACQUIRED,
+          },
+          {
+            case: 'V2 Pix+ PRO_SANTE not acquired',
+            algorithmVersion: AlgorithmEngineVersion.V2,
+            certificationFramework: Frameworks.PRO_SANTE,
+            columns: { v2ComplementaryVoletPixAcquired: false },
+            extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_ACQUIRED,
+          },
+          {
+            case: 'V2 Pix+ EDU with both parts acquired',
+            algorithmVersion: AlgorithmEngineVersion.V2,
+            certificationFramework: Frameworks.EDU_1ER_DEGRE,
+            columns: { v2ComplementaryVoletPixAcquired: true, v2EduVoletExterneAcquired: true },
+            extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.ACQUIRED,
+          },
+          {
+            case: 'V2 Pix+ EDU without external jury result yet',
+            algorithmVersion: AlgorithmEngineVersion.V2,
+            certificationFramework: Frameworks.EDU_CPE,
+            columns: { v2ComplementaryVoletPixAcquired: true, v2EduVoletExterneAcquired: null },
+            extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.ACQUIRED,
+          },
+          {
+            case: 'V2 Pix+ EDU with external part not acquired',
+            algorithmVersion: AlgorithmEngineVersion.V2,
+            certificationFramework: Frameworks.EDU_2ND_DEGRE,
+            columns: { v2ComplementaryVoletPixAcquired: true, v2EduVoletExterneAcquired: false },
+            extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_ACQUIRED,
+          },
+          {
+            case: 'V2 Pix+ EDU with Pix part not acquired',
+            algorithmVersion: AlgorithmEngineVersion.V2,
+            certificationFramework: Frameworks.EDU_2ND_DEGRE,
+            columns: { v2ComplementaryVoletPixAcquired: false, v2EduVoletExterneAcquired: true },
+            extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_ACQUIRED,
+          },
+        ].forEach(({ case: caseName, algorithmVersion, certificationFramework, columns, extraCertificationStatus }) => {
+          it(`should set the extra certification status to ${extraCertificationStatus} for a ${caseName} certification`, function () {
+            // when
             const actualCertificateSummary = CertificateSummary.buildFrom({
               ...baseData,
+              algorithmVersion,
+              certificationFramework,
               assessmentResultStatus: AssessmentResult.status.VALIDATED,
               isPublished: true,
-              isExtraCertificationAcquired,
+              ...columns,
             });
 
-            const expectedCertificateSummary = domainBuilder.certification.results.buildCertificateSummary({
-              ...baseData,
-              juryComment: new JuryComment({
-                commentByAutoJury: baseData.commentByAutoJury,
-                fallbackComment: baseData.commentForCandidate,
-                context: JuryCommentContexts.CANDIDATE,
-              }),
-              status: CERTIFICATE_STATUSES.VALIDATED,
-              extraCertificationStatus,
-              certificateType: CERTIFICATE_TYPES.CERTIFICATE,
-              reachedMeshLevel: 'LEVEL_BEGINNER_1',
-            });
-
-            expect(actualCertificateSummary).to.deepEqualInstance(expectedCertificateSummary);
+            // then
+            expect(actualCertificateSummary.extraCertificationStatus).to.equal(extraCertificationStatus);
           });
         });
       });
@@ -199,7 +280,6 @@ describe('Unit | Domain | Models | CertificationSummary', function () {
             algorithmVersion: AlgorithmEngineVersion.V3,
             assessmentResultStatus: AssessmentResult.status.REJECTED,
             isPublished: true,
-            isExtraCertificationAcquired: false,
             reachedMeshIndex: 0,
           });
 
@@ -216,7 +296,6 @@ describe('Unit | Domain | Models | CertificationSummary', function () {
             algorithmVersion: AlgorithmEngineVersion.V3,
             assessmentResultStatus: AssessmentResult.status.VALIDATED,
             isPublished: true,
-            isExtraCertificationAcquired: false,
             reachedMeshIndex: 0,
           });
 
@@ -233,7 +312,6 @@ describe('Unit | Domain | Models | CertificationSummary', function () {
             algorithmVersion: AlgorithmEngineVersion.V2,
             assessmentResultStatus: AssessmentResult.status.REJECTED,
             isPublished: true,
-            isExtraCertificationAcquired: false,
             reachedMeshIndex: 3,
           });
 
@@ -251,7 +329,6 @@ describe('Unit | Domain | Models | CertificationSummary', function () {
             algorithmVersion: AlgorithmEngineVersion.V3,
             assessmentResultStatus: AssessmentResult.status.VALIDATED,
             isPublished: false,
-            isExtraCertificationAcquired: true,
             reachedMeshIndex: 0,
             eduV3ExternalJuryResult: PIX_PLUS_EDU_EXTERNAL_LEVELS.ADVANCED,
           });
@@ -271,7 +348,6 @@ describe('Unit | Domain | Models | CertificationSummary', function () {
             algorithmVersion: AlgorithmEngineVersion.V3,
             assessmentResultStatus: AssessmentResult.status.VALIDATED,
             isPublished: true,
-            isExtraCertificationAcquired: true,
             reachedMeshIndex: 0,
             eduV3ExternalJuryResult: PIX_PLUS_EDU_EXTERNAL_LEVELS.ADVANCED,
           });
@@ -302,7 +378,6 @@ describe('Unit | Domain | Models | CertificationSummary', function () {
             ...baseData,
             assessmentResultStatus: AssessmentResult.status.VALIDATED,
             isPublished: true,
-            isExtraCertificationAcquired: null,
             algorithmVersion,
           });
 

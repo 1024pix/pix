@@ -1,5 +1,6 @@
 import { AssessmentResult } from '../../../../shared/domain/models/AssessmentResult.js';
 import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
+import { Frameworks, isEduFramework } from '../../../shared/domain/models/Frameworks.js';
 import { JuryComment, JuryCommentContexts } from '../../../shared/domain/models/JuryComment.js';
 import { CertificateMeshLevel } from './v3/CertificateMeshLevel.js';
 
@@ -69,11 +70,21 @@ export class CertificateSummary {
     commentByAutoJury,
     assessmentResultStatus,
     isPublished,
-    isExtraCertificationAcquired,
+    hasAcquiredClea,
+    v2ComplementaryVoletPixAcquired,
+    v2EduVoletExterneAcquired,
     algorithmVersion,
     reachedMeshIndex,
     eduV3ExternalJuryResult,
   }) {
+    const isExtraCertificationAcquired = CertificateSummary.#isExtraCertificationAcquired({
+      algorithmVersion,
+      certificationFramework,
+      hasAcquiredClea,
+      v2ComplementaryVoletPixAcquired,
+      v2EduVoletExterneAcquired,
+    });
+
     const mappingAssessmentResultStatuses = {
       [AssessmentResult.status.CANCELLED]: CERTIFICATE_STATUSES.CANCELLED,
       [AssessmentResult.status.CANCELLED_BY_JURY]: CERTIFICATE_STATUSES.CANCELLED_BY_JURY,
@@ -130,6 +141,28 @@ export class CertificateSummary {
       reachedMeshLevel: certificateMeshLevel?.meshLevel ?? null,
       certificateMeshLevel,
     });
+  }
+
+  static #isExtraCertificationAcquired({
+    algorithmVersion,
+    certificationFramework,
+    hasAcquiredClea,
+    v2ComplementaryVoletPixAcquired,
+    v2EduVoletExterneAcquired,
+  }) {
+    if (certificationFramework === Frameworks.CLEA) {
+      return hasAcquiredClea;
+    }
+    if (!AlgorithmEngineVersion.isV2(algorithmVersion)) {
+      return null;
+    }
+    if ([Frameworks.DROIT, Frameworks.PRO_SANTE].includes(certificationFramework)) {
+      return v2ComplementaryVoletPixAcquired;
+    }
+    if (isEduFramework(certificationFramework)) {
+      return v2ComplementaryVoletPixAcquired && (v2EduVoletExterneAcquired ?? true);
+    }
+    return null;
   }
 
   static _isCancelled(assessmentResultStatus) {
