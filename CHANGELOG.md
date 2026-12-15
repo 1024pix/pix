@@ -1,5 +1,38 @@
 # Pix Changelog
 
+# [5.565.0](https://github.com/1024pix/pix/compare/v5.564.0...v5.565.0) (2026-12-15)
+
+### :rocket: Amélioration
+
+- [#19318](https://github.com/1024pix/pix/pull/19318) Ajout de la colonne Accessibilité dans les fichiers ODS import/export d'un candidat (Pix-13370)
+- [#19400](https://github.com/1024pix/pix/pull/19400) Ne plus collecter l'e-mail de convocation des candidats à la certification (PIX-25507)
+- [#19393](https://github.com/1024pix/pix/pull/19393) Rends plus explicite les entête manquante dans le fichier ODS au moment de l'import
+
+### :bug: Correction
+
+- [#19397](https://github.com/1024pix/pix/pull/19397) considère l'absence de la colonne « accessibilité » comme une valeur `false` dans le fichier CSV d'import en masse de session
+- [#19399](https://github.com/1024pix/pix/pull/19399) Mettre à jour les résultats de certification aussi dans les cas de modification d'infos candidat ou du commentaire jury après publication de la session (PIX-25542)
+
+### :building_construction: Tech
+
+- [#19402](https://github.com/1024pix/pix/pull/19402) Ajouter l'info sur le "sexe" du candidat de certification dans la table des résultats de certification (PIX-25563)
+- [#19406](https://github.com/1024pix/pix/pull/19406) Corriger le flaky E2E certification à cause d'une fermeture de toast pas bien attendue
+- [#19366](https://github.com/1024pix/pix/pull/19366) Création des tables calibration_versions et calibrated_challenges (PIX-25519)
+- [#19361](https://github.com/1024pix/pix/pull/19361) Gérer la V1 et la V2 dans les résultats de certification en PDF avec la nouvelle table (PIX-25404)
+- [#19404](https://github.com/1024pix/pix/pull/19404) Mettre à jour l'action Deptrack
+- [#19391](https://github.com/1024pix/pix/pull/19391) Migrer des utilitaires de l'API vers TypeScript
+
+### :arrow_up: Montée de version
+
+- [#19407](https://github.com/1024pix/pix/pull/19407) Update aws-sdk-js-v3 monorepo to v3.1186.0 (api)
+- [#19408](https://github.com/1024pix/pix/pull/19408) Update dependency ember-qunit to v9.2.2 (orga,mon-pix,junior,certif,admin)
+- [#19401](https://github.com/1024pix/pix/pull/19401) Update dependency eslint-plugin-ember to v13.11.11 (orga,mon-pix,junior,certif,admin)
+- [#19396](https://github.com/1024pix/pix/pull/19396) Update dependency oxfmt to v0.82.0 (api)
+- [#19405](https://github.com/1024pix/pix/pull/19405) Update dependency typescript-eslint to v8.75.0 (orga,audit-logger,api)
+- [#19411](https://github.com/1024pix/pix/pull/19411) Update dependency vite to v8.4.2 (orga,mon-pix,junior,certif,admin)
+- [#19409](https://github.com/1024pix/pix/pull/19409) Update dependency yargs to v18.2.1 (api)
+- [#19386](https://github.com/1024pix/pix/pull/19386) Update Node.js to v26.15.0 (.circleci,orga,mon-pix,junior,high-level-tests/e2e,certif,audit-logger,api,admin,root)
+
 # [5.564.0](https://github.com/1024pix/pix/compare/v5.563.0...v5.564.0) (2026-12-14)
 
 ### :rocket: Amélioration
