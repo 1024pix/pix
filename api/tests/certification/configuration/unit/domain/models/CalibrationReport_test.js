@@ -394,20 +394,46 @@ describe('Unit | Certification | Configuration | Domain | Models | Calibration R
       });
 
       context('when calibration is in status TO_VALIDATE', function () {
-        it('adds a dedicated report line with high alert level', function () {
-          const calibration = calibrationBuilder.asToValidate({ startedAt: new Date() }).buildForReport();
+        context('when version scope is CORE', function () {
+          it('adds a dedicated report line with high alert level', function () {
+            const calibration = calibrationBuilder.asToValidate({ startedAt: new Date() }).buildForReport();
 
-          const report = buildReport({ version, calibration });
+            const report = buildReport({ version, calibration });
 
-          expect(report.reportLines).to.deep.include.members([
-            ...commonReportLines,
-            {
+            expect(report.reportLines).to.deep.include.members([
+              ...commonReportLines,
+              {
+                additionalContent: 'La calibration ne semble pas encore finalisée',
+                alertLevel: ALERT_LEVELS.HIGH,
+                label: REPORT_LABELS.CALIBRATION_STATUS,
+                content: CALIBRATION_STATUSES.TO_VALIDATE,
+              },
+            ]);
+          });
+        });
+
+        context('when version scope is Pix+', function () {
+          it('adds a dedicated report line with low alert level', function () {
+            const pixPlusVersion = domainBuilder.certification.configuration
+              .versionBuilder()
+              .withParameters({ scope: SCOPES.PIX_PLUS_EDU_1ER_DEGRE, tubeIds: ['tubeA'] })
+              .build();
+            const pixPlusCalibration = domainBuilder.certification.configuration
+              .calibrationBuilder()
+              .onScope({ scope: CALIBRATION_SCOPES.EDU_1ER_DEGRE })
+              .asToValidate({ startedAt: new Date() })
+              .withCalibratredChallenges([{ tubeId: 'tubeA' }])
+              .buildForReport();
+
+            const report = buildReport({ version: pixPlusVersion, calibration: pixPlusCalibration });
+
+            expect(report.reportLines).to.deep.include({
               additionalContent: 'La calibration ne semble pas encore finalisée',
-              alertLevel: ALERT_LEVELS.HIGH,
+              alertLevel: ALERT_LEVELS.LOW,
               label: REPORT_LABELS.CALIBRATION_STATUS,
               content: CALIBRATION_STATUSES.TO_VALIDATE,
-            },
-          ]);
+            });
+          });
         });
       });
     });

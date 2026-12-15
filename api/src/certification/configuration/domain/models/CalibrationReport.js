@@ -55,7 +55,7 @@ export function buildReport({ version, calibration }) {
   computeReportForLearningContentPerimeter(version, calibration, reportLines);
   computeReportForStartDate(now, calibration, reportLines);
   computeReportForScope(calibration, reportLines);
-  computeReportForStatus(calibration, reportLines);
+  computeReportForStatus(version, calibration, reportLines);
   computeReportForMeshScoring(version, calibration, reportLines);
   computeReportForCompetenceScoring(version, calibration, reportLines);
   return new CalibrationReport({
@@ -145,8 +145,13 @@ function computeReportForScope(calibration, reportLines) {
   );
 }
 
-function computeReportForStatus(calibration, reportLines) {
-  const alertLevel = calibration.status === CALIBRATION_STATUSES.VALIDATED ? null : ALERT_LEVELS.HIGH;
+function computeReportForStatus(version, calibration, reportLines) {
+  const isToValidateOnPixPlus =
+    calibration.status === CALIBRATION_STATUSES.TO_VALIDATE && version.scope !== SCOPES.CORE;
+  let alertLevel = null;
+  if (calibration.status !== CALIBRATION_STATUSES.VALIDATED) {
+    alertLevel = isToValidateOnPixPlus ? ALERT_LEVELS.LOW : ALERT_LEVELS.HIGH;
+  }
   const additionalContent = alertLevel === null ? null : 'La calibration ne semble pas encore finalisée';
   reportLines.push(
     new CalibrationReportLine({
