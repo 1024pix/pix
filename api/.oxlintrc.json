@@ -1,0 +1,171 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["eslint", "oxc", "node", "unicorn", "typescript", "import"],
+  "jsPlugins": [
+    "@eslint-community/eslint-plugin-eslint-comments",
+    "eslint-plugin-simple-import-sort",
+    "@1024pix/eslint-plugin",
+    "eslint-plugin-knex",
+    "eslint-plugin-n"
+  ],
+  "categories": {
+    "correctness": "error",
+    "nursery": "error"
+  },
+  "options": {
+    "typeAware": false
+  },
+  "env": {
+    "builtin": true,
+    "es2025": true,
+    "node": true
+  },
+  "rules": {
+    "no-unused-vars": ["error", { "argsIgnorePattern": "_" }],
+    "knex/avoid-injections": "error",
+    "@eslint-community/eslint-comments/disable-enable-pair": "error",
+    "@eslint-community/eslint-comments/no-aggregating-enable": "error",
+    "@eslint-community/eslint-comments/no-duplicate-disable": "error",
+    "@eslint-community/eslint-comments/no-unlimited-disable": "error",
+    "@eslint-community/eslint-comments/no-unused-enable": "error",
+    "@eslint-community/eslint-comments/no-unused-disable": ["error"],
+    "simple-import-sort/imports": "error",
+    "simple-import-sort/exports": "error",
+    "@1024pix/no-sinon-stub-with-args-oneliner": "error",
+    "no-thenable": "off",
+    "n/no-sync": ["error", { "ignores": ["catchErrSync"] }],
+    "n/no-unpublished-import": "off",
+    "n/no-missing-import": "error"
+  },
+  "overrides": [
+    {
+      "files": ["tests/**/*.{js,ts}"],
+      "jsPlugins": ["eslint-plugin-mocha", "eslint-plugin-chai-expect"],
+      "env": { "mocha": true },
+      "rules": {
+        "no-unused-expressions": "off",
+        "mocha/consistent-structure": ["error", { "disallowDuplicateHooks": true }],
+        "mocha/handle-done-callback": "error",
+        "mocha/no-async-and-done": "error",
+        "mocha/no-async-in-sync-tests": "error",
+        "mocha/no-async-suite": "error",
+        "mocha/no-code-after-done": "error",
+        "mocha/no-conditional-tests": "error",
+        "mocha/no-done-twice": "error",
+        "mocha/no-exclusive-tests": "error",
+        "mocha/no-exports": "error",
+        "mocha/no-top-level-tests": "error",
+        "mocha/no-mocha-arrows": "error",
+        "mocha/no-nested-tests": "error",
+        "mocha/no-pending-tests": "error",
+        "mocha/no-return-and-done": "error",
+        "mocha/no-root-hooks": "error",
+        "mocha/no-empty-title": "error",
+        "mocha/no-identical-title": "error",
+        "chai-expect/no-inner-compare": "error",
+        "chai-expect/no-inner-literal": "error",
+        "chai-expect/missing-assertion": "error",
+        "chai-expect/terminating-properties": "error",
+        "chai-expect/no-uncalled-method": "error"
+      }
+    },
+    {
+      "files": ["scripts/**/*.{js,ts}"],
+      "rules": {
+        "no-console": "off"
+      }
+    },
+    {
+      "files": [
+        "tests/setup/*.{js,ts}",
+        "config/config.{js,ts}",
+        "config/seeds-config.{js,ts}",
+        "db/migrations/*.{js,ts}",
+        "src/shared/infrastructure/validate-environment-variables.{js,ts}",
+        "src/shared/infrastructure/open-telemetry/scalingo-detector.{js,ts}",
+        "scripts/*.{js,ts}"
+      ],
+      "rules": {
+        "node/no-process-env": "off"
+      }
+    },
+    {
+      "files": ["db/migrations/**/*.{js,mjs}"],
+      "rules": {
+        "no-useless-assignment": "off"
+      }
+    },
+    {
+      "files": ["db/database-builder/**/*.{js,mjs,ts}", "db/seeds/**/*.{js,mjs,ts}", "tests/**/*.{js,mjs,ts}"],
+      "rules": {
+        "no-param-reassign": "off"
+      }
+    },
+    {
+      "files": ["src/certification/**/*.{js,mjs,ts}"],
+      "rules": {
+        "func-style": ["error", "declaration"]
+      }
+    },
+    {
+      "files": ["src/**/repositories/**/*.{js,ts}", "src/**/usecases/**/*.{js,ts}"],
+      "rules": {
+        "@1024pix/no-linear-lookup-in-loop": "error"
+      },
+      "jsPlugins": ["@1024pix/eslint-plugin"]
+    },
+    {
+      "files": ["**/*.{js,mjs,ts}"],
+      "rules": {
+        "no-restricted-properties": [
+          "error",
+          {
+            "object": "_",
+            "property": "find",
+            "message": "Use the native Array.prototype.find instead of lodash find."
+          },
+          {
+            "object": "lodash",
+            "property": "find",
+            "message": "Use the native Array.prototype.find instead of lodash find."
+          },
+          {
+            "object": "_",
+            "property": "map",
+            "message": "Use the native Array.prototype.map instead of lodash map."
+          },
+          {
+            "object": "lodash",
+            "property": "map",
+            "message": "Use the native Array.prototype.map instead of lodash map."
+          }
+        ],
+        "no-restricted-imports": [
+          "error",
+          {
+            "paths": [
+              {
+                "name": "lodash",
+                "importNames": ["find"],
+                "message": "Use the native Array.prototype.find instead."
+              },
+              {
+                "name": "lodash/find.js",
+                "message": "Use the native Array.prototype.find instead."
+              },
+              {
+                "name": "lodash",
+                "importNames": ["map"],
+                "message": "Use the native Array.prototype.map instead."
+              },
+              {
+                "name": "lodash/map.js",
+                "message": "Use the native Array.prototype.map instead."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
