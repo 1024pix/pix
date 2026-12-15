@@ -4,13 +4,33 @@ import {
   CERTIFICATION_RESULT_STATUSES,
   PENDING_CERTIFICATION_RESULT_STATUS,
 } from '../../../../../../src/certification/results/domain/constants.ts';
+import { PrivateCertificate } from '../../../../../../src/certification/results/domain/models/PrivateCertificate.js';
+import { ShareableCertificate } from '../../../../../../src/certification/results/domain/models/ShareableCertificate.js';
+import { Certificate } from '../../../../../../src/certification/results/domain/models/v3/Certificate.js';
 import { CertifiedBadge } from '../../../../../../src/certification/results/domain/read-models/CertifiedBadge.js';
 import * as userCertificateRepository from '../../../../../../src/certification/results/infrastructure/repositories/user-certificate-repository.ts';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
+import { type Area } from '../../../../../../src/shared/domain/models/Area.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { buildLearningContent as learningContentBuilder } from '../../../../../tooling/learning-content-builder/index.js';
+
+const certificationDomainBuilder = domainBuilder.certification as {
+  results: {
+    buildCertificate: (data: Record<string, unknown>) => Certificate;
+  };
+};
+const buildArea = domainBuilder.buildArea as (data: Record<string, unknown>) => Area;
+const buildCompetenceTree = domainBuilder.buildCompetenceTree as (data: Record<string, unknown>) => unknown;
+const buildCompetenceMark = domainBuilder.buildCompetenceMark as (data: Record<string, unknown>) => unknown;
+const buildResultCompetenceTree = domainBuilder.buildResultCompetenceTree as (data: Record<string, unknown>) => unknown;
+const buildPrivateCertificate = domainBuilder.buildPrivateCertificate as (
+  data: Record<string, unknown>,
+) => PrivateCertificate;
+const buildShareableCertificate = domainBuilder.buildShareableCertificate as (
+  data: Record<string, unknown>,
+) => ShareableCertificate;
 
 describe('Certification | Results | Integration | Infrastructure | Repository | User certificate', function () {
   const locale = 'en';
@@ -24,21 +44,22 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
     index: '1.2',
     name_i18n: { fr: 'competence 2 en français', en: 'english competence 2 name' },
   };
-  let area;
+  const areaTitle = 'titre test';
+  let area: Area;
 
   beforeEach(function () {
-    area = domainBuilder.buildArea({
+    area = buildArea({
       id: 'recArea1',
       code: '1',
       competences: [
         { ...competence1, name: competence1.name_i18n[locale] },
         { ...competence2, name: competence2.name_i18n[locale] },
       ],
-      title: 'titre test',
+      title: areaTitle,
       frameworkId: 'Pix',
     });
     databaseBuilder.factory.learningContent.build(
-      learningContentBuilder.fromAreas([{ ...area, title_i18n: { fr: area.title } }]),
+      learningContentBuilder.fromAreas([{ ...area, title_i18n: { fr: areaTitle } }]),
     );
   });
 
@@ -55,7 +76,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
 
       // then
-      expect(certificate).to.be.null;
+      expect(certificate).to.equal(null);
     });
 
     [
@@ -76,7 +97,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         });
 
         // then
-        expect(certificate).to.be.null;
+        expect(certificate).to.equal(null);
       });
     });
 
@@ -107,7 +128,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         });
 
         // then
-        const expectedCertificate = domainBuilder.certification.results.buildCertificate({
+        const expectedCertificate = certificationDomainBuilder.results.buildCertificate({
           id: certificationCourseId,
           firstName: certificationResult.firstName,
           lastName: certificationResult.lastName,
@@ -118,11 +139,11 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
           pixScore: certificationResult.pixScore,
           reachedMeshIndex: certificationResult.reachedMeshIndex,
           verificationCode: certificationResult.verificationCode,
-          resultCompetenceTree: domainBuilder.buildResultCompetenceTree({
+          resultCompetenceTree: buildResultCompetenceTree({
             id: `${certificationCourseId}-${certificationResult.id}`,
-            competenceTree: domainBuilder.buildCompetenceTree({ areas: [area] }),
+            competenceTree: buildCompetenceTree({ areas: [area] }),
             competenceMarks: [
-              domainBuilder.buildCompetenceMark({
+              buildCompetenceMark({
                 competenceId: competence1.id,
                 competence_code: competence1.index,
                 level: 4,
@@ -134,7 +155,8 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
           certificationDate: certificationResult.startedAt,
           certificationFramework: Frameworks.CORE,
         });
-        expect(certificate).to.deepEqualInstance(expectedCertificate);
+        expect(certificate).to.be.instanceOf(Certificate);
+        expect(certificate).to.deep.equal(expectedCertificate);
       });
 
       it('returns the acquired CléA badge as complementary certification', async function () {
@@ -210,7 +232,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
           });
 
           // then
-          const expectedCertificate = domainBuilder.buildPrivateCertificate({
+          const expectedCertificate = buildPrivateCertificate({
             id: certificationCourseId,
             firstName: certificationResult.firstName,
             lastName: certificationResult.lastName,
@@ -226,17 +248,17 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
             pixScore: 51,
             status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
             certifiedBadgeImages: [],
-            resultCompetenceTree: domainBuilder.buildResultCompetenceTree({
+            resultCompetenceTree: buildResultCompetenceTree({
               id: `${certificationCourseId}-${certificationResult.id}`,
-              competenceTree: domainBuilder.buildCompetenceTree({ areas: [area] }),
+              competenceTree: buildCompetenceTree({ areas: [area] }),
               competenceMarks: [
-                domainBuilder.buildCompetenceMark({
+                buildCompetenceMark({
                   competenceId: competence1.id,
                   competence_code: competence1.index,
                   level: 4,
                   score: 0,
                 }),
-                domainBuilder.buildCompetenceMark({
+                buildCompetenceMark({
                   competenceId: competence2.id,
                   competence_code: competence2.index,
                   level: 2,
@@ -249,7 +271,8 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
             version: algorithmEngineVersion,
             algorithmEngineVersion,
           });
-          expect(certificate).to.deepEqualInstance(expectedCertificate);
+          expect(certificate).to.be.instanceOf(PrivateCertificate);
+          expect(certificate).to.deep.equal(expectedCertificate);
         });
 
         it('returns a PrivateCertificate with birthCountry as birthplace when there is no birthplace', async function () {
@@ -297,15 +320,17 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         });
 
         // then
-        expect(certificate.certifiedBadgeImages).to.deep.equal([
-          new CertifiedBadge({
-            label: 'CléA Numérique',
-            imageUrl: 'https://images.pix.fr/clea.svg',
-            stickerUrl: 'https://images.pix.fr/clea-sticker.pdf',
-            isTemporaryBadge: false,
-            message: 'CléA certificate message',
-          }),
-        ]);
+        expect(certificate)
+          .to.have.property('certifiedBadgeImages')
+          .that.deep.equals([
+            new CertifiedBadge({
+              label: 'CléA Numérique',
+              imageUrl: 'https://images.pix.fr/clea.svg',
+              stickerUrl: 'https://images.pix.fr/clea-sticker.pdf',
+              isTemporaryBadge: false,
+              message: 'CléA certificate message',
+            }),
+          ]);
       });
 
       it('returns the acquired Pix+ badge as certified badge image', async function () {
@@ -335,55 +360,131 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         });
 
         // then
-        expect(certificate.certifiedBadgeImages).to.deep.equal([
-          new CertifiedBadge({
-            label: 'Pix+ Droit Expert',
-            imageUrl: 'https://images.pix.fr/droit.svg',
-            stickerUrl: 'https://images.pix.fr/droit-sticker.pdf',
-            isTemporaryBadge: false,
-            message: 'Droit certificate message',
-          }),
-        ]);
+        expect(certificate)
+          .to.have.property('certifiedBadgeImages')
+          .that.deep.equals([
+            new CertifiedBadge({
+              label: 'Pix+ Droit Expert',
+              imageUrl: 'https://images.pix.fr/droit.svg',
+              stickerUrl: 'https://images.pix.fr/droit-sticker.pdf',
+              isTemporaryBadge: false,
+              message: 'Droit certificate message',
+            }),
+          ]);
       });
 
-      it('returns a temporary Édu badge when the external jury has not answered yet', async function () {
-        // given
-        const { id: complementaryCertificationId } = databaseBuilder.factory.buildComplementaryCertification({
-          hasExternalJury: true,
-        });
-        const eduBadge = databaseBuilder.factory.buildComplementaryCertificationBadge({
-          complementaryCertificationId,
-          level: 2,
-          label: 'Pix+ Édu Avancé',
-          imageUrl: 'https://images.pix.fr/edu-avance.svg',
-          stickerUrl: 'https://images.pix.fr/edu-avance-sticker.pdf',
-          certificateMessage: 'Message avancé',
-          temporaryCertificateMessage: 'Message temporaire avancé',
-        });
-        const certificationCourseId = buildCertificationResultForCourse({
-          algorithmEngineVersion: AlgorithmEngineVersion.V2,
-          framework: Frameworks.EDU_1ER_DEGRE,
-          v2ComplementaryVoletPixBadgeId: eduBadge.id,
-          v2ComplementaryVoletPixAcquired: true,
-        });
-        await databaseBuilder.commit();
+      context('when the complementary certification is Édu', function () {
+        let complementaryCertificationId: number;
+        let eduAvanceBadgeId: number;
+        let eduInitieBadgeId: number;
 
-        // when
-        const certificate = await userCertificateRepository.getPrivateByCertificationCourseId({
-          certificationCourseId,
-          locale,
-        });
-
-        // then
-        expect(certificate.certifiedBadgeImages).to.deep.equal([
-          new CertifiedBadge({
+        beforeEach(function () {
+          complementaryCertificationId = databaseBuilder.factory.buildComplementaryCertification({
+            hasExternalJury: true,
+          }).id;
+          eduAvanceBadgeId = databaseBuilder.factory.buildComplementaryCertificationBadge({
+            complementaryCertificationId,
+            level: 2,
             label: 'Pix+ Édu Avancé',
             imageUrl: 'https://images.pix.fr/edu-avance.svg',
             stickerUrl: 'https://images.pix.fr/edu-avance-sticker.pdf',
-            isTemporaryBadge: true,
-            message: 'Message temporaire avancé',
-          }),
-        ]);
+            certificateMessage: 'Message avancé',
+            temporaryCertificateMessage: 'Message temporaire avancé',
+          }).id;
+          eduInitieBadgeId = databaseBuilder.factory.buildComplementaryCertificationBadge({
+            complementaryCertificationId,
+            level: 1,
+            label: 'Pix+ Édu Initié',
+            imageUrl: 'https://images.pix.fr/edu-initie.svg',
+            stickerUrl: 'https://images.pix.fr/edu-initie-sticker.pdf',
+            certificateMessage: 'Message initié',
+            temporaryCertificateMessage: 'Message temporaire initié',
+          }).id;
+        });
+
+        it('returns a temporary badge when the external jury has not answered yet', async function () {
+          // given
+          const certificationCourseId = buildCertificationResultForCourse({
+            algorithmEngineVersion: AlgorithmEngineVersion.V2,
+            framework: Frameworks.EDU_1ER_DEGRE,
+            v2ComplementaryVoletPixBadgeId: eduAvanceBadgeId,
+            v2ComplementaryVoletPixAcquired: true,
+          });
+          await databaseBuilder.commit();
+
+          // when
+          const certificate = await userCertificateRepository.getPrivateByCertificationCourseId({
+            certificationCourseId,
+            locale,
+          });
+
+          // then
+          expect(certificate)
+            .to.have.property('certifiedBadgeImages')
+            .that.deep.equals([
+              new CertifiedBadge({
+                label: 'Pix+ Édu Avancé',
+                imageUrl: 'https://images.pix.fr/edu-avance.svg',
+                stickerUrl: 'https://images.pix.fr/edu-avance-sticker.pdf',
+                isTemporaryBadge: true,
+                message: 'Message temporaire avancé',
+              }),
+            ]);
+        });
+
+        it('returns the lowest level badge between both volets when the external volet is acquired', async function () {
+          // given
+          const certificationCourseId = buildCertificationResultForCourse({
+            algorithmEngineVersion: AlgorithmEngineVersion.V2,
+            framework: Frameworks.EDU_1ER_DEGRE,
+            v2ComplementaryVoletPixBadgeId: eduAvanceBadgeId,
+            v2ComplementaryVoletPixAcquired: true,
+            v2EduVoletExterneBadgeId: eduInitieBadgeId,
+            v2EduVoletExterneAcquired: true,
+          });
+          await databaseBuilder.commit();
+
+          // when
+          const certificate = await userCertificateRepository.getPrivateByCertificationCourseId({
+            certificationCourseId,
+            locale,
+          });
+
+          // then
+          expect(certificate)
+            .to.have.property('certifiedBadgeImages')
+            .that.deep.equals([
+              new CertifiedBadge({
+                label: 'Pix+ Édu Initié',
+                imageUrl: 'https://images.pix.fr/edu-initie.svg',
+                stickerUrl: 'https://images.pix.fr/edu-initie-sticker.pdf',
+                isTemporaryBadge: false,
+                message: 'Message initié',
+              }),
+            ]);
+        });
+
+        it('returns no badge when the external volet is not acquired', async function () {
+          // given
+          const certificationCourseId = buildCertificationResultForCourse({
+            algorithmEngineVersion: AlgorithmEngineVersion.V2,
+            framework: Frameworks.EDU_1ER_DEGRE,
+            v2ComplementaryVoletPixBadgeId: eduAvanceBadgeId,
+            v2ComplementaryVoletPixAcquired: true,
+            v2EduVoletExterneBadgeId: eduInitieBadgeId,
+            v2EduVoletExterneAcquired: false,
+          });
+          await databaseBuilder.commit();
+
+          // when
+          const certificate = await userCertificateRepository.getPrivateByCertificationCourseId({
+            certificationCourseId,
+            locale,
+          });
+
+          // then
+          expect(certificate).to.have.property('certifiedBadgeImages').that.deep.equals([]);
+        });
       });
     });
   });
@@ -401,7 +502,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
 
       // then
-      expect(certificate).to.be.null;
+      expect(certificate).to.equal(null);
     });
 
     [
@@ -422,7 +523,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         });
 
         // then
-        expect(certificate).to.be.null;
+        expect(certificate).to.equal(null);
       });
     });
 
@@ -462,7 +563,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         });
 
         // then
-        const expectedCertificate = domainBuilder.certification.results.buildCertificate({
+        const expectedCertificate = certificationDomainBuilder.results.buildCertificate({
           id: certificationCourseId,
           firstName: certificationResult.firstName,
           lastName: certificationResult.lastName,
@@ -473,11 +574,11 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
           pixScore: 123,
           reachedMeshIndex: 1,
           verificationCode: 'P-AAAAAAAA',
-          resultCompetenceTree: domainBuilder.buildResultCompetenceTree({
+          resultCompetenceTree: buildResultCompetenceTree({
             id: `${certificationCourseId}-${certificationResult.id}`,
-            competenceTree: domainBuilder.buildCompetenceTree({ areas: [area] }),
+            competenceTree: buildCompetenceTree({ areas: [area] }),
             competenceMarks: [
-              domainBuilder.buildCompetenceMark({
+              buildCompetenceMark({
                 competenceId: competence1.id,
                 competence_code: competence1.index,
                 level: 4,
@@ -496,7 +597,8 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
             message: 'CléA certificate message',
           }),
         });
-        expect(certificate).to.deepEqualInstance(expectedCertificate);
+        expect(certificate).to.be.instanceOf(Certificate);
+        expect(certificate).to.deep.equal(expectedCertificate);
       });
     });
 
@@ -544,7 +646,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
           });
 
           // then
-          const expectedCertificate = domainBuilder.buildShareableCertificate({
+          const expectedCertificate = buildShareableCertificate({
             id: certificationCourseId,
             firstName: certificationResult.firstName,
             lastName: certificationResult.lastName,
@@ -566,11 +668,11 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
                 message: 'Droit certificate message',
               }),
             ],
-            resultCompetenceTree: domainBuilder.buildResultCompetenceTree({
+            resultCompetenceTree: buildResultCompetenceTree({
               id: `${certificationCourseId}-${certificationResult.id}`,
-              competenceTree: domainBuilder.buildCompetenceTree({ areas: [area] }),
+              competenceTree: buildCompetenceTree({ areas: [area] }),
               competenceMarks: [
-                domainBuilder.buildCompetenceMark({
+                buildCompetenceMark({
                   competenceId: competence1.id,
                   competence_code: competence1.index,
                   level: 4,
@@ -580,7 +682,8 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
             }),
             version: algorithmEngineVersion,
           });
-          expect(certificate).to.deepEqualInstance(expectedCertificate);
+          expect(certificate).to.be.instanceOf(ShareableCertificate);
+          expect(certificate).to.deep.equal(expectedCertificate);
         });
       });
     });
@@ -591,7 +694,7 @@ function buildCertificationResultForCourse({
   algorithmEngineVersion = AlgorithmEngineVersion.V3,
   status = CERTIFICATION_RESULT_STATUSES.VALIDATED,
   ...certificationResultData
-}) {
+}: { algorithmEngineVersion?: number; status?: string } & Record<string, unknown>): number {
   const { id: certificationCourseId } = databaseBuilder.factory.buildCertificationCourse({
     version: algorithmEngineVersion,
   });
