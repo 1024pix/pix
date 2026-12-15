@@ -41,6 +41,7 @@ export default defineConfig({
       '/api': {
         target: `http://localhost:${process.env.PIX_API_PORT ? process.env.PIX_API_PORT : 3000}`,
         xfwd: true,
+        ws: true,
       },
     },
   },
@@ -52,6 +53,7 @@ export default defineConfig({
       '/api': {
         target: `http://localhost:${process.env.PIX_API_PORT ? process.env.PIX_API_PORT : 3000}`,
         xfwd: true,
+        ws: true,
       },
     },
   },
