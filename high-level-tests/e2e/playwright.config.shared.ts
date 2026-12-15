@@ -16,8 +16,12 @@ export default defineConfig({
   retries: 0,
   workers: 1,
   fullyParallel: true,
-  reporter: isCI ? [['junit', { outputFile: `${playwrightFolder}/junit/results.xml` }]] : 'list',
-
+  reporter: isCI
+    ? [
+        ['junit', { outputFile: `${playwrightFolder}/junit/results.xml` }],
+        ['blob', { outputDir: 'blob-reports' }],
+      ]
+    : 'list',
   use: {
     locale: 'fr-FR',
     timezoneId: 'UTC',

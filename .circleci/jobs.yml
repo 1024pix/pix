@@ -441,6 +441,10 @@ workflows:
           filters:
             branches:
               only: dev
+      - e2e_playwright_test_recette_certif_send_report:
+          context: pix-playwright-secrets
+          requires:
+            - e2e_playwright_test_recette_certif: [success, failed]
 
 # ---------------------------------------------------------------------------
 # Jobs
@@ -1202,6 +1206,12 @@ jobs:
             echo "Shard $SHARD of $CIRCLE_NODE_TOTAL"
             npx playwright test --config playwright.config.certif.ts --workers=2 --shard=${SHARD}/${CIRCLE_NODE_TOTAL}
           max_time: 15m
+          # teardown steps also run when the tests fail, so that the report can always be sent
+          teardown:
+            - persist_to_workspace:
+                root: ~/pix
+                paths:
+                  - high-level-tests/e2e
           environment:
             PIX_API_PORT: 3000
             PIX_APP_URL: http://localhost:4200
@@ -1213,9 +1223,25 @@ jobs:
             REDIRECTION_URL_SECRET: 'secret'
             NODE_OPTIONS: '--no-experimental-strip-types'
             PW_TEST_CONNECT_WS_ENDPOINT: ws://127.0.0.1:3001
-
       - store_test_results:
           path: ./node_modules/.playwright/junit
       - store_artifacts:
           path: ./node_modules/.playwright/output
           destination: screenshots
+
+  e2e_playwright_test_recette_certif_send_report:
+    executor:
+      name: node-docker
+    working_directory: ~/pix/high-level-tests/e2e
+    steps:
+      - attach_workspace:
+          at: ~/pix
+      - run: cat package*.json > cachekey
+      - restore_cache:
+          keys:
+            - v8-playwright-npm-{{ checksum "cachekey" }}
+      - run:
+          name: Send report to Slack
+          command: |
+            npx playwright merge-reports --reporter json ./blob-reports > tests_results.json
+            npx playwright-slack-report -c slack-reporter-cli-config.json -j tests_results.json

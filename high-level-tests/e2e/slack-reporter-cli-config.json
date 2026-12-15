@@ -1,0 +1,12 @@
+{
+  "slackLogLevel": "debug",
+  "sendResults": "always",
+  "sendUsingBot": {
+    "channels": ["tech-dev-certification"]
+  },
+  "showInThread": true,
+  "customLayout": {
+    "source": "./slack-reporter.js",
+    "functionName": "generateBuildSummary"
+  }
+}
