@@ -7,9 +7,18 @@ body:has(.mode-banner--focus)::after {
   position: fixed;
   inset: 0;
   z-index: 99999;
-  box-shadow: 0 0 20px 4px var(--pix-warning-300) inset;
+  box-shadow: 0 0 20px 4px var(--pix-secondary-500) inset;
   content: '';
   pointer-events: none;
+  transition: box-shadow 0.25s ease-in-out;
+
+  @include breakpoints.device-is('tablet') {
+    box-shadow: 0 0 32px 8px var(--pix-secondary-500) inset;
+  }
+}
+
+body:has(.focus-alert-banner__content--warning)::after {
+  box-shadow: 0 0 20px 4px var(--pix-warning-300) inset;
 
   @include breakpoints.device-is('tablet') {
     box-shadow: 0 0 32px 8px var(--pix-warning-300) inset;
