@@ -1,4 +1,4 @@
-import { PixNotificationAlert } from '@1024pix/nebulix-ember';
+import { PixIcon } from '@1024pix/nebulix-ember';
 import Component from '@glimmer/component';
 import t from 'ember-intl/helpers/t';
 import FocusIcon from 'mon-pix/components/challenge/mode/focus-icon';
@@ -21,32 +21,37 @@ export default class FocusAlertBanner extends Component {
   }
 
   <template>
-    <div aria-live="assertive" class="focus-alert-banner">
+    <div aria-live="assertive" class="focus-alert-banner pix-body-l pix-body-weight-bold">
       {{#if @isAboutToFocusOut}}
-        <PixNotificationAlert @type="warning">
-          <FocusIcon />
-          <span>
+        <div class="focus-alert-banner__content focus-alert-banner__content--info">
+          <div class="focus-alert-banner__icon-wrapper">
+            <FocusIcon />
+          </div>
+          <p>
             {{t "components.challenge.focus-out-alert-banner.message"}}
-          </span>
-        </PixNotificationAlert>
+          </p>
+        </div>
       {{else if @hasFocusedOutOfWindow}}
-        <PixNotificationAlert @type="warning" @withIcon="danger">
-          {{#if this.isNotCertification}}
-            {{t "pages.challenge.has-focused-out-of-window.default"}}
-          {{/if}}
+        <div class="focus-alert-banner__content focus-alert-banner__content--warning">
+          <PixIcon @name="warning" @plainIcon={{true}} />
+          <p>
+            {{#if this.isNotCertification}}
+              {{t "pages.challenge.has-focused-out-of-window.default"}}
+            {{/if}}
 
-          {{#if this.isV2Certification}}
-            {{t "pages.challenge.has-focused-out-of-window.certification"}}
-          {{/if}}
+            {{#if this.isV2Certification}}
+              {{t "pages.challenge.has-focused-out-of-window.certification"}}
+            {{/if}}
 
-          {{#if this.isV3CertificationAdjustedForAccessibility}}
-            {{t "pages.challenge.has-focused-out-of-window.v3-accessible-certification"}}
-          {{/if}}
+            {{#if this.isV3CertificationAdjustedForAccessibility}}
+              {{t "pages.challenge.has-focused-out-of-window.v3-accessible-certification"}}
+            {{/if}}
 
-          {{#if this.isV3CertificationNotAdjusted}}
-            {{t "pages.challenge.has-focused-out-of-window.v3-certification"}}
-          {{/if}}
-        </PixNotificationAlert>
+            {{#if this.isV3CertificationNotAdjusted}}
+              {{t "pages.challenge.has-focused-out-of-window.v3-certification"}}
+            {{/if}}
+          </p>
+        </div>
       {{/if}}
     </div>
   </template>
