@@ -79,7 +79,7 @@ module('Integration | Component | Catalogue::CourseCard', function (hooks) {
       });
 
       // then
-      assert.strictEqual(link.getAttribute('href'), '/catalogue/all?targetProfileId=1');
+      assert.strictEqual(link.getAttribute('href'), '/catalogue/all?courseId=targetProfile-1');
     });
   });
 
@@ -157,7 +157,7 @@ module('Integration | Component | Catalogue::CourseCard', function (hooks) {
       });
 
       // then
-      assert.strictEqual(link.getAttribute('href'), '/catalogue/all?blueprintId=2');
+      assert.strictEqual(link.getAttribute('href'), '/catalogue/all?courseId=blueprint-2');
     });
   });
 

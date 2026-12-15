@@ -36,7 +36,7 @@ export default class List extends Component {
   @action
   closeModal() {
     this.router.transitionTo('authenticated.catalogue.list', this.args.type, {
-      queryParams: { targetProfileId: null, blueprintId: null },
+      queryParams: { courseId: null },
     });
     this.isModalOpen = false;
   }

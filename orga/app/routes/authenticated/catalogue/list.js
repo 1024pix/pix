@@ -10,8 +10,7 @@ export default class AuthenticatedCatalogueFilter extends Route {
   #previousType = null;
 
   queryParams = {
-    targetProfileId: { refreshModel: true },
-    blueprintId: { refreshModel: true },
+    courseId: { refreshModel: true },
   };
 
   beforeModel(transition) {
@@ -20,7 +19,7 @@ export default class AuthenticatedCatalogueFilter extends Route {
     }
   }
 
-  async model({ type, targetProfileId, blueprintId }) {
+  async model({ type, courseId }) {
     this.handleCache();
     let courses = this.store.peekAll('course');
     let currentCourse;
@@ -31,15 +30,15 @@ export default class AuthenticatedCatalogueFilter extends Route {
         adapterOptions: { organizationId: this.currentUser.organization.id },
       });
     }
+    if (courseId) {
+      const course = this.store.peekRecord('course', courseId);
+      if (!course) {
+        return { courses, type };
+      }
 
-    if (targetProfileId) {
-      currentCourse = await this.store.findRecord('target-profile-overview', targetProfileId, {
-        adapterOptions: { organizationId: this.currentUser.organization.id },
-      });
-    }
-
-    if (blueprintId) {
-      currentCourse = await this.store.findRecord('combined-course-blueprint-overview', blueprintId, {
+      const courseModel =
+        course.type === 'blueprint' ? 'combined-course-blueprint-overview' : 'target-profile-overview';
+      currentCourse = await this.store.findRecord(courseModel, course.sourceId, {
         adapterOptions: { organizationId: this.currentUser.organization.id },
       });
     }
@@ -78,8 +77,7 @@ export default class AuthenticatedCatalogueFilter extends Route {
 
   resetController(controller, isExiting) {
     if (isExiting) {
-      controller.set('targetProfileId', null);
-      controller.set('blueprintId', null);
+      controller.set('courseId', null);
     }
   }
 }
