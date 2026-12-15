@@ -60,7 +60,13 @@ import AssessmentBanner from 'mon-pix/components/ui/assessment/banner';
       {{/if}}
     </div>
     {{#if @model.challenge.focused}}
-      <FocusAlertBanner @isAboutToFocusOut={{@controller.displayInfoAlertForFocusOut}} />
+      <FocusAlertBanner
+        @isAboutToFocusOut={{@controller.displayInfoAlertForFocusOut}}
+        @hasFocusedOutOfWindow={{@controller.hasFocusedOutOfWindow}}
+        @isCertification={{@model.assessment.isCertification}}
+        @certificationVersion={{@model.assessment.certificationCourse.version}}
+        @isAdjustedCourseForAccessibility={{@model.assessment.certificationCourse.isAdjustedForAccessibility}}
+      />
     {{/if}}
   </main>
 
