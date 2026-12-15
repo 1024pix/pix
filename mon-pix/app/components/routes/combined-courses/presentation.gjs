@@ -116,11 +116,23 @@ export default class CombinedCoursePresentation extends Component {
     }
   }
 
+  handleError(responseError) {
+    const error = responseError.errors?.[0];
+    if (error?.code === 'NO_CREDIT_AVAILABLE') {
+      return this.router.replaceWith('combined-courses.generic-error');
+    }
+    throw responseError;
+  }
+
   @action
   async startQuestParticipation() {
-    const combinedCourseAdapter = this.store.adapterFor('combined-course');
-    await combinedCourseAdapter.start(this.args.combinedCourse.code);
-    this.goToNextItem();
+    try {
+      const combinedCourseAdapter = this.store.adapterFor('combined-course');
+      await combinedCourseAdapter.start(this.args.combinedCourse.code);
+      this.goToNextItem();
+    } catch (responseError) {
+      this.handleError(responseError);
+    }
   }
 
   @action
@@ -134,9 +146,14 @@ export default class CombinedCoursePresentation extends Component {
   @action
   async goToItem(item) {
     if (this.args.combinedCourse.status === CombinedCourseStatuses.NOT_STARTED) {
-      const combinedCourseAdapter = this.store.adapterFor('combined-course');
-      await combinedCourseAdapter.start(this.args.combinedCourse.code);
+      try {
+        const combinedCourseAdapter = this.store.adapterFor('combined-course');
+        await combinedCourseAdapter.start(this.args.combinedCourse.code);
+      } catch (responseError) {
+        return this.handleError(responseError);
+      }
     }
+
     this.router.transitionTo(item.route, ...item.models, {
       queryParams: { redirection: item.redirection },
     });

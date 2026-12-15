@@ -1,22 +1,32 @@
-export async function startCombinedCourse({
-  userId,
-  code,
-  combinedCourseParticipantRepository,
-  combinedCourseRepository,
-  organizationLearnerParticipationRepository,
-  userRepository,
-}) {
-  const combinedCourse = await combinedCourseRepository.getByCode({ code });
-  const user = await userRepository.findById({ userId });
+import { withTransaction } from '../../../shared/domain/DomainTransaction.js';
 
-  const { id: organizationLearnerId } = await combinedCourseParticipantRepository.getOrCreateNewOrganizationLearner({
+export const startCombinedCourse = withTransaction(
+  async ({
     userId,
-    organizationId: combinedCourse.organizationId,
-    organizationLearner: { firstName: user.firstName, lastName: user.lastName },
-  });
+    code,
+    combinedCourseParticipantRepository,
+    combinedCourseRepository,
+    organizationLearnerParticipationRepository,
+    userRepository,
+    creditsApi,
+  }) => {
+    const combinedCourse = await combinedCourseRepository.getByCode({ code });
+    const user = await userRepository.findById({ userId });
 
-  await organizationLearnerParticipationRepository.saveCombinedCourseParticipation({
-    organizationLearnerId,
-    combinedCourseId: combinedCourse.id,
-  });
-}
+    const { id: organizationLearnerId } = await combinedCourseParticipantRepository.getOrCreateNewOrganizationLearner({
+      userId,
+      organizationId: combinedCourse.organizationId,
+      organizationLearner: { firstName: user.firstName, lastName: user.lastName },
+    });
+
+    await creditsApi.consumeCredit({
+      organizationLearnerId,
+      organizationId: combinedCourse.organizationId,
+    });
+
+    await organizationLearnerParticipationRepository.saveCombinedCourseParticipation({
+      organizationLearnerId,
+      combinedCourseId: combinedCourse.id,
+    });
+  },
+);

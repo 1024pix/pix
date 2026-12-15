@@ -683,4 +683,81 @@ module('Integration | Component | Combined Courses | Presentation', function (ho
       });
     });
   });
+
+  module('error handling when starting combined-course', function () {
+    module('when error is NO_CREDIT_AVAILABLE', function () {
+      test('should redirect to generic-error page when clicking start course button', async function (assert) {
+        // given
+        const store = this.owner.lookup('service:store');
+        const router = this.owner.lookup('service:router');
+
+        const combinedCourse = store.createRecord('combined-course', {
+          id: 1,
+          status: CombinedCourseStatuses.NOT_STARTED,
+          code: 'COMBINIX9',
+        });
+
+        sinon.stub(store, 'adapterFor');
+        sinon.stub(router, 'replaceWith');
+
+        store.adapterFor.withArgs('combined-course').returns({
+          start: sinon
+            .stub()
+            .withArgs('COMBINIX9')
+            .throws({ errors: [{ code: 'NO_CREDIT_AVAILABLE' }] }),
+        });
+
+        // when
+        const screen = await render(
+          <template><CombinedCoursesPresentation @combinedCourse={{combinedCourse}} /></template>,
+        );
+        await click(screen.getByRole('button', { name: t('pages.combined-courses.content.start-button') }));
+
+        // then
+        assert.ok(router.replaceWith.calledWith('combined-courses.generic-error'));
+      });
+
+      test('should redirect to generic-error page when clicking item', async function (assert) {
+        // given
+        const store = this.owner.lookup('service:store');
+        const router = this.owner.lookup('service:router');
+
+        const combinedCourse = store.createRecord('combined-course', {
+          id: 1,
+          status: CombinedCourseStatuses.NOT_STARTED,
+          code: 'COMBINIX9',
+        });
+
+        const campaignCombinedCourseItem = store.createRecord('combined-course-item', {
+          id: 1,
+          title: 'ma campagne',
+          reference: 'ABCDIAG1',
+          type: 'CAMPAIGN',
+          isCompleted: false,
+          isDiagnostic: true,
+        });
+
+        combinedCourse.items.push(campaignCombinedCourseItem);
+
+        sinon.stub(store, 'adapterFor');
+        sinon.stub(router, 'replaceWith');
+
+        store.adapterFor.withArgs('combined-course').returns({
+          start: sinon
+            .stub()
+            .withArgs('COMBINIX9')
+            .throws({ errors: [{ code: 'NO_CREDIT_AVAILABLE' }] }),
+        });
+
+        // when
+        const screen = await render(
+          <template><CombinedCoursesPresentation @combinedCourse={{combinedCourse}} /></template>,
+        );
+        await click(screen.getByTestId('selectable-item-button'));
+
+        // then
+        assert.ok(router.replaceWith.calledWith('combined-courses.generic-error'));
+      });
+    });
+  });
 });
