@@ -613,6 +613,16 @@ export default function routes() {
     return schema.organizationPlaceStatistics.find(organizationId);
   });
 
+  this.get('/organizations/:organizationId/places-lots', function (schema, request) {
+    const organizationId = request.params.organizationId;
+    return schema.organizationPlacesLots.where({ organizationId });
+  });
+
+  this.get('/organizations/:organizationId/credits-lots', function (schema, request) {
+    const organizationId = request.params.organizationId;
+    return schema.organizationCreditsLots.where({ organizationId });
+  });
+
   this.get('/organizations/:organizationId/participation-statistics', function (schema, request) {
     const organizationId = request.params.organizationId;
     const data = schema.participationStatistics.find(organizationId);

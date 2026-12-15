@@ -43,7 +43,7 @@ module('Unit | Route | authenticated/credits', function (hooks) {
   });
 
   module('model', function () {
-    test('should load the credits lots of the current organization', async function (assert) {
+    test('should load the credits lots and the places lots of the current organization', async function (assert) {
       // given
       class CurrentUserStub extends Service {
         organization = { id: '12' };
@@ -51,14 +51,16 @@ module('Unit | Route | authenticated/credits', function (hooks) {
       this.owner.register('service:current-user', CurrentUserStub);
       const route = this.owner.lookup('route:authenticated/credits');
       const creditsLots = Symbol('credits-lots');
-      const queryStub = sinon.stub(route.store, 'query').resolves(creditsLots);
+      const placesLots = Symbol('places-lots');
+      const queryStub = sinon.stub(route.store, 'query');
+      queryStub.withArgs('organization-credits-lot', { filter: { organizationId: '12' } }).resolves(creditsLots);
+      queryStub.withArgs('organization-places-lot', { filter: { organizationId: '12' } }).resolves(placesLots);
 
       // when
       const model = await route.model();
 
       // then
-      assert.ok(queryStub.calledOnceWith('organization-credits-lot', { filter: { organizationId: '12' } }));
-      assert.strictEqual(model, creditsLots);
+      assert.deepEqual(model, { creditsLots, placesLots });
     });
   });
 });
