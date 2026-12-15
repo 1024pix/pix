@@ -2,7 +2,7 @@ import crypto from 'node:crypto';
 
 import { NotFoundError } from '../../../shared/domain/errors.js';
 import { makeGetInstance } from '../../../shared/infrastructure/repositories/learning-content-repository.ts';
-import { ModuleFactory } from '../factories/module-factory.js';
+import { Module } from '../../domain/models/module/Module.js';
 
 const TABLE_NAME = 'learningcontent.modules';
 
@@ -49,7 +49,7 @@ async function list() {
 
   const modules = await getInstance().find(cacheKey, listCallback);
 
-  return Promise.all(modules.map(toDomainFromDbObject));
+  return modules.map(toDomainFromDbObject);
 }
 
 export { getById, getByShortId, getBySlug, list };
@@ -61,13 +61,14 @@ function _computeModuleVersion(moduleData) {
   return hash.copy().digest('hex');
 }
 
-async function toDomainFromDbObject({ image, description, duration, level, tabletSupport, objectives, ...moduleRest }) {
+function toDomainFromDbObject({ image, description, duration, level, tabletSupport, objectives, ...moduleRest }) {
   return toDomain({ ...moduleRest, details: { image, description, duration, level, tabletSupport, objectives } });
 }
 
-async function toDomain(moduleData) {
+function toDomain(moduleData) {
+  const { id, shortId, slug, title, isBeta, visibility, details, sections, glossary } = moduleData;
   const version = _computeModuleVersion(moduleData);
-  return ModuleFactory.build({ ...moduleData, version });
+  return new Module({ id, shortId, slug, title, isBeta, visibility, details, sections, glossary, version });
 }
 
 export function clearCache(id) {

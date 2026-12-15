@@ -36,7 +36,7 @@ Local dev note: `learningcontent.modules` is not seeded by `db:reset` — run `n
 
 Modules are stored in the `learningcontent.modules` PostgreSQL table, populated from Pix Editor. They are read through `module-repository.js`, which uses `LearningContentRepository`/`LearningContentRedisRepository` (in-memory or Redis cache depending on the `isLearningContentCacheRedis` toggle). The `version` column serves as the module version; a SHA256 hash is computed as a fallback when absent.
 
-The `ModuleFactory` (`infrastructure/factories/module-factory.js`) recursively builds the full domain object tree: `Module → Sections → Grains → Components → Elements`. Element type dispatch happens here.
+Module content (`sections → grains → components → elements`) is validated by Pix Editor (Joi schema, also exposed as JSON Schema at `GET /api/module-schema/module-json-schema.json`) and kept as plain JSON in the `Module`: the API does not re-type it. For Pix App, `getModuleByShortId` enriches it through `domain/services/module-content-enricher.js` (`isAnswerable`, Pix Assets image metadata, flashcards images without url removed), then highlights glossary words.
 
 ### Element types
 
@@ -65,7 +65,7 @@ These are never imported directly; they arrive as injected parameters.
 
 ### Domain errors
 
-Defined in `domain/errors.js`: `ModuleDoesNotExistError`, `PassageDoesNotExistError`, `PassageTerminatedError`, `ModuleInstantiationError`, `ElementInstantiationError`.
+Defined in `domain/errors.js`: `ModuleDoesNotExistError`, `PassageDoesNotExistError`, `PassageTerminatedError`, `ElementInstantiationError`.
 
 ## Key files
 
@@ -75,5 +75,5 @@ Defined in `domain/errors.js`: `ModuleDoesNotExistError`, `PassageDoesNotExistEr
 | Usecase DI wiring  | `domain/usecases/index.js`                         |
 | Repository exports | `infrastructure/repositories/index.js`             |
 | Module repository  | `infrastructure/repositories/module-repository.js` |
-| Module factory     | `infrastructure/factories/module-factory.js`       |
+| Content enricher   | `domain/services/module-content-enricher.js`       |
 | Domain errors      | `domain/errors.js`                                 |
