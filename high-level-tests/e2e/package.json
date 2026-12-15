@@ -51,6 +51,7 @@
     "pdf-parse": "2.4.5",
     "pg": "8.23.1",
     "pixelmatch": "8.0.0",
+    "playwright-slack-report": "1.1.118",
     "pngjs": "7.0.0",
     "ts-node": "10.9.2",
     "tsx": "4.23.15",
