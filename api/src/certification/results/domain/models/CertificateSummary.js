@@ -1,7 +1,7 @@
-import { AssessmentResult } from '../../../../shared/domain/models/AssessmentResult.js';
 import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks, isEduFramework } from '../../../shared/domain/models/Frameworks.js';
 import { JuryComment, JuryCommentContexts } from '../../../shared/domain/models/JuryComment.js';
+import { CERTIFICATION_RESULT_STATUSES, PENDING_CERTIFICATION_RESULT_STATUS } from '../constants.ts';
 import { CertificateMeshLevel } from './v3/CertificateMeshLevel.js';
 
 export const CERTIFICATE_STATUSES = {
@@ -60,36 +60,35 @@ export class CertificateSummary {
   }
 
   static buildFrom({
-    id,
+    certificationCourseId,
     verificationCode,
-    certificationStartedAt,
-    certificationFramework,
-    certificationCenterName,
+    startedAt,
+    framework,
+    certificationCenter,
     pixScore,
     commentForCandidate,
     commentByAutoJury,
-    assessmentResultStatus,
-    isPublished,
+    status,
     hasAcquiredClea,
     v2ComplementaryVoletPixAcquired,
     v2EduVoletExterneAcquired,
-    algorithmVersion,
+    algorithmEngineVersion,
     reachedMeshIndex,
-    eduV3ExternalJuryResult,
+    v3EduExternalJuryResult,
   }) {
     const isExtraCertificationAcquired = CertificateSummary.#isExtraCertificationAcquired({
-      algorithmVersion,
-      certificationFramework,
+      algorithmEngineVersion,
+      framework,
       hasAcquiredClea,
       v2ComplementaryVoletPixAcquired,
       v2EduVoletExterneAcquired,
     });
 
-    const mappingAssessmentResultStatuses = {
-      [AssessmentResult.status.CANCELLED]: CERTIFICATE_STATUSES.CANCELLED,
-      [AssessmentResult.status.CANCELLED_BY_JURY]: CERTIFICATE_STATUSES.CANCELLED_BY_JURY,
-      [AssessmentResult.status.VALIDATED]: CERTIFICATE_STATUSES.VALIDATED,
-      [AssessmentResult.status.REJECTED]: CERTIFICATE_STATUSES.REJECTED,
+    const mappingCertificationResultStatuses = {
+      [CERTIFICATION_RESULT_STATUSES.CANCELLED]: CERTIFICATE_STATUSES.CANCELLED,
+      [CERTIFICATION_RESULT_STATUSES.CANCELLED_BY_JURY]: CERTIFICATE_STATUSES.CANCELLED_BY_JURY,
+      [CERTIFICATION_RESULT_STATUSES.VALIDATED]: CERTIFICATE_STATUSES.VALIDATED,
+      [CERTIFICATION_RESULT_STATUSES.REJECTED]: CERTIFICATE_STATUSES.REJECTED,
     };
 
     const mappingExtraCertificationStatus = {
@@ -98,17 +97,17 @@ export class CertificateSummary {
       [null]: EXTRA_CERTIFICATE_STATUSES.NOT_APPLICABLE,
     };
 
-    const isWaitingForResult = !isPublished;
+    const isWaitingForResult = status === PENDING_CERTIFICATION_RESULT_STATUS;
     const isRejectedV3 =
-      AlgorithmEngineVersion.isV3(algorithmVersion) && assessmentResultStatus === AssessmentResult.status.REJECTED;
+      AlgorithmEngineVersion.isV3(algorithmEngineVersion) && status === CERTIFICATION_RESULT_STATUSES.REJECTED;
 
-    let status, extraCertificationStatus;
+    let certificateStatus, extraCertificationStatus;
     if (isWaitingForResult) {
-      status = CERTIFICATE_STATUSES.WAITING_FOR_RESULTS;
+      certificateStatus = CERTIFICATE_STATUSES.WAITING_FOR_RESULTS;
       extraCertificationStatus = null;
     } else {
-      status = mappingAssessmentResultStatuses[assessmentResultStatus];
-      const isCancelled = CertificateSummary._isCancelled(assessmentResultStatus);
+      certificateStatus = mappingCertificationResultStatuses[status];
+      const isCancelled = CertificateSummary.#isCancelled(status);
       extraCertificationStatus = isCancelled ? null : mappingExtraCertificationStatus[isExtraCertificationAcquired];
     }
 
@@ -118,24 +117,28 @@ export class CertificateSummary {
       context: JuryCommentContexts.CANDIDATE,
     });
 
-    const certificateType = AlgorithmEngineVersion.isV3(algorithmVersion)
+    const certificateType = AlgorithmEngineVersion.isV3(algorithmEngineVersion)
       ? CERTIFICATE_TYPES.CERTIFICATE
       : CERTIFICATE_TYPES.ATTESTATION;
 
     const certificateMeshLevel =
       isRejectedV3 || isWaitingForResult
         ? null
-        : new CertificateMeshLevel({ reachedMeshIndex, certificationFramework, eduV3ExternalJuryResult });
+        : new CertificateMeshLevel({
+            reachedMeshIndex,
+            certificationFramework: framework,
+            eduV3ExternalJuryResult: v3EduExternalJuryResult,
+          });
 
     return new CertificateSummary({
-      id,
+      id: certificationCourseId,
       verificationCode,
-      certificationStartedAt,
-      certificationFramework,
-      certificationCenterName,
+      certificationStartedAt: startedAt,
+      certificationFramework: framework,
+      certificationCenterName: certificationCenter,
       pixScore,
       juryComment: juryComment,
-      status,
+      status: certificateStatus,
       extraCertificationStatus,
       certificateType,
       reachedMeshLevel: certificateMeshLevel?.meshLevel ?? null,
@@ -144,30 +147,28 @@ export class CertificateSummary {
   }
 
   static #isExtraCertificationAcquired({
-    algorithmVersion,
-    certificationFramework,
+    algorithmEngineVersion,
+    framework,
     hasAcquiredClea,
     v2ComplementaryVoletPixAcquired,
     v2EduVoletExterneAcquired,
   }) {
-    if (certificationFramework === Frameworks.CLEA) {
+    if (framework === Frameworks.CLEA) {
       return hasAcquiredClea;
     }
-    if (!AlgorithmEngineVersion.isV2(algorithmVersion)) {
+    if (!AlgorithmEngineVersion.isV2(algorithmEngineVersion)) {
       return null;
     }
-    if ([Frameworks.DROIT, Frameworks.PRO_SANTE].includes(certificationFramework)) {
+    if ([Frameworks.DROIT, Frameworks.PRO_SANTE].includes(framework)) {
       return v2ComplementaryVoletPixAcquired;
     }
-    if (isEduFramework(certificationFramework)) {
+    if (isEduFramework(framework)) {
       return v2ComplementaryVoletPixAcquired && (v2EduVoletExterneAcquired ?? true);
     }
     return null;
   }
 
-  static _isCancelled(assessmentResultStatus) {
-    return [AssessmentResult.status.CANCELLED_BY_JURY, AssessmentResult.status.CANCELLED].includes(
-      assessmentResultStatus,
-    );
+  static #isCancelled(status) {
+    return [CERTIFICATION_RESULT_STATUSES.CANCELLED_BY_JURY, CERTIFICATION_RESULT_STATUSES.CANCELLED].includes(status);
   }
 }

@@ -1,6 +1,10 @@
 import { expect } from 'chai';
 
 import {
+  CERTIFICATION_RESULT_STATUSES,
+  PENDING_CERTIFICATION_RESULT_STATUS,
+} from '../../../../../../src/certification/results/domain/constants.ts';
+import {
   CERTIFICATE_STATUSES,
   CERTIFICATE_TYPES,
   CertificateSummary,
@@ -13,103 +17,96 @@ import {
   JuryComment,
   JuryCommentContexts,
 } from '../../../../../../src/certification/shared/domain/models/JuryComment.js';
-import { AssessmentResult } from '../../../../../../src/shared/domain/models/AssessmentResult.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Certification | Results | Unit | Domain | Models | CertificateSummary', function () {
   context('#static buildFrom', function () {
+    const startedAt = new Date();
     const baseData = {
-      id: 123,
+      certificationCourseId: 123,
       verificationCode: 'some verification code',
-      certificationStartedAt: new Date(),
-      certificationFramework: Frameworks.CORE,
-      certificationCenterName: 'some certification center',
+      startedAt,
+      framework: Frameworks.CORE,
+      certificationCenter: 'some certification center',
       pixScore: 123,
       commentForCandidate: 'some comment for candidate',
       commentByAutoJury: 'some comment for auto jury',
-      algorithmVersion: AlgorithmEngineVersion.V3,
+      algorithmEngineVersion: AlgorithmEngineVersion.V3,
       reachedMeshIndex: 1,
+    };
+    const baseExpectedData = {
+      id: 123,
+      verificationCode: 'some verification code',
+      certificationStartedAt: startedAt,
+      certificationFramework: Frameworks.CORE,
+      certificationCenterName: 'some certification center',
+      pixScore: 123,
+      juryComment: new JuryComment({
+        commentByAutoJury: 'some comment for auto jury',
+        fallbackComment: 'some comment for candidate',
+        context: JuryCommentContexts.CANDIDATE,
+      }),
     };
 
     context('status computation', function () {
-      context('when certification is not published', function () {
-        [
-          AssessmentResult.status.REJECTED,
-          AssessmentResult.status.VALIDATED,
-          AssessmentResult.status.CANCELLED,
-          AssessmentResult.status.CANCELLED_BY_JURY,
-        ].forEach((assessmentResultStatus) => {
-          it(`should set the status of the certificate as WAIT_FOR_RESULTS and reachedMeshLevel to null when assessment result status is ${assessmentResultStatus}`, function () {
-            const actualCertificateSummary = CertificateSummary.buildFrom({
-              ...baseData,
-              assessmentResultStatus,
-              isPublished: false,
-              hasAcquiredClea: true,
-            });
-
-            const expectedCertificateSummary = domainBuilder.certification.results.buildCertificateSummary({
-              ...baseData,
-              juryComment: new JuryComment({
-                commentByAutoJury: baseData.commentByAutoJury,
-                fallbackComment: baseData.commentForCandidate,
-                context: JuryCommentContexts.CANDIDATE,
-              }),
-              status: CERTIFICATE_STATUSES.WAITING_FOR_RESULTS,
-              extraCertificationStatus: null,
-              certificateType: CERTIFICATE_TYPES.CERTIFICATE,
-              reachedMeshLevel: null,
-            });
-
-            expect(actualCertificateSummary).to.deepEqualInstance(expectedCertificateSummary);
+      context('when certification is waiting for results', function () {
+        it('should set the status of the certificate as WAITING_FOR_RESULTS and reachedMeshLevel to null', function () {
+          const actualCertificateSummary = CertificateSummary.buildFrom({
+            ...baseData,
+            status: PENDING_CERTIFICATION_RESULT_STATUS,
           });
+
+          const expectedCertificateSummary = domainBuilder.certification.results.buildCertificateSummary({
+            ...baseExpectedData,
+            status: CERTIFICATE_STATUSES.WAITING_FOR_RESULTS,
+            extraCertificationStatus: null,
+            certificateType: CERTIFICATE_TYPES.CERTIFICATE,
+            reachedMeshLevel: null,
+          });
+
+          expect(actualCertificateSummary).to.deepEqualInstance(expectedCertificateSummary);
         });
       });
 
       context('when certification is published', function () {
         [
           {
-            assessmentResultStatus: AssessmentResult.status.REJECTED,
-            status: CERTIFICATE_STATUSES.REJECTED,
+            status: CERTIFICATION_RESULT_STATUSES.REJECTED,
+            expectedStatus: CERTIFICATE_STATUSES.REJECTED,
             extraStatus: EXTRA_CERTIFICATE_STATUSES.ACQUIRED,
             expectedReachedMeshLevel: null,
           },
           {
-            assessmentResultStatus: AssessmentResult.status.CANCELLED,
-            status: CERTIFICATE_STATUSES.CANCELLED,
+            status: CERTIFICATION_RESULT_STATUSES.CANCELLED,
+            expectedStatus: CERTIFICATE_STATUSES.CANCELLED,
             extraStatus: null,
             expectedReachedMeshLevel: 'LEVEL_BEGINNER_1',
           },
           {
-            assessmentResultStatus: AssessmentResult.status.VALIDATED,
-            status: CERTIFICATE_STATUSES.VALIDATED,
+            status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+            expectedStatus: CERTIFICATE_STATUSES.VALIDATED,
             extraStatus: EXTRA_CERTIFICATE_STATUSES.ACQUIRED,
             expectedReachedMeshLevel: 'LEVEL_BEGINNER_1',
           },
           {
-            assessmentResultStatus: AssessmentResult.status.CANCELLED_BY_JURY,
-            status: CERTIFICATE_STATUSES.CANCELLED_BY_JURY,
+            status: CERTIFICATION_RESULT_STATUSES.CANCELLED_BY_JURY,
+            expectedStatus: CERTIFICATE_STATUSES.CANCELLED_BY_JURY,
             extraStatus: null,
             expectedReachedMeshLevel: 'LEVEL_BEGINNER_1',
           },
-        ].forEach(({ assessmentResultStatus, status, extraStatus, expectedReachedMeshLevel }) => {
-          it(`should set the status of the certificate as ${status} when assessment result status is ${assessmentResultStatus}`, function () {
+        ].forEach(({ status, expectedStatus, extraStatus, expectedReachedMeshLevel }) => {
+          it(`should set the status of the certificate as ${expectedStatus} when certification result status is ${status}`, function () {
             const actualCertificateSummary = CertificateSummary.buildFrom({
               ...baseData,
-              certificationFramework: Frameworks.CLEA,
-              assessmentResultStatus,
-              isPublished: true,
+              framework: Frameworks.CLEA,
+              status,
               hasAcquiredClea: true,
             });
 
             const expectedCertificateSummary = domainBuilder.certification.results.buildCertificateSummary({
-              ...baseData,
+              ...baseExpectedData,
               certificationFramework: Frameworks.CLEA,
-              juryComment: new JuryComment({
-                commentByAutoJury: baseData.commentByAutoJury,
-                fallbackComment: baseData.commentForCandidate,
-                context: JuryCommentContexts.CANDIDATE,
-              }),
-              status,
+              status: expectedStatus,
               certificateType: CERTIFICATE_TYPES.CERTIFICATE,
               extraCertificationStatus: extraStatus,
               reachedMeshLevel: expectedReachedMeshLevel,
@@ -122,25 +119,19 @@ describe('Certification | Results | Unit | Domain | Models | CertificateSummary'
     });
 
     context('extra status computation', function () {
-      context('when certification is not published', function () {
+      context('when certification is waiting for results', function () {
         [true, false, null].forEach((hasAcquiredClea) => {
           it(`should set the extra certification status of the certificate to null when "hasAcquiredClea" is ${hasAcquiredClea}`, function () {
             const actualCertificateSummary = CertificateSummary.buildFrom({
               ...baseData,
-              certificationFramework: Frameworks.CLEA,
+              framework: Frameworks.CLEA,
               hasAcquiredClea,
-              assessmentResultStatus: null,
-              isPublished: false,
+              status: PENDING_CERTIFICATION_RESULT_STATUS,
             });
 
             const expectedCertificateSummary = domainBuilder.certification.results.buildCertificateSummary({
-              ...baseData,
+              ...baseExpectedData,
               certificationFramework: Frameworks.CLEA,
-              juryComment: new JuryComment({
-                commentByAutoJury: baseData.commentByAutoJury,
-                fallbackComment: baseData.commentForCandidate,
-                context: JuryCommentContexts.CANDIDATE,
-              }),
               status: CERTIFICATE_STATUSES.WAITING_FOR_RESULTS,
               extraCertificationStatus: null,
               certificateType: CERTIFICATE_TYPES.CERTIFICATE,
@@ -156,111 +147,110 @@ describe('Certification | Results | Unit | Domain | Models | CertificateSummary'
         [
           {
             case: 'V3 CLEA acquired',
-            algorithmVersion: AlgorithmEngineVersion.V3,
-            certificationFramework: Frameworks.CLEA,
+            algorithmEngineVersion: AlgorithmEngineVersion.V3,
+            framework: Frameworks.CLEA,
             columns: { hasAcquiredClea: true },
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.ACQUIRED,
           },
           {
             case: 'V3 CLEA not acquired',
-            algorithmVersion: AlgorithmEngineVersion.V3,
-            certificationFramework: Frameworks.CLEA,
+            algorithmEngineVersion: AlgorithmEngineVersion.V3,
+            framework: Frameworks.CLEA,
             columns: { hasAcquiredClea: false },
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_ACQUIRED,
           },
           {
             case: 'V3 CORE',
-            algorithmVersion: AlgorithmEngineVersion.V3,
-            certificationFramework: Frameworks.CORE,
+            algorithmEngineVersion: AlgorithmEngineVersion.V3,
+            framework: Frameworks.CORE,
             columns: {},
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_APPLICABLE,
           },
           {
             case: 'V3 Pix+ EDU',
-            algorithmVersion: AlgorithmEngineVersion.V3,
-            certificationFramework: Frameworks.EDU_2ND_DEGRE,
+            algorithmEngineVersion: AlgorithmEngineVersion.V3,
+            framework: Frameworks.EDU_2ND_DEGRE,
             columns: { v2ComplementaryVoletPixAcquired: true },
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_APPLICABLE,
           },
           {
             case: 'V1',
-            algorithmVersion: AlgorithmEngineVersion.V1,
-            certificationFramework: Frameworks.CORE,
+            algorithmEngineVersion: AlgorithmEngineVersion.V1,
+            framework: Frameworks.CORE,
             columns: {},
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_APPLICABLE,
           },
           {
             case: 'V2 CORE',
-            algorithmVersion: AlgorithmEngineVersion.V2,
-            certificationFramework: Frameworks.CORE,
+            algorithmEngineVersion: AlgorithmEngineVersion.V2,
+            framework: Frameworks.CORE,
             columns: {},
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_APPLICABLE,
           },
           {
             case: 'V2 CLEA acquired',
-            algorithmVersion: AlgorithmEngineVersion.V2,
-            certificationFramework: Frameworks.CLEA,
+            algorithmEngineVersion: AlgorithmEngineVersion.V2,
+            framework: Frameworks.CLEA,
             columns: { hasAcquiredClea: true },
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.ACQUIRED,
           },
           {
             case: 'V2 CLEA not acquired',
-            algorithmVersion: AlgorithmEngineVersion.V2,
-            certificationFramework: Frameworks.CLEA,
+            algorithmEngineVersion: AlgorithmEngineVersion.V2,
+            framework: Frameworks.CLEA,
             columns: { hasAcquiredClea: false },
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_ACQUIRED,
           },
           {
             case: 'V2 Pix+ DROIT acquired',
-            algorithmVersion: AlgorithmEngineVersion.V2,
-            certificationFramework: Frameworks.DROIT,
+            algorithmEngineVersion: AlgorithmEngineVersion.V2,
+            framework: Frameworks.DROIT,
             columns: { v2ComplementaryVoletPixAcquired: true },
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.ACQUIRED,
           },
           {
             case: 'V2 Pix+ PRO_SANTE not acquired',
-            algorithmVersion: AlgorithmEngineVersion.V2,
-            certificationFramework: Frameworks.PRO_SANTE,
+            algorithmEngineVersion: AlgorithmEngineVersion.V2,
+            framework: Frameworks.PRO_SANTE,
             columns: { v2ComplementaryVoletPixAcquired: false },
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_ACQUIRED,
           },
           {
             case: 'V2 Pix+ EDU with both parts acquired',
-            algorithmVersion: AlgorithmEngineVersion.V2,
-            certificationFramework: Frameworks.EDU_1ER_DEGRE,
+            algorithmEngineVersion: AlgorithmEngineVersion.V2,
+            framework: Frameworks.EDU_1ER_DEGRE,
             columns: { v2ComplementaryVoletPixAcquired: true, v2EduVoletExterneAcquired: true },
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.ACQUIRED,
           },
           {
             case: 'V2 Pix+ EDU without external jury result yet',
-            algorithmVersion: AlgorithmEngineVersion.V2,
-            certificationFramework: Frameworks.EDU_CPE,
+            algorithmEngineVersion: AlgorithmEngineVersion.V2,
+            framework: Frameworks.EDU_CPE,
             columns: { v2ComplementaryVoletPixAcquired: true, v2EduVoletExterneAcquired: null },
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.ACQUIRED,
           },
           {
             case: 'V2 Pix+ EDU with external part not acquired',
-            algorithmVersion: AlgorithmEngineVersion.V2,
-            certificationFramework: Frameworks.EDU_2ND_DEGRE,
+            algorithmEngineVersion: AlgorithmEngineVersion.V2,
+            framework: Frameworks.EDU_2ND_DEGRE,
             columns: { v2ComplementaryVoletPixAcquired: true, v2EduVoletExterneAcquired: false },
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_ACQUIRED,
           },
           {
             case: 'V2 Pix+ EDU with Pix part not acquired',
-            algorithmVersion: AlgorithmEngineVersion.V2,
-            certificationFramework: Frameworks.EDU_2ND_DEGRE,
+            algorithmEngineVersion: AlgorithmEngineVersion.V2,
+            framework: Frameworks.EDU_2ND_DEGRE,
             columns: { v2ComplementaryVoletPixAcquired: false, v2EduVoletExterneAcquired: true },
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_ACQUIRED,
           },
-        ].forEach(({ case: caseName, algorithmVersion, certificationFramework, columns, extraCertificationStatus }) => {
+        ].forEach(({ case: caseName, algorithmEngineVersion, framework, columns, extraCertificationStatus }) => {
           it(`should set the extra certification status to ${extraCertificationStatus} for a ${caseName} certification`, function () {
             // when
             const actualCertificateSummary = CertificateSummary.buildFrom({
               ...baseData,
-              algorithmVersion,
-              certificationFramework,
-              assessmentResultStatus: AssessmentResult.status.VALIDATED,
-              isPublished: true,
+              algorithmEngineVersion,
+              framework,
+              status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
               ...columns,
             });
 
@@ -277,9 +267,8 @@ describe('Certification | Results | Unit | Domain | Models | CertificateSummary'
           // when
           const actualCertificateSummary = CertificateSummary.buildFrom({
             ...baseData,
-            algorithmVersion: AlgorithmEngineVersion.V3,
-            assessmentResultStatus: AssessmentResult.status.REJECTED,
-            isPublished: true,
+            algorithmEngineVersion: AlgorithmEngineVersion.V3,
+            status: CERTIFICATION_RESULT_STATUSES.REJECTED,
             reachedMeshIndex: 0,
           });
 
@@ -293,9 +282,8 @@ describe('Certification | Results | Unit | Domain | Models | CertificateSummary'
           // when
           const actualCertificateSummary = CertificateSummary.buildFrom({
             ...baseData,
-            algorithmVersion: AlgorithmEngineVersion.V3,
-            assessmentResultStatus: AssessmentResult.status.VALIDATED,
-            isPublished: true,
+            algorithmEngineVersion: AlgorithmEngineVersion.V3,
+            status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
             reachedMeshIndex: 0,
           });
 
@@ -309,9 +297,8 @@ describe('Certification | Results | Unit | Domain | Models | CertificateSummary'
           // when
           const actualCertificateSummary = CertificateSummary.buildFrom({
             ...baseData,
-            algorithmVersion: AlgorithmEngineVersion.V2,
-            assessmentResultStatus: AssessmentResult.status.REJECTED,
-            isPublished: true,
+            algorithmEngineVersion: AlgorithmEngineVersion.V2,
+            status: CERTIFICATION_RESULT_STATUSES.REJECTED,
             reachedMeshIndex: 3,
           });
 
@@ -320,17 +307,16 @@ describe('Certification | Results | Unit | Domain | Models | CertificateSummary'
         });
       });
 
-      context('when certification is Pix+ EDU and not published', function () {
+      context('when certification is Pix+ EDU and waiting for results', function () {
         it('should set reachedMeshLevel to null and status to WAITING_FOR_RESULTS regardless of the external jury result', function () {
           // when
           const actualCertificateSummary = CertificateSummary.buildFrom({
             ...baseData,
-            certificationFramework: Frameworks.EDU_2ND_DEGRE,
-            algorithmVersion: AlgorithmEngineVersion.V3,
-            assessmentResultStatus: AssessmentResult.status.VALIDATED,
-            isPublished: false,
+            framework: Frameworks.EDU_2ND_DEGRE,
+            algorithmEngineVersion: AlgorithmEngineVersion.V3,
+            status: PENDING_CERTIFICATION_RESULT_STATUS,
             reachedMeshIndex: 0,
-            eduV3ExternalJuryResult: PIX_PLUS_EDU_EXTERNAL_LEVELS.ADVANCED,
+            v3EduExternalJuryResult: PIX_PLUS_EDU_EXTERNAL_LEVELS.ADVANCED,
           });
 
           // then
@@ -340,16 +326,15 @@ describe('Certification | Results | Unit | Domain | Models | CertificateSummary'
       });
 
       context('when certification is Pix+ V3 EDU with an external jury result', function () {
-        it('should pass eduV3ExternalJuryResult through to CertificateMeshLevel', function () {
+        it('should pass v3EduExternalJuryResult through to CertificateMeshLevel', function () {
           // when
           const actualCertificateSummary = CertificateSummary.buildFrom({
             ...baseData,
-            certificationFramework: Frameworks.EDU_2ND_DEGRE,
-            algorithmVersion: AlgorithmEngineVersion.V3,
-            assessmentResultStatus: AssessmentResult.status.VALIDATED,
-            isPublished: true,
+            framework: Frameworks.EDU_2ND_DEGRE,
+            algorithmEngineVersion: AlgorithmEngineVersion.V3,
+            status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
             reachedMeshIndex: 0,
-            eduV3ExternalJuryResult: PIX_PLUS_EDU_EXTERNAL_LEVELS.ADVANCED,
+            v3EduExternalJuryResult: PIX_PLUS_EDU_EXTERNAL_LEVELS.ADVANCED,
           });
 
           // then
@@ -361,33 +346,27 @@ describe('Certification | Results | Unit | Domain | Models | CertificateSummary'
     context('certificate type computation', function () {
       [
         {
-          algorithmVersion: AlgorithmEngineVersion.V1,
+          algorithmEngineVersion: AlgorithmEngineVersion.V1,
           certificateType: CERTIFICATE_TYPES.ATTESTATION,
         },
         {
-          algorithmVersion: AlgorithmEngineVersion.V2,
+          algorithmEngineVersion: AlgorithmEngineVersion.V2,
           certificateType: CERTIFICATE_TYPES.ATTESTATION,
         },
         {
-          algorithmVersion: AlgorithmEngineVersion.V3,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
           certificateType: CERTIFICATE_TYPES.CERTIFICATE,
         },
-      ].forEach(({ algorithmVersion, certificateType }) => {
-        it(`should be a certificate of type ${certificateType} when algorithmVersion is ${algorithmVersion}`, function () {
+      ].forEach(({ algorithmEngineVersion, certificateType }) => {
+        it(`should be a certificate of type ${certificateType} when algorithmEngineVersion is ${algorithmEngineVersion}`, function () {
           const actualCertificateSummary = CertificateSummary.buildFrom({
             ...baseData,
-            assessmentResultStatus: AssessmentResult.status.VALIDATED,
-            isPublished: true,
-            algorithmVersion,
+            status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+            algorithmEngineVersion,
           });
 
           const expectedCertificateSummary = domainBuilder.certification.results.buildCertificateSummary({
-            ...baseData,
-            juryComment: new JuryComment({
-              commentByAutoJury: baseData.commentByAutoJury,
-              fallbackComment: baseData.commentForCandidate,
-              context: JuryCommentContexts.CANDIDATE,
-            }),
+            ...baseExpectedData,
             status: CERTIFICATE_STATUSES.VALIDATED,
             extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_APPLICABLE,
             certificateType,
