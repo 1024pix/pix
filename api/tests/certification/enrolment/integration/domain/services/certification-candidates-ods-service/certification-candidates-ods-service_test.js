@@ -288,7 +288,6 @@ describe('Integration | Services | extractCertificationCandidatesFromCandidatesI
           sex: 'M',
           sessionId,
           resultRecipientEmail: 'destinataire@gmail.com',
-          email: 'jack@d.it',
           extraTimePercentage: '0.15',
           createdAt: null,
         })
@@ -309,7 +308,6 @@ describe('Integration | Services | extractCertificationCandidatesFromCandidatesI
           sex: 'F',
           sessionId,
           resultRecipientEmail: 'destinataire@gmail.com',
-          email: 'jaja@hotmail.fr',
           externalId: 'DEF456',
         })
         .build(),
@@ -394,7 +392,6 @@ describe('Integration | Services | extractCertificationCandidatesFromCandidatesI
             sex: 'M',
             sessionId,
             resultRecipientEmail: 'destinataire@gmail.com',
-            email: 'jack@d.it',
             extraTimePercentage: '0.15',
             billingMode: BILLING_MODES.FREE,
             createdAt: null,
@@ -415,7 +412,6 @@ describe('Integration | Services | extractCertificationCandidatesFromCandidatesI
             sex: 'F',
             sessionId,
             resultRecipientEmail: 'destinataire@gmail.com',
-            email: 'jaja@hotmail.fr',
             externalId: 'DEF456',
             billingMode: BILLING_MODES.FREE,
             createdAt: null,
@@ -504,7 +500,6 @@ describe('Integration | Services | extractCertificationCandidatesFromCandidatesI
           sex: 'M',
           sessionId,
           resultRecipientEmail: 'destinataire@gmail.com',
-          email: 'jack@d.it',
           extraTimePercentage: '0.15',
           createdAt: null,
           billingMode: BILLING_MODES.PAID,
@@ -525,7 +520,6 @@ describe('Integration | Services | extractCertificationCandidatesFromCandidatesI
           sex: 'F',
           sessionId,
           resultRecipientEmail: 'destinataire@gmail.com',
-          email: 'jaja@hotmail.fr',
           externalId: 'DEF456',
           billingMode: BILLING_MODES.FREE,
           createdAt: null,
@@ -592,7 +586,6 @@ describe('Integration | Services | extractCertificationCandidatesFromCandidatesI
           sex: 'M',
           sessionId,
           resultRecipientEmail: 'destinataire@gmail.com',
-          email: 'jack@d.it',
           extraTimePercentage: '0.15',
           createdAt: null,
         })
@@ -613,7 +606,6 @@ describe('Integration | Services | extractCertificationCandidatesFromCandidatesI
           sex: 'F',
           sessionId,
           resultRecipientEmail: 'destinataire@gmail.com',
-          email: 'jaja@hotmail.fr',
           externalId: 'DEF456',
           createdAt: null,
         })

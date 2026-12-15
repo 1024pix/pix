@@ -73,7 +73,6 @@ describe('Acceptance | Controller | Certification | Enrolment | session-controll
               'last-name': candidate.lastName,
               'birth-city': null,
               'birth-country': candidate.birthCountry,
-              email: candidate.email,
               'result-recipient-email': candidate.resultRecipientEmail,
               'external-id': candidate.externalId,
               birthdate: candidate.birthdate,

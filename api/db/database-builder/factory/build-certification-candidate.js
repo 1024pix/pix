@@ -14,7 +14,6 @@ import { buildUser } from './build-user.js';
  * @property {string} birthCity
  * @property {string | null} birthProvinceCode
  * @property {string} birthCountry
- * @property {string | null} email
  * @property {string | null} resultRecipientEmail
  * @property {string} birthdate
  * @property {number} sessionId
@@ -47,7 +46,6 @@ import { buildUser } from './build-user.js';
  * @param {undefined | string} params.birthCity
  * @param {undefined | string | null} params.birthProvinceCode
  * @param {undefined | string} params.birthCountry
- * @param {undefined | string | null} params.email
  * @param {undefined | string} params.birthdate
  * @param {undefined | string | null} params.resultRecipientEmail
  * @param {undefined | number} params.sessionId
@@ -75,7 +73,6 @@ export function buildCertificationCandidate({
   birthCity = 'PARIS 1',
   birthProvinceCode = null,
   birthCountry = 'France',
-  email = 'somemail@example.net',
   birthdate = '2000-01-04',
   resultRecipientEmail = 'somerecipientmail@example.net',
   sessionId,
@@ -111,7 +108,6 @@ export function buildCertificationCandidate({
     birthCity,
     birthProvinceCode,
     birthCountry,
-    email,
     resultRecipientEmail,
     birthdate,
     sessionId,
@@ -144,7 +140,6 @@ export function buildCertificationCandidate({
     birthCity,
     birthProvinceCode,
     birthCountry,
-    email,
     resultRecipientEmail,
     birthdate,
     sessionId,

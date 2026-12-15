@@ -31,10 +31,6 @@ export default Factory.extend({
     return 'France';
   },
 
-  email() {
-    return 'quentin.boncollegue@example.net';
-  },
-
   externalId() {
     return Math.random().toString(36).slice(2, 12);
   },

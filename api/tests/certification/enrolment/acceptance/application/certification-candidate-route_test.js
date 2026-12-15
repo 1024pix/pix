@@ -74,7 +74,6 @@ describe('Certification | Enrolment | Acceptance | Application | Routes | certif
               'billing-mode': BILLING_MODES.FREE,
               'prepayment-code': null,
               sex: 'M',
-              email: null,
               birthdate: '2000-10-10',
               'organization-learner-id': null,
               subscription: Frameworks.CLEA,
@@ -315,7 +314,6 @@ describe('Certification | Enrolment | Acceptance | Application | Routes | certif
         userId: null,
         billingMode: BILLING_MODES.PREPAID,
         accessibilityAdjustmentNeeded: false,
-        email: 'old.convocation@example.net',
         createdAt: new Date('2000-01-01'),
       }).id;
       const cleaComplementaryCertification = databaseBuilder.factory.buildComplementaryCertification.clea();
@@ -343,7 +341,6 @@ describe('Certification | Enrolment | Acceptance | Application | Routes | certif
               'birth-country': 'FRANCE',
               'birth-postal-code': null,
               'birth-insee-code': '75115',
-              email: 'guybrush.threepwood@example.net',
               'result-recipient-email': 'theotherone@example.net',
               'external-id': '44AA3355',
               'extra-time-percentage': 0.15,
@@ -381,7 +378,6 @@ describe('Certification | Enrolment | Acceptance | Application | Routes | certif
         birthCountry: 'FRANCE',
         birthPostalCode: null,
         birthINSEECode: '75115',
-        email: 'old.convocation@example.net',
         resultRecipientEmail: 'theotherone@example.net',
         externalId: '44AA3355',
         extraTimePercentage: '0.15',
