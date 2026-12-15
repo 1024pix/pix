@@ -5,7 +5,7 @@ import {
   SendingEmailToInvalidEmailAddressError,
 } from '../../../shared/domain/errors.js';
 import { Membership } from '../../../shared/domain/models/Membership.js';
-import { generateCode } from '../../../shared/infrastructure/utils/code-generator.js';
+import { generateCode } from '../../../shared/infrastructure/utils/code-generator.ts';
 
 /**
  * @param {Object} params

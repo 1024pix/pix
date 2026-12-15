@@ -6,7 +6,7 @@ import {
 } from '../../../../../src/prescription/shared/domain/constants.ts';
 import { NON_OIDC_IDENTITY_PROVIDERS } from '../../../../identity-access-management/domain/constants/identity-providers.js';
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
-import { filterByFullName } from '../../../../shared/infrastructure/utils/filter-utils.js';
+import { filterByFullName } from '../../../../shared/infrastructure/utils/filter-utils.ts';
 import { fetchPage } from '../../../../shared/infrastructure/utils/knex-utils.js';
 import { ScoOrganizationParticipant } from '../../domain/read-models/ScoOrganizationParticipant.js';
 

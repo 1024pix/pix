@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { generateCode } from '../../../../../src/shared/infrastructure/utils/code-generator.js';
+import { generateCode } from '../../../../../src/shared/infrastructure/utils/code-generator.ts';
 
 describe('Unit | Utils | code-generator', function () {
   describe('#generateCode', function () {

@@ -3,7 +3,7 @@ import {
   InvalidPasswordForUpdateEmailError,
   UserNotAuthorizedToUpdateEmailError,
 } from '../../../shared/domain/errors.js';
-import { generateCode } from '../../../shared/infrastructure/utils/code-generator.js';
+import { generateCode } from '../../../shared/infrastructure/utils/code-generator.ts';
 import { NON_OIDC_IDENTITY_PROVIDERS } from '../constants/identity-providers.js';
 import { emailChangeVerificationCodeEmail } from '../emails/email-change-verification-code.email.js';
 import { InvalidOrAlreadyUsedEmailError } from '../errors.js';

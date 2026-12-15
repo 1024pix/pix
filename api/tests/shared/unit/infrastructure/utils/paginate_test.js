@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { paginate } from '../../../../../src/shared/infrastructure/utils/paginate.js';
+import { paginate } from '../../../../../src/shared/infrastructure/utils/paginate.ts';
 
 describe('Unit | Utils | paginate', function () {
   describe('#paginate', function () {

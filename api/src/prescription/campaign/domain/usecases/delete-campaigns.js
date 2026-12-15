@@ -5,7 +5,7 @@ import {
   AuditLoggingJob,
   CampaignParticipationLoggerContext,
 } from '../../../../shared/domain/models/jobs/AuditLoggingJob.js';
-import chunk from '../../../../shared/infrastructure/utils/chunk.js';
+import chunk from '../../../../shared/infrastructure/utils/chunk.ts';
 import { CampaignBelongsToCombinedCourseError } from '../errors.js';
 import { CampaignsDestructor } from '../models/CampaignsDestructor.js';
 

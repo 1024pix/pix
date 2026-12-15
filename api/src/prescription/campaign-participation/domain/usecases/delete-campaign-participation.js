@@ -3,7 +3,7 @@ import {
   AuditLoggingJob,
   CampaignParticipationLoggerContext,
 } from '../../../../shared/domain/models/jobs/AuditLoggingJob.js';
-import chunk from '../../../../shared/infrastructure/utils/chunk.js';
+import chunk from '../../../../shared/infrastructure/utils/chunk.ts';
 
 const CHUNK_SIZE = 1000;
 

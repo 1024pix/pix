@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { filterByFullName } from '../../../../../src/shared/infrastructure/utils/filter-utils.js';
+import { filterByFullName } from '../../../../../src/shared/infrastructure/utils/filter-utils.ts';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 
 describe('Integration | Utils | filter-utils', function () {

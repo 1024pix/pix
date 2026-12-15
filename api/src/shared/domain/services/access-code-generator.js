@@ -1,4 +1,4 @@
-import { generateCode } from '../../infrastructure/utils/code-generator.js';
+import { generateCode } from '../../infrastructure/utils/code-generator.ts';
 
 export async function generateAvailableAccessCode(isAvailableCallback, dependencies = { generateCode }) {
   const letters = dependencies.generateCode(6, 'alphaSafe').toUpperCase();

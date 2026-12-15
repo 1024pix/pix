@@ -8,7 +8,7 @@ import { PDFDocument, rgb } from 'pdf-lib';
 dayjs.extend(localizedFormat);
 
 import { ENGLISH_SPOKEN, FRENCH_SPOKEN } from '../../../../../shared/domain/services/locale-service.js';
-import chunk from '../../../../../shared/infrastructure/utils/chunk.js';
+import chunk from '../../../../../shared/infrastructure/utils/chunk.ts';
 
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 

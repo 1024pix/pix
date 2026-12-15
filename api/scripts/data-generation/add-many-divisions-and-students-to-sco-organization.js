@@ -6,7 +6,7 @@ import { databaseConnectionRegistry } from '../../db/database-connection-registr
 import { knex } from '../../db/knex-database-connection.js';
 import { OrganizationLearner } from '../../src/prescription/learner-management/domain/models/OrganizationLearner.js';
 import { OrganizationLearnersCouldNotBeSavedError } from '../../src/shared/domain/errors.js';
-import { generateCode } from '../../src/shared/infrastructure/utils/code-generator.js';
+import { generateCode } from '../../src/shared/infrastructure/utils/code-generator.ts';
 
 function _buildOrganizationLearner(division, organizationId, iteration) {
   const birthdates = ['2001-01-05', '2002-11-15', '1995-06-25'];

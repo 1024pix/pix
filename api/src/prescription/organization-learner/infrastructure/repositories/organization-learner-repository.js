@@ -6,7 +6,7 @@ import {
 import { ProfileRewardStatuses } from '../../../../profile/domain/models/ProfileReward.js';
 import { ORGANIZATION_FEATURE } from '../../../../shared/constants.js';
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
-import { filterByFullName } from '../../../../shared/infrastructure/utils/filter-utils.js';
+import { filterByFullName } from '../../../../shared/infrastructure/utils/filter-utils.ts';
 import { fetchPage } from '../../../../shared/infrastructure/utils/knex-utils.js';
 import { OrganizationLearner as OrganizationLearnerToManage } from '../../../learner-management/domain/models/OrganizationLearner.js';
 import { CampaignParticipationStatuses, CampaignTypes } from '../../../shared/domain/constants.ts';
