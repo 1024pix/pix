@@ -31,7 +31,7 @@ const up = function (knex) {
     .whereNull('type')
     .where('courseId', 'LIKE', 'null%')
     .then((allAssessmentsPreview) => {
-      return batch(knex, allAssessmentsPreview, (assessment) => {
+      return batch(allAssessmentsPreview, (assessment) => {
         return knex(TABLE_NAME_ASSESSMENTS).where('id', '=', assessment.id).update({
           type: TYPE_PREVIEW,
         });
@@ -45,7 +45,7 @@ const up = function (knex) {
         .where('courseId', 'IN', LIST_COMPETENCES_PLACEMENT);
     })
     .then((allAssessmentsPlacement) => {
-      return batch(knex, allAssessmentsPlacement, (assessment) => {
+      return batch(allAssessmentsPlacement, (assessment) => {
         return knex(TABLE_NAME_ASSESSMENTS).where('id', '=', assessment.id).update({
           type: TYPE_PLACEMENT,
         });
@@ -63,7 +63,7 @@ const up = function (knex) {
         .where('courseId', 'IN', certificationsId);
     })
     .then((allAssessmentsCertifications) => {
-      return batch(knex, allAssessmentsCertifications, (assessment) => {
+      return batch(allAssessmentsCertifications, (assessment) => {
         return knex(TABLE_NAME_ASSESSMENTS).where('id', '=', assessment.id).update({
           type: TYPE_CERTIFICATION,
         });
@@ -75,7 +75,7 @@ const up = function (knex) {
       return knex(TABLE_NAME_ASSESSMENTS).select('id', 'courseId', 'type').whereNull('type');
     })
     .then((allAssessmentsDemo) => {
-      return batch(knex, allAssessmentsDemo, (assessment) => {
+      return batch(allAssessmentsDemo, (assessment) => {
         return knex(TABLE_NAME_ASSESSMENTS).where('id', '=', assessment.id).update({
           type: TYPE_DEMO,
         });

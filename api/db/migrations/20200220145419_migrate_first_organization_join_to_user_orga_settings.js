@@ -10,7 +10,7 @@ const up = function (knex) {
     .select('userId', 'organizationId')
     .whereIn('id', subQuery)
     .then((memberships) => {
-      return batch(knex, memberships, (membership) => {
+      return batch(memberships, (membership) => {
         return knex(TABLE_NAME_USER_ORGA_SETTINGS).insert({
           userId: membership.userId,
           currentOrganizationId: membership.organizationId,
@@ -26,7 +26,7 @@ const down = function (knex) {
     .select('userId', 'organizationId')
     .whereIn('id', subQuery)
     .then((memberships) => {
-      return batch(knex, memberships, (membership) => {
+      return batch(memberships, (membership) => {
         return knex(TABLE_NAME_USER_ORGA_SETTINGS).delete({
           userId: membership.userId,
           currentOrganizationId: membership.organizationId,

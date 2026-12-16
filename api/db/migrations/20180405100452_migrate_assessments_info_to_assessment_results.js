@@ -8,7 +8,7 @@ const up = function (knex) {
     .select('id', 'type', 'createdAt', 'pixScore', 'estimatedLevel')
     .where('state', '!=', 'started')
     .then((allAssessments) => {
-      return batch(knex, allAssessments, (assessment) => {
+      return batch(allAssessments, (assessment) => {
         return knex(TABLE_NAME_ASSESSMENT_RESULT).insert({
           createdAt: assessment.createdAt,
           level: assessment.estimatedLevel,
@@ -36,7 +36,7 @@ const down = function (knex) {
     })
     .then(() => knex(TABLE_NAME_ASSESSMENT_RESULT).select('id', 'assessmentId', 'pixScore', 'level'))
     .then((allAssessmentResults) => {
-      return batch(knex, allAssessmentResults, (result) => {
+      return batch(allAssessmentResults, (result) => {
         return knex(TABLE_NAME_ASSESSMENTS).where('id', '=', result.assessmentId).update({
           estimatedLevel: result.level,
           pixScore: result.pixScore,
