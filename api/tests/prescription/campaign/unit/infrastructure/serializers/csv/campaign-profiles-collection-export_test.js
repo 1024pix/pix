@@ -278,13 +278,12 @@ describe('Unit | Serializer | CSV | campaign-profiles-collection-export', functi
         const chunks = exporter.export(participations, placementProfileStub, constants);
 
         // when
-        // eslint-disable-next-line no-unused-vars
-        for await (const _chunk of chunks) {
-          break;
-        }
+        await chunks.next();
+        await chunks.next();
+        await chunks.return();
 
         // then
-        expect(placementProfileStub.getPlacementProfilesWithSnapshotting.callCount).to.be.below(participations.length);
+        expect(placementProfileStub.getPlacementProfilesWithSnapshotting).to.have.been.calledOnce;
       });
 
       it('should fail when a chunk cannot be computed', async function () {
