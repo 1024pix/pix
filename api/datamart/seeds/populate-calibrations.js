@@ -201,4 +201,42 @@ export async function seed() {
       'No calibration seeded: the API database holds no calibratable certification version. Run `npm run db:seed` then `npm run datamart:seed:calibrations`.',
     );
   }
+
+  const edu2ndDegreeDraftVersion = await apiKnex('certification_versions')
+    .select('id')
+    .where({ scope: fromCalibrationScope(CALIBRATION_SCOPES.EDU_2ND_DEGRE), status: VERSION_STATUSES.DRAFT })
+    .orderBy('id', 'desc')
+    .first();
+
+  if (edu2ndDegreeDraftVersion) {
+    const challengeIds = await findChallengeIdsToCalibrate({ versionId: edu2ndDegreeDraftVersion.id });
+
+    if (challengeIds.length === 0) {
+      logger.warn(
+        `No validated challenge for draft version ${edu2ndDegreeDraftVersion.id} (${CALIBRATION_SCOPES.EDU_2ND_DEGRE}), skipping TO_VALIDATE calibration`,
+      );
+    } else {
+      const toValidateCalibrationId = 100;
+      await datamartKnex('data_calibrations').insert({
+        id: toValidateCalibrationId,
+        calibration_date: new Date(),
+        scope: CALIBRATION_SCOPES.EDU_2ND_DEGRE,
+        status: CALIBRATION_STATUSES.TO_VALIDATE,
+      });
+
+      await datamartKnex.batchInsert(
+        'data_active_calibrated_challenges',
+        challengeIds.map((challengeId) => ({
+          calibration_id: toValidateCalibrationId,
+          challenge_id: challengeId,
+          alpha: ALPHA,
+          delta: DELTA,
+        })),
+      );
+
+      logger.info(
+        `Seeded TO_VALIDATE calibration ${toValidateCalibrationId} (${CALIBRATION_SCOPES.EDU_2ND_DEGRE}) for draft version ${edu2ndDegreeDraftVersion.id} with ${challengeIds.length} calibrated challenges`,
+      );
+    }
+  }
 }
