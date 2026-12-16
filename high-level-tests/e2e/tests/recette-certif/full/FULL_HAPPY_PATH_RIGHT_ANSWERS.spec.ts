@@ -217,7 +217,7 @@ test.describe('Happy paths on all certifications, 32 right answers', () => {
             const pixCertifPage = await pixCertifProWorkerContext.newPage();
             const sessionManagementPage = new SessionManagementPage(pixCertifPage);
             await sessionManagementPage.goToSessionDetails(sessionNumber);
-            expect(await sessionManagementPage.isCleaResultsPanelVisible()).toBe(true);
+            await expect(sessionManagementPage.getCleaResultsPanelTitle()).toBeVisible();
 
             const cleaCsvBuffer = await sessionManagementPage.downloadCleaCertifiedCandidates();
             await snapshotHandler.compareCsvOrRecord(cleaCsvBuffer, cleaCsvPath, ['Date de passage']);

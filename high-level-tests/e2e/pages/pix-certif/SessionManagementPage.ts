@@ -48,10 +48,8 @@ export class SessionManagementPage {
     await this.page.locator('h3:has-text("Numéro de session")').waitFor({ state: 'visible' });
   }
 
-  async isCleaResultsPanelVisible() {
-    return this.page
-      .getByRole('heading', { name: 'Des candidats ont obtenu le certificat CléA numérique' })
-      .isVisible();
+  getCleaResultsPanelTitle() {
+    return this.page.getByRole('heading', { name: 'Des candidats ont obtenu le certificat CléA numérique' });
   }
 
   async downloadCleaCertifiedCandidates() {

@@ -132,5 +132,22 @@ describe('Certification | Results | Unit | Domain | UseCases | get-clea-certifie
       // then
       expect(result).to.deep.equal({ session, cleaCertifiedCandidateData: [] });
     });
+
+    it('throws a NotFoundError when the session information cannot be found', async function () {
+      // given
+      cleaCertifiedCandidateRepository.findBySessionId.withArgs({ sessionId }).resolves([]);
+      sessionForResultsSharingRepository.get.withArgs(sessionId).resolves(null);
+
+      // when
+      const error = await catchErr(getCleaCertifiedCandidateBySession)({
+        sessionId,
+        sessionAuthorizationAdapter,
+        cleaCertifiedCandidateRepository,
+        sessionForResultsSharingRepository,
+      });
+
+      // then
+      expect(error).to.be.instanceOf(NotFoundError);
+    });
   });
 });

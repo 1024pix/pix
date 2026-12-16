@@ -183,7 +183,7 @@ test.describe('Happy paths on all certifications, 32 wrong answers', () => {
             const pixCertifPage = await pixCertifProWorkerContext.newPage();
             const sessionManagementPage = new SessionManagementPage(pixCertifPage);
             await sessionManagementPage.goToSessionDetails(sessionNumber);
-            expect(await sessionManagementPage.isCleaResultsPanelVisible()).toBe(false);
+            await expect(sessionManagementPage.getCleaResultsPanelTitle()).toBeHidden();
             await pixCertifPage.close();
           });
         }

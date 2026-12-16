@@ -26,7 +26,7 @@ export async function getCleaCertifiedCandidateBySession({
   cleaCertifiedCandidateRepository: CleaCertifiedCandidateRepository;
   sessionForResultsSharingRepository: SessionForResultsSharingRepository;
 }): Promise<{
-  session: SessionForResultsSharing | null;
+  session: SessionForResultsSharing;
   cleaCertifiedCandidateData: CleaCertifiedCandidate[];
 }> {
   const sessionAuthorization = await sessionAuthorizationAdapter.find({ sessionId });
@@ -36,6 +36,9 @@ export async function getCleaCertifiedCandidateBySession({
 
   const cleaCertifiedCandidateData = await cleaCertifiedCandidateRepository.findBySessionId({ sessionId });
   const session = await sessionForResultsSharingRepository.get(sessionId);
+  if (!session) {
+    throw new NotFoundError();
+  }
 
   return { session, cleaCertifiedCandidateData };
 }

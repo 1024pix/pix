@@ -1,10 +1,10 @@
 import { expect } from 'chai';
 
 import { PENDING_CERTIFICATION_RESULT_STATUS } from '../../../../../../src/certification/results/domain/constants.ts';
-import { CleaCertifiedCandidate } from '../../../../../../src/certification/results/domain/read-models/CleaCertifiedCandidate.ts';
 import * as cleaCertifiedCandidateRepository from '../../../../../../src/certification/results/infrastructure/repositories/clea-certified-candidate-repository.ts';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
+import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Certification | Results | Integration | Infrastructure | Repository | clea-certified-candidate-repository', function () {
   describe('#findBySessionId', function () {
@@ -46,7 +46,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
 
       // then
       expect(cleaCertifiedCandidates).to.deep.equal([
-        new CleaCertifiedCandidate({
+        domainBuilder.buildCleaCertifiedCandidate({
           firstName: 'Jean-Mi',
           lastName: 'Mi',
           resultRecipientEmail: 'jean-mi@example.net',
@@ -58,7 +58,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
           sex: 'M',
           startedAt: new Date('2020-02-01'),
         }),
-        new CleaCertifiedCandidate({
+        domainBuilder.buildCleaCertifiedCandidate({
           firstName: 'Marie',
           lastName: 'Ri',
           resultRecipientEmail: 'marie@example.net',
