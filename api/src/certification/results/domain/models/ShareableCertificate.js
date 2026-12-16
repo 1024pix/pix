@@ -12,7 +12,7 @@ class ShareableCertificate {
     certificationCenter,
     pixScore,
     certifiedBadgeImages,
-    resultCompetenceTree = null,
+    resultCompetenceTree,
     maxReachableLevelOnCertificationDate,
     version,
   } = {}) {
@@ -28,7 +28,7 @@ class ShareableCertificate {
     this.certificationCenter = certificationCenter;
     this.pixScore = pixScore;
     this.certifiedBadgeImages = certifiedBadgeImages;
-    this.resultCompetenceTree = resultCompetenceTree;
+    this.resultCompetenceTree = resultCompetenceTree ?? null;
     this.maxReachableLevelOnCertificationDate = maxReachableLevelOnCertificationDate;
     this.version = version;
   }

@@ -4,14 +4,14 @@ import sinon from 'sinon';
 import { resultsSecurityPreHandlers } from '../../../../../src/certification/results/application/security-pre-handlers.js';
 import { hFake } from '../../../../tooling/mocks/hapi.mock.js';
 
-describe('#checkUserOwnsCertificationCourse', function () {
-  context('Successful case', function () {
-    it('should authorize access to resource when the user owns the certification course', async function () {
+describe('Certification | Results | Unit | Application | Security pre-handlers', function () {
+  describe('#checkUserOwnsCertificationCourse', function () {
+    it('authorizes access when the certification course is linked to the user', async function () {
       // given
-      const preHandlerStub = sinon.stub();
-      const checkUserOwnsCertificationCourseUseCaseStub = {
-        execute: preHandlerStub.resolves(true),
-      };
+      const securityRepository = { isCertificationCourseLinkedToUser: sinon.stub() };
+      securityRepository.isCertificationCourseLinkedToUser
+        .withArgs({ certificationCourseId: 7, userId: 123 })
+        .resolves(true);
 
       // when
       const response = await resultsSecurityPreHandlers.checkUserOwnsCertificationCourse(
@@ -20,24 +20,19 @@ describe('#checkUserOwnsCertificationCourse', function () {
           params: { certificationCourseId: 7 },
         },
         hFake,
-        {
-          checkUserOwnsCertificationCourseUseCase: checkUserOwnsCertificationCourseUseCaseStub,
-        },
+        { securityRepository },
       );
 
       // then
       expect(response.source).to.be.true;
-      expect(preHandlerStub).to.have.been.calledOnceWithExactly({ userId: 123, certificationCourseId: 7 });
     });
-  });
 
-  context('Error cases', function () {
-    it('should forbid resource access when user does not own the certification course', async function () {
+    it('forbids access when the certification course is not linked to the user', async function () {
       // given
-      const preHandlerStub = sinon.stub();
-      const checkUserOwnsCertificationCourseUseCaseStub = {
-        execute: preHandlerStub.resolves(false),
-      };
+      const securityRepository = { isCertificationCourseLinkedToUser: sinon.stub() };
+      securityRepository.isCertificationCourseLinkedToUser
+        .withArgs({ certificationCourseId: 5678, userId: 1 })
+        .resolves(false);
 
       // when
       const response = await resultsSecurityPreHandlers.checkUserOwnsCertificationCourse(
@@ -46,40 +41,32 @@ describe('#checkUserOwnsCertificationCourse', function () {
           params: { certificationCourseId: 5678 },
         },
         hFake,
-        {
-          checkUserOwnsCertificationCourseUseCase: checkUserOwnsCertificationCourseUseCaseStub,
-        },
+        { securityRepository },
       );
 
       // then
       expect(response.statusCode).to.equal(403);
       expect(response.isTakeOver).to.be.true;
-      expect(preHandlerStub).to.have.been.calledOnceWithExactly({ userId: 1, certificationCourseId: 5678 });
     });
 
-    it('should forbid resource access when an error is thrown by use case', async function () {
+    it('forbids access when the user is not authenticated', async function () {
       // given
-      const preHandlerStub = sinon.stub();
-      const checkUserOwnsCertificationCourseUseCaseStub = {
-        execute: preHandlerStub.rejects(new Error('Some error')),
-      };
+      const securityRepository = { isCertificationCourseLinkedToUser: sinon.stub() };
 
       // when
       const response = await resultsSecurityPreHandlers.checkUserOwnsCertificationCourse(
         {
-          auth: { credentials: { accessToken: 'valid.access.token', userId: 1 } },
+          auth: { credentials: null },
           params: { certificationCourseId: 5678 },
         },
         hFake,
-        {
-          checkUserOwnsCertificationCourseUseCase: checkUserOwnsCertificationCourseUseCaseStub,
-        },
+        { securityRepository },
       );
 
       // then
       expect(response.statusCode).to.equal(403);
       expect(response.isTakeOver).to.be.true;
-      expect(preHandlerStub).to.have.been.calledOnceWithExactly({ userId: 1, certificationCourseId: 5678 });
+      expect(securityRepository.isCertificationCourseLinkedToUser).not.to.have.been.called;
     });
   });
 });
