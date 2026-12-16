@@ -1,5 +1,6 @@
 {
   "name": "certification/lsu",
   "dependsOn": ["shared"],
+  "dependsOnViaApi": ["learning-content"],
   "circular": "forbidden"
 }

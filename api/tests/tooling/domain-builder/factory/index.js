@@ -202,6 +202,7 @@ import { buildFlashAssessmentAlgorithm } from './certification/evaluation/build-
 import { buildPixPlusCertificationCourse } from './certification/evaluation/build-pix-plus-certification-course.js';
 import { buildComplementaryCertificationScoringWithComplementaryReferential } from './certification/evaluation/build-pix-plus-certification-scoring.js';
 import { buildSession } from './certification/evaluation/build-session.js';
+import { buildCompetence as buildLsuCompetence } from './certification/lsu/build-competence.ts';
 import { buildCertificateMeshLevel } from './certification/results/build-certificate-mesh-level.js';
 import { buildCertificateSummary } from './certification/results/build-certificate-summary.js';
 import { buildCleaCertifiedCandidate } from './certification/results/build-clea-certified-candidate.ts';
@@ -310,6 +311,9 @@ const certification = {
     buildCertificationAssessmentHistory,
     candidateAuthorizationBuilder,
     certificationCourseInfoBuilder,
+  },
+  lsu: {
+    buildCompetence: buildLsuCompetence,
   },
   sessionManagement: sessionManagementBuilders,
   shared: {
