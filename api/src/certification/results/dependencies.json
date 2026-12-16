@@ -2,7 +2,6 @@
   "name": "certification/results",
   "dependsOn": [
     "prescription/organization-learner",
-    "certification/enrolment",
     "certification/session-management",
     "certification/shared",
     "shared"

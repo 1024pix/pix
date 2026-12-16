@@ -1,5 +1,4 @@
 import { injectDependencies } from '../../../../shared/infrastructure/utils/dependency-injection.js';
-import * as sessionEnrolmentRepository from '../../../enrolment/infrastructure/repositories/session-repository.js';
 import * as sharedCertificationCourseRepository from '../../../shared/infrastructure/repositories/certification-course-repository.js';
 import * as certificationReportRepository from '../../../shared/infrastructure/repositories/certification-report-repository.js';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
@@ -26,7 +25,7 @@ import { getCertificatesForSession } from './get-certificates-for-session.js';
 import { getCertificationResultForParcoursup } from './get-certification-result-for-parcoursup.js';
 import { getCertificationResultsForDivision } from './get-certification-results-for-division.js';
 import { getCertificationsResultsForLivretScolaire } from './get-certifications-results-for-livret-scolaire.js';
-import { getCleaCertifiedCandidateBySession } from './get-clea-certified-candidate-by-session.js';
+import { getCleaCertifiedCandidateBySession } from './get-clea-certified-candidate-by-session.ts';
 import { getPrivateCertificate } from './get-private-certificate.ts';
 import { getSessionCertificationReports } from './get-session-certification-reports.js';
 import { getSessionResults } from './get-session-results.ts';
@@ -46,7 +45,6 @@ import { updateEduV3ExternalJuryResult } from './update-edu-v3-external-jury-res
  * @typedef {parcoursupCertificationResultRepository} ParcoursupCertificationResultRepository
  * @typedef {certificationReportRepository} CertificationReportRepository
  * @typedef {cleaCertifiedCandidateRepository} CleaCertifiedCandidateRepository
- * @typedef {sessionEnrolmentRepository} SessionEnrolmentRepository
  * @typedef {certificationLivretScolaireRepository} CertificationLivretScolaireRepository
  * @typedef {competenceTreeRepository} CompetenceTreeRepository
  * @typedef {certificateSummaryRepository} CertificateSummaryRepository
@@ -64,7 +62,6 @@ const dependencies = {
   parcoursupCertificationResultRepository,
   certificationReportRepository,
   cleaCertifiedCandidateRepository,
-  sessionEnrolmentRepository,
   sessionAuthorizationAdapter,
   organizationLearnerAdapter,
   sessionForResultsSharingRepository,
