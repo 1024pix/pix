@@ -21,7 +21,7 @@ export default class OrganizationLearner extends Model {
     if (this.email) connectionMethodsList.push('email');
     if (this.username) connectionMethodsList.push('identifiant');
     if (this.authenticationMethods?.includes('GAR')) connectionMethodsList.push('mediacentre');
-    if (connectionMethodsList.length === 0) connectionMethodsList.push('empty');
+    if (connectionMethodsList.length === 0) connectionMethodsList.push('none');
     return connectionMethodsList;
   }
 }

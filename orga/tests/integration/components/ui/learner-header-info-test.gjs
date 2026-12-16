@@ -69,11 +69,28 @@ module('Integration | Component | Ui::LearnerHeaderInfo', function (hooks) {
       );
     });
 
-    test('it does not renders learner header information when there is no connection method', async function (assert) {
-      const screen = await render(<template><LearnerHeaderInfo /></template>);
+    test('it renders the no connection method message and info tooltip when authentication methods contains none', async function (assert) {
+      // given
+      const authenticationMethods = ['none'];
 
-      assert.strictEqual(screen.queryByText(t('pages.sco-organization-participants.table.column.login-method')), null);
-      assert.strictEqual(screen.queryByText(t('pages.sco-organization-participants.connection-types.email')), null);
+      // when
+      const screen = await render(
+        <template><LearnerHeaderInfo @authenticationMethods={{authenticationMethods}} /></template>,
+      );
+
+      // then
+      assert.strictEqual(
+        screen.getByRole('term').textContent.trim(),
+        t('pages.sco-organization-participants.table.column.login-method'),
+      );
+      assert.dom(await screen.getByText(t('pages.sco-organization-participants.connection-types.none'))).exists();
+      assert
+        .dom(
+          await screen.getByText(
+            t('pages.sco-organization-participants.connection-types.no-login-method-tooltip.content'),
+          ),
+        )
+        .exists();
     });
   });
 
