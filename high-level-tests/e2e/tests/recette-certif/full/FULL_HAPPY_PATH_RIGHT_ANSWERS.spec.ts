@@ -19,6 +19,7 @@ test.describe('Happy paths on all certifications, 32 right answers', () => {
             description: `User takes a certification test for ${testData.certification}.
          - Test reaches end screen
          - Session finalized
+         - Certificate waiting for results in PixApp
          - Results visible in all PixAdmin screens
          - Certificate visible in PixApp
          - Checks PDF certificate
@@ -70,6 +71,19 @@ test.describe('Happy paths on all certifications, 32 right answers', () => {
 
           await sessionFinalizationPage.finalizeSession();
           await sessionFinalizationPage.close();
+        });
+
+        await test.step('User sees their certification waiting for results', async () => {
+          await pixAppCertifiablePage.goto(process.env.PIX_APP_URL as string);
+          const homePage = new HomePage(pixAppCertifiablePage);
+          const certificateListPage = await homePage.goToMyCertificates();
+          const { mainStatus, extraStatus, comment } =
+            await certificateListPage.getCertificateData(certificationNumber);
+          expect(mainStatus).toBe('En attente du résultat');
+          expect(extraStatus).toBe(null);
+          expect(comment).toBe(
+            'Commentaire : Vos résultats seront disponibles au plus tôt 2 jours après votre test de certification, une fois la session finalisée par votre centre.',
+          );
         });
 
         const adminHomepage = new AdminHomePage(pixAdminRoleCertifPage);

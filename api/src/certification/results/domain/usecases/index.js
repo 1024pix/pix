@@ -7,7 +7,7 @@ import * as organizationLearnerAdapter from '../../infrastructure/adapters/organ
 import * as sessionAuthorizationAdapter from '../../infrastructure/adapters/session-authorization-adapter.js';
 import * as certificateForPdfRepository from '../../infrastructure/repositories/certificate-for-pdf-repository.ts';
 import * as certificateRepository from '../../infrastructure/repositories/certificate-repository.js';
-import * as certificateSummaryRepository from '../../infrastructure/repositories/certificate-summary-repository.js';
+import * as certificateSummaryRepository from '../../infrastructure/repositories/certificate-summary-repository.ts';
 import * as certificationCourseRepository from '../../infrastructure/repositories/certification-course-repository.js';
 import * as certificationLivretScolaireRepository from '../../infrastructure/repositories/certification-livret-scolaire-repository.js';
 import * as certificationResultForCsvRepository from '../../infrastructure/repositories/certification-result-for-csv-repository.ts';

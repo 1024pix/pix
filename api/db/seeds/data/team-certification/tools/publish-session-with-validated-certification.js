@@ -4,13 +4,19 @@ import { usecases as enrolmentUseCases } from '../../../../../src/certification/
 import * as sessionRepository from '../../../../../src/certification/enrolment/infrastructure/repositories/session-repository.js';
 import { usecases as evaluationUseCases } from '../../../../../src/certification/evaluation/domain/usecases/index.js';
 import { usecases as flashUseCases } from '../../../../../src/certification/evaluation/domain/usecases/index.js';
+import { ACCESS_MODALITIES } from '../../../../../src/certification/results/domain/constants.ts';
 import { usecases as sessionManagementUseCases } from '../../../../../src/certification/session-management/domain/usecases/index.js';
 import { ABORT_REASONS } from '../../../../../src/certification/shared/domain/constants.js';
 import { CertificationReport } from '../../../../../src/certification/shared/domain/models/CertificationReport.js';
+import { Frameworks } from '../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { pickAnswerStatusService } from '../../../../../src/certification/shared/domain/services/pick-answer-status-service.js';
 import pickChallengeService from '../../../../../src/irt-engine/domain/services/pick-challenge-service.ts';
+import { types as certificationCenterTypes } from '../../../../../src/shared/domain/models/CertificationCenter.js';
 import { FRENCH_SPOKEN } from '../../../../../src/shared/domain/services/locale-service.js';
 import { knex } from '../../../../knex-database-connection.js';
+import buildCertificationResultForCourse from './build-certification-result-for-course.js';
+
+const FRANCE_COMPETENCES_MIN_SCORE = 120;
 
 /**
  * @param {Object} params
@@ -143,4 +149,109 @@ export default async function publishSessionWithValidatedCertification({
 
   await knex('sessions').where({ id: sessionId }).update({ publishedAt });
   await databaseBuilder.commit();
+
+  await buildCertificationResults({ databaseBuilder, sessionId });
+}
+
+async function buildCertificationResults({ databaseBuilder, sessionId }) {
+  await deleteCertificationResultsOfSession({ sessionId });
+
+  const certificationCourses = await knex('certification-courses')
+    .select('certification-courses.*', {
+      certificationCenter: 'sessions.certificationCenter',
+      certificationCenterType: 'certification-centers.type',
+      deliveredAt: 'sessions.publishedAt',
+      maxReachableLevel: 'certification_versions.maxReachableLevel',
+      assessmentResultId: 'assessment-results.id',
+      status: 'assessment-results.status',
+      pixScore: 'assessment-results.pixScore',
+      reachedMeshIndex: 'assessment-results.reachedMeshIndex',
+      commentByAutoJury: 'assessment-results.commentByAutoJury',
+      commentByJury: 'assessment-results.commentByJury',
+      commentForCandidate: 'assessment-results.commentForCandidate',
+      commentForOrganization: 'assessment-results.commentForOrganization',
+    })
+    .join('sessions', 'sessions.id', 'certification-courses.sessionId')
+    .join('certification-centers', 'certification-centers.id', 'sessions.certificationCenterId')
+    .leftJoin('certification_versions', 'certification_versions.id', 'certification-courses.versionId')
+    .join(
+      'certification-courses-last-assessment-results',
+      'certification-courses-last-assessment-results.certificationCourseId',
+      'certification-courses.id',
+    )
+    .join(
+      'assessment-results',
+      'assessment-results.id',
+      'certification-courses-last-assessment-results.lastAssessmentResultId',
+    )
+    .where('certification-courses.sessionId', sessionId);
+
+  const competenceMarks = await knex('competence-marks')
+    .select('assessmentResultId', 'competenceId', 'level')
+    .whereIn(
+      'assessmentResultId',
+      certificationCourses.map(({ assessmentResultId }) => assessmentResultId),
+    );
+  const competenceMarksByAssessmentResultId = Object.groupBy(
+    competenceMarks,
+    ({ assessmentResultId }) => assessmentResultId,
+  );
+
+  const cleaResults = await knex('complementary-certification-course-results')
+    .select({
+      certificationCourseId: 'complementary-certification-courses.certificationCourseId',
+      cleaBadgeId: 'complementary-certification-course-results.complementaryCertificationBadgeId',
+      hasAcquiredClea: 'complementary-certification-course-results.acquired',
+    })
+    .join(
+      'complementary-certification-courses',
+      'complementary-certification-courses.id',
+      'complementary-certification-course-results.complementaryCertificationCourseId',
+    )
+    .whereIn(
+      'complementary-certification-courses.certificationCourseId',
+      certificationCourses.filter(({ framework }) => framework === Frameworks.CLEA).map(({ id }) => id),
+    );
+  const cleaResultByCertificationCourseId = new Map(
+    cleaResults.map((cleaResult) => [cleaResult.certificationCourseId, cleaResult]),
+  );
+
+  for (const certificationCourse of certificationCourses) {
+    const cleaResult = cleaResultByCertificationCourseId.get(certificationCourse.id);
+    buildCertificationResultForCourse({
+      databaseBuilder,
+      certificationCourse,
+      certificationCenter: certificationCourse.certificationCenter,
+      accessModality:
+        certificationCourse.certificationCenterType === certificationCenterTypes.SCO
+          ? ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE
+          : ACCESS_MODALITIES.CANDIDAT_LIBRE,
+      deliveredAt: certificationCourse.deliveredAt,
+      status: certificationCourse.status,
+      franceCompetencesMinScore: FRANCE_COMPETENCES_MIN_SCORE,
+      commentByAutoJury: certificationCourse.commentByAutoJury,
+      commentByJury: certificationCourse.commentByJury,
+      commentForCandidate: certificationCourse.commentForCandidate,
+      commentForOrganization: certificationCourse.commentForOrganization,
+      maxReachableLevel: certificationCourse.maxReachableLevel,
+      reachedMeshIndex: certificationCourse.reachedMeshIndex,
+      pixScore: certificationCourse.pixScore,
+      competenceMarks: (competenceMarksByAssessmentResultId[certificationCourse.assessmentResultId] ?? []).map(
+        ({ competenceId, level }) => ({ competenceId, level }),
+      ),
+      hasAcquiredClea: cleaResult?.hasAcquiredClea ?? null,
+      cleaBadgeId: cleaResult?.cleaBadgeId ?? null,
+    });
+  }
+
+  await databaseBuilder.commit();
+}
+
+async function deleteCertificationResultsOfSession({ sessionId }) {
+  const certificationResultIds = await knex('user_certification_results')
+    .where({ sessionId })
+    .pluck('certificationResultId');
+  await knex('user_certification_results').where({ sessionId }).delete();
+  await knex('certification_competence_results').whereIn('certificationResultId', certificationResultIds).delete();
+  await knex('certification_results').whereIn('id', certificationResultIds).delete();
 }

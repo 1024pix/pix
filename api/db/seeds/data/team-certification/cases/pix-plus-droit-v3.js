@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 
+import { CERTIFICATION_RESULT_STATUSES } from '../../../../../src/certification/results/domain/constants.ts';
 import { Frameworks } from '../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { Assessment } from '../../../../../src/shared/domain/models/Assessment.js';
 import { PIX_DROIT_COMPLEMENTARY_CERTIFICATION_ID } from '../../common/complementary-certification-builder.js';
@@ -11,6 +12,9 @@ import {
   SHARED_ORGANIZATION_USER_ID,
   V3_PUBLISHED_PIX_DROIT_SESSION,
 } from '../shared/constants.js';
+import buildCertificationResultForCourse from '../tools/build-certification-result-for-course.js';
+
+const PIX_DROIT_V3_MAX_REACHABLE_LEVEL = 3;
 
 export class PixPlusDroitV3Seed {
   constructor({ databaseBuilder }) {
@@ -101,7 +105,7 @@ export class PixPlusDroitV3Seed {
       subscription: Frameworks.DROIT,
     }).id;
 
-    const certificationCourseId = this.databaseBuilder.factory.buildCertificationCourse({
+    const certificationCourse = this.databaseBuilder.factory.buildCertificationCourse({
       createdAt: now.toDate(),
       firstName: user.firstName,
       lastName: user.lastName,
@@ -115,7 +119,8 @@ export class PixPlusDroitV3Seed {
       framework: Frameworks.DROIT,
       candidateId,
       versionId,
-    }).id;
+    });
+    const certificationCourseId = certificationCourse.id;
 
     const assessmentId = this.databaseBuilder.factory.buildAssessment({
       userId: user.id,
@@ -132,6 +137,19 @@ export class PixPlusDroitV3Seed {
       reachedMeshIndex: 0,
       capacity: 2.0,
       versionId,
+    });
+
+    buildCertificationResultForCourse({
+      databaseBuilder: this.databaseBuilder,
+      certificationCourse,
+      certificationCenter: 'Pix+ Droit V3 Certification Center',
+      deliveredAt: now.toDate(),
+      status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+      franceCompetencesMinScore: null,
+      maxReachableLevel: PIX_DROIT_V3_MAX_REACHABLE_LEVEL,
+      reachedMeshIndex: 0,
+      pixScore: null,
+      competenceMarks: null,
     });
   }
 }
