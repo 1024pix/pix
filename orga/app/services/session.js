@@ -12,6 +12,7 @@ export default class CurrentSessionService extends SessionService {
   @service currentUser;
   @service url;
   @service router;
+  @service websocket;
 
   routeAfterAuthentication = 'authenticated';
   routeAfterInvalidation = null;
@@ -46,6 +47,7 @@ export default class CurrentSessionService extends SessionService {
     this.store.clear();
     super.handleInvalidation(this.routeAfterInvalidation || this.url.homeUrl);
     this.routeAfterInvalidation = null;
+    this.websocket.disconnect();
   }
 
   waitBeforeInvalidation(millisecondsToWait) {

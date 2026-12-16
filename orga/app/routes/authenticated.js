@@ -7,6 +7,9 @@ export default class AuthenticatedRoute extends Route {
   @service session;
   @service store;
   @service joinInvitation;
+  @service websocket;
+  @service notifications;
+  #unsubscribe;
 
   async model() {
     if (this.currentUser.isSCOManagingStudents) {
@@ -36,5 +39,23 @@ export default class AuthenticatedRoute extends Route {
     if (pixOrgaTermsOfServiceStatus !== 'accepted') {
       return this.router.replaceWith('terms-of-service');
     }
+  }
+
+  async setupController(controller, model) {
+    super.setupController(controller, model);
+    this.#unsubscribe = await this.websocket.subscribe(
+      `/organizations/${this.currentUser.organization.id}/import-status`,
+      ({ status }) => {
+        if (status.endsWith('ERROR')) {
+          this.notifications.sendError('Import terminé avec des erreurs');
+        } else {
+          this.notifications.sendSuccess('Import terminé avec succès');
+        }
+      },
+    );
+  }
+
+  deactivate() {
+    this.#unsubscribe?.();
   }
 }
