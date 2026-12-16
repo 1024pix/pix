@@ -21,13 +21,15 @@ test.describe('Happy paths on all certifications, 32 wrong answers', () => {
          - Session finalized
          - Results visible in all PixAdmin screens
          - Certificate visible in PixApp
-         - Checks CSV results file`,
+         - Checks CSV results file
+         - CléA only: no CléA certified candidates panel in PixCertif`,
           },
         ],
       },
       async ({
         pixAppCertifiableUserPage,
         pixCertifProPage,
+        pixCertifProWorkerContext,
         enrollCandidateAndPassExam,
         pixAdminRoleCertifPage,
         getCertifiableUserData,
@@ -175,6 +177,16 @@ test.describe('Happy paths on all certifications, 32 wrong answers', () => {
             'Centre de certification',
           ]);
         });
+
+        if (testData.certification === CERTIFICATIONS_DATA.CLEA) {
+          await test.step('No CléA certified candidates panel in PixCertif', async () => {
+            const pixCertifPage = await pixCertifProWorkerContext.newPage();
+            const sessionManagementPage = new SessionManagementPage(pixCertifPage);
+            await sessionManagementPage.goToSessionDetails(sessionNumber);
+            expect(await sessionManagementPage.isCleaResultsPanelVisible()).toBe(false);
+            await pixCertifPage.close();
+          });
+        }
 
         await snapshotHandler.expectOrRecord(snapshotPath);
       },

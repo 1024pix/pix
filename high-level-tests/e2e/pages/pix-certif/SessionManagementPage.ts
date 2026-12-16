@@ -1,6 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 import { CERTIFICATIONS_DATA } from '../../helpers/db-data.ts';
+import { getDownloadBuffer } from '../../helpers/utils.ts';
 import { SessionFinalizationPage } from './SessionFinalizationPage.ts';
 
 export type CertificationKeys = (typeof CERTIFICATIONS_DATA)[keyof typeof CERTIFICATIONS_DATA] | 'CORE';
@@ -42,6 +43,22 @@ export class SessionManagementPage {
     };
   }
 
+  async goToSessionDetails(sessionNumber: string) {
+    await this.page.goto(`${process.env.PIX_CERTIF_URL}/sessions/${sessionNumber}`);
+    await this.page.locator('h3:has-text("Numéro de session")').waitFor({ state: 'visible' });
+  }
+
+  async isCleaResultsPanelVisible() {
+    return this.page
+      .getByRole('heading', { name: 'Des candidats ont obtenu le certificat CléA numérique' })
+      .isVisible();
+  }
+
+  async downloadCleaCertifiedCandidates() {
+    const downloadTrigger = this.page.getByRole('button', { name: 'Télécharger la liste des candidats' }).click();
+    return getDownloadBuffer(this.page, downloadTrigger);
+  }
+
   async goToEnrollCandidateForm() {
     await this.page.getByRole('link', { name: /^Candidats/ }).click();
     await this.page.waitForURL(/\/sessions\/\d+\/candidats$/);
@@ -79,6 +96,7 @@ export class SessionManagementPage {
     birthCity,
     postalCode,
     enrollFor = 'CORE',
+    resultRecipientEmail,
     checkForSuccess = true,
   }: {
     sex: string;
@@ -89,6 +107,7 @@ export class SessionManagementPage {
     birthCity: string;
     postalCode: string;
     enrollFor?: CertificationKeys;
+    resultRecipientEmail?: string;
     checkForSuccess?: boolean;
   }) {
     if (sex === 'F') {
@@ -125,6 +144,11 @@ export class SessionManagementPage {
     }
     if (choice) {
       await this.page.getByRole('radio', { name: choice, exact: true }).click();
+    }
+    if (resultRecipientEmail) {
+      await this.page
+        .getByLabel('E-mail du prescripteur (enseignant, formateur), pour la réception des résultats')
+        .fill(resultRecipientEmail);
     }
     await this.page.getByRole('button', { name: 'Inscrire le candidat' }).click();
     if (checkForSuccess) {

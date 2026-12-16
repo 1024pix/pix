@@ -23,13 +23,15 @@ test.describe('Happy paths on all certifications, 32 right answers', () => {
          - Results visible in all PixAdmin screens
          - Certificate visible in PixApp
          - Checks PDF certificate
-         - Checks CSV results file`,
+         - Checks CSV results file
+         - CléA only: checks CléA certified candidates CSV file in PixCertif`,
           },
         ],
       },
       async ({
         pixAppCertifiableUserPage,
         pixCertifProPage,
+        pixCertifProWorkerContext,
         enrollCandidateAndPassExam,
         pixAdminRoleCertifPage,
         getCertifiableUserData,
@@ -39,6 +41,7 @@ test.describe('Happy paths on all certifications, 32 right answers', () => {
         testRef,
         snapshotPath,
         csvResultPath,
+        cleaCsvPath,
         certificateBasePath,
       }) => {
         const certifiableUserData = await getCertifiableUserData('buffy.summers@example.net');
@@ -50,6 +53,7 @@ test.describe('Happy paths on all certifications, 32 right answers', () => {
             certificationKey: testData.certification,
             pixAppPage: pixAppCertifiablePage,
             certifiableUserData,
+            resultRecipientEmail: 'prescripteur@example.net',
           });
         await invigilatorOverviewPage.close();
 
@@ -207,6 +211,19 @@ test.describe('Happy paths on all certifications, 32 right answers', () => {
             'Centre de certification',
           ]);
         });
+
+        if (testData.certification === CERTIFICATIONS_DATA.CLEA) {
+          await test.step('Checking CléA certified candidates CSV file content', async () => {
+            const pixCertifPage = await pixCertifProWorkerContext.newPage();
+            const sessionManagementPage = new SessionManagementPage(pixCertifPage);
+            await sessionManagementPage.goToSessionDetails(sessionNumber);
+            expect(await sessionManagementPage.isCleaResultsPanelVisible()).toBe(true);
+
+            const cleaCsvBuffer = await sessionManagementPage.downloadCleaCertifiedCandidates();
+            await snapshotHandler.compareCsvOrRecord(cleaCsvBuffer, cleaCsvPath, ['Date de passage']);
+            await pixCertifPage.close();
+          });
+        }
 
         await snapshotHandler.expectOrRecord(snapshotPath);
       },

@@ -11,6 +11,7 @@ type EnrollCandidateParams = {
   testRef: string;
   certificationKey?: string;
   certifiableUserData: PixCertifiableUserData;
+  resultRecipientEmail?: string;
 };
 
 type EnrollCandidateResult = {
@@ -56,6 +57,7 @@ type EnrollCandidateAndPassExamParams = {
   testRef: string;
   certificationKey?: string;
   certifiableUserData: PixCertifiableUserData;
+  resultRecipientEmail?: string;
   rightWrongAnswersSequence: boolean[];
   pixAppPage: Page;
 };
@@ -80,6 +82,7 @@ export const certifSetupFixtures = baseCertifTest.extend<{
       testRef,
       certificationKey = CERTIFICATIONS_DATA.CORE,
       certifiableUserData,
+      resultRecipientEmail,
     }: EnrollCandidateParams) => {
       let sessionNumber = '',
         accessCode = '',
@@ -113,6 +116,7 @@ export const certifSetupFixtures = baseCertifTest.extend<{
           await sessionManagementPage.addCandidate({
             ...certifiableUserData,
             enrollFor: certificationKey,
+            resultRecipientEmail,
           });
         });
       });
@@ -275,6 +279,7 @@ export const certifSetupFixtures = baseCertifTest.extend<{
       testRef,
       certificationKey = 'CORE',
       certifiableUserData,
+      resultRecipientEmail,
       rightWrongAnswersSequence,
       pixAppPage,
     }: EnrollCandidateAndPassExamParams) => {
@@ -282,6 +287,7 @@ export const certifSetupFixtures = baseCertifTest.extend<{
         testRef,
         certificationKey,
         certifiableUserData,
+        resultRecipientEmail,
       });
       const { invigilatorOverviewPage, certificationNumber } = await passCertificationExam({
         certifiableUserData,
