@@ -47,7 +47,11 @@ parameters:
   run-audit-logger:
     type: boolean
     default: false
-  run-e2e-playwright:
+  run-e2e:
+    type: boolean
+    default: false
+  # Set to true by the nightly schedule trigger (CircleCI project settings)
+  run-nightly-e2e-certif:
     type: boolean
     default: false
 
@@ -131,7 +135,7 @@ executors:
           POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_INITDB_ARGS: '--nosync'
     resource_class: medium
-  playwright-executor-medium:
+  e2e-executor-medium:
     parameters:
       node-version:
         # renovate datasource=node-version depName=node
@@ -167,7 +171,7 @@ executors:
         environment:
           COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: 'pix-import-test,pix-answers-history-export-test'
     resource_class: medium
-  playwright-executor-large:
+  e2e-executor-large:
     parameters:
       node-version:
         # renovate datasource=node-version depName=node
@@ -423,28 +427,42 @@ workflows:
           requires:
             - junior_install
 
-      # --- E2E Playwright ---
-      - e2e_playwright_test:
+      # --- E2E ---
+      - e2e_test:
           context: pix-playwright-secrets
           requires:
             - api_install
             - mon_pix_install
             - orga_install
             - certif_install
-      - e2e_playwright_test_recette_certif:
+
+  nightly-e2e-certif:
+    when: << pipeline.parameters.run-nightly-e2e-certif >>
+    jobs:
+      - checkout
+      - api_install:
+          requires:
+            - checkout
+      - mon_pix_install:
+          requires:
+            - checkout
+      - certif_install:
+          requires:
+            - checkout
+      - admin_install:
+          requires:
+            - checkout
+      - e2e_test_recette_certif:
           context: pix-playwright-secrets
           requires:
             - api_install
             - mon_pix_install
             - certif_install
             - admin_install
-          filters:
-            branches:
-              only: dev
-      - e2e_playwright_test_recette_certif_send_report:
+      - e2e_test_recette_certif_send_report:
           context: pix-playwright-secrets
           requires:
-            - e2e_playwright_test_recette_certif: [success, failed]
+            - e2e_test_recette_certif: [success, failed]
 
 # ---------------------------------------------------------------------------
 # Jobs
@@ -461,8 +479,7 @@ jobs:
           command: |
             #!/bin/sh
             set -e
-            # depth 2 so that changed-files.txt can diff HEAD against its parent
-            GIT_CLONE_DEPTH="2"
+            GIT_CLONE_DEPTH="1"
             # Workaround old docker images with incorrect $HOME
             # check https://github.com/docker/docker/issues/2968 for details
             if [ "${HOME}" = "/" ]
@@ -519,10 +536,6 @@ jobs:
             fi
       - npm_install_with_cache:
           cache_key: root
-      - run:
-          name: List files changed by the last commit
-          # on failure, the file is removed so that jobs relying on it run anyway
-          command: git diff --name-only HEAD~1 HEAD > changed-files.txt || rm -f changed-files.txt
       - run:
           name: Remove .git folder
           command: rm -rf .git/
@@ -994,15 +1007,21 @@ jobs:
           app_name: junior
 
   # ---------------------------------------------------------------------------
-  # E2E (Playwright)
+  # E2E
   # ---------------------------------------------------------------------------
 
-  e2e_playwright_test:
+  e2e_test:
     executor:
-      name: playwright-executor-medium
+      name: e2e-executor-medium
     working_directory: ~/pix/high-level-tests/e2e
     parallelism: 4
     steps:
+      - run:
+          name: Skip if not needed
+          command: |
+            if [[ "$CIRCLE_BRANCH" != "dev" ]] && [[ "<< pipeline.parameters.run-e2e >>" == "false" ]]; then
+              circleci step halt
+            fi
       - attach_workspace:
           at: ~/pix
       - npm_install_with_cache:
@@ -1111,22 +1130,14 @@ jobs:
           path: ./node_modules/.playwright/output
           destination: screenshots
 
-  e2e_playwright_test_recette_certif:
+  e2e_test_recette_certif:
     executor:
-      name: playwright-executor-large
+      name: e2e-executor-large
     working_directory: ~/pix/high-level-tests/e2e
     parallelism: 2
     steps:
       - attach_workspace:
           at: ~/pix
-      - run:
-          name: Skip if no change impacts certification
-          # runs if changed-files.txt is missing; root files ([^/]+) are always relevant
-          command: |
-            if [[ -f ~/pix/changed-files.txt ]] && ! grep -qE '^(api|mon-pix|certif|admin|high-level-tests/e2e|\.circleci)/|^[^/]+$' ~/pix/changed-files.txt; then
-              echo "No change impacting certification, skipping"
-              circleci step halt
-            fi
       - run: cat package*.json > cachekey
       - restore_cache:
           keys:
@@ -1229,7 +1240,7 @@ jobs:
           path: ./node_modules/.playwright/output
           destination: screenshots
 
-  e2e_playwright_test_recette_certif_send_report:
+  e2e_test_recette_certif_send_report:
     executor:
       name: node-docker
     working_directory: ~/pix/high-level-tests/e2e

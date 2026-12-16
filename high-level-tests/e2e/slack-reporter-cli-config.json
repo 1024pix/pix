@@ -1,6 +1,6 @@
 {
   "slackLogLevel": "debug",
-  "sendResults": "on-failure",
+  "sendResults": "always",
   "sendUsingBot": {
     "channels": ["team-dev-certification"]
   },
