@@ -47,7 +47,7 @@ parameters:
   run-audit-logger:
     type: boolean
     default: false
-  run-e2e-playwright:
+  run-e2e:
     type: boolean
     default: false
   # Set to true by the nightly schedule trigger (CircleCI project settings)
@@ -135,7 +135,7 @@ executors:
           POSTGRES_HOST_AUTH_METHOD: trust
           POSTGRES_INITDB_ARGS: '--nosync'
     resource_class: medium
-  playwright-executor-medium:
+  e2e-executor-medium:
     parameters:
       node-version:
         # renovate datasource=node-version depName=node
@@ -171,7 +171,7 @@ executors:
         environment:
           COM_ADOBE_TESTING_S3MOCK_STORE_INITIAL_BUCKETS: 'pix-import-test,pix-answers-history-export-test'
     resource_class: medium
-  playwright-executor-large:
+  e2e-executor-large:
     parameters:
       node-version:
         # renovate datasource=node-version depName=node
@@ -427,8 +427,8 @@ workflows:
           requires:
             - junior_install
 
-      # --- E2E Playwright ---
-      - e2e_playwright_test:
+      # --- E2E ---
+      - e2e_test:
           context: pix-playwright-secrets
           requires:
             - api_install
@@ -452,17 +452,17 @@ workflows:
       - admin_install:
           requires:
             - checkout
-      - e2e_playwright_test_recette_certif:
+      - e2e_test_recette_certif:
           context: pix-playwright-secrets
           requires:
             - api_install
             - mon_pix_install
             - certif_install
             - admin_install
-      - e2e_playwright_test_recette_certif_send_report:
+      - e2e_test_recette_certif_send_report:
           context: pix-playwright-secrets
           requires:
-            - e2e_playwright_test_recette_certif: [success, failed]
+            - e2e_test_recette_certif: [success, failed]
 
 # ---------------------------------------------------------------------------
 # Jobs
@@ -1007,12 +1007,12 @@ jobs:
           app_name: junior
 
   # ---------------------------------------------------------------------------
-  # E2E (Playwright)
+  # E2E
   # ---------------------------------------------------------------------------
 
-  e2e_playwright_test:
+  e2e_test:
     executor:
-      name: playwright-executor-medium
+      name: e2e-executor-medium
     working_directory: ~/pix/high-level-tests/e2e
     parallelism: 4
     steps:
@@ -1130,9 +1130,9 @@ jobs:
           path: ./node_modules/.playwright/output
           destination: screenshots
 
-  e2e_playwright_test_recette_certif:
+  e2e_test_recette_certif:
     executor:
-      name: playwright-executor-large
+      name: e2e-executor-large
     working_directory: ~/pix/high-level-tests/e2e
     parallelism: 2
     steps:
@@ -1240,7 +1240,7 @@ jobs:
           path: ./node_modules/.playwright/output
           destination: screenshots
 
-  e2e_playwright_test_recette_certif_send_report:
+  e2e_test_recette_certif_send_report:
     executor:
       name: node-docker
     working_directory: ~/pix/high-level-tests/e2e
