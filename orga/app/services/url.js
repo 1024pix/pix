@@ -56,6 +56,10 @@ export default class Url extends UrlBaseService {
     return 'https://pix.org/en/support';
   }
 
+  get importStudentsHelpUrl() {
+    return 'https://contact.pix.org/fr/hc/1137130200/122/importer-une-base-eleves-sur-pix-orga';
+  }
+
   get campaignsRootUrl() {
     if (ENV.APP.CAMPAIGNS_ROOT_URL) return ENV.APP.CAMPAIGNS_ROOT_URL;
     return `${this.pixAppUrl}/campagnes/`;

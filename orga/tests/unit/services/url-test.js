@@ -200,6 +200,17 @@ module('Unit | Service | url', function (hooks) {
     });
   });
 
+  module('#importStudentsHelpUrl', function () {
+    test('returns the students import help center article url', function (assert) {
+      const service = this.owner.lookup('service:url');
+
+      assert.strictEqual(
+        service.importStudentsHelpUrl,
+        'https://contact.pix.org/fr/hc/1137130200/122/importer-une-base-eleves-sur-pix-orga',
+      );
+    });
+  });
+
   module('#getLegalDocumentUrl', function () {
     test('returns the Pix legal document URL', function (assert) {
       // given
