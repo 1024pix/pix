@@ -569,4 +569,40 @@ module('Integration | Component | Import', function (hooks) {
       assert.ok(onImportLearners.calledWithExactly([file]));
     });
   });
+
+  module('documentation link', function () {
+    test('it should display the documentation link when organization is SCO and managing students', async function (assert) {
+      // given
+      class CurrentUserStub extends Service {
+        organization = { id: 1, isScoAndManagingStudents: true };
+      }
+      this.owner.register('service:current-user', CurrentUserStub);
+
+      // when
+      const screen = await render(<template><Import @isLoading={{false}} /></template>);
+
+      // then
+      const link = screen.getByRole('link', { name: t('pages.organization-participants-import.documentation-link') });
+      assert
+        .dom(link)
+        .hasAttribute('href', 'https://contact.pix.org/fr/hc/1137130200/122/importer-une-base-eleves-sur-pix-orga');
+      assert.dom(link).hasAttribute('target', '_blank');
+    });
+
+    test('it should not display the documentation link when organization is not SCO managing students', async function (assert) {
+      // given
+      class CurrentUserStub extends Service {
+        organization = { id: 1, isScoAndManagingStudents: false };
+      }
+      this.owner.register('service:current-user', CurrentUserStub);
+
+      // when
+      const screen = await render(<template><Import @isLoading={{false}} /></template>);
+
+      // then
+      assert
+        .dom(screen.queryByRole('link', { name: t('pages.organization-participants-import.documentation-link') }))
+        .doesNotExist();
+    });
+  });
 });

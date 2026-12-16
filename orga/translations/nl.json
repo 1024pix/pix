@@ -1701,6 +1701,7 @@
         "validation-in-progress": "De inhoud van het bestand wordt momenteel gevalideerd.",
         "warning-banner": "Sommige waarden zijn niet herkend. Ze zijn vervangen door “Niet herkend”. Mocht u van mening zijn dat er waarden ontbreken in de uitputtende lijst, neem dan contact met ons op via '<a href=\"mailto:sup@pix.fr\">'sup@pix.fr'</a></div>'"
       },
+      "documentation-link": "Link naar de documentatie",
       "error-panel": {
         "title": "Fouten in het laatst geïmporteerde bestand:"
       },

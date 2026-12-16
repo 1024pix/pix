@@ -1701,6 +1701,7 @@
         "validation-in-progress": "The contents of the file are currently being validated.",
         "warning-banner": "However some values were not recognised. They have been replaced by \"Not recognised\". If you need other values, please contact us at '<a href=\"mailto:sup@pix.fr\">'sup@pix.fr'</a></div>'"
       },
+      "documentation-link": "Link to the documentation",
       "error-panel": {
         "title": "Errors in the last file imported :"
       },

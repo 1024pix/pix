@@ -1701,6 +1701,7 @@
         "validation-in-progress": "Verifica del contenuto del file in corso",
         "warning-banner": "Alcuni valori non sono stati riconosciuti. Sono stati sostituiti da \"Non riconosciuto\". Se si ritiene che manchino dei valori nell'elenco restrittivo, contattare Pix all'indirizzo '<a href=\"mailto:sup@pix.fr\">'sup@pix.fr'</a></div>'."
       },
+      "documentation-link": "Link alla documentazione",
       "error-panel": {
         "title": "Errori nell'ultimo file importato :"
       },
