@@ -1,8 +1,6 @@
 import Controller from '@ember/controller';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
-import get from 'lodash/get';
-import toNumber from 'lodash/toNumber';
 
 const TRANSLATE_PREFIX = 'pages.sessions.detail.candidates';
 
@@ -34,7 +32,7 @@ export default class EditCandidateController extends Controller {
       });
       return true;
     } catch (errorResponse) {
-      const status = get(errorResponse, 'errors[0].status');
+      const status = errorResponse?.errors?.[0]?.status;
 
       const errorText = this._getErrorText({ status, errorResponse });
       this._handleSavingError({ errorText, certificationCandidate: certificationCandidateData });
@@ -90,6 +88,6 @@ export default class EditCandidateController extends Controller {
   }
 
   _fromPercentageStringToDecimal(value) {
-    return value ? toNumber(value) / 100 : value;
+    return value ? Number(value) / 100 : value;
   }
 }

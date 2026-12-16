@@ -1,7 +1,6 @@
 import { PixBannerAlert } from '@1024pix/nebulix-ember';
 import { htmlSafe } from '@ember/template';
 import Component from '@glimmer/component';
-import isEmpty from 'lodash/isEmpty';
 import ENV from 'pix-certif/config/environment';
 import textWithMultipleLang from 'pix-certif/helpers/text-with-multiple-lang';
 
@@ -11,7 +10,7 @@ export default class CommunicationBanner extends Component {
   _rawBannerContent = ENV.APP.BANNER.CONTENT;
 
   get isEnabled() {
-    return !isEmpty(this._rawBannerContent) && !isEmpty(this.bannerType);
+    return Boolean(this._rawBannerContent && this.bannerType);
   }
 
   get bannerContent() {

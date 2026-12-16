@@ -7,7 +7,6 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import t from 'ember-intl/helpers/t';
 import or from 'ember-truth-helpers/helpers/or';
-import some from 'lodash/some';
 import MultiSelectSearch from 'pix-certif/components/ui/multi-select-search-wrapper';
 import PaginationWrapper from 'pix-certif/components/ui/pagination-wrapper';
 import formatUtcDate from 'pix-certif/helpers/format-utc-date';
@@ -52,8 +51,7 @@ export default class AddStudentList extends Component {
 
   get showStickyBar() {
     const students = this.store.peekAll('student');
-    const areStudentsEnrolledOrSelected = students.map((s) => s.isEnrolled || s.isSelected);
-    return some(areStudentsEnrolledOrSelected);
+    return students.some((student) => student.isEnrolled || student.isSelected);
   }
 
   get numberOfStudentsSelected() {

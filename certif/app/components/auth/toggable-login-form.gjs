@@ -5,8 +5,6 @@ import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import t from 'ember-intl/helpers/t';
-import get from 'lodash/get';
-import isEmpty from 'lodash/isEmpty';
 
 import isEmailValid from '../../utils/email-validator';
 
@@ -85,7 +83,7 @@ export default class ToggableLoginForm extends Component {
 
         await this._authenticate(password, email);
       } catch (errorResponse) {
-        const errorStatus = get(errorResponse, 'errors[0].status');
+        const errorStatus = errorResponse?.errors?.[0]?.status;
         const invitationIsAlreadyAcceptedOrUserIsAlreadyMember = errorStatus === '412';
         if (invitationIsAlreadyAcceptedOrUserIsAlreadyMember) {
           await this._authenticate(password, email);
@@ -104,7 +102,7 @@ export default class ToggableLoginForm extends Component {
     try {
       await this.session.authenticate('authenticator:oauth2', email, password);
     } catch (errorResponse) {
-      const errors = get(errorResponse, 'responseJSON');
+      const errors = errorResponse?.responseJSON;
       this.errorMessage = this._handleResponseError(errors);
       this.isErrorMessagePresent = true;
     } finally {
@@ -117,7 +115,7 @@ export default class ToggableLoginForm extends Component {
     this.validation.password.status = STATUSES.DEFAULT;
     this.validation.password.message = null;
     this.password = event.target.value;
-    const isInvalidInput = isEmpty(this.password);
+    const isInvalidInput = !this.password;
 
     if (isInvalidInput) {
       this.validation.password.status = STATUSES.ERROR;
@@ -148,7 +146,7 @@ export default class ToggableLoginForm extends Component {
   }
 
   get isFormValid() {
-    return isEmailValid(this.email) && !isEmpty(this.password);
+    return isEmailValid(this.email) && Boolean(this.password);
   }
 
   get forgottenPasswordUrl() {

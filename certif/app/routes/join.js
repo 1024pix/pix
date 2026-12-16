@@ -1,6 +1,5 @@
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
-import get from 'lodash/get';
 
 export default class JoinRoute extends Route {
   @service store;
@@ -18,7 +17,7 @@ export default class JoinRoute extends Route {
         code: params.code,
       })
       .catch((errorResponse) => {
-        const status = get(errorResponse, 'errors[0].status');
+        const status = errorResponse?.errors?.[0]?.status;
         transition.abort();
         const newTransition = this.router.replaceWith('login');
 
