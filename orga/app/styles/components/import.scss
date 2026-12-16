@@ -10,6 +10,10 @@
     width: fit-content;
   }
 
+  &__documentation-link {
+    width: fit-content;
+  }
+
   &__header {
     @extend %pix-title-m;
 

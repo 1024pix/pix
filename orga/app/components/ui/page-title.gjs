@@ -21,6 +21,10 @@ function setTitleClasses(spaceBetweenTools, centerTitle) {
       {{/if}}
     </div>
 
+    {{#if (has-block "documentation")}}
+      {{yield to="documentation"}}
+    {{/if}}
+
     {{#if (has-block "subtitle")}}
       <div>
         {{yield to="subtitle"}}

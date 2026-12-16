@@ -1,3 +1,4 @@
+import { PixButtonLink } from '@1024pix/nebulix-ember';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { t } from 'ember-intl';
@@ -15,6 +16,11 @@ export default class Import extends Component {
   @service session;
   @service errorMessages;
   @service intl;
+  @service url;
+
+  get showDocumentationLink() {
+    return this.currentUser.organization.isScoAndManagingStudents;
+  }
 
   get displayImportMessagePanel() {
     return this.args.organizationImportDetail?.hasError || this.args.organizationImportDetail?.hasWarning;
@@ -107,6 +113,21 @@ export default class Import extends Component {
         <:tools>
           <DownloadImportTemplateLink />
         </:tools>
+        <:documentation>
+          {{#if this.showDocumentationLink}}
+
+            <PixButtonLink
+              @href={{this.url.importStudentsHelpUrl}}
+              @variant="tertiary"
+              @iconAfter="openNew"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="import-students-page__documentation-link"
+            >
+              {{t "pages.organization-participants-import.documentation-link"}}
+            </PixButtonLink>
+          {{/if}}
+        </:documentation>
       </PageTitle>
 
       <ImportBanner
