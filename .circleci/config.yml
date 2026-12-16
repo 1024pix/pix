@@ -68,12 +68,17 @@ workflows:
             .circleci/.*                        run-admin             true
             .circleci/.*                        run-junior            true
             .circleci/.*                        run-audit-logger      true
-            .circleci/.*                        run-e2e-playwright    true
+            .circleci/.*                        run-e2e               true
             api/.*                              run-api               true
+            api/.*                              run-e2e               true
             mon-pix/.*                          run-mon-pix           true
+            mon-pix/.*                          run-e2e               true
             orga/.*                             run-orga              true
+            orga/.*                             run-e2e               true
             certif/.*                           run-certif            true
+            certif/.*                           run-e2e               true
             admin/.*                            run-admin             true
+            admin/.*                            run-e2e               true
             junior/.*                           run-junior            true
             audit-logger/.*                     run-audit-logger      true
-            high-level-tests/e2e/.*             run-e2e-playwright    true
+            high-level-tests/e2e/.*             run-e2e               true

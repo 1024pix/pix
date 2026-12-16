@@ -1016,6 +1016,12 @@ jobs:
     working_directory: ~/pix/high-level-tests/e2e
     parallelism: 4
     steps:
+      - run:
+          name: Skip if not needed
+          command: |
+            if [[ "$CIRCLE_BRANCH" != "dev" ]] && [[ "<< pipeline.parameters.run-e2e >>" == "false" ]]; then
+              circleci step halt
+            fi
       - attach_workspace:
           at: ~/pix
       - npm_install_with_cache:
