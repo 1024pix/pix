@@ -12,6 +12,7 @@ const generateUsernameWithTemporaryPassword = async function ({
   authenticationMethodRepository,
   userRepository,
   prescriptionOrganizationLearnerRepository,
+  usernameAssignerService,
 }) {
   const organizationLearner = await prescriptionOrganizationLearnerRepository.getLearnerInfo(organizationLearnerId);
   _checkIfStudentBelongsToOrganization(organizationLearner, organizationId);

@@ -2,6 +2,10 @@ import { authenticationSessionService } from '../../../../identity-access-manage
 import * as obfuscationService from '../../../../identity-access-management/domain/services/obfuscation-service.js';
 import * as passwordGenerator from '../../../../identity-access-management/domain/services/password-generator.service.js';
 import * as userService from '../../../../identity-access-management/domain/services/user-service.js';
+import {
+  UsernameAssignerService,
+  UsernameGeneratorService,
+} from '../../../../identity-access-management/domain/services/username-assigner-service.ts';
 import { accountRecoveryDemandRepository } from '../../../../identity-access-management/infrastructure/repositories/account-recovery-demand.repository.js';
 import * as authenticationMethodRepository from '../../../../identity-access-management/infrastructure/repositories/authentication-method.repository.js';
 import { emailValidationDemandRepository } from '../../../../identity-access-management/infrastructure/repositories/email-validation-demand.repository.js';
@@ -24,6 +28,7 @@ import * as passwordValidator from '../../../../shared/domain/validators/passwor
 import * as userValidator from '../../../../shared/domain/validators/user-validator.js';
 import * as organizationRepository from '../../../../shared/infrastructure/repositories/organization-repository.js';
 import * as studentRepository from '../../../../shared/infrastructure/repositories/student-repository.js';
+import { generateCode } from '../../../../shared/infrastructure/utils/code-generator.ts';
 import * as writeCsvUtils from '../../../../shared/infrastructure/utils/csv/write-csv-utils.js';
 import { injectDependencies } from '../../../../shared/infrastructure/utils/dependency-injection.js';
 import * as emailRepository from '../../../../shared/mail/infrastructure/repositories/email.repository.js';
@@ -90,6 +95,8 @@ const dependencies = {
   passwordValidator,
   writeCsvUtils,
   userReconciliationService,
+  usernameAssignerService: new UsernameAssignerService({ userRepository, generateCode }),
+  usernameGeneratorService: new UsernameGeneratorService({ userRepository, generateCode }),
 };
 
 import { checkScoAccountRecovery } from './check-sco-account-recovery.usecase.js';

@@ -16,6 +16,7 @@ const generateUsername = async function ({
   obfuscationService,
   userRepository,
   studentRepository,
+  usernameGeneratorService,
 }) {
   const matchedOrganizationLearner = await findMatchedOrganizationLearnerForGivenOrganizationIdAndStudentInfo({
     organizationId,

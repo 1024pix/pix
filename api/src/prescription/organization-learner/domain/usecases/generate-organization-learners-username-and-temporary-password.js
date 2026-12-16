@@ -14,8 +14,8 @@ export const generateOrganizationLearnersUsernameAndTemporaryPassword = async fu
   authenticationMethodRepository,
   organizationRepository,
   organizationLearnerIdentityRepository,
-  userRepository,
   userLoginRepository,
+  usernameAssignerService,
 }) {
   const organization = await organizationRepository.get(organizationId);
 
