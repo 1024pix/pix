@@ -1,6 +1,9 @@
 import { FRENCH_SPOKEN } from '../../../shared/domain/services/locale-service.js';
 import { NoTubesProvidedError, SomeTubesNotFoundError } from '../../domain/errors.js';
-import { findByTubeIds as findLearningContentViewByTubeIds } from '../../infrastructure/repositories/learning-content-view-repository.js';
+import {
+  findByFrameworkName as findLearningContentViewByFrameworkName,
+  findByTubeIds as findLearningContentViewByTubeIds,
+} from '../../infrastructure/repositories/learning-content-view-repository.js';
 import { LearningContentDTO } from './models/LearningContentDTO.ts';
 
 type LearningContentResultError = NoTubesProvidedError | SomeTubesNotFoundError | null;
@@ -71,6 +74,17 @@ export async function findByTubeIds({
     learningContentDTO: LearningContentDTO.buildFromView(learningContentView, locale),
     error: null,
   });
+}
+
+export async function findByFrameworkName({
+  frameworkName,
+  locale = FRENCH_SPOKEN,
+}: {
+  frameworkName: string;
+  locale?: string;
+}): Promise<LearningContentDTO> {
+  const learningContentView = await findLearningContentViewByFrameworkName(frameworkName);
+  return LearningContentDTO.buildFromView(learningContentView, locale);
 }
 
 export { NoTubesProvidedError, SomeTubesNotFoundError };
