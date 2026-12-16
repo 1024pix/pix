@@ -642,7 +642,7 @@ export const bacASableModule = {
                 ],
                 instruction: "<p>Combien de chiens/chats dans l'équipe ?</p>",
                 hasShortProposals: true,
-                neutralFeedback: { diagnosis: '' },
+                neutralFeedback: { diagnosis: '2🐶/2🐱' },
               },
             },
           ],
