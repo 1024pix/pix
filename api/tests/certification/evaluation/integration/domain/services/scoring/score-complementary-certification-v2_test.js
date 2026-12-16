@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import _ from 'lodash';
 
 import * as complementaryCertificationRepository from '../../../../../../../src/certification/configuration/infrastructure/repositories/complementary-certification-repository.js';
 import { scoreComplementaryCertificationV2 } from '../../../../../../../src/certification/evaluation/domain/services/scoring/score-complementary-certification-v2.js';
@@ -15,6 +14,7 @@ import { AnswerStatus } from '../../../../../../../src/shared/domain/models/Answ
 import * as assessmentResultRepository from '../../../../../../../src/shared/infrastructure/repositories/assessment-result-repository.js';
 import { databaseBuilder, knex } from '../../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../../tooling/domain-builder/domain-builder.js';
+import { omit } from '../../../../../../tooling/test-utils/omit.js';
 
 describe('Certification | Evaluation | Integration | Domain | Services | Score Complementary Certification', function () {
   afterEach(async function () {
@@ -116,7 +116,7 @@ describe('Certification | Evaluation | Integration | Domain | Services | Score C
           .select()
           .first();
 
-        expect(_.omit(complementaryCertificationCourseResults, ['id'])).to.deep.equal({
+        expect(omit(complementaryCertificationCourseResults, 'id')).to.deep.equal({
           acquired: true,
           complementaryCertificationCourseId,
           complementaryCertificationBadgeId: 501,
@@ -175,7 +175,7 @@ describe('Certification | Evaluation | Integration | Domain | Services | Score C
             .select()
             .first();
 
-          expect(_.omit(complementaryCertificationCourseResults, ['id', 'partnerKey'])).to.deep.equal({
+          expect(omit(complementaryCertificationCourseResults, 'id', 'partnerKey')).to.deep.equal({
             acquired: false,
             complementaryCertificationCourseId,
             complementaryCertificationBadgeId: 501,
@@ -303,7 +303,7 @@ describe('Certification | Evaluation | Integration | Domain | Services | Score C
         const { commentByAutoJury } = await knex('assessment-results').select().first();
 
         expect(commentByAutoJury).to.equal(AutoJuryCommentKeys.LOWER_LEVEL_COMPLEMENTARY_CERTIFICATION_ACQUIRED);
-        expect(_.omit(complementaryCertificationCourseResults, ['id'])).to.deep.equal({
+        expect(omit(complementaryCertificationCourseResults, 'id')).to.deep.equal({
           acquired: true,
           complementaryCertificationCourseId,
           complementaryCertificationBadgeId: 401,

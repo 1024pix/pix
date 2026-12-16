@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import _ from 'lodash';
 
 import { CertificationIssueReport } from '../../../../../../src/certification/shared/domain/models/CertificationIssueReport.js';
 import {
@@ -11,6 +10,7 @@ import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
+import { omit } from '../../../../../tooling/test-utils/omit.js';
 
 describe('Integration | Repository | Certification Issue Report', function () {
   describe('#save', function () {
@@ -51,8 +51,8 @@ describe('Integration | Repository | Certification Issue Report', function () {
           resolution: null,
         });
 
-        expect(_.omit(savedCertificationIssueReport, 'id')).to.deep.equal(
-          _.omit(expectedSavedCertificationIssueReport, 'id'),
+        expect(omit(savedCertificationIssueReport, 'id')).to.deep.equal(
+          omit(expectedSavedCertificationIssueReport, 'id'),
         );
         expect(savedCertificationIssueReport).to.be.an.instanceOf(CertificationIssueReport);
       });

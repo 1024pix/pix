@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import _ from 'lodash';
 import sinon from 'sinon';
 
 import { StudentForEnrolment } from '../../../../../../src/certification/enrolment/domain/read-models/StudentForEnrolment.js';
@@ -59,7 +58,7 @@ describe('Unit | UseCase | find-students-for-enrolment', function () {
       // given
       const sessionId = 3;
       const enrolledStudent = domainBuilder.buildOrganizationLearner({ id: 10, organization, division: '3A' });
-      const enrolableStudents = _.times(5, (iteration) =>
+      const enrolableStudents = Array.from({ length: 5 }, (_, iteration) =>
         domainBuilder.buildOrganizationLearner({ id: iteration, organization }),
       );
       const candidates = [

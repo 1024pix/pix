@@ -1,6 +1,5 @@
 import { expect } from 'chai';
 import dayjs from 'dayjs';
-import _ from 'lodash';
 
 import { CertificationCourse } from '../../../../../../src/certification/shared/domain/models/CertificationCourse.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
@@ -351,50 +350,44 @@ function _buildCertificationCourse({ createdAt, description, version = 2 }) {
     version,
   });
   const anotherCourseId = databaseBuilder.factory.buildCertificationCourse({ userId: 456 }).id;
-  _.each(
-    [
-      { courseId: expectedCertificationCourse.id },
-      { courseId: expectedCertificationCourse.id },
-      { courseId: anotherCourseId },
-    ],
-    (certificationChallenge) => {
-      databaseBuilder.factory.buildCertificationChallenge(certificationChallenge);
+  for (const certificationChallenge of [
+    { courseId: expectedCertificationCourse.id },
+    { courseId: expectedCertificationCourse.id },
+    { courseId: anotherCourseId },
+  ]) {
+    databaseBuilder.factory.buildCertificationChallenge(certificationChallenge);
+  }
+  for (const { certificationCourseId, complementaryCertificationId, badge } of [
+    {
+      certificationCourseId: expectedCertificationCourse.id,
+      badge: databaseBuilder.factory.buildBadge({ key: 'forêt_noire' }),
+      complementaryCertificationId: databaseBuilder.factory.buildComplementaryCertification({ key: 'CHOCO' }).id,
     },
-  );
-  _.each(
-    [
-      {
-        certificationCourseId: expectedCertificationCourse.id,
-        badge: databaseBuilder.factory.buildBadge({ key: 'forêt_noire' }),
-        complementaryCertificationId: databaseBuilder.factory.buildComplementaryCertification({ key: 'CHOCO' }).id,
-      },
-      {
-        certificationCourseId: expectedCertificationCourse.id,
-        badge: databaseBuilder.factory.buildBadge({ key: 'baba_au_rhum' }),
-        complementaryCertificationId: databaseBuilder.factory.buildComplementaryCertification({ key: 'EPONGE' }).id,
-      },
-      {
-        certificationCourseId: anotherCourseId,
-        badge: databaseBuilder.factory.buildBadge({ key: 'tropézienne' }),
-        complementaryCertificationId: databaseBuilder.factory.buildComplementaryCertification({ key: 'CREME' }).id,
-      },
-    ],
-    ({ certificationCourseId, complementaryCertificationId, badge }) => {
-      const complementaryCertificationBadgeId = databaseBuilder.factory.buildComplementaryCertificationBadge({
-        badgeId: badge.id,
-        complementaryCertificationId,
-      }).id;
-      const complementaryCertificationCourseId = databaseBuilder.factory.buildComplementaryCertificationCourse({
-        certificationCourseId,
-        complementaryCertificationId,
-        complementaryCertificationBadgeId,
-      }).id;
-      databaseBuilder.factory.buildComplementaryCertificationCourseResult({
-        complementaryCertificationCourseId,
-        complementaryCertificationBadgeId,
-      });
+    {
+      certificationCourseId: expectedCertificationCourse.id,
+      badge: databaseBuilder.factory.buildBadge({ key: 'baba_au_rhum' }),
+      complementaryCertificationId: databaseBuilder.factory.buildComplementaryCertification({ key: 'EPONGE' }).id,
     },
-  );
+    {
+      certificationCourseId: anotherCourseId,
+      badge: databaseBuilder.factory.buildBadge({ key: 'tropézienne' }),
+      complementaryCertificationId: databaseBuilder.factory.buildComplementaryCertification({ key: 'CREME' }).id,
+    },
+  ]) {
+    const complementaryCertificationBadgeId = databaseBuilder.factory.buildComplementaryCertificationBadge({
+      badgeId: badge.id,
+      complementaryCertificationId,
+    }).id;
+    const complementaryCertificationCourseId = databaseBuilder.factory.buildComplementaryCertificationCourse({
+      certificationCourseId,
+      complementaryCertificationId,
+      complementaryCertificationBadgeId,
+    }).id;
+    databaseBuilder.factory.buildComplementaryCertificationCourseResult({
+      complementaryCertificationCourseId,
+      complementaryCertificationBadgeId,
+    });
+  }
   databaseBuilder.factory.buildCertificationIssueReport({
     certificationCourseId: expectedCertificationCourse.id,
     description,

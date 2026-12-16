@@ -1,11 +1,9 @@
 import { expect } from 'chai';
-import lodash from 'lodash';
 
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 import { getServer } from '../../../../tooling/server/shared-server.js';
 import { generateAuthenticatedUserRequestHeaders } from '../../../../tooling/test-utils/http-server.js';
-
-const { omit } = lodash;
+import { omit } from '../../../../tooling/test-utils/omit.js';
 
 describe('Acceptance | Controller | Complementary certification | attach-target-profile-controller', function () {
   let server;

@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import _ from 'lodash';
 import sinon from 'sinon';
 
 import * as verifyCertificateCodeService from '../../../../../../src/certification/evaluation/domain/services/verify-certificate-code-service.js';
@@ -8,7 +7,7 @@ import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Service | VerifyCertificateCode', function () {
   describe('#generateCertificateVerificationCode', function () {
-    _.times(100, () =>
+    for (let i = 0; i < 100; i++) {
       it('should return a certification code containing 8 digits/uppercase letters except 0, 1 and vowels', async function () {
         // given
         const certificationCourseRepositoryStub = {
@@ -22,8 +21,8 @@ describe('Unit | Service | VerifyCertificateCode', function () {
 
         // then
         expect(result).to.match(/^P-[2346789BCDFGHJKMPQRTVWXY]{8}$/);
-      }),
-    );
+      });
+    }
 
     context('when a code is not available', function () {
       it('should choose another code', async function () {
