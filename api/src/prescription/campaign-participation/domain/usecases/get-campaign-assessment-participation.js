@@ -27,7 +27,7 @@ const getCampaignAssessmentParticipation = async function ({
     const badges = acquiredBadgesByCampaignParticipations[campaignAssessmentParticipation.campaignParticipationId];
     campaignAssessmentParticipation.setBadges(badges);
 
-    const stages = await stageRepository.getByCampaignId(campaignId);
+    const { stages } = await stageRepository.getByCampaignId(campaignId);
 
     if (stages.length) {
       const stageAcquisitions = await stageAcquisitionRepository.getByCampaignParticipation(campaignParticipationId);

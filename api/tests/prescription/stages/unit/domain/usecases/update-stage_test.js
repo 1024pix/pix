@@ -46,7 +46,7 @@ describe('Unit | Domain | Use Cases | update-stage', function () {
 
     it('should return true if target profile has linked campaign and level is updated', async function () {
       // given
-      const existingStage = domainBuilder.buildStage({ threshold: 1, level: 1 });
+      const existingStage = domainBuilder.buildStage({ level: 1 });
       const targetProfile = domainBuilder.buildTargetProfileForAdmin({ hasLinkedCampaign: true });
       const stageToUpdate = { ...existingStage, level: 2 };
 
@@ -63,7 +63,7 @@ describe('Unit | Domain | Use Cases | update-stage', function () {
 
     it('should return true if target profile has linked campaign and threshold is updated', async function () {
       // given
-      const existingStage = domainBuilder.buildStage({ threshold: 1, level: 1 });
+      const existingStage = domainBuilder.buildStage({ level: 1 });
       const targetProfile = domainBuilder.buildTargetProfileForAdmin({ hasLinkedCampaign: true });
       const stageToUpdate = { ...existingStage, threshold: 0 };
 
@@ -114,7 +114,7 @@ describe('Unit | Domain | Use Cases | update-stage', function () {
 
     it('should throw StageWithLinkedCampaignError if isStageNotUpdatable returns true', async function () {
       // given
-      const existingStage = domainBuilder.buildStage({ threshold: 1, level: 1 });
+      const existingStage = domainBuilder.buildStage({ level: 1 });
       const targetProfile = domainBuilder.buildTargetProfileForAdmin({ hasLinkedCampaign: true });
       const stageToUpdate = { ...existingStage, level: 2 };
       const stageRepositoryStub = {

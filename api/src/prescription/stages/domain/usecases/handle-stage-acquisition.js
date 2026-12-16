@@ -28,7 +28,9 @@ const handleStageAcquisition = async function ({
 
   const campaignParticipation = await campaignParticipationRepository.get(assessment.campaignParticipationId);
 
-  const stagesForThisCampaign = await stageRepository.getByCampaignParticipationId(campaignParticipation.id);
+  const { stages: stagesForThisCampaign } = await stageRepository.getByCampaignParticipationId(
+    campaignParticipation.id,
+  );
 
   if (!stagesForThisCampaign.length) return;
 

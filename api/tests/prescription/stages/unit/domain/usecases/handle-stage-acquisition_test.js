@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
+import { StageCollection } from '../../../../../../src/prescription/stages/domain/models/StageCollection.js';
 import { handleStageAcquisition } from '../../../../../../src/prescription/stages/domain/usecases/handle-stage-acquisition.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
@@ -79,7 +80,9 @@ describe('Evaluation | Unit | UseCase | handleStageAcquisition', function () {
         campaignParticipationRepository.get
           .withArgs(assessment.campaignParticipationId)
           .resolves(campaignParticipation);
-        stageRepository.getByCampaignParticipationId.withArgs(campaignParticipation.id).resolves([]);
+        stageRepository.getByCampaignParticipationId
+          .withArgs(campaignParticipation.id)
+          .resolves(new StageCollection({ stages: [] }));
         stageAcquisitionRepository.getStageIdsByCampaignParticipation.withArgs(campaignParticipation.id).resolves([]);
 
         // when
@@ -108,7 +111,9 @@ describe('Evaluation | Unit | UseCase | handleStageAcquisition', function () {
         campaignParticipationRepository.get
           .withArgs(assessment.campaignParticipationId)
           .resolves(campaignParticipation);
-        stageRepository.getByCampaignParticipationId.withArgs(campaignParticipation.id).resolves(stages);
+        stageRepository.getByCampaignParticipationId
+          .withArgs(campaignParticipation.id)
+          .resolves(new StageCollection({ stages: stages }));
         getNewAcquiredStagesService.getNewAcquiredStages.returns(stages);
         stageAcquisitionRepository.getStageIdsByCampaignParticipation.withArgs(campaignParticipation.id).resolves([]);
         knowledgeElementForParticipationService.findUniqByUserOrCampaignParticipationId
@@ -146,7 +151,9 @@ describe('Evaluation | Unit | UseCase | handleStageAcquisition', function () {
         campaignParticipationRepository.get
           .withArgs(assessment.campaignParticipationId)
           .resolves(campaignParticipation);
-        stageRepository.getByCampaignParticipationId.withArgs(campaignParticipation.id).resolves(stages);
+        stageRepository.getByCampaignParticipationId
+          .withArgs(campaignParticipation.id)
+          .resolves(new StageCollection({ stages: stages }));
         getNewAcquiredStagesService.getNewAcquiredStages.returns(stages);
         stageAcquisitionRepository.getStageIdsByCampaignParticipation.withArgs(campaignParticipation.id).resolves([]);
         knowledgeElementForParticipationService.findUniqByUserOrCampaignParticipationId
