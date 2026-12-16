@@ -1,16 +1,16 @@
 import { expect } from 'chai';
 
-import * as serializer from '../../../../../../src/certification/results/infrastructure/serializers/certification-livret-scolaire-serializer.js';
+import * as serializer from '../../../../../../src/certification/lsu/infrastructure/serializers/certification-livret-scolaire-serializer.js';
 import {
   buildCertificateForLivretScolaire,
   buildCertificationsResults,
   buildReferentialOfCompetences,
-} from '../../../../../../src/certification/results/infrastructure/serializers/factory/build-certification-result-for-livret-scolaire.js';
+} from '../../../../../../src/certification/lsu/infrastructure/serializers/factory/build-certification-result-for-livret-scolaire.js';
 
 const VALIDATED_CERTIFICATION = 'validated';
 const REJECTED_CERTIFICATION = 'rejected';
 
-describe('Certification | Results | Unit | Infrastructure | Serializer | certification-livret-scolaire-serializer', function () {
+describe('Certification | LSU | Unit | Infrastructure | Serializer | certification-livret-scolaire-serializer', function () {
   describe('#serialize', function () {
     context('the entry data is one valid certification with a referential of competences', function () {
       const expectedJson = {

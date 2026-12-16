@@ -1,9 +1,9 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { getCertificationsResultsForLivretScolaire } from '../../../../../../src/certification/results/domain/usecases/get-certifications-results-for-livret-scolaire.js';
+import { getCertificationsResultsForLivretScolaire } from '../../../../../../src/certification/lsu/domain/usecases/get-certifications-results-for-livret-scolaire.js';
 
-describe('Certification | Results | Unit | Domain | UseCases | get-certifications-results-for-livret-scolaire', function () {
+describe('Certification | LSU | Unit | Domain | UseCases | get-certifications-results-for-livret-scolaire', function () {
   it('should call its repositories', async function () {
     // given
     const uai = Symbol('uai');

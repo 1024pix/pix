@@ -1,0 +1,5 @@
+{
+  "name": "certification/lsu",
+  "dependsOn": ["shared"],
+  "circular": "forbidden"
+}

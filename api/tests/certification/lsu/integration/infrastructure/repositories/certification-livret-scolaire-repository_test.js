@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 
-import { status } from '../../../../../../src/certification/results/domain/read-models/livret-scolaire/CertificateStatus.js';
-import * as certificationLsRepository from '../../../../../../src/certification/results/infrastructure/repositories/certification-livret-scolaire-repository.js';
+import { status } from '../../../../../../src/certification/lsu/domain/read-models/CertificateStatus.js';
+import * as certificationLsRepository from '../../../../../../src/certification/lsu/infrastructure/repositories/certification-livret-scolaire-repository.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import {
@@ -16,7 +16,7 @@ import {
   buildValidatedUnpublishedCertificationData,
 } from '../../../../../tooling/domain-builder/factory/build-certifications-results-for-livret-scolaire.js';
 
-describe('Integration | Repository | Certification-livret-scolaire ', function () {
+describe('Certification | LSU | Integration | Infrastructure | Repository | certification-livret-scolaire-repository', function () {
   const pixScore = 400;
   const uai = '789567AA';
   const verificationCode = 'P-123498NN';

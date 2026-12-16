@@ -15,7 +15,7 @@ import {
   generateValidRequestAuthorizationHeaderForApplication,
 } from '../../../../tooling/test-utils/http-server.js';
 
-describe('Certification | Results | Acceptance | Application | Livret Scolaire', function () {
+describe('Certification | LSU | Acceptance | Application | Livret Scolaire', function () {
   let server, options;
 
   describe('GET /api/organizations/{uai}/certifications', function () {

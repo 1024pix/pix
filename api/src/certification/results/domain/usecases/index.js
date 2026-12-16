@@ -6,10 +6,8 @@ import * as organizationLearnerAdapter from '../../infrastructure/adapters/organ
 import * as sessionAuthorizationAdapter from '../../infrastructure/adapters/session-authorization-adapter.js';
 import * as certificateForPdfRepository from '../../infrastructure/repositories/certificate-for-pdf-repository.ts';
 import * as certificateSummaryRepository from '../../infrastructure/repositories/certificate-summary-repository.ts';
-import * as certificationLivretScolaireRepository from '../../infrastructure/repositories/certification-livret-scolaire-repository.js';
 import * as certificationResultForCsvRepository from '../../infrastructure/repositories/certification-result-for-csv-repository.ts';
 import * as cleaCertifiedCandidateRepository from '../../infrastructure/repositories/clea-certified-candidate-repository.ts';
-import * as competenceTreeRepository from '../../infrastructure/repositories/competence-tree-repository.js';
 import * as newCertificationResultRepository from '../../infrastructure/repositories/new-certification-result-repository.ts';
 import * as parcoursupCertificationResultRepository from '../../infrastructure/repositories/parcoursup-certification-result-repository.js';
 import * as sessionForResultsSharingRepository from '../../infrastructure/repositories/session-for-results-sharing-repository.js';
@@ -24,7 +22,6 @@ import { getCertificatePDF } from './get-certificate-pdf.js';
 import { getCertificatesForSession } from './get-certificates-for-session.js';
 import { getCertificationResultForParcoursup } from './get-certification-result-for-parcoursup.js';
 import { getCertificationResultsForDivision } from './get-certification-results-for-division.js';
-import { getCertificationsResultsForLivretScolaire } from './get-certifications-results-for-livret-scolaire.js';
 import { getCleaCertifiedCandidateBySession } from './get-clea-certified-candidate-by-session.ts';
 import { getPrivateCertificate } from './get-private-certificate.ts';
 import { getSessionCertificationReports } from './get-session-certification-reports.js';
@@ -45,8 +42,6 @@ import { updateEduV3ExternalJuryResult } from './update-edu-v3-external-jury-res
  * @typedef {parcoursupCertificationResultRepository} ParcoursupCertificationResultRepository
  * @typedef {certificationReportRepository} CertificationReportRepository
  * @typedef {cleaCertifiedCandidateRepository} CleaCertifiedCandidateRepository
- * @typedef {certificationLivretScolaireRepository} CertificationLivretScolaireRepository
- * @typedef {competenceTreeRepository} CompetenceTreeRepository
  * @typedef {certificateSummaryRepository} CertificateSummaryRepository
  * @typedef {sessionForResultsSharingRepository} SessionForResultsSharingRepository
  * @typedef {sessionAuthorizationAdapter} SessionAuthorizationAdapter
@@ -65,8 +60,6 @@ const dependencies = {
   sessionAuthorizationAdapter,
   organizationLearnerAdapter,
   sessionForResultsSharingRepository,
-  competenceTreeRepository,
-  certificationLivretScolaireRepository,
   certificateSummaryRepository,
   newCertificationResultRepository,
   userCertificateRepository,
@@ -82,7 +75,6 @@ const usecasesWithoutInjectedDependencies = {
   getCertificatePDF,
   getCertificatesForSession,
   getCertificationResultForParcoursup,
-  getCertificationsResultsForLivretScolaire,
   getCleaCertifiedCandidateBySession,
   getPrivateCertificate,
   getSessionCertificationReports,

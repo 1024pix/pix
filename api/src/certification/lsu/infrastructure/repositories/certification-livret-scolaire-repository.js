@@ -1,6 +1,6 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { AssessmentResult } from '../../../../shared/domain/models/AssessmentResult.js';
-import { Certificate } from '../../domain/read-models/livret-scolaire/Certificate.js';
+import { Certificate } from '../../domain/read-models/Certificate.js';
 
 export async function getCertificatesByOrganizationUAI(uai) {
   const knexConn = DomainTransaction.getConnection();

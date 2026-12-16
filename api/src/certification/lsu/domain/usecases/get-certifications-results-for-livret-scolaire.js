@@ -1,5 +1,5 @@
-import { CertificationsResults } from '../read-models/livret-scolaire/CertificationsResults.js';
-import { Competence } from '../read-models/livret-scolaire/Competence.js';
+import { CertificationsResults } from '../read-models/CertificationsResults.js';
+import { Competence } from '../read-models/Competence.js';
 
 function sortBy(key) {
   return (a, b) => (a[key] > b[key] ? 1 : b[key] > a[key] ? -1 : 0);

@@ -13,6 +13,7 @@ import {
 } from './src/certification/configuration/routes.js';
 import { certificationEnrolmentRoutes } from './src/certification/enrolment/routes.js';
 import { certificationEvaluationRoutes } from './src/certification/evaluation/routes.js';
+import { certificationLsuRoutes } from './src/certification/lsu/routes.js';
 import { certificationResultRoutes } from './src/certification/results/routes.js';
 import { certificationSessionRoutes } from './src/certification/session-management/routes.js';
 import { announcementRoutes } from './src/communication/announcements/routes.js';
@@ -58,6 +59,7 @@ const certificationRoutes = [
   attachTargetProfileRoutes,
   certificationConfigurationRoutes,
   certificationEnrolmentRoutes,
+  certificationLsuRoutes,
   certificationResultRoutes,
   certificationSessionRoutes,
   scoBlockedAccessDatesRoutes,

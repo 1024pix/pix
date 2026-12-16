@@ -2,7 +2,7 @@ import Joi from 'joi';
 
 import { jwtApplicationAuthenticationStrategyName } from '../../../shared/infrastructure/authentication-strategy-names.js';
 import { responseObjectErrorDoc } from '../../../shared/infrastructure/open-api-doc/response-object-error-doc.js';
-import { certificationsResultsDoc } from '../infrastructure/open-api-doc/livret-scolaire/certifications-results-doc.js';
+import { certificationsResultsDoc } from '../infrastructure/open-api-doc/certifications-results-doc.js';
 import { livretScolaireController } from './livret-scolaire-controller.js';
 
 async function register(server) {
@@ -46,4 +46,4 @@ async function register(server) {
   ]);
 }
 
-export const livretScolaireRoute = { name: 'certification/results/livret-scolaire-api', register };
+export const livretScolaireRoute = { name: 'certification/lsu/livret-scolaire-api', register };

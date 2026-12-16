@@ -1,10 +1,10 @@
 import { expect } from 'chai';
 
-import { livretScolaireRoute as moduleUnderTest } from '../../../../../src/certification/results/application/livret-scolaire-route.js';
+import { livretScolaireRoute as moduleUnderTest } from '../../../../../src/certification/lsu/application/livret-scolaire-route.js';
 import { HttpTestServer } from '../../../../tooling/server/http-test-server.js';
 import { generateValidRequestAuthorizationHeaderForApplication } from '../../../../tooling/test-utils/http-server.js';
 
-describe('Certification | Results | Unit | Application | Livret Scolaire', function () {
+describe('Certification | LSU | Unit | Application | Livret Scolaire', function () {
   let headers, httpTestServer;
   const OSMOSE_CLIENT_ID = 'test-apimOsmoseClientId';
   const OSMOSE_SOURCE = 'livretScolaire';
