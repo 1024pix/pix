@@ -65,7 +65,6 @@ import { buildCertifiedSkill } from './build-certified-skill.js';
 import { buildCertifiedTube } from './build-certified-tube.js';
 import { buildChallenge, buildChallengeWithWebComponent } from './build-challenge.js';
 import { buildChallengeLearningContentDataObject } from './build-challenge-learning-content-data-object.js';
-import { buildCleaCertifiedCandidate } from './build-clea-certified-candidate.js';
 import { buildClientApplication } from './build-client-application.js';
 import { buildCombinedCourseBlueprint } from './build-combined-course-blueprint.js';
 import {
@@ -205,6 +204,7 @@ import { buildComplementaryCertificationScoringWithComplementaryReferential } fr
 import { buildSession } from './certification/evaluation/build-session.js';
 import { buildCertificateMeshLevel } from './certification/results/build-certificate-mesh-level.js';
 import { buildCertificateSummary } from './certification/results/build-certificate-summary.js';
+import { buildCleaCertifiedCandidate } from './certification/results/build-clea-certified-candidate.ts';
 import { buildLearner } from './certification/results/build-learner.ts';
 import { buildNewCertificationResult } from './certification/results/build-new-certification-result.js';
 import { buildPendingCertificationResult } from './certification/results/build-pending-certification-result.ts';

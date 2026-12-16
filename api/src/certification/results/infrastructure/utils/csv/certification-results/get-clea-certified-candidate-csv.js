@@ -65,7 +65,7 @@ function _buildFileDataForCleaCandidates(cleaCertifiedCandidates) {
       [_headers.OUTERMOST_BORN]: _getValueForBoolean(candidate.isBornInFrenchOutermostRegion),
       [_headers.BIRTH_CITY]: candidate.birthplace,
       [_headers.BIRTH_POSTAL_CODE]: candidate.birthPostalCode,
-      [_headers.PASSING_DATE]: _formatDate(candidate.createdAt),
+      [_headers.PASSING_DATE]: _formatDate(candidate.startedAt),
       [_headers.CCPI]: 'CléA Numérique by Pix',
       [_headers.STATUS]: 'CERTIFIE',
       [_headers.FIRST_SHOT]: null,

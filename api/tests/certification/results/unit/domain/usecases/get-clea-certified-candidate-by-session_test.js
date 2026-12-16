@@ -10,14 +10,14 @@ describe('Certification | Results | Unit | Domain | UseCases | getCleaCertifiedC
 
   beforeEach(function () {
     sessionEnrolmentRepository = { get: sinon.stub() };
-    cleaCertifiedCandidateRepository = { getBySessionId: sinon.stub() };
+    cleaCertifiedCandidateRepository = { findBySessionId: sinon.stub() };
   });
 
   it('should return session', async function () {
     // given
     const expectedSession = domainBuilder.certification.sessionManagement.buildSessionManagement();
     sessionEnrolmentRepository.get.withArgs({ id: 123 }).resolves(expectedSession);
-    cleaCertifiedCandidateRepository.getBySessionId.withArgs(123).resolves([]);
+    cleaCertifiedCandidateRepository.findBySessionId.withArgs({ sessionId: 123 }).resolves([]);
 
     // when
     const { session } = await getCleaCertifiedCandidateBySession({
@@ -34,7 +34,7 @@ describe('Certification | Results | Unit | Domain | UseCases | getCleaCertifiedC
     describe('when there is clea certified candidates in the session', function () {
       it('should return data of certified candidates', async function () {
         // given
-        cleaCertifiedCandidateRepository.getBySessionId.withArgs(1).resolves([
+        cleaCertifiedCandidateRepository.findBySessionId.withArgs({ sessionId: 1 }).resolves([
           domainBuilder.buildCleaCertifiedCandidate({
             firstName: 'Jean-Mi',
             lastName: 'Mi',
@@ -45,7 +45,7 @@ describe('Certification | Results | Unit | Domain | UseCases | getCleaCertifiedC
             birthINSEECode: '75115',
             birthCountry: 'FRANCE',
             sex: 'M',
-            createdAt: new Date('2020-02-01'),
+            startedAt: new Date('2020-02-01'),
           }),
           domainBuilder.buildCleaCertifiedCandidate({
             firstName: 'Léane',
@@ -57,7 +57,7 @@ describe('Certification | Results | Unit | Domain | UseCases | getCleaCertifiedC
             birthINSEECode: '75119',
             birthCountry: 'FRANCE',
             sex: 'F',
-            createdAt: new Date('2020-02-01'),
+            startedAt: new Date('2020-02-01'),
           }),
         ]);
 
@@ -80,7 +80,7 @@ describe('Certification | Results | Unit | Domain | UseCases | getCleaCertifiedC
             birthINSEECode: '75115',
             birthCountry: 'FRANCE',
             sex: 'M',
-            createdAt: new Date('2020-02-01'),
+            startedAt: new Date('2020-02-01'),
           }),
           domainBuilder.buildCleaCertifiedCandidate({
             firstName: 'Léane',
@@ -92,7 +92,7 @@ describe('Certification | Results | Unit | Domain | UseCases | getCleaCertifiedC
             birthINSEECode: '75119',
             birthCountry: 'FRANCE',
             sex: 'F',
-            createdAt: new Date('2020-02-01'),
+            startedAt: new Date('2020-02-01'),
           }),
         ]);
       });
