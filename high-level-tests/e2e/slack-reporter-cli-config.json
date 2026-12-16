@@ -1,8 +1,8 @@
 {
   "slackLogLevel": "debug",
-  "sendResults": "always",
+  "sendResults": "on-failure",
   "sendUsingBot": {
-    "channels": ["tech-dev-certification"]
+    "channels": ["team-dev-certification"]
   },
   "showInThread": true,
   "customLayout": {
