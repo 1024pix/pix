@@ -72,7 +72,6 @@ describe('Certification | Enrolment | Unit | Serializer | candidate', function (
             'birth-country': candidateData.birthCountry,
             'birth-insee-code': candidateData.birthINSEECode,
             'birth-postal-code': candidateData.birthPostalCode,
-            email: 'jc.quiberon@example.net',
             'result-recipient-email': candidateData.resultRecipientEmail,
             birthdate: candidateData.birthdate,
             'extra-time-percentage': candidateData.extraTimePercentage,

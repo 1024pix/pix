@@ -40,8 +40,6 @@ async function register(server) {
                 'prepayment-code': Joi.string().empty(['', null]),
                 'is-linked': Joi.boolean().valid(false).optional(),
                 sex: Joi.string().empty(['', null]).required(),
-                // Ignored: still accepted for clients not yet updated, to be removed with the column
-                email: Joi.string().empty(['', null]),
                 birthdate: Joi.date().format('YYYY-MM-DD').raw().required().messages({
                   'date.format': 'CANDIDATE_BIRTHDATE_FORMAT_NOT_VALID',
                 }),
@@ -251,8 +249,6 @@ async function register(server) {
                 'prepayment-code': Joi.string().allow(null).required(),
                 'is-linked': Joi.boolean().valid(false).optional(),
                 sex: Joi.string().required(),
-                // Ignored: still accepted for clients not yet updated, to be removed with the column
-                email: Joi.string().allow(null),
                 birthdate: Joi.date().format('YYYY-MM-DD').raw().required().messages({
                   'date.format': 'CANDIDATE_BIRTHDATE_FORMAT_NOT_VALID',
                 }),
