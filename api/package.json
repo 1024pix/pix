@@ -142,7 +142,7 @@
     "ioredis": "5.11.1",
     "joi": "18.3.2",
     "jose": "6.3.1",
-    "js-yaml": "5.5.1",
+    "js-yaml": "5.6.0",
     "json-autotranslate": "1.16.2",
     "jsonapi-serializer": "3.6.9",
     "jsonwebtoken": "9.0.3",
