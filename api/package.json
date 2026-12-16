@@ -208,6 +208,7 @@
     "npm-run-all2": "9.1.0",
     "oauth4webapi": "3.8.9",
     "oxfmt": "0.82.0",
+    "oxlint": "^1.98.0",
     "pdfjs-dist": "6.5.438",
     "schemalint": "2.3.3",
     "sinon": "22.1.0",
