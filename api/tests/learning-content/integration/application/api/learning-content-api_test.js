@@ -4,8 +4,8 @@ import {
   findByTubeIds,
   NoTubesProvidedError,
   SomeTubesNotFoundError,
-} from '../../../../../src/learning-content/application/api/learning-content-api.js';
-import { LearningContentDTO } from '../../../../../src/learning-content/application/api/models/LearningContentDTO.js';
+} from '../../../../../src/learning-content/application/api/learning-content-api.ts';
+import { LearningContentDTO } from '../../../../../src/learning-content/application/api/models/LearningContentDTO.ts';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 
 describe('Learning Content | Integration | Application | API | LearningContent', function () {

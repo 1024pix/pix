@@ -7,7 +7,7 @@ export class ThematicView {
    * @param {object} params
    * @param {string} params.id
    * @param {object} params.name_i18n
-   * @param {string} params.index
+   * @param {number} params.index
    * @param {TubeView[]} params.tubeViews
    */
   constructor({ id, name_i18n, index, tubeViews }) {

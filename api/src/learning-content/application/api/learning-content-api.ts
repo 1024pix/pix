@@ -1,28 +1,21 @@
 import { FRENCH_SPOKEN } from '../../../shared/domain/services/locale-service.js';
 import { NoTubesProvidedError, SomeTubesNotFoundError } from '../../domain/errors.js';
 import { findByTubeIds as findLearningContentViewByTubeIds } from '../../infrastructure/repositories/learning-content-view-repository.js';
-import { LearningContentDTO } from './models/LearningContentDTO.js';
+import { LearningContentDTO } from './models/LearningContentDTO.ts';
 
-/**
- * @typedef {object} NoTubesProvidedResult
- * @property {NoTubesProvidedError} error
- * @property {null} learningContentDTO
- */
-
-/**
- * @typedef {object} SomeTubesNotFoundResult
- * @property {SomeTubesNotFoundError} error
- * @property {LearningContentDTO} learningContentDTO
- */
-
-/**
- * @typedef {object} AllTubesFoundResult
- * @property {null} error
- * @property {LearningContentDTO} learningContentDTO
- */
+type LearningContentResultError = NoTubesProvidedError | SomeTubesNotFoundError | null;
 
 class LearningContentResult {
-  constructor({ learningContentDTO, error }) {
+  readonly learningContentDTO: LearningContentDTO | null;
+  readonly error: LearningContentResultError;
+
+  constructor({
+    learningContentDTO,
+    error,
+  }: {
+    learningContentDTO: LearningContentDTO | null;
+    error: LearningContentResultError;
+  }) {
     this.learningContentDTO = learningContentDTO;
     this.error = error;
   }
@@ -40,14 +33,14 @@ class LearningContentResult {
  *   // learningContentDTO.frameworkDTOs will still contain some results
  * }
  * for (const frameworkDTO of learningContentDTO.frameworkDTOs) { ... }
- *
- *
- * @param {Object} params
- * @param {Array<string>} params.tubeIds
- * @param {string} params.locale default to FRENCH_SPOKEN
- * @returns {Promise<AllTubesFoundResult | SomeTubesNotFoundResult | NoTubesProvidedResult>}
  */
-export async function findByTubeIds({ tubeIds = [], locale = FRENCH_SPOKEN }) {
+export async function findByTubeIds({
+  tubeIds = [],
+  locale = FRENCH_SPOKEN,
+}: {
+  tubeIds?: string[];
+  locale?: string;
+}): Promise<LearningContentResult> {
   if (!tubeIds?.length) {
     return new LearningContentResult({
       learningContentDTO: null,
