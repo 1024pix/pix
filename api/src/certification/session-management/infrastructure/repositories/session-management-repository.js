@@ -1,6 +1,5 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { NotFoundError } from '../../../../shared/domain/errors.js';
-import { ComplementaryCertificationKeys } from '../../../shared/domain/models/ComplementaryCertificationKeys.js';
 import { SessionManagement } from '../../domain/models/SessionManagement.js';
 
 export async function get({ id }) {
@@ -107,26 +106,11 @@ export async function hasSomeCleaAcquired({ id }) {
   const result = await knexConn
     .select(1)
     .from('sessions')
-    .innerJoin('certification-courses', 'certification-courses.sessionId', 'sessions.id')
-    .innerJoin(
-      'complementary-certification-courses',
-      'complementary-certification-courses.certificationCourseId',
-      'certification-courses.id',
-    )
-    .innerJoin(
-      'complementary-certifications',
-      'complementary-certifications.id',
-      'complementary-certification-courses.complementaryCertificationId',
-    )
-    .innerJoin(
-      'complementary-certification-course-results',
-      'complementary-certification-course-results.complementaryCertificationCourseId',
-      'complementary-certification-courses.id',
-    )
+    .innerJoin('user_certification_results', 'user_certification_results.sessionId', 'sessions.id')
+    .innerJoin('certification_results', 'certification_results.id', 'user_certification_results.certificationResultId')
     .where('sessions.id', id)
     .whereNotNull('sessions.publishedAt')
-    .where('complementary-certification-course-results.acquired', true)
-    .where('complementary-certifications.key', ComplementaryCertificationKeys.CLEA)
+    .where('certification_results.hasAcquiredClea', true)
     .first();
   return Boolean(result);
 }

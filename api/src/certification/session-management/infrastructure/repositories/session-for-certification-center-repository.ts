@@ -1,5 +1,4 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
-import { ComplementaryCertificationKeys } from '../../../shared/domain/models/ComplementaryCertificationKeys.js';
 import { SessionStatus } from '../../../shared/domain/value-objects/SessionStatus.ts';
 import { SessionForCertificationCenter } from '../../domain/read-models/SessionForCertificationCenter.ts';
 
@@ -31,27 +30,12 @@ export async function get({ id }: { id: number }): Promise<SessionForCertificati
     .orderBy('createdAt', 'asc')
     .limit(1);
 
-  const acquiredCleaOnPublishedSession = knexConn('certification-courses')
+  const acquiredCleaOnPublishedSession = knexConn('certification_results')
     .select(knexConn.raw('1'))
-    .innerJoin(
-      'complementary-certification-courses',
-      'complementary-certification-courses.certificationCourseId',
-      'certification-courses.id',
-    )
-    .innerJoin(
-      'complementary-certifications',
-      'complementary-certifications.id',
-      'complementary-certification-courses.complementaryCertificationId',
-    )
-    .innerJoin(
-      'complementary-certification-course-results',
-      'complementary-certification-course-results.complementaryCertificationCourseId',
-      'complementary-certification-courses.id',
-    )
-    .where('certification-courses.sessionId', knexConn.ref('sessions.id'))
+    .join('user_certification_results', 'user_certification_results.certificationResultId', 'certification_results.id')
+    .where('user_certification_results.sessionId', knexConn.ref('sessions.id'))
     .whereNotNull('sessions.publishedAt')
-    .where('complementary-certification-course-results.acquired', true)
-    .where('complementary-certifications.key', ComplementaryCertificationKeys.CLEA);
+    .where('certification_results.hasAcquiredClea', true);
 
   const sessionRow = await knexConn
     .select({

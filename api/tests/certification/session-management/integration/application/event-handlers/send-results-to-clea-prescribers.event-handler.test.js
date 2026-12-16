@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { SendResultsToCleaPrescribersEventHandler } from '../../../../../../src/certification/session-management/application/send-results-to-clea-prescribers.event-handler.js';
 import { mailService } from '../../../../../../src/certification/session-management/domain/services/mail-service.js';
-import { ComplementaryCertificationKeys } from '../../../../../../src/certification/shared/domain/models/ComplementaryCertificationKeys.js';
+import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 
 describe('Integration | Application | Send results to clea prescribers Event Handler ', function () {
@@ -25,24 +25,7 @@ describe('Integration | Application | Send results to clea prescribers Event Han
         publishedAt,
       });
       await databaseBuilder.factory.buildFinalizedSession({ sessionId: session.id, publishedAt });
-
-      const certificationCourse = databaseBuilder.factory.buildCertificationCourse({ sessionId: session.id });
-      const complementaryCertification = databaseBuilder.factory.buildComplementaryCertification({
-        key: ComplementaryCertificationKeys.CLEA,
-      });
-      const complementaryCertificationCourse = databaseBuilder.factory.buildComplementaryCertificationCourse({
-        certificationCourseId: certificationCourse.id,
-        complementaryCertificationId: complementaryCertification.id,
-        sessionId: session.id,
-      });
-      const complementaryCertificationBadge = databaseBuilder.factory.buildComplementaryCertificationBadge({
-        complementaryCertificationId: complementaryCertification.id,
-      });
-      databaseBuilder.factory.buildComplementaryCertificationCourseResult({
-        complementaryCertificationBadgeId: complementaryCertificationBadge.id,
-        complementaryCertificationCourseId: complementaryCertificationCourse.id,
-        acquired: true,
-      });
+      buildCertificationResult({ sessionId: session.id, framework: Frameworks.CLEA, hasAcquiredClea: true });
 
       await databaseBuilder.commit();
 
@@ -84,24 +67,7 @@ describe('Integration | Application | Send results to clea prescribers Event Han
         publishedAt,
       });
       await databaseBuilder.factory.buildFinalizedSession({ sessionId: session.id, publishedAt });
-
-      const certificationCourse = databaseBuilder.factory.buildCertificationCourse({ sessionId: session.id });
-      const complementaryCertification = databaseBuilder.factory.buildComplementaryCertification({
-        key: ComplementaryCertificationKeys.DROIT,
-      });
-      const complementaryCertificationCourse = databaseBuilder.factory.buildComplementaryCertificationCourse({
-        certificationCourseId: certificationCourse.id,
-        complementaryCertificationId: complementaryCertification.id,
-        sessionId: session.id,
-      });
-      const complementaryCertificationBadge = databaseBuilder.factory.buildComplementaryCertificationBadge({
-        complementaryCertificationId: complementaryCertification.id,
-      });
-      databaseBuilder.factory.buildComplementaryCertificationCourseResult({
-        complementaryCertificationBadgeId: complementaryCertificationBadge.id,
-        complementaryCertificationCourseId: complementaryCertificationCourse.id,
-        acquired: true,
-      });
+      buildCertificationResult({ sessionId: session.id, framework: Frameworks.DROIT, hasAcquiredClea: null });
 
       await databaseBuilder.commit();
 
@@ -125,3 +91,19 @@ describe('Integration | Application | Send results to clea prescribers Event Han
     });
   });
 });
+
+function buildCertificationResult({ sessionId, framework, hasAcquiredClea }) {
+  const userId = databaseBuilder.factory.buildUser().id;
+  const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({ sessionId, userId }).id;
+  const certificationResultId = databaseBuilder.factory.buildCertificationResult({
+    framework,
+    status: 'validated',
+    hasAcquiredClea,
+  }).id;
+  databaseBuilder.factory.buildUserCertificationResult({
+    certificationResultId,
+    userId,
+    sessionId,
+    certificationCourseId,
+  });
+}
