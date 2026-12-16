@@ -111,7 +111,7 @@ describe('Integration | Infrastructure | Jobs | scheduleComputeOrganizationLearn
         });
       });
 
-      it('should paginate according chunk size', async function () {
+      it('should split learners in several jobs according to chunk size', async function () {
         // given
         const scheduleComputeOrganizationLearnersCertificabilityJobHandler =
           new ScheduleComputeOrganizationLearnersCertificabilityJobController();

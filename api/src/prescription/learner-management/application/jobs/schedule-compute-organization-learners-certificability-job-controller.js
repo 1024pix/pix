@@ -4,7 +4,6 @@ import dayjs from 'dayjs';
 import { config } from '../../../../../config/config.js';
 import { JobTeam } from '../../../../shared/application/jobs/job-controller.js';
 import { JobScheduleController } from '../../../../shared/application/jobs/job-schedule-controller.js';
-import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { featureToggles } from '../../../../shared/infrastructure/feature-toggles/index.js';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import * as organizationLearnerRepository from '../../../organization-learner/infrastructure/repositories/organization-learner-repository.js';
@@ -33,67 +32,46 @@ class ScheduleComputeOrganizationLearnersCertificabilityJobController extends Jo
       dependencies.config.features.scheduleComputeOrganizationLearnersCertificability;
 
     const batchMode = await featureToggles.get('scheduleCertificabilityBatchMode');
-    const isolationLevel = 'repeatable read';
 
     const parsedCron = CronExpressionParser.parse(cronConfig, { tz: 'Europe/Paris' });
     const toUserActivityDate = parsedCron.prev().toDate();
     const fromUserActivityDate = dayjs(toUserActivityDate).subtract(1, 'day').toDate();
 
-    return await DomainTransaction.execute(
-      async () => {
-        const count =
-          await dependencies.organizationLearnerRepository.countByOrganizationsWhichNeedToComputeCertificability({
-            fromUserActivityDate,
-            toUserActivityDate,
-          });
+    const organizationLearnerIds =
+      await dependencies.organizationLearnerRepository.findByOrganizationsWhichNeedToComputeCertificability({
+        fromUserActivityDate,
+        toUserActivityDate,
+      });
 
-        const chunkCount = Math.ceil(count / chunkSize);
-        dependencies.logger.info(
-          `ScheduleComputeOrganizationLearnersCertificabilityJobHandler - Total learners to compute : ${count}`,
+    dependencies.logger.info(
+      `ScheduleComputeOrganizationLearnersCertificabilityJobHandler - Total learners to compute : ${organizationLearnerIds.length}`,
+    );
+
+    let totalJobsInserted = 0;
+
+    for (let offset = 0; offset < organizationLearnerIds.length; offset += chunkSize) {
+      const chunkIds = organizationLearnerIds.slice(offset, offset + chunkSize);
+
+      if (!batchMode) {
+        const jobs = chunkIds.map(
+          (organizationLearnerId) => new ComputeCertificabilityJob({ organizationLearnerIds: [organizationLearnerId] }),
         );
-
-        let totalJobsInserted = 0;
-
-        for (let index = 0; index < chunkCount; index++) {
-          const offset = index * chunkSize;
-          dependencies.logger.info(`ScheduleComputeOrganizationLearnersCertificabilityJobHandler - Offset : ${offset}`);
-
-          const organizationLearnerIds =
-            await dependencies.organizationLearnerRepository.findByOrganizationsWhichNeedToComputeCertificability({
-              limit: chunkSize,
-              offset,
-              fromUserActivityDate,
-              toUserActivityDate,
-            });
-
-          dependencies.logger.info(
-            `ScheduleComputeOrganizationLearnersCertificabilityJobHandler - Ids count  : ${organizationLearnerIds.length}`,
-          );
-
-          if (!batchMode) {
-            const jobs = organizationLearnerIds.map(
-              (organizationLearnerId) =>
-                new ComputeCertificabilityJob({ organizationLearnerIds: [organizationLearnerId] }),
-            );
-            await dependencies.computeCertificabilityJobRepository.performManyAsync(jobs);
-            totalJobsInserted += jobs.length;
-          } else {
-            await dependencies.computeCertificabilityJobRepository.performAsync(
-              new ComputeCertificabilityJob({ organizationLearnerIds }),
-            );
-            totalJobsInserted += 1;
-          }
-
-          dependencies.logger.info(
-            `ScheduleComputeOrganizationLearnersCertificabilityJobHandler - Jobs inserted count  : ${totalJobsInserted}`,
-          );
-        }
-
-        dependencies.logger.info(
-          `ScheduleComputeOrganizationLearnersCertificabilityJobHandler - Total jobs inserted count : ${totalJobsInserted}`,
+        await dependencies.computeCertificabilityJobRepository.performManyAsync(jobs);
+        totalJobsInserted += jobs.length;
+      } else {
+        await dependencies.computeCertificabilityJobRepository.performAsync(
+          new ComputeCertificabilityJob({ organizationLearnerIds: chunkIds }),
         );
-      },
-      { isolationLevel },
+        totalJobsInserted += 1;
+      }
+
+      dependencies.logger.info(
+        `ScheduleComputeOrganizationLearnersCertificabilityJobHandler - Offset : ${offset}, ids count : ${chunkIds.length}, jobs inserted count : ${totalJobsInserted}`,
+      );
+    }
+
+    dependencies.logger.info(
+      `ScheduleComputeOrganizationLearnersCertificabilityJobHandler - Total jobs inserted count : ${totalJobsInserted}`,
     );
   }
 }
