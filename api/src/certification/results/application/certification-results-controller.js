@@ -1,5 +1,3 @@
-import dayjs from 'dayjs';
-
 import { NotFoundError } from '../../../shared/domain/errors.js';
 import { getI18nFromRequest } from '../../../shared/infrastructure/i18n/i18n.js';
 import { createZipStream } from '../../../shared/infrastructure/utils/zip/create-zip-stream.ts';
@@ -19,9 +17,7 @@ async function getCleaCertifiedCandidateDataCsv(request, h, dependencies = { get
     cleaCertifiedCandidates: cleaCertifiedCandidateData,
   });
 
-  const dateWithTime = dayjs(session.date + ' ' + session.time)
-    .locale('fr')
-    .format('YYYYMMDD_HHmm');
+  const dateWithTime = `${session.date.replaceAll('-', '')}_${session.time.slice(0, 5).replace(':', '')}`;
   const fileName = `${dateWithTime}_candidats_certifies_clea_${sessionId}.csv`;
 
   return h

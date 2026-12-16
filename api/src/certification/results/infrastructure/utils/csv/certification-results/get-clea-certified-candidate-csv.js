@@ -59,7 +59,7 @@ function _buildFileDataForCleaCandidates(cleaCertifiedCandidates) {
       [_headers.ADDITIONAL_ADDRESS]: null,
       [_headers.CITY]: null,
       [_headers.POSTAL_CODE]: null,
-      [_headers.BIRTHDATE]: _formatDate(candidate.birthdate),
+      [_headers.BIRTHDATE]: formatBirthdate(candidate.birthdate),
       [_headers.FOREIGN_BORN]: _getValueForBoolean(candidate.isBornInAForeignCountry),
       [_headers.GEOGRAPHIC_AREA]: candidate.geographicAreaOfBirthCode,
       [_headers.OUTERMOST_BORN]: _getValueForBoolean(candidate.isBornInFrenchOutermostRegion),
@@ -75,6 +75,11 @@ function _buildFileDataForCleaCandidates(cleaCertifiedCandidates) {
 
 function _formatDate(date) {
   return dayjs(date).format('DD/MM/YYYY');
+}
+
+function formatBirthdate(birthdate) {
+  const [year, month, day] = birthdate.split('-');
+  return `${day}/${month}/${year}`;
 }
 
 function _getGenderCandidate(sex) {
