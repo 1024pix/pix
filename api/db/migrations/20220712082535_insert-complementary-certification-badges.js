@@ -1,7 +1,4 @@
 const TABLE_NAME = 'complementary-certification-badges';
-import lodash from 'lodash';
-
-const { noop } = lodash;
 
 import { badges } from '../constants.js';
 
@@ -137,7 +134,7 @@ const up = async function (knex) {
 };
 
 const down = async function () {
-  noop;
+  // nothing
 };
 
 export { down, up };

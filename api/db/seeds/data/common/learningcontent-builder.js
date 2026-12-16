@@ -96,10 +96,11 @@ function keepingPrototypeAndOneAlternativeBySkillAndLocale() {
     if (challenge.genealogy === 'Prototype 1') return true;
 
     const alternativeKey = `${challenge.skillId}:${challenge.locales[0]}`;
-    if (alternativesCountBySkillAndLocale.get(alternativeKey) ?? 0 >= 1) {
+    const alternativeCount = alternativesCountBySkillAndLocale.get(alternativeKey) ?? 0;
+    if (alternativeCount >= 1) {
       return false;
     }
-    alternativesCountBySkillAndLocale.set(alternativeKey, alternativesCountBySkillAndLocale.get(alternativeKey) + 1);
+    alternativesCountBySkillAndLocale.set(alternativeKey, alternativeCount + 1);
     return true;
   };
 }

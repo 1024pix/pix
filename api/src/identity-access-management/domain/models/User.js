@@ -84,7 +84,7 @@ export class User {
     );
 
     if (!pixAuthenticationMethod) {
-      false;
+      return false;
     }
 
     return new AuthenticationMethod.PixAuthenticationComplement(pixAuthenticationMethod.authenticationComplement)

@@ -216,17 +216,17 @@ export function createParquetArrayBuffer(rangeStart, batchAnswersToBeDeleted, as
 }
 
 function _createArrayBufferFromAnswers(answersToBeDeleted) {
-  const ids = new Array(answersToBeDeleted.length);
-  const values = new Array(answersToBeDeleted.length);
-  const results = new Array(answersToBeDeleted.length);
-  const assessmentIds = new Array(answersToBeDeleted.length);
-  const challengeIds = new Array(answersToBeDeleted.length);
-  const createdAts = new Array(answersToBeDeleted.length);
-  const updatedAts = new Array(answersToBeDeleted.length);
-  const timeouts = new Array(answersToBeDeleted.length);
-  const resultsDetails = new Array(answersToBeDeleted.length);
-  const timeSpents = new Array(answersToBeDeleted.length);
-  const areFocusedOut = new Array(answersToBeDeleted.length);
+  const ids = Array.from({ length: answersToBeDeleted.length });
+  const values = Array.from({ length: answersToBeDeleted.length });
+  const results = Array.from({ length: answersToBeDeleted.length });
+  const assessmentIds = Array.from({ length: answersToBeDeleted.length });
+  const challengeIds = Array.from({ length: answersToBeDeleted.length });
+  const createdAts = Array.from({ length: answersToBeDeleted.length });
+  const updatedAts = Array.from({ length: answersToBeDeleted.length });
+  const timeouts = Array.from({ length: answersToBeDeleted.length });
+  const resultsDetails = Array.from({ length: answersToBeDeleted.length });
+  const timeSpents = Array.from({ length: answersToBeDeleted.length });
+  const areFocusedOut = Array.from({ length: answersToBeDeleted.length });
 
   for (let i = 0; i < answersToBeDeleted.length; i++) {
     const answer = answersToBeDeleted[i];
@@ -304,7 +304,7 @@ function _createArrayBufferFromAnswers(answersToBeDeleted) {
       },
       {
         name: 'extractedAt',
-        data: new Array(answersToBeDeleted.length).fill(new Date().toISOString().slice(0, 10)),
+        data: Array.from({ length: answersToBeDeleted.length }).fill(new Date().toISOString().slice(0, 10)),
         type: 'STRING',
       },
     ],

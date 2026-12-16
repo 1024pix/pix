@@ -363,7 +363,7 @@ King;Kong;ñ
         // when
         const thrown = await catchErr(async () => {
           for await (const line of parser.parseStream({ readableStream, encoding: 'utf8' })) {
-            throw new Error(`consumer failed on ${line.nom}`);
+            if (line) throw new Error(`consumer failed on ${line.nom}`);
           }
         })();
 

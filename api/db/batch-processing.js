@@ -1,8 +1,8 @@
 const BATCH_SIZE = 10;
 import { logger } from '../src/shared/infrastructure/utils/logger.js';
 
-function batch(knex, elementsToUpdate, treatment) {
-  function _innerTreatment(knex, remainingElementsToUpdate, countOfBatches, batchesDone) {
+function batch(elementsToUpdate, treatment) {
+  function _innerTreatment(remainingElementsToUpdate, countOfBatches, batchesDone) {
     if (remainingElementsToUpdate.length <= 0) {
       return Promise.resolve();
     }
@@ -24,12 +24,12 @@ function batch(knex, elementsToUpdate, treatment) {
           }%)`,
         );
       })
-      .then(() => _innerTreatment(knex, remainingElementsToUpdate, countOfBatches, batchesDone + 1));
+      .then(() => _innerTreatment(remainingElementsToUpdate, countOfBatches, batchesDone + 1));
   }
 
   const numberOfTotalBatches = Math.ceil(elementsToUpdate.length / BATCH_SIZE);
 
-  return Promise.resolve().then(() => _innerTreatment(knex, elementsToUpdate, numberOfTotalBatches, 0));
+  return Promise.resolve().then(() => _innerTreatment(elementsToUpdate, numberOfTotalBatches, 0));
 }
 
 export { batch };
