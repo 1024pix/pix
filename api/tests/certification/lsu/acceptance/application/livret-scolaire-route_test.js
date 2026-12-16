@@ -1,14 +1,6 @@
 import { expect } from 'chai';
 
-import { Assessment } from '../../../../../src/shared/domain/models/Assessment.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
-import {
-  buildOrganization,
-  buildOrganizationLearner,
-  buildUser,
-  buildValidatedPublishedCertificationData,
-  mockLearningContentCompetences,
-} from '../../../../tooling/domain-builder/factory/build-certifications-results-for-livret-scolaire.js';
 import { getMaddoServer } from '../../../../tooling/server/shared-server.js';
 import {
   generateAuthenticatedUserRequestHeaders,
@@ -22,7 +14,6 @@ describe('Certification | LSU | Acceptance | Application | Livret Scolaire', fun
     let organizationId;
     const pixScore = 400;
     const uai = '789567AA';
-    let type;
     const verificationCode = 'P-123498NN';
     const OSMOSE_CLIENT_ID = 'test-apimOsmoseClientId';
     const OSMOSE_SCOPE = 'organizations-certifications-result';
@@ -194,9 +185,8 @@ describe('Certification | LSU | Acceptance | Application | Livret Scolaire', fun
     ];
 
     beforeEach(async function () {
-      type = Assessment.types.CERTIFICATION;
-      organizationId = buildOrganization(uai).id;
-      mockLearningContentCompetences();
+      organizationId = databaseBuilder.factory.buildOrganization({ externalId: uai }).id;
+      buildPixLearningContent();
       await databaseBuilder.commit();
     });
 
@@ -204,24 +194,22 @@ describe('Certification | LSU | Acceptance | Application | Livret Scolaire', fun
       it('should return 200 HTTP status code with the certifications results and referential of competences', async function () {
         // given
         server = await getMaddoServer();
-        const user = buildUser();
-        const organizationLearner = buildOrganizationLearner({ userId: user.id, organizationId });
-        const { session, certificationCourse } = buildValidatedPublishedCertificationData({
-          user,
-          organizationLearner,
+        const userId = databaseBuilder.factory.buildUser().id;
+        databaseBuilder.factory.buildOrganizationLearner({ userId, organizationId });
+        const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({ userId }).id;
+        const certificationResult = databaseBuilder.factory.buildCertificationResult({
+          status: 'validated',
           verificationCode,
-          type,
           pixScore,
           competenceMarks: [
-            {
-              code: '5.2',
-              level: 4,
-            },
-            {
-              code: '1.1',
-              level: 6,
-            },
+            { competenceId: 'rec54', level: 4 },
+            { competenceId: 'rec55', level: 6 },
           ],
+        });
+        databaseBuilder.factory.buildUserCertificationResult({
+          certificationResultId: certificationResult.id,
+          userId,
+          certificationCourseId,
         });
         await databaseBuilder.commit();
 
@@ -246,22 +234,22 @@ describe('Certification | LSU | Acceptance | Application | Livret Scolaire', fun
             attributes: {
               certifications: [
                 {
-                  id: certificationCourse.id,
-                  firstName: organizationLearner.firstName,
-                  middleName: organizationLearner.middleName,
-                  thirdName: organizationLearner.thirdName,
-                  lastName: organizationLearner.lastName,
-                  nationalStudentId: organizationLearner.nationalStudentId,
-                  birthdate: organizationLearner.birthdate,
-                  date: certificationCourse.createdAt,
-                  verificationCode: certificationCourse.verificationCode,
-                  deliveredAt: session.publishedAt,
-                  certificationCenter: session.certificationCenter,
+                  id: certificationCourseId,
+                  firstName: certificationResult.firstName,
+                  middleName: certificationResult.middleName,
+                  thirdName: certificationResult.thirdName,
+                  lastName: certificationResult.lastName,
+                  nationalStudentId: certificationResult.nationalStudentId,
+                  birthdate: certificationResult.birthdate,
+                  date: certificationResult.startedAt,
+                  verificationCode,
+                  deliveredAt: certificationResult.deliveredAt,
+                  certificationCenter: certificationResult.certificationCenter,
                   status: 'validated',
                   pixScore,
                   competenceResults: [
                     { competenceId: '1.1', level: 6 },
-                    { competenceId: '5.2', level: 4 },
+                    { competenceId: '3.2', level: 4 },
                   ],
                 },
               ],
@@ -336,3 +324,43 @@ describe('Certification | LSU | Acceptance | Application | Livret Scolaire', fun
     });
   });
 });
+
+function buildPixLearningContent() {
+  const competences = [
+    { id: 'rec55', areaId: 'rec97', index: '1.1', name: 'Mener une recherche et une veille d’information' },
+    { id: 'rec56', areaId: 'rec97', index: '1.2', name: 'Gérer des données' },
+    { id: 'rec50', areaId: 'rec99', index: '2.1', name: 'Interagir' },
+    { id: 'rec51', areaId: 'rec99', index: '2.2', name: 'Partager et publier' },
+    { id: 'rec52', areaId: 'rec99', index: '2.3', name: 'Collaborer' },
+    { id: 'rec53', areaId: 'rec98', index: '3.1', name: 'Développer des documents textuels' },
+    { id: 'rec54', areaId: 'rec98', index: '3.2', name: 'Développer des documents multimedia' },
+  ];
+
+  databaseBuilder.factory.learningContent.build({
+    frameworks: [{ id: 'frameworkPix', name: 'Pix' }],
+    areas: [
+      { id: 'rec97', code: '1', title_i18n: { fr: 'Information et données' }, frameworkId: 'frameworkPix' },
+      { id: 'rec99', code: '2', title_i18n: { fr: 'Communication et collaboration' }, frameworkId: 'frameworkPix' },
+      { id: 'rec98', code: '3', title_i18n: { fr: 'Création de contenu' }, frameworkId: 'frameworkPix' },
+    ],
+    competences: competences.map(({ id, areaId, index, name }) => ({
+      id,
+      areaId,
+      index,
+      name_i18n: { fr: name },
+      origin: 'Pix',
+    })),
+    thematics: competences.map(({ id }) => ({
+      id: `thematic_${id}`,
+      competenceId: id,
+      index: 1,
+      name_i18n: { fr: `thematic_${id}` },
+    })),
+    tubes: competences.map(({ id }) => ({
+      id: `tube_${id}`,
+      thematicId: `thematic_${id}`,
+      competenceId: id,
+      name: `@tube_${id}`,
+    })),
+  });
+}

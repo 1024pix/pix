@@ -18,7 +18,13 @@ const attributes = [
   'certificationCenter',
 ];
 
-export function serialize(certificate) {
+export function serialize({ certifications, competences }) {
+  const referential = competences.map((competence) => ({
+    id: competence.code,
+    name: competence.name,
+    area: { id: competence.area.code, name: competence.area.name },
+  }));
+
   return new Serializer('certificationsResults', {
     attributes: ['certifications', 'competences'],
     certifications: {
@@ -35,5 +41,5 @@ export function serialize(certificate) {
         attributes: ['name'],
       },
     },
-  }).serialize(certificate);
+  }).serialize({ certifications, competences: referential });
 }
