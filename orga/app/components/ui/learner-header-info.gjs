@@ -1,9 +1,11 @@
+import { get } from '@ember/helper';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { t } from 'ember-intl';
 import { gt } from 'ember-truth-helpers';
 
 import { CONNECTION_TYPES } from '../../constants/connection-types';
+import EmptyConnectionMethodTooltip from '../ui/empty-connection-method-tooltip';
 import Date from './date';
 import Information from './information';
 import InformationWrapper from './information-wrapper';
@@ -17,6 +19,10 @@ export default class LearnerHeaderInfo extends Component {
       return this.args.authenticationMethods.map((element) => this.intl.t(CONNECTION_TYPES[element])).join(', ');
     }
     return null;
+  }
+
+  get hasNoneAsConnectionMethod() {
+    return this.args.authenticationMethods[0] === 'none';
   }
 
   <template>
@@ -51,7 +57,12 @@ export default class LearnerHeaderInfo extends Component {
             {{t "pages.sco-organization-participants.table.column.login-method"}}
           </:title>
           <:content>
-            {{this.connectionMethods}}
+            {{#if this.hasNoneAsConnectionMethod}}
+              {{t (get CONNECTION_TYPES "none")}}
+              <EmptyConnectionMethodTooltip @id={{@student.id}} />
+            {{else}}
+              {{this.connectionMethods}}
+            {{/if}}
           </:content>
         </Information>
       {{/if}}
