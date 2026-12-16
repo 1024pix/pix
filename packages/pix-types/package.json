@@ -1,6 +1,6 @@
 {
   "name": "@1024pix/pix-types",
-  "version": "0.64.0",
+  "version": "0.65.0",
   "description": "Types partagés entre les applications",
   "private": true,
   "type": "module",

@@ -1,5 +1,43 @@
 # Pix Changelog
 
+# [5.566.0](https://github.com/1024pix/pix/compare/v5.565.0...v5.566.0) (2026-12-16)
+
+### :rocket: Amélioration
+
+- [#19412](https://github.com/1024pix/pix/pull/19412) Afficher l'historique d'achat des places sous le tableau des crédits (PIX-25444)
+- [#19398](https://github.com/1024pix/pix/pull/19398) Consommer un crédit lors d'une participation à un parcours combiné (PIX-24832)
+- [#19394](https://github.com/1024pix/pix/pull/19394) Permettre d'activer la fonctionnalité "Gestions des crédits" (Pix-25309)
+
+### :bug: Correction
+
+- [#19424](https://github.com/1024pix/pix/pull/19424) Permettre l'utilisation d'une calibration TO_VALIDATE à l'étape calibration pour les référentiels Pix+ (PIX-25590)
+- [#19417](https://github.com/1024pix/pix/pull/19417) Respecter la taille de police définie dans le modèle des attestations PDF.
+
+### :building_construction: Tech
+
+- [#19418](https://github.com/1024pix/pix/pull/19418) Ajout de deux indexes sur la table de certification_results
+- [#19435](https://github.com/1024pix/pix/pull/19435) Corrige le nom du canal Slack recevant les rapports de recette Certif.
+- [#19410](https://github.com/1024pix/pix/pull/19410) Envoie le rapport de tests e2e certif vers Slack.
+- [#19360](https://github.com/1024pix/pix/pull/19360) Remplir les diagnosis des neutralFeedback du seed bac-a-sable
+- [#19415](https://github.com/1024pix/pix/pull/19415) Supprimer la colonne email de la table certification-candidates (PIX-25580)
+- [#19436](https://github.com/1024pix/pix/pull/19436) Utiliser tout le temps la nouvelle table de résultats pour afficher les détails de certificats (privé et partagé), toutes versions (PIX-25584)
+- [#19413](https://github.com/1024pix/pix/pull/19413) Utiliser uniquement les nouvelles tables pour l'affichage de la liste des certificats sur PixApp, quelle que soit la version (PIX-25566)
+
+### :arrow_up: Montée de version
+
+- [#19425](https://github.com/1024pix/pix/pull/19425) Update 1024pix/check-dependency-track-action action to v1.4.0 (.github/workflows)
+- [#19430](https://github.com/1024pix/pix/pull/19430) Update aws-sdk-js-v3 monorepo to v3.1187.0 (api)
+- [#19427](https://github.com/1024pix/pix/pull/19427) Update babel monorepo to v7.29.18 (orga,mon-pix,junior,certif,admin)
+- [#19428](https://github.com/1024pix/pix/pull/19428) Update dependency dependency-cruiser to v18.9.1 (api)
+- [#19434](https://github.com/1024pix/pix/pull/19434) Update dependency ember-qunit to v9.3.0 (orga,mon-pix,junior,certif,admin)
+- [#19419](https://github.com/1024pix/pix/pull/19419) Update dependency eslint-config-prettier to v10.2.0 (orga,mon-pix,junior,certif,audit-logger,admin)
+- [#19385](https://github.com/1024pix/pix/pull/19385) Update dependency hyparquet-writer to v0.18.6 (api)
+- [#19420](https://github.com/1024pix/pix/pull/19420) Update dependency jose to v6.3.1 (api)
+- [#19431](https://github.com/1024pix/pix/pull/19431) Update dependency knip to v6.54.0 (api)
+- [#19429](https://github.com/1024pix/pix/pull/19429) Update dependency nodemailer to v10.6.5 (api)
+- [#19432](https://github.com/1024pix/pix/pull/19432) Update dependency sass to v1.109.0 (mon-pix,junior,certif,admin)
+- [#19433](https://github.com/1024pix/pix/pull/19433) Update dependency sass-embedded to v1.109.0 (orga,mon-pix,junior,certif,admin)
+
 # [5.565.0](https://github.com/1024pix/pix/compare/v5.564.0...v5.565.0) (2026-12-15)
 
 ### :rocket: Amélioration
