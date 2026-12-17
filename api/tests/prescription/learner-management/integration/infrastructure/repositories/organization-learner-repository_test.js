@@ -1,7 +1,6 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { OrganizationLearnerCertificabilityNotUpdatedError } from '../../../../../../src/prescription/learner-management/domain/errors.js';
 import { CommonOrganizationLearner } from '../../../../../../src/prescription/learner-management/domain/models/CommonOrganizationLearner.js';
 import { OrganizationLearner } from '../../../../../../src/prescription/learner-management/domain/models/OrganizationLearner.js';
 import { OrganizationLearnerForAdmin } from '../../../../../../src/prescription/learner-management/domain/read-models/OrganizationLearnerForAdmin.js';
@@ -23,7 +22,6 @@ import {
   reconcileUserToOrganizationLearner,
   saveCommonOrganizationLearners,
   update,
-  updateCertificability,
   updateCertificabilityInBatch,
   updateInBatchByIds,
 } from '../../../../../../src/prescription/learner-management/infrastructure/repositories/organization-learner-repository.js';
@@ -1733,43 +1731,6 @@ describe('Integration | Repository | Organization Learner Management | Organizat
 
       // then
       expect(result).to.be.instanceOf(NotFoundError);
-    });
-  });
-
-  describe('#updateCertificability', function () {
-    it('should update isCertifiable and certifiableAt', async function () {
-      // given
-      const organizationLearner = new OrganizationLearner(
-        databaseBuilder.factory.buildOrganizationLearner({ isCertifiable: null, certifiableAt: null }),
-      );
-      await databaseBuilder.commit();
-
-      // when
-      organizationLearner.isCertifiable = true;
-      organizationLearner.certifiableAt = new Date('2023-01-01');
-      await updateCertificability(organizationLearner);
-
-      // then
-      const { isCertifiable, certifiableAt } = await knex('organization-learners')
-        .where({ id: organizationLearner.id })
-        .first();
-      expect(isCertifiable).to.be.true;
-      expect(new Date(certifiableAt)).to.deep.equal(organizationLearner.certifiableAt);
-    });
-
-    it('should throw an error if it does not update anything', async function () {
-      // given
-      const notExistingOrganizationLearner = new OrganizationLearner({ id: 1 });
-      await databaseBuilder.commit();
-
-      // when
-      notExistingOrganizationLearner.isCertifiable = true;
-      notExistingOrganizationLearner.certifiableAt = new Date('2023-01-01');
-
-      const error = await catchErr(updateCertificability)(notExistingOrganizationLearner);
-
-      // then
-      expect(error).to.be.instanceof(OrganizationLearnerCertificabilityNotUpdatedError);
     });
   });
 

@@ -7,7 +7,6 @@ import {
   UserCouldNotBeReconciledError,
 } from '../../../../shared/domain/errors.js';
 import { batchUpdate } from '../../../../shared/infrastructure/utils/knex-utils.js';
-import { OrganizationLearnerCertificabilityNotUpdatedError } from '../../domain/errors.js';
 import { CommonOrganizationLearner } from '../../domain/models/CommonOrganizationLearner.js';
 import { OrganizationLearner } from '../../domain/models/OrganizationLearner.js';
 import { OrganizationLearnerForAdmin } from '../../domain/read-models/OrganizationLearnerForAdmin.js';
@@ -231,20 +230,6 @@ const reconcileUserToOrganizationLearner = async function ({ userId, organizatio
   }
 };
 
-async function updateCertificability(organizationLearner) {
-  const knexConn = DomainTransaction.getConnection();
-  const result = await knexConn('organization-learners').where({ id: organizationLearner.id }).update({
-    isCertifiable: organizationLearner.isCertifiable,
-    certifiableAt: organizationLearner.certifiableAt,
-    updatedAt: knexConn.fn.now(),
-  });
-  if (result === 0) {
-    throw new OrganizationLearnerCertificabilityNotUpdatedError(
-      `Could not update certificability for OrganizationLearner with ID ${organizationLearner.id}.`,
-    );
-  }
-}
-
 /**
  * Updates the certificability of several learners in one query.
  *
@@ -362,7 +347,6 @@ export {
   reconcileUserToOrganizationLearner,
   saveCommonOrganizationLearners,
   update,
-  updateCertificability,
   updateCertificabilityInBatch,
   updateInBatchByIds,
 };

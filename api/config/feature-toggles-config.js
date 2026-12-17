@@ -160,6 +160,12 @@ export default {
     devDefaultValues: { test: true, reviewApp: true, development: true },
     tags: ['team-certification', 'backend', 'pix-api'],
   },
+  computeCertificabilityBatchSize: {
+    type: 'number',
+    description: 'Number of learners whose certificability is computed at once by ComputeCertificabilityJob',
+    defaultValue: 100,
+    tags: ['team-prescription', 'backend', 'pix-api'],
+  },
   isCandidateEditionEnabled: {
     type: 'boolean',
     description: 'Enable the new page for edit a candidate in a session',
