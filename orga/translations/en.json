@@ -120,12 +120,10 @@
     "place-info": {
       "with-account": {
         "heading": "'<strong>'The participant has a Pix account:'</strong>'",
-        "message-description": "You can free up seats by deleting participants from the Participants tab.",
         "message-main": "1 participant with at least one participation in a campaign = 1 seat occupied."
       },
       "without-account": {
         "heading": "'<strong>'The participant does not have a Pix account'</strong>' (no-account campaign):",
-        "message-description": "You can free up these seats by deleting participations in the relevant no-account campaign or by deleting the campaign.",
         "message-main": "1 participation without account = 1 seat occupied."
       }
     },
