@@ -1,3 +1,5 @@
+@use 'pix-design-tokens/shadows';
+
 .feedback {
   --modulix-glossary-term-background-color: var(--pix-neutral-0);
 
@@ -21,13 +23,15 @@
   }
 
   &--success {
-    --modulix-feedback-background-color: var(--pix-success-100);
-    --modulix-feedback-state-color: var(--pix-success-900);
+    --modulix-feedback-background-color: var(--pix-success-50);
+    --modulix-feedback-state-color: var(--pix-success-700);
+    --modulix-feedback-text-color: var(--pix-success-900);
   }
 
   &--error {
-    --modulix-feedback-background-color: var(--pix-warning-100);
-    --modulix-feedback-state-color: var(--pix-warning-900);
+    --modulix-feedback-background-color: var(--pix-warning-50);
+    --modulix-feedback-state-color: var(--pix-warning-700);
+    --modulix-feedback-text-color: var(--pix-warning-900);
     --modulix-feedback-retry-content-color: var(--pix-warning-900);
     --modulix-feedback-retry-background-color: var(--pix-warning-300-inline);
     --modulix-feedback-hover-retry-background-color: var(--pix-warning-500-inline);
@@ -35,8 +39,9 @@
   }
 
   &--info {
-    --modulix-feedback-background-color: var(--pix-info-100);
-    --modulix-feedback-state-color: var(--pix-info-700);
+    --modulix-feedback-background-color: var(--pix-info-50);
+    --modulix-feedback-state-color: var(--pix-info-500);
+    --modulix-feedback-text-color: var(--pix-info-900);
     --modulix-feedback-retry-content-color: var(--pix-info-900);
     --modulix-feedback-retry-background-color: var(--pix-info-300-inline);
     --modulix-feedback-hover-retry-background-color: var(--pix-info-500-inline);
@@ -45,11 +50,16 @@
 
   &__content {
     position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--pix-spacing-2x);
     height: 100%;
-    padding: var(--pix-spacing-4x) var(--pix-spacing-6x);
-    color: var(--modulix-feedback-state-color);
+    padding: var(--pix-spacing-3x) var(--pix-spacing-4x);
+    color: var(--modulix-feedback-text-color);
     background-color: var(--modulix-feedback-background-color);
     border-radius: var(--pix-spacing-4x);
+
+    @extend %pix-shadow-neutral;
 
     &--with-retry-button {
       border-bottom-right-radius: 0;
@@ -86,6 +96,9 @@
 
 .feedback-content {
   &__state {
+    display: flex;
+    gap: var(--pix-spacing-2x);
+    color: var(--modulix-feedback-state-color);
     font-weight: var(--pix-font-bold);
   }
 }
