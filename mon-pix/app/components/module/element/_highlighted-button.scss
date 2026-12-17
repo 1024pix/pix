@@ -54,9 +54,9 @@
   display: inline;
   padding: var(--pix-spacing-1x);
   color: var(--modulix-glossary-term-color, inherit);
-  font-weight: bold;
-  background-color: var(--modulix-glossary-term-background-color, rgb(var(--pix-tertiary-100-inline), 70%));
-  border: none;
+  font-weight: inherit;
+  background-color: transparent;
+  border: 2px dashed var(--modulix-glossary-term-border-color, var(--pix-info-300));
   border-radius: var(--pix-spacing-1x);
   cursor: pointer;
 
