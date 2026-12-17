@@ -59,6 +59,10 @@ describe('Integration | Identity Access Management | Application | anonymize-use
       databaseBuilder.factory.buildAuthenticationMethod.withGarAsIdentityProvider({ userId: user.id });
 
       await databaseBuilder.commit();
+      // TODO: updating to remove when the users.lastTermsOfServiceValidatedAt DB column is dropped.
+      await knex('users')
+        .where({ id: user.id })
+        .update({ lastTermsOfServiceValidatedAt: new Date('2023-05-02T00:00:00Z') });
 
       // when
       const handler = new AnonymizeUserEventHandler();
@@ -77,6 +81,8 @@ describe('Integration | Identity Access Management | Application | anonymize-use
       expect(anonymizedUser.username).to.be.null;
       expect(anonymizedUser.hasBeenAnonymised).to.be.true;
       expect(anonymizedUser.hasBeenAnonymisedBy).to.equal(pixAgentWithAdminRole.id);
+      // TODO: remove when the users.lastTermsOfServiceValidatedAt DB column is dropped.
+      expect(anonymizedUser.lastTermsOfServiceValidatedAt).to.be.null;
 
       const resetPasswordDemands = await knex('reset-password-demands').where({
         email: 'user@example.net',

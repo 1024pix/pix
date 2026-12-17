@@ -9,25 +9,19 @@ const { PIX_APP } = LegalDocumentService.VALUES;
 const { TOS } = LegalDocumentType.VALUES;
 
 describe('Integration | Identity Access Management | Domain | UseCase | accept-pix-app-terms-of-service', function () {
-  it('accepts Pix App terms of service and writes information at 2 places, legacy and new', async function () {
+  it('accepts Pix App terms of service', async function () {
     // given
     const legalDocumentVersionId = databaseBuilder.factory.buildLegalDocumentVersion({
       service: PIX_APP,
       type: TOS,
     }).id;
-    const userId = databaseBuilder.factory.buildUser({ mustValidateTermsOfService: true }).id;
+    const userId = databaseBuilder.factory.buildUser().id;
     await databaseBuilder.commit();
 
     // when
     await usecases.acceptPixAppTermsOfService({ userId });
 
     // then
-
-    // Legacy information writing
-    const user = await knex('users').select().where({ id: userId }).first();
-    expect(user.mustValidateTermsOfService).to.be.false;
-
-    // New information writing
     const legalDocumentVersionUserAcceptance = await knex('legal-document-version-user-acceptances')
       .select()
       .where({ legalDocumentVersionId, userId })

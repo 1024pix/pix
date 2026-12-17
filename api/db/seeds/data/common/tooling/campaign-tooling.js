@@ -13,6 +13,7 @@ import { getPlacementProfile } from '../../../../../src/shared/domain/services/p
 import { FEATURE_CAMPAIGN_EXTERNAL_ID, FEATURE_CAMPAIGN_RECOMMENDATION_ENGINE_ID } from '../constants.js';
 import * as generic from './generic.js';
 import * as learningContent from './learning-content.js';
+import { acceptPixAppTermsOfService } from './legal-documents.js';
 import * as profileTooling from './profile-tooling.js';
 
 export { createAssessmentCampaign, createProfilesCollectionCampaign };
@@ -596,12 +597,12 @@ async function _createOrRetrieveUsersAndLearners(databaseBuilder, organizationId
       firstName: `first-name${emailIndex}`,
       lastName: `last-name${emailIndex}`,
       email: `learneremail${organizationId}_${emailIndex}@example.net`,
-      cgu: true,
-      lastTermsOfServiceValidatedAt: new Date(),
-      mustValidateTermsOfService: false,
       hasSeenAssessmentInstructions: true,
       shouldChangePassword: false,
     }).id;
+    if (!(result.type === 'SCO' && result.isManagingStudents)) {
+      acceptPixAppTermsOfService(databaseBuilder, userId);
+    }
     const organizationLearnerId = databaseBuilder.factory.buildOrganizationLearner({
       firstName: `first-name${emailIndex}`,
       lastName: `last-name${emailIndex}`,

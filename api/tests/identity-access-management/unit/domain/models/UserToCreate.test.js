@@ -53,11 +53,8 @@ describe('Unit | Identity Access Management | Domain | Model | UserToCreate', fu
         firstName: '',
         lastName: '',
         email: null,
-        cgu: false,
         hasSeenAssessmentInstructions: false,
         username: null,
-        mustValidateTermsOfService: false,
-        lastTermsOfServiceValidatedAt: null,
         lastDataProtectionPolicySeenAt: null,
         lang: 'fr',
         locale: undefined,
@@ -93,11 +90,9 @@ describe('Unit | Identity Access Management | Domain | Model | UserToCreate', fu
       sinon.useFakeTimers({ now, toFake: ['Date'] });
 
       // when
-      const user = UserToCreate.createWithTermsOfServiceAccepted({ email: '  anneMAIL@example.net ' });
+      const user = UserToCreate.createWithLastDataProtectionPolicySeen({ email: '  anneMAIL@example.net ' });
 
       // then
-      expect(user.cgu).to.equal(true);
-      expect(user.lastTermsOfServiceValidatedAt).to.deep.equal(now);
       expect(user.lastDataProtectionPolicySeenAt).to.deep.equal(now);
       expect(user.updatedAt).to.deep.equal(now);
       expect(user.createdAt).to.deep.equal(now);

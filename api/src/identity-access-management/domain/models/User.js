@@ -15,21 +15,17 @@ const { toLower } = lodash;
 export class User {
   constructor({
     id,
-    cgu,
     createdAt,
     email,
     emailConfirmedAt,
     username,
     firstName,
     lastName,
-    hasAcceptedLegalDocuments,
-    lastTermsOfServiceValidatedAt,
     pixCertifTermsOfServiceAccepted,
     lastPixCertifTermsOfServiceValidatedAt,
     lastDataProtectionPolicySeenAt,
     hasSeenAssessmentInstructions,
     hasSeenNewDashboardInfo,
-    mustValidateTermsOfService,
     lang,
     locale,
     isAnonymous,
@@ -46,13 +42,9 @@ export class User {
     this.email = email && toLower(email);
     this.emailConfirmedAt = emailConfirmedAt;
     this.emailConfirmed = !!emailConfirmedAt && dayjs(emailConfirmedAt).isValid();
-    this.cgu = cgu;
     this.createdAt = createdAt;
-    this.hasAcceptedLegalDocuments = hasAcceptedLegalDocuments;
-    this.lastTermsOfServiceValidatedAt = lastTermsOfServiceValidatedAt;
     this.lastPixCertifTermsOfServiceValidatedAt = lastPixCertifTermsOfServiceValidatedAt;
     this.lastDataProtectionPolicySeenAt = lastDataProtectionPolicySeenAt;
-    this.mustValidateTermsOfService = mustValidateTermsOfService;
     this.pixCertifTermsOfServiceAccepted = pixCertifTermsOfServiceAccepted;
     this.hasSeenAssessmentInstructions = hasSeenAssessmentInstructions;
     this.hasSeenNewDashboardInfo = hasSeenNewDashboardInfo;
@@ -132,7 +124,6 @@ export class User {
       username: null,
       hasBeenAnonymised: true,
       hasBeenAnonymisedBy: anonymizedByUserId,
-      lastTermsOfServiceValidatedAt: null,
       lastPixCertifTermsOfServiceValidatedAt: null,
       lastDataProtectionPolicySeenAt: null,
     });
@@ -144,9 +135,7 @@ export class User {
       ...this,
       ...userAttributes,
       isAnonymous: false,
-      lastTermsOfServiceValidatedAt: date,
       lastDataProtectionPolicySeenAt: date,
-      mustValidateTermsOfService: false,
     });
   }
 
@@ -160,11 +149,8 @@ export class User {
       username: this.username,
       email: this.email,
       emailConfirmedAt: this.emailConfirmedAt,
-      cgu: this.cgu,
-      lastTermsOfServiceValidatedAt: this.lastTermsOfServiceValidatedAt,
       lastPixCertifTermsOfServiceValidatedAt: this.lastPixCertifTermsOfServiceValidatedAt,
       lastDataProtectionPolicySeenAt: this.lastDataProtectionPolicySeenAt,
-      mustValidateTermsOfService: this.mustValidateTermsOfService,
       pixCertifTermsOfServiceAccepted: this.pixCertifTermsOfServiceAccepted,
       hasSeenAssessmentInstructions: this.hasSeenAssessmentInstructions,
       hasSeenNewDashboardInfo: this.hasSeenNewDashboardInfo,

@@ -13,6 +13,7 @@ import {
   PIX_ORGA_MEMBER_DATA,
 } from './db-data.js';
 import {
+  acceptLastPixAppTosInDB,
   createCertificationCenterInDB,
   createCertificationCenterMembershipInDB,
   createOrganizationLearnerInDB,
@@ -45,9 +46,8 @@ export async function buildFreshPixAppUser(
       lastName,
       email,
       rawPassword,
-      cgu: true,
+      pixAppTosAccepted: !mustRevalidateCgu,
       pixCertifTermsOfServiceAccepted: false,
-      mustValidateTermsOfService: mustRevalidateCgu,
       id: undefined,
     },
     knex,
@@ -101,21 +101,17 @@ export async function buildExistingOrganizationLearner({
   rawPassword: string;
   organizationId: number;
 }) {
-  const { id: legalDocumentVersionId } = await knex('legal-document-versions').where({ service: 'pix-app' }).first();
   const userId = await createUserInDB(
     {
       firstName,
       lastName,
       email,
       rawPassword,
-      cgu: true,
+      pixAppTosAccepted: true,
       pixCertifTermsOfServiceAccepted: false,
-      mustValidateTermsOfService: false,
     },
     knex,
   );
-
-  await createLegalDocumentVersionAcceptanceInDB(legalDocumentVersionId, userId);
 
   const organizationLearnerId = await createOrganizationLearnerInDB(
     {
@@ -143,9 +139,8 @@ export async function buildFreshPixCertifUser(firstName: string, lastName: strin
       lastName,
       email,
       rawPassword,
-      cgu: false,
+      pixAppTosAccepted: false,
       pixCertifTermsOfServiceAccepted: false,
-      mustValidateTermsOfService: false,
       id: undefined,
     },
     knex,
@@ -168,9 +163,8 @@ export async function buildFreshPixOrgaUser(
       lastName,
       email,
       rawPassword,
-      cgu: false,
+      pixAppTosAccepted: false,
       pixCertifTermsOfServiceAccepted: false,
-      mustValidateTermsOfService: false,
       id: undefined,
     },
     knex,
@@ -202,9 +196,8 @@ export async function buildFreshPixOrgaUserWithGenericImport(
       lastName,
       email,
       rawPassword,
-      cgu: true,
+      pixAppTosAccepted: true,
       pixCertifTermsOfServiceAccepted: false,
-      mustValidateTermsOfService: false,
       id: undefined,
     },
     knex,
@@ -319,9 +312,8 @@ async function buildAuthenticatedUsers() {
       lastName: PIX_APP_USER_DATA.lastName,
       email: PIX_APP_USER_DATA.email,
       rawPassword: PIX_APP_USER_DATA.rawPassword,
-      cgu: true,
+      pixAppTosAccepted: true,
       pixCertifTermsOfServiceAccepted: true,
-      mustValidateTermsOfService: false,
       id: PIX_APP_USER_DATA.id,
     },
     knex,
@@ -337,9 +329,8 @@ async function buildAuthenticatedUsers() {
         lastName: data.lastName,
         email: data.email,
         rawPassword: data.rawPassword,
-        cgu: true,
+        pixAppTosAccepted: true,
         pixCertifTermsOfServiceAccepted: true,
-        mustValidateTermsOfService: false,
         id: data.id,
       },
       knex,
@@ -360,9 +351,8 @@ async function buildAuthenticatedUsers() {
       lastName: PIX_ADMIN_SUPPORT_DATA.lastName,
       email: PIX_ADMIN_SUPPORT_DATA.email,
       rawPassword: PIX_ADMIN_SUPPORT_DATA.rawPassword,
-      cgu: true,
+      pixAppTosAccepted: true,
       pixCertifTermsOfServiceAccepted: true,
-      mustValidateTermsOfService: false,
       id: PIX_ADMIN_SUPPORT_DATA.id,
     },
     knex,
@@ -587,18 +577,15 @@ export async function createTargetProfileTubesInDB(targetProfileId: number, leve
   await knex('target-profile_tubes').insert(dataToInsert);
 }
 
-export async function createGARUser(id: string, firstName: string, lastName: string, cgu: boolean) {
+export async function createGARUser(id: string, firstName: string, lastName: string, pixAppTosAccepted: boolean) {
   const someDate = new Date();
   const [{ id: userId }] = await knex('users')
     .insert({
       firstName,
       lastName,
-      cgu,
       pixCertifTermsOfServiceAccepted: false,
       lang: 'fr',
-      lastTermsOfServiceValidatedAt: cgu ? someDate : null,
       lastPixCertifTermsOfServiceValidatedAt: null,
-      mustValidateTermsOfService: false,
       hasSeenAssessmentInstructions: false,
       createdAt: someDate,
       updatedAt: someDate,
@@ -617,6 +604,10 @@ export async function createGARUser(id: string, firstName: string, lastName: str
     createdAt: someDate,
     updatedAt: someDate,
   });
+
+  if (pixAppTosAccepted) {
+    await acceptLastPixAppTosInDB(userId, knex);
+  }
 
   return userId;
 }

@@ -8,16 +8,6 @@ export async function isAnonymous(userId) {
   return user.isAnonymous;
 }
 
-export async function getPixAppLegacyCguByUserId(userId) {
-  const knexConnection = DomainTransaction.getConnection();
-  const user = await knexConnection('users')
-    .select('cgu', 'mustValidateTermsOfService', 'lastTermsOfServiceValidatedAt')
-    .where({ id: userId })
-    .first();
-  if (!user) throw new UserNotFoundError();
-  return user;
-}
-
 export async function getPixCertifLegacyTosByUserId(userId) {
   const knexConnection = DomainTransaction.getConnection();
   const user = await knexConnection('users')
@@ -26,16 +16,6 @@ export async function getPixCertifLegacyTosByUserId(userId) {
     .first();
   if (!user) throw new UserNotFoundError();
   return user;
-}
-
-export async function acceptLegacyPixAppTermsOfService(id) {
-  const knexConn = DomainTransaction.getConnection();
-  await knexConn('users').where({ id }).update({
-    lastTermsOfServiceValidatedAt: new Date(),
-    mustValidateTermsOfService: false,
-    updatedAt: new Date(),
-    cgu: true,
-  });
 }
 
 export async function acceptLegacyPixCertifTermsOfService(id) {

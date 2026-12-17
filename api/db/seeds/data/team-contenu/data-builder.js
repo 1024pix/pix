@@ -1,6 +1,6 @@
 import { COUNTRY_FRANCE_CODE } from '../common/constants.js';
 import * as tooling from '../common/tooling/index.js';
-import { acceptPixOrgaTermsOfService } from '../common/tooling/legal-documents.js';
+import { acceptPixAppTermsOfService, acceptPixOrgaTermsOfService } from '../common/tooling/legal-documents.js';
 import {
   ADMINISTRATION_TEAM_SOLO_ID,
   ORGANIZATION_LEARNER_TYPE_PROFESSIONAL_ID,
@@ -59,14 +59,12 @@ function _createProOrganization(databaseBuilder) {
     firstName: 'Orga PRO',
     lastName: 'Contenu',
     email: 'contenu-orga-pro@example.net',
-    cgu: true,
     lang: 'fr',
-    lastTermsOfServiceValidatedAt: new Date(),
-    mustValidateTermsOfService: false,
     pixCertifTermsOfServiceAccepted: false,
     hasSeenAssessmentInstructions: false,
   });
 
+  acceptPixAppTermsOfService(databaseBuilder, PRO_ORGANIZATION_USER_ID);
   acceptPixOrgaTermsOfService(databaseBuilder, PRO_ORGANIZATION_USER_ID);
 
   databaseBuilder.factory.buildMembership({
@@ -87,14 +85,12 @@ function _createProCertificationCenter(databaseBuilder) {
     firstName: 'Centre de certif PRO',
     lastName: 'Contenu',
     email: 'contenu-centre-pro@example.net',
-    cgu: true,
     lang: 'fr',
-    lastTermsOfServiceValidatedAt: new Date(),
-    mustValidateTermsOfService: false,
     pixCertifTermsOfServiceAccepted: false,
     hasSeenAssessmentInstructions: false,
   });
 
+  acceptPixAppTermsOfService(databaseBuilder, PRO_CERTIFICATION_CENTER_USER_ID);
   acceptPixOrgaTermsOfService(databaseBuilder, PRO_CERTIFICATION_CENTER_USER_ID);
 
   databaseBuilder.factory.buildCertificationCenterMembership({
@@ -283,15 +279,13 @@ async function _createCertifiableUser(databaseBuilder) {
     firstName: 'Certifiable',
     lastName: 'Contenu',
     email: 'certifiable-contenu-user@example.net',
-    cgu: true,
     lang: 'fr',
-    lastTermsOfServiceValidatedAt: new Date(),
-    mustValidateTermsOfService: false,
     pixCertifTermsOfServiceAccepted: false,
     hasSeenAssessmentInstructions: false,
     shouldChangePassword: false,
   }).id;
 
+  acceptPixAppTermsOfService(databaseBuilder, CERTIFIABLE_USER_ID);
   acceptPixOrgaTermsOfService(databaseBuilder, CERTIFIABLE_USER_ID);
 
   await tooling.profile.createCertifiableProfile({
@@ -306,15 +300,13 @@ async function _createPerfectProfileUser(databaseBuilder) {
     firstName: 'Perfect',
     lastName: 'Profile User',
     email: 'perfect-profile-user@example.net',
-    cgu: true,
     lang: 'fr',
-    lastTermsOfServiceValidatedAt: new Date(),
-    mustValidateTermsOfService: false,
     pixCertifTermsOfServiceAccepted: false,
     hasSeenAssessmentInstructions: false,
     shouldChangePassword: false,
   }).id;
 
+  acceptPixAppTermsOfService(databaseBuilder, PERFECT_PROFILE_USER_ID);
   acceptPixOrgaTermsOfService(databaseBuilder, PERFECT_PROFILE_USER_ID);
 
   await tooling.profile.createPerfectProfile({

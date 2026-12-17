@@ -22,6 +22,7 @@ import {
   USER_ID_MEMBER_ORGANIZATION,
 } from '../common/constants.js';
 import { createAssessmentCampaign } from '../common/tooling/campaign-tooling.js';
+import { acceptPixAppTermsOfService } from '../common/tooling/legal-documents.js';
 import { createTargetProfile } from '../common/tooling/target-profile-tooling.js';
 import { ADMINISTRATION_TEAM_SOLO_ID, ORGANIZATION_LEARNER_TYPE_STUDENT_ID } from '../team-acquisition/constants.js';
 import {
@@ -512,6 +513,7 @@ export const buildQuests = async (databaseBuilder) => {
     lastName: 'Attestations',
     email: 'all-attestations@example.net',
   });
+  acceptPixAppTermsOfService(databaseBuilder, allAttestationsUser.id);
 
   // Create profile rewards for all available attestation types using existing attestations
   const allAttestationIds = [

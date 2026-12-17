@@ -1,6 +1,7 @@
 import { CampaignParticipationStatuses } from '../../../../src/prescription/shared/domain/constants.ts';
 import { Assessment } from '../../../../src/shared/domain/models/Assessment.js';
 import { PRO_ORGANIZATION_ID } from '../common/constants.js';
+import { acceptPixAppTermsOfService } from '../common/tooling/legal-documents.js';
 import { CAMPAIGN_PROASSMUL_ID, CAMPAIGN_PROCOLMUL_ID } from './constants.js';
 
 const PROASSMUL_USERS = [
@@ -105,9 +106,9 @@ async function _buildMultipleParticipationsForPROASSMULCampaign(databaseBuilder)
       firstName,
       lastName,
       email,
-      cgu: true,
       lang: 'fr',
     });
+    acceptPixAppTermsOfService(databaseBuilder, user.id);
     const organizationLearner = await databaseBuilder.factory.buildOrganizationLearner({
       firstName,
       lastName,
@@ -147,9 +148,9 @@ async function _buildMultipleParticipationsForPROCOLMULCampaign(databaseBuilder)
       firstName,
       lastName,
       email,
-      cgu: true,
       lang: 'fr',
     });
+    acceptPixAppTermsOfService(databaseBuilder, user.id);
     const organizationLearner = await databaseBuilder.factory.buildOrganizationLearner({
       firstName,
       lastName,

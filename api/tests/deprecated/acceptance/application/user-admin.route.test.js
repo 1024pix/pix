@@ -33,7 +33,9 @@ describe('Acceptance | Deprecated | Application | Route | User admin', function 
           method: 'GET',
           url: `/api/admin/users/${user.id}`,
           payload: {},
-          headers: generateAuthenticatedUserRequestHeaders({ userId: otherUserId }),
+          headers: generateAuthenticatedUserRequestHeaders({
+            userId: otherUserId,
+          }),
         });
 
         // then
@@ -47,7 +49,19 @@ describe('Acceptance | Deprecated | Application | Route | User admin', function 
         const superAdmin = databaseBuilder.factory.buildUser.withRoleSuperAdmin();
         await databaseBuilder.commit();
 
-        const user = databaseBuilder.factory.buildUser({ username: 'brice.glace0712', locale: 'fr-FR' });
+        const user = databaseBuilder.factory.buildUser({
+          username: 'brice.glace0712',
+          locale: 'fr-FR',
+        });
+        const pixAppLegalDocument = databaseBuilder.factory.buildPixAppTos({
+          versionAt: new Date('2022-10-02'),
+        });
+        databaseBuilder.factory.buildLegalDocumentVersionUserAcceptance({
+          legalDocumentVersionId: pixAppLegalDocument.id,
+          userId: user.id,
+          acceptedAt: new Date('2022-10-07'),
+        });
+
         const blockedAt = new Date('2022-12-07');
         const temporaryBlockedUntil = new Date('2022-12-06');
         const userLoginId = databaseBuilder.factory.buildUserLogin({
@@ -65,7 +79,9 @@ describe('Acceptance | Deprecated | Application | Route | User admin', function 
           method: 'GET',
           url: `/api/admin/users/${user.id}`,
           payload: {},
-          headers: generateAuthenticatedUserRequestHeaders({ userId: superAdmin.id }),
+          headers: generateAuthenticatedUserRequestHeaders({
+            userId: superAdmin.id,
+          }),
         });
 
         // then
@@ -74,7 +90,6 @@ describe('Acceptance | Deprecated | Application | Route | User admin', function 
         expect(response.result.data.type).to.deep.equal('users');
 
         expect(response.result.data.attributes).to.deep.equal({
-          cgu: true,
           'created-at': new Date(),
           email: user.email,
           'email-confirmed-at': null,
@@ -85,7 +100,7 @@ describe('Acceptance | Deprecated | Application | Route | User admin', function 
           'last-name': user.lastName,
           'last-pix-certif-terms-of-service-validated-at': null,
           'last-pix-orga-terms-of-service-validated-at': null,
-          'last-pix-app-terms-of-service-validated-at': null,
+          'last-pix-app-terms-of-service-validated-at': new Date('2022-10-07'),
           'pix-certif-terms-of-service-accepted': false,
           'pix-orga-terms-of-service-accepted': false,
           'pix-app-terms-of-service-accepted': true,
@@ -156,14 +171,20 @@ describe('Acceptance | Deprecated | Application | Route | User admin', function 
           // given
           const superAdmin = databaseBuilder.factory.buildUser.withRoleSuperAdmin();
           const user = databaseBuilder.factory.buildUser();
-          databaseBuilder.factory.buildOrganizationLearner({ firstName: '', lastName: '', userId: user.id });
+          databaseBuilder.factory.buildOrganizationLearner({
+            firstName: '',
+            lastName: '',
+            userId: user.id,
+          });
           await databaseBuilder.commit();
 
           // when
           const response = await server.inject({
             method: 'GET',
             url: `/api/admin/users/${user.id}`,
-            headers: generateAuthenticatedUserRequestHeaders({ userId: superAdmin.id }),
+            headers: generateAuthenticatedUserRequestHeaders({
+              userId: superAdmin.id,
+            }),
           });
 
           // then

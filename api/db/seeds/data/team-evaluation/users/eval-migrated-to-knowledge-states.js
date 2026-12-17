@@ -3,6 +3,7 @@ import { Assessment } from '../../../../../src/shared/domain/models/Assessment.j
 import { KnowledgeElement } from '../../../../../src/shared/domain/models/KnowledgeElement.js';
 import { sharedUsecases } from '../../../../../src/shared/domain/usecases/index.js';
 import * as tooling from '../../common/tooling/index.js';
+import { acceptPixAppTermsOfService } from '../../common/tooling/legal-documents.js';
 import { ASSESSMENT_CAMPAIGN_PIX_ID, SCO_ORGANIZATION_ID, TEAM_EVALUATION_OFFSET_ID } from '../constants.js';
 
 const USER_ID = TEAM_EVALUATION_OFFSET_ID + 3;
@@ -103,13 +104,11 @@ const initUser = async (databaseBuilder) => {
     firstName: 'User migrated to knowledge states',
     lastName: 'Team Eval',
     email: 'migrated-to-ks@example.net',
-    cgu: true,
     lang: 'fr',
-    lastTermsOfServiceValidatedAt: new Date(),
-    mustValidateTermsOfService: false,
     pixCertifTermsOfServiceAccepted: false,
     hasSeenAssessmentInstructions: true,
   });
+  acceptPixAppTermsOfService(databaseBuilder, user.id);
   const organizationLearner = buildOrganizationLearner({
     userId: user.id,
     organizationId: SCO_ORGANIZATION_ID,

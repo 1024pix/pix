@@ -94,10 +94,12 @@ const createUser = async function (request, h, dependencies = { userSerializer }
   const user = dependencies.userSerializer.deserialize(request.payload);
 
   const password = request.payload.data.attributes.password;
+  const hasAcceptedLegalDocuments = request.payload.data.attributes['has-accepted-legal-documents'];
 
   const savedUser = await usecases.createUser({
     user,
     password,
+    hasAcceptedLegalDocuments,
     redirectionUrl,
     locale,
     i18n,
@@ -184,16 +186,17 @@ const upgradeToRealUser = async function (request, h, dependencies = { userSeria
     firstName: request.payload.data.attributes['first-name'],
     lastName: request.payload.data.attributes['last-name'],
     email: request.payload.data.attributes.email,
-    hasAcceptedLegalDocuments: request.payload.data.attributes['has-accepted-legal-documents'],
     locale,
   };
 
   const password = request.payload.data.attributes.password;
+  const hasAcceptedLegalDocuments = request.payload.data.attributes['has-accepted-legal-documents'];
 
   const realUser = await usecases.upgradeToRealUser({
     userId,
     userAttributes,
     password,
+    hasAcceptedLegalDocuments,
     locale,
   });
   return h.response(dependencies.userSerializer.serialize(realUser));

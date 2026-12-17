@@ -13,9 +13,8 @@ export async function createUserInDB(
     lastName,
     email,
     rawPassword,
-    cgu,
+    pixAppTosAccepted,
     pixCertifTermsOfServiceAccepted,
-    mustValidateTermsOfService,
     shouldChangePassword = false,
     id,
   }: {
@@ -23,9 +22,8 @@ export async function createUserInDB(
     lastName: string;
     email: string;
     rawPassword: string;
-    cgu: boolean;
+    pixAppTosAccepted: boolean;
     pixCertifTermsOfServiceAccepted: boolean;
-    mustValidateTermsOfService: boolean;
     shouldChangePassword?: boolean;
     id?: number;
   },
@@ -38,12 +36,9 @@ export async function createUserInDB(
       firstName,
       lastName,
       email,
-      cgu,
       pixCertifTermsOfServiceAccepted,
       lang: 'fr',
-      lastTermsOfServiceValidatedAt: cgu ? someDate : null,
       lastPixCertifTermsOfServiceValidatedAt: pixCertifTermsOfServiceAccepted ? someDate : null,
-      mustValidateTermsOfService,
       hasSeenAssessmentInstructions: false,
       createdAt: someDate,
       updatedAt: someDate,
@@ -63,7 +58,26 @@ export async function createUserInDB(
     updatedAt: someDate,
   });
 
+  if (pixAppTosAccepted) {
+    await acceptLastPixAppTosInDB(userId, knex);
+  }
+
   return userId;
+}
+
+export async function acceptLastPixAppTosInDB(userId: number, knex: Knex) {
+  const lastPixAppTos = await knex('legal-document-versions')
+    .where({ service: 'pix-app', type: 'TOS' })
+    .orderBy('versionAt', 'desc')
+    .first();
+  if (!lastPixAppTos) {
+    throw new Error('No Pix App TOS legal document version found');
+  }
+  await knex('legal-document-version-user-acceptances').insert({
+    legalDocumentVersionId: lastPixAppTos.id,
+    userId,
+    acceptedAt: new Date(),
+  });
 }
 
 export async function createOrganizationLearnerInDB(

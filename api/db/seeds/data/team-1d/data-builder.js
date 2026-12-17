@@ -8,7 +8,7 @@ import {
   USER_ID_MEMBER_ORGANIZATION,
 } from '../common/constants.js';
 import * as tooling from '../common/tooling/index.js';
-import { acceptPixOrgaTermsOfService } from '../common/tooling/legal-documents.js';
+import { acceptPixAppTermsOfService, acceptPixOrgaTermsOfService } from '../common/tooling/legal-documents.js';
 import { ADMINISTRATION_TEAM_ALPHA_ID, ORGANIZATION_LEARNER_TYPE_STUDENT_ID } from '../team-acquisition/constants.js';
 
 const TEAM_1D_OFFSET_ID = 9000;
@@ -30,13 +30,11 @@ async function _createSco1dUser(databaseBuilder) {
     firstName: 'Jules',
     lastName: 'Ferry',
     email: '1d-orga@example.net',
-    cgu: true,
     lang: 'fr',
-    lastTermsOfServiceValidatedAt: new Date(),
-    mustValidateTermsOfService: false,
     pixCertifTermsOfServiceAccepted: true,
     hasSeenAssessmentInstructions: false,
   });
+  acceptPixAppTermsOfService(databaseBuilder, TEAM_1D_USER_ID);
   acceptPixOrgaTermsOfService(databaseBuilder, TEAM_1D_USER_ID);
   await databaseBuilder.commit();
 }

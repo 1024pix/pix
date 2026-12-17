@@ -45,7 +45,6 @@ export class MassCreateUserAccountsScript extends Script {
           email: userDTO.email,
           createAt: now,
           updatedAt: now,
-          cgu: true,
           lastDataProtectionPolicySeenAt: now,
           lang: 'fr',
           locale: 'fr-FR',

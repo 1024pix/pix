@@ -18,7 +18,7 @@ describe('Identity Access Management | Integration | Domain | Services | user-se
   let authenticationMethod;
 
   describe('#createUserWithPassword', function () {
-    const userAttributes = ['firstName', 'lastName', 'email', 'username', 'cgu', 'locale'];
+    const userAttributes = ['firstName', 'lastName', 'email', 'username', 'locale'];
     const authenticationMethodAttributes = ['authenticationComplement', 'externalIdentifier', 'identityProvider'];
 
     beforeEach(function () {
@@ -46,7 +46,6 @@ describe('Identity Access Management | Integration | Domain | Services | user-se
       // then
       const foundUserAttrs = pick(foundUser, userAttributes);
       expect(foundUserAttrs).to.deep.equal({
-        cgu: true,
         email: 'jeseraila@example.net',
         firstName: 'Lorie',
         lastName: 'MeilleureAmie',
@@ -84,7 +83,7 @@ describe('Identity Access Management | Integration | Domain | Services | user-se
     const username = 'username.pix';
 
     const authenticationMethodAttributes = ['userId', 'identityProvider', 'authenticationComplement'];
-    const userAttributes = ['id', 'firstName', 'lastName', 'email', 'username', 'cgu'];
+    const userAttributes = ['id', 'firstName', 'lastName', 'email', 'username'];
 
     let user;
 
@@ -112,7 +111,6 @@ describe('Identity Access Management | Integration | Domain | Services | user-se
         lastName: user.lastName,
         email: user.email,
         username,
-        cgu: user.cgu,
       });
       const foundAuthenticationMethodAttrs = pick(foundUser.authenticationMethods[0], authenticationMethodAttributes);
       expect(foundAuthenticationMethodAttrs).to.deep.equal({

@@ -1,3 +1,4 @@
+import { acceptPixAppTermsOfService } from '../../common/tooling/legal-documents.js';
 import { createCertifiableProfile } from '../../common/tooling/profile-tooling.js';
 import { CERTIFIABLE_SUCCESS_USER_ID } from './constants.js';
 
@@ -28,10 +29,9 @@ export class CommonCertifiableUser {
         firstName: ['Max', 'Maxime', 'Maxou'][i],
         lastName: 'Lagagne',
         email: `certif-success${i > 0 ? `-${i}` : ''}@example.net`,
-        cgu: true,
         lang: 'fr',
-        lastTermsOfServiceValidatedAt: new Date(),
       });
+      acceptPixAppTermsOfService(this.databaseBuilder, user.id);
 
       await createCertifiableProfile({
         databaseBuilder: this.databaseBuilder,
@@ -45,10 +45,9 @@ export class CommonCertifiableUser {
       firstName: 'Jean',
       lastName: 'Lagagne',
       email: `certif-success-4@example.net`,
-      cgu: true,
       lang: 'fr',
-      lastTermsOfServiceValidatedAt: new Date(),
     });
+    acceptPixAppTermsOfService(this.databaseBuilder, this.cleaEligibleUser.id);
 
     await createCertifiableProfile({
       databaseBuilder: this.databaseBuilder,

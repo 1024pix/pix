@@ -61,13 +61,12 @@ describe('Acceptance | Identity Access Management | Application | Route | User',
 
       it('returns status 201 with user', async function () {
         // given
-        const pickedUserAttributes = ['first-name', 'last-name', 'email', 'username', 'cgu'];
+        const pickedUserAttributes = ['first-name', 'last-name', 'email', 'username'];
         const expectedAttributes = {
           'first-name': user.firstName,
           'last-name': user.lastName,
           email: user.email,
           username: user.username,
-          cgu: true,
         };
 
         // when
@@ -82,13 +81,12 @@ describe('Acceptance | Identity Access Management | Application | Route | User',
 
       it('creates user in Database', async function () {
         // given
-        const pickedUserAttributes = ['firstName', 'lastName', 'email', 'username', 'cgu'];
+        const pickedUserAttributes = ['firstName', 'lastName', 'email', 'username'];
         const expectedUser = {
           firstName: user.firstName,
           lastName: user.lastName,
           email: user.email,
           username: user.username,
-          cgu: true,
         };
 
         // when
@@ -133,6 +131,39 @@ describe('Acceptance | Identity Access Management | Application | Route | User',
         const createdUser = await userRepository.getByUsernameOrEmailWithPassword(userAttributes.email);
         expect(createdUser.locale).to.equal(locale);
         expect(response.statusCode).to.equal(201);
+      });
+    });
+
+    context('when the user has not accepted the legal documents', function () {
+      it('responds with 422 HTTP status code', async function () {
+        // given
+        const options = {
+          method: 'POST',
+          url: '/api/users',
+          payload: {
+            data: {
+              type: 'users',
+              attributes: {
+                'first-name': 'John',
+                'last-name': 'DoDoe',
+                email: 'john.dodoe@example.net',
+                password: 'Password123',
+                'has-accepted-legal-documents': false,
+              },
+              relationships: {},
+            },
+          },
+        };
+
+        // when
+        const response = await server.inject(options);
+
+        // then
+        expect(response.statusCode).to.equal(422);
+        expect(response.result.errors[0].source.pointer).to.equal('/data/attributes/has-accepted-legal-documents');
+        expect(response.result.errors[0].detail).to.equal(
+          'Vous devez accepter les conditions d’utilisation de Pix pour créer un compte.',
+        );
       });
     });
   });
@@ -186,6 +217,28 @@ describe('Acceptance | Identity Access Management | Application | Route | User',
       expect(attributes.email).to.equal(email);
       expect(attributes.locale).to.equal('fr');
       expect(attributes['is-anonymous']).to.be.false;
+    });
+
+    context('when the user has not accepted the legal documents', function () {
+      it('responds with 422 HTTP status code', async function () {
+        // given
+        payload.data.attributes['has-accepted-legal-documents'] = false;
+
+        // when
+        const response = await server.inject({
+          method: 'PATCH',
+          url: `/api/users/${userId}`,
+          headers: generateAuthenticatedUserRequestHeaders({ userId }),
+          payload,
+        });
+
+        // then
+        expect(response.statusCode).to.equal(422);
+        expect(response.result.errors[0].source.pointer).to.equal('/data/attributes/has-accepted-legal-documents');
+        expect(response.result.errors[0].detail).to.equal(
+          'Vous devez accepter les conditions d’utilisation de Pix pour créer un compte.',
+        );
+      });
     });
 
     context('when requested user is not the same as authenticated user', function () {
@@ -250,7 +303,7 @@ describe('Acceptance | Identity Access Management | Application | Route | User',
     let options;
 
     beforeEach(async function () {
-      user = databaseBuilder.factory.buildUser({ mustValidateTermsOfService: true });
+      user = databaseBuilder.factory.buildUser();
 
       options = {
         method: 'PATCH',

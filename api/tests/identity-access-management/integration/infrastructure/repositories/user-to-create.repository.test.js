@@ -19,7 +19,6 @@ describe('Integration | Identity Access Management | Infrastructure | Repository
           firstName: 'laura',
           lastName: 'lune',
           username: 'laura2000',
-          cgu: true,
           locale: 'fr-FR',
         });
 
@@ -33,7 +32,6 @@ describe('Integration | Identity Access Management | Infrastructure | Repository
         expect(userSaved.firstName).to.equal(user.firstName);
         expect(userSaved.lastName).to.equal(user.lastName);
         expect(userSaved.username).to.equal(user.username);
-        expect(userSaved.cgu).to.equal(user.cgu);
         expect(userSaved.locale).to.equal(user.locale);
       });
 
@@ -67,7 +65,6 @@ describe('Integration | Identity Access Management | Infrastructure | Repository
           const user = new UserToCreate({
             lastName: 'lastName',
             username: 'lastName12',
-            cgu: true,
             locale: 'fr-FR',
           });
           user.firstName = undefined;
@@ -88,7 +85,6 @@ describe('Integration | Identity Access Management | Infrastructure | Repository
           firstName: 'laura',
           lastName: 'lune',
           email: 'my-email-to-save@example.net',
-          cgu: true,
           locale: 'fr-FR',
         });
 
@@ -102,7 +98,6 @@ describe('Integration | Identity Access Management | Infrastructure | Repository
         expect(userSaved.firstName).to.equal(user.firstName);
         expect(userSaved.lastName).to.equal(user.lastName);
         expect(userSaved.email).to.equal(user.email);
-        expect(userSaved.cgu).to.equal(user.cgu);
         expect(userSaved.locale).to.equal(user.locale);
       });
 
@@ -136,7 +131,6 @@ describe('Integration | Identity Access Management | Infrastructure | Repository
           const user = new UserToCreate({
             lastName: 'lastName',
             email: 'email@example.net',
-            cgu: true,
             locale: 'fr-FR',
           });
           user.firstName = undefined;
