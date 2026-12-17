@@ -36,7 +36,6 @@ import { campaignRoutes } from './src/prescription/campaign/routes.js';
 import { campaignParticipationsRoutes } from './src/prescription/campaign-participation/routes.js';
 import { learnerManagementRoutes } from './src/prescription/learner-management/routes.js';
 import { organizationLearnerRoutes } from './src/prescription/organization-learner/routes.js';
-import { organizationLearnerFeatureRoutes } from './src/prescription/organization-learner-feature/routes.js';
 import { stagesModuleRoutes } from './src/prescription/stages/routes.js';
 import { targetProfileRoutes } from './src/prescription/target-profile/routes.js';
 import { privacyRoutes } from './src/privacy/application/routes.js';
@@ -68,7 +67,6 @@ const certificationRoutes = [
 const prescriptionRoutes = [
   learnerManagementRoutes,
   organizationLearnerRoutes,
-  organizationLearnerFeatureRoutes,
   targetProfileRoutes,
   campaignRoutes,
   campaignParticipationsRoutes,
