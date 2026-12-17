@@ -1736,7 +1736,7 @@
     },
     "places": {
       "before-date": "au",
-      "offer-evolving-alert": {
+      "offer-evolving-info": {
         "description": "La gestion des crédits évolue pour s’adapter à vos usages. Pour en savoir plus, consultez ",
         "link": "https://contact.pix.org/fr/hc/1137130200/62/fonctionnement-des-credits-pix",
         "link-label": "le centre d'aide.",

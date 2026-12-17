@@ -1736,7 +1736,7 @@
     },
     "places": {
       "before-date": "op",
-      "offer-evolving-alert": {
+      "offer-evolving-info": {
         "description": "Het beheer van de credits verandert om beter aan te sluiten bij je behoeften. Meer informatie vind je in ",
         "link": "https://contact.pix.org/en/hc/1137130200/62/fonctionnement-des-credits-pix",
         "link-label": "de helpdesk.",
