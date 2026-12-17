@@ -6,20 +6,40 @@ import * as competenceRepository from '../../infrastructure/repositories/compete
 import * as knowledgeElementRepository from '../../infrastructure/repositories/knowledge-element-repository.js';
 import * as skillRepository from '../../infrastructure/repositories/skill-repository.js';
 
+/**
+ * Gives the current placement profile of one user
+ *
+ * @param {Object} params
+ * @param {number[]} params.userId
+ * @param {Date} params.limitDate
+ * @param {boolean} [params.allowExcessPixAndLevels]
+ * @param {string} [params.locale]
+ * @returns {Promise<PlacementProfile>} placement profiles of the user
+ * @returns
+ */
 async function getPlacementProfile({ userId, limitDate, allowExcessPixAndLevels = true, locale }) {
-  const pixCompetences = await competenceRepository.listPixCompetencesOnly({ locale });
+  const competences = await competenceRepository.listPixCompetencesOnly({ locale });
+  const skills = await skillRepository.list();
 
-  return _generatePlacementProfile({
+  const knowledgeElementsByCompetence = await knowledgeElementRepository.findUniqByUserIdGroupedByCompetenceId({
+    userId,
+    limitDate,
+  });
+
+  return new PlacementProfile({
     userId,
     profileDate: limitDate,
-    competences: pixCompetences,
-    allowExcessPixAndLevels,
+    userCompetences: _createUserCompetencesV2({
+      knowledgeElementsByCompetence,
+      competences,
+      allowExcessPixAndLevels,
+      skills,
+    }),
   });
 }
 
 /**
- * Gives the current placement profile of each given user, reading the
- * knowledge elements of all of them at once.
+ * Gives the current placement profile of each given user
  *
  * @param {Object} params
  * @param {number[]} params.userIds
@@ -31,8 +51,6 @@ async function getPlacementProfiles({ userIds, allowExcessPixAndLevels = true, l
   const competences = await competenceRepository.listPixCompetencesOnly({ locale });
   const skills = await skillRepository.list();
 
-  // Set before reading the knowledge elements: one created meanwhile is then
-  // always more recent than the profile.
   const profileDate = new Date();
   const knowledgeElementsByUser = await knowledgeElementRepository.findUniqByUserIds({ userIds });
 
@@ -83,28 +101,6 @@ function _createUserCompetencesV2({
       pixScore: pixScoreForCompetence,
       skills: directlyValidatedCompetenceSkills,
     });
-  });
-}
-
-async function _generatePlacementProfile({ userId, profileDate, competences, allowExcessPixAndLevels }) {
-  const knowledgeElementsByCompetence = await knowledgeElementRepository.findUniqByUserIdGroupedByCompetenceId({
-    userId,
-    limitDate: profileDate,
-  });
-
-  const skills = await skillRepository.list();
-
-  const userCompetences = _createUserCompetencesV2({
-    knowledgeElementsByCompetence,
-    competences,
-    allowExcessPixAndLevels,
-    skills,
-  });
-
-  return new PlacementProfile({
-    userId,
-    profileDate,
-    userCompetences,
   });
 }
 
