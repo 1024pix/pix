@@ -80,7 +80,7 @@
       "message": "Let op: je plaatsen vervallen over {days, number} dagen."
     },
     "maximum-places-exceeded": {
-      "message": "<b>Je organisatie heeft geen beschikbare plaatsen meer!</b><br />Om van alle functies gebruik te kunnen maken, verzoeken wij je plaatsen vrij te maken, contact op te nemen met je Pix-vertegenwoordiger of '<'a href='https://pix.fr/support/form/professionnel-le' title='met ons op (Frankrijk)' class=\"{linkClasses}\" '>neem contact met ons op via dit formulier</a>'. <br />Als je een organisatie buiten Frankrijk bent '<'a href='https://pix.org/fr/support/form/contactez-le-support-pix' title='neem contact met ons op (buiten Frankrijk)' class=\"{linkClasses}\" '>neem contact met ons op via dit formulier</a>'."
+      "message": "<b>Je organisatie heeft geen beschikbare plaatsen meer!</b><br />Om van alle functies gebruik te kunnen maken, verzoeken wij je contact op te nemen met je Pix-vertegenwoordiger of '<'a href='https://pix.fr/support/form/professionnel-le' title='met ons op (Frankrijk)' class=\"{linkClasses}\" '>neem contact met ons op via dit formulier</a>'. <br />Als je een organisatie buiten Frankrijk bent '<'a href='https://pix.org/fr/support/form/contactez-le-support-pix' title='neem contact met ons op (buiten Frankrijk)' class=\"{linkClasses}\" '>neem contact met ons op via dit formulier</a>'."
     },
     "over-capacity": {
       "message": "Let op: je gebruikt meer plaatsen dan je totale capaciteit."
