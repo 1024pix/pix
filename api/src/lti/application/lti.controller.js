@@ -77,7 +77,9 @@ async function init(request, h, dependencies = { ltiPlatformRegistrationReposito
     await registration.fetchPlatformOpenIdConfig({ httpAgent: dependencies.httpAgent });
 
     const state = randomState();
+
     const nonce = randomNonce();
+    const hashedNonce = new Uint8Array(await crypto.subtle.digest('SHA-512', new TextEncoder().encode(nonce))).toHex();
 
     return h
       .response(
@@ -87,7 +89,7 @@ async function init(request, h, dependencies = { ltiPlatformRegistrationReposito
           loginHint,
           ltiMessageHint,
           authorizationEndpoint: registration.authorizationEndpoint,
-          nonce,
+          nonce: hashedNonce,
           state,
         }),
       )
