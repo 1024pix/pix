@@ -231,6 +231,51 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
     });
   });
 
+  module('when the certification session has expired', function () {
+    test('it displays edit and delete buttons disabled when the candidates cannot be updated or deleted', async function (assert) {
+      // given
+      const certificationCandidates = [
+        _buildCertificationCandidate({
+          id: '1',
+          subscription: coreSubscription,
+          canBeUpdated: false,
+          canBeDeleted: false,
+        }),
+        _buildCertificationCandidate({
+          id: '2',
+          firstName: 'Lara',
+          lastName: 'Pafromage',
+          isLinked: true,
+          subscription: coreSubscription,
+          canBeUpdated: false,
+          canBeDeleted: false,
+        }),
+      ].map((candidateData) => store.createRecord('certification-candidate', candidateData));
+      const countries = [store.createRecord('country', { name: 'CANADA', code: 99401 })];
+
+      // when
+      const screen = await render(
+        <template>
+          <EnrolledCandidates
+            @sessionId='1'
+            @certificationCandidates={{certificationCandidates}}
+            @countries={{countries}}
+          />
+        </template>,
+      );
+
+      // then
+      assert.dom(screen.getByRole('button', { name: 'Editer le candidat Eddy Taurial' })).isDisabled();
+      assert.dom(screen.getByRole('button', { name: 'Supprimer le candidat Eddy Taurial' })).isDisabled();
+      assert.dom(screen.getByRole('button', { name: 'Editer le candidat Lara Pafromage' })).isDisabled();
+      assert.dom(screen.getByRole('button', { name: 'Supprimer le candidat Lara Pafromage' })).isDisabled();
+      assert.dom(screen.getByText('La session a expiré, vous ne pouvez plus éditer ce candidat.')).exists();
+      assert.dom(screen.getByText('La session a expiré, vous ne pouvez plus supprimer ce candidat.')).exists();
+      assert.dom(screen.getByText("Ce candidat a déjà rejoint la session. Vous ne pouvez pas l'éditer.")).exists();
+      assert.dom(screen.getByText('Ce candidat a déjà rejoint la session. Vous ne pouvez pas le supprimer.')).exists();
+    });
+  });
+
   module('when session is hexpired', function () {
     test('it enrol button should be disabled', async function (assert) {
       // given
@@ -636,6 +681,8 @@ function _buildCertificationCandidate({
   externalId = 'an external id',
   extraTimePercentage = 0.3,
   isLinked = false,
+  canBeUpdated = !isLinked,
+  canBeDeleted = !isLinked,
   billingMode = 'FREE',
   prepaymentCode = null,
   accessibilityAdjustmentNeeded = false,
@@ -653,6 +700,8 @@ function _buildCertificationCandidate({
     externalId,
     extraTimePercentage,
     isLinked,
+    canBeUpdated,
+    canBeDeleted,
     billingMode,
     prepaymentCode,
     accessibilityAdjustmentNeeded,
