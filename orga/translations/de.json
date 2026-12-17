@@ -80,7 +80,7 @@
       "message": "Achtung, deine Plätze laufen in {days, number} Tagen ab."
     },
     "maximum-places-exceeded": {
-      "message": "<b>Deine Organisation hat keine freien Plätze mehr!</b><br />Um alle Funktionen nutzen zu können, gib bitte Plätze frei. Wende dich an deine:n Pix-Vertreter:in oder '<'a href='https://pix.fr/support/form/professionnel-le' title='kontaktiere uns (Deutschland)' class=\"{linkClasses}\" '>Kontaktiere uns über dieses Formular</a>'. <br />Wenn du Teil einer Organisation außerhalb Frankreichs bist '<'a href='https://pix.org/fr/support/form/contactez-le-support-pix' title='kontaktiere uns (außerhalb Frankreichs)' class=\"{linkClasses}\" '>Kontaktiere uns über dieses Formular</a>'."
+      "message": "<b>Deine Organisation hat keine freien Plätze mehr!</b><br />Um alle Funktionen nutzen zu können, wende dich an deine:n Pix-Vertreter:in oder '<'a href='https://pix.fr/support/form/professionnel-le' title='kontaktiere uns (Deutschland)' class=\"{linkClasses}\" '>kontaktiere uns über dieses Formular</a>'. <br />Wenn du Teil einer Organisation außerhalb Frankreichs bist '<'a href='https://pix.org/fr/support/form/contactez-le-support-pix' title='kontaktiere uns (außerhalb Frankreichs)' class=\"{linkClasses}\" '>Kontaktiere uns über dieses Formular</a>'."
     },
     "over-capacity": {
       "message": "Achtung: Du verbrauchst mehr Plätze als deine Gesamtkapazität."
