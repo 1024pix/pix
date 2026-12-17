@@ -120,12 +120,10 @@
     "place-info": {
       "with-account": {
         "heading": "'<strong>'Le participant a un compte Pix :'</strong>'",
-        "message-description": "Vous pouvez libérer des places en supprimant des participants depuis l'onglet Participants.",
         "message-main": "1 participant ayant au moins une participation à une campagne = 1 place occupée."
       },
       "without-account": {
         "heading": "'<strong>'Le participant n'a pas de compte Pix'</strong>' (campagne avec accès sans compte) :",
-        "message-description": "Vous pouvez libérer ces places en supprimant des participations dans la campagne avec accès sans compte concernée ou supprimer la campagne.",
         "message-main": "1 participation sans compte = 1 place occupée."
       }
     },

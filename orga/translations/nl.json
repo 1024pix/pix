@@ -120,12 +120,10 @@
     "place-info": {
       "with-account": {
         "heading": "'<strong>'De deelnemer heeft een Pix-account:'</strong>'",
-        "message-description": "U kunt plaatsen vrijmaken door deelnemers te verwijderen via het tabblad Deelnemers.",
         "message-main": "1 deelnemer met minstens een deelname aan een campagne = 1 bezette plaats."
       },
       "without-account": {
         "heading": "'<strong>'De deelnemer heeft geen Pix-account'</strong>' (campagne met toegang zonder account):",
-        "message-description": "Je kunt deze plaatsen vrijmaken door deelnames aan de betreffende campagne zonder account te verwijderen of door de campagne te verwijderen.",
         "message-main": "1 deelnemer zonder account = 1 bezette plaats"
       }
     },

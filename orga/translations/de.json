@@ -120,12 +120,10 @@
     "place-info": {
       "with-account": {
         "heading": "'<strong>'Der:die Teilnehmer:in hat ein Pix-Konto:'</strong>'.",
-        "message-description": "Du kannst Plätze freigeben, indem du Teilnehmer:innen im Tab Teilnehmer:innen löschst.",
         "message-main": "1 Teilnehmer:in mit mindestens einer Teilnahme an einer Kampagne = 1 belegter Platz."
       },
       "without-account": {
         "heading": "'<strong>'Der:die Teilnehmer:in hat kein Pix-Konto'</strong>' (Kampagne mit Zugang ohne Konto) :",
-        "message-description": "Du kannst diese Plätze freigeben, indem du Teilnahmen in der betreffenden Kampagne mit Zugang ohne Konto entfernst oder die Kampagne löschst.",
         "message-main": "1 Teilnahme ohne Konto = 1 belegter Platz."
       }
     },

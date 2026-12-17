@@ -18,7 +18,6 @@ module('Integration | Component | Places | PlaceInfo', function (hooks) {
 
     assert.ok(screen.getByRole('heading', { name: strippedHeading, level: 2 }));
     assert.ok(screen.getByText(t('cards.place-info.with-account.message-main')));
-    assert.ok(screen.getByText(t('cards.place-info.with-account.message-description')));
   });
 
   test('it should render occupied place without account', async function (assert) {
@@ -31,13 +30,11 @@ module('Integration | Component | Places | PlaceInfo', function (hooks) {
 
     assert.ok(screen.getByRole('heading', { name: strippedHeading, level: 2 }));
     assert.ok(screen.getByText(t('cards.place-info.with-account.message-main')));
-    assert.ok(screen.getByText(t('cards.place-info.with-account.message-description')));
 
     const anonymousHeading = t('cards.place-info.without-account.heading', { htmlSafe: true });
     const strippedAnonymousHeading = anonymousHeading.__string.replace(/<\/?[^>]+(>|$)/g, '');
 
     assert.ok(screen.getByRole('heading', { name: strippedAnonymousHeading, level: 2 }));
     assert.ok(screen.getByText(t('cards.place-info.without-account.message-main')));
-    assert.ok(screen.getByText(t('cards.place-info.without-account.message-description')));
   });
 });
