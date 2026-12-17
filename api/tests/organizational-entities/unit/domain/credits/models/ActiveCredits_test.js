@@ -126,6 +126,36 @@ describe('Unit | Organizational Entities | Domain | Models | ActiveCredits', fun
     });
   });
 
+  describe('#total, #consumed and #available', function () {
+    it('sums the credits of the active lots only', function () {
+      // given
+      const lots = [
+        domainBuilder.buildCreditsLotBalance({ id: 1, count: 10, consumedCount: 2 }),
+        domainBuilder.buildCreditsLotBalance({ id: 2, count: 30, consumedCount: 6 }),
+        domainBuilder.buildCreditsLotBalance({ id: 3, count: 5, consumedCount: 1, expirationDate: '2021-01-01' }),
+        domainBuilder.buildCreditsLotBalance({ id: 4, count: 20, consumedCount: 0, activationDate: '2999-01-01' }),
+      ];
+
+      // when
+      const activeCredits = new ActiveCredits(lots);
+
+      // then
+      expect(activeCredits.total).to.equal(40);
+      expect(activeCredits.consumed).to.equal(8);
+      expect(activeCredits.available).to.equal(32);
+    });
+
+    it('returns zero everywhere when there is no active lot', function () {
+      // when
+      const activeCredits = new ActiveCredits([]);
+
+      // then
+      expect(activeCredits.total).to.equal(0);
+      expect(activeCredits.consumed).to.equal(0);
+      expect(activeCredits.available).to.equal(0);
+    });
+  });
+
   describe('when a lot was loaded without its consumed count', function () {
     it('throws rather than treating it as empty', function () {
       // given
