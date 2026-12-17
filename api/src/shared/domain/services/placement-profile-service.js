@@ -17,6 +17,42 @@ async function getPlacementProfile({ userId, limitDate, allowExcessPixAndLevels 
   });
 }
 
+/**
+ * Gives the current placement profile of each given user, reading the
+ * knowledge elements of all of them at once.
+ *
+ * @param {Object} params
+ * @param {number[]} params.userIds
+ * @param {boolean} [params.allowExcessPixAndLevels]
+ * @param {string} [params.locale]
+ * @returns {Promise<Map<number, PlacementProfile>>} placement profiles by user id
+ */
+async function getPlacementProfiles({ userIds, allowExcessPixAndLevels = true, locale }) {
+  const competences = await competenceRepository.listPixCompetencesOnly({ locale });
+  const skills = await skillRepository.list();
+
+  // Set before reading the knowledge elements: one created meanwhile is then
+  // always more recent than the profile.
+  const profileDate = new Date();
+  const knowledgeElementsByUser = await knowledgeElementRepository.findUniqByUserIds({ userIds });
+
+  return new Map(
+    knowledgeElementsByUser.map(({ userId, knowledgeElements }) => [
+      userId,
+      new PlacementProfile({
+        userId,
+        profileDate,
+        userCompetences: _createUserCompetencesV2({
+          knowledgeElementsByCompetence: Object.groupBy(knowledgeElements, ({ competenceId }) => competenceId),
+          competences,
+          allowExcessPixAndLevels,
+          skills,
+        }),
+      }),
+    ]),
+  );
+}
+
 function _createUserCompetencesV2({
   knowledgeElementsByCompetence,
   competences,
@@ -118,4 +154,4 @@ function _matchingDirectlyValidatedSkillsForCompetence(knowledgeElementsForCompe
   return competenceSkills.filter(Boolean);
 }
 
-export { getPlacementProfile, getPlacementProfilesWithSnapshotting };
+export { getPlacementProfile, getPlacementProfiles, getPlacementProfilesWithSnapshotting };

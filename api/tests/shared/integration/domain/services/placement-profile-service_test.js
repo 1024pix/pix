@@ -3,6 +3,7 @@ import { expect } from 'chai';
 import { CampaignParticipationStatuses } from '../../../../../src/prescription/shared/domain/constants.ts';
 import { KnowledgeElementCollection } from '../../../../../src/prescription/shared/domain/models/KnowledgeElementCollection.js';
 import { KnowledgeElement } from '../../../../../src/shared/domain/models/KnowledgeElement.js';
+import { PlacementProfile } from '../../../../../src/shared/domain/models/PlacementProfile.js';
 import { ENGLISH_SPOKEN } from '../../../../../src/shared/domain/services/locale-service.js';
 import * as placementProfileService from '../../../../../src/shared/domain/services/placement-profile-service.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
@@ -366,6 +367,89 @@ describe('Shared | Integration | Domain | Services | Placement Profile Service',
           skills: [],
         });
       });
+    });
+  });
+
+  describe('#getPlacementProfiles', function () {
+    it('should return the same user competences as #getPlacementProfile for each user', async function () {
+      // given
+      const otherUserId = databaseBuilder.factory.buildUser().id;
+      const notAssessedUserId = databaseBuilder.factory.buildUser().id;
+      databaseBuilder.factory.buildKnowledgeElement({
+        competenceId: 'competenceRecordIdTwo',
+        skillId: 'recRemplir2',
+        earnedPix: 23,
+        userId,
+      });
+      databaseBuilder.factory.buildKnowledgeElement({
+        competenceId: 'competenceRecordIdOne',
+        skillId: 'recCitation4',
+        earnedPix: 9,
+        userId: otherUserId,
+      });
+      await databaseBuilder.commit();
+      const userIds = [userId, otherUserId, notAssessedUserId];
+
+      // when
+      const placementProfiles = await placementProfileService.getPlacementProfiles({ userIds });
+
+      // then
+      expect([...placementProfiles.keys()]).to.deep.equal(userIds);
+      for (const id of userIds) {
+        const expectedProfile = await placementProfileService.getPlacementProfile({
+          userId: id,
+          limitDate: new Date(),
+        });
+        expect(placementProfiles.get(id)).to.be.instanceOf(PlacementProfile);
+        expect(placementProfiles.get(id).userId).to.equal(id);
+        expect(placementProfiles.get(id).userCompetences).to.deep.equal(expectedProfile.userCompetences);
+      }
+      expect(placementProfiles.get(userId).getPixScore()).to.equal(23);
+      expect(placementProfiles.get(otherUserId).getPixScore()).to.equal(9);
+      expect(placementProfiles.get(notAssessedUserId).getPixScore()).to.equal(0);
+    });
+
+    it('should ignore knowledge elements that have been reset', async function () {
+      // given
+      const knowledgeElement = { competenceId: 'competenceRecordIdTwo', skillId: 'recRemplir2', userId };
+      databaseBuilder.factory.buildKnowledgeElement({
+        ...knowledgeElement,
+        earnedPix: 23,
+        createdAt: new Date('2020-01-01'),
+      });
+      databaseBuilder.factory.buildKnowledgeElement({
+        ...knowledgeElement,
+        earnedPix: 0,
+        status: KnowledgeElement.StatusType.RESET,
+        createdAt: new Date('2020-01-02'),
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const placementProfiles = await placementProfileService.getPlacementProfiles({ userIds: [userId] });
+
+      // then
+      expect(placementProfiles.get(userId).getPixScore()).to.equal(0);
+    });
+
+    it('should date the profiles from the computation', async function () {
+      // given
+      const before = new Date();
+
+      // when
+      const placementProfiles = await placementProfileService.getPlacementProfiles({ userIds: [userId] });
+
+      // then
+      const { profileDate } = placementProfiles.get(userId);
+      expect(profileDate).to.be.within(before, new Date());
+    });
+
+    it('should return an empty map when there is no user', async function () {
+      // when
+      const placementProfiles = await placementProfileService.getPlacementProfiles({ userIds: [] });
+
+      // then
+      expect(placementProfiles.size).to.equal(0);
     });
   });
 
