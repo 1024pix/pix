@@ -1,3 +1,5 @@
+@use 'pix-design-tokens/breakpoints';
+
 .focus-alert-banner {
   position: sticky;
   bottom: 50px;
@@ -6,13 +8,20 @@
 
   &__content {
     display: flex;
+    flex-direction: column;
     gap: var(--pix-spacing-3x);
     align-items: center;
     justify-content: center;
+    text-align: center;
     border: 2px solid;
-    border-radius: 8px;
+    border-radius: 20px;
     padding: var(--pix-spacing-4x) var(--pix-spacing-8x);
-    
+
+    @include breakpoints.device-is('tablet') {
+      flex-direction: row;
+      border-radius: 8px;
+    }
+
     &--info {
       border-color: var(--pix-secondary-700);
       background-color: var(--pix-secondary-50);
