@@ -95,6 +95,21 @@ describe('Certification | LSU | Integration | Infrastructure | Repository | cert
       ]);
     });
 
+    it('ignores certifications whose status is not validated, rejected or pending when looking for the most recent one', async function () {
+      // given
+      const expectedCertificationCourseId = buildResult({ userId, startedAt: new Date('2024-01-01') });
+      buildResult({ userId, startedAt: new Date('2025-01-01'), status: 'error' });
+      await databaseBuilder.commit();
+
+      // when
+      const certificationResults = await certificationResultRepository.findMostRecentByUserIds({ userIds: [userId] });
+
+      // then
+      expect(certificationResults.map(({ certificationCourseId }) => certificationCourseId)).to.deep.equal([
+        expectedCertificationCourseId,
+      ]);
+    });
+
     it('ignores V3 certifications without the Pix core when looking for the most recent one', async function () {
       // given
       buildResult({ userId, startedAt: new Date('2023-01-01'), framework: Frameworks.CORE });

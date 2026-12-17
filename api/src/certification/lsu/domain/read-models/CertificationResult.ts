@@ -5,11 +5,11 @@ type CompetenceLevel = {
 
 export type CertificationResultProps = {
   certificationCourseId: number;
-  firstName: string;
+  firstName: string | null;
   middleName: string | null;
   thirdName: string | null;
-  lastName: string;
-  birthdate: string;
+  lastName: string | null;
+  birthdate: string | null;
   nationalStudentId: string | null;
   status: string;
   pixScore: number | null;
@@ -22,11 +22,11 @@ export type CertificationResultProps = {
 
 export class CertificationResult {
   readonly certificationCourseId: number;
-  readonly firstName: string;
+  readonly firstName: string | null;
   readonly middleName: string | null;
   readonly thirdName: string | null;
-  readonly lastName: string;
-  readonly birthdate: string;
+  readonly lastName: string | null;
+  readonly birthdate: string | null;
   readonly nationalStudentId: string | null;
   readonly status: string;
   readonly pixScore: number | null;

@@ -1,7 +1,7 @@
 import { AlgorithmEngineVersion } from '../../../../certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../certification/shared/domain/models/Frameworks.js';
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
-import { AssessmentResult } from '../../../../shared/domain/models/AssessmentResult.js';
+import { status as CertificateStatus } from '../../domain/read-models/CertificateStatus.js';
 import { CertificationResult, type CertificationResultProps } from '../../domain/read-models/CertificationResult.ts';
 
 export async function findMostRecentByUserIds({ userIds }: { userIds: number[] }): Promise<CertificationResult[]> {
@@ -38,10 +38,7 @@ export async function findMostRecentByUserIds({ userIds }: { userIds: number[] }
       'certification_results.id',
     )
     .whereIn('user_certification_results.userId', userIds)
-    .whereNotIn('certification_results.status', [
-      AssessmentResult.status.CANCELLED,
-      AssessmentResult.status.CANCELLED_BY_JURY,
-    ])
+    .whereIn('certification_results.status', Object.values(CertificateStatus))
     .where((builder) => {
       builder
         .where('certification_results.algorithmEngineVersion', '<', AlgorithmEngineVersion.V3)
