@@ -18,24 +18,8 @@ import * as skillRepository from '../../infrastructure/repositories/skill-reposi
  * @returns
  */
 async function getPlacementProfile({ userId, limitDate, allowExcessPixAndLevels = true, locale }) {
-  const competences = await competenceRepository.listPixCompetencesOnly({ locale });
-  const skills = await skillRepository.list();
-
-  const knowledgeElementsByCompetence = await knowledgeElementRepository.findUniqByUserIdGroupedByCompetenceId({
-    userId,
-    limitDate,
-  });
-
-  return new PlacementProfile({
-    userId,
-    profileDate: limitDate,
-    userCompetences: _createUserCompetencesV2({
-      knowledgeElementsByCompetence,
-      competences,
-      allowExcessPixAndLevels,
-      skills,
-    }),
-  });
+  const placements = await getPlacementProfiles({ userIds: [userId], limitDate, allowExcessPixAndLevels, locale });
+  return placements.get(userId);
 }
 
 /**
@@ -43,15 +27,15 @@ async function getPlacementProfile({ userId, limitDate, allowExcessPixAndLevels 
  *
  * @param {Object} params
  * @param {number[]} params.userIds
+ * @param {Date} [params.limitDate]
  * @param {boolean} [params.allowExcessPixAndLevels]
  * @param {string} [params.locale]
  * @returns {Promise<Map<number, PlacementProfile>>} placement profiles by user id
  */
-async function getPlacementProfiles({ userIds, allowExcessPixAndLevels = true, locale }) {
+async function getPlacementProfiles({ userIds, limitDate = new Date(), allowExcessPixAndLevels = true, locale }) {
   const competences = await competenceRepository.listPixCompetencesOnly({ locale });
   const skills = await skillRepository.list();
 
-  const profileDate = new Date();
   const knowledgeElementsByUser = await knowledgeElementRepository.findUniqByUserIds({ userIds });
 
   return new Map(
@@ -59,7 +43,7 @@ async function getPlacementProfiles({ userIds, allowExcessPixAndLevels = true, l
       userId,
       new PlacementProfile({
         userId,
-        profileDate,
+        profileDate: limitDate,
         userCompetences: _createUserCompetencesV2({
           knowledgeElementsByCompetence: Object.groupBy(knowledgeElements, ({ competenceId }) => competenceId),
           competences,

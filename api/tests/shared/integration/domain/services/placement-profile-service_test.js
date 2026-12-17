@@ -3,7 +3,6 @@ import { expect } from 'chai';
 import { CampaignParticipationStatuses } from '../../../../../src/prescription/shared/domain/constants.ts';
 import { KnowledgeElementCollection } from '../../../../../src/prescription/shared/domain/models/KnowledgeElementCollection.js';
 import { KnowledgeElement } from '../../../../../src/shared/domain/models/KnowledgeElement.js';
-import { PlacementProfile } from '../../../../../src/shared/domain/models/PlacementProfile.js';
 import { ENGLISH_SPOKEN } from '../../../../../src/shared/domain/services/locale-service.js';
 import * as placementProfileService from '../../../../../src/shared/domain/services/placement-profile-service.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
@@ -371,7 +370,7 @@ describe('Shared | Integration | Domain | Services | Placement Profile Service',
   });
 
   describe('#getPlacementProfiles', function () {
-    it('should return the same user competences as #getPlacementProfile for each user', async function () {
+    it('should placement profiles for users', async function () {
       // given
       const otherUserId = databaseBuilder.factory.buildUser().id;
       const notAssessedUserId = databaseBuilder.factory.buildUser().id;
@@ -395,15 +394,6 @@ describe('Shared | Integration | Domain | Services | Placement Profile Service',
 
       // then
       expect([...placementProfiles.keys()]).to.deep.equal(userIds);
-      for (const id of userIds) {
-        const expectedProfile = await placementProfileService.getPlacementProfile({
-          userId: id,
-          limitDate: new Date(),
-        });
-        expect(placementProfiles.get(id)).to.be.instanceOf(PlacementProfile);
-        expect(placementProfiles.get(id).userId).to.equal(id);
-        expect(placementProfiles.get(id).userCompetences).to.deep.equal(expectedProfile.userCompetences);
-      }
       expect(placementProfiles.get(userId).getPixScore()).to.equal(23);
       expect(placementProfiles.get(otherUserId).getPixScore()).to.equal(9);
       expect(placementProfiles.get(notAssessedUserId).getPixScore()).to.equal(0);
