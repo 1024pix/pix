@@ -4,7 +4,6 @@ import { ComplementaryCertificationCourseResult } from '../../../../../../src/ce
 import * as complementaryCertificationCourseResultRepository from '../../../../../../src/certification/shared/infrastructure/repositories/complementary-certification-course-result-repository.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { omit } from '../../../../../tooling/test-utils/omit.js';
 
 describe('Certification | Shared | Integration | Repositories | complementary-certification-courses-result-repository', function () {
   describe('#getPixSourceResultByComplementaryCertificationCourseId', function () {
@@ -363,7 +362,8 @@ describe('Certification | Shared | Integration | Repositories | complementary-ce
           .select('id', 'acquired', 'complementaryCertificationBadgeId', 'complementaryCertificationCourseId', 'source')
           .first();
 
-        expect(omit(savedComplementaryCertificationCourseResult, 'id')).to.deep.equal({
+        const { id, ...savedAttributes } = savedComplementaryCertificationCourseResult;
+        expect(savedAttributes).to.deep.equal({
           acquired: true,
           complementaryCertificationCourseId: 999,
           complementaryCertificationBadgeId: 60,
@@ -428,7 +428,8 @@ describe('Certification | Shared | Integration | Repositories | complementary-ce
           });
 
         expect(results).to.have.lengthOf(1);
-        expect(omit(results[0], 'id')).to.deep.equal({
+        const { id, ...result } = results[0];
+        expect(result).to.deep.equal({
           acquired: true,
           complementaryCertificationCourseId: 999,
           complementaryCertificationBadgeId: 61,

@@ -6,7 +6,6 @@ import { emptySession } from '../../../../../../../src/certification/shared/infr
 import { FileValidationError } from '../../../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../../../tooling/domain-builder/domain-builder.js';
 import { catchErr } from '../../../../../../tooling/test-utils/error.ts';
-import { omit } from '../../../../../../tooling/test-utils/omit.js';
 
 describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV | sessions-csv-serializer', function () {
   describe('#deserializeForSessionsImport', function () {
@@ -1318,5 +1317,5 @@ function lineWithSessionAndCandidateWithComplementaryCertificationSubscription({
 }
 
 function _omitUniqueKey(result) {
-  return result.map((session) => omit(session, 'uniqueKey'));
+  return result.map(({ uniqueKey, ...session }) => session);
 }

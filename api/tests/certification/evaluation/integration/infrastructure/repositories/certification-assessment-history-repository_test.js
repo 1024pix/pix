@@ -4,7 +4,6 @@ import { knex } from '../../../../../../db/knex-database-connection.js';
 import { save } from '../../../../../../src/certification/evaluation/infrastructure/repositories/certification-assessment-history-repository.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { omit } from '../../../../../tooling/test-utils/omit.js';
 
 describe('Integration | Infrastructure | Repository | CertificationChallengeCapacityRepository', function () {
   describe('#save', function () {
@@ -42,12 +41,13 @@ describe('Integration | Infrastructure | Repository | CertificationChallengeCapa
         // then
         const capacities = await knex('certification-challenge-capacities').select();
         expect(capacities).to.have.lengthOf(2);
-        expect(omit(capacities[0], 'createdAt')).to.deep.equal({
+        const [firstCapacity, secondCapacity] = capacities.map(({ createdAt, ...capacity }) => capacity);
+        expect(firstCapacity).to.deep.equal({
           answerId: answerId1,
           certificationChallengeId: certificationChallenge1.id,
           capacity: 10,
         });
-        expect(omit(capacities[1], 'createdAt')).to.deep.equal({
+        expect(secondCapacity).to.deep.equal({
           answerId: answerId2,
           certificationChallengeId: certificationChallenge2.id,
           capacity: 20,
@@ -94,12 +94,13 @@ describe('Integration | Infrastructure | Repository | CertificationChallengeCapa
         // then
         const capacities = await knex('certification-challenge-capacities').select();
         expect(capacities).to.have.lengthOf(2);
-        expect(omit(capacities[0], 'createdAt')).to.deep.equal({
+        const [firstCapacity, secondCapacity] = capacities.map(({ createdAt, ...capacity }) => capacity);
+        expect(firstCapacity).to.deep.equal({
           answerId: answerId1,
           certificationChallengeId: certificationChallenge1.id,
           capacity: 10,
         });
-        expect(omit(capacities[1], 'createdAt')).to.deep.equal({
+        expect(secondCapacity).to.deep.equal({
           answerId: answerId2,
           certificationChallengeId: certificationChallenge2.id,
           capacity: 20,

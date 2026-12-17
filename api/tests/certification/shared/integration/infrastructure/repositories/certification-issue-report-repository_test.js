@@ -10,7 +10,6 @@ import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
-import { omit } from '../../../../../tooling/test-utils/omit.js';
 
 describe('Integration | Repository | Certification Issue Report', function () {
   describe('#save', function () {
@@ -51,9 +50,9 @@ describe('Integration | Repository | Certification Issue Report', function () {
           resolution: null,
         });
 
-        expect(omit(savedCertificationIssueReport, 'id')).to.deep.equal(
-          omit(expectedSavedCertificationIssueReport, 'id'),
-        );
+        const { id, ...savedAttributes } = savedCertificationIssueReport;
+        const { id: expectedId, ...expectedAttributes } = expectedSavedCertificationIssueReport;
+        expect(savedAttributes).to.deep.equal(expectedAttributes);
         expect(savedCertificationIssueReport).to.be.an.instanceOf(CertificationIssueReport);
       });
     });

@@ -14,7 +14,6 @@ import { AnswerStatus } from '../../../../../../../src/shared/domain/models/Answ
 import * as assessmentResultRepository from '../../../../../../../src/shared/infrastructure/repositories/assessment-result-repository.js';
 import { databaseBuilder, knex } from '../../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../../tooling/domain-builder/domain-builder.js';
-import { omit } from '../../../../../../tooling/test-utils/omit.js';
 
 describe('Certification | Evaluation | Integration | Domain | Services | Score Complementary Certification', function () {
   afterEach(async function () {
@@ -116,7 +115,8 @@ describe('Certification | Evaluation | Integration | Domain | Services | Score C
           .select()
           .first();
 
-        expect(omit(complementaryCertificationCourseResults, 'id')).to.deep.equal({
+        const { id, ...result } = complementaryCertificationCourseResults;
+        expect(result).to.deep.equal({
           acquired: true,
           complementaryCertificationCourseId,
           complementaryCertificationBadgeId: 501,
@@ -175,7 +175,8 @@ describe('Certification | Evaluation | Integration | Domain | Services | Score C
             .select()
             .first();
 
-          expect(omit(complementaryCertificationCourseResults, 'id', 'partnerKey')).to.deep.equal({
+          const { id, partnerKey, ...result } = complementaryCertificationCourseResults;
+          expect(result).to.deep.equal({
             acquired: false,
             complementaryCertificationCourseId,
             complementaryCertificationBadgeId: 501,
@@ -303,7 +304,8 @@ describe('Certification | Evaluation | Integration | Domain | Services | Score C
         const { commentByAutoJury } = await knex('assessment-results').select().first();
 
         expect(commentByAutoJury).to.equal(AutoJuryCommentKeys.LOWER_LEVEL_COMPLEMENTARY_CERTIFICATION_ACQUIRED);
-        expect(omit(complementaryCertificationCourseResults, 'id')).to.deep.equal({
+        const { id, ...result } = complementaryCertificationCourseResults;
+        expect(result).to.deep.equal({
           acquired: true,
           complementaryCertificationCourseId,
           complementaryCertificationBadgeId: 401,

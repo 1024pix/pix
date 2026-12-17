@@ -5,7 +5,6 @@ import { CertificationChallenge } from '../../../../../../src/certification/shar
 import * as certificationChallengeRepository from '../../../../../../src/certification/shared/infrastructure/repositories/certification-challenge-repository.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { omit } from '../../../../../tooling/test-utils/omit.js';
 
 describe('Integration | Repository | Certification Challenge', function () {
   describe('#save', function () {
@@ -28,9 +27,9 @@ describe('Integration | Repository | Certification Challenge', function () {
       // then
       expect(savedCertificationChallenge).to.be.an.instanceOf(CertificationChallenge);
       expect(savedCertificationChallenge).to.have.property('id').and.not.null;
-      expect(omit(savedCertificationChallenge, 'id', 'createdAt')).to.deep.equal(
-        omit(certificationChallenge, 'id', 'createdAt'),
-      );
+      const { id, createdAt, ...savedAttributes } = savedCertificationChallenge;
+      const { id: expectedId, createdAt: expectedCreatedAt, ...expectedAttributes } = certificationChallenge;
+      expect(savedAttributes).to.deep.equal(expectedAttributes);
       expect(savedCertificationChallenge.createdAt).to.be.instanceOf(Date);
     });
   });
