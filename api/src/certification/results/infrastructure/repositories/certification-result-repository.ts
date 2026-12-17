@@ -200,6 +200,17 @@ export async function findPublishedBySessionId(sessionId: number): Promise<Certi
   );
 }
 
+export async function hasSomeCleaAcquiredBySessionId(sessionId: number): Promise<boolean> {
+  const knexConn = DomainTransaction.getConnection();
+  const certificationResult = await knexConn('certification_results')
+    .select('certification_results.id')
+    .join('user_certification_results', 'user_certification_results.certificationResultId', 'certification_results.id')
+    .where('user_certification_results.sessionId', sessionId)
+    .where('certification_results.hasAcquiredClea', true)
+    .first<{ id: string } | undefined>();
+  return Boolean(certificationResult);
+}
+
 export async function getByCertificationCourseId(certificationCourseId: number): Promise<CertificationResult | null> {
   const knexConn = DomainTransaction.getConnection();
 

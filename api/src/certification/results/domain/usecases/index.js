@@ -10,7 +10,7 @@ import * as certificationResultForCsvRepository from '../../infrastructure/repos
 import * as certificationResultRepository from '../../infrastructure/repositories/certification-result-repository.ts';
 import * as cleaCertifiedCandidateRepository from '../../infrastructure/repositories/clea-certified-candidate-repository.ts';
 import * as parcoursupCertificationResultRepository from '../../infrastructure/repositories/parcoursup-certification-result-repository.js';
-import * as sessionForResultsSharingRepository from '../../infrastructure/repositories/session-for-results-sharing-repository.js';
+import * as sessionForResultsSharingRepository from '../../infrastructure/repositories/session-for-results-sharing-repository.ts';
 import * as userCertificateRepository from '../../infrastructure/repositories/user-certificate-repository.ts';
 import { detachOrganizationLearnersFromCertificationResults } from './detach-organization-learners-from-certification-results.ts';
 import { detachUserFromCertificationResults } from './detach-user-from-certification-results.ts';

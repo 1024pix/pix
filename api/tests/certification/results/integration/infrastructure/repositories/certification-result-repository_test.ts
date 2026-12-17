@@ -734,6 +734,38 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
     });
   });
 
+  describe('#hasSomeCleaAcquiredBySessionId', function () {
+    it('returns true when a certification result of the session has acquired CléA', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      buildResultInSession(sessionId, { framework: Frameworks.CLEA, hasAcquiredClea: false });
+      buildResultInSession(sessionId, { framework: Frameworks.CLEA, hasAcquiredClea: true });
+      await databaseBuilder.commit();
+
+      // when
+      const hasSomeCleaAcquired = await newCertificationResultRepository.hasSomeCleaAcquiredBySessionId(sessionId);
+
+      // then
+      expect(hasSomeCleaAcquired).to.equal(true);
+    });
+
+    it('returns false when no certification result of the session has acquired CléA', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      const otherSessionId = databaseBuilder.factory.buildSession().id;
+      buildResultInSession(sessionId, { framework: Frameworks.CLEA, hasAcquiredClea: false });
+      buildResultInSession(sessionId, { framework: Frameworks.CORE, hasAcquiredClea: null });
+      buildResultInSession(otherSessionId, { framework: Frameworks.CLEA, hasAcquiredClea: true });
+      await databaseBuilder.commit();
+
+      // when
+      const hasSomeCleaAcquired = await newCertificationResultRepository.hasSomeCleaAcquiredBySessionId(sessionId);
+
+      // then
+      expect(hasSomeCleaAcquired).to.equal(false);
+    });
+  });
+
   describe('#getByCertificationCourseId', function () {
     it('returns the certification result of the given certification course', async function () {
       // given
