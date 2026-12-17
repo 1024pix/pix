@@ -1,10 +1,10 @@
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { t } from 'ember-intl';
-import { eq } from 'ember-truth-helpers';
 
 export default class FooterLinks extends Component {
   @service url;
+  @service pixMetrics;
 
   get legalNoticeUrl() {
     return this.url.legalNoticeUrl;

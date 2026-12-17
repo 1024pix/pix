@@ -20,4 +20,7 @@ export const EVENT_NAME = {
   TUBES_SELECTION: {
     DOWNLOAD_JSON_CLICK: 'tubesSelectionDownloadJsonClick',
   },
+  USER_GUIDE: {
+    DOCUMENTATION: 'documentationSidebarLinkClick',
+  },
 };
