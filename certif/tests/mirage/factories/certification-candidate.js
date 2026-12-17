@@ -43,6 +43,14 @@ export default Factory.extend({
     return false;
   },
 
+  canBeUpdated() {
+    return !this.isLinked;
+  },
+
+  canBeDeleted() {
+    return !this.isLinked;
+  },
+
   hasStartedTest() {
     return false;
   },
