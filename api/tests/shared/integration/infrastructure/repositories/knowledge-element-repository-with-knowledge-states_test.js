@@ -250,6 +250,25 @@ describe('Integration | Shared | Infrastructure | Repository | knowledge-element
       );
     });
 
+    it('#findUniqByUserIds should only give the tubes of migrated users that did not move since the limit date', async function () {
+      // given
+      await migrate();
+      await knex('knowledge_states')
+        .where({ userId: migratedUserId, tubeId: 'tube_file' })
+        .update({ updatedAt: new Date('2026-03-01') });
+
+      // when
+      const [{ knowledgeElements }] = await knowledgeElementRepository.findUniqByUserIds({
+        userIds: [migratedUserId],
+        limitDate: new Date('2026-02-01'),
+      });
+
+      // then
+      expect(knowledgeElements.map(({ skillId }) => skillId)).to.have.members(
+        [1, 2, 3, 5].map((level) => skillId('web', level)),
+      );
+    });
+
     it('#findUniqByUserIdsAndSkillIds should give the same knowledge elements as before the migration', async function () {
       // given
       const params = { userIds: [otherUserId, migratedUserId], skillIds: [skillId('web', 3), skillId('file', 1)] };

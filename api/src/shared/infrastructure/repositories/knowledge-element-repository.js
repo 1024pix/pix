@@ -22,7 +22,7 @@ function _findByUserIdAndLimitDateQuery({ userId, limitDate, skillIds = [] }) {
 // The users found in the migration table have their knowledge stored as
 // knowledge states: their knowledge elements are read from and saved into
 // them, not in the knowledge elements table.
-const findUniqByUserIdsFromElementsOrKnowledgeStates = async (userIds, findRows, skillIds) => {
+const findUniqByUserIdsFromElementsOrKnowledgeStates = async (userIds, findRows, { skillIds, limitDate } = {}) => {
   const migratedUserIds = new Set(await knowledgeStateMigrationRepository.findMigratedUserIds(userIds));
   const otherUserIds = userIds.filter((userId) => !migratedUserIds.has(userId));
 
@@ -30,7 +30,7 @@ const findUniqByUserIdsFromElementsOrKnowledgeStates = async (userIds, findRows,
     otherUserIds.length > 0 ? findRows(otherUserIds) : [],
     skillIds?.length === 0
       ? new Map()
-      : knowledgeElementFromKnowledgeStatesRepository.findUniqByUserIds([...migratedUserIds], skillIds),
+      : knowledgeElementFromKnowledgeStatesRepository.findUniqByUserIds([...migratedUserIds], skillIds, limitDate),
   ]);
 
   return groupUniqKnowledgeElementsByUserId({ userIds, knowledgeElementRows }).map(({ userId, knowledgeElements }) => ({
@@ -62,13 +62,18 @@ const groupUniqKnowledgeElementsByUserId = ({ userIds, knowledgeElementRows }) =
   });
 };
 
-const findUniqByUserIds = async function ({ userIds }) {
+const findUniqByUserIds = async function ({ userIds, limitDate }) {
   if (userIds.length === 0) return [];
 
   const knexConn = DomainTransaction.getConnection();
-  const findRows = (otherUserIds) => knexConn(tableName).whereIn('userId', otherUserIds);
+  const findRows = (otherUserIds) =>
+    knexConn(tableName)
+      .whereIn('userId', otherUserIds)
+      .modify((qb) => {
+        if (limitDate) qb.where('createdAt', '<', limitDate);
+      });
 
-  return findUniqByUserIdsFromElementsOrKnowledgeStates(userIds, findRows);
+  return findUniqByUserIdsFromElementsOrKnowledgeStates(userIds, findRows, { limitDate });
 };
 
 const findUniqByUserIdsAndSkillIds = async function ({ userIds, skillIds }) {
@@ -77,7 +82,7 @@ const findUniqByUserIdsAndSkillIds = async function ({ userIds, skillIds }) {
   const knexConn = DomainTransaction.getConnection();
   const findRows = (otherUserIds) => knexConn(tableName).whereIn('userId', otherUserIds).whereIn('skillId', skillIds);
 
-  return findUniqByUserIdsFromElementsOrKnowledgeStates(userIds, findRows, skillIds);
+  return findUniqByUserIdsFromElementsOrKnowledgeStates(userIds, findRows, { skillIds });
 };
 
 // A save holds the knowledge elements of one user: those of an answer, or

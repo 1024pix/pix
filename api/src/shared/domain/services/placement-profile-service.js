@@ -36,7 +36,7 @@ async function getPlacementProfiles({ userIds, limitDate = new Date(), allowExce
   const competences = await competenceRepository.listPixCompetencesOnly({ locale });
   const skills = await skillRepository.list();
 
-  const knowledgeElementsByUser = await knowledgeElementRepository.findUniqByUserIds({ userIds });
+  const knowledgeElementsByUser = await knowledgeElementRepository.findUniqByUserIds({ userIds, limitDate });
 
   return new Map(
     knowledgeElementsByUser.map(({ userId, knowledgeElements }) => [

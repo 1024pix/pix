@@ -313,6 +313,33 @@ describe('Shared | Integration | Domain | Services | Placement Profile Service',
       });
     });
 
+    it('should ignore knowledge elements created after the limit date', async function () {
+      // given
+      const limitDate = new Date('2021-01-01');
+      databaseBuilder.factory.buildKnowledgeElement({
+        competenceId: 'competenceRecordIdTwo',
+        skillId: 'recRemplir2',
+        earnedPix: 8,
+        userId,
+        createdAt: new Date('2020-01-01'),
+      });
+      databaseBuilder.factory.buildKnowledgeElement({
+        competenceId: 'competenceRecordIdTwo',
+        skillId: 'recRemplir4',
+        earnedPix: 8,
+        userId,
+        createdAt: new Date('2022-01-01'),
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const placementProfile = await placementProfileService.getPlacementProfile({ userId, limitDate });
+
+      // then
+      expect(placementProfile.profileDate).to.deep.equal(limitDate);
+      expect(placementProfile.getPixScore()).to.equal(8);
+    });
+
     describe('Skills not found in learningContent', function () {
       it('should skip not found skills', async function () {
         // given
