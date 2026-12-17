@@ -24,6 +24,11 @@ import { PIX_PLUS_EDU_EXTERNAL_LEVELS } from '../../../../../../src/certificatio
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
+import {
+  CORRELATION_METADATA,
+  executeInContext,
+  getInContext,
+} from '../../../../../../src/shared/infrastructure/execution-context-manager.js';
 import { logger } from '../../../../../../src/shared/infrastructure/utils/logger.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.ts';
@@ -118,8 +123,9 @@ describe('Certification | Results | Unit | application | api | certif results', 
             dependencies,
           });
 
-          expect(logErrorSpy).to.have.been.calledOnceWith(
-            sinon.match('Errors encountered when generating certification results: {"2":'),
+          expect(logErrorSpy).to.have.been.calledOnceWithExactly(
+            { errors: { 2: ['results.pixScore: Invalid input: expected number, received undefined'] } },
+            'Errors encountered when generating certification results',
           );
           sinon.assert.calledOnce(newCertificationResultRepository.save);
           const [{ certificationResults, userCertificationResults }] =
@@ -136,6 +142,21 @@ describe('Certification | Results | Unit | application | api | certif results', 
             }),
           ]);
         });
+      });
+
+      it('adds the sessionId as correlation info', async function () {
+        // given
+        let correlationMetadata: unknown;
+        certificationResultSourceDataRepository.findBySessionId.withArgs(sessionId).callsFake(() => {
+          correlationMetadata = getInContext(CORRELATION_METADATA, null);
+          return Promise.resolve(buildSourceData([validCertificationItem]));
+        });
+
+        // when
+        await executeInContext({}, () => certificationResultApi.buildForSession({ sessionId, dependencies }));
+
+        // then
+        expect(correlationMetadata).to.deep.equal({ sessionId });
       });
 
       context('when no error occurs when building the certification results', function () {
@@ -265,6 +286,21 @@ describe('Certification | Results | Unit | application | api | certif results', 
         });
       });
 
+      it('adds the sessionId as correlation info', async function () {
+        // given
+        let correlationMetadata: unknown;
+        certificationResultSourceDataRepository.findPendingBySessionId.withArgs(sessionId).callsFake(() => {
+          correlationMetadata = getInContext(CORRELATION_METADATA, null);
+          return Promise.resolve({ certificationData: [], learnerData: [] });
+        });
+
+        // when
+        await executeInContext({}, () => certificationResultApi.buildPendingForSession({ sessionId, dependencies }));
+
+        // then
+        expect(correlationMetadata).to.deep.equal({ sessionId });
+      });
+
       it('logs the errors but saves the successfully built ones anyway', async function () {
         // given
         certificationResultSourceDataRepository.findPendingBySessionId.withArgs(sessionId).resolves({
@@ -282,8 +318,9 @@ describe('Certification | Results | Unit | application | api | certif results', 
         await certificationResultApi.buildPendingForSession({ sessionId, dependencies });
 
         // then
-        expect(logErrorSpy).to.have.been.calledOnceWith(
-          sinon.match('Errors encountered when generating pending certification results: {"2":'),
+        expect(logErrorSpy).to.have.been.calledOnceWithExactly(
+          { errors: { 2: ['algorithmEngineVersion: Invalid option: expected one of 2|3'] } },
+          'Errors encountered when generating pending certification results',
         );
         sinon.assert.calledOnce(newCertificationResultRepository.savePending);
         const [{ pendingCertificationResults }] = newCertificationResultRepository.savePending.firstCall.args;

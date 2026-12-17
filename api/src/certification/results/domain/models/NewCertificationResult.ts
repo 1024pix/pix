@@ -104,10 +104,10 @@ export class CertificationResult {
     this.results = props.results;
   }
 
-  validate() {
+  validate(): string[] | null {
     const { success, error } = CertificationResultSchema.safeParse(this);
     if (success) return null;
-    return JSON.stringify(z.flattenError(error));
+    return error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
   }
 
   backToPending(): PendingCertificationResult {

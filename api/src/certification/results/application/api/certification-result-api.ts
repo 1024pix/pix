@@ -1,6 +1,7 @@
 import { randomUUID, type UUID } from 'node:crypto';
 
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
+import { addCorrelationInfo } from '../../../../shared/infrastructure/execution-context-manager.js';
 import { featureToggles } from '../../../../shared/infrastructure/feature-toggles/index.js';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import { CertificationResultFactory } from '../../domain/models/factories/CertificationResultFactory.ts';
@@ -39,6 +40,7 @@ export async function buildForSession({
     featureToggles: { get: (name: string) => Promise<boolean> };
   };
 }): Promise<void> {
+  addCorrelationInfo('sessionId', sessionId);
   const writeNewCertificationResults = await dependencies.featureToggles.get('writeNewCertificationResults');
   if (!writeNewCertificationResults) {
     return;
@@ -49,7 +51,7 @@ export async function buildForSession({
     dependencies.uuidGenerator,
   );
   if (Object.keys(errors).length > 0) {
-    logger.error(`Errors encountered when generating certification results: ${JSON.stringify(errors)}`);
+    logger.error({ errors }, 'Errors encountered when generating certification results');
   }
 
   await DomainTransaction.execute(() => {
@@ -74,6 +76,7 @@ export async function buildPendingForSession({
     featureToggles: { get: (name: string) => Promise<boolean> };
   };
 }): Promise<void> {
+  addCorrelationInfo('sessionId', sessionId);
   const writeNewCertificationResults = await dependencies.featureToggles.get('writeNewCertificationResults');
   if (!writeNewCertificationResults) {
     return;
@@ -84,7 +87,7 @@ export async function buildPendingForSession({
     dependencies.uuidGenerator,
   );
   if (Object.keys(errors).length > 0) {
-    logger.error(`Errors encountered when generating pending certification results: ${JSON.stringify(errors)}`);
+    logger.error({ errors }, 'Errors encountered when generating pending certification results');
   }
 
   await DomainTransaction.execute(() => {
