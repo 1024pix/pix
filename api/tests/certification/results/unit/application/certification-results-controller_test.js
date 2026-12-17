@@ -21,7 +21,7 @@ describe('Certification | Results | Unit | Controller | certification results', 
         time: '14:30',
       });
       const cleaCertifiedCandidates = [
-        domainBuilder.buildCleaCertifiedCandidate({ createdAt: new Date('2021-01-01') }),
+        domainBuilder.buildCleaCertifiedCandidate({ startedAt: new Date('2021-01-01') }),
       ];
       const dependencies = {
         getCleaCertifiedCandidateCsv: sinon.stub(),

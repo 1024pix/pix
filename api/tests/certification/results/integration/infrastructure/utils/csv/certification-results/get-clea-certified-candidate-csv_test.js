@@ -19,7 +19,7 @@ describe('Integration | Application | UseCases | certification-results | get-cle
           birthINSEECode: '75119',
           birthCountry: 'FRANCE',
           sex: 'F',
-          createdAt: new Date('2020-02-01'),
+          startedAt: new Date('2020-02-01'),
         });
         const CleaCertifiedCandidate2 = domainBuilder.buildCleaCertifiedCandidate({
           firstName: 'Jean-Mi',
@@ -31,7 +31,7 @@ describe('Integration | Application | UseCases | certification-results | get-cle
           birthINSEECode: '75115',
           birthCountry: 'FRANCE',
           sex: 'M',
-          createdAt: new Date('2020-02-01'),
+          startedAt: new Date('2020-02-01'),
         });
 
         // when
@@ -65,7 +65,7 @@ describe('Integration | Application | UseCases | certification-results | get-cle
             birthINSEECode: '97418',
             birthCountry: 'FRANCE',
             sex: 'F',
-            createdAt: new Date('2020-02-01'),
+            startedAt: new Date('2020-02-01'),
           });
 
           // when
@@ -96,7 +96,7 @@ describe('Integration | Application | UseCases | certification-results | get-cle
             birthINSEECode: '99416',
             birthCountry: 'BRESIL',
             sex: 'F',
-            createdAt: new Date('2020-02-01'),
+            startedAt: new Date('2020-02-01'),
           });
 
           // when

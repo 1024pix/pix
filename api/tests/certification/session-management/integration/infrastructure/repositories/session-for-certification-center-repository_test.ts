@@ -112,7 +112,8 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       it('should flag Cléa as acquired when the session is published', async function () {
         // given
         const sessionId = databaseBuilder.factory.buildSession({ publishedAt: new Date('2022-01-03') }).id;
-        buildAcquiredClea({ sessionId });
+        buildCleaCertificationResult({ sessionId, hasAcquiredClea: false });
+        buildCleaCertificationResult({ sessionId, hasAcquiredClea: true });
         await databaseBuilder.commit();
 
         // when
@@ -125,7 +126,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       it('should not flag Cléa as acquired when the session is not published', async function () {
         // given
         const sessionId = databaseBuilder.factory.buildSession({ publishedAt: null }).id;
-        buildAcquiredClea({ sessionId });
+        buildCleaCertificationResult({ sessionId, hasAcquiredClea: true });
         await databaseBuilder.commit();
 
         // when
@@ -134,6 +135,21 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
         // then
         expect(result?.hasSomeCleaAcquired).to.equal(false);
       });
+    });
+
+    it('should not flag Cléa as acquired when nobody in the published session acquired it', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession({ publishedAt: new Date('2022-01-03') }).id;
+      const anotherSessionId = databaseBuilder.factory.buildSession({ publishedAt: new Date('2022-01-03') }).id;
+      buildCleaCertificationResult({ sessionId, hasAcquiredClea: false });
+      buildCleaCertificationResult({ sessionId: anotherSessionId, hasAcquiredClea: true });
+      await databaseBuilder.commit();
+
+      // when
+      const result = await sessionForCertificationCenterRepository.get({ id: sessionId });
+
+      // then
+      expect(result?.hasSomeCleaAcquired).to.equal(false);
     });
 
     it('should return null when the session does not exist', async function () {
@@ -146,21 +162,18 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
   });
 });
 
-function buildAcquiredClea({ sessionId }: { sessionId: number }) {
-  const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({ sessionId }).id;
-  const badgeId = databaseBuilder.factory.buildBadge().id;
-  const complementaryCertificationId = databaseBuilder.factory.buildComplementaryCertification.clea({}).id;
-  const complementaryCertificationBadgeId = databaseBuilder.factory.buildComplementaryCertificationBadge({
-    badgeId,
-    complementaryCertificationId,
+function buildCleaCertificationResult({ sessionId, hasAcquiredClea }: { sessionId: number; hasAcquiredClea: boolean }) {
+  const userId = databaseBuilder.factory.buildUser().id;
+  const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({ sessionId, userId }).id;
+  const certificationResultId = databaseBuilder.factory.buildCertificationResult({
+    framework: 'CLEA',
+    status: 'validated',
+    hasAcquiredClea,
   }).id;
-  const complementaryCertificationCourseId = databaseBuilder.factory.buildComplementaryCertificationCourse({
-    complementaryCertificationId,
-    complementaryCertificationBadgeId,
+  databaseBuilder.factory.buildUserCertificationResult({
+    certificationResultId,
+    userId,
+    sessionId,
     certificationCourseId,
-  }).id;
-  databaseBuilder.factory.buildComplementaryCertificationCourseResult({
-    complementaryCertificationCourseId,
-    acquired: true,
   });
 }

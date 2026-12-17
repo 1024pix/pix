@@ -1,6 +1,6 @@
-import { CleaCertifiedCandidate } from '../../../../src/certification/results/domain/read-models/CleaCertifiedCandidate.js';
+import { CleaCertifiedCandidate } from '../../../../../../src/certification/results/domain/read-models/CleaCertifiedCandidate.ts';
 
-const buildCleaCertifiedCandidate = function ({
+export function buildCleaCertifiedCandidate({
   firstName = 'Gandhi',
   lastName = 'Matmatah',
   resultRecipientEmail = 'matmatahGdu75@dhi.fr',
@@ -10,8 +10,8 @@ const buildCleaCertifiedCandidate = function ({
   birthPostalCode = '75005',
   birthINSEECode = '75112',
   birthCountry = 'FRANCE',
-  createdAt = new Date('2020-02-01'),
-} = {}) {
+  startedAt = new Date('2020-02-01'),
+}: Partial<ConstructorParameters<typeof CleaCertifiedCandidate>[0]> = {}) {
   return new CleaCertifiedCandidate({
     firstName,
     lastName,
@@ -22,8 +22,6 @@ const buildCleaCertifiedCandidate = function ({
     birthINSEECode,
     birthCountry,
     sex,
-    createdAt,
+    startedAt,
   });
-};
-
-export { buildCleaCertifiedCandidate };
+}

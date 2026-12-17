@@ -4,6 +4,7 @@ export const snapshotRefsFixtures = baseCertifTest.extend<{
   testRef: string;
   snapshotPath: string;
   csvResultPath: string;
+  cleaCsvPath: string;
   certificateBasePath: string;
 }>({
   // eslint-disable-next-line no-empty-pattern
@@ -18,6 +19,11 @@ export const snapshotRefsFixtures = baseCertifTest.extend<{
 
   csvResultPath: async ({ testRef }, use) => {
     const pathStr = `recette-certif/${testRef}/${testRef}_csvresult.json`;
+    await use(pathStr);
+  },
+
+  cleaCsvPath: async ({ testRef }, use) => {
+    const pathStr = `recette-certif/${testRef}/${testRef}_cleacsv.json`;
     await use(pathStr);
   },
 

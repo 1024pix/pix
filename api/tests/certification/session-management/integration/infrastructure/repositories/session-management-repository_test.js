@@ -301,28 +301,8 @@ describe('Certification | SessionManagement | Integration | Infrastructure | Rep
           const sessionId = databaseBuilder.factory.buildSession({
             publishedAt: '2022-01-01',
           }).id;
-          const userId = databaseBuilder.factory.buildUser().id;
-          databaseBuilder.factory.buildCertificationCandidate({ sessionId, userId });
-          const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({
-            sessionId,
-            userId,
-          }).id;
-          const badgeId = databaseBuilder.factory.buildBadge().id;
-          const complementaryCertificationId = databaseBuilder.factory.buildComplementaryCertification.clea({}).id;
-          const complementaryCertificationBadgeId = databaseBuilder.factory.buildComplementaryCertificationBadge({
-            badgeId,
-            complementaryCertificationId,
-          }).id;
-          const complementaryCertificationCourseId = databaseBuilder.factory.buildComplementaryCertificationCourse({
-            complementaryCertificationId,
-            complementaryCertificationBadgeId,
-            certificationCourseId,
-          }).id;
-          databaseBuilder.factory.buildComplementaryCertificationCourseResult({
-            complementaryCertificationCourseId,
-            acquired: true,
-          });
-
+          buildCleaCertificationResult({ sessionId, hasAcquiredClea: false });
+          buildCleaCertificationResult({ sessionId, hasAcquiredClea: true });
           await databaseBuilder.commit();
 
           // when
@@ -335,33 +315,12 @@ describe('Certification | SessionManagement | Integration | Infrastructure | Rep
     });
 
     context('when session is not published', function () {
-      it('should return true', async function () {
+      it('should return false', async function () {
         // given
         const sessionId = databaseBuilder.factory.buildSession({
           publishedAt: null,
         }).id;
-        const userId = databaseBuilder.factory.buildUser().id;
-        databaseBuilder.factory.buildCertificationCandidate({ sessionId, userId });
-        const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({
-          sessionId,
-          userId,
-        }).id;
-        const badgeId = databaseBuilder.factory.buildBadge().id;
-        const complementaryCertificationId = databaseBuilder.factory.buildComplementaryCertification.clea({}).id;
-        const complementaryCertificationBadgeId = databaseBuilder.factory.buildComplementaryCertificationBadge({
-          badgeId,
-          complementaryCertificationId,
-        }).id;
-        const complementaryCertificationCourseId = databaseBuilder.factory.buildComplementaryCertificationCourse({
-          complementaryCertificationId,
-          complementaryCertificationBadgeId,
-          certificationCourseId,
-        }).id;
-        databaseBuilder.factory.buildComplementaryCertificationCourseResult({
-          complementaryCertificationCourseId,
-          acquired: true,
-        });
-
+        buildCleaCertificationResult({ sessionId, hasAcquiredClea: true });
         await databaseBuilder.commit();
 
         // when
@@ -375,29 +334,10 @@ describe('Certification | SessionManagement | Integration | Infrastructure | Rep
     context('when no candidate has acquired Cléa', function () {
       it('should return false', async function () {
         // given
-        const sessionId = databaseBuilder.factory.buildSession().id;
-        const userId = databaseBuilder.factory.buildUser().id;
-        databaseBuilder.factory.buildCertificationCandidate({ sessionId, userId });
-        const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({
-          sessionId,
-          userId,
-        }).id;
-        const badgeId = databaseBuilder.factory.buildBadge().id;
-        const complementaryCertificationId = databaseBuilder.factory.buildComplementaryCertification.clea({}).id;
-        const complementaryCertificationBadgeId = databaseBuilder.factory.buildComplementaryCertificationBadge({
-          badgeId,
-          complementaryCertificationId,
-        }).id;
-        const complementaryCertificationCourseId = databaseBuilder.factory.buildComplementaryCertificationCourse({
-          complementaryCertificationId,
-          complementaryCertificationBadgeId,
-          certificationCourseId,
-        }).id;
-        databaseBuilder.factory.buildComplementaryCertificationCourseResult({
-          complementaryCertificationCourseId,
-          acquired: false,
-        });
-
+        const sessionId = databaseBuilder.factory.buildSession({ publishedAt: '2022-01-01' }).id;
+        const anotherSessionId = databaseBuilder.factory.buildSession({ publishedAt: '2022-01-01' }).id;
+        buildCleaCertificationResult({ sessionId, hasAcquiredClea: false });
+        buildCleaCertificationResult({ sessionId: anotherSessionId, hasAcquiredClea: true });
         await databaseBuilder.commit();
 
         // when
@@ -408,28 +348,10 @@ describe('Certification | SessionManagement | Integration | Infrastructure | Rep
       });
     });
 
-    context('when the session has no certification course', function () {
+    context('when the session has no certification result', function () {
       it('should return false', async function () {
         // given
-        const sessionId = databaseBuilder.factory.buildSession().id;
-        const userId = databaseBuilder.factory.buildUser().id;
-        databaseBuilder.factory.buildCertificationCandidate({ sessionId, userId });
-
-        await databaseBuilder.commit();
-
-        // when
-        const hasSomeCleaAcquired = await sessionManagementRepository.hasSomeCleaAcquired({ id: sessionId });
-
-        // then
-        expect(hasSomeCleaAcquired).to.be.false;
-      });
-    });
-
-    context('when the session has no candidate', function () {
-      it('should return false', async function () {
-        // given
-        const sessionId = databaseBuilder.factory.buildSession().id;
-
+        const sessionId = databaseBuilder.factory.buildSession({ publishedAt: '2022-01-01' }).id;
         await databaseBuilder.commit();
 
         // when
@@ -508,3 +430,19 @@ describe('Certification | SessionManagement | Integration | Infrastructure | Rep
     });
   });
 });
+
+function buildCleaCertificationResult({ sessionId, hasAcquiredClea }) {
+  const userId = databaseBuilder.factory.buildUser().id;
+  const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({ sessionId, userId }).id;
+  const certificationResultId = databaseBuilder.factory.buildCertificationResult({
+    framework: 'CLEA',
+    status: 'validated',
+    hasAcquiredClea,
+  }).id;
+  databaseBuilder.factory.buildUserCertificationResult({
+    certificationResultId,
+    userId,
+    sessionId,
+    certificationCourseId,
+  });
+}

@@ -6,7 +6,6 @@ import { CERTIFICATION_RESULT_STATUSES } from '../../../../../src/certification/
 import { CertificationResultsLinkByEmailToken } from '../../../../../src/certification/results/domain/models/tokens/CertificationResultsLinkByEmailToken.js';
 import { CertificationResultsLinkToken } from '../../../../../src/certification/results/domain/models/tokens/CertificationResultsLinkToken.js';
 import { AlgorithmEngineVersion } from '../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
-import { ComplementaryCertificationKeys } from '../../../../../src/certification/shared/domain/models/ComplementaryCertificationKeys.js';
 import { Frameworks } from '../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
 import { getServer } from '../../../../tooling/server/shared-server.js';
@@ -14,51 +13,38 @@ import { generateAuthenticatedUserRequestHeaders } from '../../../../tooling/tes
 
 describe('Certification | Results | Acceptance | Application | Routes | certification results', function () {
   describe('GET /api/sessions/{sessionId}/certified-clea-candidate-data', function () {
-    it('should return 200 HTTP status code', async function () {
+    it('should return 200 HTTP status code with the csv of CléA certified candidates', async function () {
       // given
       const server = await getServer();
-      const dbf = databaseBuilder.factory;
-
-      const user = dbf.buildUser();
-      databaseBuilder.factory.buildOrganization({ externalId: 'EXT1234' });
-      const certificationCenterId = databaseBuilder.factory.buildCertificationCenter({ externalId: 'EXT1234' }).id;
-      databaseBuilder.factory.buildCertificationCenterMembership({ userId: user.id, certificationCenterId });
-      const sessionId = dbf.buildSession({ certificationCenterId, date: '2020/01/01', time: '12:00' }).id;
-
-      const certificationCourse = dbf.buildCertificationCourse({ sessionId, userId: user.id });
-      dbf.buildComplementaryCertification({
-        id: 1,
-        key: ComplementaryCertificationKeys.CLEA,
-      });
-      const badgeClea = databaseBuilder.factory.buildBadge({ id: 1, isCertifiable: true });
-      const complementaryCertificationBadgeId = databaseBuilder.factory.buildComplementaryCertificationBadge({
-        complementaryCertificationId: 1,
-        badgeId: badgeClea.id,
+      const userId = databaseBuilder.factory.buildUser().id;
+      const certificationCenterId = databaseBuilder.factory.buildCertificationCenter().id;
+      databaseBuilder.factory.buildCertificationCenterMembership({ userId, certificationCenterId });
+      const sessionId = databaseBuilder.factory.buildSession({
+        certificationCenterId,
+        date: '2020-01-01',
+        time: '12:00:00',
+        publishedAt: new Date(),
       }).id;
-      const complementaryCertificationCourse = dbf.buildComplementaryCertificationCourse({
-        certificationCourseId: certificationCourse.id,
-        complementaryCertificationId: 1,
-        complementaryCertificationBadgeId,
-      });
-      dbf.buildComplementaryCertificationCourseResult({
-        complementaryCertificationCourseId: complementaryCertificationCourse.id,
-        complementaryCertificationBadgeId,
-        acquired: true,
-      });
-
-      const request = {
-        method: 'GET',
-        url: `/api/sessions/${sessionId}/certified-clea-candidate-data`,
-        headers: generateAuthenticatedUserRequestHeaders({ userId: user.id }),
-      };
-
+      buildCertificationResult(1, Frameworks.CLEA, sessionId, 'lepatron@example.net');
+      buildCertificationResult(2, Frameworks.CORE, sessionId);
       await databaseBuilder.commit();
 
       // when
-      const response = await server.inject(request);
+      const response = await server.inject({
+        method: 'GET',
+        url: `/api/sessions/${sessionId}/certified-clea-candidate-data`,
+        headers: generateAuthenticatedUserRequestHeaders({ userId }),
+      });
 
       // then
       expect(response.statusCode).to.equal(200);
+      expect(response.headers['content-disposition']).to.equal(
+        `attachment; filename=20200101_1200_candidats_certifies_clea_${sessionId}.csv`,
+      );
+      expect(response.result).to.equal(
+        `\uFEFF"SIREN de l'organisme";"Siret de l'établissement";"Statut à l'inscription";"Niveau d'instruction";"Origine de la démarche";"Financeur";"Civilité";"Nom de naissance";"Nom d'usage";"Prénom";"Email";"Téléphone";"Adresse";"Complément d'adresse";"Ville";"Code postal";"Date de naissance";"Né à l'étranger";"Zone géographique de naissance";"Né en collectivité d'outre-mer";"Ville de naissance";"Code postal de naissance";"Date de passage";"CCPI";"Statut";"Obtention après la première évaluation ?"
+;;;;;;"MME";"lastName 1";;"firstName 1";"lepatron@example.net";;;;;;"01/01/1990";"NON";;"NON";"birthplace 1";"66000";"02/02/2026";"CléA Numérique by Pix";"CERTIFIE";`,
+      );
     });
   });
 
