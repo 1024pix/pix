@@ -1,5 +1,4 @@
 import { authenticateSession as emberAuthenticateSession } from 'ember-simple-auth/test-support';
-import times from 'lodash/times';
 
 export function createCertificationPointOfContact(
   pixCertifTermsOfServiceStatus = 'requested',
@@ -71,12 +70,9 @@ function _createCertificationCenterMember({ role, firstName, lastName, id, isRef
 }
 
 function _createCertificationCenters(certificationCenterCount, certificationCenterTemplate) {
-  const certificationCenters = [];
-  times(certificationCenterCount, () => {
-    const certificationCenter = createAllowedCertificationCenterAccess(certificationCenterTemplate);
-    certificationCenters.push(certificationCenter);
-  });
-  return certificationCenters;
+  return Array.from({ length: certificationCenterCount }, () =>
+    createAllowedCertificationCenterAccess(certificationCenterTemplate),
+  );
 }
 
 function _createCertificationCenterMemberships({ certificationCenterIds, userId, role }) {

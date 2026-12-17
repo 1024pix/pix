@@ -56,7 +56,7 @@ export default [
     },
     rules: {
       'no-irregular-whitespace': 'off',
-      'no-restricted-imports': ['error', { paths: ['lodash', 'rsvp'] }],
+      'no-restricted-imports': ['error', { paths: ['lodash', 'rsvp'], patterns: ['lodash/*'] }],
     },
   },
   {

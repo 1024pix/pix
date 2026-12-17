@@ -1,5 +1,4 @@
 import { setupTest } from 'ember-qunit';
-import pick from 'lodash/pick';
 import { module, test } from 'qunit';
 
 import setupIntlForModels from '../../helpers/setup-intl';
@@ -133,19 +132,31 @@ module('Unit | Model | certification-candidate', function (hooks) {
     });
   });
 
-  function _pickModelData(certificationCandidate) {
-    return pick(certificationCandidate, [
-      'firstName',
-      'lastName',
-      'birthCity',
-      'birthCountry',
-      'resultRecipientEmail',
-      'externalId',
-      'birthdate',
-      'extraTimePercentage',
-      'birthInseeCode',
-      'birthPostalCode',
-      'sex',
-    ]);
+  function _pickModelData({
+    firstName,
+    lastName,
+    birthCity,
+    birthCountry,
+    resultRecipientEmail,
+    externalId,
+    birthdate,
+    extraTimePercentage,
+    birthInseeCode,
+    birthPostalCode,
+    sex,
+  }) {
+    return {
+      firstName,
+      lastName,
+      birthCity,
+      birthCountry,
+      resultRecipientEmail,
+      externalId,
+      birthdate,
+      extraTimePercentage,
+      birthInseeCode,
+      birthPostalCode,
+      sex,
+    };
   }
 });

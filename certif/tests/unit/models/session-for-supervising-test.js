@@ -1,5 +1,4 @@
 import { setupTest } from 'ember-qunit';
-import pick from 'lodash/pick';
 import { module, test } from 'qunit';
 
 module('Unit | Model | session-for-supervising', function (hooks) {
@@ -19,7 +18,7 @@ module('Unit | Model | session-for-supervising', function (hooks) {
     assert.deepEqual(_pickModelData(data), _pickModelData(model));
   });
 
-  function _pickModelData(sessionForSupervising) {
-    return pick(sessionForSupervising, ['address', 'examiner', 'room', 'accessCode', 'date', 'time']);
+  function _pickModelData({ address, examiner, room, accessCode, date, time }) {
+    return { address, examiner, room, accessCode, date, time };
   }
 });

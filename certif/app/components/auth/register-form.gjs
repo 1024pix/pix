@@ -5,8 +5,6 @@ import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import t from 'ember-intl/helpers/t';
-import get from 'lodash/get';
-import isEmpty from 'lodash/isEmpty';
 
 import isEmailValid from '../../utils/email-validator';
 import isPasswordValid from '../../utils/password-validator';
@@ -112,7 +110,7 @@ export default class RegisterForm extends Component {
 
       await this._authenticate(this.email, this.password);
     } catch (response) {
-      const status = get(response, 'errors[0].status');
+      const status = response?.errors?.[0]?.status;
 
       if (status === '422') {
         this.errorMessage = this.intl.t('common.form-errors.email.invalid-or-already-used-email');
@@ -162,7 +160,7 @@ export default class RegisterForm extends Component {
     this.validation.firstName.status = STATUSES.DEFAULT;
     this.validation.firstName.message = null;
     this.firstName = event.target.value?.trim();
-    const isInvalidInput = isEmpty(this.firstName);
+    const isInvalidInput = !this.firstName;
 
     if (isInvalidInput) {
       this.validation.firstName.status = STATUSES.ERROR;
@@ -177,7 +175,7 @@ export default class RegisterForm extends Component {
     this.validation.lastName.status = STATUSES.DEFAULT;
     this.validation.lastName.message = null;
     this.lastName = event.target.value?.trim();
-    const isInvalidInput = isEmpty(this.lastName);
+    const isInvalidInput = !this.lastName;
 
     if (isInvalidInput) {
       this.validation.lastName.status = STATUSES.ERROR;
@@ -201,8 +199,8 @@ export default class RegisterForm extends Component {
 
   _isFormValid() {
     return (
-      !isEmpty(this.lastName) &&
-      !isEmpty(this.firstName) &&
+      Boolean(this.lastName) &&
+      Boolean(this.firstName) &&
       isEmailValid(this.email) &&
       isPasswordValid(this.password) &&
       Boolean(this.hasAcceptedLegalDocuments)

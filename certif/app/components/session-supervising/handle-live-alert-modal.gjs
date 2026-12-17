@@ -5,7 +5,6 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import t from 'ember-intl/helpers/t';
 import eq from 'ember-truth-helpers/helpers/eq';
-import orderBy from 'lodash/orderBy';
 import { subcategoryToCode, subcategoryToLabel } from 'pix-certif/models/certification-issue-report';
 
 import { certificationIssueReportSubcategories } from '../../models/certification-issue-report';
@@ -45,16 +44,15 @@ export default class HandleLiveAlertModal extends Component {
       availableSubcategories.push(certificationIssueReportSubcategories.FILE_NOT_OPENING);
     }
 
-    const options = orderBy(
-      availableSubcategories.map((subCategory) => ({
+    const getCodeNumber = ({ code }) => Number(code.substring(1));
+
+    return availableSubcategories
+      .map((subCategory) => ({
         subCategory,
         code: subcategoryToCode[subCategory],
         label: subcategoryToLabel[subCategory],
-      })),
-      ({ code }) => +code.substring(1),
-    );
-
-    return options;
+      }))
+      .sort((a, b) => getCodeNumber(a) - getCodeNumber(b));
   }
 
   @action

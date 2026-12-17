@@ -1,5 +1,4 @@
 import { setupTest } from 'ember-qunit';
-import pick from 'lodash/pick';
 import { module, test } from 'qunit';
 
 module('Unit | Model | country', function (hooks) {
@@ -20,7 +19,7 @@ module('Unit | Model | country', function (hooks) {
     assert.deepEqual(_pickModelData(data), _pickModelData(model));
   });
 
-  function _pickModelData(country) {
-    return pick(country, ['code', 'name']);
+  function _pickModelData({ code, name }) {
+    return { code, name };
   }
 });

@@ -2,7 +2,6 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
-import get from 'lodash/get';
 import ENV from 'pix-certif/config/environment';
 
 import LoginForm from './form';
@@ -42,7 +41,7 @@ export default class Login extends Component {
   }
 
   _handleApiError(responseError) {
-    const errors = get(responseError, 'responseJSON.errors');
+    const errors = responseError?.responseJSON?.errors;
     const error = Array.isArray(errors) && errors.length > 0 && errors[0];
     switch (error?.code) {
       case 'SHOULD_CHANGE_PASSWORD':

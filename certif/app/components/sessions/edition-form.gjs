@@ -5,7 +5,6 @@ import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
-import get from 'lodash/get';
 
 export default class SessionEditionFormComponent extends Component {
   @service router;
@@ -100,7 +99,7 @@ export default class SessionEditionFormComponent extends Component {
   }
 
   _isEntityUnprocessable(err) {
-    const status = get(err, 'errors[0].status');
+    const status = err?.errors?.[0]?.status;
     return status === '422' || status === '400';
   }
 

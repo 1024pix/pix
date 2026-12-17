@@ -6,7 +6,6 @@ import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
-import get from 'lodash/get';
 import PaginationWrapper from 'pix-certif/components/ui/pagination-wrapper';
 import formatSessionTime from 'pix-certif/helpers/format-session-time';
 import formatUtcDate from 'pix-certif/helpers/format-utc-date';
@@ -74,11 +73,11 @@ export default class SessionList extends Component {
   }
 
   _sessionHasStarted(error) {
-    return get(error, 'errors[0].status') === '409';
+    return error?.errors?.[0]?.status === '409';
   }
 
   _doesNotExist(error) {
-    return get(error, 'errors[0].status') === '404';
+    return error?.errors?.[0]?.status === '404';
   }
 
   _handleUnknownSavingError() {

@@ -2,8 +2,6 @@ import Controller from '@ember/controller';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
-import isEmpty from 'lodash/isEmpty';
-import trim from 'lodash/trim';
 
 export default class SessionsFinalizeController extends Controller {
   @service currentUser;
@@ -96,7 +94,7 @@ export default class SessionsFinalizeController extends Controller {
   }
 
   _convertStringToNullIfEmpty(str) {
-    return isEmpty(trim(str)) ? null : str;
+    return str?.trim() ? str : null;
   }
 
   isValid() {

@@ -1,5 +1,4 @@
 import { setupTest } from 'ember-qunit';
-import map from 'lodash/map';
 import {
   categoryToCode,
   categoryToLabel,
@@ -17,7 +16,7 @@ module('Unit | Model | certification issue report', function (hooks) {
     // given
     const store = this.owner.lookup('service:store');
 
-    const models = map(certificationIssueReportCategories, (category) =>
+    const models = Object.values(certificationIssueReportCategories).map((category) =>
       store.createRecord('certification-issue-report', { category }),
     );
 
@@ -31,7 +30,7 @@ module('Unit | Model | certification issue report', function (hooks) {
     // given
     const store = this.owner.lookup('service:store');
 
-    const models = map(certificationIssueReportSubcategories, (subcategory) =>
+    const models = Object.values(certificationIssueReportSubcategories).map((subcategory) =>
       store.createRecord('certification-issue-report', { subcategory }),
     );
 
@@ -45,7 +44,7 @@ module('Unit | Model | certification issue report', function (hooks) {
     // given
     const store = this.owner.lookup('service:store');
 
-    const models = map(certificationIssueReportCategories, (category) =>
+    const models = Object.values(certificationIssueReportCategories).map((category) =>
       store.createRecord('certification-issue-report', { category }),
     );
 
@@ -59,7 +58,7 @@ module('Unit | Model | certification issue report', function (hooks) {
     // given
     const store = this.owner.lookup('service:store');
 
-    const models = map(certificationIssueReportSubcategories, (subcategory) =>
+    const models = Object.values(certificationIssueReportSubcategories).map((subcategory) =>
       store.createRecord('certification-issue-report', { subcategory }),
     );
 
