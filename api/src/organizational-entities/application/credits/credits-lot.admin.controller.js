@@ -1,5 +1,6 @@
 import { usecases } from '../../domain/usecases/index.js';
 import { creditsLotSerializer } from '../../infrastructure/credits/serializers/jsonapi/credits-lot-serializer.js';
+import { organizationCreditsStatisticsSerializer } from '../../infrastructure/credits/serializers/jsonapi/organization-credits-statistics-serializer.js';
 
 const create = async function (request, h, dependencies = { creditsLotSerializer }) {
   const { organizationId } = request.params;
@@ -19,6 +20,18 @@ const findOrganizationCreditsLot = async function (request, h, dependencies = { 
   return dependencies.creditsLotSerializer.serialize(organizationCreditsLot);
 };
 
-const creditsLotController = { create, findOrganizationCreditsLot };
+const getOrganizationCreditsStatistics = async function (
+  request,
+  h,
+  dependencies = { organizationCreditsStatisticsSerializer },
+) {
+  const organizationId = request.params.organizationId;
+
+  const activeCredits = await usecases.getOrganizationCreditsStatistics({ organizationId });
+
+  return dependencies.organizationCreditsStatisticsSerializer.serialize({ organizationId, activeCredits });
+};
+
+const creditsLotController = { create, findOrganizationCreditsLot, getOrganizationCreditsStatistics };
 
 export { creditsLotController };

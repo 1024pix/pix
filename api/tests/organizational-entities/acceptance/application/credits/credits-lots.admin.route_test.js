@@ -95,4 +95,56 @@ describe('Acceptance | Organizational Entities | Application | Route | Admin | C
       expect(response.statusCode).to.equal(200);
     });
   });
+
+  describe('GET /api/admin/organizations/{organizationId}/credits-lots-statistics', function () {
+    it('returns the credits statistics with 200 HTTP status code', async function () {
+      // given
+      const server = await createServer();
+      const structureId = databaseBuilder.factory.buildStructure().id;
+
+      const organizationId = databaseBuilder.factory.buildOrganization({
+        structureId,
+      }).id;
+
+      const creditsManagementFeature = databaseBuilder.factory.buildFeature(ORGANIZATION_FEATURE.CREDITS_MANAGEMENT);
+
+      databaseBuilder.factory.buildOrganizationFeature({
+        organizationId,
+        featureId: creditsManagementFeature.id,
+      });
+
+      const superAdminId = databaseBuilder.factory.buildUser.withRoleSuperAdmin().id;
+
+      const creditsLot = databaseBuilder.factory.buildCreditsLot({
+        count: 100,
+        structureId,
+        createdBy: superAdminId,
+      });
+      databaseBuilder.factory.buildCreditsConsumption({
+        creditsLotId: creditsLot.id,
+        organizationLearnerId: databaseBuilder.factory.buildOrganizationLearner({ organizationId }).id,
+      });
+
+      await databaseBuilder.commit();
+
+      const options = {
+        method: 'GET',
+        url: `/api/admin/organizations/${organizationId}/credits-lots-statistics`,
+        headers: generateAuthenticatedUserRequestHeaders({
+          userId: superAdminId,
+        }),
+      };
+
+      // when
+      const response = await server.inject(options);
+
+      // then
+      expect(response.statusCode).to.equal(200);
+      expect(response.result.data).to.deep.equal({
+        type: 'organization-credits-statistics',
+        id: organizationId.toString(),
+        attributes: { total: 100, consumed: 1, available: 99 },
+      });
+    });
+  });
 });

@@ -78,6 +78,40 @@ const register = async function (server) {
         tags: ['api', 'credits-lots'],
       },
     },
+    {
+      method: 'GET',
+      path: '/api/admin/organizations/{organizationId}/credits-lots-statistics',
+      config: {
+        pre: [
+          {
+            method: (request, h) =>
+              securityPreHandlers.hasAtLeastOneAccessOf([
+                securityPreHandlers.checkAdminMemberHasRoleSuperAdmin,
+                securityPreHandlers.checkAdminMemberHasRoleMetier,
+                securityPreHandlers.checkAdminMemberHasRoleCertif,
+                securityPreHandlers.checkAdminMemberHasRoleSupport,
+              ])(request, h),
+            assign: 'hasAuthorizationToAccessAdminScope',
+          },
+          {
+            method: securityPreHandlers.makeCheckOrganizationHasFeature(ORGANIZATION_FEATURE.CREDITS_MANAGEMENT.key),
+            assign: 'checkOrganizationHasCreditsFeature',
+          },
+        ],
+        validate: {
+          params: Joi.object({
+            organizationId: identifiersType.organizationId,
+          }),
+        },
+        handler: (request, h) => creditsLotController.getOrganizationCreditsStatistics(request, h),
+        notes: [
+          "- **Cette route permet de récupérer le total des crédits d'une organisation, ceux consommés et ceux restants**\n" +
+            '- Seuls les lots actifs sont comptés : les lots expirés ou à venir sont exclus\n' +
+            "- L'organisation doit avoir la feature de crédits activée",
+        ],
+        tags: ['api', 'credits-lots'],
+      },
+    },
   ]);
 };
 
