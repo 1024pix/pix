@@ -1,4 +1,5 @@
 import { injectDependencies } from '../../../../shared/infrastructure/utils/dependency-injection.js';
+import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import * as sharedCertificationCourseRepository from '../../../shared/infrastructure/repositories/certification-course-repository.js';
 import * as certificationReportRepository from '../../../shared/infrastructure/repositories/certification-report-repository.js';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
@@ -10,8 +11,10 @@ import * as certificationResultForCsvRepository from '../../infrastructure/repos
 import * as certificationResultRepository from '../../infrastructure/repositories/certification-result-repository.ts';
 import * as cleaCertifiedCandidateRepository from '../../infrastructure/repositories/clea-certified-candidate-repository.ts';
 import * as parcoursupCertificationResultRepository from '../../infrastructure/repositories/parcoursup-certification-result-repository.js';
+import * as resultRecipientRepository from '../../infrastructure/repositories/result-recipient-repository.ts';
 import * as sessionForResultsSharingRepository from '../../infrastructure/repositories/session-for-results-sharing-repository.ts';
 import * as userCertificateRepository from '../../infrastructure/repositories/user-certificate-repository.ts';
+import * as mailService from '../../infrastructure/services/mail-service.ts';
 import { detachOrganizationLearnersFromCertificationResults } from './detach-organization-learners-from-certification-results.ts';
 import { detachUserFromCertificationResults } from './detach-user-from-certification-results.ts';
 import { filterPublishedSessionIds } from './filter-published-session-ids.js';
@@ -28,6 +31,8 @@ import { getSessionCertificationReports } from './get-session-certification-repo
 import { getSessionResults } from './get-session-results.ts';
 import { getSessionResultsForRecipient } from './get-session-results-for-recipient.js';
 import { getShareableCertificate } from './get-shareable-certificate.ts';
+import { sendCleaResultsToReferers } from './send-clea-results-to-referers.ts';
+import { sendResultsToPrescribers } from './send-results-to-prescribers.ts';
 import { updateCertificationResultIdentity } from './update-certification-result-identity.ts';
 import { updateCommentByJury } from './update-comment-by-jury.ts';
 import { updateEduV2ExternalJuryResult } from './update-edu-v2-external-jury-result.ts';
@@ -63,6 +68,9 @@ const dependencies = {
   certificateSummaryRepository,
   certificationResultRepository,
   userCertificateRepository,
+  resultRecipientRepository,
+  mailService,
+  logger,
 };
 
 const usecasesWithoutInjectedDependencies = {
@@ -82,6 +90,8 @@ const usecasesWithoutInjectedDependencies = {
   getSessionResultsForRecipient,
   getSessionResults,
   getCertificationResultsForDivision,
+  sendCleaResultsToReferers,
+  sendResultsToPrescribers,
   updateCertificationResultIdentity,
   updateCommentByJury,
   updateEduV2ExternalJuryResult,
