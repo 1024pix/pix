@@ -190,7 +190,6 @@ describe('Shared | Unit | Infrastructure | HeapProfile | allocation-profile-expo
       const featureToggles = { use };
       // la boucle ne s'arrête jamais : la seconde fenêtre reste en attente
       dependencies.wait.onSecondCall().returns(new Promise(() => undefined));
-      // eslint-disable-next-line no-unused-vars
       const { getContainerSelector, ...rest } = dependencies;
 
       // when

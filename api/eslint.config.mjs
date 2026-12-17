@@ -57,6 +57,8 @@ export default defineConfig([
       'n/no-process-exit': 'error',
       'n/no-unpublished-import': 'off',
       'n/no-process-env': ['error', { allowedVariables: ['NODE_ENV'] }],
+      // Redefining the rule replaces the shared options: argsIgnorePattern is set again
+      'no-unused-vars': ['error', { argsIgnorePattern: '_', ignoreRestSiblings: true }],
     },
   },
   // Rules for "ts" files
@@ -82,7 +84,10 @@ export default defineConfig([
       'n/no-process-exit': 'error',
       'n/no-unpublished-import': 'off',
       'n/no-process-env': ['error', { allowedVariables: ['NODE_ENV'] }],
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_' }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', caughtErrorsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
     },
   },
   // Overridden language options for CommonJS files
