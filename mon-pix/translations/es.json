@@ -1596,6 +1596,32 @@
         "link-to-competences": "Ver mis competencias",
         "message": "<h2>¡Enhorabuena, has completado las competencias recomendadas!</h2> <p> Para avanzar, sigue practicando volviendo a probar competencias. </p>"
       },
+      "explore-ia-dashboard": {
+        "banner": {
+          "description": "Objetivo del certificado : Lorem ipsum dolor sit amet, consectetur adipiscing elit. In nisi ipsum, molestie elementum finibus a, feugiat eget augue. Aliquam laoreet, sapien ac rutrum aliquam, augue est faucibus tellus",
+          "link-text": "Más información sobre el programa Explore IA",
+          "title": "Curso Explore IA"
+        },
+        "carousel-title": "Tus cursos",
+        "cta": {
+          "completed": "Acceder a los resultados",
+          "resume": "Reanudar el curso",
+          "start": "Iniciar el curso"
+        },
+        "gauge": {
+          "competences": "cursos completados",
+          "counter": "{completedCoursesCount}/{coursesTotal}"
+        },
+        "next-button-aria-label": "Ver los cursos siguientes",
+        "pagination-announcement": "Mostrando cursos {from} a {to} de {total}",
+        "previous-button-aria-label": "Ver los cursos anteriores",
+        "slide-aria-label": "{position} de {total}",
+        "status": {
+          "completed": "Completado",
+          "not-started": "Por hacer",
+          "started": "En curso"
+        }
+      },
       "improvable-competences": {
         "extra-information": "Accede a todas las competencias que puedes volver a intentar",
         "profile-link": "Todas las competencias",

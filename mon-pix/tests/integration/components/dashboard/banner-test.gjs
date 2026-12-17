@@ -9,7 +9,6 @@ import setupIntlRenderingTest from '../../../helpers/setup-intl-rendering';
 
 const NEW_DASHBOARD_INFO_HEADING = 'Bonjour, découvrez votre tableau de bord.';
 const RESUME_PROFILE_COLLECTION_HEADING = "N'oubliez pas de finaliser votre envoi de profil !";
-const EXPLORE_IA_TEXT = 'Bonjour Explore IA';
 
 module('Integration | Component | Dashboard | Banner', function (hooks) {
   setupIntlRenderingTest(hooks);
@@ -31,7 +30,9 @@ module('Integration | Component | Dashboard | Banner', function (hooks) {
       // then
       assert.dom(screen.queryByRole('heading', { name: NEW_DASHBOARD_INFO_HEADING })).doesNotExist();
       assert.dom(screen.queryByRole('heading', { name: RESUME_PROFILE_COLLECTION_HEADING })).doesNotExist();
-      assert.dom(screen.queryByText(EXPLORE_IA_TEXT)).doesNotExist();
+      assert
+        .dom(screen.queryByRole('heading', { name: t('pages.dashboard.explore-ia-dashboard.banner.title') }))
+        .doesNotExist();
     });
   });
 
@@ -50,7 +51,9 @@ module('Integration | Component | Dashboard | Banner', function (hooks) {
       );
 
       // then
-      assert.dom(screen.getByText(EXPLORE_IA_TEXT)).exists();
+      assert
+        .dom(screen.getByRole('heading', { name: t('pages.dashboard.explore-ia-dashboard.banner.title') }))
+        .exists();
       assert.dom(screen.queryByRole('heading', { name: NEW_DASHBOARD_INFO_HEADING })).doesNotExist();
       assert.dom(screen.queryByRole('heading', { name: RESUME_PROFILE_COLLECTION_HEADING })).doesNotExist();
     });
@@ -66,7 +69,7 @@ module('Integration | Component | Dashboard | Banner', function (hooks) {
       );
 
       // then
-      assert.dom(screen.queryByText(EXPLORE_IA_TEXT)).doesNotExist();
+      assert.notOk(screen.queryByRole('heading', { name: t('pages.dashboard.explore-ia-dashboard.banner.title') }));
       assert.dom(screen.getByRole('heading', { name: NEW_DASHBOARD_INFO_HEADING })).exists();
     });
 
