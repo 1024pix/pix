@@ -80,16 +80,26 @@ export function foreignKeyConstraintViolated(err) {
  * @param {string} params.primaryKeyName - example : 'id'
  * @param {Array<object>} params.rows - ⚠️objects must have the same keys. example : [{ id: 1, firstName: 'Lolo', lastName: 'Lapraline' }, { id: 2, firstName: 'Roro', lastName: 'Lapistache' }]
  * @param {number} params.chunkSize - example : 500
+ * @param {string[]} [params.guardColumnNames] - columns of the rows that are not updated, but must still hold the given value for the row to be updated. A null never matches. example : ['userId']
  *
  * When the table has an `updatedAt` (or `updated_at`) column that the rows do not set, it is set to now().
  */
-export async function batchUpdate({ schema = 'public', tableName, primaryKeyName, rows, chunkSize = 500 }) {
+export async function batchUpdate({
+  schema = 'public',
+  tableName,
+  primaryKeyName,
+  rows,
+  chunkSize = 500,
+  guardColumnNames = [],
+}) {
   if (!rows || rows.length === 0) return;
 
   const knexConn = DomainTransaction.getConnection();
   const columnTypes = await getColumnTypes(knexConn, tableName, schema);
   const columns = Object.keys(rows[0]);
   const updatedAtColumn = UPDATED_AT_COLUMNS.find((column) => column in columnTypes);
+  const matchingColumns = [primaryKeyName, ...guardColumnNames];
+  const whereClause = matchingColumns.map((col) => `t."${col}" = data."${col}"`).join(' AND ');
   const shouldSetUpdatedAt = updatedAtColumn && !columns.includes(updatedAtColumn);
 
   for (const chunk of chunks(rows, chunkSize)) {
@@ -102,7 +112,9 @@ export async function batchUpdate({ schema = 'public', tableName, primaryKeyName
       bindings.push(...columns.map((col) => row[col] ?? null));
     }
 
-    const setAssignments = columns.filter((col) => col !== primaryKeyName).map((col) => `"${col}" = data."${col}"`);
+    const setAssignments = columns
+      .filter((col) => !matchingColumns.includes(col))
+      .map((col) => `"${col}" = data."${col}"`);
     if (shouldSetUpdatedAt) setAssignments.push(`"${updatedAtColumn}" = now()`);
     const setClause = setAssignments.join(', ');
 
@@ -111,7 +123,7 @@ export async function batchUpdate({ schema = 'public', tableName, primaryKeyName
       FROM (
         VALUES ${values.join(', ')}
       ) AS data(${columns.map((c) => `"${c}"`).join(', ')})
-      WHERE t."${primaryKeyName}" = data."${primaryKeyName}";
+      WHERE ${whereClause};
     `;
 
     // eslint-disable-next-line knex/avoid-injections
