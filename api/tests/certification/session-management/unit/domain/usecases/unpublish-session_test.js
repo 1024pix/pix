@@ -25,7 +25,6 @@ describe('Certification | Session-Management | Unit | Domain | Use Cases | unpub
       get: sinon.stub(),
       save: sinon.stub(),
     };
-    sessionManagementRepository.flagResultsAsSentToPrescriber = sinon.stub();
     certificationResultAdapter = {
       resetCertificationResultsToPending: sinon.stub().resolves(),
     };

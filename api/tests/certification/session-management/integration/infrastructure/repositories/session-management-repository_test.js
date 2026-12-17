@@ -248,30 +248,6 @@ describe('Certification | SessionManagement | Integration | Infrastructure | Rep
     });
   });
 
-  describe('#flagResultsAsSentToPrescriber', function () {
-    let id;
-    const resultsSentToPrescriberAt = new Date('2017-09-01T12:14:33Z');
-
-    beforeEach(function () {
-      id = databaseBuilder.factory.buildSession({ resultsSentToPrescriberAt: null }).id;
-
-      return databaseBuilder.commit();
-    });
-
-    it('should return a flagged SessionManagement domain object', async function () {
-      // when
-      const sessionFlagged = await sessionManagementRepository.flagResultsAsSentToPrescriber({
-        id,
-        resultsSentToPrescriberAt,
-      });
-
-      // then
-      expect(sessionFlagged).to.be.an.instanceof(SessionManagement);
-      expect(sessionFlagged.id).to.deep.equal(id);
-      expect(sessionFlagged.resultsSentToPrescriberAt).to.deep.equal(resultsSentToPrescriberAt);
-    });
-  });
-
   describe('#updatePublishedAt', function () {
     let id;
     const publishedAt = new Date('2017-09-01T12:14:33Z');

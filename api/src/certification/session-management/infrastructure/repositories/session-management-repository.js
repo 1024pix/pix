@@ -86,15 +86,6 @@ export async function unfinalize({ id }) {
   }
 }
 
-export async function flagResultsAsSentToPrescriber({ id, resultsSentToPrescriberAt }) {
-  const knexConn = DomainTransaction.getConnection();
-  const [flaggedSession] = await knexConn('sessions')
-    .where({ id })
-    .update({ resultsSentToPrescriberAt })
-    .returning('*');
-  return new SessionManagement(flaggedSession);
-}
-
 export async function updatePublishedAt({ id, publishedAt }) {
   const knexConn = DomainTransaction.getConnection();
   const [publishedSession] = await knexConn('sessions').where({ id }).update({ publishedAt }).returning('*');

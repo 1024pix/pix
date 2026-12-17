@@ -30,19 +30,6 @@ class SessionWithoutStartedCertificationError extends DomainError {
   }
 }
 
-class SendingEmailToRefererError extends DomainError {
-  constructor(failedEmailRefererInfos) {
-    const buildEmailAndErrorCodeString = failedEmailRefererInfos
-      .map(
-        (failedRefererInfo) => `${failedRefererInfo.email} (${failedRefererInfo.code}: ${failedRefererInfo.message})`,
-      )
-      .join(', ');
-    super(
-      `Échec lors de l'envoi du mail au(x) référent(s) du centre de certification : ${buildEmailAndErrorCodeString}`,
-    );
-  }
-}
-
 class CertificationCourseNotPublishableError extends DomainError {
   constructor(
     sessionId,
@@ -108,12 +95,6 @@ class CertificationIssueReportAutomaticallyResolvedShouldNotBeUpdatedManually ex
   }
 }
 
-class SendingEmailToResultRecipientError extends DomainError {
-  constructor(failedEmailsRecipients) {
-    super(`Échec lors de l'envoi des résultats au(x) destinataire(s) : ${failedEmailsRecipients.join(', ')}`);
-  }
-}
-
 class CertificationCenterIsArchivedError extends DomainError {
   constructor(message = 'Ce centre de certification est archivé.') {
     super(message);
@@ -128,8 +109,6 @@ export {
   ChallengeToBeDeneutralizedNotFoundError,
   ChallengeToBeNeutralizedNotFoundError,
   InvalidSessionSupervisingLoginError,
-  SendingEmailToRefererError,
-  SendingEmailToResultRecipientError,
   SessionAlreadyFinalizedError,
   SessionAlreadyPublishedError,
   SessionAlreadyStartedError,
