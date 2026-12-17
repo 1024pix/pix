@@ -103,6 +103,7 @@ import { consumeCredit } from '../credits/usecases/consume-credit.js';
 import { createCreditsLot } from '../credits/usecases/create-credits-lot.js';
 import { findOrganizationCreditsLot } from '../credits/usecases/find-organization-credits-lot.js';
 import { findOrganizationCreditsLotsWithConsumptions } from '../credits/usecases/find-organization-credits-lots-with-consumptions.js';
+import { getOrganizationCreditsStatistics } from '../credits/usecases/get-organization-credits-statistics.js';
 import { addOrganizationFeatureInBatch } from './add-organization-feature-in-batch.usecase.js';
 import { addTagsToOrganizations } from './add-tags-to-organizations.usecase.js';
 import { archiveCertificationCenter } from './archive-certification-center.usecase.js';
@@ -189,6 +190,7 @@ const usecasesWithoutInjectedDependencies = {
   updateNetwork,
   updateOrganizationInformation,
   updateOrganizationsInBatch,
+  getOrganizationCreditsStatistics,
 };
 /**
  * @typedef OrganizationalEntitiesUsecases

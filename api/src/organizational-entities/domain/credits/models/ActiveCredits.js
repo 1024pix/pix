@@ -19,4 +19,24 @@ export class ActiveCredits {
   get lotToCharge() {
     return this.#lots.find((lot) => lot.hasRemainingCapacity) ?? null;
   }
+
+  get total() {
+    let total = 0;
+    for (const lot of this.#lots) {
+      total += lot.count;
+    }
+    return total;
+  }
+
+  get consumed() {
+    let consumed = 0;
+    for (const lot of this.#lots) {
+      consumed += lot.consumedCount;
+    }
+    return consumed;
+  }
+
+  get available() {
+    return Math.max(0, this.total - this.consumed);
+  }
 }
