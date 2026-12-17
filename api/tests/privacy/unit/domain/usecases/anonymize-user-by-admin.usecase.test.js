@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { anonymizeUserByAdmin } from '../../../../../src/privacy/domain/usecases/anonymize-user-by-admin.usecase.js';
 import { UserAlreadyAnonymizedError } from '../../../../../src/shared/domain/errors.js';
-import { AnonymizeUserEvent } from '../../../../../src/shared/domain/events/AnonymizeUserEvent.js';
+import { AnonymizeUsersEvent } from '../../../../../src/shared/domain/events/AnonymizeUsersEvent.js';
 import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Privacy | Domain | usecases | anonymize user by admin', function () {
@@ -32,7 +32,7 @@ describe('Unit | Privacy | Domain | usecases | anonymize user by admin', functio
     const updatedByUserId = 456;
     adminMemberRepository.get.resolves({ id: updatedByUserId, role: 'SUPER_ADMIN' });
     userRepository.get.resolves({ id: userId, hasBeenAnonymised: false });
-    const event = new AnonymizeUserEvent({ userId, updatedByUserId });
+    const event = new AnonymizeUsersEvent({ userId, updatedByUserId });
 
     // when
     await anonymizeUserByAdmin({

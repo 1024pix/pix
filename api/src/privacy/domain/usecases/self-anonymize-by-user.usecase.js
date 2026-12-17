@@ -1,5 +1,5 @@
 import { ForbiddenAccess, UserAlreadyAnonymizedError } from '../../../shared/domain/errors.js';
-import { AnonymizeUserEvent } from '../../../shared/domain/events/AnonymizeUserEvent.js';
+import { AnonymizeUsersEvent } from '../../../shared/domain/events/AnonymizeUsersEvent.js';
 import { AuditLoggingJob } from '../../../shared/domain/models/jobs/AuditLoggingJob.js';
 import { createSelfDeleteUserAccountEmail } from '../emails/create-self-delete-user-account.email.js';
 
@@ -25,7 +25,7 @@ export async function selfAnonymizeByUser({
 
   if (hasBeenAnonymised) throw new UserAlreadyAnonymizedError();
 
-  await eventJobPublisherService.publishEvent(new AnonymizeUserEvent({ userId, updatedByUserId: userId }));
+  await eventJobPublisherService.publishEvent(new AnonymizeUsersEvent({ userId, updatedByUserId: userId }));
 
   await auditLoggingJobRepository.performAsync(
     AuditLoggingJob.forUser({
