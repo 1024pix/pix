@@ -1,11 +1,12 @@
 import { expect } from 'chai';
 
 import {
+  findByFrameworkName,
   findByTubeIds,
   NoTubesProvidedError,
   SomeTubesNotFoundError,
-} from '../../../../../src/learning-content/application/api/learning-content-api.js';
-import { LearningContentDTO } from '../../../../../src/learning-content/application/api/models/LearningContentDTO.js';
+} from '../../../../../src/learning-content/application/api/learning-content-api.ts';
+import { LearningContentDTO } from '../../../../../src/learning-content/application/api/models/LearningContentDTO.ts';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 
 describe('Learning Content | Integration | Application | API | LearningContent', function () {
@@ -294,6 +295,126 @@ describe('Learning Content | Integration | Application | API | LearningContent',
         );
         expect(learningContentResult.error).deepEqualInstance(new SomeTubesNotFoundError(['tubeA']));
       });
+    });
+  });
+
+  describe('#findByFrameworkName', function () {
+    beforeEach(function () {
+      databaseBuilder.factory.learningContent.build({
+        frameworks: [
+          { id: 'framework1', name: 'FrameWork1' },
+          { id: 'framework2', name: 'FrameWork2' },
+        ],
+        areas: [
+          {
+            id: 'area1',
+            title_i18n: { fr: 'area1', en: 'area1 EN' },
+            code: '1',
+            color: 'red',
+            frameworkId: 'framework1',
+            competenceIds: ['comp1'],
+          },
+          {
+            id: 'area2',
+            title_i18n: { fr: 'area2' },
+            code: '18',
+            color: 'green',
+            frameworkId: 'framework2',
+            competenceIds: ['comp2'],
+          },
+        ],
+        competences: [
+          { id: 'comp1', areaId: 'area1', index: '1.1', name_i18n: { fr: 'comp1', en: 'comp1 EN' } },
+          { id: 'comp2', areaId: 'area2', index: '18.1', name_i18n: { fr: 'comp2' } },
+        ],
+        thematics: [
+          { id: 'them1', competenceId: 'comp1', index: 1, name_i18n: { fr: 'them1', en: 'them1 EN' } },
+          { id: 'them2', competenceId: 'comp2', index: 18, name_i18n: { fr: 'them2' } },
+        ],
+        tubes: [
+          {
+            id: 'tube1',
+            thematicId: 'them1',
+            name: '@tube_one',
+            competenceId: 'comp1',
+            practicalTitle_i18n: { fr: 'tube1', en: 'tube1 EN' },
+          },
+          {
+            id: 'tube2',
+            thematicId: 'them2',
+            name: '@tube_two',
+            competenceId: 'comp2',
+            practicalTitle_i18n: { fr: 'tube2' },
+          },
+        ],
+      });
+      return databaseBuilder.commit();
+    });
+
+    afterEach(async function () {
+      await knex('learningcontent.frameworks').truncate();
+      await knex('learningcontent.areas').truncate();
+      await knex('learningcontent.competences').truncate();
+      await knex('learningcontent.thematics').truncate();
+      await knex('learningcontent.tubes').truncate();
+    });
+
+    it('returns the learning content of the framework, translated in the given locale', async function () {
+      // when
+      const learningContentDTO = await findByFrameworkName({ frameworkName: 'FrameWork1', locale: 'en' });
+
+      // then
+      expect(learningContentDTO).deepEqualInstance(
+        new LearningContentDTO({
+          frameworkDTOs: [
+            {
+              id: 'framework1',
+              name: 'FrameWork1',
+              areaDTOs: [
+                {
+                  id: 'area1',
+                  title: 'area1 EN',
+                  code: '1',
+                  color: 'red',
+                  competenceDTOs: [
+                    {
+                      id: 'comp1',
+                      name: 'comp1 EN',
+                      index: '1.1',
+                      thematicDTOs: [
+                        {
+                          id: 'them1',
+                          index: 1,
+                          name: 'them1 EN',
+                          tubeDTOs: [{ id: 'tube1', name: '@tube_one', practicalTitle: 'tube1 EN' }],
+                        },
+                      ],
+                    },
+                  ],
+                },
+              ],
+            },
+          ],
+        }),
+      );
+    });
+
+    it('translates in french when no locale is provided', async function () {
+      // when
+      const learningContentDTO = await findByFrameworkName({ frameworkName: 'FrameWork1' });
+
+      // then
+      const [areaDTO] = learningContentDTO.frameworkDTOs[0].areaDTOs;
+      expect(areaDTO.title).to.equal('area1');
+      expect(areaDTO.competenceDTOs[0].name).to.equal('comp1');
+    });
+
+    it('returns a learning content without frameworks when the framework does not exist', async function () {
+      // when
+      const learningContentDTO = await findByFrameworkName({ frameworkName: 'Unknown' });
+
+      // then
+      expect(learningContentDTO).deepEqualInstance(new LearningContentDTO({ frameworkDTOs: [] }));
     });
   });
 });

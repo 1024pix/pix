@@ -13,15 +13,24 @@ import { TubeView } from '../../domain/models/TubeView.js';
  * @returns {Promise<LearningContentView>}
  */
 export async function findByTubeIds(tubeIds) {
+  const thematicRows = await thematicRowsQuery().whereIn('tubes.id', tubeIds);
+  return toLearningContentView(thematicRows);
+}
+
+export async function findByFrameworkName(frameworkName) {
+  const thematicRows = await thematicRowsQuery().where('frameworks.name', frameworkName);
+  return toLearningContentView(thematicRows);
+}
+
+function thematicRowsQuery() {
   const knexConn = DomainTransaction.getConnection();
 
-  const thematicRows = await knexConn
+  return knexConn
     .from({ frameworks: 'learningcontent.frameworks' })
     .join({ areas: 'learningcontent.areas' }, 'frameworks.id', 'areas.frameworkId')
     .join({ competences: 'learningcontent.competences' }, 'areas.id', 'competences.areaId')
     .join({ thematics: 'learningcontent.thematics' }, 'competences.id', 'thematics.competenceId')
     .join({ tubes: 'learningcontent.tubes' }, 'thematics.id', 'tubes.thematicId')
-    .whereIn('tubes.id', tubeIds)
     .select({
       frameworkId: 'frameworks.id',
       frameworkName: 'frameworks.name',
@@ -61,7 +70,9 @@ export async function findByTubeIds(tubeIds) {
     .orderBy('areas.id')
     .orderBy('competences.id')
     .orderBy('thematics.id');
+}
 
+function toLearningContentView(thematicRows) {
   const mapFrameworks = new Map();
   const mapAreas = new Map();
   const mapCompetences = new Map();

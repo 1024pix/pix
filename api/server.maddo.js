@@ -5,7 +5,7 @@ import { parse } from 'neoqs';
 import { config } from './config/config.js';
 import { setupErrorHandling } from './config/server-setup-error-handling.js';
 import { databaseConnectionRegistry } from './db/database-connection-registry.js';
-import { livretScolaireRoute } from './src/certification/results/application/livret-scolaire-route.js';
+import { livretScolaireRoute } from './src/certification/lsu/application/livret-scolaire-route.js';
 import { parcoursupRoute } from './src/certification/results/application/parcoursup-route.js';
 import { identityAccessManagementRoutes } from './src/identity-access-management/application/routes.js';
 import * as serverAuthentication from './src/identity-access-management/infrastructure/server-authentication.js';
