@@ -1,3 +1,4 @@
+import EmberObject from '@ember/object';
 import { setupTest } from 'ember-qunit';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
@@ -125,10 +126,16 @@ module('Unit | Route | authenticated/catalogue/list', function (hooks) {
         const currentUser = this.owner.lookup('service:current-user');
         const organizationId = Symbol('organizationId');
         sinon.stub(currentUser, 'organization').value({ id: organizationId });
-        const courses = [Symbol('Course')];
+        const course = EmberObject.create({
+          id: 123,
+          sourceId: 1,
+          type: 'targetProfile',
+        });
+        const courses = [course];
         const currentCourse = Symbol('CurrentCourse');
 
         sinon.stub(store, 'peekAll').withArgs('course').returns(courses);
+        sinon.stub(store, 'peekRecord').withArgs('course', 123).returns(course);
         sinon.stub(store, 'findAll');
         sinon
           .stub(store, 'findRecord')
@@ -136,7 +143,7 @@ module('Unit | Route | authenticated/catalogue/list', function (hooks) {
           .returns(currentCourse);
 
         // when
-        const result = await route.model({ type: 'all', targetProfileId: 1 });
+        const result = await route.model({ type: 'all', courseId: 123 });
 
         // then
         assert.ok(store.findRecord.calledOnce);
@@ -144,7 +151,6 @@ module('Unit | Route | authenticated/catalogue/list', function (hooks) {
           courses,
           currentCourse,
           type: 'all',
-
           hasBlueprints: false,
         });
       });
@@ -238,8 +244,7 @@ module('Unit | Route | authenticated/catalogue/list', function (hooks) {
       route.resetController(controller, true);
 
       // then
-      assert.true(controller.set.firstCall.calledWithExactly('targetProfileId', null));
-      assert.true(controller.set.secondCall.calledWithExactly('blueprintId', null));
+      assert.true(controller.set.firstCall.calledWithExactly('courseId', null));
     });
   });
 

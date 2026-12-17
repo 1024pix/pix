@@ -31,7 +31,7 @@ module('Acceptance | Catalogue page', function (hooks) {
       areas: [area1],
     });
     server.create('target-profile-overview', {
-      id: 1,
+      id: '1',
       name: 'Ma super formation',
       isSimplifiedAccess: false,
       category: 'PREDEFINED',
@@ -44,7 +44,7 @@ module('Acceptance | Catalogue page', function (hooks) {
       nbModules: 2,
     });
     server.create('combined-course-blueprint-overview', {
-      id: 2,
+      id: '2',
       name: 'Mon parcours combiné',
     });
   });

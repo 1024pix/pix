@@ -652,7 +652,7 @@ module('Integration | Component | Catalogue::List', function (hooks) {
 
       const type = 'all';
       const transitionToStub = sinon.stub(router, 'transitionTo').withArgs('authenticated.catalogue.list', type, {
-        queryParams: { targetProfileId: null, blueprintId: null },
+        queryParams: { courseId: null },
       });
 
       const courses = [{ name: 'Ma super formation', type: 'targetProfile' }];

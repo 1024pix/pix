@@ -1,10 +1,9 @@
 import { PixCard, PixTag } from '@1024pix/nebulix-ember';
-import { concat, hash } from '@ember/helper';
+import { concat } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { LinkTo } from '@ember/routing';
 import Component from '@glimmer/component';
 import { t } from 'ember-intl';
-import { eq } from 'ember-truth-helpers';
 
 import DurationSpan from './duration-span.gjs';
 
@@ -72,25 +71,14 @@ export default class CourseCard extends Component {
       </PixCard>
 
       {{#if @selectCourse}}
-        {{#if (eq @course.type "targetProfile")}}
-          <LinkTo
-            @route="authenticated.catalogue.list"
-            @model={{@type}}
-            @query={{hash targetProfileId=@course.sourceId}}
-            {{on "click" @selectCourse}}
-            title={{@course.name}}
-            aria-label={{t "pages.catalogue.modal.open-modal" name=@course.name}}
-          />
-        {{else if (eq @course.type "blueprint")}}
-          <LinkTo
-            @route="authenticated.catalogue.list"
-            @model={{@type}}
-            @query={{hash blueprintId=@course.sourceId}}
-            {{on "click" @selectCourse}}
-            title={{@course.name}}
-            aria-label={{t "pages.catalogue.modal.open-modal" name=@course.name}}
-          />
-        {{/if}}
+        <LinkTo
+          @route="authenticated.catalogue.list"
+          @model={{@type}}
+          @query={{hash courseId=@course.id}}
+          {{on "click" @selectCourse}}
+          title={{@course.name}}
+          aria-label={{t "pages.catalogue.modal.open-modal" name=@course.name}}
+        />
       {{/if}}
     </div>
   </template>

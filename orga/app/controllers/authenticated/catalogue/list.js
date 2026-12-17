@@ -6,14 +6,13 @@ import { tracked } from '@glimmer/tracking';
 import { EVENT_NAME } from '../../../constants/metrics-event-name';
 
 export default class CatalogueListController extends Controller {
-  queryParams = ['search', 'category', 'areas', 'competences', 'targetProfileId', 'blueprintId'];
+  queryParams = ['search', 'category', 'areas', 'competences', 'courseId'];
 
   @tracked search = '';
   @tracked category = '';
   @tracked areas = [];
   @tracked competences = [];
-  @tracked targetProfileId = null;
-  @tracked blueprintId = null;
+  @tracked courseId = null;
   @service pixMetrics;
 
   get isFiltered() {
