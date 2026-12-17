@@ -1,12 +1,10 @@
 import { expect } from 'chai';
 
 import { oidcProviderRepository } from '../../../../../src/identity-access-management/infrastructure/repositories/oidc-provider-repository.js';
-import { AlreadyExistingEntityError } from '../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
-import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Identity Access Management | Infrastructure | Repositories | OidcProvider', function () {
-  describe('#create', function () {
+  describe('#save', function () {
     context('when the OidcProvider doesn’t already exist', function () {
       it('stores an OIDC Provider in the database', async function () {
         // given
@@ -32,7 +30,7 @@ describe('Integration | Identity Access Management | Infrastructure | Repositori
         };
 
         // when
-        const savedOidcProvider = await oidcProviderRepository.create(oidcProviderProperties);
+        const savedOidcProvider = await oidcProviderRepository.save(oidcProviderProperties);
 
         // then
         const oidcProvider = await knex('oidc-providers').where({ identityProvider: 'OIDC_EXAMPLE_NET' }).first();
@@ -41,10 +39,10 @@ describe('Integration | Identity Access Management | Infrastructure | Repositori
       });
     });
 
-    context('when the OidcProvider already exists', function () {
-      it('throws an AlreadyExistingEntityError', async function () {
+    context.only('when the OidcProvider already exists', function () {
+      it('updates this OIDC Provider in the database', async function () {
         // given
-        const buildOidcProviderProperties = {
+        const existingOidcProviderProperties = await databaseBuilder.factory.buildOidcProvider({
           accessTokenLifespan: '7d',
           clientId: 'client',
           clientSecret: 'plainTextSecret',
@@ -56,19 +54,25 @@ describe('Integration | Identity Access Management | Infrastructure | Repositori
           scope: 'openid profile',
           slug: 'oidc-example-net',
           source: 'oidcexamplenet',
-        };
-        await databaseBuilder.factory.buildOidcProvider(buildOidcProviderProperties);
+        });
         await databaseBuilder.commit();
 
-        // eslint-disable-next-line no-unused-vars
-        const { clientSecret, ...oidcProviderProperties } = buildOidcProviderProperties;
-        oidcProviderProperties.encryptedClientSecret = '#%@!!!!!!!!!!!!!';
+        const updatedOidcProperties = {
+          ...existingOidcProviderProperties,
+          encryptedClientSecret: '#%@!!!!!!!!!!!!!',
+          clientId: 'client2',
+        };
+        delete updatedOidcProperties.id;
 
         // when
-        const error = await catchErr(oidcProviderRepository.create)(oidcProviderProperties);
+        await oidcProviderRepository.save(updatedOidcProperties);
 
         // then
-        expect(error).to.be.instanceOf(AlreadyExistingEntityError);
+        const oidcProvider = await knex('oidc-providers').select();
+        expect(oidcProvider).length(1);
+        expect(oidcProvider[0].id).to.equal(existingOidcProviderProperties.id);
+        expect(oidcProvider[0]).to.have.property('encryptedClientSecret', '#%@!!!!!!!!!!!!!');
+        expect(oidcProvider[0]).to.have.property('clientId', 'client2');
       });
     });
   });

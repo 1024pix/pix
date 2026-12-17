@@ -1,6 +1,4 @@
 import { DomainTransaction } from '../../../shared/domain/DomainTransaction.js';
-import { AlreadyExistingEntityError } from '../../../shared/domain/errors.js';
-import * as knexUtils from '../../../shared/infrastructure/utils/knex-utils.js';
 import { OidcProvider } from '../../domain/models/OidcProvider.js';
 
 /**
@@ -37,17 +35,14 @@ const OIDC_PROVIDERS_TABLE_NAME = 'oidc-providers';
  * @param {Object} dependencies
  * @returns {Promise<any[]>}
  */
-const create = async function (oidcProviderProperties) {
+const save = async function (oidcProviderProperties) {
   const knexConn = DomainTransaction.getConnection();
-  try {
-    const result = await knexConn(OIDC_PROVIDERS_TABLE_NAME).insert(oidcProviderProperties).returning('*');
-    return result;
-  } catch (err) {
-    if (knexUtils.isUniqConstraintViolated(err)) {
-      throw new AlreadyExistingEntityError();
-    }
-    throw err;
-  }
+
+  await knexConn(OIDC_PROVIDERS_TABLE_NAME)
+    .insert(oidcProviderProperties)
+    .onConflict('identityProvider')
+    .merge()
+
 };
 
 /**
@@ -59,7 +54,7 @@ const findAllOidcProviders = async function () {
   return result.map(_toDomain);
 };
 
-const oidcProviderRepository = { create, findAllOidcProviders };
+const oidcProviderRepository = { save, findAllOidcProviders };
 
 export { oidcProviderRepository };
 

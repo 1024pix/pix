@@ -85,7 +85,6 @@ const dependencies = Object.assign({ config }, repositories, services, validator
 import { acceptPixAppTermsOfService } from './accept-pix-app-terms-of-service.usecase.js';
 import { acceptPixCertifTermsOfService } from './accept-pix-certif-terms-of-service.usecase.js';
 import { acceptPixOrgaTermsOfService } from './accept-pix-orga-terms-of-service.usecase.js';
-import { addOidcProvider } from './add-oidc-provider.usecase.js';
 import { addPixAuthenticationMethod } from './add-pix-authentication-method.usecase.js';
 import { addUserEmailWithValidation } from './add-user-email-with-validation.usecase.js';
 import { anonymizeGarAuthenticationMethods } from './anonymize-gar-authentication-methods.usecase.js';
@@ -112,6 +111,7 @@ import { getIdentityProvidersByRequestedApplication } from './get-identity-provi
 import { getRedirectLogoutUrl } from './get-redirect-logout-url.usecase.js';
 import { getSamlAuthenticationRedirectionUrl } from './get-saml-authentication-redirection-url.js';
 import { getUserByResetPasswordDemand } from './get-user-by-reset-password-demand.usecase.js';
+import { importOidcProvider } from './import-oidc-provider.usecase.js';
 import { logoutOidcUser } from './logout-oidc-user.usecase.js';
 import { markAssessmentInstructionsInfoAsSeen } from './mark-assessment-instructions-info-as-seen.usecase.js';
 import { markUserHasSeenNewDashboardInfo } from './mark-user-has-seen-new-dashboard-info.usecase.js';
@@ -137,7 +137,7 @@ const usecasesWithoutInjectedDependencies = {
   acceptPixCertifTermsOfService,
   acceptPixAppTermsOfService,
   acceptPixOrgaTermsOfService,
-  addOidcProvider,
+  importOidcProvider,
   addPixAuthenticationMethod,
   anonymizeGarAuthenticationMethods,
   anonymizeUser,
