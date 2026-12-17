@@ -31,7 +31,7 @@ export default class UserAuthenticationMethodsController extends Controller {
     );
     const oidcIdentityProvider = this.oidcIdentityProviders.findByCode(identityProvider);
     const reassignedAuthenticationMethodLabel = oidcIdentityProvider
-      ? oidcIdentityProvider.contextualizedName
+      ? oidcIdentityProvider.organizationName
       : 'Médiacentre';
     try {
       await authenticationMethod.destroyRecord({

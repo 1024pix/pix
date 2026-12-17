@@ -194,7 +194,7 @@ module('Integration | Component | organizations/information-section', function (
 
       await clickByName(t('components.organizations.information-section-view.sso'));
       await screen.findByRole('listbox');
-      const ssoOption = await screen.findByRole('option', { name: 'organization 2 – app.pix.fr' });
+      const ssoOption = await screen.findByRole('option', { name: 'organization 2' });
       await click(ssoOption);
 
       // when
@@ -222,7 +222,7 @@ module('Integration | Component | organizations/information-section', function (
       assert.dom(screen.getByRole('link', { name: 'https://pix.fr/' })).exists();
       assert
         .dom(screen.getByText(t('components.organizations.information-section-view.sso')).nextElementSibling)
-        .hasText('organization 2 – app.pix.fr');
+        .hasText('organization 2');
     });
 
     test('it should not submit the form if there is an error', async function (assert) {

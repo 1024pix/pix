@@ -41,7 +41,7 @@ class OrganizationDescription extends Component {
     const identityProvider = this.oidcIdentityProviders.list.find(
       (identityProvider) => identityProvider.code === identityProviderForCampaigns,
     );
-    return identityProvider?.contextualizedName ?? this.intl.t('common.words.none');
+    return identityProvider?.organizationName ?? this.intl.t('common.words.none');
   }
 
   get dpoSectionTitle() {
