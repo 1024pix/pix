@@ -102,7 +102,7 @@
     "p-queue": "10.0.0",
     "pako": "3.0.3",
     "prettier": "3.10.2",
-    "prettier-plugin-ember-template-tag": "2.1.8",
+    "prettier-plugin-ember-template-tag": "2.1.9",
     "qunit": "3.0.0",
     "qunit-dom": "3.6.0",
     "sass": "1.109.0",
