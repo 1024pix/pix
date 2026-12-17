@@ -4,7 +4,7 @@ import { z } from 'zod';
 
 import type { Framework } from '../../../shared/domain/types.ts';
 import { type AccessModality, type CertificationResultStatus } from '../types.ts';
-import type { Results } from './NewCertificationResult.schema.ts';
+import type { Results } from './CertificationResult.schema.ts';
 import { PendingCertificationResult } from './PendingCertificationResult.ts';
 import { CertificationResultV1Schema } from './validators/V1CertificationResult.ts';
 import { CertificationResultV2Schema } from './validators/V2CertificationResult.ts';

@@ -13,10 +13,10 @@ describe('Unit | Certification | Results | Domain | Usecases | update-edu-v2-ext
   const certificationCourseId = 123;
   const v2EduVoletExterneBadgeId = 456;
   const v2EduVoletExterneAcquired = true;
-  let newCertificationResultRepository;
+  let certificationResultRepository;
 
   beforeEach(function () {
-    newCertificationResultRepository = {
+    certificationResultRepository = {
       getByCertificationCourseId: sinon.stub(),
       updateEduV2ExternalJuryResult: sinon.stub().resolves(),
     };
@@ -34,44 +34,44 @@ describe('Unit | Certification | Results | Domain | Usecases | update-edu-v2-ext
         certificationCourseId,
         v2EduVoletExterneBadgeId,
         v2EduVoletExterneAcquired,
-        newCertificationResultRepository,
+        certificationResultRepository,
       });
 
       // then
-      expect(newCertificationResultRepository.getByCertificationCourseId).to.not.have.been.called;
-      expect(newCertificationResultRepository.updateEduV2ExternalJuryResult).to.not.have.been.called;
+      expect(certificationResultRepository.getByCertificationCourseId).to.not.have.been.called;
+      expect(certificationResultRepository.updateEduV2ExternalJuryResult).to.not.have.been.called;
     });
   });
 
   context('when no certification result is found', function () {
     it('does nothing', async function () {
       // given
-      newCertificationResultRepository.getByCertificationCourseId.withArgs(certificationCourseId).resolves(null);
+      certificationResultRepository.getByCertificationCourseId.withArgs(certificationCourseId).resolves(null);
 
       // when
       await updateEduV2ExternalJuryResult({
         certificationCourseId,
         v2EduVoletExterneBadgeId,
         v2EduVoletExterneAcquired,
-        newCertificationResultRepository,
+        certificationResultRepository,
       });
 
       // then
       expect(logger.error).to.not.have.been.called;
-      expect(newCertificationResultRepository.updateEduV2ExternalJuryResult).to.not.have.been.called;
+      expect(certificationResultRepository.updateEduV2ExternalJuryResult).to.not.have.been.called;
     });
   });
 
   context('when the certification result is not an Edu one', function () {
     it('logs an error and does not update anything', async function () {
       // given
-      const certificationResult = domainBuilder.certification.results.buildNewCertificationResult({
+      const certificationResult = domainBuilder.certification.results.buildCertificationResult({
         algorithmEngineVersion: AlgorithmEngineVersion.V2,
         framework: Frameworks.DROIT,
         status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
         v2ComplementaryVoletPixAcquired: true,
       });
-      newCertificationResultRepository.getByCertificationCourseId
+      certificationResultRepository.getByCertificationCourseId
         .withArgs(certificationCourseId)
         .resolves(certificationResult);
 
@@ -80,24 +80,24 @@ describe('Unit | Certification | Results | Domain | Usecases | update-edu-v2-ext
         certificationCourseId,
         v2EduVoletExterneBadgeId,
         v2EduVoletExterneAcquired,
-        newCertificationResultRepository,
+        certificationResultRepository,
       });
 
       // then
       expect(logger.error).to.have.been.calledOnce;
-      expect(newCertificationResultRepository.updateEduV2ExternalJuryResult).to.not.have.been.called;
+      expect(certificationResultRepository.updateEduV2ExternalJuryResult).to.not.have.been.called;
     });
   });
 
   context('when the certification result is not a V2 one', function () {
     it('logs an error and does not update anything', async function () {
       // given
-      const certificationResult = domainBuilder.certification.results.buildNewCertificationResult({
+      const certificationResult = domainBuilder.certification.results.buildCertificationResult({
         algorithmEngineVersion: AlgorithmEngineVersion.V3,
         framework: Frameworks.EDU_2ND_DEGRE,
         status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
       });
-      newCertificationResultRepository.getByCertificationCourseId
+      certificationResultRepository.getByCertificationCourseId
         .withArgs(certificationCourseId)
         .resolves(certificationResult);
 
@@ -106,25 +106,25 @@ describe('Unit | Certification | Results | Domain | Usecases | update-edu-v2-ext
         certificationCourseId,
         v2EduVoletExterneBadgeId,
         v2EduVoletExterneAcquired,
-        newCertificationResultRepository,
+        certificationResultRepository,
       });
 
       // then
       expect(logger.error).to.have.been.calledOnce;
-      expect(newCertificationResultRepository.updateEduV2ExternalJuryResult).to.not.have.been.called;
+      expect(certificationResultRepository.updateEduV2ExternalJuryResult).to.not.have.been.called;
     });
   });
 
   context('when the volet Pix of the V2 Edu certification result is not acquired', function () {
     it('logs an error and does not update anything', async function () {
       // given
-      const certificationResult = domainBuilder.certification.results.buildNewCertificationResult({
+      const certificationResult = domainBuilder.certification.results.buildCertificationResult({
         algorithmEngineVersion: AlgorithmEngineVersion.V2,
         framework: Frameworks.EDU_2ND_DEGRE,
         status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
         v2ComplementaryVoletPixAcquired: false,
       });
-      newCertificationResultRepository.getByCertificationCourseId
+      certificationResultRepository.getByCertificationCourseId
         .withArgs(certificationCourseId)
         .resolves(certificationResult);
 
@@ -133,25 +133,25 @@ describe('Unit | Certification | Results | Domain | Usecases | update-edu-v2-ext
         certificationCourseId,
         v2EduVoletExterneBadgeId,
         v2EduVoletExterneAcquired,
-        newCertificationResultRepository,
+        certificationResultRepository,
       });
 
       // then
       expect(logger.error).to.have.been.calledOnce;
-      expect(newCertificationResultRepository.updateEduV2ExternalJuryResult).to.not.have.been.called;
+      expect(certificationResultRepository.updateEduV2ExternalJuryResult).to.not.have.been.called;
     });
   });
 
   context('when the volet Pix of the V2 Edu certification result is acquired', function () {
     it('updates the external jury result', async function () {
       // given
-      const certificationResult = domainBuilder.certification.results.buildNewCertificationResult({
+      const certificationResult = domainBuilder.certification.results.buildCertificationResult({
         algorithmEngineVersion: AlgorithmEngineVersion.V2,
         framework: Frameworks.EDU_2ND_DEGRE,
         status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
         v2ComplementaryVoletPixAcquired: true,
       });
-      newCertificationResultRepository.getByCertificationCourseId
+      certificationResultRepository.getByCertificationCourseId
         .withArgs(certificationCourseId)
         .resolves(certificationResult);
 
@@ -160,12 +160,12 @@ describe('Unit | Certification | Results | Domain | Usecases | update-edu-v2-ext
         certificationCourseId,
         v2EduVoletExterneBadgeId,
         v2EduVoletExterneAcquired,
-        newCertificationResultRepository,
+        certificationResultRepository,
       });
 
       // then
       expect(logger.error).to.not.have.been.called;
-      expect(newCertificationResultRepository.updateEduV2ExternalJuryResult).to.have.been.calledOnceWithExactly({
+      expect(certificationResultRepository.updateEduV2ExternalJuryResult).to.have.been.calledOnceWithExactly({
         certificationResultId: certificationResult.id,
         v2EduVoletExterneBadgeId,
         v2EduVoletExterneAcquired,

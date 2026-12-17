@@ -1,6 +1,6 @@
 import type { CertificationResultIdentity } from '../types.ts';
 
-type NewCertificationResultRepository = {
+type CertificationResultRepository = {
   updateIdentityByCertificationCourseId: (params: {
     certificationCourseId: number;
     identity: CertificationResultIdentity;
@@ -10,11 +10,11 @@ type NewCertificationResultRepository = {
 export async function updateCertificationResultIdentity({
   certificationCourseId,
   identity,
-  newCertificationResultRepository,
+  certificationResultRepository,
 }: {
   certificationCourseId: number;
   identity: CertificationResultIdentity;
-  newCertificationResultRepository: NewCertificationResultRepository;
+  certificationResultRepository: CertificationResultRepository;
 }): Promise<void> {
-  await newCertificationResultRepository.updateIdentityByCertificationCourseId({ certificationCourseId, identity });
+  await certificationResultRepository.updateIdentityByCertificationCourseId({ certificationCourseId, identity });
 }

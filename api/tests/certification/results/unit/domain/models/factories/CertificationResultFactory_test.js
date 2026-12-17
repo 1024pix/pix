@@ -5,11 +5,11 @@ import {
   ACCESS_MODALITIES,
   CERTIFICATION_RESULT_STATUSES,
 } from '../../../../../../../src/certification/results/domain/constants.ts';
-import { CertificationResultFactory } from '../../../../../../../src/certification/results/domain/models/factories/CertificationResultFactory.ts';
 import {
   CertificationResult,
   UserCertificationResult,
-} from '../../../../../../../src/certification/results/domain/models/NewCertificationResult.ts';
+} from '../../../../../../../src/certification/results/domain/models/CertificationResult.ts';
+import { CertificationResultFactory } from '../../../../../../../src/certification/results/domain/models/factories/CertificationResultFactory.ts';
 import { AlgorithmEngineVersion } from '../../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { CERTIFICATION_CENTER_TYPES } from '../../../../../../../src/shared/constants.js';

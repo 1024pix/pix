@@ -1,17 +1,17 @@
 import { expect } from 'chai';
 
 import { ACCESS_MODALITIES } from '../../../../../../src/certification/results/domain/constants.ts';
-import { CertificationResult } from '../../../../../../src/certification/results/domain/models/NewCertificationResult.ts';
+import { CertificationResult } from '../../../../../../src/certification/results/domain/models/CertificationResult.ts';
 import { PendingCertificationResult } from '../../../../../../src/certification/results/domain/models/PendingCertificationResult.ts';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
-describe('Certification | Result | Unit | Domain | Models | NewCertificationResult', function () {
+describe('Certification | Result | Unit | Domain | Models | CertificationResult', function () {
   context('#backToPending', function () {
     it('should keep identity and drop everything coming from the assessment result', function () {
       // given
-      const certificationResult = domainBuilder.certification.results.buildNewCertificationResult({
+      const certificationResult = domainBuilder.certification.results.buildCertificationResult({
         id: '7c56d60d-27e7-410b-9228-0e81192fb7ec',
         algorithmEngineVersion: AlgorithmEngineVersion.V3,
         firstName: 'Buffy',

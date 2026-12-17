@@ -6,7 +6,7 @@ describe('Certification | Results | Unit | Domain | UseCases | update-comment-by
   it('updates the jury comment of the certification result of the certification course', async function () {
     // given
     const certificationCourseId = 123;
-    const newCertificationResultRepository = {
+    const certificationResultRepository = {
       updateCommentByJuryByCertificationCourseId: sinon.stub().resolves(),
     };
 
@@ -14,11 +14,11 @@ describe('Certification | Results | Unit | Domain | UseCases | update-comment-by
     await updateCommentByJury({
       certificationCourseId,
       commentByJury: 'Nouveau commentaire',
-      newCertificationResultRepository,
+      certificationResultRepository,
     });
 
     // then
-    sinon.assert.calledOnceWithExactly(newCertificationResultRepository.updateCommentByJuryByCertificationCourseId, {
+    sinon.assert.calledOnceWithExactly(certificationResultRepository.updateCommentByJuryByCertificationCourseId, {
       certificationCourseId,
       commentByJury: 'Nouveau commentaire',
     });

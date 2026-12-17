@@ -7,8 +7,8 @@ import { ACCESS_MODALITIES } from '../../../../../../src/certification/results/d
 import {
   CertificationResult,
   UserCertificationResult,
-} from '../../../../../../src/certification/results/domain/models/NewCertificationResult.ts';
-import * as newCertificationResultRepository from '../../../../../../src/certification/results/infrastructure/repositories/new-certification-result-repository.ts';
+} from '../../../../../../src/certification/results/domain/models/CertificationResult.ts';
+import * as certificationResultRepository from '../../../../../../src/certification/results/infrastructure/repositories/certification-result-repository.ts';
 import { PIX_PLUS_EDU_EXTERNAL_LEVELS } from '../../../../../../src/certification/shared/domain/constants/mesh-configuration.js';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
@@ -33,12 +33,12 @@ const knexConn = knex as Knex;
 // domainBuilder.certification is inferred as `any` (builders import the domainBuilder index: circular inference).
 const certificationDomainBuilder = domainBuilder.certification as {
   results: {
-    buildNewCertificationResult: (data: CertificationResultData) => CertificationResult;
+    buildCertificationResult: (data: CertificationResultData) => CertificationResult;
     buildPendingCertificationResult: typeof buildPendingCertificationResult;
   };
 };
 
-describe('Certification | Results | Integration | Infrastructure | Repository | New Certification Result', function () {
+describe('Certification | Results | Integration | Infrastructure | Repository | Certification Result', function () {
   describe('#save', function () {
     let certificationResultData1: CertificationResultData,
       certificationResultData2: CertificationResultData,
@@ -302,19 +302,19 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
 
     it('saves CertificationResults, CertificationCompetenceResults, UserCertificationResults', async function () {
       const certificationResult1 =
-        certificationDomainBuilder.results.buildNewCertificationResult(certificationResultData1);
+        certificationDomainBuilder.results.buildCertificationResult(certificationResultData1);
       const certificationResult2 =
-        certificationDomainBuilder.results.buildNewCertificationResult(certificationResultData2);
+        certificationDomainBuilder.results.buildCertificationResult(certificationResultData2);
       const certificationResult3 =
-        certificationDomainBuilder.results.buildNewCertificationResult(certificationResultData3);
+        certificationDomainBuilder.results.buildCertificationResult(certificationResultData3);
       const certificationResult4 =
-        certificationDomainBuilder.results.buildNewCertificationResult(certificationResultData4);
+        certificationDomainBuilder.results.buildCertificationResult(certificationResultData4);
       const userCertificationResult1 = new UserCertificationResult(userCertificationResultData1);
       const userCertificationResult2 = new UserCertificationResult(userCertificationResultData2);
       const userCertificationResult3 = new UserCertificationResult(userCertificationResultData3);
       const userCertificationResult4 = new UserCertificationResult(userCertificationResultData4);
 
-      await newCertificationResultRepository.save({
+      await certificationResultRepository.save({
         certificationResults: [certificationResult1, certificationResult2, certificationResult3, certificationResult4],
         userCertificationResults: [
           userCertificationResult1,
@@ -395,9 +395,9 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       } as const;
 
       // when
-      await newCertificationResultRepository.save({
+      await certificationResultRepository.save({
         certificationResults: [
-          certificationDomainBuilder.results.buildNewCertificationResult(publishedCertificationResultData),
+          certificationDomainBuilder.results.buildCertificationResult(publishedCertificationResultData),
         ],
         userCertificationResults: [new UserCertificationResult(publishedUserCertificationResultData)],
       });
@@ -431,7 +431,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
     });
 
     it('does nothing when nothing to save', async function () {
-      await newCertificationResultRepository.save({
+      await certificationResultRepository.save({
         certificationResults: [],
         userCertificationResults: [],
       });
@@ -485,7 +485,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       } as const;
 
       // when
-      await newCertificationResultRepository.savePending({
+      await certificationResultRepository.savePending({
         pendingCertificationResults: [pendingCertificationResult],
         userCertificationResults: [new UserCertificationResult(userCertificationResultData)],
       });
@@ -569,7 +569,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
 
       // when
-      await newCertificationResultRepository.savePending({
+      await certificationResultRepository.savePending({
         pendingCertificationResults: [pendingCertificationResult],
         userCertificationResults: [
           new UserCertificationResult({
@@ -622,7 +622,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
 
     it('does nothing when nothing to save', async function () {
       // when
-      await newCertificationResultRepository.savePending({
+      await certificationResultRepository.savePending({
         pendingCertificationResults: [],
         userCertificationResults: [],
       });
@@ -646,7 +646,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await databaseBuilder.commit();
 
       // when
-      await newCertificationResultRepository.deleteBySession(sessionId);
+      await certificationResultRepository.deleteBySession(sessionId);
 
       // then
       const remainingUserCertificationResults =
@@ -668,7 +668,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await databaseBuilder.commit();
 
       // when
-      await newCertificationResultRepository.deleteBySession(sessionId);
+      await certificationResultRepository.deleteBySession(sessionId);
 
       // then
       expect(await knexConn('user_certification_results').pluck('certificationResultId')).to.deep.equal([
@@ -710,18 +710,18 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await databaseBuilder.commit();
 
       // when
-      const certificationResults = await newCertificationResultRepository.findPublishedBySessionId(sessionId);
+      const certificationResults = await certificationResultRepository.findPublishedBySessionId(sessionId);
 
       // then
       expect(certificationResults).to.have.deep.members([
-        certificationDomainBuilder.results.buildNewCertificationResult({
+        certificationDomainBuilder.results.buildCertificationResult({
           ...validatedResult,
           competenceMarks: [
             { competenceId: 'competenceABC123', level: 2 },
             { competenceId: 'competenceDEF456', level: 5 },
           ],
         }),
-        certificationDomainBuilder.results.buildNewCertificationResult({
+        certificationDomainBuilder.results.buildCertificationResult({
           ...cancelledResult,
           competenceMarks: [{ competenceId: 'competenceGHI789', level: 1 }],
         }),
@@ -736,7 +736,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await databaseBuilder.commit();
 
       // when
-      const certificationResults = await newCertificationResultRepository.findPublishedBySessionId(sessionId);
+      const certificationResults = await certificationResultRepository.findPublishedBySessionId(sessionId);
 
       // then
       expect(certificationResults).to.deep.equal([]);
@@ -763,13 +763,13 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await databaseBuilder.commit();
 
       // when
-      const foundCertificationResult = await newCertificationResultRepository.getByCertificationCourseId(
+      const foundCertificationResult = await certificationResultRepository.getByCertificationCourseId(
         certificationCourse.id,
       );
 
       // then
       expect(foundCertificationResult).to.deep.equal(
-        certificationDomainBuilder.results.buildNewCertificationResult({
+        certificationDomainBuilder.results.buildCertificationResult({
           ...certificationResult,
           competenceMarks: [
             { competenceId: 'competenceABC123', level: 2 },
@@ -799,7 +799,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await databaseBuilder.commit();
 
       // when
-      const foundCertificationResult = await newCertificationResultRepository.getByCertificationCourseId(
+      const foundCertificationResult = await certificationResultRepository.getByCertificationCourseId(
         certificationCourse.id,
       );
 
@@ -820,7 +820,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await databaseBuilder.commit();
 
       // when
-      const foundCertificationResult = await newCertificationResultRepository.getByCertificationCourseId(
+      const foundCertificationResult = await certificationResultRepository.getByCertificationCourseId(
         certificationCourseWithoutResult.id,
       );
 
@@ -838,7 +838,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await databaseBuilder.commit();
 
       // when
-      await newCertificationResultRepository.updateEduV3ExternalJuryResult({
+      await certificationResultRepository.updateEduV3ExternalJuryResult({
         certificationResultId: certificationResult.id,
         newExternalJuryResult: PIX_PLUS_EDU_EXTERNAL_LEVELS.EXPERT,
       });
@@ -863,7 +863,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await databaseBuilder.commit();
 
       // when
-      await newCertificationResultRepository.updateEduV3ExternalJuryResult({
+      await certificationResultRepository.updateEduV3ExternalJuryResult({
         certificationResultId: certificationResult.id,
         newExternalJuryResult: null,
       });
@@ -892,7 +892,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await databaseBuilder.commit();
 
       // when
-      await newCertificationResultRepository.updateEduV2ExternalJuryResult({
+      await certificationResultRepository.updateEduV2ExternalJuryResult({
         certificationResultId: certificationResult.id,
         v2EduVoletExterneBadgeId: 123,
         v2EduVoletExterneAcquired: true,
@@ -921,7 +921,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await databaseBuilder.commit();
 
       // when
-      await newCertificationResultRepository.updateEduV2ExternalJuryResult({
+      await certificationResultRepository.updateEduV2ExternalJuryResult({
         certificationResultId: certificationResult.id,
         v2EduVoletExterneBadgeId: null,
         v2EduVoletExterneAcquired: null,
@@ -953,7 +953,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         .first<{ certificationCourseId: number }>();
 
       // when
-      await newCertificationResultRepository.updateCommentByJuryByCertificationCourseId({
+      await certificationResultRepository.updateCommentByJuryByCertificationCourseId({
         certificationCourseId,
         commentByJury: 'Nouveau commentaire',
       });
@@ -993,7 +993,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         .first<{ certificationCourseId: number }>();
 
       // when
-      await newCertificationResultRepository.updateCommentByJuryByCertificationCourseId({
+      await certificationResultRepository.updateCommentByJuryByCertificationCourseId({
         certificationCourseId,
         commentByJury: 'Nouveau commentaire',
       });
@@ -1032,7 +1032,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         .first<{ certificationCourseId: number }>();
 
       // when
-      await newCertificationResultRepository.updateIdentityByCertificationCourseId({
+      await certificationResultRepository.updateIdentityByCertificationCourseId({
         certificationCourseId,
         identity: {
           firstName: 'Maurice',
@@ -1089,7 +1089,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         .first<{ certificationCourseId: number }>();
 
       // when
-      await newCertificationResultRepository.updateIdentityByCertificationCourseId({
+      await certificationResultRepository.updateIdentityByCertificationCourseId({
         certificationCourseId,
         identity: {
           firstName: 'Maurice',
@@ -1133,7 +1133,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await databaseBuilder.commit();
 
       // when
-      await newCertificationResultRepository.detachUser(userId);
+      await certificationResultRepository.detachUser(userId);
 
       // then
       const rows = await knexConn<UserCertificationResultRow>('user_certification_results').select('*');
@@ -1163,7 +1163,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await databaseBuilder.commit();
 
       // when
-      await newCertificationResultRepository.detachOrganizationLearners([
+      await certificationResultRepository.detachOrganizationLearners([
         learnerResult1.organizationLearnerId as number,
         learnerResult2.organizationLearnerId as number,
       ]);

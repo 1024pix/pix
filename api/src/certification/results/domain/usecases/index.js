@@ -7,8 +7,8 @@ import * as sessionAuthorizationAdapter from '../../infrastructure/adapters/sess
 import * as certificateForPdfRepository from '../../infrastructure/repositories/certificate-for-pdf-repository.ts';
 import * as certificateSummaryRepository from '../../infrastructure/repositories/certificate-summary-repository.ts';
 import * as certificationResultForCsvRepository from '../../infrastructure/repositories/certification-result-for-csv-repository.ts';
+import * as certificationResultRepository from '../../infrastructure/repositories/certification-result-repository.ts';
 import * as cleaCertifiedCandidateRepository from '../../infrastructure/repositories/clea-certified-candidate-repository.ts';
-import * as newCertificationResultRepository from '../../infrastructure/repositories/new-certification-result-repository.ts';
 import * as parcoursupCertificationResultRepository from '../../infrastructure/repositories/parcoursup-certification-result-repository.js';
 import * as sessionForResultsSharingRepository from '../../infrastructure/repositories/session-for-results-sharing-repository.js';
 import * as userCertificateRepository from '../../infrastructure/repositories/user-certificate-repository.ts';
@@ -47,7 +47,7 @@ import { updateEduV3ExternalJuryResult } from './update-edu-v3-external-jury-res
  * @typedef {sessionAuthorizationAdapter} SessionAuthorizationAdapter
  * @typedef {organizationLearnerAdapter} OrganizationLearnerAdapter
  * @typedef {certificationResultForCsvRepository} CertificationResultForCsvRepository
- * @typedef {newCertificationResultRepository} NewCertificationResultRepository
+ * @typedef {certificationResultRepository} CertificationResultRepository
  **/
 
 const dependencies = {
@@ -61,7 +61,7 @@ const dependencies = {
   organizationLearnerAdapter,
   sessionForResultsSharingRepository,
   certificateSummaryRepository,
-  newCertificationResultRepository,
+  certificationResultRepository,
   userCertificateRepository,
 };
 

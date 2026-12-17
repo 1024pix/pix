@@ -4,10 +4,10 @@ import { featureToggles } from '../../../../shared/infrastructure/feature-toggle
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
 import { isEduFramework } from '../../../shared/domain/models/Frameworks.js';
-import type { V2EduResults } from '../models/NewCertificationResult.schema.ts';
-import type { CertificationResult } from '../models/NewCertificationResult.ts';
+import type { V2EduResults } from '../models/CertificationResult.schema.ts';
+import type { CertificationResult } from '../models/CertificationResult.ts';
 
-type NewCertificationResultRepository = {
+type CertificationResultRepository = {
   getByCertificationCourseId: (certificationCourseId: number) => Promise<CertificationResult | null>;
   updateEduV2ExternalJuryResult: (params: {
     certificationResultId: UUID;
@@ -20,17 +20,17 @@ export async function updateEduV2ExternalJuryResult({
   certificationCourseId,
   v2EduVoletExterneBadgeId,
   v2EduVoletExterneAcquired,
-  newCertificationResultRepository,
+  certificationResultRepository,
 }: {
   certificationCourseId: number;
   v2EduVoletExterneBadgeId: number | null;
   v2EduVoletExterneAcquired: boolean | null;
-  newCertificationResultRepository: NewCertificationResultRepository;
+  certificationResultRepository: CertificationResultRepository;
 }): Promise<void> {
   const writeNewCertificationResults = (await featureToggles.get('writeNewCertificationResults')) as boolean;
   if (!writeNewCertificationResults) return;
 
-  const certificationResult = await newCertificationResultRepository.getByCertificationCourseId(certificationCourseId);
+  const certificationResult = await certificationResultRepository.getByCertificationCourseId(certificationCourseId);
   if (!certificationResult) return;
 
   if (
@@ -46,7 +46,7 @@ export async function updateEduV2ExternalJuryResult({
     );
   }
 
-  await newCertificationResultRepository.updateEduV2ExternalJuryResult({
+  await certificationResultRepository.updateEduV2ExternalJuryResult({
     certificationResultId: certificationResult.id,
     v2EduVoletExterneBadgeId,
     v2EduVoletExterneAcquired,

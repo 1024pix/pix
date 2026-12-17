@@ -7,16 +7,16 @@ describe('Certification | Results | Unit | Domain | UseCases | detach-organizati
   it('removes the link between the organization learners and their certification results', async function () {
     // given
     const organizationLearnerIds = [12, 34];
-    const newCertificationResultRepository = { detachOrganizationLearners: sinon.stub().resolves() };
+    const certificationResultRepository = { detachOrganizationLearners: sinon.stub().resolves() };
 
     // when
     await detachOrganizationLearnersFromCertificationResults({
       organizationLearnerIds,
-      newCertificationResultRepository,
+      certificationResultRepository,
     });
 
     // then
-    expect(newCertificationResultRepository.detachOrganizationLearners).to.have.been.calledOnceWithExactly(
+    expect(certificationResultRepository.detachOrganizationLearners).to.have.been.calledOnceWithExactly(
       organizationLearnerIds,
     );
   });

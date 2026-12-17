@@ -16,15 +16,15 @@ describe('Certification | Results | Unit | Domain | UseCases | update-certificat
       birthPostalCode: '75015',
       birthINSEECode: null,
     };
-    const newCertificationResultRepository = {
+    const certificationResultRepository = {
       updateIdentityByCertificationCourseId: sinon.stub().resolves(),
     };
 
     // when
-    await updateCertificationResultIdentity({ certificationCourseId, identity, newCertificationResultRepository });
+    await updateCertificationResultIdentity({ certificationCourseId, identity, certificationResultRepository });
 
     // then
-    sinon.assert.calledOnceWithExactly(newCertificationResultRepository.updateIdentityByCertificationCourseId, {
+    sinon.assert.calledOnceWithExactly(certificationResultRepository.updateIdentityByCertificationCourseId, {
       certificationCourseId,
       identity,
     });

@@ -209,9 +209,9 @@ import { buildCompetence as buildLsuCompetence } from './certification/lsu/build
 import { buildLearner as buildLsuLearner } from './certification/lsu/build-learner.ts';
 import { buildCertificateMeshLevel } from './certification/results/build-certificate-mesh-level.js';
 import { buildCertificateSummary } from './certification/results/build-certificate-summary.js';
+import { buildCertificationResult } from './certification/results/build-certification-result.js';
 import { buildCleaCertifiedCandidate } from './certification/results/build-clea-certified-candidate.ts';
 import { buildLearner } from './certification/results/build-learner.ts';
-import { buildNewCertificationResult } from './certification/results/build-new-certification-result.js';
 import { buildPendingCertificationResult } from './certification/results/build-pending-certification-result.ts';
 import { sessionAuthorizationBuilder as sessionAuthorizationBuilderForResults } from './certification/results/build-session-authorization.js';
 import { buildSessionForResultsSharing } from './certification/results/build-session-for-results-sharing.js';
@@ -336,7 +336,7 @@ const certification = {
     buildCertificate,
     buildCertificateSummary,
     buildSessionForResultsSharing,
-    buildNewCertificationResult,
+    buildCertificationResult,
     buildPendingCertificationResult,
     sessionAuthorizationBuilder: sessionAuthorizationBuilderForResults,
     buildLearner,

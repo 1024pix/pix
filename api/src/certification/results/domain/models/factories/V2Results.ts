@@ -1,5 +1,5 @@
 import { Frameworks, isEduFramework } from '../../../../shared/domain/models/Frameworks.js';
-import type { V2Results } from '../NewCertificationResult.schema.ts';
+import type { V2Results } from '../CertificationResult.schema.ts';
 import type { FullCertificationData } from './CertificationResultSourceData.ts';
 
 export function buildV2Results({

@@ -8,16 +8,16 @@ import {
   ACCESS_MODALITIES,
   CERTIFICATION_RESULT_STATUSES,
 } from '../../../../../../src/certification/results/domain/constants.ts';
+import {
+  CertificationResult,
+  UserCertificationResult,
+} from '../../../../../../src/certification/results/domain/models/CertificationResult.ts';
 import type {
   CertificationDataProps,
   CertificationResultSourceData,
   PendingCertificationDataProps,
   PendingCertificationResultSourceData,
 } from '../../../../../../src/certification/results/domain/models/factories/CertificationResultSourceData.ts';
-import {
-  CertificationResult,
-  UserCertificationResult,
-} from '../../../../../../src/certification/results/domain/models/NewCertificationResult.ts';
 import { PendingCertificationResult } from '../../../../../../src/certification/results/domain/models/PendingCertificationResult.ts';
 import { usecases } from '../../../../../../src/certification/results/domain/usecases/index.js';
 import { PIX_PLUS_EDU_EXTERNAL_LEVELS } from '../../../../../../src/certification/shared/domain/constants/mesh-configuration.js';
@@ -35,14 +35,14 @@ import { preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-
 
 const resultsDomainBuilder = (
   domainBuilder.certification as {
-    results: { buildNewCertificationResult: (data: Record<string, unknown>) => CertificationResult };
+    results: { buildCertificationResult: (data: Record<string, unknown>) => CertificationResult };
   }
 ).results;
 
 describe('Certification | Results | Unit | application | api | certif results', function () {
   describe('#buildForSession', function () {
     let sessionId: number;
-    let newCertificationResultRepository: {
+    let certificationResultRepository: {
       save: SinonStub<
         [{ certificationResults: CertificationResult[]; userCertificationResults: UserCertificationResult[] }],
         Promise<void>
@@ -53,7 +53,7 @@ describe('Certification | Results | Unit | application | api | certif results', 
     let featureToggles: { get: SinonStub };
     let logErrorSpy: SinonSpy;
     let dependencies: {
-      newCertificationResultRepository: typeof newCertificationResultRepository;
+      certificationResultRepository: typeof certificationResultRepository;
       certificationResultSourceDataRepository: typeof certificationResultSourceDataRepository;
       featureToggles: typeof featureToggles;
       uuidGenerator: typeof uuidGenerator;
@@ -65,7 +65,7 @@ describe('Certification | Results | Unit | application | api | certif results', 
       sinon.stub(DomainTransaction, 'execute').callsFake((lambda: () => unknown) => lambda());
       sessionId = 7402;
       uuidGenerator = () => '00000000-0000-4000-8000-000000000001';
-      newCertificationResultRepository = {
+      certificationResultRepository = {
         save: sinon.stub(),
       };
       certificationResultSourceDataRepository = {
@@ -73,14 +73,14 @@ describe('Certification | Results | Unit | application | api | certif results', 
       };
       featureToggles = { get: sinon.stub() };
       preventStubsToBeCalledUnexpectedly([
-        newCertificationResultRepository.save,
+        certificationResultRepository.save,
         certificationResultSourceDataRepository.findBySessionId,
         featureToggles.get,
       ]);
-      newCertificationResultRepository.save.resolves();
+      certificationResultRepository.save.resolves();
       sinon.useFakeTimers({ now: new Date('2024-11-23'), toFake: ['Date'] });
       dependencies = {
-        newCertificationResultRepository,
+        certificationResultRepository,
         certificationResultSourceDataRepository,
         featureToggles,
         uuidGenerator,
@@ -103,7 +103,7 @@ describe('Certification | Results | Unit | application | api | certif results', 
           dependencies,
         });
 
-        sinon.assert.notCalled(newCertificationResultRepository.save);
+        sinon.assert.notCalled(certificationResultRepository.save);
       });
     });
 
@@ -127,9 +127,9 @@ describe('Certification | Results | Unit | application | api | certif results', 
             { errors: { 2: ['results.pixScore: Invalid input: expected number, received undefined'] } },
             'Errors encountered when generating certification results',
           );
-          sinon.assert.calledOnce(newCertificationResultRepository.save);
+          sinon.assert.calledOnce(certificationResultRepository.save);
           const [{ certificationResults, userCertificationResults }] =
-            newCertificationResultRepository.save.firstCall.args;
+            certificationResultRepository.save.firstCall.args;
           expect(certificationResults).to.have.lengthOf(1);
           expect(certificationResults[0]).to.be.instanceOf(CertificationResult);
           expect(userCertificationResults).to.deep.equal([
@@ -171,9 +171,9 @@ describe('Certification | Results | Unit | application | api | certif results', 
           });
 
           sinon.assert.notCalled(logErrorSpy);
-          sinon.assert.calledOnce(newCertificationResultRepository.save);
+          sinon.assert.calledOnce(certificationResultRepository.save);
           const [{ certificationResults, userCertificationResults }] =
-            newCertificationResultRepository.save.firstCall.args;
+            certificationResultRepository.save.firstCall.args;
           expect(certificationResults).to.have.lengthOf(1);
           expect(certificationResults[0]).to.be.instanceOf(CertificationResult);
           expect(userCertificationResults).to.deep.equal([
@@ -192,7 +192,7 @@ describe('Certification | Results | Unit | application | api | certif results', 
 
   describe('#buildPendingForSession', function () {
     const sessionId = 7402;
-    let newCertificationResultRepository: {
+    let certificationResultRepository: {
       savePending: SinonStub<
         [
           {
@@ -210,7 +210,7 @@ describe('Certification | Results | Unit | application | api | certif results', 
     let executeStub: SinonStub;
     let logErrorSpy: SinonSpy;
     let dependencies: {
-      newCertificationResultRepository: typeof newCertificationResultRepository;
+      certificationResultRepository: typeof certificationResultRepository;
       certificationResultSourceDataRepository: typeof certificationResultSourceDataRepository;
       featureToggles: typeof featureToggles;
       uuidGenerator: () => UUID;
@@ -218,18 +218,18 @@ describe('Certification | Results | Unit | application | api | certif results', 
 
     beforeEach(function () {
       executeStub = sinon.stub(DomainTransaction, 'execute').callsFake((lambda: () => unknown) => lambda());
-      newCertificationResultRepository = { savePending: sinon.stub() };
+      certificationResultRepository = { savePending: sinon.stub() };
       certificationResultSourceDataRepository = { findPendingBySessionId: sinon.stub() };
       featureToggles = { get: sinon.stub() };
       preventStubsToBeCalledUnexpectedly([
-        newCertificationResultRepository.savePending,
+        certificationResultRepository.savePending,
         certificationResultSourceDataRepository.findPendingBySessionId,
         featureToggles.get,
       ]);
-      newCertificationResultRepository.savePending.resolves();
+      certificationResultRepository.savePending.resolves();
       logErrorSpy = sinon.spy(logger, 'error');
       dependencies = {
-        newCertificationResultRepository,
+        certificationResultRepository,
         certificationResultSourceDataRepository,
         featureToggles,
         uuidGenerator: () => '00000000-0000-4000-8000-000000000001',
@@ -245,7 +245,7 @@ describe('Certification | Results | Unit | application | api | certif results', 
         await certificationResultApi.buildPendingForSession({ sessionId, dependencies });
 
         // then
-        sinon.assert.notCalled(newCertificationResultRepository.savePending);
+        sinon.assert.notCalled(certificationResultRepository.savePending);
       });
     });
 
@@ -267,7 +267,7 @@ describe('Certification | Results | Unit | application | api | certif results', 
         // then
         sinon.assert.notCalled(logErrorSpy);
         sinon.assert.calledOnce(executeStub);
-        sinon.assert.calledOnceWithExactly(newCertificationResultRepository.savePending, {
+        sinon.assert.calledOnceWithExactly(certificationResultRepository.savePending, {
           pendingCertificationResults: [
             new PendingCertificationResult({
               id: '00000000-0000-4000-8000-000000000001',
@@ -322,8 +322,8 @@ describe('Certification | Results | Unit | application | api | certif results', 
           { errors: { 2: ['algorithmEngineVersion: Invalid option: expected one of 2|3'] } },
           'Errors encountered when generating pending certification results',
         );
-        sinon.assert.calledOnce(newCertificationResultRepository.savePending);
-        const [{ pendingCertificationResults }] = newCertificationResultRepository.savePending.firstCall.args;
+        sinon.assert.calledOnce(certificationResultRepository.savePending);
+        const [{ pendingCertificationResults }] = certificationResultRepository.savePending.firstCall.args;
         expect(pendingCertificationResults).to.have.lengthOf(1);
       });
     });
@@ -331,7 +331,7 @@ describe('Certification | Results | Unit | application | api | certif results', 
 
   describe('#resetToPendingForSession', function () {
     const sessionId = 7402;
-    let newCertificationResultRepository: {
+    let certificationResultRepository: {
       findPublishedBySessionId: SinonStub<[number], Promise<CertificationResult[]>>;
       savePending: SinonStub<
         [
@@ -347,35 +347,35 @@ describe('Certification | Results | Unit | application | api | certif results', 
 
     beforeEach(function () {
       executeStub = sinon.stub(DomainTransaction, 'execute').callsFake((lambda: () => unknown) => lambda());
-      newCertificationResultRepository = { findPublishedBySessionId: sinon.stub(), savePending: sinon.stub() };
+      certificationResultRepository = { findPublishedBySessionId: sinon.stub(), savePending: sinon.stub() };
       preventStubsToBeCalledUnexpectedly([
-        newCertificationResultRepository.findPublishedBySessionId,
-        newCertificationResultRepository.savePending,
+        certificationResultRepository.findPublishedBySessionId,
+        certificationResultRepository.savePending,
       ]);
-      newCertificationResultRepository.savePending.resolves();
+      certificationResultRepository.savePending.resolves();
     });
 
     it('turns the published certification results of the session back to pending, within a transaction', async function () {
       // given
-      const firstCertificationResult = resultsDomainBuilder.buildNewCertificationResult({
+      const firstCertificationResult = resultsDomainBuilder.buildCertificationResult({
         id: '00000000-0000-4000-8000-000000000001',
       });
-      const secondCertificationResult = resultsDomainBuilder.buildNewCertificationResult({
+      const secondCertificationResult = resultsDomainBuilder.buildCertificationResult({
         id: '00000000-0000-4000-8000-000000000002',
       });
-      newCertificationResultRepository.findPublishedBySessionId
+      certificationResultRepository.findPublishedBySessionId
         .withArgs(sessionId)
         .resolves([firstCertificationResult, secondCertificationResult]);
 
       // when
       await certificationResultApi.resetToPendingForSession({
         sessionId,
-        dependencies: { newCertificationResultRepository },
+        dependencies: { certificationResultRepository },
       });
 
       // then
       sinon.assert.calledOnce(executeStub);
-      sinon.assert.calledOnceWithExactly(newCertificationResultRepository.savePending, {
+      sinon.assert.calledOnceWithExactly(certificationResultRepository.savePending, {
         pendingCertificationResults: [
           firstCertificationResult.backToPending(),
           secondCertificationResult.backToPending(),
@@ -386,16 +386,16 @@ describe('Certification | Results | Unit | application | api | certif results', 
 
     it('does not save anything when the session has no published certification result', async function () {
       // given
-      newCertificationResultRepository.findPublishedBySessionId.withArgs(sessionId).resolves([]);
+      certificationResultRepository.findPublishedBySessionId.withArgs(sessionId).resolves([]);
 
       // when
       await certificationResultApi.resetToPendingForSession({
         sessionId,
-        dependencies: { newCertificationResultRepository },
+        dependencies: { certificationResultRepository },
       });
 
       // then
-      sinon.assert.notCalled(newCertificationResultRepository.savePending);
+      sinon.assert.notCalled(certificationResultRepository.savePending);
     });
   });
 
@@ -404,19 +404,19 @@ describe('Certification | Results | Unit | application | api | certif results', 
       // given
       const sessionId = 7402;
       const executeStub = sinon.stub(DomainTransaction, 'execute').callsFake((lambda: () => unknown) => lambda());
-      const newCertificationResultRepository = {
+      const certificationResultRepository = {
         deleteBySession: sinon.stub<[number], Promise<void>>().resolves(),
       };
 
       // when
       await certificationResultApi.deleteForSession({
         sessionId,
-        dependencies: { newCertificationResultRepository },
+        dependencies: { certificationResultRepository },
       });
 
       // then
       sinon.assert.calledOnce(executeStub);
-      sinon.assert.calledOnceWithExactly(newCertificationResultRepository.deleteBySession, sessionId);
+      sinon.assert.calledOnceWithExactly(certificationResultRepository.deleteBySession, sessionId);
     });
   });
 
