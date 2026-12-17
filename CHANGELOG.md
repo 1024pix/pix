@@ -1,5 +1,41 @@
 # Pix Changelog
 
+# [5.567.0](https://github.com/1024pix/pix/compare/v5.566.0...v5.567.0) (2026-12-17)
+
+### :rocket: Amélioration
+
+- [#19416](https://github.com/1024pix/pix/pull/19416) Afficher "Aucune" sur la page de détails d'un orga learner lorsqu'il n'est pas associé à un User (PIX-25548).
+- [#19363](https://github.com/1024pix/pix/pull/19363) Ajouter du tracking sur les liens qui mènent aux rubriques d'aide (PIX-25369).
+- [#19443](https://github.com/1024pix/pix/pull/19443) Permettre aux prescripteurs SCO d'accéder à l'aide à l'import depuis la page d'import des élèves (PIX-23719)
+
+### :bug: Correction
+
+- [#19455](https://github.com/1024pix/pix/pull/19455) Corriger la responsivité du tableau dans les consignes
+- [#19457](https://github.com/1024pix/pix/pull/19457) Empêcher la mise à jour d'une campagne supprimée (PIX-25628).
+- [#19442](https://github.com/1024pix/pix/pull/19442) Erreurs ou mauvaises pratiques relevées par oxlint
+
+### :building_construction: Tech
+
+- [#19446](https://github.com/1024pix/pix/pull/19446) :broom: Retirer lodash de Pix Certif
+- [#19253](https://github.com/1024pix/pix/pull/19253) Améliorer l’affichage et la logique des OIDC Providers dans Pix Admin (PIX-22836)
+- [#19395](https://github.com/1024pix/pix/pull/19395) Anonymiser les assessments des participations supprimées (PIX-25165)
+- [#19384](https://github.com/1024pix/pix/pull/19384) Exécute les tests e2e de certification chaque nuit uniquement.
+- [#19346](https://github.com/1024pix/pix/pull/19346) Permettre d’anonymiser de gros volumes d’utilisateurs (PIX-25508)
+- [#19438](https://github.com/1024pix/pix/pull/19438) Simplifier la gestion de la collision des ids de courses dans le catalogue (PIX-24377).
+- [#19351](https://github.com/1024pix/pix/pull/19351) Utiliser le modèle StageCollection pour trier les paliers dans le domain (PIX-24768)
+
+### :arrow_up: Montée de version
+
+- [#19450](https://github.com/1024pix/pix/pull/19450) Update aws-sdk-js-v3 monorepo to v3.1188.0 (api)
+- [#19459](https://github.com/1024pix/pix/pull/19459) Update dependency @testing-library/user-event to v14.6.15 (mon-pix)
+- [#19445](https://github.com/1024pix/pix/pull/19445) Update dependency eslint-plugin-ember to v13.11.12 (orga,mon-pix,junior,certif,admin)
+- [#19441](https://github.com/1024pix/pix/pull/19441) Update dependency hyparquet to v1.35.0 (api)
+- [#19440](https://github.com/1024pix/pix/pull/19440) Update dependency hyparquet-writer to v0.18.8 (api)
+- [#19448](https://github.com/1024pix/pix/pull/19448) Update dependency js-yaml to v5.6.0 (mon-pix,api)
+- [#19444](https://github.com/1024pix/pix/pull/19444) Update dependency knip to v6.55.0 (api)
+- [#19451](https://github.com/1024pix/pix/pull/19451) Update dependency lru-cache to v11.6.0 (api)
+- [#19449](https://github.com/1024pix/pix/pull/19449) Update dependency nodemailer to v10.6.6 (api)
+
 # [5.566.0](https://github.com/1024pix/pix/compare/v5.565.0...v5.566.0) (2026-12-16)
 
 ### :rocket: Amélioration
