@@ -14,7 +14,8 @@ const getByCode = async function (code) {
 
   return new Campaign({
     ...campaignData,
-    ...{ externalIdLabel: campaignData?.params?.label, externalIdType: campaignData?.params?.type },
+    externalIdLabel: campaignData?.params?.label,
+    externalIdType: campaignData?.params?.type,
   });
 };
 
@@ -27,7 +28,8 @@ const get = async function (id) {
 
   return new Campaign({
     ...campaignData,
-    ...{ externalIdLabel: campaignData?.params?.label, externalIdType: campaignData?.params?.type },
+    externalIdLabel: campaignData?.params?.label,
+    externalIdType: campaignData?.params?.type,
   });
 };
 
@@ -43,7 +45,8 @@ const getByCampaignParticipationId = async function (campaignParticipationId) {
 
   return new Campaign({
     ...campaignData,
-    ...{ externalIdLabel: campaignData?.params?.label, externalIdType: campaignData?.params?.type },
+    externalIdLabel: campaignData?.params?.label,
+    externalIdType: campaignData?.params?.type,
   });
 };
 

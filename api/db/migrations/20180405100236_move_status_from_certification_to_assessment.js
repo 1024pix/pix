@@ -15,7 +15,7 @@ const up = function (knex) {
 
       // Put certification status in assessments.status
       .then((allCertificationStatus) => {
-        return batch(knex, allCertificationStatus, (certification) => {
+        return batch(allCertificationStatus, (certification) => {
           return knex(TABLE_NAME_ASSESSMENTS).where('courseId', '=', certification.id).update({
             state: certification.status,
           });
@@ -24,7 +24,7 @@ const up = function (knex) {
       // Get assessment without status
       .then(() => knex(TABLE_NAME_ASSESSMENTS).select('id', 'state', 'pixScore').where('state', null))
       .then((allAssessments) => {
-        return batch(knex, allAssessments, (assessment) => {
+        return batch(allAssessments, (assessment) => {
           const state = assessment.pixScore === null ? 'started' : 'completed';
           return knex(TABLE_NAME_ASSESSMENTS).where('id', '=', assessment.id).update({
             state: state,
@@ -56,7 +56,7 @@ const down = function (knex) {
     })
     .then((allAssessmentForCertification) => {
       // Put certification status in assessments.status
-      return batch(knex, allAssessmentForCertification, (assessment) => {
+      return batch(allAssessmentForCertification, (assessment) => {
         return knex(TABLE_NAME_CERTIFICATION).where('id', '=', assessment.courseId).update({
           status: assessment.state,
         });
