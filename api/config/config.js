@@ -562,6 +562,10 @@ export const config = {
     importFileJobEnabled: toBoolean(process.env.PGBOSS_IMPORT_FILE_JOB_ENABLED, true),
     updateCombinedCourseJobEnabled: toBoolean(process.env.PGBOSS_UPDATE_COMBINED_COURSE_JOB_ENABLED, true),
     computeCertificabilityJobEnabled: toBoolean(process.env.PGBOSS_COMPUTE_CERTIFICABILITY_JOB_ENABLED, true),
+    computeCertificabilityJobLocalConcurrency: _getNumber(
+      process.env.PGBOSS_COMPUTE_CERTIFICABILITY_JOB_LOCAL_CONCURRENCY,
+      10,
+    ),
     burstWhenReadyExceeds: _getNumber(process.env.PGBOSS_BURST_WHEN_READY_EXCEEDS),
     superviseIntervalSeconds: _getNumber(process.env.PGBOSS_SUPERVISE_INTERVAL_SECONDS, 60),
     monitorIntervalSeconds: _getNumber(process.env.PGBOSS_MONITOR_INTERVAL_SECONDS, 60),

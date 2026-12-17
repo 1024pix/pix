@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
+import { config } from '../../../../../../config/config.js';
 import { ComputeCertificabilityJobController } from '../../../../../../src/prescription/learner-management/application/jobs/compute-certificability-job-controller.js';
 import { usecases } from '../../../../../../src/prescription/learner-management/domain/usecases/index.js';
 import { featureToggles } from '../../../../../../src/shared/infrastructure/feature-toggles/index.js';
@@ -8,6 +9,17 @@ import { logger } from '../../../../../../src/shared/infrastructure/utils/logger
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Prescription | Application | Jobs | computeCertificabilityJobController', function () {
+  it('should take its local concurrency from the configuration', function () {
+    // given
+    sinon.stub(config.pgBoss, 'computeCertificabilityJobLocalConcurrency').value(7);
+
+    // when
+    const controller = new ComputeCertificabilityJobController();
+
+    // then
+    expect(controller.localConcurrency).to.equal(7);
+  });
+
   describe('#handle', function () {
     let computeStub;
 
