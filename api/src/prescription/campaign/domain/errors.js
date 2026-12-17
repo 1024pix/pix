@@ -40,6 +40,12 @@ class CampaignCodeFormatError extends DomainError {
   }
 }
 
+class UpdateDeletedCampaignError extends DomainError {
+  constructor(message = 'Update deleted campaign not allowed') {
+    super(message);
+  }
+}
+
 class DeletedCampaignError extends DomainError {
   constructor(message = 'Cette campagne est déjà supprimée.') {
     super(message);
@@ -101,5 +107,6 @@ export {
   OrganizationNotAuthorizedToCreateCampaignError,
   SwapCampaignMismatchOrganizationError,
   UnknownCampaignId,
+  UpdateDeletedCampaignError,
   UserNotAuthorizedToCreateCampaignError,
 };

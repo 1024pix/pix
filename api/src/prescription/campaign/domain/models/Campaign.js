@@ -6,6 +6,7 @@ import {
   DeletedCampaignError,
   IsForAbsoluteNoviceUpdateError,
   MultipleSendingsUpdateError,
+  UpdateDeletedCampaignError,
 } from '../errors.js';
 import * as campaignUpdateValidator from '../validators/campaign-update-validator.js';
 
@@ -117,6 +118,10 @@ class Campaign {
   }
 
   archive(archivedAt, archivedBy) {
+    if (this.deletedAt) {
+      throw new UpdateDeletedCampaignError();
+    }
+
     if (this.archivedAt) {
       throw new ArchivedCampaignError();
     }
@@ -132,6 +137,9 @@ class Campaign {
   }
 
   unarchive() {
+    if (this.deletedAt) {
+      throw new UpdateDeletedCampaignError();
+    }
     this.archivedAt = null;
     this.archivedBy = null;
   }
@@ -141,6 +149,9 @@ class Campaign {
   }
 
   updateFields(fields, isAuthorizedToUpdateIsForAbsoluteNovice) {
+    if (this.deletedAt) {
+      throw new UpdateDeletedCampaignError();
+    }
     if (fields.code !== undefined && fields.code !== this.code && !this.#validateCode(fields.code)) {
       throw new CampaignCodeFormatError();
     }

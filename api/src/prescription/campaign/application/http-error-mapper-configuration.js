@@ -16,6 +16,7 @@ import {
   OrganizationNotAuthorizedToCreateCampaignError,
   SwapCampaignMismatchOrganizationError,
   UnknownCampaignId,
+  UpdateDeletedCampaignError,
   UserNotAuthorizedToCreateCampaignError,
 } from '../../campaign/domain/errors.js';
 
@@ -68,6 +69,10 @@ const campaignDomainErrorMappingConfiguration = [
   },
   {
     name: DeletedCampaignError.name,
+    httpErrorFn: (error) => new PreconditionFailedError(error.message, error.code, error.meta),
+  },
+  {
+    name: UpdateDeletedCampaignError.name,
     httpErrorFn: (error) => new PreconditionFailedError(error.message, error.code, error.meta),
   },
 ];
