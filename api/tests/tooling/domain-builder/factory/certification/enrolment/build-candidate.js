@@ -56,6 +56,13 @@ class CandidateBuilder {
     return this;
   }
 
+  /**
+   * @param {object} [params]
+   * @param {number} [params.userId]
+   * @param {Date} [params.reconciledAt]
+   * @param {boolean} [params.doNotPersistUser]
+   * @returns {CandidateBuilder}
+   */
   asReconciled({ userId, reconciledAt = new Date(), doNotPersistUser = false } = {}) {
     this.userId = userId;
     this.reconciledAt = reconciledAt;

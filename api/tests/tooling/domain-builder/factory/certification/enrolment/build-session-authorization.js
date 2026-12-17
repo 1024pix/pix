@@ -139,7 +139,11 @@ class SessionAuthorizationBuilder {
    * several times in the same chain without resetting previous overrides.
    *
    * @param {object} [params]
-   * @param {number} [params.id] - explicit id; without it, insertToDB lets the database assign one and build() produces a non-persisted session (id null)   * @returns {SessionAuthorizationBuilder}
+   * @param {number} [params.id] - explicit id; without it, insertToDB lets the database assign one and build() produces a non-persisted session (id null)
+   * @param {number|null} [params.scoIsManagingStudentsOrganizationId]
+   * @param {number|null} [params.certificationCenterId]
+   * @param {import('../../../../../../src/certification/shared/domain/value-objects/SessionStatus.ts').SessionStatus} [params.sessionStatus]
+   * @param {boolean} [params.certificationCenterArchived]
    * @returns {SessionAuthorizationBuilder}
    */
   withParameters({
