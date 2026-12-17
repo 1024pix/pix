@@ -478,7 +478,6 @@ function findByOrganizationsWhichNeedToComputeCertificability({ fromUserActivity
       'organization-features.organizationId',
     )
     .join('features', 'organization-features.featureId', '=', 'features.id')
-    .join('users', 'view-active-organization-learners.userId', '=', 'users.id')
     .join('user-logins', function () {
       this.on('view-active-organization-learners.userId', 'user-logins.userId')
         .andOnVal('user-logins.lastLoggedAt', '>', fromUserActivityDate)
