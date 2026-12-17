@@ -2,6 +2,7 @@ import Controller from '@ember/controller';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
+import { runTask } from 'ember-lifeline';
 import ENV from 'pix-certif/config/environment';
 
 export default class ImportController extends Controller {
@@ -88,7 +89,7 @@ export default class ImportController extends Controller {
       this.isImportStepOne = false;
     } else {
       this.isLoading = true;
-      setTimeout(() => (this.isLoading = false), 1000);
+      runTask(this, () => (this.isLoading = false), 1000);
     }
     this.removeImport();
   }
