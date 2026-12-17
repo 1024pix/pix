@@ -245,6 +245,48 @@ async function updateCertificability(organizationLearner) {
   }
 }
 
+/**
+ * Updates the certificability of several learners in one query.
+ *
+ * A learner whose user changed since it was read is left untouched: its
+ * certificability was computed from the profile of another user.
+ *
+ * `certifiableAt` is a date column: given as an ISO string, it keeps the UTC
+ * day, whatever the time zone of the process.
+ *
+ * @param {OrganizationLearner[]} organizationLearners
+ * @returns {Promise<void>}
+ */
+async function updateCertificabilityInBatch(organizationLearners) {
+  await batchUpdate({
+    tableName: 'organization-learners',
+    primaryKeyName: 'id',
+    guardColumnNames: ['userId'],
+    rows: organizationLearners.map(({ id, userId, isCertifiable, certifiableAt }) => ({
+      id,
+      userId,
+      isCertifiable,
+      certifiableAt: certifiableAt.toISOString(),
+    })),
+  });
+}
+
+/**
+ * Finds the active learners linked to a user among the given ids. The others are left out.
+ *
+ * @param {number[]} organizationLearnerIds
+ * @returns {Promise<OrganizationLearner[]>}
+ */
+async function findReconciledByIds(organizationLearnerIds) {
+  const knexConn = DomainTransaction.getConnection();
+  const organizationLearners = await knexConn('view-active-organization-learners')
+    .whereIn('id', organizationLearnerIds)
+    .whereNotNull('userId')
+    .orderBy('id');
+
+  return organizationLearners.map(_toDomain);
+}
+
 async function getLearnerInfo(organizationLearnerId) {
   const knexConn = DomainTransaction.getConnection();
 
@@ -312,6 +354,7 @@ export {
   findByUserId,
   findOrganizationLearnerIdsBeforeImportFeatureFromOrganizationId,
   findOrganizationLearnersByOrganizationIdAndLearnerIds,
+  findReconciledByIds,
   getLearnerInfo,
   getLearnersGroupedByOrganizations,
   getOrganizationLearnerForAdmin,
@@ -320,5 +363,6 @@ export {
   saveCommonOrganizationLearners,
   update,
   updateCertificability,
+  updateCertificabilityInBatch,
   updateInBatchByIds,
 };
