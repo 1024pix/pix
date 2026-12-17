@@ -27,9 +27,9 @@ describe('Integration | Repository | Certification Challenge', function () {
       // then
       expect(savedCertificationChallenge).to.be.an.instanceOf(CertificationChallenge);
       expect(savedCertificationChallenge).to.have.property('id').and.not.null;
-      const { id, createdAt, ...savedAttributes } = savedCertificationChallenge;
-      const { id: expectedId, createdAt: expectedCreatedAt, ...expectedAttributes } = certificationChallenge;
-      expect(savedAttributes).to.deep.equal(expectedAttributes);
+      expect(withoutIdAndCreatedAt(savedCertificationChallenge)).to.deep.equal(
+        withoutIdAndCreatedAt(certificationChallenge),
+      );
       expect(savedCertificationChallenge.createdAt).to.be.instanceOf(Date);
     });
   });
@@ -127,3 +127,7 @@ describe('Integration | Repository | Certification Challenge', function () {
     });
   });
 });
+
+function withoutIdAndCreatedAt({ id, createdAt, ...attributes }) {
+  return attributes;
+}

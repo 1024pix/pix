@@ -50,9 +50,9 @@ describe('Integration | Repository | Certification Issue Report', function () {
           resolution: null,
         });
 
-        const { id, ...savedAttributes } = savedCertificationIssueReport;
-        const { id: expectedId, ...expectedAttributes } = expectedSavedCertificationIssueReport;
-        expect(savedAttributes).to.deep.equal(expectedAttributes);
+        expect(withoutId(savedCertificationIssueReport)).to.deep.equal(
+          withoutId(expectedSavedCertificationIssueReport),
+        );
         expect(savedCertificationIssueReport).to.be.an.instanceOf(CertificationIssueReport);
       });
     });
@@ -204,3 +204,7 @@ describe('Integration | Repository | Certification Issue Report', function () {
     });
   });
 });
+
+function withoutId({ id, ...attributes }) {
+  return attributes;
+}

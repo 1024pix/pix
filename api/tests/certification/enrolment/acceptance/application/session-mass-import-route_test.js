@@ -75,8 +75,8 @@ describe('Acceptance | Controller | Session | session-mass-import-route', functi
 
         // then
         expect(response.statusCode).to.equal(200);
-        expect(_checkIfValidUUID(response.result.cachedValidatedSessionsKey)).to.be.true;
         const { cachedValidatedSessionsKey, ...result } = response.result;
+        expect(_checkIfValidUUID(cachedValidatedSessionsKey)).to.be.true;
         expect(result).to.deep.equal({
           candidatesCount: 1,
           errorReports: [],
@@ -125,8 +125,8 @@ describe('Acceptance | Controller | Session | session-mass-import-route', functi
 
           // then
           expect(response.statusCode).to.equal(200);
-          expect(_checkIfValidUUID(response.result.cachedValidatedSessionsKey)).to.be.true;
           const { cachedValidatedSessionsKey, ...result } = response.result;
+          expect(_checkIfValidUUID(cachedValidatedSessionsKey)).to.be.true;
           expect(result).to.deep.equal({
             candidatesCount: 2,
             errorReports: [],
