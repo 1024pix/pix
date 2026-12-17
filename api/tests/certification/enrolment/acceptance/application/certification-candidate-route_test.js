@@ -389,6 +389,67 @@ describe('Certification | Enrolment | Acceptance | Application | Routes | certif
       });
       expect(response.statusCode).to.equal(204);
     });
+
+    it('should respond with a 403 when the session is finalized', async function () {
+      // given
+      const certificationCenterId = databaseBuilder.factory.buildCertificationCenter().id;
+      const certificationCenterUserId = databaseBuilder.factory.buildUser.withRole({ role: ROLES.CERTIF }).id;
+      databaseBuilder.factory.buildCertificationCenterMembership({
+        userId: certificationCenterUserId,
+        certificationCenterId,
+      });
+      const sessionId = databaseBuilder.factory.buildSession({
+        certificationCenterId,
+        version: 3,
+        finalizedAt: new Date(),
+      }).id;
+      const candidateId = databaseBuilder.factory.buildCertificationCandidate({
+        sessionId,
+        userId: null,
+        firstName: 'avant',
+        accessibilityAdjustmentNeeded: false,
+      }).id;
+
+      await databaseBuilder.commit();
+
+      const options = {
+        method: 'PATCH',
+        url: `/api/sessions/${sessionId}/certification-candidates/${candidateId}`,
+        payload: {
+          data: {
+            type: 'certification-candidates',
+            attributes: {
+              'accessibility-adjustment-needed': true,
+              'first-name': 'apres',
+              'last-name': 'nom',
+              birthdate: '2000-01-01',
+              'birth-city': null,
+              'birth-province-code': null,
+              'birth-country': 'FRANCE',
+              'birth-postal-code': null,
+              'birth-insee-code': '75115',
+              'result-recipient-email': null,
+              'external-id': null,
+              'extra-time-percentage': null,
+              'organization-learner-id': null,
+              sex: 'F',
+              'billing-mode': 'FREE',
+              'prepayment-code': null,
+              subscription: Frameworks.CORE,
+            },
+          },
+        },
+        headers: generateAuthenticatedUserRequestHeaders({ userId: certificationCenterUserId, source: 'pix-certif' }),
+      };
+
+      // when
+      const response = await server.inject(options);
+
+      // then
+      expect(response.statusCode).to.equal(403);
+      const candidate = await knex.from('certification-candidates').where({ id: candidateId }).first();
+      expect(candidate.firstName).to.equal('avant');
+    });
   });
 
   describe('DELETE /api/sessions/{sessionId}/certification-candidates/{certificationCandidateId}', function () {

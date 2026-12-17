@@ -5,6 +5,7 @@ import {
   CannotEnrollCandidateIndividuallyError,
   CannotEnrollScoCandidateError,
   CertificationCandidateForbiddenDeletionError,
+  ForbidenUpdateCandidateError,
   SessionExpiredError,
   SessionStartedDeletionError,
   UnknownCountryForStudentEnrolmentError,
@@ -32,6 +33,25 @@ describe('Unit | Certification | Enrolment | Application | HttpErrorMapperConfig
       expect(error.message).to.equal(
         'Il est interdit de supprimer un candidat de certification déjà lié à un utilisateur.',
       );
+    });
+  });
+
+  context('when mapping "ForbidenUpdateCandidateError"', function () {
+    it('returns a ForbiddenError Http Error', function () {
+      //given
+      const httpErrorMapper = enrolmentDomainErrorMappingConfiguration.find(
+        (httpErrorMapper) => httpErrorMapper.name === ForbidenUpdateCandidateError.name,
+      );
+
+      //when
+      const error = httpErrorMapper.httpErrorFn(
+        new ForbidenUpdateCandidateError("Il n'est plus possible de modifier les informations du candidat"),
+      );
+
+      //then
+      expect(error).to.be.instanceOf(ForbiddenError);
+      expect(error.message).to.equal("Il n'est plus possible de modifier les informations du candidat");
+      expect(error.code).to.equal('FORBIDDEN_UPDATE_CANDIDATE_ERROR');
     });
   });
 
