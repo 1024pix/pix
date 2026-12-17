@@ -49,7 +49,11 @@ async function update(dataProtectionOfficer) {
     updatedAt,
   });
 
-  organizationId ? query.where({ organizationId }) : query.where({ certificationCenterId });
+  if (organizationId) {
+    query.where({ organizationId });
+  } else {
+    query.where({ certificationCenterId });
+  }
 
   const [dataProtectionOfficerRow] = await query.returning('*');
 

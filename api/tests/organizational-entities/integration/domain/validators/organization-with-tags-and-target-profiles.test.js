@@ -6,7 +6,7 @@ import { validate } from '../../../../../src/organizational-entities/domain/vali
 import { getSupportedLocales } from '../../../../../src/shared/domain/services/locale-service.js';
 import { catchErrSync } from '../../../../tooling/test-utils/error.ts';
 
-const organizationTypes = [...Object.values(Organization.types)];
+const organizationTypes = Object.values(Organization.types);
 const lowerCaseSupportedLocales = getSupportedLocales().map((supportedLocale) => supportedLocale.toLocaleLowerCase());
 
 describe('Unit | Domain | Validators | organization-with-tags-and-target-profiles-script.js', function () {

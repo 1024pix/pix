@@ -13,7 +13,7 @@ function map(array, mapper, { concurrency = Infinity } = {}) {
   let index = 0;
   let concurrentPromises = 0;
 
-  const results = new Array(array.length);
+  const results = Array.from({ length: array.length });
 
   return new Promise((resolve, reject) => {
     const next = () => {

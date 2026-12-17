@@ -53,7 +53,7 @@ export const updateOrganizationsInBatch = withTransaction(
       if (dto.categoryId) structureCategoryIds.add(dto.categoryId);
     }
 
-    const existingOrganizationIds = await _toExistingSet(Array.from(new Set([...organizationIds])), (ids) =>
+    const existingOrganizationIds = await _toExistingSet(Array.from(organizationIds), (ids) =>
       organizationForAdminRepository.findExistingIds({ ids }),
     );
 

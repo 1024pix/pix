@@ -99,18 +99,16 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         accessModality: ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE,
       };
       expectedCompetenceResults.push(
-        ...[
-          {
-            certificationResultId: '10000001-1001-1001-1001-100000000001',
-            level: 1,
-            competenceId: 'competenceABC123',
-          },
-          {
-            certificationResultId: '10000001-1001-1001-1001-100000000001',
-            level: 7,
-            competenceId: 'competenceDEF456',
-          },
-        ],
+        {
+          certificationResultId: '10000001-1001-1001-1001-100000000001',
+          level: 1,
+          competenceId: 'competenceABC123',
+        },
+        {
+          certificationResultId: '10000001-1001-1001-1001-100000000001',
+          level: 7,
+          competenceId: 'competenceDEF456',
+        },
       );
       certificationResultData2 = {
         id: '20000002-2002-2002-2002-200000000002',
@@ -200,18 +198,16 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         accessModality: ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE,
       };
       expectedCompetenceResults.push(
-        ...[
-          {
-            certificationResultId: '30000003-3003-3003-3003-300000000003',
-            level: 1,
-            competenceId: 'competenceABC123',
-          },
-          {
-            certificationResultId: '30000003-3003-3003-3003-300000000003',
-            level: 7,
-            competenceId: 'competenceDEF456',
-          },
-        ],
+        {
+          certificationResultId: '30000003-3003-3003-3003-300000000003',
+          level: 1,
+          competenceId: 'competenceABC123',
+        },
+        {
+          certificationResultId: '30000003-3003-3003-3003-300000000003',
+          level: 7,
+          competenceId: 'competenceDEF456',
+        },
       );
       certificationResultData4 = {
         id: '40000004-4004-4004-4004-400000000004',
@@ -262,18 +258,16 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         accessModality: ACCESS_MODALITIES.CANDIDAT_LIBRE,
       };
       expectedCompetenceResults.push(
-        ...[
-          {
-            certificationResultId: '40000004-4004-4004-4004-400000000004',
-            level: 3,
-            competenceId: 'competenceGGG123',
-          },
-          {
-            certificationResultId: '40000004-4004-4004-4004-400000000004',
-            level: 4,
-            competenceId: 'competenceMMM456',
-          },
-        ],
+        {
+          certificationResultId: '40000004-4004-4004-4004-400000000004',
+          level: 3,
+          competenceId: 'competenceGGG123',
+        },
+        {
+          certificationResultId: '40000004-4004-4004-4004-400000000004',
+          level: 4,
+          competenceId: 'competenceMMM456',
+        },
       );
       userCertificationResultData1 = {
         certificationResultId: '10000001-1001-1001-1001-100000000001',

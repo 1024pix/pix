@@ -3,9 +3,8 @@ import * as url from 'node:url';
 import yargs from 'yargs';
 import { hideBin } from 'yargs/helpers';
 
-import { databaseConnectionRegistry } from '../../../db/database-connection-registry.js';
 import { knex } from '../../../db/knex-database-connection.js';
-import { learningContentCache } from '../../../src/shared/infrastructure/caches/learning-content-cache.js';
+import { releaseInfrastructure } from '../../../src/shared/infrastructure/release-infrastructure.js';
 import { logger } from '../../../src/shared/infrastructure/utils/logger.js';
 
 async function main() {
@@ -17,8 +16,7 @@ async function main() {
     logger.error(err);
     throw err;
   } finally {
-    await databaseConnectionRegistry.disconnect();
-    await learningContentCache.quit();
+    await releaseInfrastructure();
   }
 }
 

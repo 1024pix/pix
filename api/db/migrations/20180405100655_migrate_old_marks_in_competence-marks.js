@@ -8,7 +8,7 @@ const up = function (knex) {
   return knex(TABLE_NAME_MARKS)
     .select('id', 'level', 'score', 'area_code', 'competence_code', 'assessmentResultId')
     .then((allMarks) => {
-      return batch(knex, allMarks, (mark) => {
+      return batch(allMarks, (mark) => {
         return knex(TABLE_NAME_COMPETENCE_MARKS).insert({
           level: mark.level,
           score: mark.score,
@@ -36,7 +36,7 @@ const down = function (knex) {
       knex(TABLE_NAME_COMPETENCE_MARKS).select('id', 'level', 'score', 'area_code', 'competence_code', 'correctionId'),
     )
     .then((allMarks) => {
-      return batch(knex, allMarks, (mark) => {
+      return batch(allMarks, (mark) => {
         return knex(TABLE_NAME_MARKS).insert({
           level: mark.level,
           score: mark.score,
@@ -48,7 +48,7 @@ const down = function (knex) {
     })
     .then(() => knex(TABLE_NAME_ASSESSMENT_RESULTS).select('id', 'assessmentId'))
     .then((allAssessmentResults) => {
-      return batch(knex, allAssessmentResults, (result) => {
+      return batch(allAssessmentResults, (result) => {
         return knex(TABLE_NAME_MARKS).where('assessmentResultId', '=', result.id).update({
           assessmentId: result.assessmentResultId,
         });

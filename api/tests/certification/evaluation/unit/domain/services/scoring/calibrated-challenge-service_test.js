@@ -47,7 +47,7 @@ describe('Certification | Evaluation | Unit | Domain | Services | calibrated cha
           .build();
         calibratedChallengeRepository.getAllCalibratedChallenges.withArgs({ version }).resolves(challengeList);
 
-        const expectedAskedChallenges = [...challengeList.slice(1)];
+        const expectedAskedChallenges = challengeList.slice(1);
         const expectedChallengeCalibrations = _buildDataFromAnsweredChallenges(expectedAskedChallenges);
         challengeCalibrationRepository.getByCertificationCourseId
           .withArgs({ certificationCourseId })

@@ -947,7 +947,7 @@ describe('Integration | Repository | Campaign collective result repository', fun
           const competenceCCollectiveResult = result.campaignCompetenceCollectiveResults[2];
           expect(competenceCCollectiveResult.averageValidatedSkills).to.deep.equal(1 / 3);
           const competenceECollectiveResult = result.campaignCompetenceCollectiveResults[3];
-          expect(competenceECollectiveResult.averageValidatedSkills).to.deep.equal(0 / 3);
+          expect(competenceECollectiveResult.averageValidatedSkills).to.deep.equal(0);
           const competenceFCollectiveResult = result.campaignCompetenceCollectiveResults[4];
           expect(competenceFCollectiveResult.averageValidatedSkills).to.deep.equal(2 / 3);
         });

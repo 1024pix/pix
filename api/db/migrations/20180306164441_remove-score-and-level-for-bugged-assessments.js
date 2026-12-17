@@ -10,7 +10,7 @@ const up = function (knex) {
     .where('estimatedLevel', '>', '0')
 
     .then((allAssessmentsWithBuggedScore) => {
-      return batch(knex, allAssessmentsWithBuggedScore, (assessment) => {
+      return batch(allAssessmentsWithBuggedScore, (assessment) => {
         return knex(TABLE_NAME_ASSESSMENTS).where('id', '=', assessment.id).update({
           pixScore: null,
           estimatedLevel: null,

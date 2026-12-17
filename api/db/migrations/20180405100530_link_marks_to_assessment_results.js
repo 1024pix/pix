@@ -14,7 +14,7 @@ const up = function (knex) {
       return knex(TABLE_NAME_ASSESSMENT_RESULTS).select('id', 'assessmentId');
     })
     .then((allAssessmentResults) => {
-      return batch(knex, allAssessmentResults, (result) => {
+      return batch(allAssessmentResults, (result) => {
         return knex(TABLE_NAME_MARKS).where('assessmentId', '=', result.assessmentId).update({
           assessmentResultId: result.id,
         });
