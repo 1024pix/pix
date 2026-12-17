@@ -1,8 +1,8 @@
 import { expect } from 'chai';
-import _ from 'lodash';
 import sinon from 'sinon';
 
 import { createLiveAlert } from '../../../../../../src/certification/evaluation/domain/usecases/create-live-alert.js';
+import { CertificationChallengeLiveAlertStatus } from '../../../../../../src/certification/shared/domain/models/CertificationChallengeLiveAlert.js';
 import { ChallengeAlreadyAnsweredError } from '../../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
@@ -63,18 +63,16 @@ describe('Certification | Evaluation | Unit | UseCase | create-live-alert', func
     // then
     expect(certificationChallengeLiveAlertRepository.save).to.have.been.calledOnce;
 
-    const expectedLiveAlert = _.pick(
-      domainBuilder.buildCertificationChallengeLiveAlert({
-        assessmentId,
-        challengeId,
-        questionNumber: answers.length + 1,
-        hasAttachment: true,
-        hasImage: true,
-        isFocus: true,
-        hasEmbed: true,
-      }),
-      ['assessmentId', 'challengeId', 'questionNumber', 'status', 'hasAttachment', 'hasImage', 'hasEmbed', 'isFocus'],
-    );
+    const expectedLiveAlert = {
+      assessmentId,
+      challengeId,
+      questionNumber: answers.length + 1,
+      status: CertificationChallengeLiveAlertStatus.ONGOING,
+      hasAttachment: true,
+      hasImage: true,
+      hasEmbed: true,
+      isFocus: true,
+    };
 
     expect(certificationChallengeLiveAlertRepository.save).to.have.been.calledWith({
       certificationChallengeLiveAlert: sinon.match(expectedLiveAlert),

@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import _ from 'lodash';
 
 import * as complementaryCertificationRepository from '../../../../../../../src/certification/configuration/infrastructure/repositories/complementary-certification-repository.js';
 import { scoreComplementaryCertificationV2 } from '../../../../../../../src/certification/evaluation/domain/services/scoring/score-complementary-certification-v2.js';
@@ -116,7 +115,8 @@ describe('Certification | Evaluation | Integration | Domain | Services | Score C
           .select()
           .first();
 
-        expect(_.omit(complementaryCertificationCourseResults, ['id'])).to.deep.equal({
+        const { id, ...result } = complementaryCertificationCourseResults;
+        expect(result).to.deep.equal({
           acquired: true,
           complementaryCertificationCourseId,
           complementaryCertificationBadgeId: 501,
@@ -175,7 +175,8 @@ describe('Certification | Evaluation | Integration | Domain | Services | Score C
             .select()
             .first();
 
-          expect(_.omit(complementaryCertificationCourseResults, ['id', 'partnerKey'])).to.deep.equal({
+          const { id, partnerKey, ...result } = complementaryCertificationCourseResults;
+          expect(result).to.deep.equal({
             acquired: false,
             complementaryCertificationCourseId,
             complementaryCertificationBadgeId: 501,
@@ -303,7 +304,8 @@ describe('Certification | Evaluation | Integration | Domain | Services | Score C
         const { commentByAutoJury } = await knex('assessment-results').select().first();
 
         expect(commentByAutoJury).to.equal(AutoJuryCommentKeys.LOWER_LEVEL_COMPLEMENTARY_CERTIFICATION_ACQUIRED);
-        expect(_.omit(complementaryCertificationCourseResults, ['id'])).to.deep.equal({
+        const { id, ...result } = complementaryCertificationCourseResults;
+        expect(result).to.deep.equal({
           acquired: true,
           complementaryCertificationCourseId,
           complementaryCertificationBadgeId: 401,

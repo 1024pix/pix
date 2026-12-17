@@ -1,12 +1,9 @@
 import { expect } from 'chai';
-import lodash from 'lodash';
 
-import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
-import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-
-const { omit } = lodash;
 import * as complementaryCertificationBadgeRepository from '../../../../../../src/certification/configuration/infrastructure/repositories/complementary-certification-badge-repository.js';
 import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
+import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
+import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Integration | Infrastructure | Repository | Certification | Complementary-certification | complementary-certification-badge-repository', function () {
   context('#getAllIdsByTargetProfileId', function () {
@@ -149,7 +146,7 @@ describe('Integration | Infrastructure | Repository | Certification | Complement
         complementaryCertificationId,
       });
 
-      const results = complementaryCertificationBadges.map((badge) => omit(badge, ['id', 'createdAt']));
+      const results = complementaryCertificationBadges.map(({ id, createdAt, ...badge }) => badge);
       expect(results).to.deep.equal([
         {
           badgeId: badgeId1,

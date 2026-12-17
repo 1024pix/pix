@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import _ from 'lodash';
 
 import { CertificationChallengeLiveAlertStatus } from '../../../../../../src/certification/shared/domain/models/CertificationChallengeLiveAlert.js';
 import * as certificationChallengeLiveAlertRepository from '../../../../../../src/certification/shared/infrastructure/repositories/certification-challenge-live-alert-repository.js';
@@ -108,7 +107,7 @@ describe('Integration | Repository | Certification Challenge Live Alert', functi
 
         // then
         expect(liveAlerts).to.have.lengthOf(1);
-        expect(_.pick(liveAlerts[0], ['questionNumber', 'assessmentId'])).to.deep.equal({
+        expect(liveAlerts[0]).to.deep.include({
           questionNumber,
           assessmentId: assessmentIdWithLiveAlert,
         });

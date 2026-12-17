@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import _ from 'lodash';
 import sinon from 'sinon';
 
 import { CertificationOfficer } from '../../../../../../src/certification/session-management/domain/models/CertificationOfficer.js';
@@ -165,7 +164,9 @@ describe('Integration | Repository | JurySession', function () {
 
     context('when there are lots of Sessions (> 10) in the database', function () {
       beforeEach(function () {
-        _.times(12, databaseBuilder.factory.buildSession);
+        for (let i = 0; i < 12; i++) {
+          databaseBuilder.factory.buildSession();
+        }
         return databaseBuilder.commit();
       });
 

@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import _ from 'lodash';
 
 import { SessionManagement } from '../../../../../../src/certification/session-management/domain/models/SessionManagement.js';
 import { SESSION_STATUSES } from '../../../../../../src/certification/shared/domain/constants.js';
@@ -64,7 +63,7 @@ describe('Unit | Certification | Session | Domain | Models | SessionManagement',
   });
 
   it('should create a session with all the requires properties', function () {
-    expect(_.keys(session)).to.have.deep.members(SESSION_PROPS);
+    expect(Object.keys(session)).to.have.deep.members(SESSION_PROPS);
   });
 
   context('#get status', function () {

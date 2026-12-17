@@ -1,9 +1,7 @@
-import _ from 'lodash';
-
 import * as domainBuilder from '../../../tooling/domain-builder/factory/index.js';
 
 export const generateChallengeList = ({ length }) =>
-  _.range(0, length).map((index) =>
+  Array.from({ length }, (_, index) =>
     domainBuilder.buildChallenge({
       id: `chall${index}`,
     }),

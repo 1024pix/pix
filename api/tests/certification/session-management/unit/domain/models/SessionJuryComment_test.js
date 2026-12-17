@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import _ from 'lodash';
 import sinon from 'sinon';
 
 import { SessionJuryComment } from '../../../../../../src/certification/session-management/domain/models/SessionJuryComment.js';
@@ -24,7 +23,7 @@ describe('Unit | Domain | Models | SessionJuryComment', function () {
   });
 
   it('should create a session with all the requires properties', function () {
-    expect(_.keys(comment)).to.have.deep.members(SESSION_JURY_COMMENT_PROPS);
+    expect(Object.keys(comment)).to.have.deep.members(SESSION_JURY_COMMENT_PROPS);
   });
 
   context('#update', function () {

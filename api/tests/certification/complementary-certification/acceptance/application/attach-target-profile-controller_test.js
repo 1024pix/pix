@@ -1,11 +1,8 @@
 import { expect } from 'chai';
-import lodash from 'lodash';
 
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 import { getServer } from '../../../../tooling/server/shared-server.js';
 import { generateAuthenticatedUserRequestHeaders } from '../../../../tooling/test-utils/http-server.js';
-
-const { omit } = lodash;
 
 describe('Acceptance | Controller | Complementary certification | attach-target-profile-controller', function () {
   let server;
@@ -116,7 +113,8 @@ describe('Acceptance | Controller | Complementary certification | attach-target-
       expect(complementaryCertificationBadgesAttached).to.have.lengthOf(1);
       expect(complementaryCertificationBadgesDetached).to.have.lengthOf(1);
 
-      expect(omit(complementaryCertificationBadgesAttached[0], 'id', 'createdAt')).to.deep.equal({
+      const { id, createdAt, ...attachedBadge } = complementaryCertificationBadgesAttached[0];
+      expect(attachedBadge).to.deep.equal({
         createdBy: superAdmin.id,
         complementaryCertificationId: complementaryCertification.id,
         badgeId: 1,

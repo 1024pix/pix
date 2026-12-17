@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import _ from 'lodash';
 
 import { CertificationIssueReport } from '../../../../../../src/certification/shared/domain/models/CertificationIssueReport.js';
 import {
@@ -51,8 +50,8 @@ describe('Integration | Repository | Certification Issue Report', function () {
           resolution: null,
         });
 
-        expect(_.omit(savedCertificationIssueReport, 'id')).to.deep.equal(
-          _.omit(expectedSavedCertificationIssueReport, 'id'),
+        expect(withoutId(savedCertificationIssueReport)).to.deep.equal(
+          withoutId(expectedSavedCertificationIssueReport),
         );
         expect(savedCertificationIssueReport).to.be.an.instanceOf(CertificationIssueReport);
       });
@@ -205,3 +204,7 @@ describe('Integration | Repository | Certification Issue Report', function () {
     });
   });
 });
+
+function withoutId({ id, ...attributes }) {
+  return attributes;
+}

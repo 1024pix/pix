@@ -2,7 +2,6 @@ import fs from 'node:fs';
 import * as url from 'node:url';
 
 import { expect } from 'chai';
-import lodash from 'lodash';
 import sinon from 'sinon';
 
 import * as temporarySessionsStorageForMassImportService from '../../../../../src/certification/enrolment/domain/services/temporary-sessions-storage-for-mass-import-service.js';
@@ -11,7 +10,6 @@ import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 import { getServer } from '../../../../tooling/server/shared-server.js';
 import { generateAuthenticatedUserRequestHeaders } from '../../../../tooling/test-utils/http-server.js';
 
-const { omit } = lodash;
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 
 describe('Acceptance | Controller | Session | session-mass-import-route', function () {
@@ -77,8 +75,9 @@ describe('Acceptance | Controller | Session | session-mass-import-route', functi
 
         // then
         expect(response.statusCode).to.equal(200);
-        expect(_checkIfValidUUID(response.result.cachedValidatedSessionsKey)).to.be.true;
-        expect(omit(response.result, 'cachedValidatedSessionsKey')).to.deep.equal({
+        const { cachedValidatedSessionsKey, ...result } = response.result;
+        expect(_checkIfValidUUID(cachedValidatedSessionsKey)).to.be.true;
+        expect(result).to.deep.equal({
           candidatesCount: 1,
           errorReports: [],
           sessionsCount: 1,
@@ -126,8 +125,9 @@ describe('Acceptance | Controller | Session | session-mass-import-route', functi
 
           // then
           expect(response.statusCode).to.equal(200);
-          expect(_checkIfValidUUID(response.result.cachedValidatedSessionsKey)).to.be.true;
-          expect(omit(response.result, 'cachedValidatedSessionsKey')).to.deep.equal({
+          const { cachedValidatedSessionsKey, ...result } = response.result;
+          expect(_checkIfValidUUID(cachedValidatedSessionsKey)).to.be.true;
+          expect(result).to.deep.equal({
             candidatesCount: 2,
             errorReports: [],
             sessionsCount: 1,
@@ -150,7 +150,8 @@ describe('Acceptance | Controller | Session | session-mass-import-route', functi
 
           // then
           expect(response.statusCode).to.equal(200);
-          expect(omit(response.result, 'cachedValidatedSessionsKey')).to.deep.equal({
+          const { cachedValidatedSessionsKey, ...result } = response.result;
+          expect(result).to.deep.equal({
             candidatesCount: 2,
             errorReports: [],
             sessionsCount: 1,

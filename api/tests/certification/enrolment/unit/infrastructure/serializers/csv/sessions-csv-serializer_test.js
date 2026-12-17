@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import _ from 'lodash';
 
 import { sessionsCsvSerializer } from '../../../../../../../src/certification/enrolment/infrastructure/serializers/csv/sessions-csv-serializer.js';
 import { ComplementaryCertificationKeys } from '../../../../../../../src/certification/shared/domain/models/ComplementaryCertificationKeys.js';
@@ -591,9 +590,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
           ];
 
           // when
-          const result = sessionsCsvSerializer
-            .deserializeForSessionsImport({ parsedCsvData, hasBillingMode: true })
-            .map((session) => _.omit(session, 'uniqueKey'));
+          const result = sessionsCsvSerializer.deserializeForSessionsImport({ parsedCsvData, hasBillingMode: true });
 
           // then
           expect(_omitUniqueKey(result)).to.deep.equal(expectedResult);
@@ -644,9 +641,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
           ];
 
           // when
-          const result = sessionsCsvSerializer
-            .deserializeForSessionsImport({ parsedCsvData, hasBillingMode: true })
-            .map((session) => _.omit(session, 'uniqueKey'));
+          const result = sessionsCsvSerializer.deserializeForSessionsImport({ parsedCsvData, hasBillingMode: true });
 
           // then
           expect(_omitUniqueKey(result)).to.deep.equal(expectedResult);
@@ -752,9 +747,10 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
             const csvLine = [_lineWithCandidateAndBillingInformation({ prepaymentCode })];
 
             // when
-            const result = sessionsCsvSerializer
-              .deserializeForSessionsImport({ parsedCsvData: csvLine, hasBillingMode: true })
-              .map((session) => _.omit(session, 'uniqueKey'));
+            const result = sessionsCsvSerializer.deserializeForSessionsImport({
+              parsedCsvData: csvLine,
+              hasBillingMode: true,
+            });
 
             // then
             const expectedResult = [
@@ -846,13 +842,11 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
         ];
 
         // when
-        const result = sessionsCsvSerializer
-          .deserializeForSessionsImport({
-            parsedCsvData,
-            hasBillingMode: true,
-            certificationCenterHabilitations: habilitations,
-          })
-          .map((session) => _.omit(session, 'uniqueKey'));
+        const result = sessionsCsvSerializer.deserializeForSessionsImport({
+          parsedCsvData,
+          hasBillingMode: true,
+          certificationCenterHabilitations: habilitations,
+        });
 
         // then
         expect(_omitUniqueKey(result)).to.deep.equal(expectedResult);
@@ -1049,9 +1043,7 @@ describe('Certification | Enrolment | Unit | Infrastructure | Serializers | CSV 
           ];
 
           // when
-          const result = sessionsCsvSerializer
-            .deserializeForSessionsImport({ parsedCsvData, hasBillingMode: true })
-            .map((session) => _.omit(session, 'uniqueKey'));
+          const result = sessionsCsvSerializer.deserializeForSessionsImport({ parsedCsvData, hasBillingMode: true });
 
           // then
           expect(_omitUniqueKey(result)).to.deep.equal(expectedResult);
@@ -1325,5 +1317,5 @@ function lineWithSessionAndCandidateWithComplementaryCertificationSubscription({
 }
 
 function _omitUniqueKey(result) {
-  return result.map((session) => _.omit(session, 'uniqueKey'));
+  return result.map(({ uniqueKey, ...session }) => session);
 }

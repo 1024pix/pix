@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import _ from 'lodash';
 
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { CertificationChallenge } from '../../../../../../src/certification/shared/domain/models/CertificationChallenge.js';
@@ -28,8 +27,8 @@ describe('Integration | Repository | Certification Challenge', function () {
       // then
       expect(savedCertificationChallenge).to.be.an.instanceOf(CertificationChallenge);
       expect(savedCertificationChallenge).to.have.property('id').and.not.null;
-      expect(_.omit(savedCertificationChallenge, ['id', 'createdAt'])).to.deep.equal(
-        _.omit(certificationChallenge, ['id', 'createdAt']),
+      expect(withoutIdAndCreatedAt(savedCertificationChallenge)).to.deep.equal(
+        withoutIdAndCreatedAt(certificationChallenge),
       );
       expect(savedCertificationChallenge.createdAt).to.be.instanceOf(Date);
     });
@@ -128,3 +127,7 @@ describe('Integration | Repository | Certification Challenge', function () {
     });
   });
 });
+
+function withoutIdAndCreatedAt({ id, createdAt, ...attributes }) {
+  return attributes;
+}

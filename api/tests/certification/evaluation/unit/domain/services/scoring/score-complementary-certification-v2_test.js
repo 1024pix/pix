@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import range from 'lodash/range.js';
 import sinon from 'sinon';
 
 import { scoreComplementaryCertificationV2 } from '../../../../../../../src/certification/evaluation/domain/services/scoring/score-complementary-certification-v2.js';
@@ -1503,20 +1502,18 @@ function _buildAnswersAndChallengesDependingOnReproducibilityRate({ reproducibil
   const numberOfQuestions = 20;
   const numberOfCorrectAnswers = reproducibilityRate / step;
 
-  const challenges = range(numberOfQuestions).map((challengeNumber) =>
+  const challenges = Array.from({ length: numberOfQuestions }, (_, challengeNumber) =>
     domainBuilder.buildCertificationChallengeWithType({
       challengeId: `chal${challengeNumber}`,
       certifiableBadgeKey,
     }),
   );
 
-  const correctAnswers = range(numberOfCorrectAnswers).map((challengeNumber) =>
-    domainBuilder.buildAnswer.ok({ challengeId: `chal${challengeNumber}` }),
+  const answers = challenges.map(({ challengeId }, index) =>
+    index < numberOfCorrectAnswers
+      ? domainBuilder.buildAnswer.ok({ challengeId })
+      : domainBuilder.buildAnswer.ko({ challengeId }),
   );
 
-  const incorrectAnswers = range(numberOfCorrectAnswers, numberOfQuestions).map((challengeNumber) =>
-    domainBuilder.buildAnswer.ko({ challengeId: `chal${challengeNumber}` }),
-  );
-
-  return { answers: [...correctAnswers, ...incorrectAnswers], challenges };
+  return { answers, challenges };
 }
