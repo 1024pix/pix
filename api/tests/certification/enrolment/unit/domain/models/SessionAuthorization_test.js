@@ -246,4 +246,74 @@ describe('Unit | Certification | Enrolment | Domain | Models | SessionAuthorizat
       expect(sessionAuthorization.canDeleteEnrolledCandidate).to.be.false;
     });
   });
+
+  describe('#canUpdateCandidate', function () {
+    it('returns true when candidate is not reconciled and session is at most started', function () {
+      const sessionStatus = domainBuilder.certification.shared.sessionStatusBuilder().started().build();
+      const sessionAuthorization = domainBuilder.certification.enrolment
+        .sessionAuthorizationBuilder()
+        .withParameters({ id: 123, sessionStatus, certificationCenterArchived: false })
+        .build();
+      const candidate = domainBuilder.certification.enrolment.candidateBuilder().build();
+
+      expect(sessionAuthorization.canUpdateCandidate(candidate)).to.be.true;
+    });
+
+    it('returns false when candidate is reconciled', function () {
+      const sessionStatus = domainBuilder.certification.shared.sessionStatusBuilder().created().build();
+      const sessionAuthorization = domainBuilder.certification.enrolment
+        .sessionAuthorizationBuilder()
+        .withParameters({ id: 123, sessionStatus, certificationCenterArchived: false })
+        .build();
+      const candidate = domainBuilder.certification.enrolment.candidateBuilder().asReconciled({ userId: 456 }).build();
+
+      expect(sessionAuthorization.canUpdateCandidate(candidate)).to.be.false;
+    });
+
+    it('returns false when session has expired', function () {
+      const sessionStatus = domainBuilder.certification.shared.sessionStatusBuilder().toFinalize().build();
+      const sessionAuthorization = domainBuilder.certification.enrolment
+        .sessionAuthorizationBuilder()
+        .withParameters({ id: 123, sessionStatus, certificationCenterArchived: false })
+        .build();
+      const candidate = domainBuilder.certification.enrolment.candidateBuilder().build();
+
+      expect(sessionAuthorization.canUpdateCandidate(candidate)).to.be.false;
+    });
+  });
+
+  describe('#canDeleteCandidate', function () {
+    it('returns true when candidate is not reconciled and session is at most started', function () {
+      const sessionStatus = domainBuilder.certification.shared.sessionStatusBuilder().started().build();
+      const sessionAuthorization = domainBuilder.certification.enrolment
+        .sessionAuthorizationBuilder()
+        .withParameters({ id: 123, sessionStatus, certificationCenterArchived: false })
+        .build();
+      const candidate = domainBuilder.certification.enrolment.candidateBuilder().build();
+
+      expect(sessionAuthorization.canDeleteCandidate(candidate)).to.be.true;
+    });
+
+    it('returns false when candidate is reconciled', function () {
+      const sessionStatus = domainBuilder.certification.shared.sessionStatusBuilder().created().build();
+      const sessionAuthorization = domainBuilder.certification.enrolment
+        .sessionAuthorizationBuilder()
+        .withParameters({ id: 123, sessionStatus, certificationCenterArchived: false })
+        .build();
+      const candidate = domainBuilder.certification.enrolment.candidateBuilder().asReconciled({ userId: 456 }).build();
+
+      expect(sessionAuthorization.canDeleteCandidate(candidate)).to.be.false;
+    });
+
+    it('returns false when session has expired', function () {
+      const sessionStatus = domainBuilder.certification.shared.sessionStatusBuilder().toFinalize().build();
+      const sessionAuthorization = domainBuilder.certification.enrolment
+        .sessionAuthorizationBuilder()
+        .withParameters({ id: 123, sessionStatus, certificationCenterArchived: false })
+        .build();
+      const candidate = domainBuilder.certification.enrolment.candidateBuilder().build();
+
+      expect(sessionAuthorization.canDeleteCandidate(candidate)).to.be.false;
+    });
+  });
 });

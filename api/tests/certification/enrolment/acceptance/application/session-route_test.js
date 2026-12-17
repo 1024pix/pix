@@ -98,6 +98,8 @@ describe('Certification | Enrolment | Acceptance | Routes | session-route', func
           'has-seen-certification-instructions': false,
           'accessibility-adjustment-needed': false,
           'has-started-test': false,
+          'can-be-updated': false,
+          'can-be-deleted': false,
           subscription: certificationCandidateA.subscription,
         };
         expectedCertificationCandidateBAttributes = {
@@ -120,6 +122,8 @@ describe('Certification | Enrolment | Acceptance | Routes | session-route', func
           'has-seen-certification-instructions': false,
           'accessibility-adjustment-needed': false,
           'has-started-test': false,
+          'can-be-updated': false,
+          'can-be-deleted': false,
           subscription: certificationCandidateB.subscription,
         };
         userId = databaseBuilder.factory.buildUser().id;
