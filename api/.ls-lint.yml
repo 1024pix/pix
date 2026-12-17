@@ -31,6 +31,7 @@ ls:
 ignore:
   - .git
   - .claude
+  - .zed
   - node_modules
   - datamart/migrations
   - db/migrations
