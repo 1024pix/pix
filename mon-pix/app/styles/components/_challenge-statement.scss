@@ -35,14 +35,14 @@
 
   display: flex;
   justify-content: space-between;
-  margin: 20px 20px 16px;
 
   hr {
     border-top: 1px solid var(--pix-neutral-20);
     border-bottom: none;
   }
 
-  @include breakpoints.device-is('desktop') {
+  @include breakpoints.device-is('tablet') {
+    margin: 20px 20px 16px;
     font-size: 1.25rem;
   }
 }
@@ -51,6 +51,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  max-width: 100%;
 }
 
 .challenge-statement__text-to-speech-trigger {
