@@ -4,6 +4,7 @@ import sinon from 'sinon';
 import {
   CampaignCodeFormatError,
   DeletedCampaignError,
+  UpdateDeletedCampaignError,
 } from '../../../../../../src/prescription/campaign/domain/errors.js';
 import { Campaign } from '../../../../../../src/prescription/campaign/domain/models/Campaign.js';
 import { CampaignTypes } from '../../../../../../src/prescription/shared/domain/constants.ts';
@@ -11,7 +12,7 @@ import { ArchivedCampaignError } from '../../../../../../src/prescription/shared
 import { ObjectValidationError } from '../../../../../../src/shared/domain/errors.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
-describe('Campaign', function () {
+describe('Unit | Domain | Models | Campaign', function () {
   let campaign;
   const now = new Date('2022-11-28T12:00:00Z');
 
@@ -128,6 +129,14 @@ describe('Campaign', function () {
       });
     });
 
+    context('when the campaign is deleted', function () {
+      it('throws an exception', async function () {
+        const campaign = new Campaign({ id: 1, code: 'ABC123', deletedAt: '2023-01-01', deletedBy: 2 });
+
+        expect(() => campaign.archive(campaign, '2023-02-27', 1)).throw(UpdateDeletedCampaignError);
+      });
+    });
+
     context('when the given date is  null', function () {
       it('throws an exception', async function () {
         const campaign = new Campaign({ id: 1, code: 'ABC123', archivedAt: null, archivedBy: null });
@@ -157,6 +166,14 @@ describe('Campaign', function () {
 
       expect(campaign).to.deep.includes({ id: 1, code: 'ABC123', archivedAt: null, archivedBy: null });
     });
+
+    context('when the campaign is deleted', function () {
+      it('throws an exception', async function () {
+        const campaign = new Campaign({ id: 1, code: 'ABC123', deletedAt: '2023-01-01', deletedBy: 2 });
+
+        expect(() => campaign.unarchive(campaign, '2023-02-27', 1)).throw(UpdateDeletedCampaignError);
+      });
+    });
   });
 
   describe('#updateFields', function () {
@@ -167,6 +184,16 @@ describe('Campaign', function () {
       expect(campaign.title).to.be.equal('Minus One');
       expect(campaign.multipleSendings).to.be.true;
       expect(campaign.toto).to.be.undefined;
+    });
+
+    context('when the campaign is deleted', function () {
+      it('throws an exception', async function () {
+        const campaign = new Campaign({ id: 1, code: 'ABC123', deletedAt: '2023-01-01', deletedBy: 2 });
+
+        expect(() => campaign.updateFields({ name: 'GodZilla', toto: 'toto', multipleSendings: undefined })).throw(
+          UpdateDeletedCampaignError,
+        );
+      });
     });
 
     describe('#code', function () {
