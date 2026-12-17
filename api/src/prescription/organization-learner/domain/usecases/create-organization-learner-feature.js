@@ -1,13 +1,14 @@
-import { withTransaction } from '../../../../shared/domain/DomainTransaction.js';
+const createOrganizationLearnerFeature = async ({
+  organizationLearnerId,
+  featureKey,
+  featureRepository,
+  organizationLearnerFeatureRepository,
+}) => {
+  const feature = await featureRepository.getFeatureByKey(featureKey);
 
-const createOrganizationLearnerFeature = withTransaction(
-  async ({ organizationLearnerId, featureKey, featureRepository, organizationLearnerFeatureRepository }) => {
-    const feature = await featureRepository.getFeatureByKey(featureKey);
-
-    return await organizationLearnerFeatureRepository.create({
-      organizationLearnerId,
-      featureId: feature.id,
-    });
-  },
-);
+  return await organizationLearnerFeatureRepository.create({
+    organizationLearnerId,
+    featureId: feature.id,
+  });
+};
 export { createOrganizationLearnerFeature };
