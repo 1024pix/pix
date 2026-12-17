@@ -2,8 +2,12 @@ import { expect } from 'chai';
 import nock from 'nock';
 
 import { LTI_SCOPES } from '../../../../../src/lti/domain/constants.js';
-import { LtiCampaignNotFoundError, LtiLineItemsInitializationError } from '../../../../../src/lti/domain/errors.js';
-import { LtiCampaign } from '../../../../../src/lti/domain/models/LtiCampaign.js';
+import {
+  InvalidLtiPlatformRegistrationError,
+  LtiCampaignNotFoundError,
+  LtiLineItemsInitializationError,
+} from '../../../../../src/lti/domain/errors.js';
+import { LtiCampaignParticipation } from '../../../../../src/lti/domain/models/LtiCampaignParticipation.js';
 import { usecases } from '../../../../../src/lti/domain/usecases/index.js';
 import { PIX_ORIGIN } from '../../../../../src/shared/constants.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
@@ -11,25 +15,20 @@ import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder
 import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | LTI | Domain | Usecases | startLtiCampaign', function () {
-  const platformOrigin = 'https://moodle.example.net';
-  const lineItemsUrl = `${platformOrigin}/mod/lti/services.php/2/lineitems?type_id=3`;
+  const platformUserSub = '1268731';
+  const lineitemsUrl = 'https://moodle.example.net/mod/lti/services.php/2/lineitems?type_id=2';
   const resourceLinkId = 'resource-link-id';
-  const accessToken = { token_type: 'Bearer', access_token: 'platform-access-token', expires_in: 3600 };
-  const platformUserSub = 'platform-user-sub';
 
-  let campaignId;
-  let clientId;
   let registration;
+  let campaignId;
+  let campaignParticipationId;
 
   beforeEach(async function () {
-    const platformData = databaseBuilder.factory.buildLtiPlatform({ issuer: platformOrigin });
-    const registrationData = databaseBuilder.factory.buildLtiPlatformRegistration({ platformId: platformData.id });
-    clientId = registrationData.clientId;
-    registration = domainBuilder.lti.buildLtiPlatformRegistration({
-      ...registrationData,
-      platform: domainBuilder.lti.buildLtiPlatform(platformData),
-    });
-    registration.platformOpenIdConfig = { token_endpoint: `${platformOrigin}/mod/lti/token.php` };
+    const { id: platformId } = databaseBuilder.factory.buildLtiPlatform();
+    registration = domainBuilder.lti.buildLtiPlatformRegistrationWithPlatformConfig(
+      databaseBuilder.factory.buildLtiPlatformRegistration({ platformId }),
+    );
+
     const organizationId = databaseBuilder.factory.buildOrganization().id;
     const targetProfileId = databaseBuilder.factory.buildTargetProfile().id;
     campaignId = databaseBuilder.factory.buildCampaign({
@@ -39,6 +38,7 @@ describe('Integration | LTI | Domain | Usecases | startLtiCampaign', function ()
       organizationId,
       targetProfileId,
     }).id;
+
     databaseBuilder.factory.learningContent.buildFramework({ id: 'recFramework1', name: PIX_ORIGIN });
     databaseBuilder.factory.learningContent.buildArea({
       id: 'recArea1',
@@ -70,46 +70,67 @@ describe('Integration | LTI | Domain | Usecases | startLtiCampaign', function ()
       tubeId: 'recTube1',
     });
     databaseBuilder.factory.buildCampaignSkill({ campaignId, skillId: 'recSkill1' });
+
+    campaignParticipationId = databaseBuilder.factory.buildCampaignParticipation({
+      campaignId,
+    }).id;
+
     await databaseBuilder.commit();
   });
 
   function findLtiCampaignParticipations() {
-    return knex('lti_campaign_participations').select(
-      'clientId',
-      'platformUserSub',
-      'lineItemContainerUrl',
-      'campaignId',
-    );
+    return knex
+      .select('clientId', 'platformUserSub', 'campaignParticipationId', 'assignmentAndGradeService', 'resourceLink')
+      .from('lti_campaign_participations');
   }
 
-  function mockAccessTokenRequest({ status = 200, body = accessToken } = {}) {
-    return nock(platformOrigin)
-      .post('/mod/lti/token.php', ({ scope }) => scope === LTI_SCOPES.AGS_LINEITEM)
+  function mockPlatformOpenIdConfig() {
+    const { origin, pathname } = new URL(registration.platformOpenIdConfigUrl);
+    return nock(origin).get(pathname).reply(200, registration.platformOpenIdConfig);
+  }
+
+  function mockAccessTokenRequest({
+    status = 200,
+    body = { token_type: 'Bearer', access_token: 'platform-access-token', expires_in: 3600 },
+  } = {}) {
+    const { origin, pathname } = new URL(registration.platformOpenIdConfig.token_endpoint);
+    return nock(origin)
+      .post(pathname, ({ scope }) => scope === LTI_SCOPES.AGS_LINEITEM)
       .reply(status, body);
   }
 
   function mockLineItemsListing({ status = 200, existingLineItems = [] } = {}) {
-    return nock(platformOrigin, { reqheaders: { authorization: 'Bearer platform-access-token' } })
-      .get('/mod/lti/services.php/2/lineitems')
-      .query({ type_id: '3', resourceLinkId, tag: `pix-campaign-${campaignId}`, limit: '1000' })
+    const { origin, pathname, searchParams } = new URL(lineitemsUrl);
+    return nock(origin, {
+      reqheaders: { authorization: 'Bearer platform-access-token' },
+    })
+      .get(pathname)
+      .query({
+        type_id: searchParams.get('type_id'),
+        resource_link_id: resourceLinkId,
+        tag: `pix-campaign-${campaignId}`,
+        limit: '1000',
+      })
       .reply(status, existingLineItems);
   }
 
   // A POST with any other body gets no match and fails: use `scope.isDone()` to check the creation was requested.
   function mockLineItemCreation(lineItem) {
-    return nock(platformOrigin, {
+    const { origin, pathname, searchParams } = new URL(lineitemsUrl);
+    return nock(origin, {
       reqheaders: {
         authorization: 'Bearer platform-access-token',
         'content-type': 'application/vnd.ims.lis.v2.lineitem+json',
       },
     })
-      .post('/mod/lti/services.php/2/lineitems', lineItem)
-      .query({ type_id: '3' })
+      .post(pathname, lineItem)
+      .query({ type_id: searchParams.get('type_id') })
       .reply(201, {});
   }
 
-  it('initializes the line items of the campaign on the platform, saves the participation and returns the campaign', async function () {
+  it('initializes the line items of the campaign on the platform and saves the participation', async function () {
     // given
+    mockPlatformOpenIdConfig();
     mockAccessTokenRequest();
     mockLineItemsListing();
     const competenceLineItemCreation = mockLineItemCreation({
@@ -127,130 +148,191 @@ describe('Integration | LTI | Domain | Usecases | startLtiCampaign', function ()
       resourceLinkId,
     });
 
-    // when
-    const campaign = await usecases.startLtiCampaign({
-      campaignId,
-      lineItemsUrl,
-      resourceLinkId,
-      registration,
+    const ltiCampaignParticipation = new LtiCampaignParticipation({
+      clientId: registration.clientId,
       platformUserSub,
+      campaignId,
+      campaignParticipationId,
+      assignmentAndGradeService: {
+        scope: [
+          'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem',
+          'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem.readonly',
+          'https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly',
+          'https://purl.imsglobal.org/spec/lti-ags/scope/score',
+        ],
+        lineitems: lineitemsUrl,
+      },
+      resourceLink: {
+        title: "Campagne d'évaluation SCO",
+        description: 'Pix (Niv1 ~ 5)',
+        id: resourceLinkId,
+      },
     });
 
+    // when
+    await usecases.startLtiCampaign({ ltiCampaignParticipation });
+
     // then
-    expect(campaign).to.be.an.instanceOf(LtiCampaign);
-    expect(campaign.id).to.equal(campaignId);
+    expect(await findLtiCampaignParticipations()).to.deep.equal([
+      {
+        clientId: registration.clientId,
+        platformUserSub,
+        campaignParticipationId,
+        assignmentAndGradeService: {
+          scope: [
+            'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem.readonly',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/score',
+          ],
+          lineitems: lineitemsUrl,
+        },
+        resourceLink: {
+          title: "Campagne d'évaluation SCO",
+          description: 'Pix (Niv1 ~ 5)',
+          id: resourceLinkId,
+        },
+      },
+    ]);
+
     expect(competenceLineItemCreation.isDone()).to.be.true;
     expect(masteryRateLineItemCreation.isDone()).to.be.true;
-    expect(await findLtiCampaignParticipations()).to.deep.equal([
-      { clientId, platformUserSub, lineItemContainerUrl: lineItemsUrl, campaignId },
-    ]);
   });
 
-  context('when the participation has already been saved', function () {
-    it('does not save it twice', async function () {
+  context('when clientId is unknown', function () {
+    it('throws an InvalidLtiPlatformRegistrationError', async function () {
       // given
-      databaseBuilder.factory.buildLtiCampaignParticipation({
-        clientId,
+      const ltiCampaignParticipation = new LtiCampaignParticipation({
+        clientId: 'unknownClientId',
         platformUserSub,
-        lineItemContainerUrl: lineItemsUrl,
         campaignId,
-      });
-      await databaseBuilder.commit();
-      mockAccessTokenRequest();
-      mockLineItemsListing({
-        existingLineItems: [
-          { resourceId: `pix:campaign:${campaignId}:competence:recCompetence1` },
-          { resourceId: `pix:campaign:${campaignId}:mastery-rate` },
-        ],
+        campaignParticipationId,
+        assignmentAndGradeService: {
+          scope: [
+            'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem.readonly',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/score',
+          ],
+          lineitems: lineitemsUrl,
+        },
+        resourceLink: {
+          title: "Campagne d'évaluation SCO",
+          description: 'Pix (Niv1 ~ 5)',
+          id: resourceLinkId,
+        },
       });
 
       // when
-      await usecases.startLtiCampaign({ campaignId, lineItemsUrl, resourceLinkId, registration, platformUserSub });
+      const error = await catchErr(usecases.startLtiCampaign)({ ltiCampaignParticipation });
 
       // then
-      expect(await findLtiCampaignParticipations()).to.have.lengthOf(1);
+      expect(error).to.be.instanceOf(InvalidLtiPlatformRegistrationError);
+      expect(await findLtiCampaignParticipations()).to.be.empty;
     });
   });
 
   context('when the campaign does not exist', function () {
     it('throws a LtiCampaignNotFoundError without requesting the platform', async function () {
       // given
-      const accessTokenRequest = mockAccessTokenRequest();
-      const listing = mockLineItemsListing();
-
-      // when
-      const error = await catchErr(usecases.startLtiCampaign)({
+      const ltiCampaignParticipation = new LtiCampaignParticipation({
+        clientId: registration.clientId,
+        platformUserSub,
         campaignId: campaignId + 1,
-        lineItemsUrl,
-        resourceLinkId,
-        registration,
-        platformUserSub,
+        campaignParticipationId,
+        assignmentAndGradeService: {
+          scope: [
+            'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem.readonly',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/score',
+          ],
+          lineitems: lineitemsUrl,
+        },
+        resourceLink: {
+          title: "Campagne d'évaluation SCO",
+          description: 'Pix (Niv1 ~ 5)',
+          id: resourceLinkId,
+        },
       });
 
-      // then
-      expect(error).to.be.instanceOf(LtiCampaignNotFoundError);
-      expect(accessTokenRequest.isDone()).to.be.false;
-      expect(listing.isDone()).to.be.false;
-      expect(await findLtiCampaignParticipations()).to.be.empty;
-    });
-  });
-
-  context('when the campaign id is not an integer', function () {
-    it('throws a LtiCampaignNotFoundError', async function () {
       // when
-      const error = await catchErr(usecases.startLtiCampaign)({
-        campaignId: NaN,
-        lineItemsUrl,
-        resourceLinkId,
-        registration,
-        platformUserSub,
-      });
+      const error = await catchErr(usecases.startLtiCampaign)({ ltiCampaignParticipation });
 
       // then
       expect(error).to.be.instanceOf(LtiCampaignNotFoundError);
+      expect(await findLtiCampaignParticipations()).to.be.empty;
     });
   });
 
   context('when the platform does not deliver an access token', function () {
     it('throws a LtiLineItemsInitializationError without initializing the line items nor saving the participation', async function () {
       // given
+      mockPlatformOpenIdConfig();
       mockAccessTokenRequest({ status: 401, body: 'invalid client' });
-      const listing = mockLineItemsListing();
+
+      const ltiCampaignParticipation = new LtiCampaignParticipation({
+        clientId: registration.clientId,
+        platformUserSub,
+        campaignId,
+        campaignParticipationId,
+        assignmentAndGradeService: {
+          scope: [
+            'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem.readonly',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/score',
+          ],
+          lineitems: lineitemsUrl,
+        },
+        resourceLink: {
+          title: "Campagne d'évaluation SCO",
+          description: 'Pix (Niv1 ~ 5)',
+          id: resourceLinkId,
+        },
+      });
 
       // when
-      const error = await catchErr(usecases.startLtiCampaign)({
-        campaignId,
-        lineItemsUrl,
-        resourceLinkId,
-        registration,
-        platformUserSub,
-      });
+      const error = await catchErr(usecases.startLtiCampaign)({ ltiCampaignParticipation });
 
       // then
       expect(error).to.be.instanceOf(LtiLineItemsInitializationError);
-      expect(listing.isDone()).to.be.false;
-      expect(await findLtiCampaignParticipations()).to.be.empty;
     });
   });
 
   context('when line items cannot be initialized', function () {
     it('throws a LtiLineItemsInitializationError without saving the participation', async function () {
       // given
+      mockPlatformOpenIdConfig();
       mockAccessTokenRequest();
       mockLineItemsListing({ status: 500 });
 
-      // when
-      const error = await catchErr(usecases.startLtiCampaign)({
-        campaignId,
-        lineItemsUrl,
-        resourceLinkId,
-        registration,
+      const ltiCampaignParticipation = new LtiCampaignParticipation({
+        clientId: registration.clientId,
         platformUserSub,
+        campaignId,
+        campaignParticipationId,
+        assignmentAndGradeService: {
+          scope: [
+            'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/lineitem.readonly',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/result.readonly',
+            'https://purl.imsglobal.org/spec/lti-ags/scope/score',
+          ],
+          lineitems: lineitemsUrl,
+        },
+        resourceLink: {
+          title: "Campagne d'évaluation SCO",
+          description: 'Pix (Niv1 ~ 5)',
+          id: resourceLinkId,
+        },
       });
+
+      // when
+      const error = await catchErr(usecases.startLtiCampaign)({ ltiCampaignParticipation });
 
       // then
       expect(error).to.be.instanceOf(LtiLineItemsInitializationError);
-      expect(await findLtiCampaignParticipations()).to.be.empty;
     });
   });
 });

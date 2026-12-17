@@ -63,7 +63,7 @@ export const ltiScoringService = {
 async function findExistingResourceIds({ lineItemsUrl, resourceLinkId, tag, headers }, dependencies) {
   const url = new URL(lineItemsUrl);
   url.searchParams.set('tag', tag);
-  url.searchParams.set('resourceLinkId', resourceLinkId);
+  url.searchParams.set('resource_link_id', resourceLinkId);
   url.searchParams.set('limit', String(LINE_ITEMS_QUERY_LIMIT));
 
   const response = await dependencies.httpAgent.get({
