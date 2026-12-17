@@ -41,14 +41,7 @@ export async function get({ id }) {
     return null;
   }
 
-  const certificationCandidates = await knexConn
-    .select('id', 'userId', 'reconciledAt', 'resultRecipientEmail')
-    .from('certification-candidates')
-    .groupBy('certification-candidates.id')
-    .where({ sessionId: id })
-    .orderByRaw('LOWER(??) ASC, LOWER(??) ASC', ['lastName', 'firstName']);
-
-  return new SessionManagement({ ...foundSession, certificationCandidates });
+  return new SessionManagement(foundSession);
 }
 
 export async function isFinalized({ id }) {

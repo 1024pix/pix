@@ -46,12 +46,12 @@ describe('Certification | Results | Integration | Application | Jobs | send-resu
       });
       await databaseBuilder.commit();
       const sendEmail = sinon.spy(mailer, 'sendEmail');
-      const data = { sessionId, publishedAt: publishedAt.toISOString() };
+      const event = new SessionPublishedEvent({ sessionId, publishedAt });
 
       // when
       let correlationMetadata: unknown;
       await executeInContext({}, async () => {
-        await new SendResultsToPrescribersEventHandler().handle({ data });
+        await new SendResultsToPrescribersEventHandler().handle({ data: event.payload });
         correlationMetadata = getInContext(CORRELATION_METADATA, null);
       });
 

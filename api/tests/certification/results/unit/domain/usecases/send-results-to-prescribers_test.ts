@@ -10,7 +10,7 @@ import { EmailingAttempt } from '../../../../../../src/shared/mail/domain/models
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
-const certificationBuilder = domainBuilder.certification as {
+const certificationDomainBuilder = domainBuilder.certification as {
   results: {
     buildSessionForResultsSharing: (params: Partial<SessionForResultsSharing>) => SessionForResultsSharing;
     buildResultRecipient: (params: { email: string }) => ResultRecipient;
@@ -30,7 +30,7 @@ describe('Certification | Results | Unit | Domain | UseCases | send-results-to-p
     mailService = { sendResultsLinkToRecipient: sinon.stub() };
 
     sessionForResultsSharingRepository.get.withArgs(sessionId).resolves(
-      certificationBuilder.results.buildSessionForResultsSharing({
+      certificationDomainBuilder.results.buildSessionForResultsSharing({
         id: sessionId,
         date: '2026-01-10',
         certificationCenter: 'Centre des Anges',
@@ -43,8 +43,8 @@ describe('Certification | Results | Unit | Domain | UseCases | send-results-to-p
     resultRecipientRepository.findBySession
       .withArgs({ sessionId })
       .resolves([
-        certificationBuilder.results.buildResultRecipient({ email: 'prescripteur1@example.net' }),
-        certificationBuilder.results.buildResultRecipient({ email: 'prescripteur2@example.net' }),
+        certificationDomainBuilder.results.buildResultRecipient({ email: 'prescripteur1@example.net' }),
+        certificationDomainBuilder.results.buildResultRecipient({ email: 'prescripteur2@example.net' }),
       ]);
     mailService.sendResultsLinkToRecipient.callsFake(({ email }: { email: string }) =>
       Promise.resolve(EmailingAttempt.success(email)),
@@ -102,8 +102,8 @@ describe('Certification | Results | Unit | Domain | UseCases | send-results-to-p
     resultRecipientRepository.findBySession
       .withArgs({ sessionId })
       .resolves([
-        certificationBuilder.results.buildResultRecipient({ email: 'en-echec@example.net' }),
-        certificationBuilder.results.buildResultRecipient({ email: 'prescripteur@example.net' }),
+        certificationDomainBuilder.results.buildResultRecipient({ email: 'en-echec@example.net' }),
+        certificationDomainBuilder.results.buildResultRecipient({ email: 'prescripteur@example.net' }),
       ]);
     mailService.sendResultsLinkToRecipient
       .withArgs(sinon.match({ email: 'en-echec@example.net' }))

@@ -16,11 +16,10 @@ export class SendResultsToPrescribersEventHandler extends EventHandler {
     });
   }
 
-  async handle({ data }: { data: { sessionId: number; publishedAt: string } }) {
-    addCorrelationInfo('sessionId', data.sessionId);
-    await usecases.sendResultsToPrescribers({
-      sessionId: data.sessionId,
-      publishedAt: new Date(data.publishedAt),
-    });
+  async handle({ data }: { data: ConstructorParameters<typeof SessionPublishedEvent>[0] }) {
+    const event = new SessionPublishedEvent(data);
+    const { sessionId, publishedAt } = event.payload;
+    addCorrelationInfo('sessionId', sessionId);
+    await usecases.sendResultsToPrescribers({ sessionId, publishedAt: new Date(publishedAt) });
   }
 }

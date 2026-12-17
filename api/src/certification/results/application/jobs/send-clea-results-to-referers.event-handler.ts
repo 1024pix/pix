@@ -15,8 +15,10 @@ export class SendCleaResultsToReferersEventHandler extends EventHandler {
     });
   }
 
-  async handle({ data }: { data: { sessionId: number } }) {
-    addCorrelationInfo('sessionId', data.sessionId);
-    await usecases.sendCleaResultsToReferers({ sessionId: data.sessionId });
+  async handle({ data }: { data: ConstructorParameters<typeof SessionPublishedEvent>[0] }) {
+    const event = new SessionPublishedEvent(data);
+    const { sessionId } = event.payload;
+    addCorrelationInfo('sessionId', sessionId);
+    await usecases.sendCleaResultsToReferers({ sessionId });
   }
 }

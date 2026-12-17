@@ -7,7 +7,6 @@ import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 const knexConn = knex as Knex;
-// domainBuilder.certification is inferred as `any` (builders import the domainBuilder index: circular inference).
 const certificationDomainBuilder = domainBuilder.certification as {
   results: {
     buildSessionForResultsSharing: (data: Partial<SessionForResultsSharing>) => SessionForResultsSharing;

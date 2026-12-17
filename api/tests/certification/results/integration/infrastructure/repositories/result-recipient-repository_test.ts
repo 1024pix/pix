@@ -5,7 +5,6 @@ import * as resultRecipientRepository from '../../../../../../src/certification/
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
-// domainBuilder.certification is inferred as `any` (builders import the domainBuilder index: circular inference).
 const certificationDomainBuilder = domainBuilder.certification as {
   results: {
     buildResultRecipient: (data: { email: string }) => ResultRecipient;

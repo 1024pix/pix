@@ -10,7 +10,7 @@ import { EmailingAttempt } from '../../../../../../src/shared/mail/domain/models
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
-const certificationBuilder = domainBuilder.certification as {
+const certificationDomainBuilder = domainBuilder.certification as {
   results: {
     buildSessionForResultsSharing: (params: Partial<SessionForResultsSharing>) => SessionForResultsSharing;
     buildResultRecipient: (params: { email: string }) => ResultRecipient;
@@ -34,7 +34,9 @@ describe('Certification | Results | Unit | Domain | UseCases | send-clea-results
 
     sessionForResultsSharingRepository.get
       .withArgs(sessionId)
-      .resolves(certificationBuilder.results.buildSessionForResultsSharing({ id: sessionId, date: '2026-01-10' }));
+      .resolves(
+        certificationDomainBuilder.results.buildSessionForResultsSharing({ id: sessionId, date: '2026-01-10' }),
+      );
   });
 
   it('sends the CléA results notification to every referer when the session has acquired CléA', async function () {
@@ -43,8 +45,8 @@ describe('Certification | Results | Unit | Domain | UseCases | send-clea-results
     resultRecipientRepository.findCleaReferersBySession
       .withArgs({ sessionId })
       .resolves([
-        certificationBuilder.results.buildResultRecipient({ email: 'referent1@example.net' }),
-        certificationBuilder.results.buildResultRecipient({ email: 'referent2@example.net' }),
+        certificationDomainBuilder.results.buildResultRecipient({ email: 'referent1@example.net' }),
+        certificationDomainBuilder.results.buildResultRecipient({ email: 'referent2@example.net' }),
       ]);
     mailService.sendCleaResultsToReferer.callsFake(({ email }: { email: string }) =>
       Promise.resolve(EmailingAttempt.success(email)),
@@ -122,8 +124,8 @@ describe('Certification | Results | Unit | Domain | UseCases | send-clea-results
     resultRecipientRepository.findCleaReferersBySession
       .withArgs({ sessionId })
       .resolves([
-        certificationBuilder.results.buildResultRecipient({ email: 'en-echec@example.net' }),
-        certificationBuilder.results.buildResultRecipient({ email: 'referent@example.net' }),
+        certificationDomainBuilder.results.buildResultRecipient({ email: 'en-echec@example.net' }),
+        certificationDomainBuilder.results.buildResultRecipient({ email: 'referent@example.net' }),
       ]);
     mailService.sendCleaResultsToReferer
       .withArgs(sinon.match({ email: 'en-echec@example.net' }))
@@ -155,7 +157,7 @@ describe('Certification | Results | Unit | Domain | UseCases | send-clea-results
     newCertificationResultRepository.hasSomeCleaAcquiredBySessionId.withArgs(sessionId).resolves(true);
     resultRecipientRepository.findCleaReferersBySession
       .withArgs({ sessionId })
-      .resolves([certificationBuilder.results.buildResultRecipient({ email: 'referent@example.net' })]);
+      .resolves([certificationDomainBuilder.results.buildResultRecipient({ email: 'referent@example.net' })]);
     sessionForResultsSharingRepository.get.withArgs(sessionId).resolves(null);
 
     // when
