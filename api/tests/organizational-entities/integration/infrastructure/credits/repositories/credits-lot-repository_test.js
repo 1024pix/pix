@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 
 import { CreditsLot } from '../../../../../../src/organizational-entities/domain/credits/models/CreditsLot.js';
+import { CreditsLotBalance } from '../../../../../../src/organizational-entities/domain/credits/models/CreditsLotBalance.js';
 import { CreditsLotToCreate } from '../../../../../../src/organizational-entities/domain/credits/models/CreditsLotToCreate.js';
 import * as creditsLotRepository from '../../../../../../src/organizational-entities/infrastructure/credits/repositories/credits-lot-repository.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
@@ -225,6 +226,78 @@ describe('Integration | Repository | Credits Lot', function () {
 
       // when
       const creditsLots = await creditsLotRepository.findByOrganizationIdForUpdate({
+        organizationId: organization.id,
+      });
+
+      // then
+      expect(creditsLots).to.be.empty;
+    });
+  });
+
+  context('findAllByOrganizationId', function () {
+    it('returns only the lots of the structure carrying the given organization, with their consumed count', async function () {
+      // given
+      const { organization, structure } = databaseBuilder.factory.buildOrganizationWithStructure();
+      const { structure: otherStructure } = databaseBuilder.factory.buildOrganizationWithStructure();
+
+      const creditsLotId = databaseBuilder.factory.buildCreditsLot({
+        structureId: structure.id,
+        count: 10,
+      }).id;
+      databaseBuilder.factory.buildCreditsConsumption({
+        creditsLotId,
+        organizationLearnerId: databaseBuilder.factory.buildOrganizationLearner({ organizationId: organization.id }).id,
+      });
+      databaseBuilder.factory.buildCreditsConsumption({
+        creditsLotId,
+        organizationLearnerId: databaseBuilder.factory.buildOrganizationLearner({ organizationId: organization.id }).id,
+      });
+
+      databaseBuilder.factory.buildCreditsLot({
+        structureId: otherStructure.id,
+        count: 10,
+      }).id;
+
+      await databaseBuilder.commit();
+
+      // when
+      const creditsLots = await creditsLotRepository.findAllByOrganizationId({
+        organizationId: organization.id,
+      });
+
+      // then
+      expect(creditsLots).to.have.lengthOf(1);
+      expect(creditsLots[0]).to.be.instanceOf(CreditsLotBalance);
+      expect(creditsLots[0].id).to.equal(creditsLotId);
+      expect(creditsLots[0].count).to.equal(10);
+      expect(creditsLots[0].consumedCount).to.equal(2);
+    });
+
+    it('returns a lot never consumed with a zero count rather than undefined', async function () {
+      // given
+      const { organization, structure } = databaseBuilder.factory.buildOrganizationWithStructure();
+      databaseBuilder.factory.buildCreditsLot({ structureId: structure.id });
+
+      await databaseBuilder.commit();
+
+      // when
+      const creditsLots = await creditsLotRepository.findAllByOrganizationId({
+        organizationId: organization.id,
+      });
+
+      // then
+      expect(creditsLots[0].consumedCount).to.equal(0);
+    });
+
+    it('returns empty array when there is no credits for given organization', async function () {
+      // given
+      const { organization } = databaseBuilder.factory.buildOrganizationWithStructure();
+      databaseBuilder.factory.buildCreditsLot();
+
+      await databaseBuilder.commit();
+
+      // when
+      const creditsLots = await creditsLotRepository.findAllByOrganizationId({
         organizationId: organization.id,
       });
 
