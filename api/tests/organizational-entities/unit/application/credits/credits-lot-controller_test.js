@@ -43,4 +43,28 @@ describe('Unit | Organizational Entities | Application | Controller | credit', f
       expect(response.statusCode).to.equal(201);
     });
   });
+
+  describe('#getOrganizationCreditsStatistics', function () {
+    it('returns the serialized credits statistics of the organization', async function () {
+      // given
+      const activeCredits = Symbol('activeCredits');
+      const serialized = Symbol('serialized');
+      sinon.stub(usecases, 'getOrganizationCreditsStatistics').resolves(activeCredits);
+      const request = { params: { organizationId: 1 } };
+      const organizationCreditsStatisticsSerializer = { serialize: sinon.stub().returns(serialized) };
+
+      // when
+      const response = await creditsLotController.getOrganizationCreditsStatistics(request, hFake, {
+        organizationCreditsStatisticsSerializer,
+      });
+
+      // then
+      expect(usecases.getOrganizationCreditsStatistics).to.have.been.calledWithExactly({ organizationId: 1 });
+      expect(organizationCreditsStatisticsSerializer.serialize).to.have.been.calledWithExactly({
+        organizationId: 1,
+        activeCredits,
+      });
+      expect(response).to.equal(serialized);
+    });
+  });
 });
