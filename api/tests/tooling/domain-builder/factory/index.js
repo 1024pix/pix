@@ -175,6 +175,7 @@ import {
 } from './certification/configuration/build-sco-blocked-access-date.js';
 import { versionBuilder } from './certification/configuration/build-version.js';
 import { versionDetailsBuilder } from './certification/configuration/build-version-details.js';
+import { buildResult as buildCpfResult } from './certification/cpf/build-result.ts';
 import { candidateBuilder } from './certification/enrolment/build-candidate.js';
 import { buildComplementaryCertificationBadgeWithOffsetVersion as buildComplementaryCertificationBadgeForEnrolment } from './certification/enrolment/build-complementary-certification-badge.js';
 import { buildComplementaryCertificationCourseWithResultsEnrolment } from './certification/enrolment/build-complementary-certification-course-with-results.js';
@@ -277,6 +278,9 @@ const certification = {
     frameworkInfoBuilder,
     calibrationBuilder,
     attachableTargetProfileBuilder,
+  },
+  cpf: {
+    buildResult: buildCpfResult,
   },
   complementaryCertification: {
     buildComplementaryCertificationBadge: buildComplementaryCertificationBadge,
