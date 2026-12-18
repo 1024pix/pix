@@ -57,137 +57,52 @@ export const bacASableModule = {
                 content: '<p>Chaton, chats, <strong>chat</strong> et achat 🐱.</p>',
               },
             },
-          ],
-        },
-        {
-          id: 'grain-maxwidth-test',
-          type: 'lesson',
-          title: 'Test maxWidth',
-          components: [
-            {
-              type: 'element',
-              element: {
-                id: 'image-maxwidth-test-with',
-                type: 'image',
-                url: 'https://assets.pix.org/draft/flamingo.jpg',
-                alt: 'Image avec une largeur maximale de 300px',
-                alternativeText: 'Cette image a une propriété maxWidth de 300px',
-                maxWidth: 300,
-              },
-            },
-            {
-              type: 'element',
-              element: {
-                id: 'image-maxwidth-test-without',
-                type: 'image',
-                url: 'https://assets.pix.org/draft/escargots.jpg',
-                alt: 'Image sans largeur maximale',
-                alternativeText: "Cette image n'a pas de propriété maxWidth",
-              },
-            },
-          ],
-        },
-        {
-          id: '9de10c46-df0e-41f5-a709-81637f0d5cc3',
-          type: 'challenge',
-          title: 'Premier grain du bac-a-sable',
-          components: [
-            {
-              type: 'element',
-              element: {
-                id: 'd95aff0f-e120-4bd6-9566-7d72a11f4f40',
-                type: 'qcm-declarative',
-                feedback: {
-                  diagnosis: '<p>Ça va, tu as bon goût.</p>',
-                },
-                proposals: [
-                  {
-                    id: '1',
-                    content: 'The X-Files',
-                  },
-                  {
-                    id: '2',
-                    content: 'Friends',
-                  },
-                  {
-                    id: '3',
-                    content: 'The Wire',
-                  },
-                  {
-                    id: '4',
-                    content: 'Downton Abbey',
-                  },
-                ],
-                instruction: '<p>Quelles sont tes séries favorites ?</p>',
-                hasShortProposals: false,
-              },
-            },
-            {
-              type: 'element',
-              element: {
-                id: 'd5e369ec-2a5e-4692-ac46-5be5a49f2acd',
-                tag: 'context',
-                type: 'text',
-                content: '<p>Ceci&nbsp;est un contenu avec le tag "Contexte".</p>',
-              },
-            },
-            {
-              type: 'element',
-              element: {
-                id: 'fd90e4e1-5836-448c-91b4-8577e42efd09',
-                tag: 'did-you-know',
-                type: 'text',
-                content: '<p>Ceci&nbsp;est un contenu avec le tag "Le saviez-vous ?".</p>',
-              },
-            },
-            {
-              type: 'element',
-              element: {
-                id: 'd199f893-42e4-40f9-b6db-70b7e6bb69b1',
-                tag: 'tip',
-                type: 'text',
-                content: '<p>Ceci&nbsp;est un contenu avec le tag "Astuce".</p>',
-              },
-            },
-            {
-              type: 'element',
-              element: {
-                id: '6112afd2-db04-4172-964a-61239d451b38',
-                tag: 'further-information',
-                type: 'text',
-                content: '<p>Ceci&nbsp;est un contenu avec le tag "L’info en plus".</p>',
-              },
-            },
-          ],
-        },
-        {
-          id: '533c69b8-a836-41be-8ffc-8d4636e31224',
-          type: 'activity',
-          title: 'Voici un vrai-faux',
-          components: [
-            {
-              type: 'element',
-              element: {
-                id: 'd1ece1a1-aed8-4293-9042-40984a90a670',
-                url: 'https://assets.pix.org/test/ronron.mp3',
-                type: 'audio',
-                title: 'Audio de ronron de chat',
-                transcription: '<p>ron... ron...</p>',
-              },
-            },
-            {
-              type: 'element',
-              element: {
-                id: '96e29215-3610-4bc6-b4a6-026bf13276b8',
-                url: 'https://assets.pix.org/modules/bac-a-sable/clic-droit.mp4',
-                type: 'short-video',
-                title: 'Exemple de vidéo courte',
-                transcription: 'Je clique avec le bouton droit de la souris.',
-              },
-            },
             {
               type: 'stepper',
               steps: [
+                {
+                  elements: [
+                    {
+                      id: 'ef18ed04-9551-4cee-9648-9f14a28aab1b',
+                      type: 'qcm',
+                      feedbacks: {
+                        valid: {
+                          state: 'Correct !',
+                          diagnosis: '<p>Vous avez bien cerné Pix&nbsp;:)</p>',
+                        },
+                        invalid: {
+                          state: 'Et non !',
+                          diagnosis: '<p> Pix sert à évaluer, certifier et développer ses compétences numériques.</p>',
+                        },
+                      },
+                      proposals: [
+                        {
+                          id: '1',
+                          content: 'Evaluer ses connaissances et savoir-faire sur 16 compétences du numérique',
+                        },
+                        {
+                          id: '2',
+                          content: 'Développer son savoir-faire sur les jeux de type TPS',
+                        },
+                        {
+                          id: '3',
+                          content: 'Développer ses compétences numériques',
+                        },
+                        {
+                          id: '4',
+                          content: 'Certifier ses compétences Pix',
+                        },
+                        {
+                          id: '5',
+                          content: 'Evaluer ses compétences de logique et compréhension mathématique',
+                        },
+                      ],
+                      solutions: ['1', '3', '4'],
+                      instruction: '<p>Quels sont les 3 piliers de Pix ?</p>',
+                      hasShortProposals: false,
+                    },
+                  ],
+                },
                 {
                   elements: [
                     {
@@ -337,49 +252,6 @@ export const bacASableModule = {
                 {
                   elements: [
                     {
-                      id: 'ef18ed04-9551-4cee-9648-9f14a28aab1b',
-                      type: 'qcm',
-                      feedbacks: {
-                        valid: {
-                          state: 'Correct !',
-                          diagnosis: '<p>Vous nous avez bien cernés&nbsp;:)</p>',
-                        },
-                        invalid: {
-                          state: 'Et non !',
-                          diagnosis: '<p> Pix sert à évaluer, certifier et développer ses compétences numériques.</p>',
-                        },
-                      },
-                      proposals: [
-                        {
-                          id: '1',
-                          content: 'Evaluer ses connaissances et savoir-faire sur 16 compétences du numérique',
-                        },
-                        {
-                          id: '2',
-                          content: 'Développer son savoir-faire sur les jeux de type TPS',
-                        },
-                        {
-                          id: '3',
-                          content: 'Développer ses compétences numériques',
-                        },
-                        {
-                          id: '4',
-                          content: 'Certifier ses compétences Pix',
-                        },
-                        {
-                          id: '5',
-                          content: 'Evaluer ses compétences de logique et compréhension mathématique',
-                        },
-                      ],
-                      solutions: ['1', '3', '4'],
-                      instruction: '<p>Quels sont les 3 piliers de Pix ?</p>',
-                      hasShortProposals: false,
-                    },
-                  ],
-                },
-                {
-                  elements: [
-                    {
                       id: '7fb4c1c6-46f8-49a4-9547-f9febf545447',
                       tag: ' ',
                       type: 'text',
@@ -428,6 +300,134 @@ export const bacASableModule = {
                 },
               ],
               instruction: "<p>Ce texte s'affiche uniquement pour ce stepper car il est horizontal.</p>",
+            },
+          ],
+        },
+        {
+          id: 'grain-maxwidth-test',
+          type: 'lesson',
+          title: 'Test maxWidth',
+          components: [
+            {
+              type: 'element',
+              element: {
+                id: 'image-maxwidth-test-with',
+                type: 'image',
+                url: 'https://assets.pix.org/draft/flamingo.jpg',
+                alt: 'Image avec une largeur maximale de 300px',
+                alternativeText: 'Cette image a une propriété maxWidth de 300px',
+                maxWidth: 300,
+              },
+            },
+            {
+              type: 'element',
+              element: {
+                id: 'image-maxwidth-test-without',
+                type: 'image',
+                url: 'https://assets.pix.org/draft/escargots.jpg',
+                alt: 'Image sans largeur maximale',
+                alternativeText: "Cette image n'a pas de propriété maxWidth",
+              },
+            },
+          ],
+        },
+        {
+          id: '9de10c46-df0e-41f5-a709-81637f0d5cc3',
+          type: 'challenge',
+          title: 'Premier grain du bac-a-sable',
+          components: [
+            {
+              type: 'element',
+              element: {
+                id: 'd95aff0f-e120-4bd6-9566-7d72a11f4f40',
+                type: 'qcm-declarative',
+                feedback: {
+                  diagnosis: '<p>Ça va, tu as bon goût.</p>',
+                },
+                proposals: [
+                  {
+                    id: '1',
+                    content: 'The X-Files',
+                  },
+                  {
+                    id: '2',
+                    content: 'Friends',
+                  },
+                  {
+                    id: '3',
+                    content: 'The Wire',
+                  },
+                  {
+                    id: '4',
+                    content: 'Downton Abbey',
+                  },
+                ],
+                instruction: '<p>Quelles sont tes séries favorites ?</p>',
+                hasShortProposals: false,
+              },
+            },
+            {
+              type: 'element',
+              element: {
+                id: 'd5e369ec-2a5e-4692-ac46-5be5a49f2acd',
+                tag: 'context',
+                type: 'text',
+                content: '<p>Ceci&nbsp;est un contenu avec le tag "Contexte".</p>',
+              },
+            },
+            {
+              type: 'element',
+              element: {
+                id: 'fd90e4e1-5836-448c-91b4-8577e42efd09',
+                tag: 'did-you-know',
+                type: 'text',
+                content: '<p>Ceci&nbsp;est un contenu avec le tag "Le saviez-vous ?".</p>',
+              },
+            },
+            {
+              type: 'element',
+              element: {
+                id: 'd199f893-42e4-40f9-b6db-70b7e6bb69b1',
+                tag: 'tip',
+                type: 'text',
+                content: '<p>Ceci&nbsp;est un contenu avec le tag "Astuce".</p>',
+              },
+            },
+            {
+              type: 'element',
+              element: {
+                id: '6112afd2-db04-4172-964a-61239d451b38',
+                tag: 'further-information',
+                type: 'text',
+                content: '<p>Ceci&nbsp;est un contenu avec le tag "L’info en plus".</p>',
+              },
+            },
+          ],
+        },
+        {
+          id: '533c69b8-a836-41be-8ffc-8d4636e31224',
+          type: 'activity',
+          title: 'Voici un vrai-faux',
+          components: [
+            {
+              type: 'element',
+              element: {
+                id: 'd1ece1a1-aed8-4293-9042-40984a90a670',
+                url: 'https://assets.pix.org/test/ronron.mp3',
+                type: 'audio',
+                title: 'Audio de ronron de chat',
+                transcription: '<p>ron... ron...</p>',
+              },
+            },
+            {
+              type: 'element',
+              element: {
+                id: '96e29215-3610-4bc6-b4a6-026bf13276b8',
+                url: 'https://assets.pix.org/modules/bac-a-sable/clic-droit.mp4',
+                type: 'short-video',
+                title: 'Exemple de vidéo courte',
+                transcription: 'Je clique avec le bouton droit de la souris.',
+              },
             },
           ],
         },

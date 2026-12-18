@@ -1,8 +1,6 @@
 @use 'pix-design-tokens/shadows';
 
 .feedback {
-  --modulix-glossary-term-background-color: var(--pix-neutral-0);
-
   @media (not (prefers-reduced-motion: reduce)) {
     animation: 0.75s zoom-in-zoom-out ease;
 
@@ -26,6 +24,7 @@
     --modulix-feedback-background-color: var(--pix-success-50);
     --modulix-feedback-state-color: var(--pix-success-700);
     --modulix-feedback-text-color: var(--pix-success-900);
+    --modulix-glossary-term-border-color: var(--pix-success-300);
   }
 
   &--error {
@@ -36,6 +35,7 @@
     --modulix-feedback-retry-background-color: var(--pix-warning-300-inline);
     --modulix-feedback-hover-retry-background-color: var(--pix-warning-500-inline);
     --modulix-feedback-focus-retry-content-color: var(--pix-warning-500);
+    --modulix-glossary-term-border-color: var(--pix-warning-300);
   }
 
   &--info {
@@ -46,6 +46,7 @@
     --modulix-feedback-retry-background-color: var(--pix-info-300-inline);
     --modulix-feedback-hover-retry-background-color: var(--pix-info-500-inline);
     --modulix-feedback-focus-retry-content-color: var(--pix-info-500);
+    --modulix-glossary-term-border-color: var(--pix-neutral-0);
   }
 
   &__content {
