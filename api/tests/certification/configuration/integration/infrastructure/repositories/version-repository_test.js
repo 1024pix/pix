@@ -446,4 +446,38 @@ describe('Certification | Configuration | Integration | Repository | Version', f
       expect(result).to.be.null;
     });
   });
+
+  describe('#getCalibrationVersionById', function () {
+    it('return calibrationVersionId for the given certificationVersionId', async function () {
+      // given
+
+      const calibrationVersionId = 20;
+
+      const version = domainBuilder.certification.configuration.versionBuilder().insertToDB({ databaseBuilder });
+      domainBuilder.certification.configuration.versionBuilder().insertToDB({ databaseBuilder });
+      databaseBuilder.factory.buildCalibrationVersion({ id: calibrationVersionId });
+
+      await databaseBuilder.commit();
+      await knex('certification_versions').update({ calibrationVersionId }).where({ id: version.id });
+
+      // when
+      const result = await versionRepository.getCalibrationVersionById(version.id);
+
+      // then
+      expect(result).to.equal(calibrationVersionId);
+    });
+    it('return null when calibrationVersionId is null', async function () {
+      // given
+      const version = domainBuilder.certification.configuration.versionBuilder().insertToDB({ databaseBuilder });
+      domainBuilder.certification.configuration.versionBuilder().insertToDB({ databaseBuilder });
+
+      await databaseBuilder.commit();
+
+      // when
+      const result = await versionRepository.getCalibrationVersionById(version.id);
+
+      // then
+      expect(result).to.be.null;
+    });
+  });
 });
