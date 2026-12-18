@@ -17,6 +17,8 @@ export const CHART_DIALOG_HTML = `<dialog class="chart-dialog" id="chart-dialog"
 export const CHARTS_CLIENT_SCRIPT = String.raw`
 const tabs = [...document.querySelectorAll('[data-tab]')];
 const drawn = new Set();
+// views of the drawn charts, to give the enlarged chart the values of their drop-down lists
+const viewsById = new Map();
 const charts = JSON.parse(document.getElementById('charts-data').textContent);
 const specsById = Object.fromEntries(charts.map(({ id, spec }) => [id, { $schema: 'https://vega.github.io/schema/vega-lite/v5.json', ...spec }]));
 
@@ -48,6 +50,7 @@ function drawCharts() {
     if (!drawn.has(id)) {
       drawn.add(id);
       vegaEmbed('#' + id, specsById[id], embedOptions(id))
+        .then((result) => viewsById.set(id, result.view))
         .catch((error) => { document.getElementById(id).textContent = 'Graphique non affiché : ' + error.message; });
     }
   }
@@ -77,20 +80,31 @@ function moveTooltipTo(container) {
   if (tooltipElement && tooltipElement.parentElement !== container) container.appendChild(tooltipElement);
 }
 
+// values chosen in the drop-down lists of a chart, set on another view of the same chart
+function copyFilterValues(sourceView, targetView, params) {
+  if (!sourceView) return;
+  for (const { name } of params) targetView.signal(name, sourceView.signal(name));
+  targetView.runAsync();
+}
+
 const chartDialog = document.getElementById('chart-dialog');
 function openChart(id) {
   const chart = document.getElementById(id);
   document.getElementById('dialog-title').textContent = chart.dataset.title || '';
   document.getElementById('dialog-caption').textContent = document.getElementById('key-' + id)?.textContent.replace(/\s+/g, ' ').trim() ?? '';
   chartDialog.showModal();
-  vegaEmbed('#dialog-chart', enlargedSpec(specsById[id]), embedOptions(id)).then(() => moveTooltipTo(chartDialog));
+  vegaEmbed('#dialog-chart', enlargedSpec(specsById[id]), embedOptions(id)).then((result) => {
+    copyFilterValues(viewsById.get(id), result.view, specsById[id].params ?? []);
+    moveTooltipTo(chartDialog);
+  });
 }
 
 for (const button of tabs) button.addEventListener('click', () => showTab(button.dataset.tab));
 document.querySelectorAll('.chart').forEach((chart) =>
   chart.addEventListener('click', (event) => {
-    // the export menu opens without enlarging the chart
-    if (!event.target.closest('details, .vega-actions')) openChart(chart.id);
+    // the export menu opens without enlarging the chart,
+    // nor do the drop-down lists that filter it
+    if (!event.target.closest('details, .vega-actions, .vega-bindings')) openChart(chart.id);
   }),
 );
 chartDialog.addEventListener('close', () => moveTooltipTo(document.body));

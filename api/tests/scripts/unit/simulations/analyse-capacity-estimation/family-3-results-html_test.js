@@ -4,6 +4,7 @@ import {
   buildConfusionMatrix,
   buildFamily3ChartSpecs,
   buildFamily3ChartSpecsBySetting,
+  buildFilterTransforms,
   describeSettingDecision,
   describeUndecidedNotice,
   formatConfiguration,
@@ -178,6 +179,34 @@ describe('Unit | Scripts | Simulations | analyse-capacity-estimation | family-3-
         { capacity: -1.46, criterion: 0.01 },
       ]);
       expect(specs[0].spec.layer.filter(({ mark }) => mark.type === 'rule' && !mark.strokeDash)).to.have.lengthOf(2);
+    });
+
+    it('filters the configurations drawn with a drop-down list per parameter of R4 with several tested values', function () {
+      const specs = buildFamily3ChartSpecs(
+        buildSettingView({ configurations: [buildJudgedConfiguration({ k: 3 }), buildJudgedConfiguration({ k: 4 })] }),
+      );
+
+      // only k varies: n_min and 1 − α have a single value, nothing to filter
+      expect(specs[0].spec.params).to.deep.equal([
+        {
+          name: 'filtre_earlyStopConsecutiveFailures',
+          value: 'tous',
+          bind: { input: 'select', name: 'k : ', options: ['tous', 3, 4], labels: ['tous', '3', '4'] },
+        },
+      ]);
+      const filter =
+        "(filtre_earlyStopConsecutiveFailures === 'tous' || datum.earlyStopConsecutiveFailures === toNumber(filtre_earlyStopConsecutiveFailures))";
+      expect(specs[0].spec.transform).to.deep.equal([{ filter }]);
+      expect(specs[2].spec.transform).to.deep.equal([{ filter }]);
+      const curveLayers = specs[1].spec.layer.filter(({ data }) => data.values.some((row) => 'stopRate' in row));
+      curveLayers.forEach((layer) => expect(layer.transform).to.deep.equal([{ filter }]));
+      expect(specs[0].spec.data.values[0]).to.include({ earlyStopConsecutiveFailures: 3, earlyStopMinimumLength: 6 });
+    });
+  });
+
+  describe('#buildFilterTransforms', function () {
+    it('filters nothing without drop-down list', function () {
+      expect(buildFilterTransforms([])).to.deep.equal([]);
     });
   });
 

@@ -225,6 +225,58 @@ export function computeStopRateBounds({ n, stopRate, confidence }) {
   };
 }
 
+const ALL_VALUES = 'tous';
+
+/**
+ * Name of the Vega-Lite parameter that filters the charts on a parameter of R4.
+ * @param {string} parameterName - e.g. `earlyStopMinimumLength`
+ * @returns {string}
+ */
+export function toFilterParameterName(parameterName) {
+  return `filtre_${parameterName}`;
+}
+
+/**
+ * Vega-Lite parameters bound to a drop-down list, one per parameter of R4 with several tested values: « tous » or one value.
+ * @param {{ name: string, shortLabel: string, values: number[] }[]} estimatedParameters
+ * @returns {object[]}
+ */
+export function buildFilterParameters(estimatedParameters) {
+  return estimatedParameters
+    .filter(({ values }) => values.length > 1)
+    .map(({ name, shortLabel, values }) => ({
+      name: toFilterParameterName(name),
+      value: ALL_VALUES,
+      bind: {
+        input: 'select',
+        name: `${shortLabel} : `,
+        options: [ALL_VALUES, ...values],
+        labels: ['tous', ...values.map((value) => formatNumber(value))],
+      },
+    }));
+}
+
+/**
+ * Vega-Lite filter keeping the rows whose parameters match the values chosen in the drop-down lists.
+ * @param {string[]} filteredParameterNames - parameters of R4 with a drop-down list, e.g. `earlyStopMinimumLength`
+ * @returns {{ filter: string }[]} no transform without filter
+ */
+export function buildFilterTransforms(filteredParameterNames) {
+  if (filteredParameterNames.length === 0) {
+    return [];
+  }
+  const conditions = filteredParameterNames.map((parameterName) => {
+    const filterName = toFilterParameterName(parameterName);
+    return `(${filterName} === '${ALL_VALUES}' || datum.${parameterName} === toNumber(${filterName}))`;
+  });
+  return [{ filter: conditions.join(' && ') }];
+}
+
+// values of the parameters of R4 of a configuration, for the filters of the charts
+function pickParameterValues(configuration, estimatedParameters) {
+  return Object.fromEntries(estimatedParameters.map(({ name }) => [name, configuration[name]]));
+}
+
 /**
  * Vega-Lite specifications of the family 3 charts, with fixed sizes: map of the configurations (false stops against
  * useful stops, thresholds drawn), stop curves along θ (retained configuration highlighted), gain of the configurations.
@@ -238,7 +290,13 @@ export function buildFamily3ChartSpecs({ configurations, thresholds, retainedCon
     }
     return passes(configuration) ? CONFIGURATION_STATUS.passing : CONFIGURATION_STATUS.failing;
   };
+  const estimatedParameters = listEstimatedParameters(configurations);
+  const filterParameters = buildFilterParameters(estimatedParameters);
+  const filterTransforms = buildFilterTransforms(
+    estimatedParameters.filter(({ values }) => values.length > 1).map(({ name }) => name),
+  );
   const configurationRows = configurations.map((configuration) => ({
+    ...pickParameterValues(configuration, estimatedParameters),
     configuration: formatConfiguration(configuration),
     status: statusOf(configuration),
     statusRank: STATUS_RANKS[statusOf(configuration)],
@@ -256,6 +314,7 @@ export function buildFamily3ChartSpecs({ configurations, thresholds, retainedCon
     .toSorted((first, second) => STATUS_RANKS[statusOf(first)] - STATUS_RANKS[statusOf(second)])
     .flatMap((configuration) =>
       configuration.stopCurve.map(({ capacity, n, stopRate }) => ({
+        ...pickParameterValues(configuration, estimatedParameters),
         configuration: formatConfiguration(configuration),
         status: statusOf(configuration),
         capacity,
@@ -266,13 +325,20 @@ export function buildFamily3ChartSpecs({ configurations, thresholds, retainedCon
   const [lowerCapacity, , upperCapacity] = earlyStopThreshold.capacities;
   const configurationTooltip = { field: 'configuration', title: 'Configuration (k, n_min, 1 − α)' };
   const statusTooltip = { field: 'status', title: 'Statut' };
-  const sized = (spec) => ({ width: CHART_WIDTH, height: CHART_HEIGHT, ...spec });
+  // fixed sizes, and the drop-down lists that filter the configurations drawn
+  const sized = (spec) => ({
+    width: CHART_WIDTH,
+    height: CHART_HEIGHT,
+    ...(filterParameters.length > 0 ? { params: filterParameters } : {}),
+    ...spec,
+  });
   return [
     {
       id: 'chart-map',
       title: `Carte des configurations : faux arrêts à θ_seuil + δ et arrêts utiles à θ_seuil − δ`,
       spec: sized({
         data: { values: configurationRows },
+        transform: filterTransforms,
         layer: [
           {
             mark: { type: 'rule', strokeDash: [4, 4], color: '#b42318' },
@@ -362,6 +428,7 @@ export function buildFamily3ChartSpecs({ configurations, thresholds, retainedCon
           },
           {
             data: { values: curveRows },
+            transform: filterTransforms,
             mark: { type: 'rule' },
             encoding: {
               x: { field: 'capacity', type: 'quantitative' },
@@ -374,6 +441,7 @@ export function buildFamily3ChartSpecs({ configurations, thresholds, retainedCon
           },
           {
             data: { values: curveRows },
+            transform: filterTransforms,
             mark: { type: 'line', point: true },
             encoding: {
               x: { field: 'capacity', type: 'quantitative', title: 'θ réel du candidat simulé' },
@@ -405,6 +473,7 @@ export function buildFamily3ChartSpecs({ configurations, thresholds, retainedCon
       title: 'Gain à θ_seuil − δ : échecs épargnés et questions économisées par passation',
       spec: sized({
         data: { values: configurationRows },
+        transform: filterTransforms,
         mark: { type: 'point', filled: true },
         encoding: {
           x: {
@@ -478,16 +547,19 @@ const CHART_KEYS = Object.freeze({
 const ESTIMATED_PARAMETERS = Object.freeze([
   {
     name: 'earlyStopConsecutiveFailures',
+    shortLabel: 'k',
     label: 'k (earlyStopConsecutiveFailures)',
     role: 'Nombre de réponses fausses consécutives à partir duquel R4 peut arrêter le test',
   },
   {
     name: 'earlyStopMinimumLength',
+    shortLabel: 'n_min',
     label: 'n_min (earlyStopMinimumLength)',
     role: 'Nombre de réponses en dessous duquel R4 n’arrête jamais le test',
   },
   {
     name: 'earlyStopConfidence',
+    shortLabel: '1 − α',
     label: '1 − α (earlyStopConfidence)',
     role: 'Probabilité, d’après θ̂ et errorRate, que θ soit sous θ_seuil, au-dessus de laquelle R4 arrête',
   },
@@ -973,6 +1045,7 @@ ${renderKey('Lecture commune à tous les graphiques', [
   'Un groupe de graphiques par départ ; <strong>point</strong> ou <strong>courbe</strong> = une configuration de R4 ; la configuration retenue pour ce départ est mise en évidence (forme ou trait épais).',
   '<strong>Ligne rouge pointillée</strong> = seuil d’un critère.',
   'Survol : détail de la configuration.',
+  '<strong>Listes sous chaque graphique</strong> (k, n_min, 1 − α) : n’afficher que les configurations ayant ces valeurs ; « tous » = pas de filtre ; le graphique agrandi garde les valeurs choisies.',
 ])}
 ${results.settings
   .map(
