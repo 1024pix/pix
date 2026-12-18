@@ -90,7 +90,7 @@ describe('Integration | UseCase | generate-username', function () {
 
   context('When student is already reconciled in the same organization', function () {
     context('When connected with email', function () {
-      it('should return a OrganizationLearnerAlreadyLinkedToUser error with a specific code', async function () {
+      it('should throw OrganizationLearnerAlreadyLinkedToUser error with a specific code', async function () {
         // given
         const user = databaseBuilder.factory.buildUser.withRawPassword({ email: 'email@example.net' });
         databaseBuilder.factory.buildOrganizationLearner({
@@ -115,7 +115,7 @@ describe('Integration | UseCase | generate-username', function () {
     });
 
     context('When connected with username', function () {
-      it('should return a OrganizationLearnerAlreadyLinkedToUser error with a specific code', async function () {
+      it('should throw OrganizationLearnerAlreadyLinkedToUser error with a specific code', async function () {
         // given
         const user = databaseBuilder.factory.buildUser.withRawPassword({ username: 'joe.poe0202' });
         databaseBuilder.factory.buildOrganizationLearner({
@@ -140,7 +140,7 @@ describe('Integration | UseCase | generate-username', function () {
     });
 
     context('When connected with samlId', function () {
-      it('should return a OrganizationLearnerAlreadyLinkedToUser error with a specific code', async function () {
+      it('should throw OrganizationLearnerAlreadyLinkedToUser error with a specific code', async function () {
         // given
         const user = databaseBuilder.factory.buildUser();
         databaseBuilder.factory.buildAuthenticationMethod.withGarAsIdentityProvider({ userId: user.id });
@@ -168,7 +168,7 @@ describe('Integration | UseCase | generate-username', function () {
 
   context('When student is already reconciled in others organizations', function () {
     context('When connected with email', function () {
-      it('should return a OrganizationLearnerAlreadyLinkedToUser error with specific error', async function () {
+      it('should throw OrganizationLearnerAlreadyLinkedToUser error with specific error', async function () {
         // given
         const user = databaseBuilder.factory.buildUser.withRawPassword({ email: 'email@example.net' });
         // Organization Learner in another organization
@@ -201,7 +201,7 @@ describe('Integration | UseCase | generate-username', function () {
     });
 
     context('When connected with username', function () {
-      it('should return a OrganizationLearnerAlreadyLinkedToUser error with specific error', async function () {
+      it('should throw OrganizationLearnerAlreadyLinkedToUser error with specific error', async function () {
         // given
         const user = databaseBuilder.factory.buildUser.withRawPassword({ username: 'joe.poe0202' });
         // Organization Learner in another organization
@@ -234,7 +234,7 @@ describe('Integration | UseCase | generate-username', function () {
     });
 
     context('When connected with samlId', function () {
-      it('should return a OrganizationLearnerAlreadyLinkedToUser error with specific error', async function () {
+      it('should throw OrganizationLearnerAlreadyLinkedToUser error with specific error', async function () {
         // given
         const user = databaseBuilder.factory.buildUser();
         databaseBuilder.factory.buildAuthenticationMethod.withGarAsIdentityProvider({ userId: user.id });

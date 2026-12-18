@@ -50,8 +50,8 @@ export const generateOrganizationLearnersUsernameAndTemporaryPassword = async fu
     });
   }
 
-  const usersHaveAnUsername = organizationLearnerIdentities.every((student) => student.username);
-  if (!usersHaveAnUsername) {
+  const allUsersHaveUsername = organizationLearnerIdentities.every((student) => student.username);
+  if (!allUsersHaveUsername) {
     throw new UserNotAuthorizedToUpdatePasswordError(
       `User ${userId} cannot reset passwords of some students in organization ${organizationId}`,
       ORGANIZATION_LEARNER_WITHOUT_USERNAME_CODE,
