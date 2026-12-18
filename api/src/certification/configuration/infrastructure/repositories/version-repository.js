@@ -52,6 +52,15 @@ export async function setCalibrationVersionById(id, calibrationVersionId) {
 }
 
 /**
+ * @param {number} id
+ * @returns {Promise<void>}
+ */
+export async function unsetCalibrationVersionById(id) {
+  const knexConn = DomainTransaction.getConnection();
+  await knexConn('certification_versions').update({ calibrationVersionId: null }).where({ id });
+}
+
+/**
  * @param {object} params
  * @param {SCOPES} params.scope
  * @returns {Promise<Version[]>}
