@@ -2,6 +2,8 @@ import { logger } from '../../../../src/shared/infrastructure/utils/logger.js';
 import { FinalizedProSeed } from './cases/finalized-pro-certification.js';
 import { PixPlusDroitV3Seed } from './cases/pix-plus-droit-v3.js';
 import { PixPlusEdu2ndDegreV3Seed } from './cases/pix-plus-edu-2nd-degre-v3.js';
+import { PublishedProSessionForCpfSeed } from './cases/published-pro-session-for-cpf.js';
+import { PublishedScoSessionForCpfSeed } from './cases/published-sco-session-for-cpf.js';
 import { CleaV3Seed } from './cases/simple-CLEA-v3.js';
 import { PixPlusDroitV2Seed } from './cases/simple-pix-plus-droit-v2.js';
 import { ProSeed } from './cases/simple-pro-certification.js';
@@ -24,6 +26,8 @@ export async function teamCertificationDataBuilder({ databaseBuilder }) {
     await new PixPlusDroitV2Seed({ databaseBuilder }).create();
     await new PixPlusDroitV3Seed({ databaseBuilder }).create();
     await new PixPlusEdu2ndDegreV3Seed({ databaseBuilder }).create();
+    await new PublishedProSessionForCpfSeed({ databaseBuilder }).create();
+    await new PublishedScoSessionForCpfSeed({ databaseBuilder }).create();
   } catch (error) {
     if (error instanceof UnseedableError) {
       logger.warn(error, 'Certification seeding is only minimal/partial');
