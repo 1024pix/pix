@@ -2,7 +2,7 @@ import Joi from 'joi';
 
 import { securityPreHandlers } from '../../../shared/application/security-pre-handlers.js';
 import { identifiersType } from '../../../shared/domain/types/identifiers-type.js';
-import { erreurDoc } from '../../../shared/infrastructure/open-api-doc/pole-emploi/erreur-doc.js';
+import { responseObjectErrorDoc } from '../../../shared/infrastructure/open-api-doc/response-object-error-doc.js';
 import { attachTargetProfileController } from './attach-target-profile-controller.js';
 
 async function register(server) {
@@ -61,9 +61,9 @@ async function register(server) {
           failAction: 'ignore',
           status: {
             204: Joi.string().empty(''),
-            400: erreurDoc,
-            401: erreurDoc,
-            403: erreurDoc,
+            400: responseObjectErrorDoc,
+            401: responseObjectErrorDoc,
+            403: responseObjectErrorDoc,
           },
         },
         tags: ['api', 'complementary-certification', 'badges'],
