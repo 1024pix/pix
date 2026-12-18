@@ -17,7 +17,11 @@ import {
   findPaginatedFilteredCertificationCenters,
 } from './handlers/certification-centers';
 import { attachCombinedCourseBlueprintToOrganizations } from './handlers/combined-course-blueprint.js';
-import { createOrganizationCreditsLots, getOrganizationCreditsLots } from './handlers/credits-lot';
+import {
+  createOrganizationCreditsLots,
+  getOrganizationCreditsLots,
+  getOrganizationCreditsStatistics,
+} from './handlers/credits-lot';
 import { findPaginatedAndFilteredSessions } from './handlers/find-paginated-and-filtered-sessions';
 import { findFrameworkAreas } from './handlers/frameworks';
 import { getPaginatedJuryCertificationSummariesBySessionId } from './handlers/get-jury-certification-summaries-by-session-id';
@@ -417,6 +421,7 @@ export default function routes() {
   this.get('/admin/organizations/:id/invitations', getOrganizationInvitations);
   this.get('/admin/organizations/:id/credits-lots', getOrganizationCreditsLots);
   this.post('/admin/organizations/:id/credits-lots', createOrganizationCreditsLots);
+  this.get('/admin/organizations/:id/credits-statistics', getOrganizationCreditsStatistics);
   this.get('/admin/organizations/:id/places', getOrganizationPlaces);
   this.get('/admin/organizations/:id/places-statistics', getOrganizationPlacesStatistics);
   this.get('/admin/organizations/:id/certification-centers', getOrganizationAttachedCertificationCenters);
