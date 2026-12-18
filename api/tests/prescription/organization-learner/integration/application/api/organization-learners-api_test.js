@@ -3,30 +3,101 @@ import { expect } from 'chai';
 import { OrganizationLearner } from '../../../../../../src/prescription/organization-learner/application/api/models/OrganizationLearner.js';
 import { OrganizationLearnerForCertificationResult } from '../../../../../../src/prescription/organization-learner/application/api/models/OrganizationLearnerForCertificationResult.js';
 import * as organizationLearnersApi from '../../../../../../src/prescription/organization-learner/application/api/organization-learners-api.js';
-import { databaseBuilder } from '../../../../../tooling/databases.js';
+import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
+import * as organizationLearnersApiFake from '../../../tooling/organization-learners-api.fake.ts';
 
 describe('Integration | API | Organization Learner', function () {
+  let fake;
+  beforeEach(function () {
+    fake = organizationLearnersApiFake.getFake();
+  });
+
   describe('#find', function () {
     context('when there is no pagination', function () {
       it('should return all learners', async function () {
-        const organizationId = databaseBuilder.factory.buildOrganization().id;
-        const organizationLearner1Id = databaseBuilder.factory.buildOrganizationLearner({
+        // given fake data
+        const givenOrgaLearners = fake.given.organizationLearnersForOrganization([
+          {
+            firstName: 'AURELIE',
+            lastName: 'DESBOIS',
+            division: 'Terminale ES',
+          },
+          {
+            firstName: 'AURELIE',
+            lastName: 'DESBOIS',
+            division: 'Terminale 5 S-SVT',
+          },
+        ]);
+        const [noiseLearner] = fake.given.organizationLearnersForOrganization([
+          {
+            firstName: 'Yannick',
+            lastName: 'Desvilles',
+            division: 'Seconde 3',
+          },
+        ]);
+        const organizationId = givenOrgaLearners[0].organizationId;
+        // given real data
+        databaseBuilder.factory.buildOrganization({ id: organizationId });
+        databaseBuilder.factory.buildOrganization({ id: noiseLearner.organizationId });
+        [givenOrgaLearners[0].userId, givenOrgaLearners[1].userId, noiseLearner.userId].forEach((userId) =>
+          databaseBuilder.factory.buildUser({ id: userId }),
+        );
+        databaseBuilder.factory.buildOrganizationLearner({
+          id: givenOrgaLearners[0].organizationLearnerId,
           organizationId,
-        }).id;
-        const organizationLearner2Id = databaseBuilder.factory.buildOrganizationLearner({
+          firstName: 'AURELIE',
+          lastName: 'DESBOIS',
+          attributes: JSON.stringify({ 'Libellé classe': 'Terminale ES' }),
+          userId: givenOrgaLearners[0].userId,
+        });
+        databaseBuilder.factory.buildOrganizationLearner({
+          id: givenOrgaLearners[1].organizationLearnerId,
           organizationId,
-        }).id;
+          firstName: 'AURELIE',
+          lastName: 'DESBOIS',
+          attributes: JSON.stringify({ 'Libellé classe': 'Terminale 5 S-SVT' }),
+          userId: givenOrgaLearners[1].userId,
+        });
+        databaseBuilder.factory.buildOrganizationLearner({
+          id: noiseLearner.organizationLearnerId,
+          organizationId: noiseLearner.organizationId,
+          firstName: 'Yannick',
+          lastName: 'Desvilles',
+          attributes: JSON.stringify({ 'Libellé classe': 'Seconde 3' }),
+          userId: noiseLearner.userId,
+        });
         await databaseBuilder.commit();
+
         // when
-        const { organizationLearners } = await organizationLearnersApi.find({
+        const { organizationLearners: realResults } = await organizationLearnersApi.find({
+          organizationId,
+        });
+        const { organizationLearners: fakeResults } = await fake.find({
           organizationId,
         });
 
         // then
-        expect(organizationLearners.map(({ id }) => id)).to.have.members([
-          organizationLearner1Id,
-          organizationLearner2Id,
+        expect(realResults).to.deep.members([
+          new OrganizationLearner({
+            id: givenOrgaLearners[0].organizationLearnerId,
+            firstName: 'AURELIE',
+            lastName: 'DESBOIS',
+            features: undefined,
+            userId: givenOrgaLearners[0].userId,
+            organizationId,
+            'Libellé classe': 'Terminale ES',
+          }),
+          new OrganizationLearner({
+            id: givenOrgaLearners[1].organizationLearnerId,
+            firstName: 'AURELIE',
+            lastName: 'DESBOIS',
+            features: undefined,
+            userId: givenOrgaLearners[1].userId,
+            organizationId,
+            'Libellé classe': 'Terminale 5 S-SVT',
+          }),
         ]);
+        expect(fakeResults).to.deep.equal(realResults);
       });
     });
 
