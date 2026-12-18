@@ -160,6 +160,13 @@ export default {
     devDefaultValues: { test: true, reviewApp: true, development: true },
     tags: ['team-certification', 'backend', 'pix-api'],
   },
+  sendCertificatesToCpf: {
+    type: 'boolean',
+    description: 'Send the certificates of a published session to the CPF information system',
+    defaultValue: false,
+    devDefaultValues: { test: true, development: true },
+    tags: ['team-certification', 'backend', 'pix-api'],
+  },
   scheduleCertificabilityBatchMode: {
     type: 'boolean',
     description: 'Schedule certificability compute job in batch',
