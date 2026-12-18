@@ -359,7 +359,6 @@ export const config = {
     },
   },
   featureToggles: {
-    deprecatePoleEmploiPushNotification: toBoolean(process.env.DEPRECATE_PE_PUSH_NOTIFICATION),
     isAlwaysOkValidateNextChallengeEndpointEnabled: toBoolean(
       process.env.FT_ALWAYS_OK_VALIDATE_NEXT_CHALLENGE_ENDPOINT,
     ),
@@ -567,9 +566,6 @@ export const config = {
     monitorIntervalSeconds: _getNumber(process.env.PGBOSS_MONITOR_INTERVAL_SECONDS, 60),
     queueCacheIntervalSeconds: _getNumber(process.env.PGBOSS_QUEUE_CACHE_INTERVAL_SECONDS, 60),
     sendParticipationReminderJobEnabled: toBoolean(process.env.PGBOSS_SEND_PARTICIPATION_REMINDER_JOB_ENABLED, false),
-  },
-  poleEmploi: {
-    poleEmploiSendingsLimit: _getNumber(process.env.POLE_EMPLOI_SENDING_LIMIT, 100),
   },
   port: parseInt(process.env.PORT, 10) || 3000,
   saml: {
