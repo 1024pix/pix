@@ -1,6 +1,7 @@
 import { generateCSVTemplate } from '../../../../shared/infrastructure/serializers/csv/csv-template.js';
 import {
   COMPLEMENTARY_CERTIFICATION_SUFFIX,
+  CONVOCATION_EMAIL_HEADER,
   headers,
 } from '../../../shared/infrastructure/utils/csv/sessions-import.js';
 
@@ -15,15 +16,14 @@ function _getComplementaryCertificationsHeaders(habilitationLabels) {
 }
 
 function _getHeadersAsArray(complementaryCertificationsHeaders = [], shouldDisplayBillingModeColumns) {
-  const { billingMode, prepaymentCode, accessibilityAdjustmentNeeded, ...commonHeaders } = headers;
+  const { billingMode, prepaymentCode, ...commonHeaders } = headers;
   const billingModeHeaders = shouldDisplayBillingModeColumns ? [billingMode, prepaymentCode] : [];
 
-  return [
-    ...Object.values(commonHeaders),
-    ...billingModeHeaders,
-    ...complementaryCertificationsHeaders,
-    accessibilityAdjustmentNeeded,
-  ];
+  const commonHeadersWithConvocationEmail = Object.values(commonHeaders).flatMap((header) =>
+    header === headers.resultRecipientEmail ? [header, CONVOCATION_EMAIL_HEADER] : [header],
+  );
+
+  return [...commonHeadersWithConvocationEmail, ...billingModeHeaders, ...complementaryCertificationsHeaders];
 }
 
 export { getCsvHeaders };

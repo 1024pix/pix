@@ -19,7 +19,6 @@ const headers = {
   extraTimePercentage: 'Temps majoré ? (exemple format: 33%)',
   billingMode: '* Tarification part Pix (Gratuite, Prépayée ou Payante)',
   prepaymentCode: 'Code de prépaiement (si Tarification part Pix Prépayée)',
-  accessibilityAdjustmentNeeded: 'Accessibilité',
 };
 
 const emptySession = {
@@ -43,10 +42,12 @@ const emptySession = {
   extraTimePercentage: '',
   billingMode: '',
   prepaymentCode: '',
-  accessibilityAdjustmentNeeded: '',
   candidates: [],
 };
 
 const COMPLEMENTARY_CERTIFICATION_SUFFIX = "('oui' ou laisser vide)";
 
-export { COMPLEMENTARY_CERTIFICATION_SUFFIX, emptySession, headers };
+// Column kept in the template, right after the results recipient email, but neither required nor read on import.
+const CONVOCATION_EMAIL_HEADER = 'E-mail de convocation';
+
+export { COMPLEMENTARY_CERTIFICATION_SUFFIX, CONVOCATION_EMAIL_HEADER, emptySession, headers };
