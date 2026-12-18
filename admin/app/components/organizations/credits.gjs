@@ -8,6 +8,7 @@ import { t } from 'ember-intl';
 import formatDate from 'ember-intl/helpers/format-date';
 
 import LotCreationForm from './credits/lot-creation-form';
+import Statistics from './credits/statistics';
 
 export default class Credits extends Component {
   @service intl;
@@ -89,6 +90,7 @@ export default class Credits extends Component {
     <section class="page-section">
 
       <h2 class="page-section__title page-section__title--sub">{{t "components.organizations.credits.table.title"}}</h2>
+      <Statistics @creditsStatistics={{@creditsStatistics}} />
       {{#if @creditsLots.length}}
         <PixTable
           @variant="admin"
