@@ -21,6 +21,7 @@ import { activateVersion } from './activate-version.js';
 import { attachBadges } from './attach-badges.js';
 import { createDraft } from './create-draft.js';
 import { createOrUpdateCalibrationVersion } from './create-or-update-calibration-version.ts';
+import { deleteCalibrationVersion } from './delete-calibration-version.ts';
 import { deleteVersion } from './delete-version.js';
 import { exportScoWhitelist } from './export-sco-whitelist.js';
 import { findComplementaryCertifications } from './find-complementary-certifications.js';
@@ -83,6 +84,7 @@ const usecasesWithoutInjectedDependencies = {
   activateVersion,
   attachBadges,
   createDraft,
+  deleteCalibrationVersion,
   deleteVersion,
   exportScoWhitelist,
   findComplementaryCertifications,
