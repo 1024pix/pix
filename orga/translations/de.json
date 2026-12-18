@@ -1222,7 +1222,9 @@
         }
       },
       "info": {
-        "description": "Die Verwaltung der Leistungspunkte ändert sich, um sich Ihrer Nutzung anzupassen. Weitere Informationen finden Sie im Benutzerhandbuch.",
+        "description": "Die Verwaltung der Leistungspunkte ändert sich, um sich Ihrer Nutzung anzupassen. Weitere Informationen finden Sie im ",
+        "link": "https://contact.pix.org/en/hc/1137130200/62/fonctionnement-des-credits-pix",
+        "link-label": "Hilfecenter.",
         "title": "Das Angebot von Pix ändert sich ab dem 1. Januar 2027"
       },
       "statistics": {
