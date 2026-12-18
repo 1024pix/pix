@@ -143,7 +143,7 @@
     "mktemp": "2.0.4"
   },
   "engines": {
-    "node": "^24.24.0"
+    "node": "^26.15.0"
   },
   "ember": {
     "edition": "octane"
