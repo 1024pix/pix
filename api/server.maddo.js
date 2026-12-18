@@ -13,7 +13,6 @@ import { campaignsRoute } from './src/maddo/application/campaigns-routes.js';
 import { menDashboardRoute } from './src/maddo/application/men-dashboard-routes.js';
 import { organizationsRoute } from './src/maddo/application/organizations-routes.js';
 import { replicationsRoute } from './src/maddo/application/replications-routes.js';
-import { poleEmploiRoute } from './src/prescription/campaign-participation/application/pole-emploi-route.js';
 import { healthcheckRoute } from './src/shared/application/healthcheck/index.js';
 import { installHapiHook } from './src/shared/infrastructure/execution-context-manager.js';
 import { instrumentHapiServer } from './src/shared/infrastructure/open-telemetry/hapi-tracing.js';
@@ -131,7 +130,6 @@ const setupRoutesAndPlugins = async function (server) {
     replicationsRoute,
     menDashboardRoute,
     parcoursupRoute,
-    poleEmploiRoute,
     livretScolaireRoute,
   ];
   const routesWithOptions = routes.map((route) => ({
