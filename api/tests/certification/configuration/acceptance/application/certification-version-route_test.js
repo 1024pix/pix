@@ -344,6 +344,84 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
       // then
       expect(response.statusCode).to.equal(204);
     });
+    it('updates the externalCalibrationId of a version and create or update the corresponding calibration version', async function () {
+      // given
+      const externalCalibrationId = 987;
+      const calibratedAt = new Date('2020-01-01');
+      const versionId = 123;
+      domainBuilder.certification.configuration
+        .versionBuilder()
+        .asDraft({ startDate: new Date('2025-01-11') })
+        .withParameters({
+          scope: SCOPES.CORE,
+          tubeIds: ['tubeA'],
+          id: versionId,
+          assessmentDuration: 100,
+          externalCalibrationId: null,
+          minimumAnswersRequiredToValidateACertification: 20,
+          challengesConfiguration: {
+            maximumAssessmentLength: 32,
+            challengesBetweenSameCompetence: 2,
+            limitToOneQuestionPerTube: true,
+            enablePassageByAllCompetences: true,
+            variationPercent: 0.5,
+            defaultCandidateCapacity: -3,
+            defaultProbabilityToPickChallenge: 51,
+          },
+          comments: 'Old comments',
+        })
+        .insertToDB({ databaseBuilder });
+
+      await databaseBuilder.commit();
+
+      datamartBuilder.factory.buildCalibration({
+        id: externalCalibrationId,
+        calibration_date: calibratedAt,
+        scope: CALIBRATION_SCOPES.CORE,
+      });
+      await datamartBuilder.commit();
+
+      const options = {
+        method: 'PATCH',
+        url: `/api/admin/certification-versions/${versionId}`,
+        headers: generateAuthenticatedUserRequestHeaders({
+          userId: superAdmin.id,
+        }),
+        payload: {
+          data: {
+            id: versionId,
+            attributes: {
+              'start-date': new Date('2025-01-11'),
+              'assessment-duration': 100,
+              'external-calibration-id': externalCalibrationId,
+              'minimum-answers-required-for-validation': 20,
+              'maximum-assessment-length': 32,
+              'challenges-between-same-competence': 2,
+              'default-probability-to-pick-challenge': 51,
+              'variation-percent': 0.5,
+              'default-candidate-capacity': -3,
+              'limit-to-one-question-per-tube': true,
+              'enable-passage-by-all-competences': true,
+              'global-scoring-configuration': null,
+            },
+            type: 'certification-versions',
+          },
+        },
+      };
+
+      // when
+      const response = await server.inject(options);
+
+      // then
+      expect(response.statusCode).to.equal(204);
+      const updatedVersion = await knex('certification_versions').where({ id: versionId }).first();
+      expect(updatedVersion.externalCalibrationId).to.deep.equal(externalCalibrationId);
+      const calibrationVersion = await knex('calibration_versions')
+        .where({ id: updatedVersion.calibrationVersionId })
+        .first();
+      expect(calibrationVersion.externalCalibrationId).to.deep.equal(externalCalibrationId);
+      expect(calibrationVersion.calibratedAt).to.deep.equal(calibratedAt);
+    });
   });
 
   describe('PATCH /api/admin/certification-versions/{certificationVersionId}/comments', function () {

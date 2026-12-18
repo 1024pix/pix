@@ -2,6 +2,7 @@ import jsonapiSerializer from 'jsonapi-serializer';
 
 const { Deserializer } = jsonapiSerializer;
 
+import { DomainTransaction } from '../../../shared/domain/DomainTransaction.js';
 import { usecases } from '../domain/usecases/index.js';
 import * as calibrationReportSerializer from '../infrastructure/serializers/calibration-report-serializer.js';
 import * as calibrationScoringConfigurationSerializer from '../infrastructure/serializers/calibration-scoring-configuration-serializer.js';
@@ -21,11 +22,18 @@ async function getVersionById(request) {
 async function update(request, h) {
   const certificationVersionId = request.params.certificationVersionId;
   const updateCommand = await deserialize(request.payload);
-  await usecases.updateVersion({
-    ...updateCommand,
-    id: certificationVersionId,
+  await DomainTransaction.execute(async () => {
+    await usecases.updateVersion({
+      ...updateCommand,
+      id: certificationVersionId,
+    });
+    if (updateCommand.externalCalibrationId) {
+      await usecases.createOrUpdateCalibrationVersion({
+        certificationVersionId,
+        externalCalibrationId: updateCommand.externalCalibrationId,
+      });
+    }
   });
-
   return h.response().code(204);
 }
 

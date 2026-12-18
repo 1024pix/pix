@@ -20,6 +20,7 @@ import * as versionRepository from '../../infrastructure/repositories/version-re
 import { activateVersion } from './activate-version.js';
 import { attachBadges } from './attach-badges.js';
 import { createDraft } from './create-draft.js';
+import { createOrUpdateCalibrationVersion } from './create-or-update-calibration-version.ts';
 import { deleteVersion } from './delete-version.js';
 import { exportScoWhitelist } from './export-sco-whitelist.js';
 import { findComplementaryCertifications } from './find-complementary-certifications.js';
