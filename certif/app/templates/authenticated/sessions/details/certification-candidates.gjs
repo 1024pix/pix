@@ -15,7 +15,6 @@ import EnrolledCandidates from 'pix-certif/components/sessions/session-details/e
         @shouldDisplayScoStudentRegistration={{@controller.shouldDisplayScoStudentRegistration}}
         @sessionId={{@controller.currentSession.id}}
         @certificationCandidates={{@controller.certificationCandidates}}
-        @reloadCertificationCandidate={{@controller.reloadCertificationCandidateInController}}
       />
     {{/if}}
   {{else}}
@@ -32,7 +31,6 @@ import EnrolledCandidates from 'pix-certif/components/sessions/session-details/e
       @shouldDisplayScoStudentRegistration={{@controller.shouldDisplayScoStudentRegistration}}
       @sessionId={{@controller.currentSession.id}}
       @certificationCandidates={{@controller.certificationCandidates}}
-      @reloadCertificationCandidate={{@controller.reloadCertificationCandidateInController}}
     />
   {{/if}}
 </template>

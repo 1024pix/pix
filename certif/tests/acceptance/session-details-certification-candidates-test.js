@@ -169,7 +169,6 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
           server.create('feature-toggle', {
             id: 0,
             isPixPlusCandidateA11yEnabled: false,
-            isCandidateEditionEnabled: true,
           });
 
           allowedCertificationCenterAccess = server.create('allowed-certification-center-access');
