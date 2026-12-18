@@ -4,6 +4,10 @@
   display: flex;
   gap: var(--pix-spacing-8x);
 
+  &--spaced {
+    margin-bottom: var(--pix-spacing-6x);
+  }
+
   &__total {
     @extend %pix-body-m;
   }
