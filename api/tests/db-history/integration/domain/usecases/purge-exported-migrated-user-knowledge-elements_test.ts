@@ -1,19 +1,17 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 import sinon from 'sinon';
 
 import { purgeExportedMigratedUserKnowledgeElements } from '../../../../../src/db-history/domain/usecases/purge-exported-migrated-user-knowledge-elements.ts';
 import { KnowledgeElement } from '../../../../../src/shared/domain/models/KnowledgeElement.js';
 import type { MigratedUserKnowledgeElementRow } from '../../../../../src/shared/infrastructure/repositories/migrated-user-knowledge-element-repository.ts';
 import * as migratedUserKnowledgeElementRepository from '../../../../../src/shared/infrastructure/repositories/migrated-user-knowledge-element-repository.ts';
-import { knex as untypedKnex } from '../../../../tooling/databases.js';
+import { knex } from '../../../../tooling/databases.js';
 
 describe('Integration | History-db | Domain | Use-case | purge-exported-migrated-user-knowledge-elements', function () {
   const now = new Date('2026-03-10T04:00:00Z');
   const retentionDays = 7;
   const logger = { info: sinon.stub() };
 
-  const knex = untypedKnex as Knex;
   const migratedUserKnowledgeElements = () => knex<MigratedUserKnowledgeElementRow>('migrated_user_knowledge_elements');
 
   const buildRow = (fields: Partial<MigratedUserKnowledgeElementRow>) => ({

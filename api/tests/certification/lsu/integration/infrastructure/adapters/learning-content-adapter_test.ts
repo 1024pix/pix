@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 
 import type { Competence, CompetenceProps } from '../../../../../../src/certification/lsu/domain/models/Competence.ts';
 import * as learningContentAdapter from '../../../../../../src/certification/lsu/infrastructure/adapters/learning-content-adapter.ts';
@@ -9,15 +8,14 @@ import { domainBuilder } from '../../../../../tooling/domain-builder/domain-buil
 const certificationDomainBuilder = domainBuilder.certification as {
   lsu: { buildCompetence: (data?: Partial<CompetenceProps>) => Competence };
 };
-const knexConn = knex as Knex;
 
 describe('Certification | LSU | Integration | Infrastructure | Adapter | learning-content-adapter', function () {
   afterEach(async function () {
-    await knexConn('learningcontent.frameworks').truncate();
-    await knexConn('learningcontent.areas').truncate();
-    await knexConn('learningcontent.competences').truncate();
-    await knexConn('learningcontent.thematics').truncate();
-    await knexConn('learningcontent.tubes').truncate();
+    await knex('learningcontent.frameworks').truncate();
+    await knex('learningcontent.areas').truncate();
+    await knex('learningcontent.competences').truncate();
+    await knex('learningcontent.thematics').truncate();
+    await knex('learningcontent.tubes').truncate();
   });
 
   describe('#findPixCompetences', function () {

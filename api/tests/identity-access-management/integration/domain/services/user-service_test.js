@@ -80,52 +80,6 @@ describe('Identity Access Management | Integration | Domain | Services | user-se
     });
   });
 
-  describe('#updateUsernameAndAddPassword', function () {
-    const username = 'username.pix';
-
-    const authenticationMethodAttributes = ['userId', 'identityProvider', 'authenticationComplement'];
-    const userAttributes = ['id', 'firstName', 'lastName', 'email', 'username', 'cgu'];
-
-    let user;
-
-    beforeEach(async function () {
-      user = databaseBuilder.factory.buildUser();
-      await databaseBuilder.commit();
-    });
-
-    it('updates user username and user authenticationMethod password', async function () {
-      // when
-      await userService.updateUsernameAndAddPassword({
-        userId: user.id,
-        username,
-        hashedPassword: 'Abcdef1234',
-        authenticationMethodRepository,
-        userRepository,
-      });
-
-      // then
-      const foundUser = await userRepository.getByUsernameOrEmailWithPassword(username);
-      const foundUserAttrs = pick(foundUser, userAttributes);
-      expect(foundUserAttrs).to.deep.equal({
-        id: user.id,
-        firstName: user.firstName,
-        lastName: user.lastName,
-        email: user.email,
-        username,
-        cgu: user.cgu,
-      });
-      const foundAuthenticationMethodAttrs = pick(foundUser.authenticationMethods[0], authenticationMethodAttributes);
-      expect(foundAuthenticationMethodAttrs).to.deep.equal({
-        userId: user.id,
-        identityProvider: NON_OIDC_IDENTITY_PROVIDERS.PIX.code,
-        authenticationComplement: {
-          password: 'Abcdef1234',
-          shouldChangePassword: true,
-        },
-      });
-    });
-  });
-
   describe('createUserWithGarOrPassword', function () {
     beforeEach(async function () {
       user = domainBuilder.buildUser();

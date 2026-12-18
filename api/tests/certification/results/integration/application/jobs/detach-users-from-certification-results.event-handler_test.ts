@@ -1,13 +1,10 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 
 import { DetachUsersFromCertificationResultsEventHandler } from '../../../../../../src/certification/results/application/jobs/detach-users-from-certification-results.event-handler.ts';
 import { AnonymizeUsersEvent } from '../../../../../../src/shared/domain/events/AnonymizeUsersEvent.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 
 describe('Certification | Results | Integration | Application | Jobs | detach-users-from-certification-results', function () {
-  const knexConn = knex as Knex;
-
   it('listens to the users anonymization event', function () {
     // when
     const handler = new DetachUsersFromCertificationResultsEventHandler();
@@ -32,7 +29,7 @@ describe('Certification | Results | Integration | Application | Jobs | detach-us
       await handler.handle({ data: event.payload });
 
       // then
-      const userCertificationResult = await knexConn<{ certificationResultId: string; userId: number | null }>(
+      const userCertificationResult = await knex<{ certificationResultId: string; userId: number | null }>(
         'user_certification_results',
       )
         .select('userId')
@@ -68,7 +65,7 @@ describe('Certification | Results | Integration | Application | Jobs | detach-us
       await handler.handle({ data: event.payload });
 
       // then
-      const userCertificationResult = await knexConn<{ certificationResultId: string; userId: number | null }>(
+      const userCertificationResult = await knex<{ certificationResultId: string; userId: number | null }>(
         'user_certification_results',
       )
         .select('userId')

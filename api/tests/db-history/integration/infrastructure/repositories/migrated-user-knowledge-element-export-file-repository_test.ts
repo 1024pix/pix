@@ -1,8 +1,7 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 
 import * as migratedUserKnowledgeElementExportFileRepository from '../../../../../src/db-history/infrastructure/repositories/migrated-user-knowledge-element-export-file-repository.ts';
-import { knex as untypedKnex } from '../../../../tooling/databases.js';
+import { knex } from '../../../../tooling/databases.js';
 
 describe('Integration | History-db | Infrastructure | Repository | migrated-user-knowledge-element-export-file', function () {
   type Row = {
@@ -14,8 +13,6 @@ describe('Integration | History-db | Infrastructure | Repository | migrated-user
     created_at: Date;
     completed_at: Date | null;
   };
-
-  const knex = untypedKnex as Knex;
   const exportFiles = () => knex<Row>('migrated_user_knowledge_elements_export_files');
 
   const buildRow = (fields: Partial<Row>) => ({
@@ -42,7 +39,7 @@ describe('Integration | History-db | Infrastructure | Repository | migrated-user
       );
 
       // then
-      const rows = await exportFiles();
+      const rows = await exportFiles().select();
       expect(rows).to.deep.equal([buildRow({ id: file.id, created_at: file.createdAt })]);
       expect(file).to.deep.equal({
         id: file.id,

@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 
 import { executeInTransaction } from '../../../../../src/certification/scripts/tooling/transaction.ts';
 import { DomainTransaction } from '../../../../../src/shared/domain/DomainTransaction.js';
@@ -7,8 +6,6 @@ import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Scripts | Integration | Tooling | Transaction', function () {
-  const knexConn = knex as Knex;
-
   describe('#executeInTransaction', function () {
     let userId: number;
 
@@ -23,7 +20,7 @@ describe('Certification | Scripts | Integration | Tooling | Transaction', functi
     }
 
     async function getFirstName() {
-      const user = await knexConn<{ id: number; firstName: string }>('users')
+      const user = await knex<{ id: number; firstName: string }>('users')
         .select('firstName')
         .where({ id: userId })
         .first();

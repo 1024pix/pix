@@ -16,6 +16,7 @@ const generateUsername = async function ({
   obfuscationService,
   userRepository,
   studentRepository,
+  usernameGeneratorService,
 }) {
   const matchedOrganizationLearner = await findMatchedOrganizationLearnerForGivenOrganizationIdAndStudentInfo({
     organizationId,
@@ -35,13 +36,13 @@ const generateUsername = async function ({
   );
   await checkIfStudentHasAlreadyAccountsReconciledInOtherOrganizations(student, userRepository, obfuscationService);
 
-  const user = {
+  const username = await usernameGeneratorService.generateAvailableUsername({
     firstName: matchedOrganizationLearner.firstName,
     lastName: matchedOrganizationLearner.lastName,
     birthdate: matchedOrganizationLearner.birthdate,
-  };
+  });
 
-  return userReconciliationService.createUsernameByUser({ user, userRepository });
+  return username;
 };
 
 export { generateUsername };
