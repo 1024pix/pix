@@ -467,14 +467,18 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
   describe('DELETE /api/admin/certification-versions/{id}', function () {
     it('should return 204 HTTP status code', async function () {
       // given
-      domainBuilder.certification.configuration
+      const versionId = domainBuilder.certification.configuration
         .versionBuilder()
         .asDraft({ startDate: new Date('2021-01-01') })
         .withParameters({
           id: 13,
         })
-        .insertToDB({ databaseBuilder });
+        .insertToDB({ databaseBuilder }).id;
+      const calibrationVersionId = databaseBuilder.factory.buildCalibrationVersion().id;
+
       await databaseBuilder.commit();
+
+      await knex('certification_versions').update({ calibrationVersionId }).where({ id: versionId });
 
       const options = {
         method: 'DELETE',
@@ -485,16 +489,20 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
       // when
       const hasVersionBefore = !!(await knex('certification_versions').first());
       const hasVersionTubeBefore = !!(await knex('certification_versions_tubes').first());
+      const hasCalibrationVersionBefore = !!(await knex('calibration_versions').first());
       const response = await server.inject(options);
 
       // then
       const hasVersionAfter = !!(await knex('certification_versions').first());
       const hasVersionTubeAfter = !!(await knex('certification_versions_tubes').first());
+      const hasCalibrationVersionAfter = !!(await knex('calibration_versions').first());
       expect(response.statusCode).to.equal(204);
       expect(hasVersionBefore).to.be.true;
       expect(hasVersionTubeBefore).to.be.true;
+      expect(hasCalibrationVersionBefore).to.be.true;
       expect(hasVersionAfter).to.be.false;
       expect(hasVersionTubeAfter).to.be.false;
+      expect(hasCalibrationVersionAfter).to.be.false;
     });
   });
 
