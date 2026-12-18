@@ -686,6 +686,9 @@
             "title": "Candidate’s details"
           },
           "edit-form": {
+            "notifications": {
+              "success": "The candidate's information has been successfully updated."
+            },
             "page-title": "Editing a candidate",
             "title": "Editing a Candidate's Information"
           },
