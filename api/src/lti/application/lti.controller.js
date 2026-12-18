@@ -1,6 +1,7 @@
 import { createPublicKey } from 'node:crypto';
 
 import jsonwebtoken from 'jsonwebtoken';
+import { randomNonce, randomState } from 'openid-client';
 
 import { BadRequestError } from '../../shared/application/errors/http-errors.js';
 import * as urlService from '../../shared/domain/services/url-service.js';
@@ -75,7 +76,10 @@ async function init(request, h, dependencies = { ltiPlatformRegistrationReposito
 
     await registration.fetchPlatformOpenIdConfig({ httpAgent: dependencies.httpAgent });
 
-    const state = crypto.randomUUID(); // FIXME should be stateless
+    const state = randomState();
+
+    const nonce = randomNonce();
+    const hashedNonce = new Uint8Array(await crypto.subtle.digest('SHA-512', new TextEncoder().encode(nonce))).toHex();
 
     return h
       .response(
@@ -85,7 +89,7 @@ async function init(request, h, dependencies = { ltiPlatformRegistrationReposito
           loginHint,
           ltiMessageHint,
           authorizationEndpoint: registration.authorizationEndpoint,
-          nonce: 'FIXME',
+          nonce: hashedNonce,
           state,
         }),
       )
