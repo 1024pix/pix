@@ -1,16 +1,22 @@
 /**
  * @typedef {import("./index.js").CandidateRepository} CandidateRepository
- * @typedef {import("../models/Candidate.js").Candidate} Candidate
+ * @typedef {import("./index.js").SessionAuthorizationAdapter} SessionAuthorizationAdapter
  */
 import { Candidate } from '../models/Candidate.js';
+import { EnrolledCandidate } from '../read-models/EnrolledCandidate.js';
 
 /**
  * @function
  * @param {object} params
  * @param {CandidateRepository} params.candidateRepository
- * @returns {Promise<Array<Candidate>>}
+ * @param {SessionAuthorizationAdapter} params.sessionAuthorizationAdapter
+ * @returns {Promise<Array<EnrolledCandidate>>}
  */
-export async function getEnrolledCandidatesInSession({ sessionId, candidateRepository }) {
+export async function getEnrolledCandidatesInSession({ sessionId, candidateRepository, sessionAuthorizationAdapter }) {
   const candidates = await candidateRepository.findBySessionId({ sessionId });
-  return candidates.toSorted(Candidate.sortByLastNameAndFirstName);
+  const sessionAuthorization = await sessionAuthorizationAdapter.find({ sessionId });
+
+  return candidates
+    .toSorted(Candidate.sortByLastNameAndFirstName)
+    .map((candidate) => EnrolledCandidate.fromCandidate({ candidate, sessionAuthorization }));
 }

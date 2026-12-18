@@ -705,6 +705,7 @@
             "actions": {
               "delete": {
                 "extra-information": "Supprimer le candidat",
+                "session-expired-tooltip": "La session a expiré, vous ne pouvez plus supprimer ce candidat.",
                 "tooltip": "Ce candidat a déjà rejoint la session. Vous ne pouvez pas le supprimer."
               },
               "details": {
@@ -713,6 +714,7 @@
               },
               "edit": {
                 "extra-information": "Editer le candidat",
+                "session-expired-tooltip": "La session a expiré, vous ne pouvez plus éditer ce candidat.",
                 "tooltip": "Ce candidat a déjà rejoint la session. Vous ne pouvez pas l'éditer."
               },
               "inscription": {

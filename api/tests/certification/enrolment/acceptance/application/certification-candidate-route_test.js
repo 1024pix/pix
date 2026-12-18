@@ -139,7 +139,7 @@ describe('Certification | Enrolment | Acceptance | Application | Routes | certif
       // then
       expect(response.statusCode).to.equal(200);
       expect(response.payload).to.equal(
-        '{"data":[{"type":"certification-candidates","id":"1001","attributes":{"first-name":"first-name","last-name":"last-name","birthdate":"2000-01-04","birth-province-code":null,"birth-city":"PARIS 1","birth-country":"France","result-recipient-email":"somerecipientmail@example.net","external-id":"externalId","extra-time-percentage":0.3,"is-linked":true,"organization-learner-id":null,"sex":"M","birth-insee-code":"75101","birth-postal-code":null,"subscription":"CORE","billing-mode":"PREPAID","prepayment-code":null,"has-seen-certification-instructions":false,"accessibility-adjustment-needed":false,"has-started-test":false}}]}',
+        '{"data":[{"type":"certification-candidates","id":"1001","attributes":{"first-name":"first-name","last-name":"last-name","birthdate":"2000-01-04","birth-province-code":null,"birth-city":"PARIS 1","birth-country":"France","result-recipient-email":"somerecipientmail@example.net","external-id":"externalId","extra-time-percentage":0.3,"is-linked":true,"organization-learner-id":null,"sex":"M","birth-insee-code":"75101","birth-postal-code":null,"subscription":"CORE","billing-mode":"PREPAID","prepayment-code":null,"has-seen-certification-instructions":false,"accessibility-adjustment-needed":false,"has-started-test":false,"can-be-updated":false,"can-be-deleted":false}}]}',
       );
     });
   });
@@ -388,6 +388,67 @@ describe('Certification | Enrolment | Acceptance | Application | Routes | certif
         subscription: Frameworks.DROIT,
       });
       expect(response.statusCode).to.equal(204);
+    });
+
+    it('should respond with a 403 when the session is finalized', async function () {
+      // given
+      const certificationCenterId = databaseBuilder.factory.buildCertificationCenter().id;
+      const certificationCenterUserId = databaseBuilder.factory.buildUser.withRole({ role: ROLES.CERTIF }).id;
+      databaseBuilder.factory.buildCertificationCenterMembership({
+        userId: certificationCenterUserId,
+        certificationCenterId,
+      });
+      const sessionId = databaseBuilder.factory.buildSession({
+        certificationCenterId,
+        version: 3,
+        finalizedAt: new Date(),
+      }).id;
+      const candidateId = databaseBuilder.factory.buildCertificationCandidate({
+        sessionId,
+        userId: null,
+        firstName: 'avant',
+        accessibilityAdjustmentNeeded: false,
+      }).id;
+
+      await databaseBuilder.commit();
+
+      const options = {
+        method: 'PATCH',
+        url: `/api/sessions/${sessionId}/certification-candidates/${candidateId}`,
+        payload: {
+          data: {
+            type: 'certification-candidates',
+            attributes: {
+              'accessibility-adjustment-needed': true,
+              'first-name': 'apres',
+              'last-name': 'nom',
+              birthdate: '2000-01-01',
+              'birth-city': null,
+              'birth-province-code': null,
+              'birth-country': 'FRANCE',
+              'birth-postal-code': null,
+              'birth-insee-code': '75115',
+              'result-recipient-email': null,
+              'external-id': null,
+              'extra-time-percentage': null,
+              'organization-learner-id': null,
+              sex: 'F',
+              'billing-mode': 'FREE',
+              'prepayment-code': null,
+              subscription: Frameworks.CORE,
+            },
+          },
+        },
+        headers: generateAuthenticatedUserRequestHeaders({ userId: certificationCenterUserId, source: 'pix-certif' }),
+      };
+
+      // when
+      const response = await server.inject(options);
+
+      // then
+      expect(response.statusCode).to.equal(403);
+      const candidate = await knex.from('certification-candidates').where({ id: candidateId }).first();
+      expect(candidate.firstName).to.equal('avant');
     });
   });
 

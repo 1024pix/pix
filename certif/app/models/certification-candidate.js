@@ -16,6 +16,8 @@ export default class CertificationCandidate extends Model {
   @attr('number') extraTimePercentage;
   @attr('boolean') isLinked;
   @attr('boolean') hasStartedTest;
+  @attr('boolean') canBeUpdated;
+  @attr('boolean') canBeDeleted;
   @attr('string') organizationLearnerId;
   @attr('string') sex;
   @attr('string') billingMode;

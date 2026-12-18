@@ -9,6 +9,8 @@ export default class CertificationCandidateSerializer extends JSONAPISerializer 
     const json = super.serialize(...args);
 
     delete json.data.attributes['has-started-test'];
+    delete json.data.attributes['can-be-updated'];
+    delete json.data.attributes['can-be-deleted'];
 
     return json;
   }
