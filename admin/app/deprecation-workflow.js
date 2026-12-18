@@ -4,11 +4,33 @@ setupDeprecationWorkflow({
   workflow: [
     {
       handler: 'silence',
-      matchId: 'importing-inject-from-ember-service',
+      matchId: 'warp-drive:deprecate-legacy-request-methods',
+    },
+    // Triggered by @warp-drive/legacy
+    {
+      handler: 'silence',
+      matchId: 'deprecate-mixins',
     },
     {
       handler: 'silence',
-      matchId: 'warp-drive:deprecate-legacy-request-methods',
+      matchId: 'deprecate-object-proxy',
+    },
+    {
+      handler: 'silence',
+      matchId: 'deprecate-array-proxy',
+    },
+    // Triggered by application code, to migrate
+    {
+      handler: 'silence',
+      matchId: 'deprecate-evented',
+    },
+    {
+      handler: 'silence',
+      matchId: 'target-action-support',
+    },
+    {
+      handler: 'silence',
+      matchId: 'ember-data:deprecate-non-strict-id',
     },
   ],
 });

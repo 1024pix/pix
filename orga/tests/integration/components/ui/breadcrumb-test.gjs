@@ -1,22 +1,16 @@
 import { render } from '@1024pix/ember-testing-library';
-import Service from '@ember/service';
 import Breadcrumb from 'pix-orga/components/ui/breadcrumb';
 import { module, test } from 'qunit';
+import sinon from 'sinon';
 
 import setupIntlRenderingTest from '../../../helpers/setup-intl-rendering';
 
 module('Integration | Component | Ui | Breadcrumb', function (hooks) {
   setupIntlRenderingTest(hooks);
 
-  class RoutingStub extends Service {
-    generateURL() {
-      return '/';
-    }
-  }
-
   hooks.beforeEach(function () {
     // Stubbing internal routing service of Ember because LinkTo needs it and we don't want to use the application router :/
-    this.owner.register('service:-routing', RoutingStub);
+    sinon.stub(this.owner.lookup('service:-routing'), 'generateURL').returns('/');
   });
 
   test('it should display breadcrumbs with given item', async function (assert) {

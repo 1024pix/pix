@@ -4,35 +4,37 @@ setupDeprecationWorkflow({
   workflow: [
     {
       handler: 'silence',
-      matchId: 'ember-data:deprecate-store-extends-ember-object',
-    },
-    {
-      handler: 'silence',
       matchId: 'warp-drive:deprecate-legacy-request-methods',
     },
+    // Triggered by @warp-drive/legacy
     {
       handler: 'silence',
-      matchId: 'deprecate-import--is-destroying-from-ember',
+      matchId: 'deprecate-mixins',
     },
     {
       handler: 'silence',
-      matchId: 'deprecate-import--is-destroyed-from-ember',
+      matchId: 'deprecate-object-proxy',
     },
     {
       handler: 'silence',
-      matchId: 'deprecate-import-destroy-from-ember',
+      matchId: 'deprecate-array-proxy',
+    },
+    // Triggered by application code, to migrate
+    {
+      handler: 'silence',
+      matchId: 'deprecate-evented',
     },
     {
       handler: 'silence',
-      matchId: 'deprecate-import--register-destructor-from-ember',
+      matchId: 'target-action-support',
     },
     {
       handler: 'silence',
-      matchId: 'importing-inject-from-ember-service',
+      matchId: 'ember-data:deprecate-non-strict-id',
     },
     {
       handler: 'silence',
-      matchId: 'deprecate-import-testing-from-ember',
+      matchId: 'ember-data:deprecate-non-strict-types',
     },
   ],
 });
