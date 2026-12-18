@@ -35,6 +35,7 @@ import { importScoWhitelist } from './import-sco-whitelist.js';
 import { saveScoringConfiguration } from './save-scoring-configuration.js';
 import { searchAttachableTargetProfiles } from './search-attachable-target-profiles.js';
 import { sendTargetProfileNotifications } from './send-target-profile-notifications.js';
+import { updateCalibrationVersionScoring } from './update-calibration-version-scoring.ts';
 import { updateScoBlockedAccessDate } from './update-sco-blocked-access-date.js';
 import { updateVersion } from './update-version.js';
 import { updateVersionComment } from './update-version-comment.js';
@@ -55,6 +56,7 @@ import { updateVersionComment } from './update-version-comment.js';
  * @typedef {versionRepository} VersionRepository
  * @typedef {versionDetailsRepository} VersionDetailsRepository
  * @typedef {calibrationRepository} CalibrationRepository
+ * @typedef {calibrationVersionRepository} CalibrationVersionRepository
  * @typedef {calibratedChallengesRepository} CalibratedChallengesRepository
  **/
 const dependencies = {
@@ -74,6 +76,7 @@ const dependencies = {
   versionRepository,
   versionDetailsRepository,
   calibrationRepository,
+  calibrationVersionRepository,
 };
 
 const usecasesWithoutInjectedDependencies = {
@@ -94,6 +97,8 @@ const usecasesWithoutInjectedDependencies = {
   sendTargetProfileNotifications,
   updateScoBlockedAccessDate,
   saveScoringConfiguration,
+  createOrUpdateCalibrationVersion,
+  updateCalibrationVersionScoring,
   updateVersion,
   updateVersionComment,
   generateCalibrationReportCheck,

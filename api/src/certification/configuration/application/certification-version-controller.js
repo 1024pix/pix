@@ -85,7 +85,14 @@ async function activateVersion(request, h) {
 async function saveScoringConfiguration(request, h) {
   const id = request.params.certificationVersionId;
   const { globalScoringConfiguration, competencesScoringConfiguration } = await deserialize(request.payload);
-  await usecases.saveScoringConfiguration({ id, globalScoringConfiguration, competencesScoringConfiguration });
+  await DomainTransaction.execute(async () => {
+    await usecases.saveScoringConfiguration({ id, globalScoringConfiguration, competencesScoringConfiguration });
+    await usecases.updateCalibrationVersionScoring({
+      certificationVersionId: id,
+      globalMeshes: globalScoringConfiguration,
+      competencesMeshes: competencesScoringConfiguration,
+    });
+  });
   return h.response().code(204);
 }
 

@@ -940,26 +940,45 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
   });
 
   describe('PATCH /api/admin/certification-versions/{certificationVersionId}/scoring', function () {
-    it('updates the scoring configuration of a version and enqueues scoring jobs for existing certifications', async function () {
+    it('updates the scoring configuration of a version and its calibration version and enqueues scoring jobs for existing certifications', async function () {
       // given
+      const versionId = 42;
+      const externalCalibrationId = 987;
+      const calibratedAt = new Date('2020-01-01');
       domainBuilder.certification.configuration
         .versionBuilder()
         .asActive()
         .withParameters({
-          id: 42,
+          id: versionId,
           scope: SCOPES.PIX_PLUS_DROIT,
           globalScoringConfiguration: [],
           competencesScoringConfiguration: null,
+          externalCalibrationId,
         })
         .insertToDB({ databaseBuilder });
 
       const finalizedSession = databaseBuilder.factory.buildSession({ finalizedAt: new Date('2025-01-01') });
       const course = databaseBuilder.factory.buildCertificationCourse({
         sessionId: finalizedSession.id,
-        versionId: 42,
+        versionId,
       });
 
+      const calibrationVersionId = databaseBuilder.factory.buildCalibrationVersion({
+        scope: SCOPES.PIX_PLUS_DROIT,
+        calibratedAt,
+        externalCalibrationId,
+      }).id;
+
       await databaseBuilder.commit();
+
+      await knex('certification_versions').update({ calibrationVersionId }).where({ id: versionId });
+
+      datamartBuilder.factory.buildCalibration({
+        id: externalCalibrationId,
+        calibration_date: calibratedAt,
+        scope: CALIBRATION_SCOPES.DROIT,
+      });
+      await datamartBuilder.commit();
 
       const globalScoringConfiguration = [{ meshLevel: 1, bounds: { min: -2, max: 3 } }];
 
@@ -969,7 +988,7 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
         headers: generateAuthenticatedUserRequestHeaders({ userId: superAdmin.id }),
         payload: {
           data: {
-            id: 42,
+            id: versionId,
             attributes: {
               'global-scoring-configuration': globalScoringConfiguration,
             },
@@ -985,6 +1004,8 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
       expect(response.statusCode).to.equal(204);
       const updatedVersion = await knex('certification_versions').where({ id: 42 }).first();
       expect(updatedVersion.globalScoringConfiguration).to.deep.equal(globalScoringConfiguration);
+      const updatedCalibrationVersion = await knex('calibration_versions').where({ id: calibrationVersionId }).first();
+      expect(updatedCalibrationVersion.globalMeshes).to.deep.equal(globalScoringConfiguration);
       await expect('ScoreCertificationJob').to.have.been.performed.withJobPayload({
         certificationCourseId: course.id,
       });
