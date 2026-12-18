@@ -11,7 +11,6 @@ import formatUtcDate from 'pix-certif/helpers/format-utc-date';
 
 import CandidateDeletionModal from './candidate-deletion-modal';
 import CandidateDetails from './candidate-details';
-import CandidateEditionModal from './candidate-edition-modal';
 
 const TRANSLATE_PREFIX = 'pages.sessions.detail.candidates';
 
@@ -19,12 +18,9 @@ export default class EnrolledCandidates extends Component {
   @service store;
   @service intl;
   @service router;
-  @service pixToast;
   @service featureToggles;
   @tracked shouldDisplayCertificationCandidateDetails = false;
-  @tracked shouldDisplayEditCertificationCandidateModal = false;
   @tracked certificationCandidateInDetails = null;
-  @tracked certificationCandidateInEditModal = null;
   @tracked candidateToDelete = null;
   @tracked showCandidateDeletionModal = false;
 
@@ -52,54 +48,15 @@ export default class EnrolledCandidates extends Component {
   }
 
   @action
-  updateEditCandidateInStagingFieldFromValue(candidateInStaging, field, event) {
-    if (this.certificationCandidateInEditModal) {
-      this.certificationCandidateInEditModal[field] = event.target.checked;
-    }
-  }
-
-  @action
-  async updateCandidate() {
-    try {
-      await this.certificationCandidateInEditModal.save({
-        adapterOptions: {
-          sessionId: this.args.sessionId,
-        },
-      });
-      this.pixToast.sendSuccessNotification({
-        message: this.intl.t('pages.sessions.detail.candidates.edit-modal.notifications.success'),
-      });
-    } catch {
-      this.pixToast.sendErrorNotification({
-        message: this.intl.t('pages.sessions.detail.candidates.edit-modal.notifications.error'),
-      });
-    } finally {
-      this.closeEditCandidateModal();
-      this.args.reloadCertificationCandidate();
-    }
-  }
-
-  @action
   openCertificationCandidateDetails(candidate) {
     this.shouldDisplayCertificationCandidateDetails = true;
     this.certificationCandidateInDetails = candidate;
   }
 
   @action
-  openEditCertificationCandidateDetailsModal(candidate) {
-    this.shouldDisplayEditCertificationCandidateModal = true;
-    this.certificationCandidateInEditModal = candidate;
-  }
-
-  @action
   closeCertificationCandidateDetails() {
     this.shouldDisplayCertificationCandidateDetails = false;
     this.certificationCandidateInDetails = null;
-  }
-
-  @action
-  closeEditCandidateModal() {
-    this.shouldDisplayEditCertificationCandidateModal = false;
   }
 
   computeSubscriptionsText = (candidate) => {
@@ -251,25 +208,14 @@ export default class EnrolledCandidates extends Component {
                       <:tooltip>{{t 'pages.sessions.detail.candidates.list.actions.edit.tooltip'}}</:tooltip>
                     </PixTooltip>
                   {{else}}
-                    {{#if this.featureToggles.featureToggles.isCandidateEditionEnabled}}
-                      <PixIconButton
-                        @iconName='edit'
-                        @plainIcon={{true}}
-                        {{on 'click' (fn this.goToEditPage candidate.id @sessionId)}}
-                        @ariaLabel='{{t
-                          "pages.sessions.detail.candidates.list.actions.edit.extra-information"
-                        }} {{candidate.firstName}} {{candidate.lastName}}'
-                      />
-                    {{else}}
-                      <PixIconButton
-                        @iconName='edit'
-                        @plainIcon={{true}}
-                        {{on 'click' (fn this.openEditCertificationCandidateDetailsModal candidate)}}
-                        @ariaLabel='{{t
-                          "pages.sessions.detail.candidates.list.actions.edit.extra-information"
-                        }} {{candidate.firstName}} {{candidate.lastName}}'
-                      />
-                    {{/if}}
+                    <PixIconButton
+                      @iconName='edit'
+                      @plainIcon={{true}}
+                      {{on 'click' (fn this.goToEditPage candidate.id @sessionId)}}
+                      @ariaLabel='{{t
+                        "pages.sessions.detail.candidates.list.actions.edit.extra-information"
+                      }} {{candidate.firstName}} {{candidate.lastName}}'
+                    />
                   {{/if}}
                 {{/if}}
                 {{#if candidate.isLinked}}
@@ -315,14 +261,6 @@ export default class EnrolledCandidates extends Component {
         @candidate={{this.certificationCandidateInDetails}}
       />
     {{/if}}
-
-    <CandidateEditionModal
-      @showModal={{this.shouldDisplayEditCertificationCandidateModal}}
-      @closeModal={{this.closeEditCandidateModal}}
-      @candidate={{this.certificationCandidateInEditModal}}
-      @updateCandidateDataFromValue={{this.updateEditCandidateInStagingFieldFromValue}}
-      @updateCandidate={{this.updateCandidate}}
-    />
 
     <CandidateDeletionModal
       @showModal={{this.showCandidateDeletionModal}}

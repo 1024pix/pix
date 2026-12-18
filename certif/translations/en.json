@@ -686,20 +686,11 @@
             "title": "Candidate’s details"
           },
           "edit-form": {
+            "notifications": {
+              "success": "The candidate's information has been successfully updated."
+            },
             "page-title": "Editing a candidate",
             "title": "Editing a Candidate's Information"
-          },
-          "edit-modal": {
-            "accessibility-adjustment": {
-              "details": "The adjustment involves <b>removing questions that are not accessible</b> and <b>allowing the oral presentation of the challenges questions</b>",
-              "label": "Candidate needs an adjustment",
-              "title": "Digital accessibility adjustment"
-            },
-            "notifications": {
-              "error": "A problem occurred while trying to edit the candidate. Please try again later.",
-              "success": "Canditate's information has been successfully updated."
-            },
-            "title": "Edit candidate's details"
           },
           "list": {
             "actions": {
