@@ -1,17 +1,17 @@
 import { expect } from 'chai';
 
 import { ACCESS_MODALITIES } from '../../../../../../src/certification/results/domain/constants.ts';
-import { CertificationResult } from '../../../../../../src/certification/results/domain/models/NewCertificationResult.ts';
+import { CertificationResult } from '../../../../../../src/certification/results/domain/models/CertificationResult.ts';
 import { PendingCertificationResult } from '../../../../../../src/certification/results/domain/models/PendingCertificationResult.ts';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
-describe('Certification | Result | Unit | Domain | Models | NewCertificationResult', function () {
+describe('Certification | Result | Unit | Domain | Models | CertificationResult', function () {
   context('#backToPending', function () {
     it('should keep identity and drop everything coming from the assessment result', function () {
       // given
-      const certificationResult = domainBuilder.certification.results.buildNewCertificationResult({
+      const certificationResult = domainBuilder.certification.results.buildCertificationResult({
         id: '7c56d60d-27e7-410b-9228-0e81192fb7ec',
         algorithmEngineVersion: AlgorithmEngineVersion.V3,
         firstName: 'Buffy',
@@ -113,10 +113,10 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         });
 
         // when
-        const errString = certifResult.validate();
+        const errors = certifResult.validate();
 
         // then
-        expect(errString).to.be.null;
+        expect(errors).to.be.null;
       });
 
       it('should return null for a valid CLEA certification', function () {
@@ -137,10 +137,10 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         });
 
         // when
-        const errString = certifResult.validate();
+        const errors = certifResult.validate();
 
         // then
-        expect(errString).to.be.null;
+        expect(errors).to.be.null;
       });
 
       it('should return null for a valid DROIT certification', function () {
@@ -157,10 +157,10 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         });
 
         // when
-        const errString = certifResult.validate();
+        const errors = certifResult.validate();
 
         // then
-        expect(errString).to.be.null;
+        expect(errors).to.be.null;
       });
 
       it('should return null for a valid PRO_SANTE certification', function () {
@@ -177,10 +177,10 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         });
 
         // when
-        const errString = certifResult.validate();
+        const errors = certifResult.validate();
 
         // then
-        expect(errString).to.be.null;
+        expect(errors).to.be.null;
       });
 
       it('should return null for a valid EDU_1ER_DEGRE certification', function () {
@@ -198,10 +198,10 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         });
 
         // when
-        const errString = certifResult.validate();
+        const errors = certifResult.validate();
 
         // then
-        expect(errString).to.be.null;
+        expect(errors).to.be.null;
       });
 
       it('should return null for a valid EDU_2ND_DEGRE certification', function () {
@@ -219,10 +219,10 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         });
 
         // when
-        const errString = certifResult.validate();
+        const errors = certifResult.validate();
 
         // then
-        expect(errString).to.be.null;
+        expect(errors).to.be.null;
       });
 
       it('should return null for a valid EDU_CPE certification', function () {
@@ -240,10 +240,10 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         });
 
         // when
-        const errString = certifResult.validate();
+        const errors = certifResult.validate();
 
         // then
-        expect(errString).to.be.null;
+        expect(errors).to.be.null;
       });
 
       it('should return an error when franceCompetencesMinScore is not null for a DROIT certification', function () {
@@ -260,12 +260,37 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         });
 
         // when
-        const errString = certifResult.validate();
+        const errors = certifResult.validate();
 
         // then
-        expect(errString).to.equal(
-          '{"formErrors":[],"fieldErrors":{"franceCompetencesMinScore":["Invalid input: expected null, received number"]}}',
-        );
+        expect(errors).to.deep.equal(['franceCompetencesMinScore: Invalid input: expected null, received number']);
+      });
+
+      it('should return the full path of each invalid nested field', function () {
+        // given
+        const certifResult = new CertificationResult({
+          ...baseProps,
+          algorithmEngineVersion: AlgorithmEngineVersion.V3,
+          framework: Frameworks.CORE,
+          franceCompetencesMinScore: 120,
+          results: {
+            pixScore: 512,
+            competenceMarks: [
+              { competenceId: 'recCompetence1', level: 4 },
+              { competenceId: 'recCompetence2', level: undefined },
+            ],
+            maxReachableLevel: 7,
+            reachedMeshIndex: 5,
+          },
+        });
+
+        // when
+        const errors = certifResult.validate();
+
+        // then
+        expect(errors).to.deep.equal([
+          'results.competenceMarks.1.level: Invalid input: expected number, received undefined',
+        ]);
       });
     });
 
@@ -316,10 +341,10 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         });
 
         // when
-        const errString = certifResult.validate();
+        const errors = certifResult.validate();
 
         // then
-        expect(errString).to.be.null;
+        expect(errors).to.be.null;
       });
 
       it('should return null for a valid CLEA certification', function () {
@@ -337,10 +362,10 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         });
 
         // when
-        const errString = certifResult.validate();
+        const errors = certifResult.validate();
 
         // then
-        expect(errString).to.be.null;
+        expect(errors).to.be.null;
       });
 
       it('should return null for a valid DROIT certification', function () {
@@ -358,10 +383,10 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         });
 
         // when
-        const errString = certifResult.validate();
+        const errors = certifResult.validate();
 
         // then
-        expect(errString).to.be.null;
+        expect(errors).to.be.null;
       });
 
       it('should return null for a valid PRO_SANTE certification', function () {
@@ -379,10 +404,10 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         });
 
         // when
-        const errString = certifResult.validate();
+        const errors = certifResult.validate();
 
         // then
-        expect(errString).to.be.null;
+        expect(errors).to.be.null;
       });
 
       it('should return null for a valid EDU_1ER_DEGRE certification', function () {
@@ -402,10 +427,10 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         });
 
         // when
-        const errString = certifResult.validate();
+        const errors = certifResult.validate();
 
         // then
-        expect(errString).to.be.null;
+        expect(errors).to.be.null;
       });
 
       it('should return null for a valid EDU_2ND_DEGRE certification', function () {
@@ -425,10 +450,10 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         });
 
         // when
-        const errString = certifResult.validate();
+        const errors = certifResult.validate();
 
         // then
-        expect(errString).to.be.null;
+        expect(errors).to.be.null;
       });
 
       it('should return null for a valid EDU_CPE certification', function () {
@@ -448,10 +473,10 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         });
 
         // when
-        const errString = certifResult.validate();
+        const errors = certifResult.validate();
 
         // then
-        expect(errString).to.be.null;
+        expect(errors).to.be.null;
       });
     });
 
@@ -501,10 +526,10 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         });
 
         // when
-        const errString = certifResult.validate();
+        const errors = certifResult.validate();
 
         // then
-        expect(errString).to.be.null;
+        expect(errors).to.be.null;
       });
 
       it('should return an error when framework is not CORE', function () {
@@ -516,12 +541,13 @@ describe('Certification | Result | Unit | Domain | Models | NewCertificationResu
         });
 
         // when
-        const errString = certifResult.validate();
+        const errors = certifResult.validate();
 
         // then
-        expect(errString).to.equal(
-          '{"formErrors":[],"fieldErrors":{"framework":["Invalid input: expected \\"CORE\\""],"results":["Invalid input: expected object, received undefined"]}}',
-        );
+        expect(errors).to.deep.equal([
+          'framework: Invalid input: expected "CORE"',
+          'results: Invalid input: expected object, received undefined',
+        ]);
       });
     });
   });

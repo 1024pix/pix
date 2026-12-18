@@ -1,9 +1,9 @@
 import { ACCESS_MODALITIES } from '../../../../../../src/certification/results/domain/constants.ts';
-import { CertificationResult } from '../../../../../../src/certification/results/domain/models/NewCertificationResult.ts';
+import { CertificationResult } from '../../../../../../src/certification/results/domain/models/CertificationResult.ts';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 
-export function buildNewCertificationResult({
+export function buildCertificationResult({
   id = '11111111-1111-1111-1111-111111111111',
   algorithmEngineVersion = AlgorithmEngineVersion.V3,
   firstName = 'firstName',

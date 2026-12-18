@@ -5,11 +5,11 @@ import {
   ACCESS_MODALITIES,
   CERTIFICATION_RESULT_STATUSES,
 } from '../../../../../../../src/certification/results/domain/constants.ts';
-import { CertificationResultFactory } from '../../../../../../../src/certification/results/domain/models/factories/CertificationResultFactory.ts';
 import {
   CertificationResult,
   UserCertificationResult,
-} from '../../../../../../../src/certification/results/domain/models/NewCertificationResult.ts';
+} from '../../../../../../../src/certification/results/domain/models/CertificationResult.ts';
+import { CertificationResultFactory } from '../../../../../../../src/certification/results/domain/models/factories/CertificationResultFactory.ts';
 import { AlgorithmEngineVersion } from '../../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { CERTIFICATION_CENTER_TYPES } from '../../../../../../../src/shared/constants.js';
@@ -1022,8 +1022,8 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
         );
 
         expect(errors).to.deep.equal({
-          2: '{"formErrors":[],"fieldErrors":{"results":["Invalid input: expected number, received undefined"]}}',
-          4: '{"formErrors":[],"fieldErrors":{"results":["Invalid input: expected number, received undefined"]}}',
+          2: ['results.pixScore: Invalid input: expected number, received undefined'],
+          4: ['results.v2ComplementaryVoletPixBadgeId: Invalid input: expected number, received undefined'],
         });
         expect(certificationResults).to.deep.equal([
           new CertificationResult({
@@ -1297,7 +1297,7 @@ describe('Certification | Results | Unit | Domain | Models | Factories | Certifi
       expect(pendingCertificationResults.map(({ id }) => id)).to.deep.equal([uuids[0]]);
       expect(userCertificationResults.map(({ certificationCourseId }) => certificationCourseId)).to.deep.equal([111]);
       expect(Object.keys(errors)).to.deep.equal(['112']);
-      expect(errors[112]).to.contain('algorithmEngineVersion');
+      expect(errors[112]).to.deep.equal(['algorithmEngineVersion: Invalid option: expected one of 2|3']);
     });
   });
 });

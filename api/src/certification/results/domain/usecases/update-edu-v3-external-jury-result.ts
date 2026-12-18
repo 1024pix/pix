@@ -5,9 +5,9 @@ import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
 import { isEduFramework } from '../../../shared/domain/models/Frameworks.js';
 import { CERTIFICATION_RESULT_STATUSES } from '../constants.ts';
-import type { CertificationResult } from '../models/NewCertificationResult.ts';
+import type { CertificationResult } from '../models/CertificationResult.ts';
 
-type NewCertificationResultRepository = {
+type CertificationResultRepository = {
   getByCertificationCourseId: (certificationCourseId: number) => Promise<CertificationResult | null>;
   updateEduV3ExternalJuryResult: (params: {
     certificationResultId: UUID;
@@ -18,16 +18,16 @@ type NewCertificationResultRepository = {
 export async function updateEduV3ExternalJuryResult({
   certificationCourseId,
   v3EduExternalJuryResult,
-  newCertificationResultRepository,
+  certificationResultRepository,
 }: {
   certificationCourseId: number;
   v3EduExternalJuryResult: string | null;
-  newCertificationResultRepository: NewCertificationResultRepository;
+  certificationResultRepository: CertificationResultRepository;
 }): Promise<void> {
   const writeNewCertificationResults = (await featureToggles.get('writeNewCertificationResults')) as boolean;
   if (!writeNewCertificationResults) return;
 
-  const certificationResult = await newCertificationResultRepository.getByCertificationCourseId(certificationCourseId);
+  const certificationResult = await certificationResultRepository.getByCertificationCourseId(certificationCourseId);
   if (!certificationResult) return;
 
   if (
@@ -43,7 +43,7 @@ export async function updateEduV3ExternalJuryResult({
     );
   }
 
-  await newCertificationResultRepository.updateEduV3ExternalJuryResult({
+  await certificationResultRepository.updateEduV3ExternalJuryResult({
     certificationResultId: certificationResult.id,
     newExternalJuryResult: v3EduExternalJuryResult,
   });

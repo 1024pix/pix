@@ -1,4 +1,4 @@
-import type { V1Results } from '../NewCertificationResult.schema.ts';
+import type { V1Results } from '../CertificationResult.schema.ts';
 import type { FullCertificationData } from './CertificationResultSourceData.ts';
 
 export function buildV1Results({ certificationItem }: FullCertificationData): V1Results {

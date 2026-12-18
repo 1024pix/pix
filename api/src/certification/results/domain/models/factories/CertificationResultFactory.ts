@@ -5,8 +5,8 @@ import { AlgorithmEngineVersion } from '../../../../shared/domain/models/Algorit
 import { hasCoreScope } from '../../../../shared/domain/models/Frameworks.js';
 import { ACCESS_MODALITIES, FRANCE_COMPETENCES_PROFESSIONAL_START_DATE } from '../../constants.ts';
 import type { AccessModality } from '../../types.ts';
-import type { Results } from '../NewCertificationResult.schema.ts';
-import { CertificationResult, UserCertificationResult } from '../NewCertificationResult.ts';
+import type { Results } from '../CertificationResult.schema.ts';
+import { CertificationResult, UserCertificationResult } from '../CertificationResult.ts';
 import { PendingCertificationResult } from '../PendingCertificationResult.ts';
 import type {
   CertificationDataProps,
@@ -22,7 +22,7 @@ const FRANCE_COMPETENCES_MIN_SCORE = 120;
 
 export class CertificationResultFactory {
   static buildAll(sourceData: CertificationResultSourceData, uuidGenerator: () => UUID) {
-    const errors: Record<number, string> = {};
+    const errors: Record<number, string[]> = {};
     const certificationResults: CertificationResult[] = [];
     const userCertificationResults: UserCertificationResult[] = [];
 
@@ -58,7 +58,7 @@ export class CertificationResultFactory {
     { certificationData, learnerData }: PendingCertificationResultSourceData,
     uuidGenerator: () => UUID,
   ) {
-    const errors: Record<number, string> = {};
+    const errors: Record<number, string[]> = {};
     const pendingCertificationResults: PendingCertificationResult[] = [];
     const userCertificationResults: UserCertificationResult[] = [];
     const learnerItemByLearnerId = new Map(learnerData.map((item) => [item.organizationLearnerId, item]));

@@ -95,7 +95,7 @@ describe('Certification | Results | Unit | Domain | Models | PendingCertificatio
       const error = pendingCertificationResult.validate();
 
       // then
-      expect(error).to.contain('accessModality');
+      expect(invalidFieldsOf(error)).to.include('accessModality');
     });
 
     it('returns null for sex "M"', function () {
@@ -118,7 +118,7 @@ describe('Certification | Results | Unit | Domain | Models | PendingCertificatio
         const error = pendingCertificationResult.validate();
 
         // then
-        expect(error).to.contain('sex');
+        expect(invalidFieldsOf(error)).to.include('sex');
       });
     });
 
@@ -159,7 +159,7 @@ describe('Certification | Results | Unit | Domain | Models | PendingCertificatio
       const error = pendingCertificationResult.validate();
 
       // then
-      expect(error).to.contain('algorithmEngineVersion');
+      expect(error).to.deep.equal(['algorithmEngineVersion: Invalid option: expected one of 2|3']);
     });
 
     it('returns an error for an unknown framework', function () {
@@ -171,7 +171,7 @@ describe('Certification | Results | Unit | Domain | Models | PendingCertificatio
       const error = pendingCertificationResult.validate();
 
       // then
-      expect(error).to.contain('framework');
+      expect(invalidFieldsOf(error)).to.include('framework');
     });
 
     it('returns an error for an id that is not a uuid', function () {
@@ -183,7 +183,7 @@ describe('Certification | Results | Unit | Domain | Models | PendingCertificatio
       const error = pendingCertificationResult.validate();
 
       // then
-      expect(error).to.contain('id');
+      expect(invalidFieldsOf(error)).to.include('id');
     });
 
     ['verificationCode', 'certificationCenter', 'startedAt', 'accessModality'].forEach((field) => {
@@ -195,8 +195,12 @@ describe('Certification | Results | Unit | Domain | Models | PendingCertificatio
         const error = pendingCertificationResult.validate();
 
         // then
-        expect(error).to.contain(field);
+        expect(invalidFieldsOf(error)).to.include(field);
       });
     });
   });
 });
+
+function invalidFieldsOf(errors: string[] | null) {
+  return (errors ?? []).map((reason) => reason.split(':')[0]);
+}

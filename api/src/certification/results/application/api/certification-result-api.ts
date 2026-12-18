@@ -1,12 +1,13 @@
 import { randomUUID, type UUID } from 'node:crypto';
 
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
+import { addCorrelationInfo } from '../../../../shared/infrastructure/execution-context-manager.js';
 import { featureToggles } from '../../../../shared/infrastructure/feature-toggles/index.js';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import { CertificationResultFactory } from '../../domain/models/factories/CertificationResultFactory.ts';
 import { usecases } from '../../domain/usecases/index.js';
+import * as certificationResultRepository from '../../infrastructure/repositories/certification-result-repository.ts';
 import * as certificationResultSourceDataRepository from '../../infrastructure/repositories/certification-result-source-data-repository.ts';
-import * as newCertificationResultRepository from '../../infrastructure/repositories/new-certification-result-repository.ts';
 
 export type UpdateIdentityDTO = {
   firstName: string | null;
@@ -20,13 +21,13 @@ export type UpdateIdentityDTO = {
 };
 
 type CertificationResultSourceDataRepository = typeof certificationResultSourceDataRepository;
-type NewCertificationResultRepository = typeof newCertificationResultRepository;
+type CertificationResultRepository = typeof certificationResultRepository;
 
 export async function buildForSession({
   sessionId,
   dependencies = {
     certificationResultSourceDataRepository,
-    newCertificationResultRepository,
+    certificationResultRepository,
     uuidGenerator: randomUUID,
     featureToggles,
   },
@@ -34,11 +35,12 @@ export async function buildForSession({
   sessionId: number;
   dependencies?: {
     certificationResultSourceDataRepository: Pick<CertificationResultSourceDataRepository, 'findBySessionId'>;
-    newCertificationResultRepository: Pick<NewCertificationResultRepository, 'save'>;
+    certificationResultRepository: Pick<CertificationResultRepository, 'save'>;
     uuidGenerator: () => UUID;
     featureToggles: { get: (name: string) => Promise<boolean> };
   };
 }): Promise<void> {
+  addCorrelationInfo('sessionId', sessionId);
   const writeNewCertificationResults = await dependencies.featureToggles.get('writeNewCertificationResults');
   if (!writeNewCertificationResults) {
     return;
@@ -49,11 +51,11 @@ export async function buildForSession({
     dependencies.uuidGenerator,
   );
   if (Object.keys(errors).length > 0) {
-    logger.error(`Errors encountered when generating certification results: ${JSON.stringify(errors)}`);
+    logger.error({ errors }, 'Errors encountered when generating certification results');
   }
 
   await DomainTransaction.execute(() => {
-    return dependencies.newCertificationResultRepository.save({ certificationResults, userCertificationResults });
+    return dependencies.certificationResultRepository.save({ certificationResults, userCertificationResults });
   });
 }
 
@@ -61,7 +63,7 @@ export async function buildPendingForSession({
   sessionId,
   dependencies = {
     certificationResultSourceDataRepository,
-    newCertificationResultRepository,
+    certificationResultRepository,
     uuidGenerator: randomUUID,
     featureToggles,
   },
@@ -69,11 +71,12 @@ export async function buildPendingForSession({
   sessionId: number;
   dependencies?: {
     certificationResultSourceDataRepository: Pick<CertificationResultSourceDataRepository, 'findPendingBySessionId'>;
-    newCertificationResultRepository: Pick<NewCertificationResultRepository, 'savePending'>;
+    certificationResultRepository: Pick<CertificationResultRepository, 'savePending'>;
     uuidGenerator: () => UUID;
     featureToggles: { get: (name: string) => Promise<boolean> };
   };
 }): Promise<void> {
+  addCorrelationInfo('sessionId', sessionId);
   const writeNewCertificationResults = await dependencies.featureToggles.get('writeNewCertificationResults');
   if (!writeNewCertificationResults) {
     return;
@@ -84,11 +87,11 @@ export async function buildPendingForSession({
     dependencies.uuidGenerator,
   );
   if (Object.keys(errors).length > 0) {
-    logger.error(`Errors encountered when generating pending certification results: ${JSON.stringify(errors)}`);
+    logger.error({ errors }, 'Errors encountered when generating pending certification results');
   }
 
   await DomainTransaction.execute(() => {
-    return dependencies.newCertificationResultRepository.savePending({
+    return dependencies.certificationResultRepository.savePending({
       pendingCertificationResults,
       userCertificationResults,
     });
@@ -97,23 +100,19 @@ export async function buildPendingForSession({
 
 export async function resetToPendingForSession({
   sessionId,
-  dependencies = { newCertificationResultRepository },
+  dependencies = { certificationResultRepository },
 }: {
   sessionId: number;
   dependencies?: {
-    newCertificationResultRepository: Pick<
-      NewCertificationResultRepository,
-      'findPublishedBySessionId' | 'savePending'
-    >;
+    certificationResultRepository: Pick<CertificationResultRepository, 'findPublishedBySessionId' | 'savePending'>;
   };
 }): Promise<void> {
   await DomainTransaction.execute(async () => {
-    const certificationResults =
-      await dependencies.newCertificationResultRepository.findPublishedBySessionId(sessionId);
+    const certificationResults = await dependencies.certificationResultRepository.findPublishedBySessionId(sessionId);
     if (certificationResults.length === 0) {
       return;
     }
-    await dependencies.newCertificationResultRepository.savePending({
+    await dependencies.certificationResultRepository.savePending({
       pendingCertificationResults: certificationResults.map((certificationResult) =>
         certificationResult.backToPending(),
       ),
@@ -124,15 +123,15 @@ export async function resetToPendingForSession({
 
 export async function deleteForSession({
   sessionId,
-  dependencies = { newCertificationResultRepository },
+  dependencies = { certificationResultRepository },
 }: {
   sessionId: number;
   dependencies?: {
-    newCertificationResultRepository: Pick<NewCertificationResultRepository, 'deleteBySession'>;
+    certificationResultRepository: Pick<CertificationResultRepository, 'deleteBySession'>;
   };
 }): Promise<void> {
   await DomainTransaction.execute(() => {
-    return dependencies.newCertificationResultRepository.deleteBySession(sessionId);
+    return dependencies.certificationResultRepository.deleteBySession(sessionId);
   });
 }
 

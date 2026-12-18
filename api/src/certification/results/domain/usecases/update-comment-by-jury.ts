@@ -1,4 +1,4 @@
-type NewCertificationResultRepository = {
+type CertificationResultRepository = {
   updateCommentByJuryByCertificationCourseId: (params: {
     certificationCourseId: number;
     commentByJury: string | null;
@@ -8,13 +8,13 @@ type NewCertificationResultRepository = {
 export async function updateCommentByJury({
   certificationCourseId,
   commentByJury,
-  newCertificationResultRepository,
+  certificationResultRepository,
 }: {
   certificationCourseId: number;
   commentByJury: string | null;
-  newCertificationResultRepository: NewCertificationResultRepository;
+  certificationResultRepository: CertificationResultRepository;
 }): Promise<void> {
-  await newCertificationResultRepository.updateCommentByJuryByCertificationCourseId({
+  await certificationResultRepository.updateCommentByJuryByCertificationCourseId({
     certificationCourseId,
     commentByJury,
   });

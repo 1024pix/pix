@@ -1,7 +1,5 @@
 import type { UUID } from 'node:crypto';
 
-import { z } from 'zod';
-
 import type { Framework } from '../../../shared/domain/types.ts';
 import { PENDING_CERTIFICATION_RESULT_STATUS } from '../constants.ts';
 import type { AccessModality } from '../types.ts';
@@ -73,9 +71,9 @@ export class PendingCertificationResult {
     this.accessModality = props.accessModality;
   }
 
-  validate() {
+  validate(): string[] | null {
     const { success, error } = PendingCertificationResultSchema.safeParse(this);
     if (success) return null;
-    return JSON.stringify(z.flattenError(error));
+    return error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
   }
 }

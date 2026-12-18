@@ -1,13 +1,13 @@
-type NewCertificationResultRepository = {
+type CertificationResultRepository = {
   detachOrganizationLearners: (organizationLearnerIds: number[]) => Promise<void>;
 };
 
 export async function detachOrganizationLearnersFromCertificationResults({
   organizationLearnerIds,
-  newCertificationResultRepository,
+  certificationResultRepository,
 }: {
   organizationLearnerIds: number[];
-  newCertificationResultRepository: NewCertificationResultRepository;
+  certificationResultRepository: CertificationResultRepository;
 }): Promise<void> {
-  await newCertificationResultRepository.detachOrganizationLearners(organizationLearnerIds);
+  await certificationResultRepository.detachOrganizationLearners(organizationLearnerIds);
 }

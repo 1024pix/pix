@@ -1,5 +1,5 @@
 import { Frameworks, isEduFramework } from '../../../../shared/domain/models/Frameworks.js';
-import type { V3Results } from '../NewCertificationResult.schema.ts';
+import type { V3Results } from '../CertificationResult.schema.ts';
 import type { FullCertificationData } from './CertificationResultSourceData.ts';
 
 export function buildV3Results({ certificationItem, cleaItem }: FullCertificationData): V3Results | null {

@@ -5,8 +5,8 @@ import type { Knex } from 'knex';
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import type { Framework } from '../../../shared/domain/types.ts';
 import { CERTIFICATION_RESULT_STATUSES } from '../../domain/constants.ts';
-import type { Results } from '../../domain/models/NewCertificationResult.schema.ts';
-import { CertificationResult, type UserCertificationResult } from '../../domain/models/NewCertificationResult.ts';
+import type { Results } from '../../domain/models/CertificationResult.schema.ts';
+import { CertificationResult, type UserCertificationResult } from '../../domain/models/CertificationResult.ts';
 import type { PendingCertificationResult } from '../../domain/models/PendingCertificationResult.ts';
 import type { AccessModality, CertificationResultIdentity, CertificationResultStatus } from '../../domain/types.ts';
 

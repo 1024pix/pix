@@ -7,12 +7,12 @@ describe('Certification | Results | Unit | Domain | UseCases | detach-user-from-
   it('removes the link between the user and their certification results', async function () {
     // given
     const userId = 123;
-    const newCertificationResultRepository = { detachUser: sinon.stub().resolves() };
+    const certificationResultRepository = { detachUser: sinon.stub().resolves() };
 
     // when
-    await detachUserFromCertificationResults({ userId, newCertificationResultRepository });
+    await detachUserFromCertificationResults({ userId, certificationResultRepository });
 
     // then
-    expect(newCertificationResultRepository.detachUser).to.have.been.calledOnceWithExactly(userId);
+    expect(certificationResultRepository.detachUser).to.have.been.calledOnceWithExactly(userId);
   });
 });

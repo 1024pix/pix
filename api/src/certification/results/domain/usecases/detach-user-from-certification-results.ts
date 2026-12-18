@@ -1,13 +1,13 @@
-type NewCertificationResultRepository = {
+type CertificationResultRepository = {
   detachUser: (userId: number) => Promise<void>;
 };
 
 export async function detachUserFromCertificationResults({
   userId,
-  newCertificationResultRepository,
+  certificationResultRepository,
 }: {
   userId: number;
-  newCertificationResultRepository: NewCertificationResultRepository;
+  certificationResultRepository: CertificationResultRepository;
 }): Promise<void> {
-  await newCertificationResultRepository.detachUser(userId);
+  await certificationResultRepository.detachUser(userId);
 }
