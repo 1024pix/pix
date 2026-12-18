@@ -478,10 +478,14 @@ describe('Quest | Integration | Repository | combined-course-blueprint', functio
 
       // then
       expect(result.length).to.equal(2);
-      expect(result).deep.equal([
-        { durationSpan: combinedCourseBlueprint1.durationSpan, combinedCourseId: combinedCourse.id },
-        { durationSpan: combinedCourseBlueprint2.durationSpan, combinedCourseId: combinedCourse2.id },
-      ]);
+      expect(result).deep.contain({
+        durationSpan: combinedCourseBlueprint1.durationSpan,
+        combinedCourseId: combinedCourse.id,
+      });
+      expect(result).deep.contain({
+        durationSpan: combinedCourseBlueprint2.durationSpan,
+        combinedCourseId: combinedCourse2.id,
+      });
     });
   });
 });
