@@ -6,6 +6,7 @@ const TRANSLATE_PREFIX = 'pages.sessions.detail.candidates';
 
 export default class EditCandidateController extends Controller {
   @service intl;
+  @service pixMetrics;
   @service pixToast;
   @service store;
 
@@ -27,15 +28,18 @@ export default class EditCandidateController extends Controller {
       await this.model.candidate.save({
         adapterOptions: { sessionId: this.model.sessionId },
       });
+      if (this.model.candidate.accessibilityAdjustmentNeeded) {
+        this.pixMetrics.trackEvent('certifCandidateAccessibilityAdjustmentNeeded');
+      }
       this.pixToast.sendSuccessNotification({
-        message: this.intl.t(`${TRANSLATE_PREFIX}.add-form.notifications.success-add`),
+        message: this.intl.t(`${TRANSLATE_PREFIX}.edit-form.notifications.success`),
       });
       return true;
     } catch (errorResponse) {
       const status = errorResponse?.errors?.[0]?.status;
 
       const errorText = this._getErrorText({ status, errorResponse });
-      this._handleSavingError({ errorText, certificationCandidate: certificationCandidateData });
+      this._handleSavingError({ errorText });
       return false;
     }
   }
@@ -81,10 +85,10 @@ export default class EditCandidateController extends Controller {
     }
   }
 
-  _handleSavingError({ errorText, certificationCandidate }) {
+  _handleSavingError({ errorText }) {
     const error = errorText ?? this.intl.t(`common.api-error-messages.internal-server-error`);
     this.pixToast.sendErrorNotification({ message: error });
-    certificationCandidate.deleteRecord();
+    this.model.candidate.rollbackAttributes();
   }
 
   _fromPercentageStringToDecimal(value) {
