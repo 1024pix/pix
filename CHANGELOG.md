@@ -1,5 +1,11 @@
 # Pix Changelog
 
+## [5.568.1](https://github.com/1024pix/pix/compare/v5.568.0...v5.568.1) (2026-12-18)
+
+### :arrow_up: Montée de version
+
+- [#19481](https://github.com/1024pix/pix/pull/19481) Update Node.js to v26 (.circleci,orga,mon-pix,junior,high-level-tests/e2e,certif,audit-logger,api,admin,root)
+
 # [5.568.0](https://github.com/1024pix/pix/compare/v5.567.0...v5.568.0) (2026-12-18)
 
 ### :rocket: Amélioration
