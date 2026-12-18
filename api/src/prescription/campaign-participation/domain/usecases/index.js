@@ -40,7 +40,6 @@ import { participantResultsSharedRepository } from '../../infrastructure/reposit
 import * as participationReminderRepository from '../../infrastructure/repositories/participation-reminder-repository.ts';
 import * as participationsForCampaignManagementRepository from '../../infrastructure/repositories/participations-for-campaign-management-repository.js';
 import * as participationsForUserManagementRepository from '../../infrastructure/repositories/participations-for-user-management-repository.js';
-import * as poleEmploiSendingRepository from '../../infrastructure/repositories/pole-emploi-sending-repository.js';
 import * as userCampaignParticipationRepository from '../../infrastructure/repositories/user-campaign-participation-repository.js';
 
 /** @typedef {typeof dependencies} Dependencies */
@@ -81,7 +80,6 @@ const dependencies = {
   participationSharedJobRepository,
   participationStartedJobRepository,
   participantResultsSharedRepository,
-  poleEmploiSendingRepository,
   userCampaignParticipationRepository,
   stageAcquisitionRepository,
   stageRepository,
@@ -102,7 +100,6 @@ import { getCampaignAssessmentParticipationResult } from './get-campaign-assessm
 import { getCampaignParticipationStatistics } from './get-campaign-participation-statistics.js';
 import { getCampaignParticipationsForOrganizationLearner } from './get-campaign-participations-for-organization-learner.js';
 import { getCampaignProfile } from './get-campaign-profile.js';
-import { getPoleEmploiSendings } from './get-pole-emploi-sendings.js';
 import { getResultLevelsPerTubesAndCompetences } from './get-result-levels-per-tubes-and-competences.js';
 import { getSharedCampaignParticipationProfile } from './get-shared-campaign-participation-profile.js';
 import { getUserCampaignAssessmentResult } from './get-user-campaign-assessment-result.js';
@@ -110,8 +107,6 @@ import { getUserCampaignParticipationToCampaign } from './get-user-campaign-part
 import { hasCampaignParticipations } from './has-campaign-participations.js';
 import { saveComputedCampaignParticipationResult } from './save-computed-campaign-participation-result.js';
 import { sendParticipationReminderEmails } from './send-participation-reminder-emails.ts';
-import { sendSharedParticipationResultsToPoleEmploi } from './send-shared-participation-results-to-pole-emploi.js';
-import { sendStartedParticipationResultsToPoleEmploi } from './send-started-participation-results-to-pole-emploi.js';
 import { shareCampaignResult } from './share-campaign-result.js';
 import { startCampaignParticipation } from './start-campaign-participation.js';
 import { updateParticipantExternalId } from './update-participant-external-id.js';
@@ -130,15 +125,12 @@ const usecasesWithoutInjectedDependencies = {
   getCampaignAssessmentParticipation,
   getCampaignParticipationsForOrganizationLearner,
   getCampaignProfile,
-  getPoleEmploiSendings,
   getResultLevelsPerTubesAndCompetences,
   getSharedCampaignParticipationProfile,
   getUserCampaignAssessmentResult,
   getUserCampaignParticipationToCampaign,
   hasCampaignParticipations,
   saveComputedCampaignParticipationResult,
-  sendSharedParticipationResultsToPoleEmploi,
-  sendStartedParticipationResultsToPoleEmploi,
   shareCampaignResult,
   startCampaignParticipation,
   updateParticipantExternalId,
