@@ -1,10 +1,12 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { KnowledgeElement } from '../../../../shared/domain/models/KnowledgeElement.js';
+import { LtiCampaignParticipationEvent } from '../events/LtiCampaignParticipationEvent.ts';
 import { ParticipationStartedJob } from '../models/ParticipationStartedJob.js';
 
 export const startCampaignParticipation = async ({
   campaignParticipation,
   userId,
+  ltiCampaignParticipation,
   campaignRepository,
   assessmentRepository,
   knowledgeElementRepository,
@@ -12,6 +14,7 @@ export const startCampaignParticipation = async ({
   campaignParticipationRepository,
   competenceEvaluationRepository,
   participationStartedJobRepository,
+  eventJobPublisherService,
   creditsApi,
 }) => {
   const campaignParticipant = await campaignParticipantRepository.get({
@@ -55,6 +58,15 @@ export const startCampaignParticipation = async ({
   await participationStartedJobRepository.performAsync(
     new ParticipationStartedJob({ campaignParticipationId: createdCampaignParticipation.id }),
   );
+
+  if (ltiCampaignParticipation) {
+    startLtiCampaignParticipation({
+      ltiCampaignParticipation,
+      campaignParticipation: createdCampaignParticipation,
+      eventJobPublisherService,
+    });
+  }
+
   return {
     campaignParticipation: createdCampaignParticipation,
   };
@@ -88,4 +100,30 @@ async function _resetCampaignParticipation({
     .filter((competenceEvaluation) => competenceIds.includes(competenceEvaluation.competenceId))
     .map(({ assessmentId }) => assessmentId);
   await assessmentRepository.setAssessmentsAsStarted({ assessmentIds });
+}
+
+/**
+ * @param {object} args
+ * @param {import('../../../../lti/domain/models/LtiCampaignParticipation.js').LtiCampaignParticipation} args.ltiCampaignParticipation
+ * @param {import('../models/CampaignParticipation.js').CampaignParticipation} args.campaignParticipation
+ * @param {import('../../../../shared/infrastructure/jobs/event-job-publisher-service.js')} args.eventJobPublisherService
+ */
+async function startLtiCampaignParticipation({
+  ltiCampaignParticipation,
+  campaignParticipation,
+  eventJobPublisherService,
+}) {
+  if (ltiCampaignParticipation !== campaignParticipation.campaignId) {
+    // FIXME log
+    return;
+  }
+
+  await eventJobPublisherService.publishEvent(
+    new LtiCampaignParticipationEvent({
+      ltiCampaignParticipation: {
+        ...ltiCampaignParticipation,
+        campaignParticipationId: campaignParticipation.id,
+      },
+    }),
+  );
 }
