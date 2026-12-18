@@ -11,20 +11,38 @@ const getModuleByLink = async function ({ link, moduleMetadataRepository }) {
   return await _getModuleByLinkWithSlug({ link, moduleMetadataRepository });
 };
 
-/**
- * The modules of several links, by link. Each distinct link is resolved once, through the same
- * cached lookup as a single link. A link that matches no module is absent from the result.
- *
- * @param {string[]} links
- * @param {object} moduleMetadataRepository
- * @returns {Promise<Map<string, object>>} the module metadata by link
- */
-const getModulesByLinks = async function (links, moduleMetadataRepository) {
-  const distinctLinks = [...new Set(links)];
-  const modules = await Promise.all(
-    distinctLinks.map((link) => getModuleByLink({ link, moduleMetadataRepository }).catch(() => undefined)),
-  );
-  return new Map(distinctLinks.flatMap((link, index) => (modules[index] ? [[link, modules[index]]] : [])));
+const getModulesByLinks = async function ({ links, moduleMetadataRepository }) {
+  const shortIds = [];
+  const slugs = [];
+  const linksByShortIds = new Map();
+  const linksBySlugs = new Map();
+
+  for (const link of links) {
+    const pathWithShortId = linkWithShortIdRegexp.exec(link);
+    const pathWithSlug = linkWithSlugRegexp.exec(link);
+
+    if (pathWithShortId) {
+      const shortId = pathWithShortId[1];
+      shortIds.push(shortId);
+      linksByShortIds.set(shortId, [...(linksByShortIds.get(shortId) ?? []), link]);
+    } else if (pathWithSlug) {
+      const slug = pathWithSlug[1];
+      slugs.push(slug);
+      linksBySlugs.set(slug, [...(linksBySlugs.get(slug) ?? []), link]);
+    }
+  }
+
+  const modulesWithShortIds = shortIds.length > 0 ? await moduleMetadataRepository.findAllByShortIds({ shortIds }) : [];
+  const modulesWithShortIdsByLinks = modulesWithShortIds.flatMap((module) => {
+    return linksByShortIds.get(module.shortId).map((link) => ({ link, module }));
+  });
+
+  const modulesWithSlugs = slugs.length > 0 ? await moduleMetadataRepository.findAllBySlugs({ slugs }) : [];
+  const modulesWithSlugsByLinks = modulesWithSlugs.flatMap((module) => {
+    return linksBySlugs.get(module.slug).map((link) => ({ link, module }));
+  });
+
+  return [...modulesWithShortIdsByLinks, ...modulesWithSlugsByLinks];
 };
 
 export default { getModuleByLink, getModulesByLinks };

@@ -100,66 +100,194 @@ describe('#getModuleByLink', function () {
 });
 
 describe('#getModulesByLinks', function () {
-  it('should return the modules by link, for links with a short id and links with a slug', async function () {
-    // given
-    const moduleWithShortId = Symbol('module with short id');
-    const moduleWithSlug = Symbol('module with slug');
-    const moduleMetadataRepository = { getByShortId: sinon.stub(), getBySlug: sinon.stub() };
-    moduleMetadataRepository.getByShortId.withArgs({ shortId: 'edfg5678' }).resolves(moduleWithShortId);
-    moduleMetadataRepository.getBySlug.withArgs({ slug: 'good-slug' }).resolves(moduleWithSlug);
+  it('should return the result of the repository for short ids and slugs', async function () {
+    //given
+    const expectedModule1 = { shortId: 'abcd1234' };
+    const expectedModule2 = { shortId: 'abcd4567' };
+    const expectedModule3 = { slug: 'good-slug-3' };
+    const expectedModulesByShortIds = [expectedModule1, expectedModule2];
+    const expectedModulesBySlugs = [expectedModule3];
 
-    // when
-    const moduleByLink = await getModulesByLinks(
-      ['/modules/edfg5678/any-slug', '/modules/good-slug'],
+    const moduleMetadataRepository = {
+      findAllByShortIds: sinon.stub(),
+      findAllBySlugs: sinon.stub(),
+    };
+
+    moduleMetadataRepository.findAllByShortIds
+      .withArgs({ shortIds: ['abcd1234', 'abcd4567'] })
+      .resolves(expectedModulesByShortIds);
+
+    moduleMetadataRepository.findAllBySlugs.withArgs({ slugs: ['good-slug-3'] }).resolves(expectedModulesBySlugs);
+
+    //when
+    const result = await getModulesByLinks({
+      links: ['/modules/abcd1234/good-slug', '/modules/abcd4567/good-slug-2', '/modules/good-slug-3'],
       moduleMetadataRepository,
-    );
+    });
 
-    // then
-    expect([...moduleByLink]).to.deep.equal([
-      ['/modules/edfg5678/any-slug', moduleWithShortId],
-      ['/modules/good-slug', moduleWithSlug],
+    //then
+    //expect(result).to.deep.equal([...expectedModulesByShortIds, ...expectedModulesBySlugs]);
+    expect(result).to.deep.equal([
+      { link: '/modules/abcd1234/good-slug', module: expectedModule1 },
+      { link: '/modules/abcd4567/good-slug-2', module: expectedModule2 },
+      { link: '/modules/good-slug-3', module: expectedModule3 },
     ]);
   });
 
-  it('should look each distinct link up once', async function () {
-    // given
-    const moduleMetadataRepository = { getByShortId: sinon.stub().resolves(Symbol('module')) };
+  it('should return the result of the repository when there are short ids in all links', async function () {
+    //given
+    const expectedModule1 = { shortId: 'abcd1234' };
+    const expectedModule2 = { shortId: 'abcd4567' };
+    const expectedModulesByShortIds = [expectedModule1, expectedModule2];
 
-    // when
-    await getModulesByLinks(
-      ['/modules/edfg5678/any-slug', '/modules/edfg5678/any-slug', '/modules/edfg5678/any-slug'],
+    const moduleMetadataRepository = {
+      findAllByShortIds: sinon.stub(),
+      findAllBySlugs: sinon.stub(),
+    };
+    moduleMetadataRepository.findAllByShortIds
+      .withArgs({ shortIds: ['abcd1234', 'abcd4567'] })
+      .resolves(expectedModulesByShortIds);
+
+    //when
+    const result = await getModulesByLinks({
+      links: ['/modules/abcd1234/good-slug', '/modules/abcd4567/good-slug-2'],
       moduleMetadataRepository,
-    );
+    });
 
-    // then
-    expect(moduleMetadataRepository.getByShortId).to.have.been.calledOnceWithExactly({ shortId: 'edfg5678' });
+    //then
+    expect(result).to.deep.equal([
+      { link: '/modules/abcd1234/good-slug', module: expectedModule1 },
+      { link: '/modules/abcd4567/good-slug-2', module: expectedModule2 },
+    ]);
+    expect(moduleMetadataRepository.findAllBySlugs).to.not.have.been.called;
   });
 
-  it('should leave out the links that match no module', async function () {
-    // given
-    const expectedModule = Symbol('module');
-    const moduleMetadataRepository = { getByShortId: sinon.stub(), getBySlug: sinon.stub() };
-    moduleMetadataRepository.getByShortId.withArgs({ shortId: 'edfg5678' }).resolves(expectedModule);
-    moduleMetadataRepository.getByShortId.withArgs({ shortId: 'abcd1234' }).rejects(new NotFoundError());
+  it('should return the result of the repository when there are not short ids in all links', async function () {
+    //given
+    const expectedModule1 = { slug: 'good-slug-1' };
+    const expectedModule2 = { slug: 'good-slug-2' };
+    const expectedModulesBySlugs = [expectedModule1, expectedModule2];
 
-    // when
-    const moduleByLink = await getModulesByLinks(
-      ['/modules/edfg5678/any-slug', '/modules/abcd1234/unknown', '/campagnes/not-a-module'],
+    const moduleMetadataRepository = {
+      findAllByShortIds: sinon.stub(),
+      findAllBySlugs: sinon.stub(),
+    };
+    moduleMetadataRepository.findAllBySlugs
+      .withArgs({ slugs: ['good-slug-1', 'good-slug-2'] })
+      .resolves(expectedModulesBySlugs);
+
+    //when
+    const result = await getModulesByLinks({
+      links: ['/modules/good-slug-1', '/modules/good-slug-2'],
       moduleMetadataRepository,
-    );
+    });
 
-    // then
-    expect([...moduleByLink]).to.deep.equal([['/modules/edfg5678/any-slug', expectedModule]]);
+    //then
+    expect(result).to.deep.equal([
+      { link: '/modules/good-slug-1', module: expectedModule1 },
+      { link: '/modules/good-slug-2', module: expectedModule2 },
+    ]);
+    expect(moduleMetadataRepository.findAllByShortIds).to.not.have.been.called;
   });
 
-  it('should return an empty map when there is no link', async function () {
-    // given
-    const moduleMetadataRepository = { getByShortId: sinon.stub() };
+  it('should ignore links that do not match any module pattern', async function () {
+    //given
+    const expectedModule = { slug: 'good-slug' };
+    const moduleMetadataRepository = {
+      findAllByShortIds: sinon.stub(),
+      findAllBySlugs: sinon.stub(),
+    };
+    moduleMetadataRepository.findAllBySlugs.withArgs({ slugs: ['good-slug'] }).resolves([expectedModule]);
 
-    // when
-    const moduleByLink = await getModulesByLinks([], moduleMetadataRepository);
+    //when
+    const result = await getModulesByLinks({
+      links: ['bidule', '/modules/good-slug'],
+      moduleMetadataRepository,
+    });
 
-    // then
-    expect(moduleByLink.size).to.equal(0);
+    //then
+    expect(moduleMetadataRepository.findAllBySlugs).to.have.been.calledOnceWithExactly({ slugs: ['good-slug'] });
+    expect(moduleMetadataRepository.findAllByShortIds).to.not.have.been.called;
+    expect(result).to.deep.equal([{ link: '/modules/good-slug', module: expectedModule }]);
+  });
+
+  it('should return only the modules found by the repository', async function () {
+    //given
+    const expectedModule1 = { shortId: 'abcd1234' };
+    const expectedModule2 = { slug: 'good-slug-3' };
+    const moduleMetadataRepository = {
+      findAllByShortIds: sinon.stub(),
+      findAllBySlugs: sinon.stub(),
+    };
+    moduleMetadataRepository.findAllByShortIds
+      .withArgs({ shortIds: ['abcd1234', 'zzzz9999'] })
+      .resolves([expectedModule1]);
+    moduleMetadataRepository.findAllBySlugs
+      .withArgs({ slugs: ['good-slug-3', 'unknown-slug'] })
+      .resolves([expectedModule2]);
+
+    //when
+    const result = await getModulesByLinks({
+      links: [
+        '/modules/abcd1234/good-slug',
+        '/modules/zzzz9999/unknown',
+        '/modules/good-slug-3',
+        '/modules/unknown-slug',
+      ],
+      moduleMetadataRepository,
+    });
+
+    //then
+    expect(result).to.deep.equal([
+      { link: '/modules/abcd1234/good-slug', module: expectedModule1 },
+      { link: '/modules/good-slug-3', module: expectedModule2 },
+    ]);
+  });
+
+  it('should not call the repository and return an empty list when there are no links', async function () {
+    //given
+    const moduleMetadataRepository = {
+      findAllByShortIds: sinon.stub(),
+      findAllBySlugs: sinon.stub(),
+    };
+
+    //when
+    const result = await getModulesByLinks({ links: [], moduleMetadataRepository });
+
+    //then
+    expect(moduleMetadataRepository.findAllByShortIds).to.not.have.been.called;
+    expect(moduleMetadataRepository.findAllBySlugs).to.not.have.been.called;
+    expect(result).to.deep.equal([]);
+  });
+
+  it('should return the module for each link when different links point to the same module', async function () {
+    //given
+    const expectedModule1 = { shortId: 'abcd1234' };
+    const expectedModule2 = { slug: 'good-slug' };
+    const moduleMetadataRepository = {
+      findAllByShortIds: sinon.stub(),
+      findAllBySlugs: sinon.stub(),
+    };
+    moduleMetadataRepository.findAllByShortIds.resolves([expectedModule1]);
+    moduleMetadataRepository.findAllBySlugs.resolves([expectedModule2]);
+
+    //when
+    const result = await getModulesByLinks({
+      links: [
+        '/modules/abcd1234/old-slug',
+        '/modules/abcd1234/new-slug',
+        'https://app.pix.fr/modules/good-slug',
+        '/modules/good-slug',
+      ],
+      moduleMetadataRepository,
+    });
+
+    //then
+    expect(result).to.deep.equal([
+      { link: '/modules/abcd1234/old-slug', module: expectedModule1 },
+      { link: '/modules/abcd1234/new-slug', module: expectedModule1 },
+      { link: 'https://app.pix.fr/modules/good-slug', module: expectedModule2 },
+      { link: '/modules/good-slug', module: expectedModule2 },
+    ]);
   });
 });
