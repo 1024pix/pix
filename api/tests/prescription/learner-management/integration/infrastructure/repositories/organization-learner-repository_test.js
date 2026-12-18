@@ -1,7 +1,6 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { OrganizationLearnerCertificabilityNotUpdatedError } from '../../../../../../src/prescription/learner-management/domain/errors.js';
 import { CommonOrganizationLearner } from '../../../../../../src/prescription/learner-management/domain/models/CommonOrganizationLearner.js';
 import { OrganizationLearner } from '../../../../../../src/prescription/learner-management/domain/models/OrganizationLearner.js';
 import { OrganizationLearnerForAdmin } from '../../../../../../src/prescription/learner-management/domain/read-models/OrganizationLearnerForAdmin.js';
@@ -15,6 +14,7 @@ import {
   findByOrganizationId,
   findOrganizationLearnerIdsBeforeImportFeatureFromOrganizationId,
   findOrganizationLearnersByOrganizationIdAndLearnerIds,
+  findReconciledByIds,
   getLearnerInfo,
   getLearnersGroupedByOrganizations,
   getOrganizationLearnerForAdmin,
@@ -22,7 +22,7 @@ import {
   reconcileUserToOrganizationLearner,
   saveCommonOrganizationLearners,
   update,
-  updateCertificability,
+  updateCertificabilityInBatch,
   updateInBatchByIds,
 } from '../../../../../../src/prescription/learner-management/infrastructure/repositories/organization-learner-repository.js';
 import * as organizationLearnerRepository from '../../../../../../src/prescription/organization-learner/infrastructure/repositories/organization-learner-repository.js';
@@ -1734,40 +1734,78 @@ describe('Integration | Repository | Organization Learner Management | Organizat
     });
   });
 
-  describe('#updateCertificability', function () {
-    it('should update isCertifiable and certifiableAt', async function () {
+  describe('#updateCertificabilityInBatch', function () {
+    it('should update the certificability of each learner', async function () {
       // given
-      const organizationLearner = new OrganizationLearner(
-        databaseBuilder.factory.buildOrganizationLearner({ isCertifiable: null, certifiableAt: null }),
+      const certifiableAt = new Date('2023-01-01T23:30:00Z');
+      const updatedAt = new Date('2022-01-01');
+      const [learner, otherLearner, untouchedLearner] = [1, 2, 3].map(() =>
+        databaseBuilder.factory.buildOrganizationLearner({ isCertifiable: null, certifiableAt: null, updatedAt }),
       );
       await databaseBuilder.commit();
 
       // when
-      organizationLearner.isCertifiable = true;
-      organizationLearner.certifiableAt = new Date('2023-01-01');
-      await updateCertificability(organizationLearner);
+      await updateCertificabilityInBatch([
+        new OrganizationLearner({ ...learner, isCertifiable: true, certifiableAt }),
+        new OrganizationLearner({ ...otherLearner, isCertifiable: false, certifiableAt }),
+      ]);
 
       // then
-      const { isCertifiable, certifiableAt } = await knex('organization-learners')
-        .where({ id: organizationLearner.id })
-        .first();
-      expect(isCertifiable).to.be.true;
-      expect(new Date(certifiableAt)).to.deep.equal(organizationLearner.certifiableAt);
+      const learners = await knex('organization-learners')
+        .select('id', 'isCertifiable', 'certifiableAt')
+        .whereIn('id', [learner.id, otherLearner.id, untouchedLearner.id])
+        .orderBy('id');
+      expect(learners).to.deep.equal([
+        { id: learner.id, isCertifiable: true, certifiableAt: '2023-01-01' },
+        { id: otherLearner.id, isCertifiable: false, certifiableAt: '2023-01-01' },
+        { id: untouchedLearner.id, isCertifiable: null, certifiableAt: null },
+      ]);
+      const updatedLearner = await knex('organization-learners').where({ id: learner.id }).first();
+      expect(updatedLearner.updatedAt).to.be.above(updatedAt);
     });
 
-    it('should throw an error if it does not update anything', async function () {
+    it('should not update a learner whose user has changed or has been dissociated', async function () {
       // given
-      const notExistingOrganizationLearner = new OrganizationLearner({ id: 1 });
+      const reassociatedLearner = databaseBuilder.factory.buildOrganizationLearner({ isCertifiable: null });
+      const dissociatedLearner = databaseBuilder.factory.buildOrganizationLearner({ isCertifiable: null });
+      const otherUserId = databaseBuilder.factory.buildUser().id;
+      await databaseBuilder.commit();
+      await knex('organization-learners').where({ id: reassociatedLearner.id }).update({ userId: otherUserId });
+      await knex('organization-learners').where({ id: dissociatedLearner.id }).update({ userId: null });
+
+      // when
+      await updateCertificabilityInBatch(
+        [reassociatedLearner, dissociatedLearner].map(
+          (learner) => new OrganizationLearner({ ...learner, isCertifiable: true, certifiableAt: new Date() }),
+        ),
+      );
+
+      // then
+      const isCertifiableValues = await knex('organization-learners')
+        .whereIn('id', [reassociatedLearner.id, dissociatedLearner.id])
+        .pluck('isCertifiable');
+      expect(isCertifiableValues).to.deep.equal([null, null]);
+    });
+  });
+
+  describe('#findReconciledByIds', function () {
+    it('should return only active learners linked to a user', async function () {
+      // given
+      const learner = databaseBuilder.factory.buildOrganizationLearner();
+      const notReconciledLearner = databaseBuilder.factory.buildOrganizationLearner({ userId: null });
+      const deletedBy = databaseBuilder.factory.buildUser().id;
+      const deletedLearner = databaseBuilder.factory.buildOrganizationLearner({ deletedAt: new Date(), deletedBy });
+      databaseBuilder.factory.buildOrganizationLearner();
       await databaseBuilder.commit();
 
       // when
-      notExistingOrganizationLearner.isCertifiable = true;
-      notExistingOrganizationLearner.certifiableAt = new Date('2023-01-01');
-
-      const error = await catchErr(updateCertificability)(notExistingOrganizationLearner);
+      const learners = await findReconciledByIds([learner.id, notReconciledLearner.id, deletedLearner.id]);
 
       // then
-      expect(error).to.be.instanceof(OrganizationLearnerCertificabilityNotUpdatedError);
+      expect(learners).to.have.lengthOf(1);
+      expect(learners[0]).to.be.instanceOf(OrganizationLearner);
+      expect(learners[0].id).to.equal(learner.id);
+      expect(learners[0].userId).to.equal(learner.userId);
     });
   });
 

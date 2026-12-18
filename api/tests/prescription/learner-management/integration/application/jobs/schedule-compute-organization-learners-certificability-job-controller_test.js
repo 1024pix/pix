@@ -7,7 +7,6 @@ import { computeCertificabilityJobRepository } from '../../../../../../src/presc
 import * as organizationLearnerRepository from '../../../../../../src/prescription/organization-learner/infrastructure/repositories/organization-learner-repository.js';
 import { ORGANIZATION_FEATURE } from '../../../../../../src/shared/constants.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
-import { useFeatureToggle } from '../../../../../tooling/test-utils/use-feature-toggle.js';
 
 describe('Integration | Infrastructure | Jobs | scheduleComputeOrganizationLearnersCertificabilityJobController', function () {
   context('#handle', function () {
@@ -50,95 +49,61 @@ describe('Integration | Infrastructure | Jobs | scheduleComputeOrganizationLearn
       };
     });
 
-    context('when batch mode is disabled', function () {
-      it('should schedule multiple ComputeCertificabilityJob', async function () {
-        // given
-        await useFeatureToggle('scheduleCertificabilityBatchMode', false);
-        const scheduleComputeOrganizationLearnersCertificabilityJobHandler =
-          new ScheduleComputeOrganizationLearnersCertificabilityJobController();
+    it('should schedule one job with an array of organizationLearnerIds as input', async function () {
+      // given
+      const scheduleComputeOrganizationLearnersCertificabilityJobHandler =
+        new ScheduleComputeOrganizationLearnersCertificabilityJobController();
 
-        // when
-        await scheduleComputeOrganizationLearnersCertificabilityJobHandler.handle({
-          dependencies: {
-            logger,
-            organizationLearnerRepository,
-            computeCertificabilityJobRepository,
-            config: {
-              features: {
-                scheduleComputeOrganizationLearnersCertificability: {
-                  chunkSize: 2,
-                  cron: '0 * * * *',
-                },
+      // when
+      await scheduleComputeOrganizationLearnersCertificabilityJobHandler.handle({
+        dependencies: {
+          logger,
+          organizationLearnerRepository,
+          computeCertificabilityJobRepository,
+          config: {
+            features: {
+              scheduleComputeOrganizationLearnersCertificability: {
+                chunkSize: 2,
+                cron: '0 * * * *',
               },
             },
           },
-        });
+        },
+      });
 
-        // then
-        await expect('ComputeCertificabilityJob').to.have.been.performed.withJobPayloads([
-          { organizationLearnerIds: [organizationLearnerIds[0]] },
-          { organizationLearnerIds: [organizationLearnerIds[1]] },
-        ]);
+      // then
+      await expect('ComputeCertificabilityJob').to.have.been.performed.withJobPayload({
+        organizationLearnerIds,
       });
     });
 
-    context('when batch mode is enabled', function () {
-      it('should schedule one job with an array of organizationIds as input', async function () {
-        // given
-        const scheduleComputeOrganizationLearnersCertificabilityJobHandler =
-          new ScheduleComputeOrganizationLearnersCertificabilityJobController();
+    it('should split learners in several jobs according to chunk size', async function () {
+      // given
+      const scheduleComputeOrganizationLearnersCertificabilityJobHandler =
+        new ScheduleComputeOrganizationLearnersCertificabilityJobController();
 
-        // when
-        await scheduleComputeOrganizationLearnersCertificabilityJobHandler.handle({
-          dependencies: {
-            logger,
-            organizationLearnerRepository,
-            computeCertificabilityJobRepository,
-            config: {
-              features: {
-                scheduleComputeOrganizationLearnersCertificability: {
-                  chunkSize: 2,
-                  cron: '0 * * * *',
-                },
+      // when
+      await scheduleComputeOrganizationLearnersCertificabilityJobHandler.handle({
+        dependencies: {
+          logger,
+          organizationLearnerRepository,
+          computeCertificabilityJobRepository,
+          config: {
+            features: {
+              scheduleComputeOrganizationLearnersCertificability: {
+                chunkSize: 1,
+                cron: '0 * * * *',
               },
             },
           },
-        });
-
-        // then
-        await expect('ComputeCertificabilityJob').to.have.been.performed.withJobPayload({
-          organizationLearnerIds,
-        });
+        },
       });
 
-      it('should paginate according chunk size', async function () {
-        // given
-        const scheduleComputeOrganizationLearnersCertificabilityJobHandler =
-          new ScheduleComputeOrganizationLearnersCertificabilityJobController();
-
-        // when
-        await scheduleComputeOrganizationLearnersCertificabilityJobHandler.handle({
-          dependencies: {
-            logger,
-            organizationLearnerRepository,
-            computeCertificabilityJobRepository,
-            config: {
-              features: {
-                scheduleComputeOrganizationLearnersCertificability: {
-                  chunkSize: 1,
-                  cron: '0 * * * *',
-                },
-              },
-            },
-          },
-        });
-
-        // then
-        await expect('ComputeCertificabilityJob').to.have.been.performed.withJobPayloads([
-          { organizationLearnerIds: [organizationLearnerIds[0]] },
-          { organizationLearnerIds: [organizationLearnerIds[1]] },
-        ]);
-      });
+      // then
+      await expect('ComputeCertificabilityJob').to.have.been.performed.withJobPayloads([
+        { organizationLearnerIds: [organizationLearnerIds[0]] },
+        { organizationLearnerIds: [organizationLearnerIds[1]] },
+      ]);
     });
   });
 });

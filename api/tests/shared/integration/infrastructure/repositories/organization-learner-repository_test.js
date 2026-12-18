@@ -709,96 +709,6 @@ describe('Integration | Infrastructure | Repository | organization-learner-repos
     });
   });
 
-  describe('#countByOrganizationsWhichNeedToComputeCertificability', function () {
-    let featureId;
-    let fromUserActivityDate;
-    let toUserActivityDate;
-
-    beforeEach(function () {
-      fromUserActivityDate = dayjs('2023-07-02').hour(21).minute(0).second(0).millisecond(0).toDate();
-      toUserActivityDate = dayjs('2023-07-03').hour(21).minute(0).second(0).millisecond(0).toDate();
-      featureId = databaseBuilder.factory.buildFeature(
-        ORGANIZATION_FEATURE.COMPUTE_ORGANIZATION_LEARNER_CERTIFICABILITY,
-      ).id;
-    });
-
-    it('should return count of organization learners with lastLoggedAt in the past 24hours', async function () {
-      // given
-      const userNotComputed = databaseBuilder.factory.buildUser().id;
-      databaseBuilder.factory.buildUserLogin({
-        userId: userNotComputed,
-        lastLoggedAt: dayjs('2023-07-03').hour(21).minute(0).second(0).millisecond(0),
-      });
-
-      const anotherUserNotComputed = databaseBuilder.factory.buildUser().id;
-      databaseBuilder.factory.buildUserLogin({
-        userId: anotherUserNotComputed,
-        lastLoggedAt: dayjs('2023-07-02').hour(21).minute(0).second(0).millisecond(0),
-      });
-
-      const userComputed = databaseBuilder.factory.buildUser().id;
-      databaseBuilder.factory.buildUserLogin({
-        userId: userComputed,
-        lastLoggedAt: dayjs('2023-07-02').hour(20).minute(59).second(0).millisecond(0),
-      });
-
-      const { organizationId } = databaseBuilder.factory.buildOrganizationLearner({ userId: userNotComputed });
-      databaseBuilder.factory.buildOrganizationLearner({ userId: userComputed, organizationId });
-      databaseBuilder.factory.buildOrganizationLearner({ userId: anotherUserNotComputed, organizationId });
-
-      databaseBuilder.factory.buildOrganizationFeature({ featureId, organizationId });
-      await databaseBuilder.commit();
-
-      // when
-      const result = await DomainTransaction.execute(async () => {
-        return organizationLearnerRepository.countByOrganizationsWhichNeedToComputeCertificability({
-          fromUserActivityDate,
-          toUserActivityDate,
-        });
-      });
-
-      // then
-      expect(result).to.equal(1);
-    });
-
-    it('should not count organization learners not reconciliated', async function () {
-      // given
-      const { organizationId } = databaseBuilder.factory.buildOrganizationLearner({ userId: null });
-
-      databaseBuilder.factory.buildOrganizationFeature({ featureId, organizationId });
-      await databaseBuilder.commit();
-
-      // when
-      const result = await DomainTransaction.execute(async () => {
-        return organizationLearnerRepository.countByOrganizationsWhichNeedToComputeCertificability({
-          fromUserActivityDate,
-        });
-      });
-
-      // then
-      expect(result).to.equal(0);
-    });
-
-    it('should not count a disabled organization learner', async function () {
-      // given
-      const { organizationId, userId } = databaseBuilder.factory.buildOrganizationLearner({ isDisabled: true });
-      databaseBuilder.factory.buildUserLogin({ userId, lastLoggedAt: new Date() });
-
-      databaseBuilder.factory.buildOrganizationFeature({ featureId, organizationId });
-      await databaseBuilder.commit();
-
-      // when
-      const result = await DomainTransaction.execute(async () => {
-        return organizationLearnerRepository.countByOrganizationsWhichNeedToComputeCertificability({
-          fromUserActivityDate,
-        });
-      });
-
-      // then
-      expect(result).to.equal(0);
-    });
-  });
-
   describe('#findByOrganizationsWhichNeedToComputeCertificability', function () {
     let featureId;
     let fromUserActivityDate;
@@ -955,58 +865,11 @@ describe('Integration | Infrastructure | Repository | organization-learner-repos
         return organizationLearnerRepository.findByOrganizationsWhichNeedToComputeCertificability({
           fromUserActivityDate,
           toUserActivityDate,
-          limit: 3,
         });
       });
 
       // then
       expect(result).to.be.deep.equal([3, 12, 567]);
-    });
-
-    it('should limit ids returned', async function () {
-      // given
-      const { organizationId, userId } = databaseBuilder.factory.buildOrganizationLearner();
-      databaseBuilder.factory.buildUserLogin({ userId, lastLoggedAt: new Date('2023-07-03T19:00:00Z') });
-      const { userId: otherUserId } = databaseBuilder.factory.buildOrganizationLearner({ organizationId });
-      databaseBuilder.factory.buildUserLogin({ userId: otherUserId, lastLoggedAt: new Date('2023-07-03T19:00:00Z') });
-      databaseBuilder.factory.buildOrganizationFeature({ featureId, organizationId });
-      await databaseBuilder.commit();
-
-      // when
-      const result = await DomainTransaction.execute(async () => {
-        return organizationLearnerRepository.findByOrganizationsWhichNeedToComputeCertificability({
-          fromUserActivityDate,
-          toUserActivityDate,
-          limit: 1,
-        });
-      });
-
-      // then
-      expect(result.length).to.be.equal(1);
-    });
-
-    it('should return ids from offset', async function () {
-      // given
-      const { organizationId, userId } = databaseBuilder.factory.buildOrganizationLearner();
-      databaseBuilder.factory.buildUserLogin({ userId, lastLoggedAt: new Date('2023-07-03T19:00:00Z') });
-      const { userId: otherUserId } = databaseBuilder.factory.buildOrganizationLearner({
-        organizationId,
-      });
-      databaseBuilder.factory.buildUserLogin({ userId: otherUserId, lastLoggedAt: new Date('2023-07-03T19:00:00Z') });
-      databaseBuilder.factory.buildOrganizationFeature({ featureId, organizationId });
-      await databaseBuilder.commit();
-
-      // when
-      const result = await DomainTransaction.execute(async () => {
-        return organizationLearnerRepository.findByOrganizationsWhichNeedToComputeCertificability({
-          fromUserActivityDate,
-          toUserActivityDate,
-          offset: 1,
-        });
-      });
-
-      // then
-      expect(result.length).to.be.equal(1);
     });
   });
 

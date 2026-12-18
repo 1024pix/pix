@@ -160,11 +160,10 @@ export default {
     devDefaultValues: { test: true, reviewApp: true, development: true },
     tags: ['team-certification', 'backend', 'pix-api'],
   },
-  scheduleCertificabilityBatchMode: {
-    type: 'boolean',
-    description: 'Schedule certificability compute job in batch',
-    defaultValue: true,
-    devDefaultValues: { test: true, reviewApp: true },
+  computeCertificabilityBatchSize: {
+    type: 'number',
+    description: 'Number of learners whose certificability is computed at once by ComputeCertificabilityJob',
+    defaultValue: 100,
     tags: ['team-prescription', 'backend', 'pix-api'],
   },
   isCandidateEditionEnabled: {

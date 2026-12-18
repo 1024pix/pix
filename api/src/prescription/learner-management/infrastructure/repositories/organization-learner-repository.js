@@ -7,7 +7,6 @@ import {
   UserCouldNotBeReconciledError,
 } from '../../../../shared/domain/errors.js';
 import { batchUpdate } from '../../../../shared/infrastructure/utils/knex-utils.js';
-import { OrganizationLearnerCertificabilityNotUpdatedError } from '../../domain/errors.js';
 import { CommonOrganizationLearner } from '../../domain/models/CommonOrganizationLearner.js';
 import { OrganizationLearner } from '../../domain/models/OrganizationLearner.js';
 import { OrganizationLearnerForAdmin } from '../../domain/read-models/OrganizationLearnerForAdmin.js';
@@ -231,18 +230,46 @@ const reconcileUserToOrganizationLearner = async function ({ userId, organizatio
   }
 };
 
-async function updateCertificability(organizationLearner) {
-  const knexConn = DomainTransaction.getConnection();
-  const result = await knexConn('organization-learners').where({ id: organizationLearner.id }).update({
-    isCertifiable: organizationLearner.isCertifiable,
-    certifiableAt: organizationLearner.certifiableAt,
-    updatedAt: knexConn.fn.now(),
+/**
+ * Updates the certificability of several learners in one query.
+ *
+ * A learner whose user changed since it was read is left untouched: its
+ * certificability was computed from the profile of another user.
+ *
+ * `certifiableAt` is a date column: given as an ISO string, it keeps the UTC
+ * day, whatever the time zone of the process.
+ *
+ * @param {OrganizationLearner[]} organizationLearners
+ * @returns {Promise<void>}
+ */
+async function updateCertificabilityInBatch(organizationLearners) {
+  await batchUpdate({
+    tableName: 'organization-learners',
+    primaryKeyName: 'id',
+    guardColumnNames: ['userId'],
+    rows: organizationLearners.map(({ id, userId, isCertifiable, certifiableAt }) => ({
+      id,
+      userId,
+      isCertifiable,
+      certifiableAt: certifiableAt.toISOString(),
+    })),
   });
-  if (result === 0) {
-    throw new OrganizationLearnerCertificabilityNotUpdatedError(
-      `Could not update certificability for OrganizationLearner with ID ${organizationLearner.id}.`,
-    );
-  }
+}
+
+/**
+ * Finds the active learners linked to a user among the given ids. The others are left out.
+ *
+ * @param {number[]} organizationLearnerIds
+ * @returns {Promise<OrganizationLearner[]>}
+ */
+async function findReconciledByIds(organizationLearnerIds) {
+  const knexConn = DomainTransaction.getConnection();
+  const organizationLearners = await knexConn('view-active-organization-learners')
+    .whereIn('id', organizationLearnerIds)
+    .whereNotNull('userId')
+    .orderBy('id');
+
+  return organizationLearners.map(_toDomain);
 }
 
 async function getLearnerInfo(organizationLearnerId) {
@@ -312,6 +339,7 @@ export {
   findByUserId,
   findOrganizationLearnerIdsBeforeImportFeatureFromOrganizationId,
   findOrganizationLearnersByOrganizationIdAndLearnerIds,
+  findReconciledByIds,
   getLearnerInfo,
   getLearnersGroupedByOrganizations,
   getOrganizationLearnerForAdmin,
@@ -319,6 +347,6 @@ export {
   reconcileUserToOrganizationLearner,
   saveCommonOrganizationLearners,
   update,
-  updateCertificability,
+  updateCertificabilityInBatch,
   updateInBatchByIds,
 };

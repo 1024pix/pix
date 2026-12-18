@@ -73,7 +73,7 @@ const dependencies = {
 };
 
 import { anonymizeUser } from './anonymize-user.js';
-import { computeOrganizationLearnerCertificability } from './compute-organization-learner-certificability.js';
+import { computeOrganizationLearnersCertificability } from './compute-organization-learners-certificability.js';
 import { deleteLearnersFromVariousOrganizations } from './delete-learners-from-various-organizations.js';
 import { deleteOrganizationLearners } from './delete-organization-learners.js';
 import { dissociateUserFromOrganizationLearner } from './dissociate-user-from-organization-learner.js';
@@ -111,7 +111,7 @@ const usecasesWithoutInjectedDependencies = {
   validateOrganizationLearnersFile: validateGenericFile,
   importLearnersFromSiecleFile,
   anonymizeUser,
-  computeOrganizationLearnerCertificability,
+  computeOrganizationLearnersCertificability,
   deleteLearnersFromVariousOrganizations,
   deleteOrganizationLearners,
   dissociateUserFromOrganizationLearner,

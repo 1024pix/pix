@@ -313,6 +313,33 @@ describe('Shared | Integration | Domain | Services | Placement Profile Service',
       });
     });
 
+    it('should ignore knowledge elements created after the limit date', async function () {
+      // given
+      const limitDate = new Date('2021-01-01');
+      databaseBuilder.factory.buildKnowledgeElement({
+        competenceId: 'competenceRecordIdTwo',
+        skillId: 'recRemplir2',
+        earnedPix: 8,
+        userId,
+        createdAt: new Date('2020-01-01'),
+      });
+      databaseBuilder.factory.buildKnowledgeElement({
+        competenceId: 'competenceRecordIdTwo',
+        skillId: 'recRemplir4',
+        earnedPix: 8,
+        userId,
+        createdAt: new Date('2022-01-01'),
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const placementProfile = await placementProfileService.getPlacementProfile({ userId, limitDate });
+
+      // then
+      expect(placementProfile.profileDate).to.deep.equal(limitDate);
+      expect(placementProfile.getPixScore()).to.equal(8);
+    });
+
     describe('Skills not found in learningContent', function () {
       it('should skip not found skills', async function () {
         // given
@@ -366,6 +393,80 @@ describe('Shared | Integration | Domain | Services | Placement Profile Service',
           skills: [],
         });
       });
+    });
+  });
+
+  describe('#getPlacementProfiles', function () {
+    it('should placement profiles for users', async function () {
+      // given
+      const otherUserId = databaseBuilder.factory.buildUser().id;
+      const notAssessedUserId = databaseBuilder.factory.buildUser().id;
+      databaseBuilder.factory.buildKnowledgeElement({
+        competenceId: 'competenceRecordIdTwo',
+        skillId: 'recRemplir2',
+        earnedPix: 23,
+        userId,
+      });
+      databaseBuilder.factory.buildKnowledgeElement({
+        competenceId: 'competenceRecordIdOne',
+        skillId: 'recCitation4',
+        earnedPix: 9,
+        userId: otherUserId,
+      });
+      await databaseBuilder.commit();
+      const userIds = [userId, otherUserId, notAssessedUserId];
+
+      // when
+      const placementProfiles = await placementProfileService.getPlacementProfiles({ userIds });
+
+      // then
+      expect([...placementProfiles.keys()]).to.deep.equal(userIds);
+      expect(placementProfiles.get(userId).getPixScore()).to.equal(23);
+      expect(placementProfiles.get(otherUserId).getPixScore()).to.equal(9);
+      expect(placementProfiles.get(notAssessedUserId).getPixScore()).to.equal(0);
+    });
+
+    it('should ignore knowledge elements that have been reset', async function () {
+      // given
+      const knowledgeElement = { competenceId: 'competenceRecordIdTwo', skillId: 'recRemplir2', userId };
+      databaseBuilder.factory.buildKnowledgeElement({
+        ...knowledgeElement,
+        earnedPix: 23,
+        createdAt: new Date('2020-01-01'),
+      });
+      databaseBuilder.factory.buildKnowledgeElement({
+        ...knowledgeElement,
+        earnedPix: 0,
+        status: KnowledgeElement.StatusType.RESET,
+        createdAt: new Date('2020-01-02'),
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const placementProfiles = await placementProfileService.getPlacementProfiles({ userIds: [userId] });
+
+      // then
+      expect(placementProfiles.get(userId).getPixScore()).to.equal(0);
+    });
+
+    it('should date the profiles from the computation', async function () {
+      // given
+      const before = new Date();
+
+      // when
+      const placementProfiles = await placementProfileService.getPlacementProfiles({ userIds: [userId] });
+
+      // then
+      const { profileDate } = placementProfiles.get(userId);
+      expect(profileDate).to.be.within(before, new Date());
+    });
+
+    it('should return an empty map when there is no user', async function () {
+      // when
+      const placementProfiles = await placementProfileService.getPlacementProfiles({ userIds: [] });
+
+      // then
+      expect(placementProfiles.size).to.equal(0);
     });
   });
 

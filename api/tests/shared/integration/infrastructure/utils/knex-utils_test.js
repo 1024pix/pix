@@ -431,6 +431,35 @@ describe('Integration | Infrastructure | Utils | Knex utils', function () {
       await knex.raw(`DROP TYPE IF EXISTS batch_status CASCADE`);
     });
 
+    it('should only update rows whose guard columns still hold the given values', async function () {
+      // given
+      await knex('batch_update_test').insert([
+        { id: 1, integer_type: 10, text_type: 'old' },
+        { id: 2, integer_type: 20, text_type: 'old' },
+        { id: 3, integer_type: null, text_type: 'old' },
+      ]);
+
+      // when
+      await batchUpdate({
+        tableName: 'batch_update_test',
+        primaryKeyName: 'id',
+        guardColumnNames: ['integer_type'],
+        rows: [
+          { id: 1, integer_type: 10, text_type: 'new' },
+          { id: 2, integer_type: 99, text_type: 'new' },
+          { id: 3, integer_type: 30, text_type: 'new' },
+        ],
+      });
+
+      // then
+      const rows = await knex('batch_update_test').select('id', 'integer_type', 'text_type').orderBy('id');
+      expect(rows).to.deep.equal([
+        { id: 1, integer_type: 10, text_type: 'new' },
+        { id: 2, integer_type: 20, text_type: 'old' },
+        { id: 3, integer_type: null, text_type: 'old' },
+      ]);
+    });
+
     it('can update correctly for all types', async function () {
       // given
       const insertRows = [

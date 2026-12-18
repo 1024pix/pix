@@ -372,6 +372,33 @@ describe('Integration | Repository | knowledgeElementRepository', function () {
         user2knowledgeElement2,
       ]);
     });
+
+    it('should only return knowledge elements created before the limit date', async function () {
+      // given
+      const limitDate = new Date('2020-01-02');
+      const olderKnowledgeElement = databaseBuilder.factory.buildKnowledgeElement({
+        userId: userId1,
+        createdAt: new Date('2020-01-01'),
+        skillId: 'rec1',
+      });
+      databaseBuilder.factory.buildKnowledgeElement({ userId: userId1, createdAt: limitDate, skillId: 'rec1' });
+      databaseBuilder.factory.buildKnowledgeElement({
+        userId: userId2,
+        createdAt: new Date('2020-01-03'),
+        skillId: 'rec2',
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const [user1Result, user2Result] = await repositories.knowledgeElementRepository.findUniqByUserIds({
+        userIds: [userId1, userId2],
+        limitDate,
+      });
+
+      // then
+      expect(user1Result.knowledgeElements).to.deep.equal([olderKnowledgeElement]);
+      expect(user2Result.knowledgeElements).to.deep.equal([]);
+    });
   });
 
   describe('#findUniqByUserIdsAndSkillIds', function () {

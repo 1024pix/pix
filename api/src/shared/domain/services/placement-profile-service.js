@@ -6,15 +6,53 @@ import * as competenceRepository from '../../infrastructure/repositories/compete
 import * as knowledgeElementRepository from '../../infrastructure/repositories/knowledge-element-repository.js';
 import * as skillRepository from '../../infrastructure/repositories/skill-repository.js';
 
+/**
+ * Gives the current placement profile of one user
+ *
+ * @param {Object} params
+ * @param {number[]} params.userId
+ * @param {Date} params.limitDate
+ * @param {boolean} [params.allowExcessPixAndLevels]
+ * @param {string} [params.locale]
+ * @returns {Promise<PlacementProfile>} placement profiles of the user
+ * @returns
+ */
 async function getPlacementProfile({ userId, limitDate, allowExcessPixAndLevels = true, locale }) {
-  const pixCompetences = await competenceRepository.listPixCompetencesOnly({ locale });
+  const placements = await getPlacementProfiles({ userIds: [userId], limitDate, allowExcessPixAndLevels, locale });
+  return placements.get(userId);
+}
 
-  return _generatePlacementProfile({
-    userId,
-    profileDate: limitDate,
-    competences: pixCompetences,
-    allowExcessPixAndLevels,
-  });
+/**
+ * Gives the current placement profile of each given user
+ *
+ * @param {Object} params
+ * @param {number[]} params.userIds
+ * @param {Date} [params.limitDate]
+ * @param {boolean} [params.allowExcessPixAndLevels]
+ * @param {string} [params.locale]
+ * @returns {Promise<Map<number, PlacementProfile>>} placement profiles by user id
+ */
+async function getPlacementProfiles({ userIds, limitDate = new Date(), allowExcessPixAndLevels = true, locale }) {
+  const competences = await competenceRepository.listPixCompetencesOnly({ locale });
+  const skills = await skillRepository.list();
+
+  const knowledgeElementsByUser = await knowledgeElementRepository.findUniqByUserIds({ userIds, limitDate });
+
+  return new Map(
+    knowledgeElementsByUser.map(({ userId, knowledgeElements }) => [
+      userId,
+      new PlacementProfile({
+        userId,
+        profileDate: limitDate,
+        userCompetences: _createUserCompetencesV2({
+          knowledgeElementsByCompetence: Object.groupBy(knowledgeElements, ({ competenceId }) => competenceId),
+          competences,
+          allowExcessPixAndLevels,
+          skills,
+        }),
+      }),
+    ]),
+  );
 }
 
 function _createUserCompetencesV2({
@@ -47,28 +85,6 @@ function _createUserCompetencesV2({
       pixScore: pixScoreForCompetence,
       skills: directlyValidatedCompetenceSkills,
     });
-  });
-}
-
-async function _generatePlacementProfile({ userId, profileDate, competences, allowExcessPixAndLevels }) {
-  const knowledgeElementsByCompetence = await knowledgeElementRepository.findUniqByUserIdGroupedByCompetenceId({
-    userId,
-    limitDate: profileDate,
-  });
-
-  const skills = await skillRepository.list();
-
-  const userCompetences = _createUserCompetencesV2({
-    knowledgeElementsByCompetence,
-    competences,
-    allowExcessPixAndLevels,
-    skills,
-  });
-
-  return new PlacementProfile({
-    userId,
-    profileDate,
-    userCompetences,
   });
 }
 
@@ -118,4 +134,4 @@ function _matchingDirectlyValidatedSkillsForCompetence(knowledgeElementsForCompe
   return competenceSkills.filter(Boolean);
 }
 
-export { getPlacementProfile, getPlacementProfilesWithSnapshotting };
+export { getPlacementProfile, getPlacementProfiles, getPlacementProfilesWithSnapshotting };

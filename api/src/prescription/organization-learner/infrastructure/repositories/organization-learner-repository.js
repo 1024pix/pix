@@ -468,44 +468,7 @@ const isActive = async function ({ userId, campaignId }) {
   return !learner?.isDisabled;
 };
 
-async function countByOrganizationsWhichNeedToComputeCertificability({
-  fromUserActivityDate,
-  toUserActivityDate,
-} = {}) {
-  const queryBuilder = _queryBuilderForCertificability({
-    fromUserActivityDate,
-    toUserActivityDate,
-  });
-
-  const [{ count }] = await queryBuilder.count('view-active-organization-learners.id');
-  return count;
-}
-
-function findByOrganizationsWhichNeedToComputeCertificability({
-  limit,
-  offset,
-  fromUserActivityDate,
-  toUserActivityDate,
-} = {}) {
-  const queryBuilder = _queryBuilderForCertificability({
-    fromUserActivityDate,
-    toUserActivityDate,
-  });
-
-  return queryBuilder
-    .orderBy('view-active-organization-learners.id', 'ASC')
-    .modify(function (qB) {
-      if (limit) {
-        qB.limit(limit);
-      }
-      if (offset) {
-        qB.offset(offset);
-      }
-    })
-    .pluck('view-active-organization-learners.id');
-}
-
-function _queryBuilderForCertificability({ fromUserActivityDate, toUserActivityDate }) {
+function findByOrganizationsWhichNeedToComputeCertificability({ fromUserActivityDate, toUserActivityDate }) {
   const knexConn = DomainTransaction.getConnection();
   return knexConn('view-active-organization-learners')
     .join(
@@ -515,14 +478,15 @@ function _queryBuilderForCertificability({ fromUserActivityDate, toUserActivityD
       'organization-features.organizationId',
     )
     .join('features', 'organization-features.featureId', '=', 'features.id')
-    .join('users', 'view-active-organization-learners.userId', '=', 'users.id')
     .join('user-logins', function () {
       this.on('view-active-organization-learners.userId', 'user-logins.userId')
         .andOnVal('user-logins.lastLoggedAt', '>', fromUserActivityDate)
         .andOnVal('user-logins.lastLoggedAt', '<=', toUserActivityDate);
     })
     .where('features.key', '=', ORGANIZATION_FEATURE.COMPUTE_ORGANIZATION_LEARNER_CERTIFICABILITY.key)
-    .where('view-active-organization-learners.isDisabled', false);
+    .where('view-active-organization-learners.isDisabled', false)
+    .orderBy('view-active-organization-learners.id', 'ASC')
+    .pluck('view-active-organization-learners.id');
 }
 
 /**
@@ -583,7 +547,6 @@ const findAllLearnerWithAtLeastOneParticipationByOrganizationIds = async functio
 };
 
 export {
-  countByOrganizationsWhichNeedToComputeCertificability,
   findAllLearnerWithAtLeastOneParticipationByOrganizationId,
   findAllLearnerWithAtLeastOneParticipationByOrganizationIds,
   findByIds,
