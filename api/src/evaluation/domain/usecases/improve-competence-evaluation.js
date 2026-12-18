@@ -1,10 +1,15 @@
 import { MAX_REACHABLE_LEVEL } from '../../../shared/constants.js';
 import { Assessment } from '../../../shared/domain/models/Assessment.js';
-import { ImproveCompetenceEvaluationForbiddenError } from '../errors.js';
+import {
+  ImproveCompetenceEvaluationForbiddenError,
+  ImproveCompetenceEvaluationTooSoonError,
+} from '../errors.js';
+import { Scorecard } from '../models/Scorecard.js';
 
 const improveCompetenceEvaluation = async function ({
   competenceEvaluationRepository,
   getCompetenceLevel,
+  knowledgeElementRepository,
   assessmentRepository,
   userId,
   competenceId,
@@ -17,6 +22,15 @@ const improveCompetenceEvaluation = async function ({
 
   if (competenceEvaluation.assessment.isStarted() && competenceEvaluation.assessment.isImproving) {
     return { ...competenceEvaluation, assessmentId: competenceEvaluation.assessmentId };
+  }
+
+  const knowledgeElements = await knowledgeElementRepository.findUniqByUserIdAndCompetenceId({
+    userId,
+    competenceId,
+  });
+
+  if (knowledgeElements.length > 0 && Scorecard.computeRemainingDaysBeforeImproving(knowledgeElements) > 0) {
+    throw new ImproveCompetenceEvaluationTooSoonError();
   }
 
   const competenceLevel = await getCompetenceLevel({ userId, competenceId });

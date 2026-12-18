@@ -11,6 +11,7 @@ import {
   AssessmentAlreadyEndedError,
   CompetenceResetError,
   ImproveCompetenceEvaluationForbiddenError,
+  ImproveCompetenceEvaluationTooSoonError,
 } from '../domain/errors.js';
 
 const evaluationDomainErrorMappingConfiguration = [
@@ -18,6 +19,12 @@ const evaluationDomainErrorMappingConfiguration = [
     name: ImproveCompetenceEvaluationForbiddenError.name,
     httpErrorFn: (error) => {
       return new ForbiddenError(error.message, error.code);
+    },
+  },
+  {
+    name: ImproveCompetenceEvaluationTooSoonError.name,
+    httpErrorFn: (error) => {
+      return new PreconditionFailedError(error.message, error.code);
     },
   },
   {
