@@ -1222,7 +1222,9 @@
         }
       },
       "info": {
-        "description": "Het beheer van de credits verandert om beter aan te sluiten bij uw gebruik. Raadpleeg de gebruikershandleiding voor meer informatie.",
+        "description": "Het beheer van de credits verandert om beter aan te sluiten bij je behoeften. Meer informatie vind je in ",
+        "link": "https://contact.pix.org/en/hc/1137130200/62/fonctionnement-des-credits-pix",
+        "link-label": "de helpdesk.",
         "title": "Het aanbod van Pix verandert vanaf 1 januari 2027"
       },
       "statistics": {

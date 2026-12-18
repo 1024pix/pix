@@ -5,15 +5,16 @@ import { module, test } from 'qunit';
 
 import setupIntlRenderingTest from '../../../helpers/setup-intl-rendering';
 
-module('Integration | Component | Credits::CreditInfo', function (hooks) {
+module('Integration | Component | Credits | CreditInfo', function (hooks) {
   setupIntlRenderingTest(hooks);
 
-  test('it should display credits offer evolution information', async function (assert) {
+  test('it should display credits offer evolution information with external link to the help desk', async function (assert) {
     // when
     const screen = await render(<template><CreditInfo /></template>);
 
     // then
     assert.ok(screen.getByRole('heading', { name: t('pages.credits.info.title'), level: 2 }));
-    assert.ok(screen.getByText(t('pages.credits.info.description')));
+    assert.ok(screen.getByText(t('pages.credits.info.description').trim()));
+    assert.dom(screen.getByRole('link', { name: t('pages.credits.info.link-label') }));
   });
 });

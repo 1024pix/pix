@@ -1222,7 +1222,9 @@
         }
       },
       "info": {
-        "description": "La gestión de los créditos cambia para adaptarse a sus usos. Para más información, consulte la guía de uso.",
+        "description": "La gestión de los créditos cambia para adaptarse mejor a tus necesidades. Para más información, consulta ",
+        "link": "https://contact.pix.org/en/hc/1137130200/62/fonctionnement-des-credits-pix",
+        "link-label": "el centro de ayuda.",
         "title": "La oferta de Pix cambia a partir del 1 de enero de 2027"
       },
       "statistics": {

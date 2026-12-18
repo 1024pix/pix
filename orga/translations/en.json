@@ -1222,7 +1222,9 @@
         }
       },
       "info": {
-        "description": "Credit management is changing to better suit your needs. To find out more, see the user guide.",
+        "description": "Credit management is changing to better suit your needs. To find out more, see ",
+        "link": "https://contact.pix.org/en/hc/1137130200/62/fonctionnement-des-credits-pix",
+        "link-label": "the help desk.",
         "title": "Pix’s offer is changing from 1 January 2027"
       },
       "statistics": {
