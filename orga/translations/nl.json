@@ -80,7 +80,7 @@
       "message": "Let op: je plaatsen vervallen over {days, number} dagen."
     },
     "maximum-places-exceeded": {
-      "message": "<b>Je organisatie heeft geen beschikbare plaatsen meer!</b><br />Om van alle functies gebruik te kunnen maken, verzoeken wij je plaatsen vrij te maken, contact op te nemen met je Pix-vertegenwoordiger of '<'a href='https://pix.fr/support/form/professionnel-le' title='met ons op (Frankrijk)' class=\"{linkClasses}\" '>neem contact met ons op via dit formulier</a>'. <br />Als je een organisatie buiten Frankrijk bent '<'a href='https://pix.org/fr/support/form/contactez-le-support-pix' title='neem contact met ons op (buiten Frankrijk)' class=\"{linkClasses}\" '>neem contact met ons op via dit formulier</a>'."
+      "message": "<b>Je organisatie heeft geen beschikbare plaatsen meer!</b><br />Om van alle functies gebruik te kunnen maken, verzoeken wij je contact op te nemen met je Pix-vertegenwoordiger of '<'a href='https://pix.fr/support/form/professionnel-le' title='met ons op (Frankrijk)' class=\"{linkClasses}\" '>neem contact met ons op via dit formulier</a>'. <br />Als je een organisatie buiten Frankrijk bent '<'a href='https://pix.org/fr/support/form/contactez-le-support-pix' title='neem contact met ons op (buiten Frankrijk)' class=\"{linkClasses}\" '>neem contact met ons op via dit formulier</a>'."
     },
     "over-capacity": {
       "message": "Let op: je gebruikt meer plaatsen dan je totale capaciteit."
@@ -120,12 +120,10 @@
     "place-info": {
       "with-account": {
         "heading": "'<strong>'De deelnemer heeft een Pix-account:'</strong>'",
-        "message-description": "U kunt plaatsen vrijmaken door deelnemers te verwijderen via het tabblad Deelnemers.",
         "message-main": "1 deelnemer met minstens een deelname aan een campagne = 1 bezette plaats."
       },
       "without-account": {
         "heading": "'<strong>'De deelnemer heeft geen Pix-account'</strong>' (campagne met toegang zonder account):",
-        "message-description": "Je kunt deze plaatsen vrijmaken door deelnames aan de betreffende campagne zonder account te verwijderen of door de campagne te verwijderen.",
         "message-main": "1 deelnemer zonder account = 1 bezette plaats"
       }
     },
@@ -1222,7 +1220,9 @@
         }
       },
       "info": {
-        "description": "Het beheer van de credits verandert om beter aan te sluiten bij uw gebruik. Raadpleeg de gebruikershandleiding voor meer informatie.",
+        "description": "Het beheer van de credits verandert om beter aan te sluiten bij je behoeften. Meer informatie vind je in ",
+        "link": "https://contact.pix.org/en/hc/1137130200/62/fonctionnement-des-credits-pix",
+        "link-label": "de helpdesk.",
         "title": "Het aanbod van Pix verandert vanaf 1 januari 2027"
       },
       "statistics": {
@@ -1737,6 +1737,12 @@
     },
     "places": {
       "before-date": "op",
+      "offer-evolving-info": {
+        "description": "Het beheer van de credits verandert om beter aan te sluiten bij je behoeften. Meer informatie vind je in ",
+        "link": "https://contact.pix.org/en/hc/1137130200/62/fonctionnement-des-credits-pix",
+        "link-label": "de helpdesk.",
+        "title": "Het aanbod van Pix verandert vanaf 1 januari 2027"
+      },
       "places-lots": {
         "statuses": {
           "active": "Actief",

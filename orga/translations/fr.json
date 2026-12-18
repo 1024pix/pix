@@ -80,7 +80,7 @@
       "message": "Attention, vos places arrivent à échéance dans {days, number} jours."
     },
     "maximum-places-exceeded": {
-      "message": "<b>Votre organisation n'a plus de places disponibles !</b><br />Pour bénéficier de toutes les fonctionnalités, merci de libérer des places, vous rapprocher de votre représentant Pix ou '<'a href='https://pix.fr/support/form/professionnel-le' title='contactez-nous(France)' class=\"{linkClasses}\" '>contactez-nous via ce formulaire</a>'. <br />Si vous êtes une organisation hors France '<'a href='https://pix.org/fr/support/form/contactez-le-support-pix' title='contactez-nous (hors France)' class=\"{linkClasses}\" '>contactez-nous via ce formulaire</a>'."
+      "message": "<b>Votre organisation n'a plus de places disponibles !</b><br />Pour bénéficier de toutes les fonctionnalités, merci de vous rapprocher de votre représentant Pix ou '<'a href='https://pix.fr/support/form/professionnel-le' title='contactez-nous(France)' class=\"{linkClasses}\" '>contactez-nous via ce formulaire</a>'. <br />Si vous êtes une organisation hors France '<'a href='https://pix.org/fr/support/form/contactez-le-support-pix' title='contactez-nous (hors France)' class=\"{linkClasses}\" '>contactez-nous via ce formulaire</a>'."
     },
     "over-capacity": {
       "message": "Attention, vous consommez plus de places que votre capacité totale."
@@ -120,12 +120,10 @@
     "place-info": {
       "with-account": {
         "heading": "'<strong>'Le participant a un compte Pix :'</strong>'",
-        "message-description": "Vous pouvez libérer des places en supprimant des participants depuis l'onglet Participants.",
         "message-main": "1 participant ayant au moins une participation à une campagne = 1 place occupée."
       },
       "without-account": {
         "heading": "'<strong>'Le participant n'a pas de compte Pix'</strong>' (campagne avec accès sans compte) :",
-        "message-description": "Vous pouvez libérer ces places en supprimant des participations dans la campagne avec accès sans compte concernée ou supprimer la campagne.",
         "message-main": "1 participation sans compte = 1 place occupée."
       }
     },
@@ -1222,7 +1220,9 @@
         }
       },
       "info": {
-        "description": "La gestion des crédits évolue pour s’adapter à vos usages. Pour en savoir plus, consultez le guide d’utilisation.",
+        "description": "La gestion des crédits évolue pour s’adapter à vos usages. Pour en savoir plus, consultez ",
+        "link": "https://contact.pix.org/fr/hc/1137130200/62/fonctionnement-des-credits-pix",
+        "link-label": "le centre d'aide.",
         "title": "L’offre de Pix évolue à partir du 1er janvier 2027"
       },
       "statistics": {
@@ -1737,6 +1737,12 @@
     },
     "places": {
       "before-date": "au",
+      "offer-evolving-info": {
+        "description": "La gestion des crédits évolue pour s’adapter à vos usages. Pour en savoir plus, consultez ",
+        "link": "https://contact.pix.org/fr/hc/1137130200/62/fonctionnement-des-credits-pix",
+        "link-label": "le centre d'aide.",
+        "title": "L’offre de Pix évolue à partir du 1er janvier 2027"
+      },
       "places-lots": {
         "statuses": {
           "active": "Actif",
