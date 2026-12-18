@@ -1,5 +1,34 @@
 # Pix Changelog
 
+# [5.568.0](https://github.com/1024pix/pix/compare/v5.567.0...v5.568.0) (2026-12-18)
+
+### :rocket: Amélioration
+
+- [#19439](https://github.com/1024pix/pix/pull/19439) Ajout d'une bannière Pix Explore IA sur la page d'accueil (PIX-25437)
+- [#19392](https://github.com/1024pix/pix/pull/19392) Modifier l'apparence des feedbacks dans les modules (PIX-25518)
+
+### :building_construction: Tech
+
+- [#19480](https://github.com/1024pix/pix/pull/19480) Downgrade node 24
+- [#19470](https://github.com/1024pix/pix/pull/19470) Rendre plus lisible le message d'erreur lors d'un problème lors de la création d'un résultat de certification
+- [#19447](https://github.com/1024pix/pix/pull/19447) Retirer lodash des tests de certification de l'API
+- [#19414](https://github.com/1024pix/pix/pull/19414) Revoir le usecase `startLtiCampaign` et la table `lti_campaign_participations` (PIX-25463)
+- [#19452](https://github.com/1024pix/pix/pull/19452) Utiliser les nouvelles tables de résultats pour l'export du CSV CléA depuis PixCertif (PIX-25623)
+- [#19453](https://github.com/1024pix/pix/pull/19453) Utiliser les nouvelles tables pour le téléchargement des résultats par le LSU (PIX-25405)
+
+### :arrow_up: Montée de version
+
+- [#19471](https://github.com/1024pix/pix/pull/19471) Update aws-sdk-js-v3 monorepo to v3.1189.0 (api)
+- [#19473](https://github.com/1024pix/pix/pull/19473) Update dependency @glint/ember-tsc to v1.14.6 (orga)
+- [#19474](https://github.com/1024pix/pix/pull/19474) Update dependency @glint/tsserver-plugin to v2.7.19 (orga)
+- [#19461](https://github.com/1024pix/pix/pull/19461) Update dependency @rollup/plugin-babel to v7.2.1 (orga,mon-pix,junior,certif,admin)
+- [#19460](https://github.com/1024pix/pix/pull/19460) Update dependency @types/node to v26.6.12 (audit-logger,api)
+- [#19468](https://github.com/1024pix/pix/pull/19468) Update dependency eslint-plugin-import-x to v4.19.1 (certif,audit-logger)
+- [#19477](https://github.com/1024pix/pix/pull/19477) Update dependency hyparquet to v1.35.1 (api)
+- [#19475](https://github.com/1024pix/pix/pull/19475) Update dependency js-base64 to v3.9.9 (admin)
+- [#19469](https://github.com/1024pix/pix/pull/19469) Update dependency prettier-plugin-ember-template-tag to v2.1.9 (orga,mon-pix,junior,certif,admin)
+- [#19479](https://github.com/1024pix/pix/pull/19479) Update Node.js to v26.15.1 (.circleci,orga,mon-pix,junior,high-level-tests/e2e,certif,audit-logger,api,admin,root)
+
 # [5.567.0](https://github.com/1024pix/pix/compare/v5.566.0...v5.567.0) (2026-12-17)
 
 ### :rocket: Amélioration
