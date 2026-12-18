@@ -2,7 +2,6 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { ParticipationResultCalculationJob } from '../../../../../../src/prescription/campaign-participation/domain/models/ParticipationResultCalculationJob.js';
-import { ParticipationSharedJob } from '../../../../../../src/prescription/campaign-participation/domain/models/ParticipationSharedJob.js';
 import { usecases } from '../../../../../../src/prescription/campaign-participation/domain/usecases/index.js';
 import { UserNotAuthorizedToAccessEntityError } from '../../../../../../src/shared/domain/errors.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
@@ -13,13 +12,9 @@ describe('Unit | UseCase | share-campaign-result', function () {
   let userId;
   let campaignParticipationId;
   let participationResultCalculationJobRepository;
-  let participationSharedJobRepository;
 
   beforeEach(function () {
     participationResultCalculationJobRepository = {
-      performAsync: sinon.stub(),
-    };
-    participationSharedJobRepository = {
       performAsync: sinon.stub(),
     };
     campaignParticipationRepository = {
@@ -41,7 +36,6 @@ describe('Unit | UseCase | share-campaign-result', function () {
         campaignParticipationId,
         campaignParticipationRepository,
         participationResultCalculationJobRepository,
-        participationSharedJobRepository,
       });
 
       // then
@@ -65,7 +59,6 @@ describe('Unit | UseCase | share-campaign-result', function () {
         campaignParticipationId,
         campaignParticipationRepository,
         participationResultCalculationJobRepository,
-        participationSharedJobRepository,
       });
 
       // then
@@ -89,15 +82,11 @@ describe('Unit | UseCase | share-campaign-result', function () {
         campaignParticipationId,
         campaignParticipationRepository,
         participationResultCalculationJobRepository,
-        participationSharedJobRepository,
       });
 
       // then
       expect(participationResultCalculationJobRepository.performAsync).to.have.been.calledOnceWithExactly(
         new ParticipationResultCalculationJob({ campaignParticipationId }),
-      );
-      expect(participationSharedJobRepository.performAsync).to.have.been.calledOnceWithExactly(
-        new ParticipationSharedJob({ campaignParticipationId }),
       );
     });
   });

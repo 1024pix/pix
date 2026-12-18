@@ -2,7 +2,6 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { CampaignParticipant } from '../../../../../../src/prescription/campaign-participation/domain/models/CampaignParticipant.js';
-import { ParticipationStartedJob } from '../../../../../../src/prescription/campaign-participation/domain/models/ParticipationStartedJob.js';
 import { usecases } from '../../../../../../src/prescription/campaign-participation/domain/usecases/index.js';
 import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
 import { KnowledgeElement } from '../../../../../../src/shared/domain/models/KnowledgeElement.js';
@@ -13,7 +12,6 @@ describe('Unit | UseCase | start-campaign-participation', function () {
   let campaignRepository;
   let campaignParticipantRepository;
   let campaignParticipationRepository;
-  let participationStartedJobRepository;
   let creditsApi;
 
   beforeEach(function () {
@@ -24,9 +22,7 @@ describe('Unit | UseCase | start-campaign-participation', function () {
       findAllSkills: sinon.stub(),
       areKnowledgeElementsResettable: sinon.stub(),
     };
-    participationStartedJobRepository = {
-      performAsync: sinon.stub(),
-    };
+
     campaignParticipantRepository = {
       get: sinon.stub(),
       save: sinon.stub(),
@@ -52,10 +48,6 @@ describe('Unit | UseCase | start-campaign-participation', function () {
       id: 12,
     });
 
-    const campaignParticipationStartedEvent = new ParticipationStartedJob({
-      campaignParticipationId: expectedCampaignParticipation.id,
-    });
-
     campaignParticipantRepository.get
       .withArgs({ userId, campaignId: campaignParticipationAttributes.campaignId })
       .resolves(campaignParticipant);
@@ -68,7 +60,6 @@ describe('Unit | UseCase | start-campaign-participation', function () {
 
     // when
     const { campaignParticipation } = await usecases.startCampaignParticipation({
-      participationStartedJobRepository,
       campaignParticipation: campaignParticipationAttributes,
       userId,
       campaignRepository,
@@ -78,9 +69,6 @@ describe('Unit | UseCase | start-campaign-participation', function () {
     });
 
     // then
-    expect(participationStartedJobRepository.performAsync).to.have.been.calledWithExactly(
-      campaignParticipationStartedEvent,
-    );
     expect(campaignParticipant.start).to.have.been.calledWithExactly({
       participantExternalId: 'YvoLoL',
       isReset: campaignParticipationAttributes.isReset,
@@ -118,7 +106,6 @@ describe('Unit | UseCase | start-campaign-participation', function () {
 
     // when
     await usecases.startCampaignParticipation({
-      participationStartedJobRepository,
       campaignParticipation: campaignParticipationAttributes,
       userId,
       campaignRepository,
@@ -201,7 +188,6 @@ describe('Unit | UseCase | start-campaign-participation', function () {
       it('should retrieve skillIds to reset', async function () {
         // when
         await usecases.startCampaignParticipation({
-          participationStartedJobRepository,
           campaignParticipation: campaignParticipationAttributes,
           userId,
           campaignRepository,
@@ -225,7 +211,6 @@ describe('Unit | UseCase | start-campaign-participation', function () {
 
         // when
         await usecases.startCampaignParticipation({
-          participationStartedJobRepository,
           campaignParticipation: campaignParticipationAttributes,
           userId,
           campaignRepository,
@@ -256,7 +241,6 @@ describe('Unit | UseCase | start-campaign-participation', function () {
 
         // when
         await usecases.startCampaignParticipation({
-          participationStartedJobRepository,
           campaignParticipation: campaignParticipationAttributes,
           userId,
           campaignRepository,
@@ -285,7 +269,6 @@ describe('Unit | UseCase | start-campaign-participation', function () {
 
         // when
         await usecases.startCampaignParticipation({
-          participationStartedJobRepository,
           campaignParticipation: campaignParticipationAttributes,
           userId,
           assessmentRepository,

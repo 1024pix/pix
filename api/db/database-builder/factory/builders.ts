@@ -89,7 +89,6 @@ export * from './build-organizations-profile-rewards.js';
 export * from './build-passage.js';
 export * from './build-passage-event.js';
 export * from './build-pix-admin-role.js';
-export * from './build-pole-emploi-sending.js';
 export * from './build-profile-reward.js';
 export * from './build-quest.js';
 export * from './build-reset-password-demand.js';

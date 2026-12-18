@@ -1,6 +1,5 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { KnowledgeElement } from '../../../../shared/domain/models/KnowledgeElement.js';
-import { ParticipationStartedJob } from '../models/ParticipationStartedJob.js';
 
 export const startCampaignParticipation = async ({
   campaignParticipation,
@@ -11,7 +10,6 @@ export const startCampaignParticipation = async ({
   campaignParticipantRepository,
   campaignParticipationRepository,
   competenceEvaluationRepository,
-  participationStartedJobRepository,
   creditsApi,
 }) => {
   const campaignParticipant = await campaignParticipantRepository.get({
@@ -52,9 +50,6 @@ export const startCampaignParticipation = async ({
     return createdCampaignParticipation;
   });
 
-  await participationStartedJobRepository.performAsync(
-    new ParticipationStartedJob({ campaignParticipationId: createdCampaignParticipation.id }),
-  );
   return {
     campaignParticipation: createdCampaignParticipation,
   };

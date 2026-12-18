@@ -111,7 +111,6 @@ import { buildOrganizationTag } from './build-organization-tag.js';
 import { buildOrganizationsToAttachToTargetProfile } from './build-organizations-to-attach-to-target-profile.js';
 import { buildParticipationForCampaignManagement } from './build-participation-for-campaign-management.js';
 import { buildPlacementProfile } from './build-placement-profile.js';
-import { buildPoleEmploiSending } from './build-pole-emploi-sending.js';
 import { buildPrescriber } from './build-prescriber.js';
 import { buildPrivateCertificate } from './build-private-certificate.js';
 import { buildPrivateCertificate as buildPrivateCertificateWithCompetenceTree } from './build-private-certificate-with-competence-tree.js';
@@ -519,7 +518,6 @@ export {
   buildParticipationForCampaignManagement,
   buildPixPlusCertificationCourse,
   buildPlacementProfile,
-  buildPoleEmploiSending,
   buildPrescriber,
   buildPrivateCertificate,
   buildPrivateCertificateWithCompetenceTree,
