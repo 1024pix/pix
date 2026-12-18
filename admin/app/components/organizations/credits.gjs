@@ -8,6 +8,7 @@ import { t } from 'ember-intl';
 import formatDate from 'ember-intl/helpers/format-date';
 
 import LotCreationForm from './credits/lot-creation-form';
+import Statistics from './credits/statistics';
 
 export default class Credits extends Component {
   @service intl;
@@ -82,12 +83,13 @@ export default class Credits extends Component {
       <h2 class="page-section__title page-section__title--sub">
         {{t "pages.organization.credits.title"}}
       </h2>
+      <Statistics @creditsStatistics={{@creditsStatistics}} />
       <PixButton @variant="primary" @iconBefore="add" @triggerAction={{this.openLotCreationModal}}>
         {{t "components.organizations.credits.creation.open-button"}}
       </PixButton>
     </section>
-    <section class="page-section">
 
+    <section class="page-section">
       <h2 class="page-section__title page-section__title--sub">{{t "components.organizations.credits.table.title"}}</h2>
       {{#if @creditsLots.length}}
         <PixTable

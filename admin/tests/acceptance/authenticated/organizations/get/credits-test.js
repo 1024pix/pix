@@ -16,6 +16,22 @@ module('Acceptance | Organizations | Credits', function (hooks) {
     await authenticateAdminMemberWithRole({ isSuperAdmin: true })(server);
   });
 
+  test('it displays credits statistics', async function (assert) {
+    // given
+    server.create('organization', {
+      id: 1,
+      name: 'My Organization With CREDITS_MANAGEMENT',
+      features: { CREDITS_MANAGEMENT: { active: true }, PLACES_MANAGEMENT: { active: false } },
+    });
+
+    // when
+    const screen = await visit(`/organizations/1/credits`);
+
+    // then
+    assert.dom(screen.getByText(t('components.organizations.credits.statistics.available.title'))).exists();
+    assert.dom(screen.getByText(t('components.organizations.credits.statistics.consumed.title'))).exists();
+  });
+
   module('when creating a credits lot', function () {
     test('it adds the created credits lot to the table', async function (assert) {
       // given

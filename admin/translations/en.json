@@ -1265,6 +1265,15 @@
           },
           "open-button": "Add credits"
         },
+        "statistics": {
+          "available": {
+            "title": "Remaining credits"
+          },
+          "consumed": {
+            "title": "Used credits"
+          },
+          "total": "{count, plural, one {credit} other {credits}} out of {total, number}"
+        },
         "table": {
           "caption": "History of Credits Lots",
           "empty": "No history of credits.",
