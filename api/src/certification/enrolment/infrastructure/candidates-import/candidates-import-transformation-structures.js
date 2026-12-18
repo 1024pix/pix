@@ -9,8 +9,6 @@ import isEmpty from '../../../../shared/infrastructure/utils/is-empty.js';
 //  - header -> Header in the ods file under which the cell values will be found
 //  - property -> Property name of the target object in which the value will be put
 //  - transformFn -> Transformation function through which the cell value will be processed into the final value
-// An optional 4th property `isOptional` marks a column that may be absent from the file (e.g. a column added
-// after some templates were already downloaded and filled): its absence does not invalidate the file.
 function _getTransformationsStruct(translate) {
   return [
     {
@@ -32,12 +30,6 @@ function _getTransformationsStruct(translate) {
       header: translate('candidate-list-template.headers.extra-time'),
       property: 'extraTimePercentage',
       transformFn: _toNonZeroValueOrNull,
-    },
-    {
-      header: translate('candidate-list-template.headers.accessibility-adjustment-needed'),
-      property: 'accessibilityAdjustmentNeeded',
-      transformFn: (val) => _isYes({ val, translate }),
-      isOptional: true,
     },
     {
       header: translate('candidate-list-template.headers.birth-date'),
@@ -92,7 +84,6 @@ export function getTransformationStructsForPixCertifCandidatesImport({ i18n, hab
   return {
     transformStruct: transformationStruct,
     headers: _getHeadersFromTransformationStruct(transformationStruct),
-    requiredHeaders: _getHeadersFromTransformationStruct(transformationStruct.filter(({ isOptional }) => !isOptional)),
   };
 }
 
@@ -138,13 +129,4 @@ function _toBooleanIfValueEqualsOuiOrNull({ val, translate }) {
   const yesTranslation = translate('candidate-list-template.yes');
 
   return val?.toUpperCase() === yesTranslation.toUpperCase() ? true : null;
-}
-
-function _isYes({ val, translate }) {
-  const yesTranslation = translate('candidate-list-template.yes');
-  return (
-    String(val ?? '')
-      .trim()
-      .toUpperCase() === yesTranslation.toUpperCase()
-  );
 }

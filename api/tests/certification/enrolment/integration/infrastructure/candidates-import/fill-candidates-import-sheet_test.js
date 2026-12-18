@@ -641,7 +641,7 @@ describe('Integration | Infrastructure | Utils | Ods | fillCandidatesImportSheet
   });
 
   context('when the downloaded sheet is imported back', function () {
-    it('should keep candidates birthdate, extra time and accessibility adjustment', async function () {
+    it('should keep candidates birthdate and extra time', async function () {
       // given
       actualOdsFilePath = `${__dirname}/candidates_import_template-round-trip.tmp.ods`;
       const certificationCenterId = databaseBuilder.factory.buildCertificationCenter({
@@ -660,7 +660,6 @@ describe('Integration | Infrastructure | Utils | Ods | fillCandidatesImportSheet
           birthCountry: 'Angleterre',
           sessionId,
           extraTimePercentage: 0.15,
-          accessibilityAdjustmentNeeded: true,
         })
         .insertToDB({ databaseBuilder });
       await databaseBuilder.commit();
@@ -690,7 +689,6 @@ describe('Integration | Infrastructure | Utils | Ods | fillCandidatesImportSheet
       expect(importedCandidate).to.include({
         birthdate: '1980-08-10',
         extraTimePercentage: 0.15,
-        accessibilityAdjustmentNeeded: true,
       });
     });
   });

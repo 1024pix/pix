@@ -679,7 +679,7 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
                         errors: [
                           {
                             code: 'CSV_HEADERS_MISSING',
-                            meta: { missingHeaders: ['* Pays de naissance', 'Accessibilité'] },
+                            meta: { missingHeaders: ['* Pays de naissance', '* Sexe (M ou F)'] },
                           },
                         ],
                       },
@@ -701,7 +701,7 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
                   .dom(
                     screen.getByText(
                       t('pages.sessions.import.step-one.errors.CSV_HEADERS_MISSING', {
-                        missingHeaders: '* Pays de naissance, Accessibilité',
+                        missingHeaders: '* Pays de naissance, * Sexe (M ou F)',
                       }),
                     ),
                   )

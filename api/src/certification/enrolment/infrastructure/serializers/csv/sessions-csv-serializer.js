@@ -92,8 +92,6 @@ function _getDataFromColumnNames({ expectedHeadersKeys, headers, line }) {
       data[key] = currentValue || null;
     } else if (key === 'prepaymentCode') {
       data[key] = currentValue || null;
-    } else if (key === 'accessibilityAdjustmentNeeded') {
-      data[key] = _isTrueValue(currentValue);
     } else {
       data[key] = currentValue;
     }
@@ -173,15 +171,10 @@ function _verifyColumnsValueAgainstConstraints({ csvLines, headers, hasBillingMo
   _verifyNoValueIsMissing({ csvLines, expectedHeaders });
 }
 
-// Columns added to the template after some files were already downloaded and filled:
-// their absence must not invalidate those files (a missing value is read as an empty one).
-const OPTIONAL_HEADERS_KEYS = ['accessibilityAdjustmentNeeded'];
 const BILLING_MODE_HEADERS_KEYS = ['billingMode', 'prepaymentCode'];
 
 function _getExpectedHeaders({ headers, hasBillingMode }) {
-  const notExpectedKeys = hasBillingMode
-    ? OPTIONAL_HEADERS_KEYS
-    : [...OPTIONAL_HEADERS_KEYS, ...BILLING_MODE_HEADERS_KEYS];
+  const notExpectedKeys = hasBillingMode ? [] : BILLING_MODE_HEADERS_KEYS;
 
   return Object.entries(headers)
     .filter(([key]) => !notExpectedKeys.includes(key))
@@ -260,7 +253,6 @@ function _createCandidate(
     extraTimePercentage,
     billingMode,
     prepaymentCode,
-    accessibilityAdjustmentNeeded,
     sex,
     complementarySubscriptionLabels,
     line,
@@ -286,7 +278,6 @@ function _createCandidate(
     extraTimePercentage,
     billingMode,
     prepaymentCode,
-    accessibilityAdjustmentNeeded,
     sex,
     subscriptionKeys,
     line,
