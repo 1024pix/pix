@@ -106,4 +106,28 @@ describe('Certification | Configuration | Integration | Repository | calibration
       ]);
     });
   });
+
+  describe('#deleteCalibrationVersion', function () {
+    it('should delete the calibration version', async function () {
+      // given
+      const calibrationVersionIdToDelete = 222;
+      const calibrationVersionIdToKeep = 444;
+      databaseBuilder.factory.buildCalibrationVersion({ id: calibrationVersionIdToDelete });
+      const calibratedVersionDTO = databaseBuilder.factory.buildCalibrationVersion({ id: calibrationVersionIdToKeep });
+      await databaseBuilder.commit();
+
+      const calibrationVersionToKeep = new CalibrationVersion({
+        ...calibratedVersionDTO,
+        globalMeshes: null,
+        competencesMeshes: null,
+      });
+
+      // when
+      await calibrationVersionRepository.deleteCalibrationVersion(calibrationVersionIdToDelete);
+
+      // then
+      const calibrationVersions = await knexConn('calibration_versions');
+      expect(calibrationVersions).to.deep.equal([calibrationVersionToKeep]);
+    });
+  });
 });

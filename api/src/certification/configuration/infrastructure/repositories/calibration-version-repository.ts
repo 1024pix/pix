@@ -25,6 +25,11 @@ export async function createOrUpdate(calibrationVersion: CalibrationVersion): Pr
   return _toDomain(calibrationVersionDTO);
 }
 
+export async function deleteCalibrationVersion(id: number) {
+  const knexConn = DomainTransaction.getConnection();
+  await knexConn('calibration_versions').where({ id }).delete();
+}
+
 function _toDomain(calibrationVersionDTO: CalibrationVersionDTO) {
   return new CalibrationVersion(calibrationVersionDTO);
 }
