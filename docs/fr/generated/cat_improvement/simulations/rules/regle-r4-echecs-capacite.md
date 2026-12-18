@@ -330,6 +330,7 @@ Le rejeu est **exact** pour R4 : la règle ne modifie pas la sélection des ques
 
 ## Changelog
 
+- **2026-12-14** : document déplacé dans `simulations/rules/` (liens mis à jour).
 - **2026-11-20** : section 3.3 développée.
   - 3.3.1 : signification de `capacity` et `errorRate`, effet de `variationPercent`, mise en garde sur l'a priori recentré.
   - 3.3.2 : approximation normale, avec le code de Φ (Abramowitz & Stegun 7.1.26) et les cas limites.

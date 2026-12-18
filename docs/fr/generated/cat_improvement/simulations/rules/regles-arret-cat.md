@@ -297,6 +297,7 @@ Légende : 🟢 en place · 🟡 briques présentes · 🟠 en exploration · �
 
 ## Changelog
 
+- **2026-12-14** : document déplacé dans `simulations/rules/` (liens mis à jour).
 - **2026-11-20** : **correction** de la section 2.4 et du tableau de la section 4. D'après une simulation reproduisant `flash.js`, `variationPercent` ne freine pas θ̂ dans les zones basses avec la configuration des seeds. Ajout d'une mise en garde sur l'a priori recentré, qui rend la distribution a posteriori trop confiante.
 - **2026-11-20** : section 1.6, ajout d'un lien vers le nouveau document `regle-r4-echecs-capacite.md`.
 - **2026-11-20** : réorganisation complète.
