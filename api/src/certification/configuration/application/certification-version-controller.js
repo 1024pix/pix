@@ -47,8 +47,10 @@ async function updateComments(request, h) {
 async function deleteCertificationVersion(request, h) {
   const id = request.params.certificationVersionId;
 
-  await usecases.deleteVersion({ id });
-
+  await DomainTransaction.execute(async () => {
+    await usecases.deleteCalibrationVersion({ certificationVersionId: id });
+    await usecases.deleteVersion({ id });
+  });
   return h.response().code(204);
 }
 
