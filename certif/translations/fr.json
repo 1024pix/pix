@@ -689,18 +689,6 @@
             "page-title": "Modification d'un candidat",
             "title": "Modification d'un candidat"
           },
-          "edit-modal": {
-            "accessibility-adjustment": {
-              "details": "L'aménagement consiste à <b>retirer les questions non accessibles</b> ainsi qu'à <b>permettre l'oralisation de l'énoncé des épreuves</b>.",
-              "label": "Le candidat a besoin d'un aménagement",
-              "title": "Aménagement d'accessibilité numérique"
-            },
-            "notifications": {
-              "error": "Un problème est survenu pendant la mise à jour du candidat. Merci de réessayer ultérieurement.",
-              "success": "Données mises à jour avec succès."
-            },
-            "title": "Modifier les informations d'un candidat"
-          },
           "list": {
             "actions": {
               "delete": {
