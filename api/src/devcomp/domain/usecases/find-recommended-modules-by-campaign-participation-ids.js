@@ -12,17 +12,17 @@ export const findRecommendedModulesByCampaignParticipationIds = async function (
     campaignParticipationIds,
     isForMultipleLearners,
   });
-  const userRecommendedModules = await Promise.all(
-    userRecommendedTrainings.map(async ({ id, link, campaignParticipationId }) => {
-      try {
-        const module = await moduleService.getModuleByLink({ link, moduleMetadataRepository });
-        return { id, moduleId: module.id, shortId: module.shortId, campaignParticipationId };
-      } catch {
-        logger.error({ message: `Erreur sur le lien de la ressource : ${link}` });
-        return;
-      }
-    }),
-  );
 
-  return userRecommendedModules.filter((module) => module !== undefined).map((module) => new RecommendedModule(module));
+  const links = [...new Set(userRecommendedTrainings.map(({ link }) => link))];
+  const moduleByLink = await moduleService.getModulesByLinks(links, moduleMetadataRepository);
+
+  links
+    .filter((link) => !moduleByLink.has(link))
+    .forEach((link) => logger.error({ message: `Erreur sur le lien de la ressource : ${link}` }));
+
+  return userRecommendedTrainings.flatMap(({ id, link, campaignParticipationId }) => {
+    const module = moduleByLink.get(link);
+    if (!module) return [];
+    return [new RecommendedModule({ id, moduleId: module.id, shortId: module.shortId, campaignParticipationId })];
+  });
 };

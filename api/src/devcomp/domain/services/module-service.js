@@ -11,7 +11,23 @@ const getModuleByLink = async function ({ link, moduleMetadataRepository }) {
   return await _getModuleByLinkWithSlug({ link, moduleMetadataRepository });
 };
 
-export default { getModuleByLink };
+/**
+ * The modules of several links, by link. Each distinct link is resolved once, through the same
+ * cached lookup as a single link. A link that matches no module is absent from the result.
+ *
+ * @param {string[]} links
+ * @param {object} moduleMetadataRepository
+ * @returns {Promise<Map<string, object>>} the module metadata by link
+ */
+const getModulesByLinks = async function (links, moduleMetadataRepository) {
+  const distinctLinks = [...new Set(links)];
+  const modules = await Promise.all(
+    distinctLinks.map((link) => getModuleByLink({ link, moduleMetadataRepository }).catch(() => undefined)),
+  );
+  return new Map(distinctLinks.flatMap((link, index) => (modules[index] ? [[link, modules[index]]] : [])));
+};
+
+export default { getModuleByLink, getModulesByLinks };
 
 async function _getModuleByLinkWithSlug({ link, moduleMetadataRepository }) {
   const result = linkWithSlugRegexp.exec(link);
