@@ -33,8 +33,6 @@ import * as campaignParticipationStatisticsRepository from '../../infrastructure
 import * as campaignProfileRepository from '../../infrastructure/repositories/campaign-profile-repository.js';
 import { repositories as campaignRepositories } from '../../infrastructure/repositories/index.js'; // needed to includes organizationFeatureAPI from another BC
 import { participationResultCalculationJobRepository } from '../../infrastructure/repositories/jobs/participation-result-calculation-job-repository.js';
-import { participationSharedJobRepository } from '../../infrastructure/repositories/jobs/participation-shared-job-repository.js';
-import { participationStartedJobRepository } from '../../infrastructure/repositories/jobs/participation-started-job-repository.js';
 import * as participantResultRepository from '../../infrastructure/repositories/participant-result-repository.js';
 import { participantResultsSharedRepository } from '../../infrastructure/repositories/participant-results-shared-repository.js';
 import * as participationReminderRepository from '../../infrastructure/repositories/participation-reminder-repository.ts';
@@ -77,8 +75,6 @@ const dependencies = {
   participationResultCalculationJobRepository,
   participationsForCampaignManagementRepository,
   participationsForUserManagementRepository,
-  participationSharedJobRepository,
-  participationStartedJobRepository,
   participantResultsSharedRepository,
   userCampaignParticipationRepository,
   stageAcquisitionRepository,

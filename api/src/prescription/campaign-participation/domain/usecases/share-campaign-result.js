@@ -1,14 +1,12 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { UserNotAuthorizedToAccessEntityError } from '../../../../shared/domain/errors.js';
 import { ParticipationResultCalculationJob } from '../models/ParticipationResultCalculationJob.js';
-import { ParticipationSharedJob } from '../models/ParticipationSharedJob.js';
 
 const shareCampaignResult = async function ({
   userId,
   campaignParticipationId,
   campaignParticipationRepository,
   participationResultCalculationJobRepository,
-  participationSharedJobRepository,
 }) {
   const campaignParticipation = await campaignParticipationRepository.getLocked(campaignParticipationId);
 
@@ -20,11 +18,6 @@ const shareCampaignResult = async function ({
   await DomainTransaction.addSuccessHandler(async () => {
     await participationResultCalculationJobRepository.performAsync(
       new ParticipationResultCalculationJob({ campaignParticipationId }),
-    );
-    await participationSharedJobRepository.performAsync(
-      new ParticipationSharedJob({
-        campaignParticipationId,
-      }),
     );
   });
 };

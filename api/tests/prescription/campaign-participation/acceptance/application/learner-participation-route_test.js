@@ -2,7 +2,6 @@ import { expect } from 'chai';
 import _ from 'lodash';
 
 import { ParticipationResultCalculationJob } from '../../../../../src/prescription/campaign-participation/domain/models/ParticipationResultCalculationJob.js';
-import { ParticipationSharedJob } from '../../../../../src/prescription/campaign-participation/domain/models/ParticipationSharedJob.js';
 import {
   CampaignParticipationStatuses,
   CampaignTypes,
@@ -98,7 +97,6 @@ describe('Acceptance | Routes | Campaign Participations', function () {
       expect(result.status).to.equal(SHARED);
 
       await expect(ParticipationResultCalculationJob.name).to.have.been.performed.withJobsCount(1);
-      await expect(ParticipationSharedJob.name).to.have.been.performed.withJobsCount(1);
     });
   });
 
