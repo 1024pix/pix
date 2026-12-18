@@ -25,6 +25,14 @@ async function getAllByShortIds({ shortIds }) {
   return modules.map(_toDomain);
 }
 
+async function findAllByShortIds({ shortIds }) {
+  const cacheKey = `findAllByShortIds(${shortIds})`;
+  const findByShortIdsCallback = (knex) => knex.whereIn('shortId', shortIds);
+
+  const modules = await getInstance().find(cacheKey, findByShortIdsCallback);
+  return modules.map(_toDomain);
+}
+
 async function getByShortId({ shortId }) {
   const cacheKey = `getByShortId(${shortId})`;
   const findByShortIdCallback = (knex) => knex.where('shortId', shortId).limit(1);
@@ -45,6 +53,14 @@ async function getBySlug({ slug }) {
     throw new NotFoundError(`Module with slug ${slug} not found`);
   }
   return _toDomain(module);
+}
+
+async function findAllBySlugs({ slugs }) {
+  const cacheKey = `findAllBySlugs(${slugs})`;
+  const findBySlugsCallback = (knex) => knex.whereIn('slug', slugs);
+
+  const modules = await getInstance().find(cacheKey, findBySlugsCallback);
+  return modules.map(_toDomain);
 }
 
 async function listPublic() {
@@ -72,4 +88,4 @@ function _toDomain({ id, shortId, slug, title, isBeta, duration, image, level, d
   });
 }
 
-export { getAllByIds, getAllByShortIds, getByShortId, getBySlug, listPublic };
+export { findAllByShortIds, findAllBySlugs, getAllByIds, getAllByShortIds, getByShortId, getBySlug, listPublic };

@@ -169,6 +169,58 @@ describe('Integration | DevComp | Repositories | ModuleMetadataRepository', func
     });
   });
 
+  describe('#findAllByShortIds', function () {
+    it('should return all modules with their metadata', async function () {
+      // given
+      const firstModule = databaseBuilder.factory.learningContent.buildModule({
+        shortId: 'gbsri73t',
+        slug: 'getAllByShortIdsModuleSlug1',
+      });
+      const secondModule = databaseBuilder.factory.learningContent.buildModule({
+        shortId: '1bdri73t',
+        slug: 'getAllByShortIdsModuleSlug2',
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const modules = await moduleMetadataRepository.getAllByShortIds({
+        shortIds: [firstModule.shortId, secondModule.shortId],
+      });
+
+      // then
+      const expectedResult = [
+        new ModuleMetadata({
+          id: firstModule.id,
+          shortId: firstModule.shortId,
+          slug: firstModule.slug,
+          title: firstModule.title,
+          isBeta: firstModule.isBeta,
+          duration: firstModule.details.duration,
+          image: firstModule.details.image,
+          visibility: firstModule.visibility,
+          level: firstModule.details.level,
+          description: firstModule.details.description,
+          objectives: firstModule.details.objectives,
+        }),
+        new ModuleMetadata({
+          id: secondModule.id,
+          shortId: secondModule.shortId,
+          slug: secondModule.slug,
+          title: secondModule.title,
+          isBeta: secondModule.isBeta,
+          duration: secondModule.details.duration,
+          image: secondModule.details.image,
+          visibility: secondModule.visibility,
+          level: secondModule.details.level,
+          description: secondModule.details.description,
+          objectives: secondModule.details.objectives,
+        }),
+      ];
+      expect(modules).to.have.lengthOf(2);
+      expect(modules).to.deep.equal(expectedResult);
+    });
+  });
+
   describe('#getByShortId', function () {
     it('should return a module with its metadata', async function () {
       // given
@@ -252,6 +304,58 @@ describe('Integration | DevComp | Repositories | ModuleMetadataRepository', func
       expect(error).to.be.instanceOf(NotFoundError);
       const expectedErrorMessage = `Module with slug ${nonExistingModuleSlug} not found`;
       expect(error.message).to.equal(expectedErrorMessage);
+    });
+  });
+
+  describe('#findAllBySlugs', function () {
+    it('should return all modules with their metadata', async function () {
+      // given
+      const firstModule = databaseBuilder.factory.learningContent.buildModule({
+        shortId: 'gbsri73t',
+        slug: 'getAllByShortIdsModuleSlug1',
+      });
+      const secondModule = databaseBuilder.factory.learningContent.buildModule({
+        shortId: '1bdri73t',
+        slug: 'getAllByShortIdsModuleSlug2',
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const modules = await moduleMetadataRepository.findAllBySlugs({
+        slugs: [firstModule.slug, secondModule.slug],
+      });
+
+      // then
+      const expectedResult = [
+        new ModuleMetadata({
+          id: firstModule.id,
+          shortId: firstModule.shortId,
+          slug: firstModule.slug,
+          title: firstModule.title,
+          isBeta: firstModule.isBeta,
+          duration: firstModule.details.duration,
+          image: firstModule.details.image,
+          visibility: firstModule.visibility,
+          level: firstModule.details.level,
+          description: firstModule.details.description,
+          objectives: firstModule.details.objectives,
+        }),
+        new ModuleMetadata({
+          id: secondModule.id,
+          shortId: secondModule.shortId,
+          slug: secondModule.slug,
+          title: secondModule.title,
+          isBeta: secondModule.isBeta,
+          duration: secondModule.details.duration,
+          image: secondModule.details.image,
+          visibility: secondModule.visibility,
+          level: secondModule.details.level,
+          description: secondModule.details.description,
+          objectives: secondModule.details.objectives,
+        }),
+      ];
+      expect(modules).to.have.lengthOf(2);
+      expect(modules).to.deep.equal(expectedResult);
     });
   });
 
