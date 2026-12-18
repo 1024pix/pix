@@ -104,7 +104,6 @@
     "complementary": "complémentaire",
     "filename": "liste-candidats-session-",
     "headers": {
-      "accessibility-adjustment-needed": "Accessibilité",
       "birth-date": "* Date de naissance (format : jj/mm/aaaa)",
       "birthcity": "Nom de la commune",
       "birthcity-inseecode": "Code Insee",
@@ -123,6 +122,7 @@
       "candidates": "Participants",
       "candidates-list": "Liste des candidats",
       "date": "Date",
+      "email-convocation": "E-mail de convocation",
       "email-results": "E-mail du prescripteur (enseignant, formateur), pour la réception des résultats",
       "externalid": "Identifiant local",
       "extra-time": "Temps majoré ?",
@@ -146,6 +146,7 @@
     "tooltip-line-3": "Si vous ne possédez pas de facture, un code de prépaiement doit être établi avec Pix.",
     "tooltips": {
       "date-format": "Utiliser le format de date jj/mm/aaaa",
+      "email-format": "Votre email doit contenir un ‘@' et un ‘.’ , \n Exemple : nom@exemple.fr Ce champ est facultatif, \n il sert à faciliter la convocation des candidats.",
       "email-results": "E-mail du prescripteur (enseignant, formateur), pour la réception des résultats.\n Les candidats verront leurs résultats affichés directement sur leur compte Pix. Dans ce champ, merci d'indiquer le mail du prescripteur, si celui-ci souhaite avoir accès au résultat également.",
       "extra-time": "Champ requis si le candidat est bénéficiaire d'un temps majoré pour réaliser sa certification. \n Un nombre entier compris entre 1 et 99% exprimé en pourcentage est attendu (ex : 33%)",
       "gender-format": "M=Homme F=Femme"
