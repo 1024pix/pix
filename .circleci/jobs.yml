@@ -143,7 +143,7 @@ executors:
         type: string
     docker:
       - image: cimg/node:<<parameters.node-version>>
-      - image: mcr.microsoft.com/playwright:v1.65.2-noble
+      - image: mcr.microsoft.com/playwright:v1.66.0-noble
         user: pwuser
         environment:
           PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
@@ -152,7 +152,7 @@ executors:
             'npx',
             '-y',
             # renovate datasource=npm depName=playwright
-            'playwright@1.65.2',
+            'playwright@1.66.0',
             'run-server',
             '--port',
             '3001',
@@ -179,7 +179,7 @@ executors:
         type: string
     docker:
       - image: cimg/node:<<parameters.node-version>>
-      - image: mcr.microsoft.com/playwright:v1.65.2-noble
+      - image: mcr.microsoft.com/playwright:v1.66.0-noble
         user: pwuser
         environment:
           PLAYWRIGHT_BROWSERS_PATH: /ms-playwright
@@ -188,7 +188,7 @@ executors:
             'npx',
             '-y',
             # renovate datasource=npm depName=playwright
-            'playwright@1.65.2',
+            'playwright@1.66.0',
             'run-server',
             '--port',
             '3001',
