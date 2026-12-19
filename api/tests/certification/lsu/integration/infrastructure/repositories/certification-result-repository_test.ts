@@ -14,6 +14,14 @@ const certificationDomainBuilder = domainBuilder.certification as {
   lsu: { buildCertificationResult: (data?: Partial<CertificationResultProps>) => CertificationResult };
 };
 
+// The JS builder has no JSDoc: its `null` defaults are inferred as the only accepted type.
+const buildOrganizationLearner = databaseBuilder.factory.buildOrganizationLearner as unknown as (data: {
+  middleName: string;
+  thirdName: string;
+  nationalStudentId: string;
+  deletedAt: Date | null;
+}) => { id: number };
+
 describe('Certification | LSU | Integration | Infrastructure | Repository | certification-result-repository', function () {
   describe('#findMostRecentByUserIds', function () {
     let userId: number;
@@ -146,31 +154,94 @@ describe('Certification | LSU | Integration | Infrastructure | Repository | cert
       ]);
     });
 
-    it('returns a pending certification without competence levels', async function () {
-      // given
-      const certificationCourseId = buildResult({
-        userId,
-        status: 'pending',
-        deliveredAt: null,
-        pixScore: null,
-        competenceMarks: null,
+    context('when a started certification has no result yet', function () {
+      it('returns it as pending, with the identity of the course and of the learner of the candidate', async function () {
+        // given
+        const certificationCourseId = buildStartedCertificationWithoutResult({
+          userId,
+          verificationCode: defaultExpectedAttributes.verificationCode,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const certificationResults = await certificationResultRepository.findMostRecentByUserIds({
+          userIds: [userId],
+        });
+
+        // then
+        expect(certificationResults).to.deep.equal([
+          certificationDomainBuilder.lsu.buildCertificationResult({
+            ...defaultExpectedAttributes,
+            certificationCourseId,
+            status: 'pending',
+            deliveredAt: null,
+            pixScore: null,
+            competenceLevels: [],
+          }),
+        ]);
       });
-      await databaseBuilder.commit();
 
-      // when
-      const certificationResults = await certificationResultRepository.findMostRecentByUserIds({ userIds: [userId] });
+      it('does not return the learner data of a deleted learner', async function () {
+        // given
+        buildStartedCertificationWithoutResult({ userId, learnerDeletedAt: new Date('2026-03-01') });
+        await databaseBuilder.commit();
 
-      // then
-      expect(certificationResults).to.deep.equal([
-        certificationDomainBuilder.lsu.buildCertificationResult({
-          ...defaultExpectedAttributes,
-          certificationCourseId,
-          status: 'pending',
-          deliveredAt: null,
-          pixScore: null,
-          competenceLevels: [],
-        }),
-      ]);
+        // when
+        const [certificationResult] = await certificationResultRepository.findMostRecentByUserIds({
+          userIds: [userId],
+        });
+
+        // then
+        expect(certificationResult).to.include({ middleName: null, thirdName: null, nationalStudentId: null });
+      });
+
+      it('picks the most recent certification among results and started certifications', async function () {
+        // given
+        buildResult({ userId, startedAt: new Date('2025-01-01') });
+        const expectedCertificationCourseId = buildStartedCertificationWithoutResult({
+          userId,
+          startedAt: new Date('2026-01-01'),
+        });
+        buildStartedCertificationWithoutResult({ userId, startedAt: new Date('2024-01-01') });
+        buildStartedCertificationWithoutResult({ userId: otherUserId });
+        await databaseBuilder.commit();
+
+        // when
+        const certificationResults = await certificationResultRepository.findMostRecentByUserIds({
+          userIds: [userId],
+        });
+
+        // then
+        expect(certificationResults.map(({ certificationCourseId }) => certificationCourseId)).to.deep.equal([
+          expectedCertificationCourseId,
+        ]);
+      });
+
+      it('ignores V3 started certifications without the Pix core', async function () {
+        // given
+        const expectedCertificationCourseId = buildStartedCertificationWithoutResult({
+          userId,
+          startedAt: new Date('2024-01-01'),
+          framework: Frameworks.DROIT,
+          version: AlgorithmEngineVersion.V2,
+        });
+        buildStartedCertificationWithoutResult({
+          userId,
+          startedAt: new Date('2025-01-01'),
+          framework: Frameworks.DROIT,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const certificationResults = await certificationResultRepository.findMostRecentByUserIds({
+          userIds: [userId],
+        });
+
+        // then
+        expect(certificationResults.map(({ certificationCourseId }) => certificationCourseId)).to.deep.equal([
+          expectedCertificationCourseId,
+        ]);
+      });
     });
 
     it('returns an empty array when no certification result belongs to the given users', async function () {
@@ -246,4 +317,45 @@ function buildResult({
   });
   databaseBuilder.factory.buildUserCertificationResult({ certificationResultId, userId, certificationCourseId });
   return certificationCourseId;
+}
+
+function buildStartedCertificationWithoutResult({
+  userId,
+  startedAt = defaultExpectedAttributes.startedAt,
+  framework = Frameworks.CORE,
+  version = AlgorithmEngineVersion.V3,
+  learnerDeletedAt = null,
+  verificationCode,
+}: {
+  userId: number;
+  verificationCode?: string;
+  startedAt?: Date;
+  framework?: string;
+  version?: number;
+  learnerDeletedAt?: Date | null;
+}) {
+  const certificationCenterId = databaseBuilder.factory.buildCertificationCenter().id;
+  const sessionId = databaseBuilder.factory.buildSession({
+    certificationCenterId,
+    certificationCenter: defaultExpectedAttributes.certificationCenter,
+  }).id;
+  const organizationLearnerId = buildOrganizationLearner({
+    middleName: defaultExpectedAttributes.middleName,
+    thirdName: defaultExpectedAttributes.thirdName,
+    nationalStudentId: defaultExpectedAttributes.nationalStudentId,
+    deletedAt: learnerDeletedAt,
+  }).id;
+  const candidateId = databaseBuilder.factory.buildCertificationCandidate({ sessionId, organizationLearnerId }).id;
+  return databaseBuilder.factory.buildCertificationCourse({
+    userId,
+    sessionId,
+    candidateId,
+    firstName: defaultExpectedAttributes.firstName,
+    lastName: defaultExpectedAttributes.lastName,
+    birthdate: defaultExpectedAttributes.birthdate,
+    verificationCode,
+    createdAt: startedAt,
+    framework,
+    version,
+  }).id;
 }
