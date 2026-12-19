@@ -1,5 +1,9 @@
 import { expect, test } from '../../../fixtures/certification/index.ts';
-import { checkSessionInformationAndExpectSuccess, getTestRef } from '../../../helpers/certification/utils.ts';
+import {
+  checkCertificationIsWaitingForResults,
+  checkSessionInformationAndExpectSuccess,
+  getTestRef,
+} from '../../../helpers/certification/utils.ts';
 import { CERTIFICATIONS_DATA } from '../../../helpers/db-data.ts';
 import { getNowAsDDMMYYYY } from '../../../helpers/utils.ts';
 import { CertificationListPage, HomePage as AdminHomePage } from '../../../pages/pix-admin/index.ts';
@@ -18,8 +22,8 @@ test.describe('Happy paths on all certifications, 32 right answers', () => {
             type: 'scenario',
             description: `User takes a certification test for ${testData.certification}.
          - Test reaches end screen
-         - Session finalized
          - Certificate waiting for results in PixApp
+         - Session finalized
          - Results visible in all PixAdmin screens
          - Certificate visible in PixApp
          - Checks PDF certificate
@@ -68,6 +72,10 @@ test.describe('Happy paths on all certifications, 32 right answers', () => {
           await waitForScoringJobToBeCompleted(certificationNumber);
         });
 
+        await test.step('User sees their certification waiting for results', async () => {
+          await checkCertificationIsWaitingForResults(pixAppCertifiablePage, certificationNumber);
+        });
+
         await test.step('Finalization and scoring', async () => {
           const sessionManagementPage = new SessionManagementPage(pixCertifProPage);
           const sessionFinalizationPage = await sessionManagementPage.goToFinalizeSession();
@@ -75,19 +83,6 @@ test.describe('Happy paths on all certifications, 32 right answers', () => {
 
           await sessionFinalizationPage.finalizeSession();
           await sessionFinalizationPage.close();
-        });
-
-        await test.step('User sees their certification waiting for results', async () => {
-          await pixAppCertifiablePage.goto(process.env.PIX_APP_URL as string);
-          const homePage = new HomePage(pixAppCertifiablePage);
-          const certificateListPage = await homePage.goToMyCertificates();
-          const { mainStatus, extraStatus, comment } =
-            await certificateListPage.getCertificateData(certificationNumber);
-          expect(mainStatus).toBe('En attente du résultat');
-          expect(extraStatus).toBe(null);
-          expect(comment).toBe(
-            'Commentaire : Vos résultats seront disponibles au plus tôt 2 jours après votre test de certification, une fois la session finalisée par votre centre.',
-          );
         });
 
         const adminHomepage = new AdminHomePage(pixAdminRoleCertifPage);

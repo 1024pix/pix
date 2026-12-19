@@ -1,5 +1,9 @@
 import { expect, test } from '../../../../fixtures/certification/index.ts';
-import { checkSessionInformationAndExpectSuccess, getTestRef } from '../../../../helpers/certification/utils.ts';
+import {
+  checkCertificationIsWaitingForResults,
+  checkSessionInformationAndExpectSuccess,
+  getTestRef,
+} from '../../../../helpers/certification/utils.ts';
 import { getNowAsDDMMYYYY } from '../../../../helpers/utils.ts';
 import { HomePage as AdminHomePage } from '../../../../pages/pix-admin/index.ts';
 import { HomePage } from '../../../../pages/pix-app/index.ts';
@@ -51,6 +55,10 @@ test(
       await invigilatorOverviewPage.endCertificationTest(certifiableUserData.firstName, certifiableUserData.lastName);
     });
     await invigilatorOverviewPage.close();
+
+    await test.step('User sees their certification waiting for results', async () => {
+      await checkCertificationIsWaitingForResults(pixAppCertifiablePage, certificationNumber);
+    });
 
     await test.step('Finalization by marking a technical issue and scoring', async () => {
       const sessionManagementPage = new SessionManagementPage(pixCertifProPage);
