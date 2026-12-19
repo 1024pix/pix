@@ -7,7 +7,6 @@ import type { Framework } from '../../../shared/domain/types.ts';
 import { CERTIFICATION_RESULT_STATUSES } from '../../domain/constants.ts';
 import type { Results } from '../../domain/models/CertificationResult.schema.ts';
 import { CertificationResult, type UserCertificationResult } from '../../domain/models/CertificationResult.ts';
-import type { PendingCertificationResult } from '../../domain/models/PendingCertificationResult.ts';
 import type { AccessModality, CertificationResultIdentity, CertificationResultStatus } from '../../domain/types.ts';
 
 // Each Results variant only has its own fields, so TS refuses e.g. `results.pixScore`
@@ -84,67 +83,6 @@ export async function save({ certificationResults, userCertificationResults }: S
   }
 }
 
-export async function savePending({
-  pendingCertificationResults,
-  userCertificationResults,
-}: {
-  pendingCertificationResults: PendingCertificationResult[];
-  userCertificationResults: UserCertificationResult[];
-}): Promise<void> {
-  const knexConn = DomainTransaction.getConnection();
-  const pendingCertificationResultsData = pendingCertificationResults.map((pendingCertificationResult) => ({
-    id: pendingCertificationResult.id,
-    algorithmEngineVersion: pendingCertificationResult.algorithmEngineVersion,
-    firstName: pendingCertificationResult.firstName,
-    middleName: pendingCertificationResult.middleName,
-    thirdName: pendingCertificationResult.thirdName,
-    lastName: pendingCertificationResult.lastName,
-    externalId: pendingCertificationResult.externalId,
-    nationalStudentId: pendingCertificationResult.nationalStudentId,
-    birthdate: pendingCertificationResult.birthdate,
-    birthplace: pendingCertificationResult.birthplace,
-    birthPostalCode: pendingCertificationResult.birthPostalCode,
-    birthINSEECode: pendingCertificationResult.birthINSEECode,
-    birthCountry: pendingCertificationResult.birthCountry,
-    sex: pendingCertificationResult.sex,
-    verificationCode: pendingCertificationResult.verificationCode,
-    certificationCenter: pendingCertificationResult.certificationCenter,
-    startedAt: pendingCertificationResult.startedAt,
-    status: pendingCertificationResult.status,
-    framework: pendingCertificationResult.framework,
-    accessModality: pendingCertificationResult.accessModality,
-    deliveredAt: null,
-    franceCompetencesMinScore: null,
-    commentByAutoJury: null,
-    commentByJury: null,
-    commentForCandidate: null,
-    commentForOrganization: null,
-    maxReachableLevel: null,
-    reachedMeshIndex: null,
-    pixScore: null,
-    v3EduExternalJuryResult: null,
-    hasAcquiredClea: null,
-    cleaBadgeId: null,
-    v2ComplementaryVoletPixBadgeId: null,
-    v2ComplementaryVoletPixAcquired: null,
-    v2EduVoletExterneBadgeId: null,
-    v2EduVoletExterneAcquired: null,
-  }));
-  const userCertificationResultsData = toUserCertificationResultRows(userCertificationResults);
-  if (pendingCertificationResultsData.length > 0) {
-    await upsertInBatch(knexConn, 'certification_results', 'id', pendingCertificationResultsData);
-    await knexConn('certification_competence_results')
-      .whereIn(
-        'certificationResultId',
-        pendingCertificationResultsData.map(({ id }) => id),
-      )
-      .delete();
-  }
-  if (userCertificationResultsData.length > 0) {
-    await upsertInBatch(knexConn, 'user_certification_results', 'certificationResultId', userCertificationResultsData);
-  }
-}
-
 export async function deleteBySession(sessionId: number): Promise<void> {
   const knexConn = DomainTransaction.getConnection();
   const deletedUserCertificationResults: Array<{ certificationResultId: string }> = await knexConn(
@@ -161,43 +99,6 @@ export async function deleteBySession(sessionId: number): Promise<void> {
   );
   await knexConn('certification_competence_results').whereIn('certificationResultId', certificationResultIds).delete();
   await knexConn('certification_results').whereIn('id', certificationResultIds).delete();
-}
-
-export async function findPublishedBySessionId(sessionId: number): Promise<CertificationResult[]> {
-  const knexConn = DomainTransaction.getConnection();
-
-  const certificationResultDTOs = await knexConn('certification_results')
-    .select<CertificationResultRow[]>('certification_results.*')
-    .join('user_certification_results', 'user_certification_results.certificationResultId', 'certification_results.id')
-    .where('user_certification_results.sessionId', sessionId)
-    .whereIn('certification_results.status', Object.values(CERTIFICATION_RESULT_STATUSES))
-    .orderBy('certification_results.id');
-
-  if (certificationResultDTOs.length === 0) return [];
-
-  const competenceMarks = await knexConn<CompetenceMarkRow & { certificationResultId: UUID }>(
-    'certification_competence_results',
-  )
-    .select('certificationResultId', 'competenceId', 'level')
-    .whereIn(
-      'certificationResultId',
-      certificationResultDTOs.map(({ id }) => id),
-    )
-    .orderBy('competenceId');
-
-  const competenceMarksByCertificationResultId = Map.groupBy(
-    competenceMarks,
-    ({ certificationResultId }) => certificationResultId,
-  );
-
-  return certificationResultDTOs.map((certificationResultDTO) =>
-    toDomain({
-      certificationResultDTO,
-      competenceMarks: (competenceMarksByCertificationResultId.get(certificationResultDTO.id) ?? []).map(
-        ({ competenceId, level }) => ({ competenceId, level }),
-      ),
-    }),
-  );
 }
 
 export async function getByCertificationCourseId(certificationCourseId: number): Promise<CertificationResult | null> {
@@ -361,19 +262,15 @@ function toDB({ certificationResults, userCertificationResults }: SaveParams) {
 
   return {
     certificationResultsData,
-    userCertificationResultsData: toUserCertificationResultRows(userCertificationResults),
+    userCertificationResultsData: userCertificationResults.map((userCertificationResult) => ({
+      certificationResultId: userCertificationResult.certificationResultId,
+      userId: userCertificationResult.userId,
+      sessionId: userCertificationResult.sessionId,
+      certificationCourseId: userCertificationResult.certificationCourseId,
+      organizationLearnerId: userCertificationResult.organizationLearnerId,
+    })),
     certificationCompetenceResultsData,
   };
-}
-
-function toUserCertificationResultRows(userCertificationResults: UserCertificationResult[]) {
-  return userCertificationResults.map((userCertificationResult) => ({
-    certificationResultId: userCertificationResult.certificationResultId,
-    userId: userCertificationResult.userId,
-    sessionId: userCertificationResult.sessionId,
-    certificationCourseId: userCertificationResult.certificationCourseId,
-    organizationLearnerId: userCertificationResult.organizationLearnerId,
-  }));
 }
 
 function toDomain({
