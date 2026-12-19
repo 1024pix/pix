@@ -59,68 +59,6 @@ export async function buildForSession({
   });
 }
 
-export async function buildPendingForSession({
-  sessionId,
-  dependencies = {
-    certificationResultSourceDataRepository,
-    certificationResultRepository,
-    uuidGenerator: randomUUID,
-    featureToggles,
-  },
-}: {
-  sessionId: number;
-  dependencies?: {
-    certificationResultSourceDataRepository: Pick<CertificationResultSourceDataRepository, 'findPendingBySessionId'>;
-    certificationResultRepository: Pick<CertificationResultRepository, 'savePending'>;
-    uuidGenerator: () => UUID;
-    featureToggles: { get: (name: string) => Promise<boolean> };
-  };
-}): Promise<void> {
-  addCorrelationInfo('sessionId', sessionId);
-  const writeNewCertificationResults = await dependencies.featureToggles.get('writeNewCertificationResults');
-  if (!writeNewCertificationResults) {
-    return;
-  }
-  const sourceData = await dependencies.certificationResultSourceDataRepository.findPendingBySessionId(sessionId);
-  const { pendingCertificationResults, userCertificationResults, errors } = CertificationResultFactory.buildAllPending(
-    sourceData,
-    dependencies.uuidGenerator,
-  );
-  if (Object.keys(errors).length > 0) {
-    logger.error({ errors }, 'Errors encountered when generating pending certification results');
-  }
-
-  await DomainTransaction.execute(() => {
-    return dependencies.certificationResultRepository.savePending({
-      pendingCertificationResults,
-      userCertificationResults,
-    });
-  });
-}
-
-export async function resetToPendingForSession({
-  sessionId,
-  dependencies = { certificationResultRepository },
-}: {
-  sessionId: number;
-  dependencies?: {
-    certificationResultRepository: Pick<CertificationResultRepository, 'findPublishedBySessionId' | 'savePending'>;
-  };
-}): Promise<void> {
-  await DomainTransaction.execute(async () => {
-    const certificationResults = await dependencies.certificationResultRepository.findPublishedBySessionId(sessionId);
-    if (certificationResults.length === 0) {
-      return;
-    }
-    await dependencies.certificationResultRepository.savePending({
-      pendingCertificationResults: certificationResults.map((certificationResult) =>
-        certificationResult.backToPending(),
-      ),
-      userCertificationResults: [],
-    });
-  });
-}
-
 export async function deleteForSession({
   sessionId,
   dependencies = { certificationResultRepository },

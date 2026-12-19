@@ -1,4 +1,3 @@
-import { PENDING_CERTIFICATION_RESULT_STATUS } from '../../../../../src/certification/results/domain/constants.ts';
 import { AlgorithmEngineVersion } from '../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { Assessment } from '../../../../../src/shared/domain/models/Assessment.js';
@@ -10,7 +9,6 @@ import {
   FINALIZED_PRO_SESSION,
   SHARED_ORGANIZATION_USER_ID,
 } from '../shared/constants.js';
-import buildCertificationResultForCourse from '../tools/build-certification-result-for-course.js';
 
 const CERTIFICATION_CENTER_NAME = 'PRO Finalized Certification Center';
 
@@ -128,19 +126,6 @@ export class FinalizedProSeed {
       reachedMeshIndex: 2,
       capacity: 1.0,
       versionId,
-    });
-
-    buildCertificationResultForCourse({
-      databaseBuilder: this.databaseBuilder,
-      certificationCourse,
-      certificationCenter: CERTIFICATION_CENTER_NAME,
-      deliveredAt: null,
-      status: PENDING_CERTIFICATION_RESULT_STATUS,
-      franceCompetencesMinScore: null,
-      maxReachableLevel: null,
-      reachedMeshIndex: null,
-      pixScore: null,
-      competenceMarks: null,
     });
 
     await this.databaseBuilder.commit();

@@ -191,7 +191,6 @@ describe('Certification | Session-Management | Acceptance | Application | Routes
         context('when the session exists', function () {
           let sessionId;
           let certificationId;
-          let certificationResultId;
           const date = new Date('2000-01-01T10:00:00Z');
 
           beforeEach(function () {
@@ -203,7 +202,7 @@ describe('Certification | Session-Management | Acceptance | Application | Routes
               isPublished: true,
             });
             certificationId = certificationCourse.id;
-            certificationResultId = databaseBuilder.factory.buildCertificationResult({ status: 'validated' }).id;
+            const certificationResultId = databaseBuilder.factory.buildCertificationResult({ status: 'validated' }).id;
             databaseBuilder.factory.buildUserCertificationResult({
               certificationResultId,
               userId: certificationCourse.userId,
@@ -222,7 +221,7 @@ describe('Certification | Session-Management | Acceptance | Application | Routes
             expect(response.statusCode).to.equal(200);
           });
 
-          it('should update the published information', async function () {
+          it('should update the published information and delete the certification results', async function () {
             // when
             await server.inject(options);
 
@@ -231,12 +230,8 @@ describe('Certification | Session-Management | Acceptance | Application | Routes
             const [certificationCourse] = await knex('certification-courses').where({ id: certificationId });
             expect(session.publishedAt).to.be.null;
             expect(certificationCourse.isPublished).to.be.false;
-            expect(
-              await knex('user_certification_results').where({ sessionId }).pluck('certificationResultId'),
-            ).to.deep.equal([certificationResultId]);
-            expect(await knex('certification_results').select('id', 'status', 'pixScore')).to.deep.equal([
-              { id: certificationResultId, status: 'pending', pixScore: null },
-            ]);
+            expect(await knex('user_certification_results').pluck('certificationResultId')).to.deep.equal([]);
+            expect(await knex('certification_results').pluck('id')).to.deep.equal([]);
             expect(await knex('certification_competence_results')).to.be.empty;
           });
         });
