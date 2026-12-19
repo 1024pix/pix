@@ -1,5 +1,9 @@
 import { expect, test } from '../../../fixtures/certification/index.ts';
-import { checkSessionInformationAndExpectSuccess, getTestRef } from '../../../helpers/certification/utils.ts';
+import {
+  checkCertificationIsWaitingForResults,
+  checkSessionInformationAndExpectSuccess,
+  getTestRef,
+} from '../../../helpers/certification/utils.ts';
 import { CERTIFICATIONS_DATA } from '../../../helpers/db-data.ts';
 import { getNowAsDDMMYYYY } from '../../../helpers/utils.ts';
 import { CertificationListPage, HomePage as AdminHomePage } from '../../../pages/pix-admin/index.ts';
@@ -61,6 +65,10 @@ test.describe('Happy paths on all certifications, 32 wrong answers', () => {
             }),
           ).toBeVisible();
           await waitForScoringJobToBeCompleted(certificationNumber);
+        });
+
+        await test.step('User sees their certification waiting for results', async () => {
+          await checkCertificationIsWaitingForResults(pixAppCertifiablePage, certificationNumber);
         });
 
         await test.step('Finalization and scoring', async () => {

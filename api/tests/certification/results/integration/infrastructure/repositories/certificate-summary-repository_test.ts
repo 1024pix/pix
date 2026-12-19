@@ -28,11 +28,9 @@ const certificationDomainBuilder = domainBuilder.certification as {
 
 describe('Certification | Results | Integration | Infrastructure | Repository | Certificate summary', function () {
   describe('#findByUserId', function () {
-    it('returns an empty array when the user has no certification result', async function () {
+    it('returns an empty array when the user has no certification', async function () {
       // given
       const userId = databaseBuilder.factory.buildUser().id;
-      const sessionId = databaseBuilder.factory.buildSession().id;
-      databaseBuilder.factory.buildCertificationCourse({ userId, sessionId });
       await databaseBuilder.commit();
 
       // when
@@ -40,6 +38,45 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
 
       // then
       expect(certificateSummaries).to.deep.equal([]);
+    });
+
+    it('builds a started certification without result as waiting for results', async function () {
+      // given
+      const userId = databaseBuilder.factory.buildUser().id;
+      const certificationCenterId = databaseBuilder.factory.buildCertificationCenter({ name: 'Centre des Anges' }).id;
+      const sessionId = databaseBuilder.factory.buildSession({
+        certificationCenterId,
+        certificationCenter: 'Centre des Anges',
+      }).id;
+      const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({
+        userId,
+        sessionId,
+        version: AlgorithmEngineVersion.V3,
+        framework: Frameworks.CLEA,
+        verificationCode: 'P-ABC123',
+        createdAt: new Date('2026-03-01'),
+      }).id;
+      await databaseBuilder.commit();
+
+      // when
+      const certificateSummaries = await certificateSummaryRepository.findByUserId({ userId });
+
+      // then
+      expect(certificateSummaries).to.deep.equal([
+        certificationDomainBuilder.results.buildCertificateSummary({
+          id: certificationCourseId,
+          verificationCode: 'P-ABC123',
+          certificationStartedAt: new Date('2026-03-01'),
+          certificationFramework: Frameworks.CLEA,
+          certificationCenterName: 'Centre des Anges',
+          pixScore: null,
+          juryComment: new JuryComment({ fallbackComment: null, context: JuryCommentContexts.CANDIDATE }),
+          status: CERTIFICATE_STATUSES.WAITING_FOR_RESULTS,
+          extraCertificationStatus: null,
+          certificateType: CERTIFICATE_TYPES.CERTIFICATE,
+          reachedMeshLevel: null,
+        }),
+      ]);
     });
 
     it('builds a published certification from its certification result', async function () {
@@ -212,16 +249,18 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       expect(certificateSummary.reachedMeshLevel).to.equal('LEVEL_EXPERT');
     });
 
-    it('returns only the certifications of the user, ordered by certification course', async function () {
+    it('returns once each certification of the user, with or without result, ordered by certification course', async function () {
       // given
       const userId = databaseBuilder.factory.buildUser().id;
       const otherUserId = databaseBuilder.factory.buildUser().id;
       const sessionId = databaseBuilder.factory.buildSession().id;
       const firstCertificationCourseId = databaseBuilder.factory.buildCertificationCourse({ userId, sessionId }).id;
       const secondCertificationCourseId = databaseBuilder.factory.buildCertificationCourse({ userId, sessionId }).id;
-      buildResultForCertificationCourse({ userId, sessionId, certificationCourseId: secondCertificationCourseId });
+      const thirdCertificationCourseId = databaseBuilder.factory.buildCertificationCourse({ userId, sessionId }).id;
+      buildResultForCertificationCourse({ userId, sessionId, certificationCourseId: thirdCertificationCourseId });
       buildResultForCertificationCourse({ userId, sessionId, certificationCourseId: firstCertificationCourseId });
       buildCertificationWithResult({ userId: otherUserId });
+      databaseBuilder.factory.buildCertificationCourse({ userId: otherUserId, sessionId });
       await databaseBuilder.commit();
 
       // when
@@ -231,6 +270,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       expect(certificateSummaries.map(({ id }) => id as number)).to.deep.equal([
         firstCertificationCourseId,
         secondCertificationCourseId,
+        thirdCertificationCourseId,
       ]);
     });
   });
