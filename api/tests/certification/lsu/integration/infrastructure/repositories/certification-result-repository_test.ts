@@ -181,6 +181,20 @@ describe('Certification | LSU | Integration | Infrastructure | Repository | cert
         ]);
       });
 
+      it('ignores it when its session is published', async function () {
+        // given
+        buildStartedCertificationWithoutResult({ userId, sessionPublishedAt: new Date('2026-03-10') });
+        await databaseBuilder.commit();
+
+        // when
+        const certificationResults = await certificationResultRepository.findMostRecentByUserIds({
+          userIds: [userId],
+        });
+
+        // then
+        expect(certificationResults).to.deep.equal([]);
+      });
+
       it('does not return the learner data of a deleted learner', async function () {
         // given
         buildStartedCertificationWithoutResult({ userId, learnerDeletedAt: new Date('2026-03-01') });
@@ -325,9 +339,11 @@ function buildStartedCertificationWithoutResult({
   framework = Frameworks.CORE,
   version = AlgorithmEngineVersion.V3,
   learnerDeletedAt = null,
+  sessionPublishedAt = null,
   verificationCode,
 }: {
   userId: number;
+  sessionPublishedAt?: Date | null;
   verificationCode?: string;
   startedAt?: Date;
   framework?: string;
@@ -338,6 +354,7 @@ function buildStartedCertificationWithoutResult({
   const sessionId = databaseBuilder.factory.buildSession({
     certificationCenterId,
     certificationCenter: defaultExpectedAttributes.certificationCenter,
+    publishedAt: sessionPublishedAt,
   }).id;
   const organizationLearnerId = buildOrganizationLearner({
     middleName: defaultExpectedAttributes.middleName,
