@@ -7,8 +7,9 @@ import { CertificationResult, type CertificationResultProps } from '../../domain
 export async function findMostRecentByUserIds({ userIds }: { userIds: number[] }): Promise<CertificationResult[]> {
   const knexConn = DomainTransaction.getConnection();
 
-  const mostRecentByUser = knexConn('certification_results')
+  const withResult = knexConn('certification_results')
     .select({
+      userId: 'user_certification_results.userId',
       certificationCourseId: 'user_certification_results.certificationCourseId',
       firstName: 'certification_results.firstName',
       middleName: 'certification_results.middleName',
@@ -44,10 +45,51 @@ export async function findMostRecentByUserIds({ userIds }: { userIds: number[] }
         .where('certification_results.algorithmEngineVersion', '<', AlgorithmEngineVersion.V3)
         .orWhereIn('certification_results.framework', [Frameworks.CORE, Frameworks.CLEA]);
     })
-    .groupBy('certification_results.id', 'user_certification_results.certificationResultId')
-    .distinctOn('user_certification_results.userId')
-    .orderBy('user_certification_results.userId')
-    .orderBy('certification_results.startedAt', 'desc')
+    .groupBy('certification_results.id', 'user_certification_results.certificationResultId');
+
+  const withoutResult = knexConn('certification-courses')
+    .select({
+      userId: 'certification-courses.userId',
+      certificationCourseId: 'certification-courses.id',
+      firstName: 'certification-courses.firstName',
+      middleName: 'organization-learners.middleName',
+      thirdName: 'organization-learners.thirdName',
+      lastName: 'certification-courses.lastName',
+      birthdate: 'certification-courses.birthdate',
+      nationalStudentId: 'organization-learners.nationalStudentId',
+      status: knexConn.raw('?', [CertificateStatus.PENDING]),
+      pixScore: knexConn.raw('NULL'),
+      verificationCode: 'certification-courses.verificationCode',
+      startedAt: 'certification-courses.createdAt',
+      deliveredAt: knexConn.raw('NULL'),
+      certificationCenter: 'sessions.certificationCenter',
+      competenceLevels: knexConn.raw(`'[]'::json`),
+    })
+    .join('sessions', 'sessions.id', 'certification-courses.sessionId')
+    .leftJoin('certification-candidates', 'certification-candidates.id', 'certification-courses.candidateId')
+    .leftJoin('organization-learners', (join) => {
+      join
+        .on('organization-learners.id', 'certification-candidates.organizationLearnerId')
+        .andOnNull('organization-learners.deletedAt');
+    })
+    .whereIn('certification-courses.userId', userIds)
+    .where((builder) => {
+      builder
+        .where('certification-courses.version', '<', AlgorithmEngineVersion.V3)
+        .orWhereIn('certification-courses.framework', [Frameworks.CORE, Frameworks.CLEA]);
+    })
+    .whereNotExists(
+      knexConn('user_certification_results')
+        .select(1)
+        .where('user_certification_results.certificationCourseId', knexConn.ref('certification-courses.id')),
+    );
+
+  const mostRecentByUser = knexConn
+    // Wrapped: knex compiles a union before the GROUP BY of the first query
+    .from(knexConn.unionAll([withResult, withoutResult], true).as('certifications'))
+    .distinctOn('userId')
+    .orderBy('userId')
+    .orderBy('startedAt', 'desc')
     .as('mostRecentByUser');
 
   const rows = (await knexConn
