@@ -47,25 +47,26 @@ export async function findByUserId({ userId }: { userId: number }): Promise<Cert
     .where('user_certification_results.userId', userId);
 
   const withoutResult = knexConn('certification-courses')
-    .select(
-      'certification-courses.id as certificationCourseId',
-      'certification-courses.version as algorithmEngineVersion',
-      'certification-courses.verificationCode',
-      'certification-courses.createdAt as startedAt',
-      'certification-courses.framework',
-      'sessions.certificationCenter',
-      knexConn.raw('NULL AS "pixScore"'),
-      knexConn.raw('NULL AS "commentForCandidate"'),
-      knexConn.raw('NULL AS "commentByAutoJury"'),
-      knexConn.raw('? AS "status"', [PENDING_CERTIFICATION_RESULT_STATUS]),
-      knexConn.raw('NULL AS "reachedMeshIndex"'),
-      knexConn.raw('NULL AS "v3EduExternalJuryResult"'),
-      knexConn.raw('NULL AS "hasAcquiredClea"'),
-      knexConn.raw('NULL AS "v2ComplementaryVoletPixAcquired"'),
-      knexConn.raw('NULL AS "v2EduVoletExterneAcquired"'),
-    )
+    .select({
+      certificationCourseId: 'certification-courses.id',
+      algorithmEngineVersion: 'certification-courses.version',
+      verificationCode: 'certification-courses.verificationCode',
+      startedAt: 'certification-courses.createdAt',
+      framework: 'certification-courses.framework',
+      certificationCenter: 'sessions.certificationCenter',
+      pixScore: knexConn.raw('NULL'),
+      commentForCandidate: knexConn.raw('NULL'),
+      commentByAutoJury: knexConn.raw('NULL'),
+      status: knexConn.raw('?', [PENDING_CERTIFICATION_RESULT_STATUS]),
+      reachedMeshIndex: knexConn.raw('NULL'),
+      v3EduExternalJuryResult: knexConn.raw('NULL'),
+      hasAcquiredClea: knexConn.raw('NULL'),
+      v2ComplementaryVoletPixAcquired: knexConn.raw('NULL'),
+      v2EduVoletExterneAcquired: knexConn.raw('NULL'),
+    })
     .join('sessions', 'sessions.id', 'certification-courses.sessionId')
     .where('certification-courses.userId', userId)
+    .whereNull('sessions.publishedAt')
     .whereNotExists(
       knexConn('user_certification_results')
         .select(1)

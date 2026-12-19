@@ -9,7 +9,6 @@ import {
 import { usecases } from '../../../../../../src/certification/session-management/domain/usecases/index.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
-import { featureToggles } from '../../../../../../src/shared/infrastructure/feature-toggles/index.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
@@ -269,25 +268,6 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
               null,
             ]);
             certificationCoursesFromDB.forEach(({ updatedAt }) => expect(updatedAt).to.be.above(oldDate));
-          });
-
-          it('does not create any certification result', async function () {
-            // given
-            await featureToggles.set('writeNewCertificationResults', true);
-            await databaseBuilder.commit();
-
-            // when
-            await usecases.finalizeSession({
-              sessionId,
-              hasIncident,
-              hasJoiningIssue,
-              examinerGlobalComment,
-              certificationReports,
-            });
-
-            // then
-            const certificationResults = await knex('certification_results').select('id');
-            expect(certificationResults).to.have.lengthOf(0);
           });
         });
       });

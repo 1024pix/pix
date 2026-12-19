@@ -14,7 +14,7 @@ import * as certificateSummaryRepository from '../../../../../../src/certificati
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import {
-  JuryComment,
+  type JuryComment,
   JuryCommentContexts,
 } from '../../../../../../src/certification/shared/domain/models/JuryComment.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
@@ -23,6 +23,9 @@ import { domainBuilder } from '../../../../../tooling/domain-builder/domain-buil
 const certificationDomainBuilder = domainBuilder.certification as {
   results: {
     buildCertificateSummary: (data: Record<string, unknown>) => CertificateSummary;
+  };
+  shared: {
+    buildJuryComment: { candidate: (data: { fallbackComment: string | null }) => JuryComment };
   };
 };
 
@@ -43,7 +46,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
     it('builds a started certification without result as waiting for results', async function () {
       // given
       const userId = databaseBuilder.factory.buildUser().id;
-      const certificationCenterId = databaseBuilder.factory.buildCertificationCenter({ name: 'Centre des Anges' }).id;
+      const certificationCenterId = databaseBuilder.factory.buildCertificationCenter().id;
       const sessionId = databaseBuilder.factory.buildSession({
         certificationCenterId,
         certificationCenter: 'Centre des Anges',
@@ -70,13 +73,27 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
           certificationFramework: Frameworks.CLEA,
           certificationCenterName: 'Centre des Anges',
           pixScore: null,
-          juryComment: new JuryComment({ fallbackComment: null, context: JuryCommentContexts.CANDIDATE }),
+          juryComment: certificationDomainBuilder.shared.buildJuryComment.candidate({ fallbackComment: null }),
           status: CERTIFICATE_STATUSES.WAITING_FOR_RESULTS,
           extraCertificationStatus: null,
           certificateType: CERTIFICATE_TYPES.CERTIFICATE,
           reachedMeshLevel: null,
         }),
       ]);
+    });
+
+    it('ignores a certification without result in a published session', async function () {
+      // given
+      const userId = databaseBuilder.factory.buildUser().id;
+      const sessionId = databaseBuilder.factory.buildSession({ publishedAt: new Date('2026-03-10') }).id;
+      databaseBuilder.factory.buildCertificationCourse({ userId, sessionId });
+      await databaseBuilder.commit();
+
+      // when
+      const certificateSummaries = await certificateSummaryRepository.findByUserId({ userId });
+
+      // then
+      expect(certificateSummaries).to.deep.equal([]);
     });
 
     it('builds a published certification from its certification result', async function () {
@@ -110,10 +127,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
           certificationFramework: Frameworks.CORE,
           certificationCenterName: 'Centre des Anges',
           pixScore: 345,
-          juryComment: new JuryComment({
-            fallbackComment: 'Bravo',
-            context: JuryCommentContexts.CANDIDATE,
-          }),
+          juryComment: certificationDomainBuilder.shared.buildJuryComment.candidate({ fallbackComment: 'Bravo' }),
           status: CERTIFICATE_STATUSES.VALIDATED,
           extraCertificationStatus: EXTRA_CERTIFICATE_STATUSES.NOT_APPLICABLE,
           certificateType: CERTIFICATE_TYPES.CERTIFICATE,

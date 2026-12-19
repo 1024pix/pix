@@ -73,6 +73,7 @@ export async function findMostRecentByUserIds({ userIds }: { userIds: number[] }
         .andOnNull('organization-learners.deletedAt');
     })
     .whereIn('certification-courses.userId', userIds)
+    .whereNull('sessions.publishedAt')
     .where((builder) => {
       builder
         .where('certification-courses.version', '<', AlgorithmEngineVersion.V3)
