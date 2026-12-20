@@ -72,7 +72,7 @@
     "ember-cli-babel": "8.3.2",
     "ember-cli-deprecation-workflow": "4.0.1",
     "ember-cli-htmlbars": "7.0.1",
-    "ember-cookies": "1.4.1",
+    "ember-cookies": "1.5.1",
     "ember-exam": "10.3.0",
     "ember-intl": "9.4.2",
     "ember-keyboard": "10.0.0",
