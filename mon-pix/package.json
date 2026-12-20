@@ -74,7 +74,7 @@
     "babel-plugin-ember-template-compilation": "4.0.2",
     "buffer": "6.0.3",
     "decorator-transforms": "2.4.0",
-    "ember-auto-import": "2.13.1",
+    "ember-auto-import": "2.13.2",
     "ember-cli": "7.5.0",
     "ember-cli-babel": "8.3.2",
     "ember-cli-deprecation-workflow": "4.0.1",

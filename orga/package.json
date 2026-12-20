@@ -81,7 +81,7 @@
     "chartjs-adapter-dayjs-4": "1.2.3",
     "dayjs": "1.11.23",
     "decorator-transforms": "2.4.0",
-    "ember-auto-import": "2.13.1",
+    "ember-auto-import": "2.13.2",
     "ember-cli": "7.5.0",
     "ember-cli-babel": "8.3.2",
     "ember-cli-deprecation-workflow": "4.0.1",
