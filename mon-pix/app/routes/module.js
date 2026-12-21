@@ -6,12 +6,15 @@ export default class ModuleRoute extends Route {
   @service metrics;
   @service router;
 
-  model(params) {
+  async model(params) {
     const modules = this.store.peekAll('module');
-    const currentModule = modules.find((module) => module.shortId === params.shortId);
-    if (!currentModule) {
-      return this.store.queryRecord('module', { shortId: params.shortId, encryptedRedirectionUrl: params.redirection });
-    }
+
+    const currentModule =
+      modules.find((module) => module.shortId === params.shortId) ??
+      (await this.store.queryRecord('module', { shortId: params.shortId }));
+
+    currentModule.combinedCourseCode = params.combinedCourseCode ?? null;
+
     return currentModule;
   }
 

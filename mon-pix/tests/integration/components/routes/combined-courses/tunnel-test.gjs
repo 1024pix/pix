@@ -123,7 +123,7 @@ module('Integration | Component | Combined Courses | Tunnel', function (hooks) {
         title: 'mon module',
         reference: 'mon-module',
         type: 'MODULE',
-        redirection: 'une+url+chiffree',
+        combinedCourseCode: 'COMBINIX9',
         isCompleted: false,
       });
 
@@ -316,7 +316,6 @@ module('Integration | Component | Combined Courses | Tunnel', function (hooks) {
       const combinedCourseCampaignItem = store.createRecord('combined-course-item', {
         reference: 'ma-campagne',
         type: CombinedCourseItemTypes.CAMPAIGN,
-        redirection: 'une+url+chiffree',
       });
 
       const combinedCourse = store.createRecord('combined-course');
@@ -329,7 +328,7 @@ module('Integration | Component | Combined Courses | Tunnel', function (hooks) {
       // then
       assert.ok(
         router.transitionTo.calledWith('campaigns', 'ma-campagne', {
-          queryParams: { redirection: 'une+url+chiffree' },
+          queryParams: { combinedCourseCode: undefined },
         }),
       );
     });
@@ -343,7 +342,7 @@ module('Integration | Component | Combined Courses | Tunnel', function (hooks) {
         reference: 'mon-module',
         shortId: 'monmodule123',
         type: CombinedCourseItemTypes.MODULE,
-        redirection: 'une+url+chiffree',
+        combinedCourseCode: 'COMBINIX9',
       });
 
       const combinedCourse = store.createRecord('combined-course');
@@ -356,7 +355,7 @@ module('Integration | Component | Combined Courses | Tunnel', function (hooks) {
       // then
       assert.ok(
         router.transitionTo.calledWith('module.passage', 'monmodule123', 'mon-module', {
-          queryParams: { redirection: 'une+url+chiffree' },
+          queryParams: { combinedCourseCode: 'COMBINIX9' },
         }),
       );
     });

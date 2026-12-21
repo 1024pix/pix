@@ -10,7 +10,7 @@ export default class Module extends Model {
   // eslint-disable-next-line ember/no-empty-attrs
   @attr() glossary;
   @attr('string') version;
-  @attr('string') redirectionUrl;
+  @attr('string') combinedCourseCode;
   @hasMany('section', { async: false, inverse: 'module' }) sections;
 
   get isNewPattern() {

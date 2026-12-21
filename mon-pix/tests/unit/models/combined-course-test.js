@@ -13,7 +13,6 @@ module('Unit | Model | Combined Course', function (hooks) {
     test('when user has not completed any item', function (assert) {
       const combinedCourseItem = store.createRecord('combined-course-item', {
         isCompleted: false,
-        redirection: '/campagnes/CODE123',
       });
       const combinedCourse = store.createRecord('combined-course');
       combinedCourse.items = [combinedCourseItem];
@@ -22,7 +21,6 @@ module('Unit | Model | Combined Course', function (hooks) {
     test('when all items are completed', function (assert) {
       const combinedCourseItem = store.createRecord('combined-course-item', {
         isCompleted: true,
-        redirection: '/campagnes/CODE123',
       });
       const combinedCourse = store.createRecord('combined-course');
       combinedCourse.items = [combinedCourseItem];
@@ -31,11 +29,9 @@ module('Unit | Model | Combined Course', function (hooks) {
     test('when one item is completed and the other is not', function (assert) {
       const combinedCourseItem = store.createRecord('combined-course-item', {
         isCompleted: true,
-        redirection: '/modules/demo-combinix-1',
       });
       const secondCombinedCourseItem = store.createRecord('combined-course-item', {
         isCompleted: false,
-        redirection: '/campagnes/CODE123',
       });
       const combinedCourse = store.createRecord('combined-course');
       combinedCourse.items = [combinedCourseItem, secondCombinedCourseItem];
@@ -48,7 +44,6 @@ module('Unit | Model | Combined Course', function (hooks) {
       //given
       const nextCombinedCourseItem = store.createRecord('combined-course-item', {
         isCompleted: false,
-        redirection: '/campagnes/CODE123',
       });
       const combinedCourse = store.createRecord('combined-course');
       combinedCourse.items = [nextCombinedCourseItem];
@@ -61,11 +56,9 @@ module('Unit | Model | Combined Course', function (hooks) {
       //given
       const nextCombinedCourseItem = store.createRecord('combined-course-item', {
         isCompleted: false,
-        redirection: '/campagnes/CODE123',
       });
       const followingCombinedCourseItem = store.createRecord('combined-course-item', {
         isCompleted: false,
-        redirection: '/campagnes/CODE123',
       });
       const combinedCourse = store.createRecord('combined-course');
       combinedCourse.items = [nextCombinedCourseItem, followingCombinedCourseItem];
@@ -78,15 +71,12 @@ module('Unit | Model | Combined Course', function (hooks) {
       //given
       const previousCombinedCourseItem = store.createRecord('combined-course-item', {
         isCompleted: true,
-        redirection: '/campagnes/CODE123',
       });
       const nextCombinedCourseItem = store.createRecord('combined-course-item', {
         isCompleted: false,
-        redirection: '/campagnes/CODE123',
       });
       const followingCombinedCourseITem = store.createRecord('combined-course-item', {
         isCompleted: false,
-        redirection: '/campagnes/CODE123',
       });
       const combinedCourse = store.createRecord('combined-course');
       combinedCourse.items = [previousCombinedCourseItem, nextCombinedCourseItem, followingCombinedCourseITem];
@@ -101,7 +91,6 @@ module('Unit | Model | Combined Course', function (hooks) {
       const combinedCourseItem = store.createRecord('combined-course-item', {
         isCompleted: false,
         type: 'module',
-        redirection: '/modules/demo-combinix-1',
       });
       const combinedCourse = store.createRecord('combined-course');
       combinedCourse.items = [combinedCourseItem];
@@ -111,7 +100,6 @@ module('Unit | Model | Combined Course', function (hooks) {
       const combinedCourseItem = store.createRecord('combined-course-item', {
         isCompleted: false,
         type: 'popopo',
-        redirection: '/demo-combinix-1',
       });
       const combinedCourse = store.createRecord('combined-course');
       combinedCourse.items = [combinedCourseItem];
@@ -131,7 +119,6 @@ module('Unit | Model | Combined Course', function (hooks) {
       const combinedCourseItem3 = store.createRecord('combined-course-item', {
         isCompleted: false,
         type: 'module',
-        redirection: '/modules/demo-combinix-2',
       });
 
       const combinedCourse = store.createRecord('combined-course');

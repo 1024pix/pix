@@ -77,7 +77,7 @@ export default class ModulePassage extends Component {
 
     const grainIndex = Number(this.args.grainIndex);
     const isGrainIndexValid = grainIndex && grainIndex > 0 && grainIndex < this.displayableGrains.length;
-    if (isGrainIndexValid && !this.args.module.redirectionUrl) {
+    if (isGrainIndexValid && !this.args.module.combinedCourseCode) {
       return this.displayableGrains.slice(0, grainIndex + 1);
     }
 

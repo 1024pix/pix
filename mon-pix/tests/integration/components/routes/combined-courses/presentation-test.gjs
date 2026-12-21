@@ -110,7 +110,7 @@ module('Integration | Component | Combined Courses | Presentation', function (ho
         reference: 'mon-module',
         shortId: 'abc123',
         type: 'module',
-        redirection: 'une+url+chiffree',
+        combinedCourseCode: 'COMBINIX9',
         isCompleted: false,
       });
 
@@ -131,7 +131,7 @@ module('Integration | Component | Combined Courses | Presentation', function (ho
       await click(screen.getByRole('button', { name: t('pages.combined-courses.content.resume-button') }));
       assert.ok(
         router.transitionTo.calledWith('module', 'abc123', 'mon-module', {
-          queryParams: { redirection: 'une+url+chiffree' },
+          queryParams: { combinedCourseCode: 'COMBINIX9' },
         }),
       );
     });
@@ -438,7 +438,7 @@ module('Integration | Component | Combined Courses | Presentation', function (ho
         title: 'mon module',
         reference: 'mon-module',
         type: 'MODULE',
-        redirection: 'une+url+chiffree',
+        combinedCourseCode: 'COMBINIX9',
         isCompleted: false,
       });
 

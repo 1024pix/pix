@@ -8,7 +8,7 @@ export default class ModuleRoute extends Route {
 
   model(params) {
     const slug = params.slug.replace(/tmp-/, '');
-    return this.store.queryRecord('module', { slug, encryptedRedirectionUrl: params.redirection });
+    return this.store.queryRecord('module', { slug });
   }
 
   activate() {

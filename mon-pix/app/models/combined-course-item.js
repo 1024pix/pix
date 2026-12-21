@@ -18,7 +18,7 @@ export default class CombinedCourseItem extends Model {
   @attr('string') reference;
   @attr('string') title;
   @attr('string') type;
-  @attr('string') redirection;
+  @attr('string') combinedCourseCode;
   @attr('boolean') isCompleted;
   @attr('string') participationStatus;
   @attr('number') masteryRate;

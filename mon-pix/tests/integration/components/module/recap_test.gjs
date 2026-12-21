@@ -1,9 +1,7 @@
 import { render } from '@1024pix/ember-testing-library';
-import { click } from '@ember/test-helpers';
 import ModuleRecap from 'mon-pix/components/module/instruction/recap';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
-import sinon from 'sinon';
 
 import setupIntlRenderingTest from '../../../helpers/setup-intl-rendering';
 
@@ -89,88 +87,80 @@ module('Integration | Component | Module | Recap', function (hooks) {
     assert.dom(screen.getByRole('link', { name: t('pages.modulix.recap.goToHomepage') })).exists();
   });
 
-  module('when a redirection url is set', function () {
+  module('when a combined course code is set', function () {
     module('Continue button', function () {
-      test('should display link to a custom url when not redict to internal Application', async function (assert) {
+      test('should link to the combined course tunnel', async function (assert) {
         // given
+        this.owner.setupRouter();
         const store = this.owner.lookup('service:store');
         const module = store.createRecord('module', {
           id: 'mon-slug',
           title: 'Module title',
           isBeta: true,
-          redirectionUrl: 'https://some-url.fr',
+          combinedCourseCode: 'COMBINIX3',
         });
+
         // when
         const screen = await render(<template><ModuleRecap @module={{module}} /></template>);
 
         // then
         const link = screen.getByRole('link', { name: t('pages.modulix.recap.goToHomepage') });
-
-        // then
-        assert.strictEqual(link.getAttribute('href'), module.redirectionUrl);
-      });
-
-      test('should call transitionTo with custom url when redirect to internal Application', async function (assert) {
-        // given
-        const store = this.owner.lookup('service:store');
-        const router = this.owner.lookup('service:router');
-        const transitionToStub = sinon.stub(router, 'transitionTo');
-        const module = store.createRecord('module', {
-          id: 'mon-slug',
-          title: 'Module title',
-          isBeta: true,
-          redirectionUrl: '/parcours/combinix3',
-        });
-        // when
-        const screen = await render(<template><ModuleRecap @module={{module}} /></template>);
-        const button = screen.getByRole('button', { name: t('pages.modulix.recap.goToHomepage') });
-        await click(button);
-
-        // then
-
-        assert.ok(transitionToStub.calledWithExactly(module.redirectionUrl));
+        assert.strictEqual(link.getAttribute('href'), '/parcours/COMBINIX3/checkpoint');
       });
     });
 
     module('Quit button', function () {
-      test('should display link to a custom url when not redict to internal Application', async function (assert) {
+      test('should link to the combined course tunnel', async function (assert) {
         // given
+        this.owner.setupRouter();
         const store = this.owner.lookup('service:store');
         const module = store.createRecord('module', {
           id: 'mon-slug',
           title: 'Module title',
           isBeta: true,
-          redirectionUrl: 'https://some-url.fr',
+          combinedCourseCode: 'COMBINIX3',
         });
+
         // when
         const screen = await render(<template><ModuleRecap @module={{module}} /></template>);
 
         // then
         const link = screen.getByRole('link', { name: t('pages.modulix.recap.backToModuleDetails') });
-
-        // then
-        assert.strictEqual(link.getAttribute('href'), module.redirectionUrl);
+        assert.strictEqual(link.getAttribute('href'), '/parcours/COMBINIX3/checkpoint');
       });
+    });
+  });
 
-      test('should call transitionTo with custom url when redirect to internal Application', async function (assert) {
+  module('when no combined course code is set', function () {
+    module('Continue button', function () {
+      test('should link to the user dashboard', async function (assert) {
         // given
+        this.owner.setupRouter();
         const store = this.owner.lookup('service:store');
-        const router = this.owner.lookup('service:router');
-        const transitionToStub = sinon.stub(router, 'transitionTo');
-        const module = store.createRecord('module', {
-          id: 'mon-slug',
-          title: 'Module title',
-          isBeta: true,
-          redirectionUrl: '/parcours/combinix3',
-        });
+        const module = store.createRecord('module', { id: 'mon-slug', title: 'Module title', isBeta: true });
+
         // when
         const screen = await render(<template><ModuleRecap @module={{module}} /></template>);
-        const button = screen.getByRole('button', { name: t('pages.modulix.recap.backToModuleDetails') });
-        await click(button);
 
         // then
+        const link = screen.getByRole('link', { name: t('pages.modulix.recap.goToHomepage') });
+        assert.strictEqual(link.getAttribute('href'), '/accueil');
+      });
+    });
 
-        assert.ok(transitionToStub.calledWithExactly(module.redirectionUrl));
+    module('Quit button', function () {
+      test('should link to the user dashboard', async function (assert) {
+        // given
+        this.owner.setupRouter();
+        const store = this.owner.lookup('service:store');
+        const module = store.createRecord('module', { id: 'mon-slug', title: 'Module title', isBeta: true });
+
+        // when
+        const screen = await render(<template><ModuleRecap @module={{module}} /></template>);
+
+        // then
+        const link = screen.getByRole('link', { name: t('pages.modulix.recap.backToModuleDetails') });
+        assert.strictEqual(link.getAttribute('href'), '/accueil');
       });
     });
   });

@@ -47,7 +47,7 @@ export default class CombinedCourseTunnel extends Component {
     }
 
     this.router.transitionTo(itemTunnelRoute, ...item.models, {
-      queryParams: { redirection: item.redirection },
+      queryParams: { combinedCourseCode: item.combinedCourseCode },
     });
   }
 

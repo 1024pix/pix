@@ -139,7 +139,7 @@ export default class CombinedCoursePresentation extends Component {
   goToNextItem() {
     const item = this.args.combinedCourse.nextCombinedCourseItem;
     this.router.transitionTo(item.route, ...item.models, {
-      queryParams: { redirection: item.redirection },
+      queryParams: { combinedCourseCode: item.combinedCourseCode },
     });
   }
 
@@ -155,7 +155,7 @@ export default class CombinedCoursePresentation extends Component {
     }
 
     this.router.transitionTo(item.route, ...item.models, {
-      queryParams: { redirection: item.redirection },
+      queryParams: { combinedCourseCode: item.combinedCourseCode },
     });
   }
 

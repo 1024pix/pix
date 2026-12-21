@@ -1,7 +1,4 @@
-import { PixButton, PixButtonLink } from '@1024pix/nebulix-ember';
-import { action } from '@ember/object';
-import { service } from '@ember/service';
-import Component from '@glimmer/component';
+import { PixButtonLink } from '@1024pix/nebulix-ember';
 import { t } from 'ember-intl';
 import ModuleObjectives from 'mon-pix/components/module/instruction/objectives';
 import ModuleBetaBanner from 'mon-pix/components/module/layout/beta-banner';
@@ -14,7 +11,7 @@ import ModuleBetaBanner from 'mon-pix/components/module/layout/beta-banner';
   <main class="module-recap">
     <div class="module-recap__header">
       <ButtonAction
-        @redirectionUrl={{@module.redirectionUrl}}
+        @combinedCourseCode={{@module.combinedCourseCode}}
         @iconAfter="doorOpen"
         @buttonText={{t "pages.modulix.recap.backToModuleDetails"}}
         @buttonClass="module-recap-header__icon"
@@ -33,7 +30,7 @@ import ModuleBetaBanner from 'mon-pix/components/module/layout/beta-banner';
 
     <div class="module-recap__link-details">
       <ButtonAction
-        @redirectionUrl={{@module.redirectionUrl}}
+        @combinedCourseCode={{@module.combinedCourseCode}}
         @buttonText={{t "pages.modulix.recap.goToHomepage"}}
         @variant="primary"
       />
@@ -41,52 +38,27 @@ import ModuleBetaBanner from 'mon-pix/components/module/layout/beta-banner';
   </main>
 </template>
 
-class ButtonAction extends Component {
-  @service router;
-
-  @action
-  transitionToRedirectionUrl() {
-    this.router.transitionTo(this.args.redirectionUrl);
-  }
-
-  get isRedirectionUrlInternal() {
-    const { redirectionUrl } = this.args;
-    return redirectionUrl.startsWith(this.router.rootURL) && Boolean(this.router.recognize(redirectionUrl));
-  }
-
-  <template>
-    {{#if @redirectionUrl}}
-      {{#if this.isRedirectionUrlInternal}}
-        <PixButton
-          @size="large"
-          @variant={{@variant}}
-          @iconAfter={{@iconAfter}}
-          class={{@buttonClass}}
-          @triggerAction={{this.transitionToRedirectionUrl}}
-        >
-          {{@buttonText}}
-        </PixButton>
-      {{else}}
-        <PixButtonLink
-          @size="large"
-          @href={{@redirectionUrl}}
-          @variant={{@variant}}
-          @iconAfter={{@iconAfter}}
-          class={{@buttonClass}}
-        >
-          {{@buttonText}}
-        </PixButtonLink>
-      {{/if}}
-    {{else}}
-      <PixButtonLink
-        @size="large"
-        @route="authenticated.user-dashboard"
-        @variant={{@variant}}
-        @iconAfter={{@iconAfter}}
-        class={{@buttonClass}}
-      >
-        {{@buttonText}}
-      </PixButtonLink>
-    {{/if}}
-  </template>
-}
+const ButtonAction = <template>
+  {{#if @combinedCourseCode}}
+    <PixButtonLink
+      @size="large"
+      @route="combined-courses.combined-course.tunnel"
+      @model={{@combinedCourseCode}}
+      @variant={{@variant}}
+      @iconAfter={{@iconAfter}}
+      class={{@buttonClass}}
+    >
+      {{@buttonText}}
+    </PixButtonLink>
+  {{else}}
+    <PixButtonLink
+      @size="large"
+      @route="authenticated.user-dashboard"
+      @variant={{@variant}}
+      @iconAfter={{@iconAfter}}
+      class={{@buttonClass}}
+    >
+      {{@buttonText}}
+    </PixButtonLink>
+  {{/if}}
+</template>;

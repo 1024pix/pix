@@ -1681,9 +1681,9 @@ module('Integration | Component | Module | Passage', function (hooks) {
       assert.strictEqual(screen.getAllByRole('article').length, 1);
     });
 
-    test('when grainIndex is valid but module has a redirectionUrl, should display only the first grain', async function (assert) {
+    test('when grainIndex is valid but module has a combinedCourseCode, should display only the first grain', async function (assert) {
       // given
-      const module = { ...buildModuleWithGrains(4), redirectionUrl: 'https://example.com' };
+      const module = { ...buildModuleWithGrains(4), combinedCourseCode: 'COMBINIX1' };
       const passage = { id: '1' };
       const grainIndex = '2';
 
