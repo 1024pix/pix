@@ -191,6 +191,22 @@ describe('Acceptance | Identity Access Management | Route | Admin | oidc-provide
       server = await getServer();
     });
 
+    it('returns a 400 HTTP status code when payload has no data', async function () {
+      // when
+      const response = await server.inject({
+        method: 'POST',
+        url: `/api/admin/oidc/user/reconcile`,
+        headers: {
+          'x-forwarded-proto': 'https',
+          'x-forwarded-host': 'admin.pix.fr',
+        },
+        payload: {},
+      });
+
+      // then
+      expect(response.statusCode).to.equal(400);
+    });
+
     it('returns an accessToken with a 200 HTTP status code', async function () {
       // given
       const start = new Date();
