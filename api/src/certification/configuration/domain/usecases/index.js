@@ -3,8 +3,7 @@ import { injectDependencies } from '../../../../shared/infrastructure/utils/depe
 import * as targetProfileHistoryRepository from '../../../shared/infrastructure/repositories/target-profile-history-repository.js';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
 import * as attachableTargetProfileRepository from '../../infrastructure/repositories/attachable-target-profiles-repository.js';
-import * as calibratedChallengesRepository from '../../infrastructure/repositories/calibrated-challenges-repository.js';
-import * as certificationFrameworksChallengesRepository from '../../infrastructure/repositories/certification-frameworks-challenges-repository.js';
+import * as calibratedChallengesRepository from '../../infrastructure/repositories/calibration-challenges-repository.ts';
 import * as calibrationRepository from '../../infrastructure/repositories/calibration-repository.js';
 import * as calibrationVersionRepository from '../../infrastructure/repositories/calibration-version-repository.ts';
 import * as centerRepository from '../../infrastructure/repositories/center-repository.js';
@@ -21,6 +20,7 @@ import * as versionDetailsRepository from '../../infrastructure/repositories/ver
 import * as versionRepository from '../../infrastructure/repositories/version-repository.js';
 import { activateVersion } from './activate-version.js';
 import { attachBadges } from './attach-badges.js';
+import { createCalibratedChallenges } from './create-calibrated-challenges.ts';
 import { createDraft } from './create-draft.js';
 import { createOrUpdateCalibrationVersion } from './create-or-update-calibration-version.ts';
 import { deleteCalibrationVersion } from './delete-calibration-version.ts';
@@ -63,6 +63,7 @@ import { updateVersionComment } from './update-version-comment.js';
  * @typedef {calibratedChallengesRepository} CalibratedChallengesRepository
  **/
 const dependencies = {
+  calibratedChallengesRepository,
   certificationFrameworksChallengesRepository,
   attachableTargetProfileRepository,
   certificationCoursesToScoreRepository,
@@ -85,6 +86,7 @@ const dependencies = {
 const usecasesWithoutInjectedDependencies = {
   activateVersion,
   attachBadges,
+  createCalibratedChallenges,
   createDraft,
   deleteCalibrationVersion,
   deleteVersion,

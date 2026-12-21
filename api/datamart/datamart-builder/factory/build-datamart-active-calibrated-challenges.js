@@ -1,5 +1,12 @@
 import { datamartBuffer } from '../datamart-buffer.js';
 
+/**
+ * @param {object} [params]
+ * @param {number} [params.calibrationId]
+ * @param {string} [params.challengeId]
+ * @param {number} [params.alpha]
+ * @param {number} [params.delta]
+ */
 const buildDatamartActiveCalibratedChallenge = function ({
   calibrationId,
   challengeId,

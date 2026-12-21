@@ -80,7 +80,10 @@ async function getCalibrationScoringConfiguration(request, h) {
 
 async function activateVersion(request, h) {
   const id = request.params.certificationVersionId;
-  await usecases.activateVersion({ id });
+  await DomainTransaction.execute(async () => {
+    await usecases.activateVersion({ id });
+    await usecases.createCalibratedChallenges({ certificationVersionId: id });
+  });
   return h.response().code(204);
 }
 
