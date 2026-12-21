@@ -7,13 +7,13 @@ import { CoreVersionRequiresScoringError, VersionNotDraftError } from '../errors
  * @param {number} params.id - ID de la version DRAFT à activer
  * @param {object} params.versionRepository
  * @param {object} params.calibrationRepository
- * @param {object} params.calibratedChallengesRepository
+ * @param {object} params.certificationFrameworksChallengesRepository
  */
 export async function activateVersion({
   id,
   versionRepository,
   calibrationRepository,
-  calibratedChallengesRepository,
+  certificationFrameworksChallengesRepository,
 }) {
   const draftVersion = await versionRepository.getById({ id });
 
@@ -35,7 +35,7 @@ export async function activateVersion({
 
   const filteredChallenges = calibration.calibratedChallenges.filter((c) => draftVersion.tubeIds.includes(c.tubeId));
 
-  await calibratedChallengesRepository.saveMany({
+  await certificationFrameworksChallengesRepository.saveMany({
     calibratedChallenges: filteredChallenges,
     versionId: draftVersion.id,
   });
