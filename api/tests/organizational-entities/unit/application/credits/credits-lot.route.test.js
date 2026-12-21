@@ -30,6 +30,7 @@ describe('Unit | Application | Admin | Route | Credits', function () {
     it('should restrict access with the four admin roles for reading', async function () {
       // given
       sinon.stub(securityPreHandlers, 'hasAtLeastOneAccessOf').returns(() => true);
+      sinon.stub(securityPreHandlers, 'makeCheckOrganizationHasFeature').returns(() => true);
       sinon.stub(creditsLotController, 'findOrganizationCreditsLot').returns('ok');
       const httpTestServer = new HttpTestServer();
       await httpTestServer.register(moduleUnderTest);
