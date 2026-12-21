@@ -142,6 +142,12 @@ export class AssessmentSheet {
     }
   }
 
+  endByInvigilator() {
+    if (this.isStarted) {
+      this.state = STATES.ENDED_BY_INVIGILATOR;
+    }
+  }
+
   endDueToCertificationDurationExceeded() {
     this.state = STATES.ENDED_DUE_TO_DURATION_EXCEEDED;
     this.assessmentUpdatedAt = new Date();

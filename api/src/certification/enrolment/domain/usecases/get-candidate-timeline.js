@@ -11,7 +11,6 @@
  * @typedef {import ('./index.js').ComplementaryCertificationCourseRepository} ComplementaryCertificationCourseRepository
  * @typedef {import ('./index.js').ComplementaryCertificationBadgeWithOffsetVersionRepository} ComplementaryCertificationBadgeWithOffsetVersionRepository
  * @typedef {import ('../../../shared/domain/models/CertificationCourse.js').CertificationCourse} CertificationCourse
- * @typedef {import ('../../../session-management/domain/models/CertificationAssessment.js').CertificationAssessment} CertificationAssessment
  */
 
 import { CertificationCandidateNotFoundError } from '../../../shared/domain/errors.js';

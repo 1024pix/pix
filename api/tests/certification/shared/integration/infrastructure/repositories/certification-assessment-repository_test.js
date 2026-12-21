@@ -8,7 +8,6 @@ import { AnswerStatus } from '../../../../../../src/shared/domain/models/AnswerS
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 import { Challenge } from '../../../../../../src/shared/domain/models/Challenge.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
-import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Infrastructure | Repositories | certification-assessment-repository', function () {
@@ -392,90 +391,6 @@ describe('Integration | Infrastructure | Repositories | certification-assessment
         certificationCourseId,
       });
       expect(persistedCertificationAssessment.state).to.deep.equal(Assessment.states.ENDED_DUE_TO_FINALIZATION);
-    });
-  });
-
-  describe('#getByCertificationCandidateId', function () {
-    it("should return the user's assessment given its certification candidate id", async function () {
-      // given
-      const expectedState = Assessment.states.STARTED;
-      const sessionId = databaseBuilder.factory.buildSession({}).id;
-      const secondUserId = databaseBuilder.factory.buildUser({}).id;
-
-      const certificationCandidateId = domainBuilder.certification.enrolment
-        .candidateBuilder()
-        .asReconciled({
-          userId: 123,
-        })
-        .withParameters({
-          sessionId,
-        })
-        .insertToDB({ databaseBuilder }).id;
-
-      const firstUserCertificationCourseId = databaseBuilder.factory.buildCertificationCourse({
-        sessionId,
-        userId: 123,
-      }).id;
-      const secondUserCertificationCourse = databaseBuilder.factory.buildCertificationCourse({
-        sessionId,
-        userId: secondUserId,
-      }).id;
-
-      const firstUserAssessmentId = databaseBuilder.factory.buildAssessment({
-        userId: 123,
-        certificationCourseId: firstUserCertificationCourseId,
-        state: expectedState,
-        type: 'CERTIFICATION',
-      }).id;
-
-      databaseBuilder.factory.buildAssessment({
-        userId: secondUserId,
-        certificationCourseId: secondUserCertificationCourse,
-        state: Assessment.states.COMPLETED,
-        type: 'CERTIFICATION',
-      });
-
-      databaseBuilder.factory.buildCertificationChallenge({
-        challengeId: 'recChalA',
-        courseId: firstUserCertificationCourseId,
-        id: 123,
-      });
-      databaseBuilder.factory.buildCertificationChallenge({
-        challengeId: 'recChalB',
-        courseId: firstUserCertificationCourseId,
-        id: 456,
-      });
-
-      // secondAnswerInTime must be inserted in DB before firstAnswerInTime so we can ensure that ordering is based on createdAt
-      databaseBuilder.factory.buildAnswer({
-        assessmentId: firstUserAssessmentId,
-        createdAt: new Date('2020-06-24T00:00:01Z'),
-        challengeId: 'recChalA',
-      }).id;
-
-      databaseBuilder.factory.buildAnswer({
-        assessmentId: firstUserAssessmentId,
-        createdAt: new Date('2020-06-24T00:00:00Z'),
-        challengeId: 'recChalB',
-      }).id;
-
-      await databaseBuilder.commit();
-
-      // when
-      const certificationAssessment = await certificationAssessmentRepository.getByCertificationCandidateId({
-        certificationCandidateId,
-      });
-
-      // then
-      expect(certificationAssessment).to.be.an.instanceOf(CertificationAssessment);
-      expect(certificationAssessment.id).to.equal(firstUserAssessmentId);
-      expect(certificationAssessment.userId).to.equal(123);
-      expect(certificationAssessment.certificationCourseId).to.equal(firstUserCertificationCourseId);
-      expect(certificationAssessment.state).to.equal(expectedState);
-      expect(certificationAssessment.version).to.equal(2);
-
-      expect(certificationAssessment.certificationAnswersByDate).to.have.lengthOf(2);
-      expect(certificationAssessment.certificationChallenges).to.have.lengthOf(2);
     });
   });
 });

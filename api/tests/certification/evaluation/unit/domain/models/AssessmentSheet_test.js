@@ -454,4 +454,32 @@ describe('Certification | Evaluation | Unit | Domain | Models | AssessmentSheet'
       );
     });
   });
+
+  context('#endByInvigilator', function () {
+    it(`should set state to ${STATES.ENDED_BY_INVIGILATOR} when assessment sheet is in state ${STATES.STARTED}`, function () {
+      // given
+      const assessmentSheet = domainBuilder.certification.evaluation.buildAssessmentSheet({ state: STATES.STARTED });
+
+      // when
+      assessmentSheet.endByInvigilator();
+
+      // then
+      expect(assessmentSheet.state).to.equal(STATES.ENDED_BY_INVIGILATOR);
+    });
+
+    Object.values(STATES)
+      .filter((state) => state !== STATES.STARTED)
+      .forEach((state) => {
+        it(`should do nothing when state is ${state}`, function () {
+          // given
+          const assessmentSheet = domainBuilder.certification.evaluation.buildAssessmentSheet({ state });
+
+          // when
+          assessmentSheet.endByInvigilator();
+
+          // then
+          expect(assessmentSheet.state).to.equal(state);
+        });
+      });
+  });
 });

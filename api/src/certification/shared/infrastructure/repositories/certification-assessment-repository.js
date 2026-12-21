@@ -37,46 +37,6 @@ export async function getByCertificationCourseId({ certificationCourseId }) {
   });
 }
 
-export async function getByCertificationCandidateId({ certificationCandidateId }) {
-  const knexConn = DomainTransaction.getConnection();
-
-  const certificationAssessmentRow = await knexConn('assessments')
-    .select({
-      id: 'assessments.id',
-      userId: 'assessments.userId',
-      certificationCourseId: 'certification-courses.id',
-      createdAt: 'certification-courses.createdAt',
-      state: 'assessments.state',
-      version: 'certification-courses.version',
-    })
-    .join('certification-courses', 'certification-courses.id', 'assessments.certificationCourseId')
-    .join('certification-candidates', function () {
-      this.on('certification-candidates.userId', 'certification-courses.userId').andOn(
-        'certification-candidates.sessionId',
-        'certification-courses.sessionId',
-      );
-    })
-    .where({ 'certification-candidates.id': certificationCandidateId })
-    .first();
-
-  if (!certificationAssessmentRow) {
-    throw new NotFoundError(
-      `L'assessment de certification pour le candidat d'id ${certificationCandidateId} n'existe pas ou son accès est restreint`,
-    );
-  }
-  const certificationChallenges = await _getCertificationChallenges(
-    certificationAssessmentRow.certificationCourseId,
-    knexConn,
-  );
-  const certificationAnswersByDate = await _getCertificationAnswersByDate(certificationAssessmentRow.id, knexConn);
-
-  return new CertificationAssessment({
-    ...certificationAssessmentRow,
-    certificationChallenges,
-    certificationAnswersByDate,
-  });
-}
-
 export async function save(certificationAssessment) {
   const knexConn = DomainTransaction.getConnection();
 

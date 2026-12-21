@@ -3,7 +3,7 @@ import { expect } from 'chai';
 import * as assessmentSheetRepository from '../../../../../../src/certification/evaluation/infrastructure/repositories/assessment-sheet-repository.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
-import { databaseBuilder } from '../../../../../tooling/databases.js';
+import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Integration | Certification | Evaluation | Infrastructure | Repositories | AssessmentSheetRepository', function () {
@@ -210,6 +210,63 @@ describe('Integration | Certification | Evaluation | Infrastructure | Repositori
           certificationFramework: Frameworks.EDU_1ER_DEGRE,
         }),
       );
+    });
+  });
+
+  describe('#updateStateIfStarted', function () {
+    it('should update the state and the update date of a started assessment, and nothing on the certification course', async function () {
+      // given
+      const startedCertificationCourse = databaseBuilder.factory.buildCertificationCourse({
+        updatedAt: new Date('2022-02-22'),
+        lastAnswerAt: new Date('2022-01-11'),
+      });
+      const startedAssessmentId = databaseBuilder.factory.buildAssessment({
+        certificationCourseId: startedCertificationCourse.id,
+        state: Assessment.states.STARTED,
+        updatedAt: new Date('2023-10-05'),
+      }).id;
+      await databaseBuilder.commit();
+      const assessmentSheet = domainBuilder.certification.evaluation.buildAssessmentSheet({
+        certificationCourseId: startedCertificationCourse.id,
+        assessmentId: startedAssessmentId,
+        state: Assessment.states.ENDED_BY_INVIGILATOR,
+        lastAnswerAt: new Date('2044-01-11'),
+      });
+
+      // when
+      await assessmentSheetRepository.updateStateIfStarted(assessmentSheet);
+
+      // then
+      const assessment = await knex('assessments')
+        .select('state', 'updatedAt')
+        .where({ id: startedAssessmentId })
+        .first();
+      expect(assessment.state).to.equal(Assessment.states.ENDED_BY_INVIGILATOR);
+      expect(assessment.updatedAt).to.be.above(new Date('2023-10-05'));
+      const certificationCourse = await knex('certification-courses')
+        .select('updatedAt', 'lastAnswerAt')
+        .where({ id: startedCertificationCourse.id })
+        .first();
+      expect(certificationCourse).to.deep.equal({
+        updatedAt: new Date('2022-02-22'),
+        lastAnswerAt: new Date('2022-01-11'),
+      });
+    });
+
+    it('should not update an assessment which is no longer started', async function () {
+      // given
+      const assessmentSheet = domainBuilder.certification.evaluation.buildAssessmentSheet({
+        certificationCourseId,
+        assessmentId,
+        state: Assessment.states.ENDED_BY_INVIGILATOR,
+      });
+
+      // when
+      await assessmentSheetRepository.updateStateIfStarted(assessmentSheet);
+
+      // then
+      const assessment = await knex('assessments').select('state', 'updatedAt').where({ id: assessmentId }).first();
+      expect(assessment).to.deep.equal({ state: Assessment.states.COMPLETED, updatedAt: new Date('2023-10-05') });
     });
   });
 });

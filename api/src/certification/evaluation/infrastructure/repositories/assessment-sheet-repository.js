@@ -1,6 +1,6 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import * as answerRepository from '../../../../shared/infrastructure/repositories/answer-repository.js';
-import { AssessmentSheet } from '../../domain/models/AssessmentSheet.js';
+import { AssessmentSheet, STATES } from '../../domain/models/AssessmentSheet.js';
 
 export async function findByCertificationCourseId(certificationCourseId) {
   const data = await baseQuery().where('certification-courses.id', '=', certificationCourseId).first();
@@ -49,6 +49,18 @@ export async function update(assessmentSheet) {
       lastAnswerAt: assessmentSheet.lastAnswerAt,
     })
     .where({ id: assessmentSheet.certificationCourseId });
+}
+
+/**
+ * Writes the state only if the assessment is still started in database,
+ * so that a concurrent end of test is not overwritten.
+ * @param {AssessmentSheet} assessmentSheet
+ */
+export async function updateStateIfStarted(assessmentSheet) {
+  const knexConn = DomainTransaction.getConnection();
+  await knexConn('assessments')
+    .update({ state: assessmentSheet.state, updatedAt: knexConn.fn.now() })
+    .where({ id: assessmentSheet.assessmentId, state: STATES.STARTED });
 }
 
 function baseQuery() {

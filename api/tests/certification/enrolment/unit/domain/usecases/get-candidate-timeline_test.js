@@ -22,7 +22,6 @@ describe('Certification | Enrolment | Unit | Domain | UseCase | get-candidate-ti
     placementProfileService,
     certificationBadgesService,
     eligibilityService,
-    certificationAssessmentRepository,
     deps;
 
   beforeEach(function () {
@@ -42,10 +41,6 @@ describe('Certification | Enrolment | Unit | Domain | UseCase | get-candidate-ti
       findStillValidBadgeAcquisitions: sinon.stub(),
     };
 
-    certificationAssessmentRepository = {
-      getByCertificationCandidateId: sinon.stub(),
-    };
-
     eligibilityService = {
       getUserCertificationEligibility: sinon.stub(),
     };
@@ -55,7 +50,6 @@ describe('Certification | Enrolment | Unit | Domain | UseCase | get-candidate-ti
       certificationCourseRepository,
       certificationBadgesService,
       placementProfileService,
-      certificationAssessmentRepository,
       eligibilityService,
     };
   });
@@ -180,8 +174,6 @@ describe('Certification | Enrolment | Unit | Domain | UseCase | get-candidate-ti
         placementProfileService.getPlacementProfile.resolves(placementProfile);
         certificationCourseRepository.findOneCertificationCourseByUserIdAndSessionId.resolves(certifCourse);
         certificationBadgesService.findStillValidBadgeAcquisitions.resolves([]);
-        const assessment = domainBuilder.buildCertificationAssessment();
-        certificationAssessmentRepository.getByCertificationCandidateId.resolves(assessment);
         eligibilityService.getUserCertificationEligibility.resolves(
           domainBuilder.certification.enrolment.buildUserCertificationEligibility({
             isCertifiable: true,
@@ -344,8 +336,6 @@ describe('Certification | Enrolment | Unit | Domain | UseCase | get-candidate-ti
           });
           certificationCourseRepository.findOneCertificationCourseByUserIdAndSessionId.resolves(certificationCourse);
 
-          const assessment = domainBuilder.buildCertificationAssessment();
-          certificationAssessmentRepository.getByCertificationCandidateId.resolves(assessment);
           eligibilityService.getUserCertificationEligibility.resolves(
             domainBuilder.certification.enrolment.buildUserCertificationEligibility({
               isCertifiable: true,

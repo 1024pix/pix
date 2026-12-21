@@ -61,4 +61,62 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       expect(result).to.equal(null);
     });
   });
+
+  describe('#findByCertificationCandidateId', function () {
+    it("should return the candidate's certification course with its assessment", async function () {
+      // given
+      const candidate = databaseBuilder.factory.buildCertificationCandidate();
+      const certificationCourse = databaseBuilder.factory.buildCertificationCourse({
+        sessionId: candidate.sessionId,
+        userId: candidate.userId,
+        candidateId: candidate.id,
+        version: AlgorithmEngineVersion.V3,
+        abortReason: null,
+        isRejectedForFraud: false,
+      });
+      const assessment = databaseBuilder.factory.buildAssessment({
+        certificationCourseId: certificationCourse.id,
+        state: CERTIFICATION_ASSESSMENT_STATES.STARTED,
+      });
+      const otherCandidate = databaseBuilder.factory.buildCertificationCandidate();
+      databaseBuilder.factory.buildCertificationCourse({
+        sessionId: otherCandidate.sessionId,
+        userId: otherCandidate.userId,
+        candidateId: otherCandidate.id,
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const result = await certificationCourseRepository.findByCertificationCandidateId({
+        certificationCandidateId: candidate.id,
+      });
+
+      // then
+      expect(result).to.deep.equal(
+        certificationDomainBuilder.sessionManagement.buildCertificationCourse({
+          id: certificationCourse.id,
+          sessionId: candidate.sessionId,
+          version: AlgorithmEngineVersion.V3,
+          abortReason: null,
+          isRejectedForFraud: false,
+          assessmentId: assessment.id,
+          assessmentState: CERTIFICATION_ASSESSMENT_STATES.STARTED,
+        }),
+      );
+    });
+
+    it('should return null when the candidate has no certification course', async function () {
+      // given
+      const candidate = databaseBuilder.factory.buildCertificationCandidate();
+      await databaseBuilder.commit();
+
+      // when
+      const result = await certificationCourseRepository.findByCertificationCandidateId({
+        certificationCandidateId: candidate.id,
+      });
+
+      // then
+      expect(result).to.equal(null);
+    });
+  });
 });
