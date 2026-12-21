@@ -1046,7 +1046,7 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
   });
 
   describe('PATCH /api/admin/certification-versions/{certificationVersionId}/activation', function () {
-    it('activates the draft version, archives the active one, and persists calibrated challenges', async function () {
+    it('activates the draft version, archives the active one, and persists calibrated challenges in both tables', async function () {
       // given
       const activeVersion = domainBuilder.certification.configuration
         .versionBuilder()
@@ -1066,10 +1066,16 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
         })
         .insertToDB({ databaseBuilder });
 
+      const calibrationVersionId = databaseBuilder.factory.buildCalibrationVersion({
+        externalCalibrationId: 2,
+        scope: SCOPES.CORE,
+        calibratedAt: new Date('2024-06-01'),
+      }).id;
+
       await domainBuilder.certification.configuration
         .calibrationBuilder()
         .onScope({ scope: CALIBRATION_SCOPES.COEUR })
-        .withCalibratredChallenges([{ challengeId: 'challengeA', tubeId: 'tubeA' }])
+        .withCalibratredChallenges([{ challengeId: 'challengeA', tubeId: 'tubeA', alpha: 1.5, delta: -0.5 }])
         .asValidated({ startedAt: new Date('2024-06-01') })
         .withParameters({ id: 2 })
         .insertToDB({ datamartBuilder });
@@ -1080,6 +1086,7 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
       });
 
       await databaseBuilder.commit();
+      await knex('certification_versions').update({ calibrationVersionId }).where({ id: draftVersion.id });
       await datamartBuilder.commit();
 
       const options = {
@@ -1103,6 +1110,10 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
       const savedChallenges = await knex('certification-frameworks-challenges').where({ versionId: draftVersion.id });
       expect(savedChallenges).to.have.lengthOf(1);
       expect(savedChallenges[0].challengeId).to.equal('challengeA');
+
+      const savedCalibratedChallenges = await knex('calibration_challenges').where({ calibrationVersionId });
+      expect(savedCalibratedChallenges).to.have.lengthOf(1);
+      expect(savedCalibratedChallenges[0].challengeId).to.equal('challengeA');
     });
   });
 });
