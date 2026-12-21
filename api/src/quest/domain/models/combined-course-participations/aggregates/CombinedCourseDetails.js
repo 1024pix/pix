@@ -1,9 +1,7 @@
-import { config } from '../../../../../../config/config.js';
 import {
   CombinedCourseParticipationStatuses,
   CombinedCourseStatuses,
 } from '../../../../../prescription/shared/domain/constants.ts';
-import { cryptoService as injectedCryptoService } from '../../../../../shared/domain/services/crypto-service.js';
 import { COMBINED_COURSE_ITEM_TYPES } from '../../../constants.js';
 import { CombinedCourse } from '../../combined-courses/entities/CombinedCourse.js';
 import { DataForQuest } from '../../quests/aggregates/DataForQuest.js';
@@ -23,9 +21,7 @@ export class CombinedCourseDetails extends CombinedCourse {
   modules = [];
   recommendableModuleIds = [];
   recommendedModuleIdsForUser = [];
-  cryptoService = null;
   items = [];
-  #combinedCourseTunnelUrl = null;
   #participation = null;
   #organizationLearner = null;
   dataForQuest = null;
@@ -36,17 +32,8 @@ export class CombinedCourseDetails extends CombinedCourse {
   constructor(
     { id, code, organizationId, name, description, illustration, questId, baseSurveyUrl, durationSpan },
     quest,
-    cryptoService = injectedCryptoService,
   ) {
     super({ id, code, organizationId, name, description, illustration, questId, baseSurveyUrl, durationSpan }, quest);
-    this.cryptoService = cryptoService;
-  }
-
-  async setEncryptedUrl() {
-    this.#combinedCourseTunnelUrl = await this.cryptoService.encrypt(
-      '/parcours/' + this.code + '/checkpoint',
-      config.module.secret,
-    );
   }
 
   setRecommandableModuleIds(recommendableModuleIds) {
@@ -149,7 +136,7 @@ export class CombinedCourseDetails extends CombinedCourse {
       id: module.id,
       reference: module.slug,
       title: module.title,
-      redirection: this.#combinedCourseTunnelUrl,
+      combinedCourseCode: this.code,
       participationStatus,
       isCompleted,
       isLocked,

@@ -1,18 +1,14 @@
 import { expect } from 'chai';
-import sinon from 'sinon';
 
 import { CombinedCourseStatuses } from '../../../../../src/prescription/shared/domain/constants.ts';
 import { COMBINED_COURSE_ITEM_TYPES, REWARD_TYPES } from '../../../../../src/quest/domain/constants.js';
 import { CombinedCourseRewardStatuses } from '../../../../../src/quest/domain/models/combined-course-participations/aggregates/CombinedCourseReward.js';
 import { combinedCourseSerializer } from '../../../../../src/quest/infrastructure/serializers/combined-course-serializer.js';
-import { cryptoService } from '../../../../../src/shared/domain/services/crypto-service.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Quest | Unit | Infrastructure | Serializers | combined-course', function () {
   it('#serialize', async function () {
     // given
-    sinon.stub(cryptoService, 'encrypt');
-    cryptoService.encrypt.resolves('encryptedCombinedCourseUrl');
     const combinedCourseDetails = domainBuilder.buildCombinedCourseDetails({
       combinedCourseItems: [{ campaignId: 1 }, { moduleId: 7 }],
       rewardId: 456,
@@ -22,7 +18,6 @@ describe('Quest | Unit | Infrastructure | Serializers | combined-course', functi
       organizationName: 'nom orga',
       organizationLogoUrl: 'https://www.pix.fr',
     });
-    await combinedCourseDetails.setEncryptedUrl();
     const obtainedAt = new Date();
     const reward = {
       id: 456,
@@ -47,7 +42,6 @@ describe('Quest | Unit | Infrastructure | Serializers | combined-course', functi
             title: 'diagnostique1',
             reference: 'ABCDIAG1',
             type: COMBINED_COURSE_ITEM_TYPES.CAMPAIGN,
-            redirection: undefined,
             'is-completed': false,
             'participation-status': undefined,
             'is-diagnostic': false,
@@ -66,7 +60,7 @@ describe('Quest | Unit | Infrastructure | Serializers | combined-course', functi
             title: 'title7',
             reference: 'slug7',
             type: COMBINED_COURSE_ITEM_TYPES.MODULE,
-            redirection: 'encryptedCombinedCourseUrl',
+            'combined-course-code': 'COMBINIX1',
             'is-completed': false,
             'is-locked': true,
             duration: 10,

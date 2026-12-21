@@ -26,7 +26,7 @@ const serialize = function (combinedCourse) {
         'title',
         'reference',
         'type',
-        'redirection',
+        'combinedCourseCode',
         'isCompleted',
         'participationStatus',
         'isDiagnostic',

@@ -11,7 +11,7 @@ async function instantiateCombinedCourseDetails({
   const combinedCourse = await combinedCourseRepository.getById({ id: combinedCourseId });
 
   const combinedCourseDetails = new CombinedCourseDetails(combinedCourse, combinedCourse.quest);
-  await combinedCourseDetails.setEncryptedUrl();
+
   const campaignIds = combinedCourseDetails.campaignIds;
   const campaigns = [];
   const targetProfileIds = [];

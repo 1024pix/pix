@@ -1,6 +1,5 @@
 import { expect } from 'chai';
 import nock from 'nock';
-import sinon from 'sinon';
 
 import { CampaignParticipationStatuses } from '../../../../../src/prescription/shared/domain/constants.ts';
 import {
@@ -18,7 +17,6 @@ import {
 import { CombinedCourse } from '../../../../../src/quest/domain/models/combined-courses/entities/CombinedCourse.js';
 import { usecases } from '../../../../../src/quest/domain/usecases/index.js';
 import { NotFoundError } from '../../../../../src/shared/domain/errors.js';
-import { cryptoService } from '../../../../../src/shared/domain/services/crypto-service.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
 import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
@@ -27,9 +25,6 @@ describe('Integration | Quest | Domain | UseCases | get-combined-course-by-code'
 
   beforeEach(function () {
     code = 'SOMETHING';
-
-    sinon.stub(cryptoService, 'encrypt');
-    cryptoService.encrypt.resolves('encryptedUrl');
   });
 
   it('should throw an error if CombinedCourse does not exist', async function () {
@@ -114,7 +109,6 @@ describe('Integration | Quest | Domain | UseCases | get-combined-course-by-code'
           id: campaign.id,
           reference: campaign.code,
           title: campaign.title,
-          redirection: undefined,
           participationStatus: CampaignParticipationStatuses.STARTED,
           isCompleted: false,
           isDiagnostic: false,
@@ -129,7 +123,7 @@ describe('Integration | Quest | Domain | UseCases | get-combined-course-by-code'
           id: moduleId1,
           reference: 'bac-a-sable',
           title: 'Bac à sable',
-          redirection: 'encryptedUrl',
+          combinedCourseCode: 'SOMETHING',
           participationStatus: undefined,
           isCompleted: false,
           isLocked: true,
@@ -144,7 +138,7 @@ describe('Integration | Quest | Domain | UseCases | get-combined-course-by-code'
           id: moduleId2,
           reference: 'bases-clavier-1',
           title: 'Les bases du clavier sur ordinateur 1/2',
-          redirection: 'encryptedUrl',
+          combinedCourseCode: 'SOMETHING',
           participationStatus: undefined,
           isCompleted: false,
           isLocked: true,
@@ -282,7 +276,6 @@ describe('Integration | Quest | Domain | UseCases | get-combined-course-by-code'
           masteryRate: 0.5,
           validatedStagesCount: 0,
           totalStagesCount: 0,
-          redirection: undefined,
           participationStatus: CampaignParticipationStatuses.SHARED,
           isCompleted: true,
           isLocked: false,
@@ -294,7 +287,7 @@ describe('Integration | Quest | Domain | UseCases | get-combined-course-by-code'
           id: moduleId1,
           reference: 'bac-a-sable',
           title: 'Bac à sable',
-          redirection: 'encryptedUrl',
+          combinedCourseCode: 'SOMETHING',
           participationStatus: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
           isCompleted: true,
           isLocked: false,
@@ -309,7 +302,7 @@ describe('Integration | Quest | Domain | UseCases | get-combined-course-by-code'
           id: moduleId3,
           reference: 'bien-ecrire-son-adresse-mail',
           title: 'Bien écrire une adresse mail',
-          redirection: 'encryptedUrl',
+          combinedCourseCode: 'SOMETHING',
           participationStatus: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.NOT_STARTED,
           isCompleted: false,
           isLocked: false,

@@ -27,7 +27,6 @@ function buildCombinedCourseDetails({
   organizationId,
   questId,
   combinedCourseItems,
-  cryptoService,
   rewardId = null,
   rewardType = null,
   baseSurveyUrl,
@@ -85,7 +84,7 @@ function buildCombinedCourseDetails({
     successRequirements: successRequirementsFromContents,
   });
 
-  const combinedCourseDetails = new CombinedCourseDetails(combinedCourse, quest, cryptoService);
+  const combinedCourseDetails = new CombinedCourseDetails(combinedCourse, quest);
   combinedCourseDetails.setOrganizationDetails({ name: organizationName, logoUrl: organizationLogoUrl });
   combinedCourseDetails.setItems({ campaigns, modules });
 
