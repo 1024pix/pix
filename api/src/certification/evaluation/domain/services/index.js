@@ -12,7 +12,6 @@ import * as competenceMarkRepository from '../../../shared/infrastructure/reposi
 import * as complementaryCertificationBadgesRepository from '../../../shared/infrastructure/repositories/complementary-certification-badge-repository.js';
 import * as complementaryCertificationCourseResultRepository from '../../../shared/infrastructure/repositories/complementary-certification-course-result-repository.js';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
-import * as calibratedChallengeRepository from '../../infrastructure/repositories/calibrated-challenge-repository.js';
 import * as candidateRepository from '../../infrastructure/repositories/candidate-repository.js';
 import * as certificationAssessmentHistoryRepository from '../../infrastructure/repositories/certification-assessment-history-repository.js';
 import * as challengeCalibrationRepository from '../../infrastructure/repositories/challenge-calibration-repository.js';
@@ -46,7 +45,6 @@ import { handleV3CertificationScoring } from './scoring/scoring-v3.js';
  * @typedef {complementaryCertificationCourseResultRepository} ComplementaryCertificationCourseResultRepository
  * @typedef {complementaryCertificationScoringCriteriaRepository} ComplementaryCertificationScoringCriteriaRepository
  * @typedef {sharedVersionRepository} SharedVersionRepository
- * @typedef {calibratedChallengeRepository} CalibratedChallengeRepository
  */
 const dependencies = {
   assessmentResultRepository,
@@ -67,7 +65,6 @@ const dependencies = {
   certificationAssessmentRepository,
   complementaryCertificationCourseResultRepository,
   complementaryCertificationScoringCriteriaRepository,
-  calibratedChallengeRepository,
 };
 
 const servicesWithoutInjectedDependencies = {

@@ -23,6 +23,16 @@ export async function rescoreV3Certification({
   await dependencies.certificationEvaluationApi.rescoreV3Certification({ event });
 }
 
+export async function rescoreV3Certifications({
+  events,
+  dependencies = { certificationEvaluationApi },
+}: {
+  events: RescoringEvent[];
+  dependencies?: { certificationEvaluationApi: Pick<CertificationEvaluationApi, 'rescoreV3Certifications'> };
+}): Promise<void> {
+  await dependencies.certificationEvaluationApi.rescoreV3Certifications({ events });
+}
+
 export async function rescoreV2Certification({
   event,
   dependencies = { certificationEvaluationApi },

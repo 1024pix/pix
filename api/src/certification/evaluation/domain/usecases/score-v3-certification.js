@@ -2,6 +2,7 @@
  * @typedef {import('./index.js').Services} Services
  * @typedef {import('./index.js').AssessmentSheetRepository} AssessmentSheetRepository
  * @typedef {import('./index.js').VersionApi} VersionApi
+ * @typedef {import('./index.js').CalibratedChallengeRepository} CalibratedChallengeRepository
  * @typedef {import('./index.js').AssessmentResultRepository} AssessmentResultRepository
  * @typedef {import('./index.js').sharedCompetenceMarkRepository} SharedCompetenceMarkRepository
  * @typedef {import('./index.js').CertificationAssessmentHistoryRepository} CertificationAssessmentHistoryRepository
@@ -24,24 +25,14 @@ import { CertificationAssessmentHistory } from '../models/CertificationAssessmen
  * @param {object} params
  * @param {number} params.certificationCourseId
  * @param {Object} params.event
- * @param {Services} params.services
- * @param {AssessmentSheetRepository} params.assessmentSheetRepository
- * @param {VersionApi} params.versionApi
- * @param {AssessmentResultRepository} params.assessmentResultRepository
- * @param {SharedCompetenceMarkRepository} params.sharedCompetenceMarkRepository
- * @param {CertificationAssessmentHistoryRepository} params.certificationAssessmentHistoryRepository
- * @param {CertificationCourseRepository} params.certificationCourseRepository
- * @param {ComplementaryCertificationCourseResultRepository} params.complementaryCertificationCourseResultRepository
- * @param {ScoringConfigurationRepository} params.scoringConfigurationRepository
- * @param {SessionRepository} params.sessionRepository
- * @param {ComplementaryCertificationScoringCriteriaRepository} params.complementaryCertificationScoringCriteriaRepository
  */
 export async function scoreV3Certification({
-  event,
   certificationCourseId,
+  event,
   services,
   assessmentSheetRepository,
   versionApi,
+  calibratedChallengeRepository,
   assessmentResultRepository,
   sharedCompetenceMarkRepository,
   certificationAssessmentHistoryRepository,
@@ -51,12 +42,119 @@ export async function scoreV3Certification({
   sessionRepository,
   complementaryCertificationScoringCriteriaRepository,
 }) {
-  const assessmentSheet = await assessmentSheetRepository.findByCertificationCourseId(certificationCourseId);
-  if (!assessmentSheet)
-    throw new NotFoundError('No AssessmentSheet found for certificationCourseId ' + certificationCourseId);
+  // Injected dependencies are inherited properties: a rest spread would drop them
+  await scoreV3Certifications({
+    certifications: [{ certificationCourseId, event }],
+    services,
+    assessmentSheetRepository,
+    versionApi,
+    calibratedChallengeRepository,
+    assessmentResultRepository,
+    sharedCompetenceMarkRepository,
+    certificationAssessmentHistoryRepository,
+    certificationCourseRepository,
+    complementaryCertificationCourseResultRepository,
+    scoringConfigurationRepository,
+    sessionRepository,
+    complementaryCertificationScoringCriteriaRepository,
+  });
+}
 
-  const version = await versionApi.getById({ id: assessmentSheet.versionId });
+/**
+ * Scores the certifications one after the other, loading the data shared by a certification version only once.
+ *
+ * @param {object} params
+ * @param {Array<{ certificationCourseId: number, event?: Object }>} params.certifications
+ * @param {Services} params.services
+ * @param {AssessmentSheetRepository} params.assessmentSheetRepository
+ * @param {VersionApi} params.versionApi
+ * @param {CalibratedChallengeRepository} params.calibratedChallengeRepository
+ * @param {AssessmentResultRepository} params.assessmentResultRepository
+ * @param {SharedCompetenceMarkRepository} params.sharedCompetenceMarkRepository
+ * @param {CertificationAssessmentHistoryRepository} params.certificationAssessmentHistoryRepository
+ * @param {CertificationCourseRepository} params.certificationCourseRepository
+ * @param {ComplementaryCertificationCourseResultRepository} params.complementaryCertificationCourseResultRepository
+ * @param {ScoringConfigurationRepository} params.scoringConfigurationRepository
+ * @param {SessionRepository} params.sessionRepository
+ * @param {ComplementaryCertificationScoringCriteriaRepository} params.complementaryCertificationScoringCriteriaRepository
+ */
+export async function scoreV3Certifications({
+  certifications,
+  services,
+  assessmentSheetRepository,
+  versionApi,
+  calibratedChallengeRepository,
+  assessmentResultRepository,
+  sharedCompetenceMarkRepository,
+  certificationAssessmentHistoryRepository,
+  certificationCourseRepository,
+  complementaryCertificationCourseResultRepository,
+  scoringConfigurationRepository,
+  sessionRepository,
+  complementaryCertificationScoringCriteriaRepository,
+}) {
+  const versionScoringDataById = new Map();
 
+  for (const { certificationCourseId, event } of certifications) {
+    const assessmentSheet = await assessmentSheetRepository.findByCertificationCourseId(certificationCourseId);
+    if (!assessmentSheet)
+      throw new NotFoundError('No AssessmentSheet found for certificationCourseId ' + certificationCourseId);
+
+    if (!versionScoringDataById.has(assessmentSheet.versionId)) {
+      versionScoringDataById.set(
+        assessmentSheet.versionId,
+        await loadVersionScoringData({
+          versionId: assessmentSheet.versionId,
+          versionApi,
+          calibratedChallengeRepository,
+          scoringConfigurationRepository,
+        }),
+      );
+    }
+
+    await scoreOneCertification({
+      event,
+      assessmentSheet,
+      ...versionScoringDataById.get(assessmentSheet.versionId),
+      services,
+      assessmentResultRepository,
+      sharedCompetenceMarkRepository,
+      certificationAssessmentHistoryRepository,
+      certificationCourseRepository,
+      complementaryCertificationCourseResultRepository,
+      sessionRepository,
+      complementaryCertificationScoringCriteriaRepository,
+    });
+  }
+}
+
+async function loadVersionScoringData({
+  versionId,
+  versionApi,
+  calibratedChallengeRepository,
+  scoringConfigurationRepository,
+}) {
+  const version = await versionApi.getById({ id: versionId });
+  const calibratedChallenges = await calibratedChallengeRepository.getAllCalibratedChallenges({ version });
+  const v3CertificationScoring = await scoringConfigurationRepository.getLatestByVersion({ version });
+  return { version, calibratedChallenges, v3CertificationScoring };
+}
+
+async function scoreOneCertification({
+  event,
+  assessmentSheet,
+  version,
+  calibratedChallenges,
+  v3CertificationScoring,
+  services,
+  assessmentResultRepository,
+  sharedCompetenceMarkRepository,
+  certificationAssessmentHistoryRepository,
+  certificationCourseRepository,
+  complementaryCertificationCourseResultRepository,
+  sessionRepository,
+  complementaryCertificationScoringCriteriaRepository,
+}) {
   await _verifyCertificationIsScorable({
     certificationCourseId: assessmentSheet.certificationCourseId,
     answers: assessmentSheet.answers,
@@ -68,16 +166,12 @@ export async function scoreV3Certification({
     await services.findCalibratedChallenges({
       certificationCourseId: assessmentSheet.certificationCourseId,
       assessmentId: assessmentSheet.assessmentId,
-      version,
+      calibratedChallenges,
     });
 
   const algorithm = new FlashAssessmentAlgorithm({
     flashAlgorithmImplementation: services.flashAlgorithmService,
     configuration: version.challengesConfiguration,
-  });
-
-  const v3CertificationScoring = await scoringConfigurationRepository.getLatestByVersion({
-    version,
   });
 
   const [cleaScoringCriteria] = await complementaryCertificationScoringCriteriaRepository.findByCertificationCourseId({

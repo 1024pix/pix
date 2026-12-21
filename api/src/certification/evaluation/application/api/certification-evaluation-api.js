@@ -28,6 +28,21 @@ const GET_NEXT_LOCK_DELAY = config.timeouts.server ? Math.max(config.timeouts.se
 export async function rescoreV3Certification({ event }) {
   return usecases.scoreV3Certification({ certificationCourseId: event.certificationCourseId, event });
 }
+
+/**
+ * @function
+ * @name rescoreV3Certifications
+ *
+ * @param {object} params
+ * @param {Array<RescoringEvent>} params.events - one event per certification to rescore
+ *
+ * @returns {Promise<void>}
+ */
+export async function rescoreV3Certifications({ events }) {
+  await usecases.scoreV3Certifications({
+    certifications: events.map((event) => ({ certificationCourseId: event.certificationCourseId, event })),
+  });
+}
 /**
  * @function
  * @name rescoreV2Certification

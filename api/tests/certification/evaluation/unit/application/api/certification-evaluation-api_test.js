@@ -26,6 +26,26 @@ describe('Unit | Application | Certification | Evaluation | API', function () {
     });
   });
 
+  describe('#rescoreV3Certifications', function () {
+    it('scores the certifications of the events, each with its event', async function () {
+      // given
+      sinon.stub(usecases, 'scoreV3Certifications').resolves();
+      const firstEvent = { certificationCourseId: 1 };
+      const secondEvent = { certificationCourseId: 2 };
+
+      // when
+      await certificationEvaluationApi.rescoreV3Certifications({ events: [firstEvent, secondEvent] });
+
+      // then
+      expect(usecases.scoreV3Certifications).to.have.been.calledOnceWithExactly({
+        certifications: [
+          { certificationCourseId: 1, event: firstEvent },
+          { certificationCourseId: 2, event: secondEvent },
+        ],
+      });
+    });
+  });
+
   describe('#endAssessmentByInvigilator', function () {
     it('should call endAssessmentByInvigilator usecase', async function () {
       // given

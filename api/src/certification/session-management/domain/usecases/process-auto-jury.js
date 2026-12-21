@@ -24,14 +24,18 @@ export async function processAutoJury({
   challengeRepository,
   certificationEvaluationRepository,
 }) {
-  for (const certificationCourse of session.certificationCourses) {
-    if (certificationCourse.isV3) {
-      await _handleAutoJuryV3({
-        certificationCourse,
-        certificationEvaluationRepository,
-      });
-    }
+  const v3CertificationCoursesToScore = session.certificationCourses.filter(
+    (certificationCourse) => certificationCourse.isV3 && _v3CertificationShouldBeScored(certificationCourse),
+  );
+  if (v3CertificationCoursesToScore.length > 0) {
+    await certificationEvaluationRepository.rescoreV3Certifications({
+      events: v3CertificationCoursesToScore.map(
+        (certificationCourse) => new CertificationJuryDone({ certificationCourseId: certificationCourse.id }),
+      ),
+    });
+  }
 
+  for (const certificationCourse of session.certificationCourses) {
     if (certificationCourse.isV2) {
       await _handleAutoJuryV2({
         certificationCourse,
@@ -86,23 +90,6 @@ async function _handleAutoJuryV2({
     });
 
     await certificationEvaluationRepository.rescoreV2Certification({
-      event: certificationJuryDoneEvent,
-    });
-  }
-}
-
-/**
- * @param {object} params
- * @param {CertificationCourse} params.certificationCourse
- * @param {CertificationEvaluationRepository} params.certificationEvaluationRepository
- */
-async function _handleAutoJuryV3({ certificationCourse, certificationEvaluationRepository }) {
-  if (_v3CertificationShouldBeScored(certificationCourse)) {
-    const certificationJuryDoneEvent = new CertificationJuryDone({
-      certificationCourseId: certificationCourse.id,
-    });
-
-    await certificationEvaluationRepository.rescoreV3Certification({
       event: certificationJuryDoneEvent,
     });
   }

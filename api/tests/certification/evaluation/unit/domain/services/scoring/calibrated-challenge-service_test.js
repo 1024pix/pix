@@ -10,7 +10,7 @@ const minimumAnswersRequiredToValidateACertification = 20;
 
 describe('Certification | Evaluation | Unit | Domain | Services | calibrated challenge service', function () {
   context('#findCalibratedChallenges', function () {
-    let challengeCalibrationRepository, calibratedChallengeRepository, certificationChallengeLiveAlertRepository;
+    let challengeCalibrationRepository, certificationChallengeLiveAlertRepository;
 
     let challengeList;
 
@@ -28,10 +28,6 @@ describe('Certification | Evaluation | Unit | Domain | Services | calibrated cha
       certificationChallengeLiveAlertRepository = {
         getLiveAlertValidatedChallengeIdsByAssessmentId: sinon.stub(),
       };
-
-      calibratedChallengeRepository = {
-        getAllCalibratedChallenges: sinon.stub().rejects(new Error('Args mismatch')),
-      };
     });
 
     context('when there are no validated live alerts', function () {
@@ -39,13 +35,6 @@ describe('Certification | Evaluation | Unit | Domain | Services | calibrated cha
         // given
         const certificationCourseId = 1234;
         const assessmentId = 5678;
-
-        const version = domainBuilder.certification.configuration
-          .versionBuilder()
-          .asActive({ startDate: new Date('2025-06-22') })
-          .withParameters({ id: 1 })
-          .build();
-        calibratedChallengeRepository.getAllCalibratedChallenges.withArgs({ version }).resolves(challengeList);
 
         const expectedAskedChallenges = challengeList.slice(1);
         const expectedChallengeCalibrations = _buildDataFromAnsweredChallenges(expectedAskedChallenges);
@@ -64,11 +53,10 @@ describe('Certification | Evaluation | Unit | Domain | Services | calibrated cha
           challengeCalibrationsWithoutLiveAlerts: challengeCalibrations,
         } = await calibratedChallengeService.findCalibratedChallenges({
           certificationCourseId,
-          version,
+          calibratedChallenges: challengeList,
           assessmentId,
           challengeCalibrationRepository,
           certificationChallengeLiveAlertRepository,
-          calibratedChallengeRepository,
         });
 
         // then
@@ -83,12 +71,6 @@ describe('Certification | Evaluation | Unit | Domain | Services | calibrated cha
         // given
         const certificationCourseId = 1234;
         const assessmentId = 5678;
-        const version = domainBuilder.certification.configuration
-          .versionBuilder()
-          .asActive({ startDate: new Date('2025-06-22') })
-          .withParameters({ id: 1 })
-          .build();
-        calibratedChallengeRepository.getAllCalibratedChallenges.withArgs({ version }).resolves(challengeList);
 
         const challengeWithValidatedLiveAlert = domainBuilder.buildChallenge({
           ...challengeList.at(-1),
@@ -115,11 +97,10 @@ describe('Certification | Evaluation | Unit | Domain | Services | calibrated cha
         const { allChallenges, askedChallengesWithoutLiveAlerts, challengeCalibrationsWithoutLiveAlerts } =
           await calibratedChallengeService.findCalibratedChallenges({
             certificationCourseId,
-            version,
+            calibratedChallenges: challengeList,
             assessmentId,
             challengeCalibrationRepository,
             certificationChallengeLiveAlertRepository,
-            calibratedChallengeRepository,
           });
 
         // then

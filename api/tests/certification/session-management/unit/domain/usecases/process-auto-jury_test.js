@@ -441,32 +441,44 @@ describe('Unit | UseCase | process-auto-jury', function () {
     let certificationEvaluationRepository;
 
     beforeEach(function () {
-      certificationEvaluationRepository = { rescoreV3Certification: sinon.stub().resolves() };
+      certificationEvaluationRepository = { rescoreV3Certifications: sinon.stub().resolves() };
     });
 
-    [Assessment.states.ENDED_DUE_TO_FINALIZATION, Assessment.states.ENDED_BY_INVIGILATOR].forEach((assessmentState) => {
-      it(`scores the certification when its assessment is ${assessmentState}`, async function () {
-        // given
-        const certificationCourse = domainBuilder.certification.sessionManagement.buildCertificationCourse({
-          id: 123,
-          version: AlgorithmEngineVersion.V3,
-          assessmentState,
-        });
-        const session = domainBuilder.certification.sessionManagement.buildSession({
-          certificationCourses: [certificationCourse],
-        });
+    it('scores in one batch the certifications whose assessment is not completed', async function () {
+      // given
+      const session = domainBuilder.certification.sessionManagement.buildSession({
+        certificationCourses: [
+          domainBuilder.certification.sessionManagement.buildCertificationCourse({
+            id: 1,
+            version: AlgorithmEngineVersion.V3,
+            assessmentState: Assessment.states.ENDED_DUE_TO_FINALIZATION,
+          }),
+          domainBuilder.certification.sessionManagement.buildCertificationCourse({
+            id: 2,
+            version: AlgorithmEngineVersion.V3,
+            assessmentState: Assessment.states.COMPLETED,
+          }),
+          domainBuilder.certification.sessionManagement.buildCertificationCourse({
+            id: 3,
+            version: AlgorithmEngineVersion.V3,
+            assessmentState: Assessment.states.ENDED_BY_INVIGILATOR,
+          }),
+        ],
+      });
 
-        // when
-        await processAutoJury({ session, certificationEvaluationRepository });
+      // when
+      await processAutoJury({ session, certificationEvaluationRepository });
 
-        // then
-        expect(certificationEvaluationRepository.rescoreV3Certification).to.have.been.calledOnceWithExactly({
-          event: new CertificationJuryDone({ certificationCourseId: 123 }),
-        });
+      // then
+      expect(certificationEvaluationRepository.rescoreV3Certifications).to.have.been.calledOnceWithExactly({
+        events: [
+          new CertificationJuryDone({ certificationCourseId: 1 }),
+          new CertificationJuryDone({ certificationCourseId: 3 }),
+        ],
       });
     });
 
-    it('does not score the certification when its assessment is completed', async function () {
+    it('does not score anything when all the assessments are completed', async function () {
       // given
       const certificationCourse = domainBuilder.certification.sessionManagement.buildCertificationCourse({
         version: AlgorithmEngineVersion.V3,
@@ -480,7 +492,7 @@ describe('Unit | UseCase | process-auto-jury', function () {
       await processAutoJury({ session, certificationEvaluationRepository });
 
       // then
-      expect(certificationEvaluationRepository.rescoreV3Certification).not.to.have.been.called;
+      expect(certificationEvaluationRepository.rescoreV3Certifications).not.to.have.been.called;
     });
   });
 });

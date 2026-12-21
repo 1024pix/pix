@@ -1,5 +1,6 @@
 import { expect } from 'chai';
 
+import { CertificationJuryDone } from '../../../../../../src/certification/session-management/domain/events/CertificationJuryDone.js';
 import * as certificationEvaluationAdapter from '../../../../../../src/certification/session-management/infrastructure/adapters/certification-evaluation-adapter.ts';
 import { CERTIFICATION_ASSESSMENT_STATES } from '../../../../../../src/certification/shared/domain/constants.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
@@ -64,6 +65,22 @@ describe('Certification | Session Management | Integration | Infrastructure | Ad
       // when
       const error = await catchErr(certificationEvaluationAdapter.rescoreV3Certification)({
         event: certificationCancelledEvent,
+      });
+
+      // then
+      expect(error).to.be.instanceOf(NotFoundError);
+      expect((error as NotFoundError).message).to.equal('No AssessmentSheet found for certificationCourseId 444');
+    });
+  });
+
+  describe('#rescoreV3Certifications', function () {
+    it('should trigger a rescoring of each certification', async function () {
+      // given
+      const certificationJuryDoneEvent = new CertificationJuryDone({ certificationCourseId: 444 });
+
+      // when
+      const error = await catchErr(certificationEvaluationAdapter.rescoreV3Certifications)({
+        events: [certificationJuryDoneEvent],
       });
 
       // then

@@ -1,7 +1,10 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { scoreV3Certification } from '../../../../../../src/certification/evaluation/domain/usecases/score-v3-certification.js';
+import {
+  scoreV3Certification,
+  scoreV3Certifications,
+} from '../../../../../../src/certification/evaluation/domain/usecases/score-v3-certification.js';
 import { SessionAlreadyPublishedError } from '../../../../../../src/certification/session-management/domain/errors.js';
 import { NotFinalizedSessionError, NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { knex } from '../../../../../tooling/databases.js';
@@ -118,6 +121,57 @@ describe('Unit | Certification | Evaluation | Domain | UseCase | Score V3 Certif
   });
 });
 
+describe('Unit | Certification | Evaluation | Domain | UseCase | Score V3 Certifications', function () {
+  beforeEach(function () {
+    sinon.stub(knex, 'transaction').callsFake(async (callback) => {
+      return callback(knex);
+    });
+  });
+
+  it('scores each certification, loading the data of a certification version only once', async function () {
+    // given
+    const answers = _buildAnswerList(true);
+    const assessmentSheetRepository = { findByCertificationCourseId: sinon.stub() };
+    assessmentSheetRepository.findByCertificationCourseId.withArgs(1).resolves(
+      domainBuilder.certification.evaluation.buildAssessmentSheet({
+        certificationCourseId: 1,
+        versionId: 10,
+        answers,
+      }),
+    );
+    assessmentSheetRepository.findByCertificationCourseId.withArgs(2).resolves(
+      domainBuilder.certification.evaluation.buildAssessmentSheet({
+        certificationCourseId: 2,
+        versionId: 10,
+        answers,
+      }),
+    );
+    assessmentSheetRepository.findByCertificationCourseId.withArgs(3).resolves(
+      domainBuilder.certification.evaluation.buildAssessmentSheet({
+        certificationCourseId: 3,
+        versionId: 20,
+        answers,
+      }),
+    );
+    const dependencies = createDependencies({ assessmentSheetRepository });
+
+    // when
+    await scoreV3Certifications({
+      ...dependencies,
+      certifications: [{ certificationCourseId: 1 }, { certificationCourseId: 2 }, { certificationCourseId: 3 }],
+    });
+
+    // then
+    expect(dependencies.versionApi.getById).to.have.been.calledTwice;
+    expect(dependencies.versionApi.getById).to.have.been.calledWithExactly({ id: 10 });
+    expect(dependencies.versionApi.getById).to.have.been.calledWithExactly({ id: 20 });
+    expect(dependencies.calibratedChallengeRepository.getAllCalibratedChallenges).to.have.been.calledTwice;
+    expect(dependencies.scoringConfigurationRepository.getLatestByVersion).to.have.been.calledTwice;
+    expect(dependencies.certificationAssessmentHistoryRepository.save).to.have.been.calledThrice;
+    expect(dependencies.assessmentResultRepository.save).to.have.been.calledThrice;
+  });
+});
+
 function _generateCertificationChallengeForChallenge({ discriminant, difficulty, id }) {
   return domainBuilder.certification.evaluation.buildChallengeCalibration({
     id,
@@ -164,6 +218,10 @@ function stubVersionApi() {
 
   return versionApi;
 }
+function stubCalibratedChallengeRepository() {
+  return { getAllCalibratedChallenges: sinon.stub().resolves([]) };
+}
+
 function stubServices({ hasPixPlusSubscription = false } = {}) {
   const services = {
     findCalibratedChallenges: sinon.stub(),
@@ -271,6 +329,7 @@ function createDependencies(overrides = {}) {
   return {
     assessmentSheetRepository: stubAssessmentSheetRepository(),
     versionApi: stubVersionApi(),
+    calibratedChallengeRepository: stubCalibratedChallengeRepository(),
     services: stubServices(),
     scoringConfigurationRepository: stubScoringConfigurationRepository(),
     certificationAssessmentHistoryRepository: stubCertificationAssessmentHistoryRepository(),

@@ -2,10 +2,8 @@
  * @typedef {import('../index.js').ChallengeCalibrationRepository} ChallengeCalibrationRepository
  * @typedef {import('../index.js').CertificationChallengeLiveAlertRepository} CertificationChallengeLiveAlertRepository
  * @typedef {import('../index.js').CertificationCourseRepository} CertificationCourseRepository
- * @typedef {import('../index.js').CalibratedChallengeRepository} CalibratedChallengeRepository
  * @typedef {import('../../../../../shared/domain/models/Challenge.js').Challenge} Challenge
  * @typedef {import('../../read-models/ChallengeCalibration.js').ChallengeCalibration} ChallengeCalibration
- * @typedef {import('../../../../configuration/application/api/models/Version.js').Version} Version
  * @typedef {import('../../../../shared/domain/models/CertificationCourse.js').CertificationCourse} CertificationCourse
  * @typedef {import('../../models/CalibratedChallenge.js').CalibratedChallenge} CalibratedChallenge
  */
@@ -20,22 +18,18 @@
  * @param {object} params
  * @param {number} params.certificationCourseId
  * @param {number} params.assessmentId
- * @param {Version} params.version
+ * @param {Array<CalibratedChallenge>} params.calibratedChallenges - All calibrated challenges of the certification version
  * @param {ChallengeCalibrationRepository} params.challengeCalibrationRepository
  * @param {CertificationChallengeLiveAlertRepository} params.certificationChallengeLiveAlertRepository
- * @param {CalibratedChallengeRepository} params.calibratedChallengeRepository
  * @returns {Promise<FindByCertificationCourseAndVersionResult>}
  */
 export async function findCalibratedChallenges({
   certificationCourseId,
   assessmentId,
-  version,
+  calibratedChallenges,
   challengeCalibrationRepository,
   certificationChallengeLiveAlertRepository,
-  calibratedChallengeRepository,
 }) {
-  const calibratedChallenges = await calibratedChallengeRepository.getAllCalibratedChallenges({ version });
-
   const { allChallenges, askedChallenges, challengesCalibrations } = await _findByCertificationCourseId({
     compatibleChallenges: calibratedChallenges,
     certificationCourseId,
