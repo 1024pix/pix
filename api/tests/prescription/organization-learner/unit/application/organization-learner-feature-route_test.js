@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { organizationLearnerFeaturesController } from '../../../../../src/prescription/organization-learner-feature/application/organization-learner-features-controller.js';
-import { organizationLearnerFeaturesRoute as organizationLearnerFeatureRoute } from '../../../../../src/prescription/organization-learner-feature/application/organization-learner-features-route.js';
+import { organizationLearnerFeaturesController } from '../../../../../src/prescription/organization-learner/application/organization-learner-features-controller.js';
+import { organizationLearnerFeaturesRoute as organizationLearnerFeatureRoute } from '../../../../../src/prescription/organization-learner/application/organization-learner-features-route.js';
 import { securityPreHandlers } from '../../../../../src/shared/application/security-pre-handlers.js';
 import { HttpTestServer } from '../../../../tooling/server/http-test-server.js';
 

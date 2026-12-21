@@ -26,6 +26,7 @@ import * as userReconciliationService from '../../../../shared/domain/services/u
  */
 import * as passwordValidator from '../../../../shared/domain/validators/password-validator.js';
 import * as userValidator from '../../../../shared/domain/validators/user-validator.js';
+import * as featureRepository from '../../../../shared/infrastructure/repositories/feature-repository.js';
 import * as organizationRepository from '../../../../shared/infrastructure/repositories/organization-repository.js';
 import * as studentRepository from '../../../../shared/infrastructure/repositories/student-repository.js';
 import { generateCode } from '../../../../shared/infrastructure/utils/code-generator.ts';
@@ -60,6 +61,7 @@ const dependencies = {
   cryptoService,
   emailValidationDemandRepository,
   emailRepository,
+  featureRepository,
   userValidator,
   groupRepository,
   mailService,
@@ -101,6 +103,7 @@ const dependencies = {
 
 import { checkScoAccountRecovery } from './check-sco-account-recovery.usecase.js';
 import { createAndReconcileUserToOrganizationLearner } from './create-and-reconcile-user-to-organization-learner.js';
+import { createOrganizationLearnerFeature } from './create-organization-learner-feature.js';
 import { createUserAndReconcileToOrganizationLearnerFromExternalUser } from './create-user-and-reconcile-to-organization-learner-from-external-user.js';
 import { findAssociationBetweenUserAndOrganizationLearner } from './find-association-between-user-and-organization-learner.js';
 import { findDivisionsByOrganization } from './find-divisions-by-organization.js';
@@ -125,11 +128,13 @@ import { getOrganizationLearnerActivity } from './get-organization-learner-activ
 import { getOrganizationToJoin } from './get-organization-to-join.js';
 import { sendEmailForAccountRecovery } from './send-email-for-account-recovery.usecase.js';
 import { unblockOrganizationLearnerAccount } from './unblock-organization-learner-account.js';
+import { unlinkOrganizationLearnerFeature } from './unlink-organization-learner-feature.js';
 import { updateOrganizationLearnerDependentUserPassword } from './update-organization-learner-dependent-user-password.js';
 
 const usecasesWithoutInjectedDependencies = {
   checkScoAccountRecovery,
   createAndReconcileUserToOrganizationLearner,
+  createOrganizationLearnerFeature,
   createUserAndReconcileToOrganizationLearnerFromExternalUser,
   findAssociationBetweenUserAndOrganizationLearner,
   findDivisionsByOrganization,
@@ -154,6 +159,7 @@ const usecasesWithoutInjectedDependencies = {
   getOrganizationToJoin,
   sendEmailForAccountRecovery,
   unblockOrganizationLearnerAccount,
+  unlinkOrganizationLearnerFeature,
   updateOrganizationLearnerDependentUserPassword,
 };
 const usecases = injectDependencies(usecasesWithoutInjectedDependencies, dependencies, boundedContext);
