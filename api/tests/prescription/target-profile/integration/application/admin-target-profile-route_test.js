@@ -61,6 +61,19 @@ describe('Integration | Application | target-profiles-management | Routes ', fun
       expect(response.statusCode).to.equal(403);
     });
 
+    it('should return a 400 status code when payload has no data', async function () {
+      // given
+      const userId = databaseBuilder.factory.buildUser.withRole({ role: 'SUPER_ADMIN' }).id;
+      await databaseBuilder.commit();
+
+      // when
+      const response = await httpTestServer.request(method, url, {}, null, getHeaders(userId));
+
+      // then
+      expect(response.statusCode).to.equal(400);
+      expect(targetProfileController.detachOrganizations).to.not.have.been.called;
+    });
+
     it('should reach handler when calling route with an admin user with role super admin', async function () {
       // given
       const userId = databaseBuilder.factory.buildUser.withRole({ role: 'SUPER_ADMIN' }).id;
