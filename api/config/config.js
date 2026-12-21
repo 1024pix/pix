@@ -537,9 +537,6 @@ export const config = {
     },
     isOppsyDisabled: toBoolean(process.env.FT_OPPSY_DISABLED),
   },
-  module: {
-    secret: process.env.REDIRECTION_URL_SECRET,
-  },
   partner: {
     fetchTimeOut: ms(process.env.FETCH_TIMEOUT_MILLISECONDS || '20s'),
   },

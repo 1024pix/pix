@@ -1068,7 +1068,6 @@ jobs:
             AUTONOMOUS_COURSES_ORGANIZATION_ID: '777'
             LOG_ENABLED: 'true'
             LOG_LEVEL: 'trace'
-            REDIRECTION_URL_SECRET: 'secret'
             IMPORT_STORAGE_ENDPOINT: 'http://localhost:9090'
             IMPORT_STORAGE_BUCKET_NAME: 'pix-import-test'
             IMPORT_STORAGE_ACCESS_KEY_ID: 'nothing'
@@ -1121,7 +1120,6 @@ jobs:
             DATABASE_URL: 'postgres://circleci@localhost:5432/circleci'
             JOBS_DATABASE_URL: 'postgres://circleci@localhost:5432/circleci'
             AUTH_SECRET: 'secret'
-            REDIRECTION_URL_SECRET: 'secret'
             NODE_OPTIONS: '--no-experimental-strip-types'
             PW_TEST_CONNECT_WS_ENDPOINT: ws://127.0.0.1:3001
       - store_test_results:
@@ -1182,7 +1180,6 @@ jobs:
             AUTONOMOUS_COURSES_ORGANIZATION_ID: '777'
             LOG_ENABLED: 'true'
             LOG_LEVEL: 'trace'
-            REDIRECTION_URL_SECRET: 'secret'
             IMPORT_STORAGE_ENDPOINT: 'http://localhost:9090'
             IMPORT_STORAGE_BUCKET_NAME: 'pix-import-test'
             IMPORT_STORAGE_ACCESS_KEY_ID: 'nothing'
@@ -1231,7 +1228,6 @@ jobs:
             DATABASE_URL: 'postgres://circleci@localhost:5432/circleci'
             JOBS_DATABASE_URL: 'postgres://circleci@localhost:5432/circleci'
             AUTH_SECRET: 'secret'
-            REDIRECTION_URL_SECRET: 'secret'
             NODE_OPTIONS: '--no-experimental-strip-types'
             PW_TEST_CONNECT_WS_ENDPOINT: ws://127.0.0.1:3001
       - store_test_results:
