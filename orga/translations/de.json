@@ -80,7 +80,7 @@
       "message": "Achtung, deine Plätze laufen in {days, number} Tagen ab."
     },
     "maximum-places-exceeded": {
-      "message": "<b>Deine Organisation hat keine freien Plätze mehr!</b><br />Um alle Funktionen nutzen zu können, gib bitte Plätze frei. Wende dich an deine:n Pix-Vertreter:in oder '<'a href='https://pix.fr/support/form/professionnel-le' title='kontaktiere uns (Deutschland)' class=\"{linkClasses}\" '>Kontaktiere uns über dieses Formular</a>'. <br />Wenn du Teil einer Organisation außerhalb Frankreichs bist '<'a href='https://pix.org/fr/support/form/contactez-le-support-pix' title='kontaktiere uns (außerhalb Frankreichs)' class=\"{linkClasses}\" '>Kontaktiere uns über dieses Formular</a>'."
+      "message": "<b>Deine Organisation hat keine freien Plätze mehr!</b><br />Um alle Funktionen nutzen zu können, wende dich an deine:n Pix-Vertreter:in oder '<'a href='https://pix.fr/support/form/professionnel-le' title='kontaktiere uns (Deutschland)' class=\"{linkClasses}\" '>kontaktiere uns über dieses Formular</a>'. <br />Wenn du Teil einer Organisation außerhalb Frankreichs bist '<'a href='https://pix.org/fr/support/form/contactez-le-support-pix' title='kontaktiere uns (außerhalb Frankreichs)' class=\"{linkClasses}\" '>Kontaktiere uns über dieses Formular</a>'."
     },
     "over-capacity": {
       "message": "Achtung: Du verbrauchst mehr Plätze als deine Gesamtkapazität."
@@ -120,12 +120,10 @@
     "place-info": {
       "with-account": {
         "heading": "'<strong>'Der:die Teilnehmer:in hat ein Pix-Konto:'</strong>'.",
-        "message-description": "Du kannst Plätze freigeben, indem du Teilnehmer:innen im Tab Teilnehmer:innen löschst.",
         "message-main": "1 Teilnehmer:in mit mindestens einer Teilnahme an einer Kampagne = 1 belegter Platz."
       },
       "without-account": {
         "heading": "'<strong>'Der:die Teilnehmer:in hat kein Pix-Konto'</strong>' (Kampagne mit Zugang ohne Konto) :",
-        "message-description": "Du kannst diese Plätze freigeben, indem du Teilnahmen in der betreffenden Kampagne mit Zugang ohne Konto entfernst oder die Kampagne löschst.",
         "message-main": "1 Teilnahme ohne Konto = 1 belegter Platz."
       }
     },
@@ -1222,7 +1220,9 @@
         }
       },
       "info": {
-        "description": "Die Verwaltung der Leistungspunkte ändert sich, um sich Ihrer Nutzung anzupassen. Weitere Informationen finden Sie im Benutzerhandbuch.",
+        "description": "Die Verwaltung der Leistungspunkte ändert sich, um sich Ihrer Nutzung anzupassen. Weitere Informationen finden Sie im ",
+        "link": "https://contact.pix.org/en/hc/1137130200/62/fonctionnement-des-credits-pix",
+        "link-label": "Hilfecenter.",
         "title": "Das Angebot von Pix ändert sich ab dem 1. Januar 2027"
       },
       "statistics": {

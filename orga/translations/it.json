@@ -80,7 +80,7 @@
       "message": "I biglietti scadono tra {days, number} giorni."
     },
     "maximum-places-exceeded": {
-      "message": "<b>L'organizzazione non ha più posti disponibili!</b><br />Per usufruire di tutte le funzionalità, è necessario liberare dei posti, contattare il proprio referente Pix o '<'a href='https://pix.fr/support/form/professionnel-le' title='contact-us(France)' class=\"{linkClasses}\"'>contattarci tramite questo modulo</a>'.<br />Per le organizzazioni al di fuori della Francia, '<'a href='https://pix.org/fr/support/form/contactez-le-support-pix' title='contact us (outside France)' class=\"{linkClasses}\" '>utilizzare questo modulo</a>''."
+      "message": "<b>L'organizzazione non ha più posti disponibili!</b><br />Per usufruire di tutte le funzionalità, è necessario contattare il proprio referente Pix o '<'a href='https://pix.fr/support/form/professionnel-le' title='contact-us(France)' class=\"{linkClasses}\"'>contattarci tramite questo modulo</a>'.<br />Per le organizzazioni al di fuori della Francia, '<'a href='https://pix.org/fr/support/form/contactez-le-support-pix' title='contact us (outside France)' class=\"{linkClasses}\" '>utilizzare questo modulo</a>''."
     },
     "over-capacity": {
       "message": "Si noti che si sta utilizzando un numero di posti superiore alla capacità totale."
@@ -120,12 +120,10 @@
     "place-info": {
       "with-account": {
         "heading": "'<strong>'Il partecipante ha un conto Pix:'</strong>'",
-        "message-description": "È possibile liberare posti eliminando i partecipanti dalla scheda Partecipanti.",
         "message-main": "1 partecipante con almeno una partecipazione a una campagna = 1 posto occupato."
       },
       "without-account": {
         "heading": "'<strong>'Il partecipante non ha un account Pix'</strong>' (campagna con accesso senza account):",
-        "message-description": "È possibile liberare questi spazi eliminando le partecipazioni della campagna senza accesso all'account interessato o cancellando la campagna.",
         "message-main": "1 partecipazione senza conto = 1 posto occupato."
       }
     },
@@ -1222,7 +1220,9 @@
         }
       },
       "info": {
-        "description": "La gestione dei crediti cambia per adattarsi ai vostri utilizzi. Per saperne di più, consultate la guida all’uso.",
+        "description": "La gestione dei crediti cambia per adattarsi ai vostri utilizzi. Per saperne di più, consultate ",
+        "link": "https://contact.pix.org/en/hc/1137130200/62/fonctionnement-des-credits-pix",
+        "link-label": "il centro assistenza.",
         "title": "L’offerta di Pix cambia a partire dal 1° gennaio 2027"
       },
       "statistics": {

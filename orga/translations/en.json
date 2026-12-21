@@ -80,7 +80,7 @@
       "message": "Please note that your seats will expire in {days, number} days."
     },
     "maximum-places-exceeded": {
-      "message": "<b>Your organisation no longer has any seats available !</b><br />To take advantage of all the features, please free up some seats, get in touch with your Pix representative or '<'a href='https://pix.org/en/support-contact-form' title='contact us' class=\"{linkClasses}\" '>contact us using this form</a>'."
+      "message": "<b>Your organisation no longer has any seats available !</b><br />To take advantage of all the features, please get in touch with your Pix representative or '<'a href='https://pix.org/en/support-contact-form' title='contact us' class=\"{linkClasses}\" '>contact us using this form</a>'."
     },
     "over-capacity": {
       "message": "Please note that you are using more seats than your total capacity."
@@ -120,12 +120,10 @@
     "place-info": {
       "with-account": {
         "heading": "'<strong>'The participant has a Pix account:'</strong>'",
-        "message-description": "You can free up seats by deleting participants from the Participants tab.",
         "message-main": "1 participant with at least one participation in a campaign = 1 seat occupied."
       },
       "without-account": {
         "heading": "'<strong>'The participant does not have a Pix account'</strong>' (no-account campaign):",
-        "message-description": "You can free up these seats by deleting participations in the relevant no-account campaign or by deleting the campaign.",
         "message-main": "1 participation without account = 1 seat occupied."
       }
     },
@@ -1222,7 +1220,9 @@
         }
       },
       "info": {
-        "description": "Credit management is changing to better suit your needs. To find out more, see the user guide.",
+        "description": "Credit management is changing to better suit your needs. To find out more, see ",
+        "link": "https://contact.pix.org/en/hc/1137130200/62/fonctionnement-des-credits-pix",
+        "link-label": "the help desk.",
         "title": "Pix’s offer is changing from 1 January 2027"
       },
       "statistics": {
