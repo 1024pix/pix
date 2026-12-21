@@ -16,6 +16,7 @@ export class AssessmentSheet {
   /**
    * @param {object} params
    * @param {number} params.certificationCourseId
+   * @param {number} params.sessionId
    * @param {number} params.userId
    * @param {number} params.assessmentId
    * @param {number} params.versionId
@@ -36,6 +37,7 @@ export class AssessmentSheet {
    */
   constructor({
     certificationCourseId,
+    sessionId,
     userId,
     assessmentId,
     versionId,
@@ -55,6 +57,7 @@ export class AssessmentSheet {
     accessibilityAdjustmentNeeded,
   }) {
     this.certificationCourseId = certificationCourseId;
+    this.sessionId = sessionId;
     this.userId = userId;
     this.assessmentId = assessmentId;
     this.versionId = versionId;

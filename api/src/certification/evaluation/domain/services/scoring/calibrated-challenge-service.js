@@ -1,14 +1,9 @@
 /**
- * @typedef {import('../index.js').ChallengeCalibrationRepository} ChallengeCalibrationRepository
- * @typedef {import('../index.js').CertificationChallengeLiveAlertRepository} CertificationChallengeLiveAlertRepository
- * @typedef {import('../index.js').CertificationCourseRepository} CertificationCourseRepository
- * @typedef {import('../../../../../shared/domain/models/Challenge.js').Challenge} Challenge
  * @typedef {import('../../read-models/ChallengeCalibration.js').ChallengeCalibration} ChallengeCalibration
- * @typedef {import('../../../../shared/domain/models/CertificationCourse.js').CertificationCourse} CertificationCourse
  * @typedef {import('../../models/CalibratedChallenge.js').CalibratedChallenge} CalibratedChallenge
  */
 /**
- * @typedef {object} FindByCertificationCourseAndVersionResult
+ * @typedef {object} SelectCalibratedChallengesResult
  * @property {Array<CalibratedChallenge>} allChallenges - All calibrated challenges for the version no matter the locale
  * @property {Array<CalibratedChallenge>} askedChallengesWithoutLiveAlerts - Calibrated challenges presented to the candidate, excluding those with validated live alerts.
  * @property {Array<ChallengeCalibration>} challengeCalibrationsWithoutLiveAlerts - Calibrations of challenges presented to the candidate, excluding those with validated live alerts.
@@ -16,87 +11,30 @@
 
 /**
  * @param {object} params
- * @param {number} params.certificationCourseId
- * @param {number} params.assessmentId
  * @param {Array<CalibratedChallenge>} params.calibratedChallenges - All calibrated challenges of the certification version
- * @param {ChallengeCalibrationRepository} params.challengeCalibrationRepository
- * @param {CertificationChallengeLiveAlertRepository} params.certificationChallengeLiveAlertRepository
- * @returns {Promise<FindByCertificationCourseAndVersionResult>}
+ * @param {Array<ChallengeCalibration>} params.challengeCalibrations - Calibrations of the challenges presented to the candidate
+ * @param {Array<string>} params.validatedLiveAlertChallengeIds - Ids of the challenges with a validated live alert
+ * @returns {SelectCalibratedChallengesResult}
  */
-export async function findCalibratedChallenges({
-  certificationCourseId,
-  assessmentId,
+export function selectCalibratedChallenges({
   calibratedChallenges,
-  challengeCalibrationRepository,
-  certificationChallengeLiveAlertRepository,
+  challengeCalibrations,
+  validatedLiveAlertChallengeIds,
 }) {
-  const { allChallenges, askedChallenges, challengesCalibrations } = await _findByCertificationCourseId({
-    compatibleChallenges: calibratedChallenges,
-    certificationCourseId,
-    challengeCalibrationRepository,
+  const askedChallenges = calibratedChallenges.filter((challenge) => {
+    return challengeCalibrations.find((calibration) => challenge.id === calibration.id);
   });
 
-  const { challengeCalibrationsWithoutLiveAlerts, askedChallengesWithoutLiveAlerts } =
-    await _removeChallengesWithValidatedLiveAlerts(
-      challengesCalibrations,
-      assessmentId,
-      askedChallenges,
-      certificationChallengeLiveAlertRepository,
-    );
-
-  return { allChallenges, askedChallengesWithoutLiveAlerts, challengeCalibrationsWithoutLiveAlerts };
-}
-
-/**
- * @typedef {object} FindByCertificationCourseIdObject
- * @property {Array<CalibratedChallenge>} allChallenges - all challenges data + calibration for this version
- * @property {Array<CalibratedChallenge>} askedChallenges - all challenges data + calibrations PRESENTED to candidate
- * @property {Array<ChallengeCalibration>} challengesCalibrations - only calibrations of challenges PRESENTED to candidate
- */
-
-/**
- * @param {object} params
- * @param {Array<CalibratedChallenge>} params.compatibleChallenges
- * @param {number} params.certificationCourseId
- * @param {ChallengeCalibrationRepository} params.challengeCalibrationRepository
- * @returns {Promise<FindByCertificationCourseIdObject>}
- */
-async function _findByCertificationCourseId({
-  compatibleChallenges,
-  certificationCourseId,
-  challengeCalibrationRepository,
-}) {
-  const challengesCalibrations = await challengeCalibrationRepository.getByCertificationCourseId({
-    certificationCourseId,
-  });
-
-  const askedChallenges = compatibleChallenges.filter((challenge) => {
-    return challengesCalibrations.find((calibration) => challenge.id === calibration.id);
-  });
-  return { allChallenges: compatibleChallenges, askedChallenges, challengesCalibrations };
-}
-
-/**
- * @param {Array<ChallengeCalibration>} challengesCalibrations - only calibrations of challenges PRESENTED to candidate
- * @param {number} assessmentId
- * @param {Array<CalibratedChallenge>} askedChallenges - all challenges data + calibrations PRESENTED to candidate
- * @param {CertificationChallengeLiveAlertRepository} certificationChallengeLiveAlertRepository
- */
-async function _removeChallengesWithValidatedLiveAlerts(
-  challengesCalibrations,
-  assessmentId,
-  askedChallenges,
-  certificationChallengeLiveAlertRepository,
-) {
-  const validatedLiveAlertChallengeIds =
-    await certificationChallengeLiveAlertRepository.getLiveAlertValidatedChallengeIdsByAssessmentId({
-      assessmentId,
-    });
-  const challengeCalibrationsWithoutLiveAlerts = challengesCalibrations.filter(
+  const challengeCalibrationsWithoutLiveAlerts = challengeCalibrations.filter(
     (challengeCalibration) => !validatedLiveAlertChallengeIds.includes(challengeCalibration.id),
   );
   const askedChallengesWithoutLiveAlerts = askedChallenges.filter(
     (askedChallenge) => !validatedLiveAlertChallengeIds.includes(askedChallenge.id),
   );
-  return { challengeCalibrationsWithoutLiveAlerts, askedChallengesWithoutLiveAlerts };
+
+  return {
+    allChallenges: calibratedChallenges,
+    askedChallengesWithoutLiveAlerts,
+    challengeCalibrationsWithoutLiveAlerts,
+  };
 }

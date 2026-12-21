@@ -27,15 +27,32 @@ export async function getByAssessmentId({ assessmentId }) {
  * @returns {Array<string>} array of challengeId with validated live alert raised for that assessment
  */
 export async function getLiveAlertValidatedChallengeIdsByAssessmentId({ assessmentId }) {
-  const knexConn = DomainTransaction.getConnection();
-  const liveAlertValidatedChallengeIds = await knexConn('certification-challenge-live-alerts')
-    .select('challengeId')
-    .where({
-      assessmentId,
-      status: CertificationChallengeLiveAlertStatus.VALIDATED,
-    });
+  const validatedChallengeIdsByAssessmentId = await findValidatedChallengeIdsByAssessmentIds({
+    assessmentIds: [assessmentId],
+  });
+  return validatedChallengeIdsByAssessmentId.get(assessmentId) ?? [];
+}
 
-  return liveAlertValidatedChallengeIds.map((ccla) => ccla.challengeId);
+/**
+ * @param {object} params
+ * @param {number[]} params.assessmentIds
+ * @returns {Promise<Map<number, string[]>>} the ids of the challenges with a validated live alert, by assessment id,
+ * without the assessments having no validated live alert
+ */
+export async function findValidatedChallengeIdsByAssessmentIds({ assessmentIds }) {
+  const knexConn = DomainTransaction.getConnection();
+  const liveAlerts = await knexConn('certification-challenge-live-alerts')
+    .select('assessmentId', 'challengeId')
+    .whereIn('assessmentId', assessmentIds)
+    .where({ status: CertificationChallengeLiveAlertStatus.VALIDATED });
+
+  const liveAlertsByAssessmentId = Map.groupBy(liveAlerts, ({ assessmentId }) => assessmentId);
+  return new Map(
+    [...liveAlertsByAssessmentId].map(([assessmentId, alerts]) => [
+      assessmentId,
+      alerts.map(({ challengeId }) => challengeId),
+    ]),
+  );
 }
 
 export async function getOngoingBySessionIdAndUserId({ sessionId, userId }) {

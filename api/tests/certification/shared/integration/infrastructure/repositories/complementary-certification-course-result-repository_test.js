@@ -438,4 +438,65 @@ describe('Certification | Shared | Integration | Repositories | complementary-ce
       });
     });
   });
+
+  describe('#saveMany', function () {
+    it('saves all the ComplementaryCertificationCourseResults', async function () {
+      // given
+      databaseBuilder.factory.buildComplementaryCertification({ id: 1, name: 'Pix+ Test' });
+      databaseBuilder.factory.buildCertificationCourse({ id: 98 });
+      databaseBuilder.factory.buildCertificationCourse({ id: 99 });
+      databaseBuilder.factory.buildComplementaryCertificationCourse({
+        id: 998,
+        certificationCourseId: 98,
+        complementaryCertificationId: 1,
+      });
+      databaseBuilder.factory.buildComplementaryCertificationCourse({
+        id: 999,
+        certificationCourseId: 99,
+        complementaryCertificationId: 1,
+      });
+      databaseBuilder.factory.buildBadge({ id: 10, key: 'PIX_TEST_1' });
+      databaseBuilder.factory.buildComplementaryCertificationBadge({
+        id: 60,
+        badgeId: 10,
+        complementaryCertificationId: 1,
+      });
+      await databaseBuilder.commit();
+
+      // when
+      await complementaryCertificationCourseResultRepository.saveMany([
+        domainBuilder.buildComplementaryCertificationCourseResult({
+          acquired: true,
+          complementaryCertificationCourseId: 998,
+          complementaryCertificationBadgeId: 60,
+          source: ComplementaryCertificationCourseResult.sources.PIX,
+        }),
+        domainBuilder.buildComplementaryCertificationCourseResult({
+          acquired: false,
+          complementaryCertificationCourseId: 999,
+          complementaryCertificationBadgeId: 60,
+          source: ComplementaryCertificationCourseResult.sources.PIX,
+        }),
+      ]);
+
+      // then
+      const savedResults = await knex('complementary-certification-course-results')
+        .select('acquired', 'complementaryCertificationBadgeId', 'complementaryCertificationCourseId', 'source')
+        .orderBy('complementaryCertificationCourseId');
+      expect(savedResults).to.deep.equal([
+        {
+          acquired: true,
+          complementaryCertificationCourseId: 998,
+          complementaryCertificationBadgeId: 60,
+          source: ComplementaryCertificationCourseResult.sources.PIX,
+        },
+        {
+          acquired: false,
+          complementaryCertificationCourseId: 999,
+          complementaryCertificationBadgeId: 60,
+          source: ComplementaryCertificationCourseResult.sources.PIX,
+        },
+      ]);
+    });
+  });
 });

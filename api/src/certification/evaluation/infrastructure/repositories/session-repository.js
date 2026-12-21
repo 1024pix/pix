@@ -25,6 +25,17 @@ export async function getByCertificationCourseId({ certificationCourseId }) {
   return _toDomain(sessionDTO);
 }
 
+/**
+ * @param {object} params
+ * @param {number[]} params.ids
+ * @returns {Promise<Session[]>} the sessions found, in no particular order
+ */
+export async function findByIds({ ids }) {
+  const knexConn = DomainTransaction.getConnection();
+  const sessionDTOs = await knexConn('sessions').select('id', 'finalizedAt', 'publishedAt').whereIn('id', ids);
+  return sessionDTOs.map(_toDomain);
+}
+
 function _toDomain(sessionDTO) {
   return new Session({
     id: sessionDTO.id,

@@ -238,6 +238,76 @@ describe('Integration | Repository | AssessmentResult', function () {
     });
   });
 
+  describe('#saveMany', function () {
+    it('saves the assessment results, each one becoming the last one of its certification course', async function () {
+      // given
+      const firstCertificationCourse = databaseBuilder.factory.buildCertificationCourse();
+      const firstAssessment = databaseBuilder.factory.buildAssessment({
+        certificationCourseId: firstCertificationCourse.id,
+      });
+      databaseBuilder.factory.buildAssessmentResult({ id: 99, assessmentId: firstAssessment.id });
+      databaseBuilder.factory.buildCertificationCourseLastAssessmentResult({
+        certificationCourseId: firstCertificationCourse.id,
+        lastAssessmentResultId: 99,
+      });
+      const secondCertificationCourse = databaseBuilder.factory.buildCertificationCourse();
+      const secondAssessment = databaseBuilder.factory.buildAssessment({
+        certificationCourseId: secondCertificationCourse.id,
+      });
+      await databaseBuilder.commit();
+      const firstAssessmentResult = domainBuilder.buildAssessmentResult({
+        juryId: null,
+        versionId: null,
+        assessmentId: firstAssessment.id,
+        pixScore: 12,
+        competenceMarks: [],
+      });
+      firstAssessmentResult.id = undefined;
+      const secondAssessmentResult = domainBuilder.buildAssessmentResult({
+        juryId: null,
+        versionId: null,
+        assessmentId: secondAssessment.id,
+        pixScore: 34,
+        competenceMarks: [],
+      });
+      secondAssessmentResult.id = undefined;
+
+      // when
+      const savedAssessmentResults = await assessmentResultRepository.saveMany([
+        { certificationCourseId: firstCertificationCourse.id, assessmentResult: firstAssessmentResult },
+        { certificationCourseId: secondCertificationCourse.id, assessmentResult: secondAssessmentResult },
+      ]);
+
+      // then
+      const savedAssessmentResultsInDB = await knex('assessment-results')
+        .select('id', 'assessmentId', 'pixScore')
+        .whereNot({ id: 99 })
+        .orderBy('assessmentId');
+      expect(
+        savedAssessmentResultsInDB.map(({ assessmentId, pixScore }) => ({ assessmentId, pixScore })),
+      ).to.deep.equal([
+        { assessmentId: firstAssessment.id, pixScore: 12 },
+        { assessmentId: secondAssessment.id, pixScore: 34 },
+      ]);
+      expect(savedAssessmentResults.map(({ id }) => id)).to.have.members(
+        savedAssessmentResultsInDB.map(({ id }) => id),
+      );
+      const lastAssessmentResults = await knex('certification-courses-last-assessment-results')
+        .select('certificationCourseId', 'lastAssessmentResultId')
+        .orderBy('certificationCourseId');
+      expect(lastAssessmentResults).to.deep.equal([
+        {
+          certificationCourseId: firstCertificationCourse.id,
+          lastAssessmentResultId: savedAssessmentResultsInDB[0].id,
+        },
+        {
+          certificationCourseId: secondCertificationCourse.id,
+          lastAssessmentResultId: savedAssessmentResultsInDB[1].id,
+        },
+      ]);
+    });
+  });
+
   describe('#findLatestLevelAndPixScoreByAssessmentId', function () {
     context('when assessment has one assessment result', function () {
       it('should return the level and pixScore', async function () {

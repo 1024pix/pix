@@ -2,9 +2,23 @@ import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.j
 import { ComplementaryCertificationScoringCriteria } from '../../domain/models/ComplementaryCertificationScoringCriteria.js';
 
 export async function findByCertificationCourseId({ certificationCourseId }) {
+  const criteriaByCertificationCourseId = await findByCertificationCourseIds({
+    certificationCourseIds: [certificationCourseId],
+  });
+  return criteriaByCertificationCourseId.get(certificationCourseId) ?? [];
+}
+
+/**
+ * @param {object} params
+ * @param {number[]} params.certificationCourseIds
+ * @returns {Promise<Map<number, ComplementaryCertificationScoringCriteria[]>>} the scoring criteria by certification
+ * course id, without the certification courses having no complementary certification
+ */
+export async function findByCertificationCourseIds({ certificationCourseIds }) {
   const knexConn = DomainTransaction.getConnection();
   const results = await knexConn('complementary-certification-courses')
     .select({
+      certificationCourseId: 'complementary-certification-courses.certificationCourseId',
       complementaryCertificationCourseId: 'complementary-certification-courses.id',
       complementaryCertificationBadgeId: 'complementary-certification-courses.complementaryCertificationBadgeId',
       // Both reproducibility values are used only by V2 scoring
@@ -26,25 +40,31 @@ export async function findByCertificationCourseId({ certificationCourseId }) {
       'complementary-certification-badges.complementaryCertificationId',
     )
     .join('badges', 'badges.id', 'complementary-certification-badges.badgeId')
-    .where({ certificationCourseId });
+    .whereIn('complementary-certification-courses.certificationCourseId', certificationCourseIds);
 
-  return results.map(
-    ({
-      complementaryCertificationCourseId,
-      complementaryCertificationBadgeId,
-      complementaryCertificationBadgeKey,
-      minimumReproducibilityRate,
-      minimumReproducibilityRateLowerLevel,
-      minimumEarnedPix,
-    }) => {
-      return new ComplementaryCertificationScoringCriteria({
-        complementaryCertificationCourseId,
-        complementaryCertificationBadgeId,
-        complementaryCertificationBadgeKey,
-        minimumReproducibilityRate: Number(minimumReproducibilityRate),
-        minimumReproducibilityRateLowerLevel: Number(minimumReproducibilityRateLowerLevel),
-        minimumEarnedPix,
-      });
-    },
+  const resultsByCertificationCourseId = Map.groupBy(results, ({ certificationCourseId }) => certificationCourseId);
+  return new Map(
+    [...resultsByCertificationCourseId].map(([certificationCourseId, criteria]) => [
+      certificationCourseId,
+      criteria.map(_toDomain),
+    ]),
   );
+}
+
+function _toDomain({
+  complementaryCertificationCourseId,
+  complementaryCertificationBadgeId,
+  complementaryCertificationBadgeKey,
+  minimumReproducibilityRate,
+  minimumReproducibilityRateLowerLevel,
+  minimumEarnedPix,
+}) {
+  return new ComplementaryCertificationScoringCriteria({
+    complementaryCertificationCourseId,
+    complementaryCertificationBadgeId,
+    complementaryCertificationBadgeKey,
+    minimumReproducibilityRate: Number(minimumReproducibilityRate),
+    minimumReproducibilityRateLowerLevel: Number(minimumReproducibilityRateLowerLevel),
+    minimumEarnedPix,
+  });
 }

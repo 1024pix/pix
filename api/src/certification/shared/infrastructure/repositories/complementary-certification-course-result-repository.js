@@ -39,15 +39,28 @@ export async function removeExternalJuryResult({ complementaryCertificationCours
     .delete();
 }
 
-export async function save({
-  complementaryCertificationCourseId,
-  complementaryCertificationBadgeId,
-  acquired,
-  source,
-}) {
+export async function save(complementaryCertificationCourseResult) {
+  return saveMany([complementaryCertificationCourseResult]);
+}
+
+/**
+ * @param {Array<ComplementaryCertificationCourseResult>} complementaryCertificationCourseResults
+ */
+export async function saveMany(complementaryCertificationCourseResults) {
+  if (complementaryCertificationCourseResults.length === 0) return;
+
   const knexConn = DomainTransaction.getConnection();
-  return knexConn('complementary-certification-course-results')
-    .insert({ complementaryCertificationBadgeId, acquired, complementaryCertificationCourseId, source })
+  await knexConn('complementary-certification-course-results')
+    .insert(
+      complementaryCertificationCourseResults.map(
+        ({ complementaryCertificationCourseId, complementaryCertificationBadgeId, acquired, source }) => ({
+          complementaryCertificationBadgeId,
+          acquired,
+          complementaryCertificationCourseId,
+          source,
+        }),
+      ),
+    )
     .onConflict(['complementaryCertificationCourseId', 'source'])
     .merge();
 }

@@ -3,10 +3,11 @@
  * @typedef {import('./index.js').AssessmentSheetRepository} AssessmentSheetRepository
  * @typedef {import('./index.js').VersionApi} VersionApi
  * @typedef {import('./index.js').CalibratedChallengeRepository} CalibratedChallengeRepository
+ * @typedef {import('./index.js').ChallengeCalibrationRepository} ChallengeCalibrationRepository
+ * @typedef {import('./index.js').CertificationChallengeLiveAlertRepository} CertificationChallengeLiveAlertRepository
  * @typedef {import('./index.js').AssessmentResultRepository} AssessmentResultRepository
  * @typedef {import('./index.js').sharedCompetenceMarkRepository} SharedCompetenceMarkRepository
  * @typedef {import('./index.js').CertificationAssessmentHistoryRepository} CertificationAssessmentHistoryRepository
- * @typedef {import('./index.js').CertificationCourseRepository} CertificationCourseRepository
  * @typedef {import('./index.js').ComplementaryCertificationCourseResultRepository} ComplementaryCertificationCourseResultRepository
  * @typedef {import('./index.js').ScoringConfigurationRepository} ScoringConfigurationRepository
  * @typedef {import('./index.js').SessionRepository} SessionRepository
@@ -33,10 +34,11 @@ export async function scoreV3Certification({
   assessmentSheetRepository,
   versionApi,
   calibratedChallengeRepository,
+  challengeCalibrationRepository,
+  certificationChallengeLiveAlertRepository,
   assessmentResultRepository,
   sharedCompetenceMarkRepository,
   certificationAssessmentHistoryRepository,
-  certificationCourseRepository,
   complementaryCertificationCourseResultRepository,
   scoringConfigurationRepository,
   sessionRepository,
@@ -49,10 +51,11 @@ export async function scoreV3Certification({
     assessmentSheetRepository,
     versionApi,
     calibratedChallengeRepository,
+    challengeCalibrationRepository,
+    certificationChallengeLiveAlertRepository,
     assessmentResultRepository,
     sharedCompetenceMarkRepository,
     certificationAssessmentHistoryRepository,
-    certificationCourseRepository,
     complementaryCertificationCourseResultRepository,
     scoringConfigurationRepository,
     sessionRepository,
@@ -61,7 +64,10 @@ export async function scoreV3Certification({
 }
 
 /**
- * Scores the certifications one after the other, loading the data shared by a certification version only once.
+ * Scores the certifications with a constant number of queries: every read is done for all the certifications at once
+ * (the data of a certification version once per version), the scoring is computed in memory,
+ * then every write is done for all the certifications at once.
+ * Nothing is written if one of the certifications cannot be scored.
  *
  * @param {object} params
  * @param {Array<{ certificationCourseId: number, event?: Object }>} params.certifications
@@ -69,10 +75,11 @@ export async function scoreV3Certification({
  * @param {AssessmentSheetRepository} params.assessmentSheetRepository
  * @param {VersionApi} params.versionApi
  * @param {CalibratedChallengeRepository} params.calibratedChallengeRepository
+ * @param {ChallengeCalibrationRepository} params.challengeCalibrationRepository
+ * @param {CertificationChallengeLiveAlertRepository} params.certificationChallengeLiveAlertRepository
  * @param {AssessmentResultRepository} params.assessmentResultRepository
  * @param {SharedCompetenceMarkRepository} params.sharedCompetenceMarkRepository
  * @param {CertificationAssessmentHistoryRepository} params.certificationAssessmentHistoryRepository
- * @param {CertificationCourseRepository} params.certificationCourseRepository
  * @param {ComplementaryCertificationCourseResultRepository} params.complementaryCertificationCourseResultRepository
  * @param {ScoringConfigurationRepository} params.scoringConfigurationRepository
  * @param {SessionRepository} params.sessionRepository
@@ -84,98 +91,122 @@ export async function scoreV3Certifications({
   assessmentSheetRepository,
   versionApi,
   calibratedChallengeRepository,
+  challengeCalibrationRepository,
+  certificationChallengeLiveAlertRepository,
   assessmentResultRepository,
   sharedCompetenceMarkRepository,
   certificationAssessmentHistoryRepository,
-  certificationCourseRepository,
   complementaryCertificationCourseResultRepository,
   scoringConfigurationRepository,
   sessionRepository,
   complementaryCertificationScoringCriteriaRepository,
 }) {
-  const versionScoringDataById = new Map();
+  const certificationCourseIds = certifications.map(({ certificationCourseId }) => certificationCourseId);
 
-  for (const { certificationCourseId, event } of certifications) {
-    const assessmentSheet = await assessmentSheetRepository.findByCertificationCourseId(certificationCourseId);
-    if (!assessmentSheet)
+  const assessmentSheets = await assessmentSheetRepository.findByCertificationCourseIds(certificationCourseIds);
+  const assessmentSheetByCertificationCourseId = new Map(
+    assessmentSheets.map((assessmentSheet) => [assessmentSheet.certificationCourseId, assessmentSheet]),
+  );
+  for (const certificationCourseId of certificationCourseIds) {
+    if (!assessmentSheetByCertificationCourseId.has(certificationCourseId)) {
       throw new NotFoundError('No AssessmentSheet found for certificationCourseId ' + certificationCourseId);
-
-    if (!versionScoringDataById.has(assessmentSheet.versionId)) {
-      versionScoringDataById.set(
-        assessmentSheet.versionId,
-        await loadVersionScoringData({
-          versionId: assessmentSheet.versionId,
-          versionApi,
-          calibratedChallengeRepository,
-          scoringConfigurationRepository,
-        }),
-      );
     }
+  }
 
-    await scoreOneCertification({
+  const sessions = await sessionRepository.findByIds({
+    ids: [...new Set(assessmentSheets.map(({ sessionId }) => sessionId))],
+  });
+  const sessionById = new Map(sessions.map((session) => [session.id, session]));
+  const versionScoringDataById = await loadVersionsScoringData({
+    versionIds: [...new Set(assessmentSheets.map(({ versionId }) => versionId))],
+    versionApi,
+    calibratedChallengeRepository,
+    scoringConfigurationRepository,
+  });
+
+  for (const assessmentSheet of assessmentSheets) {
+    verifyCertificationIsScorable({
+      session: sessionById.get(assessmentSheet.sessionId),
+      answers: assessmentSheet.answers,
+      maximumAssessmentLength: versionScoringDataById.get(assessmentSheet.versionId).version.challengesConfiguration
+        .maximumAssessmentLength,
+    });
+  }
+
+  const challengeCalibrationsByCertificationCourseId =
+    await challengeCalibrationRepository.findByCertificationCourseIds({ certificationCourseIds });
+  const validatedLiveAlertChallengeIdsByAssessmentId =
+    await certificationChallengeLiveAlertRepository.findValidatedChallengeIdsByAssessmentIds({
+      assessmentIds: assessmentSheets.map(({ assessmentId }) => assessmentId),
+    });
+  const scoringCriteriaByCertificationCourseId =
+    await complementaryCertificationScoringCriteriaRepository.findByCertificationCourseIds({ certificationCourseIds });
+
+  const scorings = certifications.map(({ certificationCourseId, event }) => {
+    const assessmentSheet = assessmentSheetByCertificationCourseId.get(certificationCourseId);
+    return scoreOneCertification({
       event,
       assessmentSheet,
       ...versionScoringDataById.get(assessmentSheet.versionId),
+      challengeCalibrations: challengeCalibrationsByCertificationCourseId.get(certificationCourseId) ?? [],
+      validatedLiveAlertChallengeIds:
+        validatedLiveAlertChallengeIdsByAssessmentId.get(assessmentSheet.assessmentId) ?? [],
+      cleaScoringCriteria: scoringCriteriaByCertificationCourseId.get(certificationCourseId)?.[0],
       services,
+    });
+  });
+
+  // We reduce the coverage of the transaction since, before that point, only reads are done
+  await DomainTransaction.execute(async () => {
+    await certificationAssessmentHistoryRepository.saveMany(
+      scorings.map(({ certificationAssessmentHistory }) => certificationAssessmentHistory),
+    );
+    await saveV3Results({
+      scorings: scorings.filter(({ coreAssessmentResult }) => coreAssessmentResult),
       assessmentResultRepository,
       sharedCompetenceMarkRepository,
-      certificationAssessmentHistoryRepository,
-      certificationCourseRepository,
       complementaryCertificationCourseResultRepository,
-      sessionRepository,
-      complementaryCertificationScoringCriteriaRepository,
     });
-  }
+  });
 }
 
-async function loadVersionScoringData({
-  versionId,
+async function loadVersionsScoringData({
+  versionIds,
   versionApi,
   calibratedChallengeRepository,
   scoringConfigurationRepository,
 }) {
-  const version = await versionApi.getById({ id: versionId });
-  const calibratedChallenges = await calibratedChallengeRepository.getAllCalibratedChallenges({ version });
-  const v3CertificationScoring = await scoringConfigurationRepository.getLatestByVersion({ version });
-  return { version, calibratedChallenges, v3CertificationScoring };
+  const versionScoringDataById = new Map();
+  for (const versionId of versionIds) {
+    const version = await versionApi.getById({ id: versionId });
+    const calibratedChallenges = await calibratedChallengeRepository.getAllCalibratedChallenges({ version });
+    const v3CertificationScoring = await scoringConfigurationRepository.getLatestByVersion({ version });
+    versionScoringDataById.set(versionId, { version, calibratedChallenges, v3CertificationScoring });
+  }
+  return versionScoringDataById;
 }
 
-async function scoreOneCertification({
+function scoreOneCertification({
   event,
   assessmentSheet,
   version,
   calibratedChallenges,
   v3CertificationScoring,
+  challengeCalibrations,
+  validatedLiveAlertChallengeIds,
+  cleaScoringCriteria,
   services,
-  assessmentResultRepository,
-  sharedCompetenceMarkRepository,
-  certificationAssessmentHistoryRepository,
-  certificationCourseRepository,
-  complementaryCertificationCourseResultRepository,
-  sessionRepository,
-  complementaryCertificationScoringCriteriaRepository,
 }) {
-  await _verifyCertificationIsScorable({
-    certificationCourseId: assessmentSheet.certificationCourseId,
-    answers: assessmentSheet.answers,
-    maximumAssessmentLength: version.challengesConfiguration.maximumAssessmentLength,
-    sessionRepository,
-  });
-
   const { allChallenges, askedChallengesWithoutLiveAlerts, challengeCalibrationsWithoutLiveAlerts } =
-    await services.findCalibratedChallenges({
-      certificationCourseId: assessmentSheet.certificationCourseId,
-      assessmentId: assessmentSheet.assessmentId,
+    services.selectCalibratedChallenges({
       calibratedChallenges,
+      challengeCalibrations,
+      validatedLiveAlertChallengeIds,
     });
 
   const algorithm = new FlashAssessmentAlgorithm({
     flashAlgorithmImplementation: services.flashAlgorithmService,
     configuration: version.challengesConfiguration,
-  });
-
-  const [cleaScoringCriteria] = await complementaryCertificationScoringCriteriaRepository.findByCertificationCourseId({
-    certificationCourseId: assessmentSheet.certificationCourseId,
   });
 
   const { coreAssessmentResult, doubleCertificationScoring } = services.handleV3CertificationScoring({
@@ -194,51 +225,15 @@ async function scoreOneCertification({
     allAnswers: assessmentSheet.answers,
   });
 
-  // We reduce the coverage of the transaction since, before that point, only reads are done
-  await DomainTransaction.execute(async () => {
-    await certificationAssessmentHistoryRepository.save(certificationAssessmentHistory);
-
-    if (coreAssessmentResult) {
-      await _saveV3Result({
-        assessmentResult: coreAssessmentResult,
-        certificationCourseId: assessmentSheet.certificationCourseId,
-        assessmentResultRepository,
-        sharedCompetenceMarkRepository,
-        certificationCourseRepository,
-      });
-
-      if (doubleCertificationScoring) {
-        await complementaryCertificationCourseResultRepository.save(
-          ComplementaryCertificationCourseResult.from({
-            complementaryCertificationCourseId: doubleCertificationScoring.complementaryCertificationCourseId,
-            complementaryCertificationBadgeId: doubleCertificationScoring.complementaryCertificationBadgeId,
-            source: doubleCertificationScoring.source,
-            acquired: doubleCertificationScoring.isAcquired(),
-          }),
-        );
-      }
-    }
-  });
+  return { assessmentSheet, certificationAssessmentHistory, coreAssessmentResult, doubleCertificationScoring };
 }
 
 /**
- * @param {object} params
- * @param {number} params.certificationCourseId
- * @param {SessionRepository} params.sessionRepository
- *
- * @returns {Promise<void>}
  * @throws {NotFoundError}
  * @throws {NotFinalizedSessionError}
  * @throws {SessionAlreadyPublishedError}
  */
-async function _verifyCertificationIsScorable({
-  certificationCourseId,
-  answers,
-  maximumAssessmentLength,
-  sessionRepository,
-}) {
-  const session = await sessionRepository.getByCertificationCourseId({ certificationCourseId });
-
+function verifyCertificationIsScorable({ session, answers, maximumAssessmentLength }) {
   if (!session) {
     throw new NotFoundError('Session does not exist');
   }
@@ -254,29 +249,44 @@ async function _verifyCertificationIsScorable({
   }
 }
 
-/**
- * @param {object} params
- * @param {AssessmentResult} params.assessmentResult
- * @param {number} params.certificationCourseId
- * @param {AssessmentResultRepository} params.assessmentResultRepository
- * @param {SharedCompetenceMarkRepository} params.sharedCompetenceMarkRepository
- */
-async function _saveV3Result({
-  assessmentResult,
-  certificationCourseId,
+async function saveV3Results({
+  scorings,
   assessmentResultRepository,
   sharedCompetenceMarkRepository,
+  complementaryCertificationCourseResultRepository,
 }) {
-  const newAssessmentResult = await assessmentResultRepository.save({
-    certificationCourseId,
-    assessmentResult,
-  });
-
-  const competenceMarksToSave = assessmentResult.competenceMarks.map(
-    (competenceMark) => new CompetenceMark({ ...competenceMark, assessmentResultId: newAssessmentResult.id }),
+  const savedAssessmentResults = await assessmentResultRepository.saveMany(
+    scorings.map(({ assessmentSheet, coreAssessmentResult }) => ({
+      certificationCourseId: assessmentSheet.certificationCourseId,
+      assessmentResult: coreAssessmentResult,
+    })),
   );
 
+  const savedAssessmentResultIdByAssessmentId = new Map(
+    savedAssessmentResults.map(({ id, assessmentId }) => [assessmentId, id]),
+  );
   await sharedCompetenceMarkRepository.saveMany({
-    competenceMarks: competenceMarksToSave,
+    competenceMarks: scorings.flatMap(({ coreAssessmentResult }) =>
+      coreAssessmentResult.competenceMarks.map(
+        (competenceMark) =>
+          new CompetenceMark({
+            ...competenceMark,
+            assessmentResultId: savedAssessmentResultIdByAssessmentId.get(coreAssessmentResult.assessmentId),
+          }),
+      ),
+    ),
   });
+
+  await complementaryCertificationCourseResultRepository.saveMany(
+    scorings
+      .filter(({ doubleCertificationScoring }) => doubleCertificationScoring)
+      .map(({ doubleCertificationScoring }) =>
+        ComplementaryCertificationCourseResult.from({
+          complementaryCertificationCourseId: doubleCertificationScoring.complementaryCertificationCourseId,
+          complementaryCertificationBadgeId: doubleCertificationScoring.complementaryCertificationBadgeId,
+          source: doubleCertificationScoring.source,
+          acquired: doubleCertificationScoring.isAcquired(),
+        }),
+      ),
+  );
 }

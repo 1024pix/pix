@@ -261,6 +261,50 @@ describe('Integration | Repository | answerRepository', function () {
     });
   });
 
+  describe('#findByAssessmentIds', function () {
+    it('returns the answers of each assessment, ordered by creation date, without duplicates', async function () {
+      // given
+      databaseBuilder.factory.buildAssessment({ id: 123 });
+      databaseBuilder.factory.buildAssessment({ id: 456 });
+      databaseBuilder.factory.buildAssessment({ id: 789 });
+      databaseBuilder.factory.buildAssessment({ id: 999 });
+      databaseBuilder.factory.buildAnswer({
+        id: 2,
+        assessmentId: 123,
+        challengeId: 'recChallenge2',
+        createdAt: new Date('2020-01-02'),
+      });
+      databaseBuilder.factory.buildAnswer({
+        id: 1,
+        assessmentId: 123,
+        challengeId: 'recChallenge1',
+        createdAt: new Date('2020-01-01'),
+      });
+      databaseBuilder.factory.buildAnswer({
+        id: 3,
+        assessmentId: 456,
+        challengeId: 'recChallenge1',
+        createdAt: new Date('2020-01-01'),
+      });
+      databaseBuilder.factory.buildAnswer({
+        id: 4,
+        assessmentId: 456,
+        challengeId: 'recChallenge1',
+        createdAt: new Date('2020-01-03'),
+      });
+      databaseBuilder.factory.buildAnswer({ id: 5, assessmentId: 999 });
+      await databaseBuilder.commit();
+
+      // when
+      const answersByAssessmentId = await answerRepository.findByAssessmentIds([123, 456, 789]);
+
+      // then
+      expect(answersByAssessmentId.size).to.equal(2);
+      expect(answersByAssessmentId.get(123).map(({ id }) => id)).to.deep.equal([1, 2]);
+      expect(answersByAssessmentId.get(456).map(({ id }) => id)).to.deep.equal([3]);
+    });
+  });
+
   describe('#save', function () {
     it('should save and return the answer', async function () {
       // given

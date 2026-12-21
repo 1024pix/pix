@@ -44,6 +44,47 @@ function _toDomain({ assessmentResultDTO, competencesMarksDTO }) {
 }
 
 const save = async function ({ certificationCourseId, assessmentResult }) {
+  const [savedAssessmentResult] = await saveMany([{ certificationCourseId, assessmentResult }]);
+  return savedAssessmentResult;
+};
+
+/**
+ * Saves the assessment results, each one becoming the last assessment result of its certification course.
+ * At most one assessment result per assessment.
+ *
+ * @param {Array<{ certificationCourseId: number, assessmentResult: AssessmentResult }>} assessmentResultsToSave
+ * @returns {Promise<AssessmentResult[]>} the saved assessment results, without their competence marks, in no particular order
+ */
+const saveMany = async function (assessmentResultsToSave) {
+  if (assessmentResultsToSave.length === 0) return [];
+
+  const knexConn = DomainTransaction.getConnection();
+  const savedAssessmentResultsData = await knexConn('assessment-results')
+    .insert(assessmentResultsToSave.map(({ assessmentResult }) => _toAssessmentResultRow(assessmentResult)))
+    .returning('*');
+
+  const certificationCourseIdByAssessmentId = new Map(
+    assessmentResultsToSave.map(({ certificationCourseId, assessmentResult }) => [
+      assessmentResult.assessmentId,
+      certificationCourseId,
+    ]),
+  );
+  await knexConn('certification-courses-last-assessment-results')
+    .insert(
+      savedAssessmentResultsData.map(({ id, assessmentId }) => ({
+        certificationCourseId: certificationCourseIdByAssessmentId.get(assessmentId),
+        lastAssessmentResultId: id,
+      })),
+    )
+    .onConflict('certificationCourseId')
+    .merge(['lastAssessmentResultId']);
+
+  return savedAssessmentResultsData.map((assessmentResultDTO) =>
+    _toDomain({ assessmentResultDTO, competencesMarksDTO: [] }),
+  );
+};
+
+function _toAssessmentResultRow(assessmentResult) {
   const {
     pixScore,
     reproducibilityRate,
@@ -62,32 +103,22 @@ const save = async function ({ certificationCourseId, assessmentResult }) {
     throw new MissingAssessmentId();
   }
 
-  const knexConn = DomainTransaction.getConnection();
-  const [savedAssessmentResultData] = await knexConn('assessment-results')
-    .insert({
-      pixScore,
-      reproducibilityRate,
-      status,
-      commentByJury,
-      id,
-      juryId,
-      assessmentId,
-      capacity,
-      reachedMeshIndex,
-      versionId,
-      commentForCandidate: assessmentResult.commentForCandidate?.fallbackComment,
-      commentForOrganization: assessmentResult.commentForOrganization?.fallbackComment,
-      commentByAutoJury,
-    })
-    .returning('*');
-
-  await knexConn('certification-courses-last-assessment-results')
-    .insert({ certificationCourseId, lastAssessmentResultId: savedAssessmentResultData.id })
-    .onConflict('certificationCourseId')
-    .merge(['lastAssessmentResultId']);
-
-  return _toDomain({ assessmentResultDTO: savedAssessmentResultData, competencesMarksDTO: [] });
-};
+  return {
+    pixScore,
+    reproducibilityRate,
+    status,
+    commentByJury,
+    id,
+    juryId,
+    assessmentId,
+    capacity,
+    reachedMeshIndex,
+    versionId,
+    commentForCandidate: assessmentResult.commentForCandidate?.fallbackComment,
+    commentForOrganization: assessmentResult.commentForOrganization?.fallbackComment,
+    commentByAutoJury,
+  };
+}
 
 const findLatestLevelAndPixScoreByAssessmentId = async function ({ assessmentId, limitDate }) {
   const knexConn = DomainTransaction.getConnection();
@@ -155,6 +186,7 @@ export {
   findLatestLevelAndPixScoreByAssessmentId,
   getByCertificationCourseId,
   save,
+  saveMany,
   updateToAcquiredLowerLevelComplementaryCertification,
 };
 

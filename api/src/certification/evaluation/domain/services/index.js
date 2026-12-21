@@ -6,7 +6,6 @@ import * as areaRepository from '../../../../shared/infrastructure/repositories/
 import * as assessmentResultRepository from '../../../../shared/infrastructure/repositories/assessment-result-repository.js';
 import { injectDependencies } from '../../../../shared/infrastructure/utils/dependency-injection.js';
 import * as certificationAssessmentRepository from '../../../shared/infrastructure/repositories/certification-assessment-repository.js';
-import * as certificationChallengeLiveAlertRepository from '../../../shared/infrastructure/repositories/certification-challenge-live-alert-repository.js';
 import * as certificationCourseRepository from '../../../shared/infrastructure/repositories/certification-course-repository.js';
 import * as competenceMarkRepository from '../../../shared/infrastructure/repositories/competence-mark-repository.js';
 import * as complementaryCertificationBadgesRepository from '../../../shared/infrastructure/repositories/complementary-certification-badge-repository.js';
@@ -14,10 +13,9 @@ import * as complementaryCertificationCourseResultRepository from '../../../shar
 import boundedContext from '../../dependencies.json' with { type: 'json' };
 import * as candidateRepository from '../../infrastructure/repositories/candidate-repository.js';
 import * as certificationAssessmentHistoryRepository from '../../infrastructure/repositories/certification-assessment-history-repository.js';
-import * as challengeCalibrationRepository from '../../infrastructure/repositories/challenge-calibration-repository.js';
 import * as complementaryCertificationScoringCriteriaRepository from '../../infrastructure/repositories/complementary-certification-scoring-criteria-repository.js';
 import * as scoringConfigurationRepository from '../../infrastructure/repositories/scoring-configuration-repository.js';
-import { findCalibratedChallenges } from './scoring/calibrated-challenge-service.js';
+import { selectCalibratedChallenges } from './scoring/calibrated-challenge-service.js';
 import { scoreComplementaryCertificationV2 } from './scoring/score-complementary-certification-v2.js';
 import * as scoringDegradationService from './scoring/scoring-degradation-service.js';
 import { calculateCertificationAssessmentScore, handleV2CertificationScoring } from './scoring/scoring-v2.js';
@@ -31,8 +29,6 @@ import { handleV3CertificationScoring } from './scoring/scoring-v3.js';
  * @typedef {certificationCourseRepository} CertificationCourseRepository
  * @typedef {scoringDegradationService} ScoringDegradationService
  * @typedef {certificationAssessmentHistoryRepository} CertificationAssessmentHistoryRepository
- * @typedef {challengeCalibrationRepository} ChallengeCalibrationRepository
- * @typedef {certificationChallengeLiveAlertRepository} CertificationChallengeLiveAlertRepository
  * @typedef {scoringConfigurationRepository} ScoringConfigurationRepository
  * @typedef {answerRepository} AnswerRepository
  * @typedef {flashAlgorithmService} FlashAlgorithmService
@@ -54,9 +50,7 @@ const dependencies = {
   scoringConfigurationRepository,
   answerRepository,
   certificationAssessmentHistoryRepository,
-  certificationChallengeLiveAlertRepository,
   flashAlgorithmService,
-  challengeCalibrationRepository,
   areaRepository,
   placementProfileService,
   scoringService,
@@ -68,7 +62,7 @@ const dependencies = {
 };
 
 const servicesWithoutInjectedDependencies = {
-  findCalibratedChallenges,
+  selectCalibratedChallenges,
   scoreComplementaryCertificationV2,
   calculateCertificationAssessmentScore,
   handleV2CertificationScoring,

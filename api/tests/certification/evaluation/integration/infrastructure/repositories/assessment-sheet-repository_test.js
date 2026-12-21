@@ -7,7 +7,7 @@ import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Integration | Certification | Evaluation | Infrastructure | Repositories | AssessmentSheetRepository', function () {
-  let certificationCourseId, assessmentId, userId, versionId, answer1;
+  let certificationCourseId, sessionId, assessmentId, userId, versionId, answer1;
 
   beforeEach(async function () {
     userId = databaseBuilder.factory.buildUser().id;
@@ -15,12 +15,12 @@ describe('Integration | Certification | Evaluation | Infrastructure | Repositori
       .versionBuilder()
       .withParameters({ scope: Frameworks.CORE, tubeIds: [] })
       .insertToDB({ databaseBuilder }).id;
-    const session = databaseBuilder.factory.buildSession();
+    sessionId = databaseBuilder.factory.buildSession().id;
     const certificationCandidate = databaseBuilder.factory.buildCertificationCandidate({
       firstName: 'a',
       lastName: 'b',
       birthdate: '01/01/2000',
-      sessionId: session.id,
+      sessionId,
       userId,
       accessibilityAdjustmentNeeded: true,
     });
@@ -29,7 +29,7 @@ describe('Integration | Certification | Evaluation | Infrastructure | Repositori
       maxReachableLevelOnCertificationDate: 6,
       isRejectedForFraud: true,
       userId,
-      sessionId: session.id,
+      sessionId,
       createdAt: new Date('2022-02-20'),
       updatedAt: new Date('2022-02-22'),
       lastAnswerAt: new Date('2022-01-11'),
@@ -66,6 +66,7 @@ describe('Integration | Certification | Evaluation | Infrastructure | Repositori
         expect(assessmentSheet).to.deepEqualInstance(
           domainBuilder.certification.evaluation.buildAssessmentSheet({
             certificationCourseId,
+            sessionId,
             assessmentId,
             userId,
             startedAt: new Date('2022-02-20'),
@@ -99,6 +100,42 @@ describe('Integration | Certification | Evaluation | Infrastructure | Repositori
     });
   });
 
+  describe('#findByCertificationCourseIds', function () {
+    it('returns the assessment sheets found, each with its own answers', async function () {
+      // given
+      const otherCertificationCourseId = databaseBuilder.factory.buildCertificationCourse({
+        sessionId,
+        versionId,
+        candidateId: databaseBuilder.factory.buildCertificationCandidate({ sessionId }).id,
+      }).id;
+      const otherAssessmentId = databaseBuilder.factory.buildAssessment({
+        certificationCourseId: otherCertificationCourseId,
+      }).id;
+      const otherAnswer = databaseBuilder.factory.buildAnswer({ assessmentId: otherAssessmentId, result: 'ok' });
+      await databaseBuilder.commit();
+
+      // when
+      const assessmentSheets = await assessmentSheetRepository.findByCertificationCourseIds([
+        certificationCourseId,
+        otherCertificationCourseId,
+        otherCertificationCourseId + 1,
+      ]);
+
+      // then
+      const assessmentSheetsSummary = assessmentSheets
+        .map(({ certificationCourseId, sessionId, answers }) => ({
+          certificationCourseId,
+          sessionId,
+          answerIds: answers.map(({ id }) => id),
+        }))
+        .toSorted((a, b) => a.certificationCourseId - b.certificationCourseId);
+      expect(assessmentSheetsSummary).to.deep.equal([
+        { certificationCourseId, sessionId, answerIds: [answer1.id] },
+        { certificationCourseId: otherCertificationCourseId, sessionId, answerIds: [otherAnswer.id] },
+      ]);
+    });
+  });
+
   describe('#getByAssessmentId', function () {
     context('when the assessment exists', function () {
       it('should return the assessment sheet', async function () {
@@ -124,6 +161,7 @@ describe('Integration | Certification | Evaluation | Infrastructure | Repositori
         expect(assessmentSheet).to.deepEqualInstance(
           domainBuilder.certification.evaluation.buildAssessmentSheet({
             certificationCourseId,
+            sessionId,
             assessmentId,
             userId,
             startedAt: new Date('2022-02-20'),
@@ -191,6 +229,7 @@ describe('Integration | Certification | Evaluation | Infrastructure | Repositori
       expect(updatedAssessmentSheet).to.deepEqualInstance(
         domainBuilder.certification.evaluation.buildAssessmentSheet({
           certificationCourseId,
+          sessionId,
           assessmentId,
           userId,
           startedAt: new Date('2022-02-20'),

@@ -44,4 +44,23 @@ describe('Certification | Evaluation | Integration | Infrastructure | Repositori
       });
     });
   });
+
+  describe('#findByIds', function () {
+    it('returns the sessions with the given ids only', async function () {
+      // given
+      databaseBuilder.factory.buildSession({ id: 1, finalizedAt: new Date('2020-01-01'), publishedAt: null });
+      databaseBuilder.factory.buildSession({ id: 2, finalizedAt: null, publishedAt: null });
+      databaseBuilder.factory.buildSession({ id: 3, finalizedAt: new Date('2020-01-01'), publishedAt: new Date() });
+      await databaseBuilder.commit();
+
+      // when
+      const sessions = await sessionRepository.findByIds({ ids: [1, 3, 4] });
+
+      // then
+      expect(sessions.toSorted((a, b) => a.id - b.id)).to.deepEqualArray([
+        domainBuilder.certification.evaluation.buildSession.finalized({ id: 1 }),
+        domainBuilder.certification.evaluation.buildSession.published({ id: 3 }),
+      ]);
+    });
+  });
 });

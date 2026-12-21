@@ -24,6 +24,7 @@ import * as calibratedChallengeRepository from '../../infrastructure/repositorie
 import * as candidateRepository from '../../infrastructure/repositories/candidate-repository.js';
 import * as certificationAssessmentHistoryRepository from '../../infrastructure/repositories/certification-assessment-history-repository.js';
 import * as certificationCourseInfoRepository from '../../infrastructure/repositories/certification-course-info-repository.js';
+import * as challengeCalibrationRepository from '../../infrastructure/repositories/challenge-calibration-repository.js';
 import * as complementaryCertificationScoringCriteriaRepository from '../../infrastructure/repositories/complementary-certification-scoring-criteria-repository.js';
 import { certificationCompletedJobRepository } from '../../infrastructure/repositories/jobs/certification-completed-job-repository.js';
 import * as scoringConfigurationRepository from '../../infrastructure/repositories/scoring-configuration-repository.js';
@@ -64,6 +65,7 @@ import { startOrResumeCertification } from './start-or-resume-certification.js';
  * @typedef {answerRepository} AnswerRepository
  * @typedef {sharedChallengeRepository} SharedChallengeRepository
  * @typedef {calibratedChallengeRepository} CalibratedChallengeRepository
+ * @typedef {challengeCalibrationRepository} ChallengeCalibrationRepository
  * @typedef {sessionManagementCertificationChallengeRepository} SessionManagementCertificationChallengeRepository
  * @typedef {correctionApi} CorrectionApi
  * @typedef {versionApi} VersionApi
@@ -85,6 +87,7 @@ const dependencies = {
   assessmentResultRepository,
   answerRepository,
   calibratedChallengeRepository,
+  challengeCalibrationRepository,
   sharedCompetenceMarkRepository,
   sharedChallengeRepository,
   flashAlgorithmService,

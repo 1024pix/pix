@@ -208,6 +208,61 @@ describe('Integration | Repository | Certification Challenge Live Alert', functi
     });
   });
 
+  describe('findValidatedChallengeIdsByAssessmentIds', function () {
+    it('returns the ids of the challenges with a validated live alert, by assessment', async function () {
+      // given
+      const firstAssessmentId = databaseBuilder.factory.buildAssessment().id;
+      const secondAssessmentId = databaseBuilder.factory.buildAssessment().id;
+      const assessmentIdWithDismissedAlertOnly = databaseBuilder.factory.buildAssessment().id;
+      const otherAssessmentId = databaseBuilder.factory.buildAssessment().id;
+      databaseBuilder.factory.buildCertificationChallengeLiveAlert({
+        assessmentId: firstAssessmentId,
+        questionNumber: 1,
+        status: CertificationChallengeLiveAlertStatus.VALIDATED,
+        challengeId: 'recChallenge1',
+      });
+      databaseBuilder.factory.buildCertificationChallengeLiveAlert({
+        assessmentId: firstAssessmentId,
+        questionNumber: 2,
+        status: CertificationChallengeLiveAlertStatus.VALIDATED,
+        challengeId: 'recChallenge2',
+      });
+      databaseBuilder.factory.buildCertificationChallengeLiveAlert({
+        assessmentId: secondAssessmentId,
+        questionNumber: 1,
+        status: CertificationChallengeLiveAlertStatus.VALIDATED,
+        challengeId: 'recChallenge3',
+      });
+      databaseBuilder.factory.buildCertificationChallengeLiveAlert({
+        assessmentId: assessmentIdWithDismissedAlertOnly,
+        questionNumber: 1,
+        status: CertificationChallengeLiveAlertStatus.DISMISSED,
+        challengeId: 'recChallenge4',
+      });
+      databaseBuilder.factory.buildCertificationChallengeLiveAlert({
+        assessmentId: otherAssessmentId,
+        questionNumber: 1,
+        status: CertificationChallengeLiveAlertStatus.VALIDATED,
+        challengeId: 'recChallenge5',
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const validatedChallengeIdsByAssessmentId =
+        await certificationChallengeLiveAlertRepository.findValidatedChallengeIdsByAssessmentIds({
+          assessmentIds: [firstAssessmentId, secondAssessmentId, assessmentIdWithDismissedAlertOnly],
+        });
+
+      // then
+      expect(validatedChallengeIdsByAssessmentId.size).to.equal(2);
+      expect(validatedChallengeIdsByAssessmentId.get(firstAssessmentId)).to.have.members([
+        'recChallenge1',
+        'recChallenge2',
+      ]);
+      expect(validatedChallengeIdsByAssessmentId.get(secondAssessmentId)).to.deep.equal(['recChallenge3']);
+    });
+  });
+
   describe('getOngoingBySessionIdAndUserId', function () {
     const sessionId = 123;
     const userId = 456;

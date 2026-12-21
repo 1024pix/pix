@@ -7,6 +7,7 @@ import { Frameworks } from '../../../../../../src/certification/shared/domain/mo
 
 export const buildAssessmentSheet = function ({
   certificationCourseId = 1,
+  sessionId = 5,
   assessmentId = 2,
   userId = 3,
   startedAt = new Date(),
@@ -27,6 +28,7 @@ export const buildAssessmentSheet = function ({
 } = {}) {
   return new AssessmentSheet({
     certificationCourseId,
+    sessionId,
     assessmentId,
     userId,
     startedAt,

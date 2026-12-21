@@ -1,12 +1,12 @@
 import { expect } from 'chai';
 
 import { knex } from '../../../../../../db/knex-database-connection.js';
-import { save } from '../../../../../../src/certification/evaluation/infrastructure/repositories/certification-assessment-history-repository.js';
+import { saveMany } from '../../../../../../src/certification/evaluation/infrastructure/repositories/certification-assessment-history-repository.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Integration | Infrastructure | Repository | CertificationChallengeCapacityRepository', function () {
-  describe('#save', function () {
+  describe('#saveMany', function () {
     describe('when there is no certification challenge capacity', function () {
       it('should save the certification challenge capacities', async function () {
         // given
@@ -15,28 +15,31 @@ describe('Integration | Infrastructure | Repository | CertificationChallengeCapa
         const certificationChallenge1 = databaseBuilder.factory.buildCertificationChallenge();
         const certificationChallenge2 = databaseBuilder.factory.buildCertificationChallenge();
 
-        const capacityHistory = [
-          domainBuilder.certification.evaluation.buildCertificationChallengeCapacity({
-            answerId: answerId1,
-            certificationChallengeId: certificationChallenge1.id,
-            capacity: 10,
-          }),
-          domainBuilder.certification.evaluation.buildCertificationChallengeCapacity({
-            answerId: answerId2,
-            certificationChallengeId: certificationChallenge2.id,
-            capacity: 20,
-          }),
-        ];
-
-        const certificationAssessmentHistory =
+        const firstCertificationAssessmentHistory =
           domainBuilder.certification.evaluation.buildCertificationAssessmentHistory({
-            capacityHistory,
+            capacityHistory: [
+              domainBuilder.certification.evaluation.buildCertificationChallengeCapacity({
+                answerId: answerId1,
+                certificationChallengeId: certificationChallenge1.id,
+                capacity: 10,
+              }),
+            ],
+          });
+        const secondCertificationAssessmentHistory =
+          domainBuilder.certification.evaluation.buildCertificationAssessmentHistory({
+            capacityHistory: [
+              domainBuilder.certification.evaluation.buildCertificationChallengeCapacity({
+                answerId: answerId2,
+                certificationChallengeId: certificationChallenge2.id,
+                capacity: 20,
+              }),
+            ],
           });
 
         await databaseBuilder.commit();
 
         // when
-        await save(certificationAssessmentHistory);
+        await saveMany([firstCertificationAssessmentHistory, secondCertificationAssessmentHistory]);
 
         // then
         const capacities = await knex('certification-challenge-capacities').select();
@@ -89,7 +92,7 @@ describe('Integration | Infrastructure | Repository | CertificationChallengeCapa
           });
 
         // when
-        await save(certificationAssessmentHistory);
+        await saveMany([certificationAssessmentHistory]);
 
         // then
         const capacities = await knex('certification-challenge-capacities').select();

@@ -51,10 +51,27 @@ export async function findByChallengeAndAssessment({ challengeId, assessmentId }
  * @returns {Promise<Answer[]>}
  */
 export async function findByAssessment(assessmentId) {
+  const answersByAssessmentId = await findByAssessmentIds([assessmentId]);
+  return answersByAssessmentId.get(assessmentId) ?? [];
+}
+
+/**
+ * Same as {@link findByAssessment}, for several assessments at once.
+ *
+ * @param {number[]} assessmentIds
+ * @returns {Promise<Map<number, Answer[]>>} the answers by assessment id, without the assessments having no answer
+ */
+export async function findByAssessmentIds(assessmentIds) {
   const knexConn = DomainTransaction.getConnection();
-  const answerDTOs = await knexConn.select(COLUMNS).from('answers').where({ assessmentId }).orderBy('createdAt', 'asc');
-  const dedupedAnswerDTOs = uniqByChallenge(answerDTOs);
-  return _toDomainArray(dedupedAnswerDTOs);
+  const answerDTOs = await knexConn
+    .select(COLUMNS)
+    .from('answers')
+    .whereIn('assessmentId', assessmentIds)
+    .orderBy('createdAt', 'asc');
+  const answerDTOsByAssessmentId = Map.groupBy(answerDTOs, ({ assessmentId }) => assessmentId);
+  return new Map(
+    [...answerDTOsByAssessmentId].map(([assessmentId, dtos]) => [assessmentId, _toDomainArray(uniqByChallenge(dtos))]),
+  );
 }
 
 export async function save({ answer }) {

@@ -3,16 +3,27 @@ import * as answerRepository from '../../../../shared/infrastructure/repositorie
 import { AssessmentSheet, STATES } from '../../domain/models/AssessmentSheet.js';
 
 export async function findByCertificationCourseId(certificationCourseId) {
-  const data = await baseQuery().where('certification-courses.id', '=', certificationCourseId).first();
+  const [assessmentSheet] = await findByCertificationCourseIds([certificationCourseId]);
+  return assessmentSheet ?? null;
+}
 
-  if (!data) return null;
+/**
+ * @param {number[]} certificationCourseIds
+ * @returns {Promise<AssessmentSheet[]>} the assessment sheets found, in no particular order
+ */
+export async function findByCertificationCourseIds(certificationCourseIds) {
+  const rows = await baseQuery().whereIn('certification-courses.id', certificationCourseIds);
+  const answersByAssessmentId = await answerRepository.findByAssessmentIds(
+    rows.map(({ assessmentId }) => assessmentId),
+  );
 
-  const answers = await answerRepository.findByAssessment(data.assessmentId);
-
-  return new AssessmentSheet({
-    ...data,
-    answers,
-  });
+  return rows.map(
+    (data) =>
+      new AssessmentSheet({
+        ...data,
+        answers: answersByAssessmentId.get(data.assessmentId) ?? [],
+      }),
+  );
 }
 
 /**
@@ -68,6 +79,7 @@ function baseQuery() {
   return knexConn
     .select({
       certificationCourseId: 'certification-courses.id',
+      sessionId: 'certification-courses.sessionId',
       userId: 'certification-courses.userId',
       assessmentId: 'assessments.id',
       startedAt: 'certification-courses.createdAt',
