@@ -5,7 +5,7 @@ const { Serializer } = jsonapiSerializer;
 function serialize(module) {
   return new Serializer('module', {
     transform(module) {
-      const transformedModule = {
+      return {
         id: module.id,
         shortId: module.shortId,
         slug: module.slug,
@@ -27,14 +27,8 @@ function serialize(module) {
           };
         }),
       };
-
-      if (module.redirectionUrl) {
-        transformedModule.redirectionUrl = module.redirectionUrl;
-      }
-
-      return transformedModule;
     },
-    attributes: ['shortId', 'slug', 'title', 'isBeta', 'version', 'sections', 'details', 'glossary', 'redirectionUrl'],
+    attributes: ['shortId', 'slug', 'title', 'isBeta', 'version', 'sections', 'details', 'glossary'],
     sections: {
       ref: 'id',
       includes: true,

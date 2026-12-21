@@ -13,9 +13,6 @@ const register = async function (server) {
         handler: handlerWithDependencies(modulesController.getByShortId),
         validate: {
           params: Joi.object({ shortId: Joi.string().required() }),
-          query: Joi.object({
-            encryptedRedirectionUrl: Joi.string(),
-          }),
         },
         notes: ['- Permet de récupérer un module grâce à son id raccourci'],
         tags: ['api', 'modules'],

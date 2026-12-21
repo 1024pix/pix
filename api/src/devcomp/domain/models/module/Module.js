@@ -16,10 +16,6 @@ class Module {
     this.visibility = visibility;
     this.glossary = glossary;
   }
-
-  setRedirectionUrl(url) {
-    this.redirectionUrl = url;
-  }
 }
 
 export { Module };

@@ -33,33 +33,4 @@ describe('Unit | Devcomp | Domain | Models | Module | Module', function () {
       expect(module.glossary).to.deep.equal(glossary);
     });
   });
-
-  describe('#setRedirectionUrl', function () {
-    let module;
-
-    beforeEach(function () {
-      const id = 1;
-      const shortId = 'e074af34';
-      const slug = 'les-adresses-email';
-      const title = 'Les adresses email';
-      const isBeta = false;
-      const sections = [Symbol('text')];
-      const details = Symbol('details');
-      const version = Symbol('version');
-      const visibility = Symbol('visibility');
-
-      module = new Module({ id, shortId, slug, title, isBeta, sections, details, version, visibility });
-    });
-
-    it('should set redirectionUrl', function () {
-      // given
-      const url = '/parcours/COMBINIX1';
-
-      // when
-      module.setRedirectionUrl(url);
-
-      // then
-      expect(module.redirectionUrl).to.equal(url);
-    });
-  });
 });
