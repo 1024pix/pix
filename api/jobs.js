@@ -6,6 +6,7 @@ import { identityAccessManagementJobControllers } from './src/identity-access-ma
 import { learningContentJobControllers } from './src/learning-content/jobs.js';
 import { legalDocumentsJobControllers } from './src/legal-documents/jobs.js';
 import { llmJobControllers } from './src/llm/jobs.js';
+import { ltiJobControllers } from './src/lti/jobs.ts';
 import { maddoJobControllers } from './src/maddo/jobs.js';
 import { campaignParticipationJobControllers } from './src/prescription/campaign-participation/jobs.js';
 import { learnerManagementJobControllers } from './src/prescription/learner-management/jobs.js';
@@ -27,6 +28,7 @@ export const jobControllersByContext = {
   'learning-content': learningContentJobControllers,
   'legal-documents': legalDocumentsJobControllers,
   llm: llmJobControllers,
+  lti: ltiJobControllers,
   maddo: maddoJobControllers,
   'prescription/campaign-participation': campaignParticipationJobControllers,
   'prescription/learner-management': learnerManagementJobControllers,
