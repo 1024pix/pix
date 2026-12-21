@@ -1273,6 +1273,15 @@
           },
           "open-button": "Ajouter des crédits"
         },
+        "statistics": {
+          "available": {
+            "title": "Crédits restants"
+          },
+          "consumed": {
+            "title": "Crédits utilisés"
+          },
+          "total": "{count, plural, one {crédit} other {crédits}} sur {total, number}"
+        },
         "table": {
           "caption": "Historique des lots",
           "empty": "Aucun historique de lots.",

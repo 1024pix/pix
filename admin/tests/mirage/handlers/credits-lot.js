@@ -9,4 +9,18 @@ function createOrganizationCreditsLots(schema, request) {
   return schema.create('credits-lot', { id: 12, reference: params.reference, organizationId: request.params.id });
 }
 
-export { createOrganizationCreditsLots, getOrganizationCreditsLots };
+function getOrganizationCreditsStatistics(_, request) {
+  return {
+    data: {
+      id: request.params.id,
+      type: 'organization-credits-statistics',
+      attributes: {
+        total: 100,
+        consumed: 30,
+        available: 70,
+      },
+    },
+  };
+}
+
+export { createOrganizationCreditsLots, getOrganizationCreditsLots, getOrganizationCreditsStatistics };
