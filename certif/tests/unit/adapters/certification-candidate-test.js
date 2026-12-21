@@ -107,78 +107,59 @@ module('Unit | Adapters | certification-candidate', function (hooks) {
       candidate = store.peekRecord('certification-candidate', certificationCandidateId);
     });
 
-    module('when isCandidateEditionEnabled feature toggle is disabled (edit modal)', function () {
-      test('should send a PATCH request including the accessibility adjustment on the session candidate url', async function (assert) {
-        // given
-        candidate.accessibilityAdjustmentNeeded = true;
+    test('should send a PATCH request with all the updated candidate attributes on the session candidate url', async function (assert) {
+      // given
+      candidate.setProperties({
+        firstName: 'Laura',
+        birthPostalCode: '59000',
+        birthCity: 'Lille',
+        birthInseeCode: null,
+        sex: 'M',
+        extraTimePercentage: 0.2,
+        billingMode: 'PREPAID',
+        prepaymentCode: 'CODE123',
+        subscription: 'DROIT',
+        accessibilityAdjustmentNeeded: true,
+      });
 
-        // when
-        await candidate.save({ adapterOptions: { sessionId } });
+      // when
+      await candidate.save({ adapterOptions: { sessionId } });
 
-        // then
-        sinon.assert.calledOnce(adapter.ajax);
-        const [url, method, { data }] = adapter.ajax.firstCall.args;
-        assert.strictEqual(url, expectedUrl);
-        assert.strictEqual(method, 'PATCH');
-        assert.true(data.data.attributes['accessibility-adjustment-needed']);
+      // then
+      sinon.assert.calledOnce(adapter.ajax);
+      const [url, method, { data }] = adapter.ajax.firstCall.args;
+      assert.strictEqual(url, expectedUrl);
+      assert.strictEqual(method, 'PATCH');
+      assert.strictEqual(data.data.type, 'certification-candidates');
+      assert.deepEqual(data.data.attributes, {
+        'first-name': 'Laura',
+        'last-name': 'Pafromage',
+        birthdate: '1985-08-23',
+        'birth-city': 'Lille',
+        'birth-province-code': null,
+        'birth-country': 'FRANCE',
+        'birth-postal-code': '59000',
+        'birth-insee-code': null,
+        'result-recipient-email': null,
+        'external-id': null,
+        'extra-time-percentage': 0.2,
+        'is-linked': false,
+        'organization-learner-id': null,
+        sex: 'M',
+        'billing-mode': 'PREPAID',
+        'prepayment-code': 'CODE123',
+        'accessibility-adjustment-needed': true,
+        subscription: 'DROIT',
       });
     });
 
-    module('when isCandidateEditionEnabled feature toggle is enabled (edit page)', function () {
-      test('should send a PATCH request with all the updated candidate attributes on the session candidate url', async function (assert) {
-        // given
-        candidate.setProperties({
-          firstName: 'Laura',
-          birthPostalCode: '59000',
-          birthCity: 'Lille',
-          birthInseeCode: null,
-          sex: 'M',
-          extraTimePercentage: 0.2,
-          billingMode: 'PREPAID',
-          prepaymentCode: 'CODE123',
-          subscription: 'DROIT',
-          accessibilityAdjustmentNeeded: true,
-        });
+    test('should not send has-started-test attribute', async function (assert) {
+      // when
+      await candidate.save({ adapterOptions: { sessionId } });
 
-        // when
-        await candidate.save({ adapterOptions: { sessionId } });
-
-        // then
-        sinon.assert.calledOnce(adapter.ajax);
-        const [url, method, { data }] = adapter.ajax.firstCall.args;
-        assert.strictEqual(url, expectedUrl);
-        assert.strictEqual(method, 'PATCH');
-        assert.strictEqual(data.data.type, 'certification-candidates');
-        assert.deepEqual(data.data.attributes, {
-          'first-name': 'Laura',
-          'last-name': 'Pafromage',
-          birthdate: '1985-08-23',
-          'birth-city': 'Lille',
-          'birth-province-code': null,
-          'birth-country': 'FRANCE',
-          'birth-postal-code': '59000',
-          'birth-insee-code': null,
-          'result-recipient-email': null,
-          'external-id': null,
-          'extra-time-percentage': 0.2,
-          'is-linked': false,
-          'organization-learner-id': null,
-          sex: 'M',
-          'billing-mode': 'PREPAID',
-          'prepayment-code': 'CODE123',
-          'accessibility-adjustment-needed': true,
-          subscription: 'DROIT',
-        });
-      });
-
-      test('should not send has-started-test attribute', async function (assert) {
-        // when
-        await candidate.save({ adapterOptions: { sessionId } });
-
-        // then
-        const [, , { data }] = adapter.ajax.firstCall.args;
-        assert.notOk('has-started-test' in data.data.attributes);
-      });
+      // then
+      const [, , { data }] = adapter.ajax.firstCall.args;
+      assert.notOk('has-started-test' in data.data.attributes);
     });
   });
 });

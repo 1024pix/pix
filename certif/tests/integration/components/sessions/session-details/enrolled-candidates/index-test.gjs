@@ -1,4 +1,4 @@
-import { render, within } from '@1024pix/ember-testing-library';
+import { render } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
 import { click } from '@ember/test-helpers';
 import EnrolledCandidates from 'pix-certif/components/sessions/session-details/enrolled-candidates';
@@ -628,43 +628,30 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
       });
     });
 
-    module('when the candidate update fails', function () {
-      test('it should close the edit modal and display an error notification', async function (assert) {
-        // given
-        const adapter = store.adapterFor('certification-candidate');
-        sinon.stub(adapter, 'updateRecord').rejects();
+    test('it should redirect to the candidate edition page when clicking on the edit button', async function (assert) {
+      // given
+      const router = this.owner.lookup('service:router');
+      sinon.stub(router, 'transitionTo');
 
-        const pixToast = this.owner.lookup('service:pixToast');
-        sinon.stub(pixToast, 'sendErrorNotification');
+      const localCertificationCandidates = certificationCandidates;
+      const localCountries = countries;
 
-        const reloadCertificationCandidate = sinon.stub();
+      const screen = await render(
+        <template>
+          <EnrolledCandidates
+            @sessionId='1'
+            @certificationCandidates={{localCertificationCandidates}}
+            @countries={{localCountries}}
+          />
+        </template>,
+      );
 
-        const localCertificationCandidates = certificationCandidates;
-        const localCountries = countries;
+      // when
+      await click(screen.getByRole('button', { name: 'Editer le candidat Bob Taurial' }));
 
-        const screen = await render(
-          <template>
-            <EnrolledCandidates
-              @sessionId='1'
-              @certificationCandidates={{localCertificationCandidates}}
-              @countries={{localCountries}}
-              @reloadCertificationCandidate={{reloadCertificationCandidate}}
-            />
-          </template>,
-        );
-
-        // when
-        await click(screen.getByRole('button', { name: 'Editer le candidat Bob Taurial' }));
-        const editModal = await screen.findByRole('dialog', { name: "Modifier les informations d'un candidat" });
-        await click(within(editModal).getByRole('button', { name: 'Modifier' }));
-
-        // then
-        assert.dom(editModal).doesNotHaveAttribute('open');
-        sinon.assert.calledWith(pixToast.sendErrorNotification, {
-          message: t('pages.sessions.detail.candidates.edit-modal.notifications.error'),
-        });
-        sinon.assert.calledOnce(reloadCertificationCandidate);
-      });
+      // then
+      sinon.assert.calledOnceWithExactly(router.transitionTo, 'authenticated.sessions.edit-candidate', '1', '1');
+      assert.ok(true);
     });
   });
 });
