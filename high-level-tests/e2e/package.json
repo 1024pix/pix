@@ -63,6 +63,6 @@
   },
   "overrides": {
     "eslint": "$eslint",
-    "flatted": "3.5.1"
+    "flatted": "3.6.1"
   }
 }
