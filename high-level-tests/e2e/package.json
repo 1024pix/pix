@@ -55,7 +55,7 @@
     "pngjs": "7.0.0",
     "ts-node": "10.9.2",
     "tsx": "4.23.16",
-    "typescript-eslint": "8.75.0",
+    "typescript-eslint": "8.76.0",
     "zod": "4.6.7"
   },
   "dependencies": {
