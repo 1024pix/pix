@@ -2,6 +2,7 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { learnerParticipationController } from '../../../../../src/prescription/campaign-participation/application/learner-participation-controller.js';
+import { LtiCampaignParticipationToken } from '../../../../../src/prescription/campaign-participation/domain/models/LtiCampaignParticipationToken.ts';
 import { usecases } from '../../../../../src/prescription/campaign-participation/domain/usecases/index.js';
 import { DomainTransaction } from '../../../../../src/shared/domain/DomainTransaction.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
@@ -108,7 +109,7 @@ describe('Unit | Application | Controller | Learner-Participation', function () 
       };
     });
 
-    it('should call the usecases to start the campaign participation', async function () {
+    it('calls the usecases to start the campaign participation', async function () {
       // given
       usecases.startCampaignParticipation.resolves({});
       const deserializedCampaignParticipation = Symbol('campaignParticipation');
@@ -118,17 +119,14 @@ describe('Unit | Application | Controller | Learner-Participation', function () 
       await learnerParticipationController.save(request, hFake, dependencies);
 
       // then
-      expect(usecases.startCampaignParticipation).to.have.been.calledOnce;
-
-      const args = usecases.startCampaignParticipation.firstCall.args[0];
-
-      expect(args.userId).to.equal(userId);
-
-      const campaignParticipation = args.campaignParticipation;
-      expect(campaignParticipation).to.equal(deserializedCampaignParticipation);
+      expect(usecases.startCampaignParticipation).to.have.been.calledOnceWithExactly({
+        userId,
+        campaignParticipation: deserializedCampaignParticipation,
+        ltiCampaignParticipationToken: undefined,
+      });
     });
 
-    it('should return the serialized campaign participation when it has been successfully created', async function () {
+    it('returns the serialized campaign participation when it has been successfully created', async function () {
       // given
       const campaignParticipation = domainBuilder.buildCampaignParticipation();
       usecases.startCampaignParticipation.resolves({
@@ -147,6 +145,30 @@ describe('Unit | Application | Controller | Learner-Participation', function () 
       );
       expect(response.statusCode).to.equal(201);
       expect(response.source).to.deep.equal(serializedCampaignParticipation);
+    });
+
+    describe('when the request contains a ltiCampaignParticipation cookie', function () {
+      it('calls the usecase with an LtiCampaignParticipationToken instance', async function () {
+        // given
+        usecases.startCampaignParticipation.resolves({});
+        const deserializedCampaignParticipation = Symbol('campaignParticipation');
+        dependencies.campaignParticipationSerializer.deserialize.resolves(deserializedCampaignParticipation);
+
+        const decodeFromRequest = sinon.stub(LtiCampaignParticipationToken, 'decodeFromRequest');
+        const decodedLtiCampaignParticipationToken = Symbol('LtiCampaignParticipationToken');
+        decodeFromRequest.returns(decodedLtiCampaignParticipationToken);
+
+        // when
+        await learnerParticipationController.save(request, hFake, dependencies);
+
+        // then
+        expect(usecases.startCampaignParticipation).to.have.been.calledOnceWithExactly({
+          userId,
+          campaignParticipation: deserializedCampaignParticipation,
+          ltiCampaignParticipationToken: decodedLtiCampaignParticipationToken,
+        });
+        expect(decodeFromRequest).to.have.been.calledOnceWithExactly(request);
+      });
     });
   });
 

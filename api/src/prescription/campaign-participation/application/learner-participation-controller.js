@@ -1,5 +1,6 @@
 import { withTransaction } from '../../../shared/domain/DomainTransaction.js';
 import { getChallengeLocale } from '../../../shared/infrastructure/utils/request-response-utils.js';
+import { LtiCampaignParticipationToken } from '../domain/models/LtiCampaignParticipationToken.ts';
 import { usecases } from '../domain/usecases/index.js';
 import { campaignParticipationSerializer } from '../infrastructure/serializers/jsonapi/campaign-participation-serializer.js';
 import { sharedProfileForCampaignSerializer } from '../infrastructure/serializers/jsonapi/shared-profile-for-campaign-serializer.js';
@@ -7,13 +8,18 @@ import { sharedProfileForCampaignSerializer } from '../infrastructure/serializer
 const save = async function (request, h, dependencies = { campaignParticipationSerializer }) {
   const userId = request.auth.credentials.userId;
   const campaignParticipation = await dependencies.campaignParticipationSerializer.deserialize(request.payload);
+  const ltiCampaignParticipationToken = LtiCampaignParticipationToken.decodeFromRequest(request);
 
   const { campaignParticipation: campaignParticipationCreated } = await usecases.startCampaignParticipation({
     campaignParticipation,
     userId,
+    ltiCampaignParticipationToken,
   });
 
-  return h.response(dependencies.campaignParticipationSerializer.serialize(campaignParticipationCreated)).created();
+  return h
+    .response(dependencies.campaignParticipationSerializer.serialize(campaignParticipationCreated))
+    .header('Set-Cookie', LtiCampaignParticipationToken.setCookieHeaderForClearing())
+    .created();
 };
 
 const shareCampaignResult = withTransaction(async function (request, _) {
