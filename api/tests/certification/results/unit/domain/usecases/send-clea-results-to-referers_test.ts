@@ -19,14 +19,14 @@ const certificationDomainBuilder = domainBuilder.certification as {
 
 describe('Certification | Results | Unit | Domain | UseCases | send-clea-results-to-referers', function () {
   const sessionId = 123;
-  let newCertificationResultRepository: { hasSomeCleaAcquiredBySessionId: sinon.SinonStub };
+  let certificationResultRepository: { hasSomeCleaAcquiredBySessionId: sinon.SinonStub };
   let resultRecipientRepository: { findCleaReferersBySession: sinon.SinonStub };
   let sessionForResultsSharingRepository: { get: sinon.SinonStub };
   let mailService: { sendCleaResultsToReferer: sinon.SinonStub };
   let logger: { error: sinon.SinonStub };
 
   beforeEach(function () {
-    newCertificationResultRepository = { hasSomeCleaAcquiredBySessionId: sinon.stub() };
+    certificationResultRepository = { hasSomeCleaAcquiredBySessionId: sinon.stub() };
     resultRecipientRepository = { findCleaReferersBySession: sinon.stub() };
     sessionForResultsSharingRepository = { get: sinon.stub() };
     mailService = { sendCleaResultsToReferer: sinon.stub() };
@@ -41,7 +41,7 @@ describe('Certification | Results | Unit | Domain | UseCases | send-clea-results
 
   it('sends the CléA results notification to every referer when the session has acquired CléA', async function () {
     // given
-    newCertificationResultRepository.hasSomeCleaAcquiredBySessionId.withArgs(sessionId).resolves(true);
+    certificationResultRepository.hasSomeCleaAcquiredBySessionId.withArgs(sessionId).resolves(true);
     resultRecipientRepository.findCleaReferersBySession
       .withArgs({ sessionId })
       .resolves([
@@ -55,7 +55,7 @@ describe('Certification | Results | Unit | Domain | UseCases | send-clea-results
     // when
     await sendCleaResultsToReferers({
       sessionId,
-      newCertificationResultRepository,
+      certificationResultRepository,
       resultRecipientRepository,
       sessionForResultsSharingRepository,
       mailService,
@@ -79,12 +79,12 @@ describe('Certification | Results | Unit | Domain | UseCases | send-clea-results
 
   it('does not send any email when the session has no acquired CléA', async function () {
     // given
-    newCertificationResultRepository.hasSomeCleaAcquiredBySessionId.withArgs(sessionId).resolves(false);
+    certificationResultRepository.hasSomeCleaAcquiredBySessionId.withArgs(sessionId).resolves(false);
 
     // when
     await sendCleaResultsToReferers({
       sessionId,
-      newCertificationResultRepository,
+      certificationResultRepository,
       resultRecipientRepository,
       sessionForResultsSharingRepository,
       mailService,
@@ -98,13 +98,13 @@ describe('Certification | Results | Unit | Domain | UseCases | send-clea-results
 
   it('logs an error without sending any email when the certification center has no referer', async function () {
     // given
-    newCertificationResultRepository.hasSomeCleaAcquiredBySessionId.withArgs(sessionId).resolves(true);
+    certificationResultRepository.hasSomeCleaAcquiredBySessionId.withArgs(sessionId).resolves(true);
     resultRecipientRepository.findCleaReferersBySession.withArgs({ sessionId }).resolves([]);
 
     // when
     await sendCleaResultsToReferers({
       sessionId,
-      newCertificationResultRepository,
+      certificationResultRepository,
       resultRecipientRepository,
       sessionForResultsSharingRepository,
       mailService,
@@ -120,7 +120,7 @@ describe('Certification | Results | Unit | Domain | UseCases | send-clea-results
 
   it('sends to every referer, then throws a SendingEmailToRefererError when some emails failed', async function () {
     // given
-    newCertificationResultRepository.hasSomeCleaAcquiredBySessionId.withArgs(sessionId).resolves(true);
+    certificationResultRepository.hasSomeCleaAcquiredBySessionId.withArgs(sessionId).resolves(true);
     resultRecipientRepository.findCleaReferersBySession
       .withArgs({ sessionId })
       .resolves([
@@ -137,7 +137,7 @@ describe('Certification | Results | Unit | Domain | UseCases | send-clea-results
     // when
     const error = await catchErr(sendCleaResultsToReferers)({
       sessionId,
-      newCertificationResultRepository,
+      certificationResultRepository,
       resultRecipientRepository,
       sessionForResultsSharingRepository,
       mailService,
@@ -154,7 +154,7 @@ describe('Certification | Results | Unit | Domain | UseCases | send-clea-results
 
   it('throws a NotFoundError when the session does not exist', async function () {
     // given
-    newCertificationResultRepository.hasSomeCleaAcquiredBySessionId.withArgs(sessionId).resolves(true);
+    certificationResultRepository.hasSomeCleaAcquiredBySessionId.withArgs(sessionId).resolves(true);
     resultRecipientRepository.findCleaReferersBySession
       .withArgs({ sessionId })
       .resolves([certificationDomainBuilder.results.buildResultRecipient({ email: 'referent@example.net' })]);
@@ -163,7 +163,7 @@ describe('Certification | Results | Unit | Domain | UseCases | send-clea-results
     // when
     const error = await catchErr(sendCleaResultsToReferers)({
       sessionId,
-      newCertificationResultRepository,
+      certificationResultRepository,
       resultRecipientRepository,
       sessionForResultsSharingRepository,
       mailService,

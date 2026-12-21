@@ -743,7 +743,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await databaseBuilder.commit();
 
       // when
-      const hasSomeCleaAcquired = await newCertificationResultRepository.hasSomeCleaAcquiredBySessionId(sessionId);
+      const hasSomeCleaAcquired = await certificationResultRepository.hasSomeCleaAcquiredBySessionId(sessionId);
 
       // then
       expect(hasSomeCleaAcquired).to.equal(true);
@@ -759,7 +759,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await databaseBuilder.commit();
 
       // when
-      const hasSomeCleaAcquired = await newCertificationResultRepository.hasSomeCleaAcquiredBySessionId(sessionId);
+      const hasSomeCleaAcquired = await certificationResultRepository.hasSomeCleaAcquiredBySessionId(sessionId);
 
       // then
       expect(hasSomeCleaAcquired).to.equal(false);

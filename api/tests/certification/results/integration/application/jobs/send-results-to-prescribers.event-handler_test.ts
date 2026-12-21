@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 import sinon from 'sinon';
 
 import { SendResultsToPrescribersEventHandler } from '../../../../../../src/certification/results/application/jobs/send-results-to-prescribers.event-handler.ts';
@@ -13,8 +12,6 @@ import { mailer } from '../../../../../../src/shared/mail/infrastructure/service
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 
 describe('Certification | Results | Integration | Application | Jobs | send-results-to-prescribers', function () {
-  const knexConn = knex as Knex;
-
   it('listens to the session published event on its own queue', function () {
     // when
     const handler = new SendResultsToPrescribersEventHandler();
@@ -61,7 +58,7 @@ describe('Certification | Results | Integration | Application | Jobs | send-resu
         to: 'prescripteur@example.net',
         template: mailer.certificationResultTemplateId as string,
       });
-      const session = await knexConn('sessions').select('resultsSentToPrescriberAt').where({ id: sessionId }).first<{
+      const session = await knex('sessions').select('resultsSentToPrescriberAt').where({ id: sessionId }).first<{
         resultsSentToPrescriberAt: Date | null;
       }>();
       expect(session.resultsSentToPrescriberAt).to.deep.equal(publishedAt);

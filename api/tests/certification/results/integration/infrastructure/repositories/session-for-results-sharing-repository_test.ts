@@ -1,12 +1,10 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 
 import { type SessionForResultsSharing } from '../../../../../../src/certification/results/domain/read-models/SessionForResultsSharing.ts';
 import * as sessionForResultsSharingRepository from '../../../../../../src/certification/results/infrastructure/repositories/session-for-results-sharing-repository.ts';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
-const knexConn = knex as Knex;
 const certificationDomainBuilder = domainBuilder.certification as {
   results: {
     buildSessionForResultsSharing: (data: Partial<SessionForResultsSharing>) => SessionForResultsSharing;
@@ -85,7 +83,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
 
       // then
-      const sessions = await knexConn('sessions')
+      const sessions = await knex('sessions')
         .select('id', 'resultsSentToPrescriberAt')
         .whereIn('id', [sessionId, otherSessionId])
         .orderBy('id');

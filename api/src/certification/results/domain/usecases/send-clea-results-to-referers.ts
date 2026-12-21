@@ -4,7 +4,7 @@ import { SendingEmailToRefererError } from '../errors.js';
 import { type ResultRecipient } from '../read-models/ResultRecipient.ts';
 import { type SessionForResultsSharing } from '../read-models/SessionForResultsSharing.ts';
 
-type NewCertificationResultRepository = {
+type CertificationResultRepository = {
   hasSomeCleaAcquiredBySessionId: (sessionId: number) => Promise<boolean>;
 };
 
@@ -30,20 +30,20 @@ type Logger = {
 
 export async function sendCleaResultsToReferers({
   sessionId,
-  newCertificationResultRepository,
+  certificationResultRepository,
   resultRecipientRepository,
   sessionForResultsSharingRepository,
   mailService,
   logger,
 }: {
   sessionId: number;
-  newCertificationResultRepository: NewCertificationResultRepository;
+  certificationResultRepository: CertificationResultRepository;
   resultRecipientRepository: ResultRecipientRepository;
   sessionForResultsSharingRepository: SessionForResultsSharingRepository;
   mailService: MailService;
   logger: Logger;
 }): Promise<void> {
-  const hasSomeCleaAcquired = await newCertificationResultRepository.hasSomeCleaAcquiredBySessionId(sessionId);
+  const hasSomeCleaAcquired = await certificationResultRepository.hasSomeCleaAcquiredBySessionId(sessionId);
   if (!hasSomeCleaAcquired) {
     return;
   }
