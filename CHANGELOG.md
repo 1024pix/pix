@@ -1,5 +1,26 @@
 # Pix Changelog
 
+# [5.570.0](https://github.com/1024pix/pix/compare/v5.569.0...v5.570.0) (2026-12-21)
+
+### :rocket: Amélioration
+
+- [#19482](https://github.com/1024pix/pix/pull/19482) Afficher un message d'info sur la page Places dans Pix Orga (PIX-25435)
+- [#19463](https://github.com/1024pix/pix/pull/19463) Interdire la modification et la suppression d'un candidat de certification une fois la session expirée (PIX-25596)
+- [#19437](https://github.com/1024pix/pix/pull/19437) JWK01 - Créer une table `json_web_keys` (PIX-24933)
+
+### :building_construction: Tech
+
+- [#19510](https://github.com/1024pix/pix/pull/19510) Activer Renovate sur les tests e2e
+
+### :arrow_up: Montée de version
+
+- [#19513](https://github.com/1024pix/pix/pull/19513) Update dependency @types/node to v26.6.12 (high-level-tests/e2e)
+- [#19516](https://github.com/1024pix/pix/pull/19516) Update dependency flatted to v3.6.1 (high-level-tests/e2e)
+- [#19512](https://github.com/1024pix/pix/pull/19512) Update dependency papaparse to v5.7.2 (api)
+- [#19515](https://github.com/1024pix/pix/pull/19515) Update dependency tsx to v4.23.16 (high-level-tests/e2e)
+- [#19518](https://github.com/1024pix/pix/pull/19518) Update dependency vite to v8.4.3 (orga,mon-pix,junior,certif,admin)
+- [#19517](https://github.com/1024pix/pix/pull/19517) Update linters (high-level-tests/e2e)
+
 # [5.569.0](https://github.com/1024pix/pix/compare/v5.568.1...v5.569.0) (2026-12-21)
 
 ### :rocket: Amélioration
