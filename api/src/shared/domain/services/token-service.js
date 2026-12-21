@@ -41,7 +41,8 @@ function encodeToken(payload, secret, expiresIn, { type = tokenType.ACCESS_TOKEN
  *   expectedAudience?: string
  *   expectedType?: tokenType[keyof tokenType]
  * }} options
- * @returns the contained payload, otherwise false when the signature is not valid or the token is expired
+ * @template {Record<string, unknown>} T
+ * @returns {T | false} the contained payload, otherwise false when the signature is not valid or the token is expired
  */
 function getDecodedToken(
   token,
