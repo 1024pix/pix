@@ -10,6 +10,8 @@ import { convertFormDataToPayload } from '../../../../tooling/test-utils/http-se
 
 describe('Certification | Enrolment | Unit | Application | Routes', function () {
   describe('PUT /api/session/{sessionId}/enrol-students-to-session', function () {
+    const payload = { data: { attributes: { 'organization-learner-ids': [1, 2] } } };
+
     it('exists', async function () {
       // given
       sinon.stub(authorization, 'verifySessionAuthorization').returns(null);
@@ -18,10 +20,25 @@ describe('Certification | Enrolment | Unit | Application | Routes', function () 
       await httpTestServer.register(moduleUnderTest);
 
       // when
-      const response = await httpTestServer.request('PUT', '/api/sessions/3/enrol-students-to-session');
+      const response = await httpTestServer.request('PUT', '/api/sessions/3/enrol-students-to-session', payload);
 
       // then
       expect(response.statusCode).to.equal(200);
+    });
+
+    it('returns 400 when payload has no data', async function () {
+      // given
+      sinon.stub(authorization, 'verifySessionAuthorization').returns(null);
+      sinon.stub(enrolmentController, 'enrolStudentsToSession').returns('ok');
+      const httpTestServer = new HttpTestServer();
+      await httpTestServer.register(moduleUnderTest);
+
+      // when
+      const response = await httpTestServer.request('PUT', '/api/sessions/3/enrol-students-to-session', {});
+
+      // then
+      expect(response.statusCode).to.equal(400);
+      expect(enrolmentController.enrolStudentsToSession).to.not.have.been.called;
     });
 
     it('validates the session id', async function () {
@@ -46,7 +63,7 @@ describe('Certification | Enrolment | Unit | Application | Routes', function () 
       await httpTestServer.register(moduleUnderTest);
 
       // when
-      const response = await httpTestServer.request('PUT', '/api/sessions/3/enrol-students-to-session');
+      const response = await httpTestServer.request('PUT', '/api/sessions/3/enrol-students-to-session', payload);
 
       // then
       expect(response.statusCode).to.equal(404);
