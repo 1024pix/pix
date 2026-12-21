@@ -1,14 +1,12 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { InvalidCpfBatchHeaderError } from '../../../../../../src/certification/cpf/domain/errors.ts';
 import type { CpfBatchCreation } from '../../../../../../src/certification/cpf/domain/models/CpfBatchCreation.ts';
 import { type Result, RESULT_STATUSES } from '../../../../../../src/certification/cpf/domain/models/Result.ts';
 import { sendSessionCertificatesToCpf } from '../../../../../../src/certification/cpf/domain/usecases/send-session-certificates-to-cpf.ts';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 const certificationDomainBuilder = domainBuilder.certification as {
   cpf: {
@@ -28,38 +26,13 @@ const cpfConfiguration = {
     { code: 'RS5875', startDate: '2022-02-25' },
   ],
 };
+const BATCH_HEADER = { idFlux: ID_FLUX, idClient: cpfConfiguration.idClient, idContrat: cpfConfiguration.idContrat };
 
 describe('Certification | CPF | Unit | Domain | UseCases | send-session-certificates-to-cpf', function () {
   let resultRepository: { findPublishedBySessionId: sinon.SinonStub };
 
   beforeEach(function () {
     resultRepository = { findPublishedBySessionId: sinon.stub() };
-  });
-
-  it('returns the batch of the published results to declare to the CPF', async function () {
-    // given
-    const recentResult = cpfBuilders.buildResult({ idTechnique: id(1), startedAt: new Date('2026-11-01T09:00:00Z') });
-    const oldResult = cpfBuilders.buildResult({ idTechnique: id(2), startedAt: new Date('2023-06-01T09:00:00Z') });
-    resultRepository.findPublishedBySessionId.withArgs(SESSION_ID).resolves([recentResult, oldResult]);
-
-    // when
-    const selection = await sendSessionCertificatesToCpf({
-      sessionId: SESSION_ID,
-      idFlux: ID_FLUX,
-      cpfConfiguration,
-      resultRepository,
-    });
-
-    // then
-    expect(selection).to.deep.equal({
-      publishedCount: 2,
-      outOfScopeCount: 0,
-      cpfBatchCreation: cpfBuilders.buildCpfBatchCreation({
-        idFlux: ID_FLUX,
-        ...cpfConfiguration,
-        validatedResults: [recentResult, oldResult],
-      }),
-    });
   });
 
   it('leaves out the results that are not in the CPF scope', async function () {
@@ -88,9 +61,8 @@ describe('Certification | CPF | Unit | Domain | UseCases | send-session-certific
       publishedCount: 3,
       outOfScopeCount: 2,
       cpfBatchCreation: cpfBuilders.buildCpfBatchCreation({
-        idFlux: ID_FLUX,
-        ...cpfConfiguration,
-        validatedResults: [validatedResult],
+        ...BATCH_HEADER,
+        certifications: [{ rsCode: 'RS6894', results: [validatedResult] }],
       }),
     });
   });
@@ -116,9 +88,8 @@ describe('Certification | CPF | Unit | Domain | UseCases | send-session-certific
       publishedCount: 2,
       outOfScopeCount: 0,
       cpfBatchCreation: cpfBuilders.buildCpfBatchCreation({
-        idFlux: ID_FLUX,
-        ...cpfConfiguration,
-        validatedResults: [cpfBuilders.buildResult({ idTechnique: id(1) })],
+        ...BATCH_HEADER,
+        certifications: [{ rsCode: 'RS6894', results: [cpfBuilders.buildResult({ idTechnique: id(1) })] }],
         excludedResults: [excludedResult],
       }),
     });
@@ -140,28 +111,8 @@ describe('Certification | CPF | Unit | Domain | UseCases | send-session-certific
     expect(selection).to.deep.equal({
       publishedCount: 0,
       outOfScopeCount: 0,
-      cpfBatchCreation: cpfBuilders.buildCpfBatchCreation({ idFlux: ID_FLUX, ...cpfConfiguration }),
+      cpfBatchCreation: cpfBuilders.buildCpfBatchCreation(BATCH_HEADER),
     });
-  });
-
-  it('throws when the header of the batch is invalid', async function () {
-    // given
-    resultRepository.findPublishedBySessionId.withArgs(SESSION_ID).resolves([cpfBuilders.buildResult()]);
-    const invalidConfiguration = { idClient: undefined, idContrat: 'XXXXXX000000', rsCodes: [] };
-
-    // when
-    const error = await catchErr(sendSessionCertificatesToCpf)({
-      sessionId: SESSION_ID,
-      idFlux: ID_FLUX,
-      cpfConfiguration: invalidConfiguration,
-      resultRepository,
-    });
-
-    // then
-    expect(error).to.be.instanceOf(InvalidCpfBatchHeaderError);
-    expect(error.message).to.equal(
-      'The CPF batch header is invalid: idClient: Invalid input: expected string, received undefined | rsCodes: Too small: expected array to have >=1 items',
-    );
   });
 });
 

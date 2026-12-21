@@ -222,6 +222,14 @@ describe('Certification | CPF | Unit | Domain | Models | Result', function () {
         expect(result).to.deep.include({ codeInsee: null, codePostal: null, codePaysNaissance: '109' });
       });
 
+      it('keeps a malformed INSEE code instead of falling back on the postal code', function () {
+        // when
+        const result = cpfBuilders.buildResult({ birthINSEECode: '7511', birthPostalCode: '75015' });
+
+        // then
+        expect(result).to.deep.include({ codeInsee: '7511', codePostal: null, codePaysNaissance: null });
+      });
+
       it('gives only the postal code when there is no INSEE code', function () {
         // when
         const result = cpfBuilders.buildResult({ birthINSEECode: null, birthPostalCode: '75015' });
@@ -261,13 +269,13 @@ describe('Certification | CPF | Unit | Domain | Models | Result', function () {
     });
   });
 
-  describe('#validate', function () {
+  describe('#findSchemaViolations', function () {
     it('returns no reason when the result matches the CDC schema', function () {
       // given
       const result = cpfBuilders.buildResult();
 
       // when
-      const reasons = result.validate();
+      const reasons = result.findSchemaViolations();
 
       // then
       expect(reasons).to.deep.equal([]);
@@ -284,7 +292,7 @@ describe('Certification | CPF | Unit | Domain | Models | Result', function () {
       });
 
       // when
-      const reasons = result.validate();
+      const reasons = result.findSchemaViolations();
 
       // then
       expect(reasons).to.deep.equal([
@@ -294,6 +302,28 @@ describe('Certification | CPF | Unit | Domain | Models | Result', function () {
         'prenom1: Too big: expected string to have <=60 characters',
         'anneeNaissance: Invalid input: expected number, received null',
       ]);
+    });
+
+    it('returns a reason when the INSEE code is malformed', function () {
+      // given
+      const result = cpfBuilders.buildResult({ birthINSEECode: '7511', birthPostalCode: '75015' });
+
+      // when
+      const reasons = result.findSchemaViolations();
+
+      // then
+      expect(reasons).to.deep.equal(['codeInsee: Too small: expected string to have exactly 5 characters']);
+    });
+
+    it('returns a reason when the foreign INSEE code is malformed', function () {
+      // given
+      const result = cpfBuilders.buildResult({ birthINSEECode: '9910', birthPostalCode: null });
+
+      // when
+      const reasons = result.findSchemaViolations();
+
+      // then
+      expect(reasons).to.deep.equal(['codePaysNaissance: Too small: expected string to have exactly 3 characters']);
     });
   });
 });

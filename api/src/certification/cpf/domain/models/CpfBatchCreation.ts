@@ -4,7 +4,6 @@ import { InvalidCpfBatchHeaderError } from '../errors.ts';
 import type { Result, RsCode } from './Result.ts';
 
 const NO_RS_CODE_REASON = 'rsCode: no RS code at the start date';
-const ISO_DAY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
 const HeaderSchema = z.object({
   idFlux: z.string().min(1).max(50),
@@ -14,77 +13,76 @@ const HeaderSchema = z.object({
     .array(
       z.object({
         code: z.string().min(1).max(100),
-        startDate: z.string().regex(ISO_DAY_PATTERN),
+        startDate: z.iso.date(),
       }),
     )
     .min(1),
 });
 
-type CpfBatchCreationHeader = {
-  idFlux: string;
-  idClient: string | undefined;
-  idContrat: string | undefined;
-  rsCodes: RsCode[];
-};
+type Certification = { rsCode: string; results: Result[] };
 
-type CpfBatchCreationProps = CpfBatchCreationHeader & {
-  validatedResults: Result[];
+type CpfBatchCreationProps = {
+  idFlux: string;
+  idClient: string;
+  idContrat: string;
+  certifications: Certification[];
   excludedResults: Result[];
 };
 
 export class CpfBatchCreation {
   readonly idFlux: string;
-  readonly idClient: string | undefined;
-  readonly idContrat: string | undefined;
-  readonly rsCodes: RsCode[];
-  readonly validatedResults: Result[];
+  readonly idClient: string;
+  readonly idContrat: string;
+  readonly certifications: Certification[];
   readonly excludedResults: Result[];
 
   constructor(props: CpfBatchCreationProps) {
     this.idFlux = props.idFlux;
     this.idClient = props.idClient;
     this.idContrat = props.idContrat;
-    this.rsCodes = props.rsCodes;
-    this.validatedResults = props.validatedResults;
+    this.certifications = props.certifications;
     this.excludedResults = props.excludedResults;
   }
 
-  static create({ results, ...header }: CpfBatchCreationHeader & { results: Result[] }): CpfBatchCreation {
-    assertValidHeader(header);
+  static create({
+    results,
+    ...header
+  }: {
+    idFlux: string;
+    idClient: string | undefined;
+    idContrat: string | undefined;
+    rsCodes: RsCode[];
+    results: Result[];
+  }): CpfBatchCreation {
+    const { idFlux, idClient, idContrat, rsCodes } = parseHeader(header);
 
-    const validatedResults: Result[] = [];
+    const validatedResults: { rsCode: string; result: Result }[] = [];
     const excludedResults: Result[] = [];
     for (const result of results) {
-      const reasons = findExclusionReasons(result, header.rsCodes);
-      if (reasons.length > 0) {
-        result.exclude(reasons);
-        excludedResults.push(result);
+      const rsCode = result.findRsCode(rsCodes);
+      const schemaViolations = result.findSchemaViolations();
+      if (rsCode && schemaViolations.length === 0) {
+        validatedResults.push({ rsCode, result });
       } else {
-        validatedResults.push(result);
+        result.exclude([...(rsCode ? [] : [NO_RS_CODE_REASON]), ...schemaViolations]);
+        excludedResults.push(result);
       }
     }
-    return new CpfBatchCreation({ ...header, validatedResults, excludedResults });
-  }
 
-  get certifications(): { rsCode: string; results: Result[] }[] {
-    const resultsWithRsCode = this.validatedResults.flatMap((result) => {
-      const rsCode = result.findRsCode(this.rsCodes);
-      return rsCode ? [{ rsCode, result }] : [];
-    });
-    return [...Map.groupBy(resultsWithRsCode, ({ rsCode }) => rsCode)].map(([rsCode, group]) => ({
+    const certifications = [...Map.groupBy(validatedResults, ({ rsCode }) => rsCode)].map(([rsCode, group]) => ({
       rsCode,
       results: group.map(({ result }) => result),
     }));
+    return new CpfBatchCreation({ idFlux, idClient, idContrat, certifications, excludedResults });
+  }
+
+  get validatedResults(): Result[] {
+    return this.certifications.flatMap(({ results }) => results);
   }
 }
 
-function assertValidHeader(header: CpfBatchCreationHeader): void {
-  const { success, error } = HeaderSchema.safeParse(header);
-  if (success) return;
+function parseHeader(header: unknown) {
+  const { success, data, error } = HeaderSchema.safeParse(header);
+  if (success) return data;
   throw new InvalidCpfBatchHeaderError(error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`));
-}
-
-function findExclusionReasons(result: Result, rsCodes: RsCode[]): string[] {
-  const rsCodeReasons = result.findRsCode(rsCodes) ? [] : [NO_RS_CODE_REASON];
-  return [...rsCodeReasons, ...result.validate()];
 }

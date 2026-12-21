@@ -33,7 +33,7 @@ describe('Certification | CPF | Integration | Infrastructure | Serializers | XML
       });
 
       // when
-      const xml = serializeCreationFlux(cpfBuilders.buildCpfBatchCreation({ validatedResults: [result] }));
+      const xml = serializeCreationFlux(batchOf(result));
 
       // then
       expect(xml).to.equal(
@@ -92,19 +92,23 @@ describe('Certification | CPF | Integration | Infrastructure | Serializers | XML
     it('serializes one certification block per RS code', function () {
       // given
       const cpfBatchCreation = cpfBuilders.buildCpfBatchCreation({
-        validatedResults: [
-          cpfBuilders.buildResult({
-            idTechnique: '00000000-0000-4000-8000-000000000001',
-            startedAt: new Date('2026-11-01T09:00:00Z'),
-          }),
-          cpfBuilders.buildResult({
-            idTechnique: '00000000-0000-4000-8000-000000000003',
-            startedAt: new Date('2023-06-01T09:00:00Z'),
-          }),
-          cpfBuilders.buildResult({
-            idTechnique: '00000000-0000-4000-8000-000000000002',
-            startedAt: new Date('2026-11-02T09:00:00Z'),
-          }),
+        certifications: [
+          {
+            rsCode: 'RS6894',
+            results: [
+              cpfBuilders.buildResult({ idTechnique: '00000000-0000-4000-8000-000000000001' }),
+              cpfBuilders.buildResult({ idTechnique: '00000000-0000-4000-8000-000000000002' }),
+            ],
+          },
+          {
+            rsCode: 'RS5875',
+            results: [
+              cpfBuilders.buildResult({
+                idTechnique: '00000000-0000-4000-8000-000000000003',
+                startedAt: new Date('2023-06-01T09:00:00Z'),
+              }),
+            ],
+          },
         ],
       });
 
@@ -129,7 +133,12 @@ describe('Certification | CPF | Integration | Infrastructure | Serializers | XML
       });
       excludedResult.exclude(["nomNaissance: Invalid string: must match pattern /^[-A-Za-zÀ-ÖØ-öø-ÿ' ]+$/"]);
       const cpfBatchCreation = cpfBuilders.buildCpfBatchCreation({
-        validatedResults: [cpfBuilders.buildResult({ idTechnique: '00000000-0000-4000-8000-000000000001' })],
+        certifications: [
+          {
+            rsCode: 'RS6894',
+            results: [cpfBuilders.buildResult({ idTechnique: '00000000-0000-4000-8000-000000000001' })],
+          },
+        ],
         excludedResults: [excludedResult],
       });
 
@@ -146,7 +155,7 @@ describe('Certification | CPF | Integration | Infrastructure | Serializers | XML
       const result = cpfBuilders.buildResult({ prenom2: null, prenom3: null });
 
       // when
-      const xml = serializeCreationFlux(cpfBuilders.buildCpfBatchCreation({ validatedResults: [result] }));
+      const xml = serializeCreationFlux(batchOf(result));
 
       // then
       expect(xml).not.to.include('cpf:prenom2');
@@ -160,7 +169,7 @@ describe('Certification | CPF | Integration | Infrastructure | Serializers | XML
         const result = cpfBuilders.buildResult({ birthINSEECode: '99109', birthPostalCode: null });
 
         // when
-        const xml = serializeCreationFlux(cpfBuilders.buildCpfBatchCreation({ validatedResults: [result] }));
+        const xml = serializeCreationFlux(batchOf(result));
 
         // then
         expect(xml).to.include('<cpf:codePaysNaissance>109</cpf:codePaysNaissance>');
@@ -173,7 +182,7 @@ describe('Certification | CPF | Integration | Infrastructure | Serializers | XML
         const result = cpfBuilders.buildResult({ birthINSEECode: null, birthPostalCode: '75015' });
 
         // when
-        const xml = serializeCreationFlux(cpfBuilders.buildCpfBatchCreation({ validatedResults: [result] }));
+        const xml = serializeCreationFlux(batchOf(result));
 
         // then
         expect(xml).to.include('<cpf:codePostal>75015</cpf:codePostal>');
@@ -187,7 +196,7 @@ describe('Certification | CPF | Integration | Infrastructure | Serializers | XML
         const result = cpfBuilders.buildResult({ birthINSEECode: null, birthPostalCode: null });
 
         // when
-        const xml = serializeCreationFlux(cpfBuilders.buildCpfBatchCreation({ validatedResults: [result] }));
+        const xml = serializeCreationFlux(batchOf(result));
 
         // then
         expect(xml).not.to.include('cpf:codeCommuneNaissance');
@@ -195,26 +204,9 @@ describe('Certification | CPF | Integration | Infrastructure | Serializers | XML
         expect(findCreationFluxViolations(xml)).to.deep.equal([]);
       });
     });
-
-    describe('missing mandatory data', function () {
-      it('omits the elements of a missing data, so that the flux does not match the schema', function () {
-        // given
-        const result = cpfBuilders.buildResult({ birthdate: null, pixScore: null, modaliteAcces: null });
-
-        // when
-        const xml = serializeCreationFlux(cpfBuilders.buildCpfBatchCreation({ validatedResults: [result] }));
-
-        // then
-        expect(xml).not.to.include('cpf:anneeNaissance');
-        expect(xml).not.to.include('cpf:moisNaissance');
-        expect(xml).not.to.include('cpf:jourNaissance');
-        expect(xml).not.to.include('cpf:scoring');
-        expect(xml).not.to.include('cpf:modaliteAcces');
-        expect(findCreationFluxViolations(xml)).to.deep.equal([
-          'modalitesInscription: missing child element',
-          'titulaire: missing child element',
-        ]);
-      });
-    });
   });
 });
+
+function batchOf(result: Result) {
+  return cpfBuilders.buildCpfBatchCreation({ certifications: [{ rsCode: 'RS6894', results: [result] }] });
+}

@@ -25,8 +25,8 @@ const HEADER = {
 };
 
 describe('Certification | CPF | Unit | Domain | Models | CpfBatchCreation', function () {
-  describe('#certifications', function () {
-    it('groups the results by the RS code of their start date', function () {
+  describe('#create', function () {
+    it('groups the validated results by the RS code of their start date', function () {
       // given
       const recentResult = cpfBuilders.buildResult({ idTechnique: id(1), startedAt: new Date('2026-11-01T09:00:00Z') });
       const oldResult = cpfBuilders.buildResult({ idTechnique: id(2), startedAt: new Date('2023-06-01T09:00:00Z') });
@@ -34,48 +34,24 @@ describe('Certification | CPF | Unit | Domain | Models | CpfBatchCreation', func
         idTechnique: id(3),
         startedAt: new Date('2026-11-02T09:00:00Z'),
       });
-      const cpfBatchCreation = cpfBuilders.buildCpfBatchCreation({
-        validatedResults: [recentResult, oldResult, otherRecentResult],
+
+      // when
+      const cpfBatchCreation = CpfBatchCreation.create({
+        ...HEADER,
+        results: [recentResult, oldResult, otherRecentResult],
       });
-
-      // when
-      const certifications = cpfBatchCreation.certifications;
-
-      // then
-      expect(certifications).to.deep.equal([
-        { rsCode: 'RS6894', results: [recentResult, otherRecentResult] },
-        { rsCode: 'RS5875', results: [oldResult] },
-      ]);
-    });
-
-    it('leaves out the results started before the first RS code', function () {
-      // given
-      const result = cpfBuilders.buildResult({ idTechnique: id(1) });
-      const tooOldResult = cpfBuilders.buildResult({ idTechnique: id(2), startedAt: new Date('2020-01-01T09:00:00Z') });
-      const cpfBatchCreation = cpfBuilders.buildCpfBatchCreation({ validatedResults: [result, tooOldResult] });
-
-      // when
-      const certifications = cpfBatchCreation.certifications;
-
-      // then
-      expect(certifications).to.deep.equal([{ rsCode: 'RS6894', results: [result] }]);
-    });
-  });
-
-  describe('#create', function () {
-    it('keeps every result as validated when they all match the CDC schema', function () {
-      // given
-      const results = [
-        cpfBuilders.buildResult({ idTechnique: id(1) }),
-        cpfBuilders.buildResult({ idTechnique: id(2) }),
-      ];
-
-      // when
-      const cpfBatchCreation = CpfBatchCreation.create({ ...HEADER, results });
 
       // then
       expect(cpfBatchCreation).to.deep.equal(
-        cpfBuilders.buildCpfBatchCreation({ ...HEADER, validatedResults: results, excludedResults: [] }),
+        cpfBuilders.buildCpfBatchCreation({
+          idFlux: HEADER.idFlux,
+          idClient: HEADER.idClient,
+          idContrat: HEADER.idContrat,
+          certifications: [
+            { rsCode: 'RS6894', results: [recentResult, otherRecentResult] },
+            { rsCode: 'RS5875', results: [oldResult] },
+          ],
+        }),
       );
     });
 
@@ -99,8 +75,10 @@ describe('Certification | CPF | Unit | Domain | Models | CpfBatchCreation', func
       // then
       expect(cpfBatchCreation).to.deep.equal(
         cpfBuilders.buildCpfBatchCreation({
-          ...HEADER,
-          validatedResults: [cpfBuilders.buildResult({ idTechnique: id(4) })],
+          idFlux: HEADER.idFlux,
+          idClient: HEADER.idClient,
+          idContrat: HEADER.idContrat,
+          certifications: [{ rsCode: 'RS6894', results: [cpfBuilders.buildResult({ idTechnique: id(4) })] }],
           excludedResults: [
             excluded(cpfBuilders.buildResult({ idTechnique: id(1), startedAt: new Date('2020-01-01T09:00:00Z') }), [
               'rsCode: no RS code at the start date',
@@ -122,6 +100,26 @@ describe('Certification | CPF | Unit | Domain | Models | CpfBatchCreation', func
     });
   });
 
+  describe('#validatedResults', function () {
+    it('returns the results of every certification', function () {
+      // given
+      const recentResult = cpfBuilders.buildResult({ idTechnique: id(1) });
+      const oldResult = cpfBuilders.buildResult({ idTechnique: id(2), startedAt: new Date('2023-06-01T09:00:00Z') });
+      const cpfBatchCreation = cpfBuilders.buildCpfBatchCreation({
+        certifications: [
+          { rsCode: 'RS6894', results: [recentResult] },
+          { rsCode: 'RS5875', results: [oldResult] },
+        ],
+      });
+
+      // when
+      const validatedResults = cpfBatchCreation.validatedResults;
+
+      // then
+      expect(validatedResults).to.deep.equal([recentResult, oldResult]);
+    });
+  });
+
   describe('#create with an invalid header', function () {
     it('throws with the Zod reasons of each header attribute that does not match the CDC schema', function () {
       // when
@@ -132,7 +130,7 @@ describe('Certification | CPF | Unit | Domain | Models | CpfBatchCreation', func
           idContrat: '',
           rsCodes: [
             { code: 'RS6894', startDate: '2024-11-28' },
-            { code: 'RS5875', startDate: '2022-2-25' },
+            { code: 'RS5875', startDate: '2022-02-30' },
           ],
           results: [],
         }),
@@ -145,7 +143,7 @@ describe('Certification | CPF | Unit | Domain | Models | CpfBatchCreation', func
           'idFlux: Too big: expected string to have <=50 characters | ' +
           'idClient: Too small: expected string to have exactly 8 characters | ' +
           'idContrat: Too small: expected string to have >=1 characters | ' +
-          'rsCodes.1.startDate: Invalid string: must match pattern /^\\d{4}-\\d{2}-\\d{2}$/',
+          'rsCodes.1.startDate: Invalid ISO date',
       );
     });
 

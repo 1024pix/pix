@@ -7,7 +7,6 @@ import { hasCoreScope } from '../../../shared/domain/models/Frameworks.js';
 import type { Framework } from '../../../shared/domain/types.ts';
 
 const PARIS_DAY_FORMAT = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' });
-const INSEE_CODE_LENGTH = 5;
 const FOREIGN_INSEE_CODE_PREFIX = '99';
 const OBTENTION_BY_SCORING = 'PAR_SCORING';
 
@@ -121,16 +120,11 @@ export class Result {
   }
 
   private get certifiesPixCore(): boolean {
-    if (
+    if (AlgorithmEngineVersion.isV3(this.algorithmEngineVersion)) return hasCoreScope(this.framework);
+    return (
       AlgorithmEngineVersion.isV1(this.algorithmEngineVersion) ||
       AlgorithmEngineVersion.isV2(this.algorithmEngineVersion)
-    ) {
-      return true;
-    }
-    if (AlgorithmEngineVersion.isV3(this.algorithmEngineVersion)) {
-      return hasCoreScope(this.framework);
-    }
-    return false;
+    );
   }
 
   findRsCode(rsCodes: RsCode[]): string | null {
@@ -146,7 +140,7 @@ export class Result {
     this.exclusionReasons = reasons;
   }
 
-  validate(): string[] {
+  findSchemaViolations(): string[] {
     const { success, error } = PassageCertificationSchema.safeParse(this);
     if (success) return [];
     return error.issues.map((issue) => `${issue.path.join('.')}: ${issue.message}`);
@@ -155,10 +149,10 @@ export class Result {
 
 function toBirthPlace({ birthINSEECode, birthPostalCode }: ResultProps) {
   const noBirthPlace = { codeInsee: null, codePostal: null, codePaysNaissance: null };
-  if (birthINSEECode?.length === INSEE_CODE_LENGTH && birthINSEECode.startsWith(FOREIGN_INSEE_CODE_PREFIX)) {
+  if (birthINSEECode?.startsWith(FOREIGN_INSEE_CODE_PREFIX)) {
     return { ...noBirthPlace, codePaysNaissance: birthINSEECode.slice(FOREIGN_INSEE_CODE_PREFIX.length) };
   }
-  if (birthINSEECode?.length === INSEE_CODE_LENGTH) {
+  if (birthINSEECode) {
     return { ...noBirthPlace, codeInsee: birthINSEECode };
   }
   return { ...noBirthPlace, codePostal: birthPostalCode };
