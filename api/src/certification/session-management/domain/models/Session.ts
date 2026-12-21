@@ -224,6 +224,9 @@ export class Session {
     this.hasJoiningIssue = hasJoiningIssue;
     this.finalizedAt = new Date();
     for (const certificationCourse of this.certificationCourses) {
+      if (certificationCourse.isV3) {
+        certificationCourse.endDueToFinalization();
+      }
       const certificationReport = certificationReports.find(
         ({ certificationCourseId }) => certificationCourseId === certificationCourse.id,
       );

@@ -207,7 +207,7 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
       sinon.useFakeTimers({ now, toFake: ['Date'] });
     });
 
-    it('finalizes the session and the certification courses', function () {
+    it('finalizes the session and the certification courses, ending the started V3 ones', function () {
       const certificationCourseWithLegitAbortReason =
         domainBuilder.certification.sessionManagement.buildCertificationCourse({
           id: 1,
@@ -253,7 +253,7 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
           certificationCourses: [
             domainBuilder.certification.sessionManagement.buildCertificationCourse({
               id: 1,
-              assessmentState: Assessment.states.STARTED,
+              assessmentState: Assessment.states.ENDED_DUE_TO_FINALIZATION,
               abortReason: ABORT_REASONS.CANDIDATE,
             }),
             domainBuilder.certification.sessionManagement.buildCertificationCourse({
@@ -264,6 +264,32 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
           ],
         }),
       );
+    });
+
+    it('does not end the started V2 certification courses, which are ended by the auto jury', function () {
+      // given
+      const session = domainBuilder.certification.sessionManagement.buildSession({
+        finalizedAt: null,
+        certificationCourses: [
+          domainBuilder.certification.sessionManagement.buildCertificationCourse({
+            id: 1,
+            version: AlgorithmEngineVersion.V2,
+            assessmentState: Assessment.states.STARTED,
+            abortReason: ABORT_REASONS.TECHNICAL,
+          }),
+        ],
+      });
+
+      // when
+      session.finalize({
+        examinerGlobalComment: null,
+        hasIncident: false,
+        hasJoiningIssue: false,
+        certificationReports: [{ certificationCourseId: 1, abortReason: ABORT_REASONS.TECHNICAL }],
+      });
+
+      // then
+      expect(session.certificationCourses[0].assessmentState).to.equal(Assessment.states.STARTED);
     });
   });
 });

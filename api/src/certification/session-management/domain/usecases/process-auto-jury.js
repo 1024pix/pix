@@ -1,7 +1,6 @@
 /**
  * @typedef {import('./index.js').CertificationEvaluationRepository} CertificationEvaluationRepository
  * @typedef {import('./index.js').CertificationAssessmentRepository} CertificationAssessmentRepository
- * @typedef {import('./index.js').SessionRepository} SessionRepository
  * @typedef {import('../models/Session.ts').Session} Session
  * @typedef {import('../models/CertificationCourse.ts').CertificationCourse} CertificationCourse
  */
@@ -17,7 +16,6 @@ import { CertificationIssueReportResolutionStrategies } from '../models/Certific
  * @param {Session} params.session
  * @param {CertificationEvaluationRepository} params.certificationEvaluationRepository
  * @param {CertificationAssessmentRepository} params.certificationAssessmentRepository
- * @param {SessionRepository} params.sessionRepository
  */
 export async function processAutoJury({
   session,
@@ -25,13 +23,11 @@ export async function processAutoJury({
   certificationAssessmentRepository,
   challengeRepository,
   certificationEvaluationRepository,
-  sessionRepository,
 }) {
   for (const certificationCourse of session.certificationCourses) {
     if (certificationCourse.isV3) {
       await _handleAutoJuryV3({
         certificationCourse,
-        sessionRepository,
         certificationEvaluationRepository,
       });
     }
@@ -99,9 +95,8 @@ async function _handleAutoJuryV2({
  * @param {object} params
  * @param {CertificationCourse} params.certificationCourse
  * @param {CertificationEvaluationRepository} params.certificationEvaluationRepository
- * @param {SessionRepository} params.sessionRepository
  */
-async function _handleAutoJuryV3({ certificationCourse, sessionRepository, certificationEvaluationRepository }) {
+async function _handleAutoJuryV3({ certificationCourse, certificationEvaluationRepository }) {
   if (_v3CertificationShouldBeScored(certificationCourse)) {
     const certificationJuryDoneEvent = new CertificationJuryDone({
       certificationCourseId: certificationCourse.id,
@@ -110,10 +105,6 @@ async function _handleAutoJuryV3({ certificationCourse, sessionRepository, certi
     await certificationEvaluationRepository.rescoreV3Certification({
       event: certificationJuryDoneEvent,
     });
-
-    certificationCourse.endDueToFinalization();
-
-    await sessionRepository.saveCertification({ certificationCourse });
   }
 }
 
