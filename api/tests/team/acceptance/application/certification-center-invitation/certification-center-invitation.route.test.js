@@ -344,6 +344,27 @@ describe('Acceptance | Team | Application | Route | Certification Center Invitat
   });
 
   describe('POST /api/certification-center-invitations/{id}/accept', function () {
+    it('returns an HTTP code 400 when payload has no data', async function () {
+      // given
+      const certificationCenterInvitation = databaseBuilder.factory.buildCertificationCenterInvitation({
+        status: CertificationCenterInvitation.StatusType.PENDING,
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const result = await server.inject({
+        headers: {
+          authorization: false,
+        },
+        method: 'POST',
+        url: `/api/certification-center-invitations/${certificationCenterInvitation.id}/accept`,
+        payload: {},
+      });
+
+      // then
+      expect(result.statusCode).to.equal(400);
+    });
+
     it('it returns an HTTP code 204', async function () {
       // given
       databaseBuilder.factory.buildUser({ id: 293, email: 'user@example.net' });
