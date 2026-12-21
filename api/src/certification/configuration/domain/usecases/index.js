@@ -4,10 +4,12 @@ import * as targetProfileHistoryRepository from '../../../shared/infrastructure/
 import boundedContext from '../../dependencies.json' with { type: 'json' };
 import * as attachableTargetProfileRepository from '../../infrastructure/repositories/attachable-target-profiles-repository.js';
 import * as calibratedChallengesRepository from '../../infrastructure/repositories/calibrated-challenges-repository.js';
+import * as certificationFrameworksChallengesRepository from '../../infrastructure/repositories/certification-frameworks-challenges-repository.js';
 import * as calibrationRepository from '../../infrastructure/repositories/calibration-repository.js';
 import * as calibrationVersionRepository from '../../infrastructure/repositories/calibration-version-repository.ts';
 import * as centerRepository from '../../infrastructure/repositories/center-repository.js';
 import * as certificationCoursesToScoreRepository from '../../infrastructure/repositories/certification-courses-to-score-repository.js';
+import * as certificationFrameworksChallengesRepository from '../../infrastructure/repositories/certification-frameworks-challenges-repository.js';
 import * as certificationInfoRepository from '../../infrastructure/repositories/certification-info-repository.js';
 import * as complementaryCertificationBadgesRepository from '../../infrastructure/repositories/complementary-certification-badge-repository.js';
 import * as complementaryCertificationForTargetProfileAttachmentRepository from '../../infrastructure/repositories/complementary-certification-for-target-profile-attachment-repository.js';
@@ -61,7 +63,7 @@ import { updateVersionComment } from './update-version-comment.js';
  * @typedef {calibratedChallengesRepository} CalibratedChallengesRepository
  **/
 const dependencies = {
-  calibratedChallengesRepository,
+  certificationFrameworksChallengesRepository,
   attachableTargetProfileRepository,
   certificationCoursesToScoreRepository,
   scoreCertificationJobRepository,
