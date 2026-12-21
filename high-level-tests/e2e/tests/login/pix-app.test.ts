@@ -126,10 +126,9 @@ test('Redirects user to update password', async ({ page }: { page: Page }) => {
       lastName: 'DeMotDePasse',
       email: `jedoischanger${uid}@example.net`,
       rawPassword: 'pix123',
-      cgu: true,
+      pixAppTosAccepted: true,
       shouldChangePassword: true,
       pixCertifTermsOfServiceAccepted: false,
-      mustValidateTermsOfService: false,
     },
     knex,
   );

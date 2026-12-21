@@ -40,6 +40,7 @@ describe('Integration | Identity Access Management | Domain | UseCase | update-u
       const userUpdated = await knex('users');
       const accountRecoveryDemand = await knex('account-recovery-demands');
       const authenticationMethod = await knex('authentication-methods');
+      const legalDocumentVersionUserAcceptance = await knex('legal-document-version-user-acceptances');
 
       expect(userUpdated).to.have.lengthOf(1);
       expect(accountRecoveryDemand).to.have.lengthOf(1);
@@ -47,7 +48,7 @@ describe('Integration | Identity Access Management | Domain | UseCase | update-u
 
       expect(userUpdated[0].email).to.equal(user.email);
       expect(userUpdated[0].emailConfirmedAt).to.be.null;
-      expect(userUpdated[0].cgu).to.be.equal(user.cgu);
+      expect(legalDocumentVersionUserAcceptance).to.have.lengthOf(0);
       expect(accountRecoveryDemand[0].used).to.be.false;
       expect(authenticationMethod[0].password).to.equal(authenticatedMethod.password);
     });
@@ -174,20 +175,34 @@ describe('Integration | Identity Access Management | Domain | UseCase | update-u
       });
 
       // then
-
-      // New document acceptance
       const legalDocumentVersionUserAcceptance = await knex('legal-document-version-user-acceptances')
         .select()
         .where({ legalDocumentVersionId, userId })
         .first();
       expect(legalDocumentVersionUserAcceptance).to.exist;
+    });
 
-      // Legacy document acceptance
+    it('updates email and confirms it', async function () {
+      // given
+      const password = 'pix123';
+      const userId = databaseBuilder.factory.buildUser({ email: 'oldEmail@example.net' }).id;
+      const accountRecoveryDemand = databaseBuilder.factory.buildAccountRecoveryDemand({
+        userId,
+        oldEmail: 'oldEmail@example.net',
+        newEmail: 'newEmail@example.net',
+      });
+      await databaseBuilder.commit();
+
+      // when
+      await usecases.updateUserForAccountRecovery({
+        password,
+        temporaryKey: accountRecoveryDemand.temporaryKey,
+      });
+
+      // then
       const foundUser = await knex('users').where({ id: userId }).first();
-      expect(foundUser.cgu).to.be.true;
       expect(foundUser).to.include({ email: 'newemail@example.net' });
       expect(foundUser.emailConfirmedAt).to.deep.equal(now);
-      expect(foundUser.lastTermsOfServiceValidatedAt).to.deep.equal(now);
     });
 
     it('marks account recovery demand as being used', async function () {

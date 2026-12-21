@@ -1,4 +1,4 @@
-import { acceptPixOrgaTermsOfService } from '../common/tooling/legal-documents.js';
+import { acceptPixAppTermsOfService, acceptPixOrgaTermsOfService } from '../common/tooling/legal-documents.js';
 
 export const PIX_ORGA_ADMIN_ID = 10001;
 export const PIX_ORGA_ADMIN_LEAVING_ID = 10002;
@@ -36,8 +36,8 @@ function _buildUser(databaseBuilder) {
       firstName,
       lastName,
       email,
-      cgu: true,
     });
+    acceptPixAppTermsOfService(databaseBuilder, id);
 
     if (cguVersion) {
       acceptPixOrgaTermsOfService(databaseBuilder, id, cguVersion);

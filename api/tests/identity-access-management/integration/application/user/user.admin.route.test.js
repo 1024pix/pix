@@ -109,7 +109,6 @@ describe('Integration | Identity Access Management | Application | Route | Admin
                 'last-name': 'Baker',
                 email: 'josephine.baker@example.net',
                 password: 'someValidPassword-12345678',
-                cgu: true,
               },
             },
           };
@@ -144,7 +143,6 @@ describe('Integration | Identity Access Management | Application | Route | Admin
                 'last-name': 'Baker',
                 email: 'josephine.baker@example.net',
                 password: 'someValidPassword-12345678',
-                cgu: true,
               },
             },
           };
@@ -183,7 +181,7 @@ describe('Integration | Identity Access Management | Application | Route | Admin
                 'last-name': 'Baker',
                 email: 'josephine.baker@example.net',
                 password: 'someValidPassword-12345678',
-                cgu: 'not_a_boolean',
+                'is-anonymous': 'not_a_boolean',
               },
             },
           };
@@ -195,7 +193,7 @@ describe('Integration | Identity Access Management | Application | Route | Admin
 
           // then
           expect(response.statusCode).to.equal(400);
-          expect(response.result.errors[0].detail).to.equal('"data.attributes.cgu" must be a boolean');
+          expect(response.result.errors[0].detail).to.equal('"data.attributes.is-anonymous" must be a boolean');
         });
       });
     });

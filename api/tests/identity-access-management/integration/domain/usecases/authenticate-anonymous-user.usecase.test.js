@@ -34,7 +34,6 @@ describe('Integration | Identity Access Management | Domain | UseCase | authenti
     expect(user.lastName).to.equal('');
     expect(user.lang).to.equal(lang);
     expect(user.locale).to.equal(locale);
-    expect(user.cgu).to.be.false;
     expect(user.isAnonymous).to.be.true;
     expect(user.hasSeenAssessmentInstructions).to.be.false;
   });

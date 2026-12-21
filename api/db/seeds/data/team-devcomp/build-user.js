@@ -1,4 +1,4 @@
-import { acceptPixOrgaTermsOfService } from '../common/tooling/legal-documents.js';
+import { acceptPixAppTermsOfService, acceptPixOrgaTermsOfService } from '../common/tooling/legal-documents.js';
 import { DEVCOMP_USER_ID_ADMIN_ORGANIZATION } from './constants.js';
 
 export async function createDevcompUser(databaseBuilder) {
@@ -7,9 +7,9 @@ export async function createDevcompUser(databaseBuilder) {
     firstName: 'Dédé',
     lastName: 'Kong',
     email: 'admin-devcomp@example.net',
-    cgu: true,
     lang: 'fr',
   });
+  acceptPixAppTermsOfService(databaseBuilder, DEVCOMP_USER_ID_ADMIN_ORGANIZATION);
   acceptPixOrgaTermsOfService(databaseBuilder, DEVCOMP_USER_ID_ADMIN_ORGANIZATION);
 
   return user.id;

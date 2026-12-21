@@ -106,7 +106,6 @@ function _createDomainUser(userAttributes) {
     lastName: userAttributes.lastName,
     email: userAttributes.email,
     username: userAttributes.username,
-    cgu: false,
   });
 }
 
@@ -162,7 +161,7 @@ async function _validateData({
   const validationErrors = [];
 
   try {
-    userValidator.validate({ user: userAttributes, legalDocumentsAcceptanceRequired: false });
+    userValidator.validate({ user: userAttributes });
   } catch (err) {
     validationErrors.push(err);
   }

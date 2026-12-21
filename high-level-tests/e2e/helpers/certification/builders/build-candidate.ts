@@ -11,9 +11,8 @@ export async function buildCandidate(
 ): Promise<void> {
   const finalUserData = {
     ...userData,
-    cgu: true,
+    pixAppTosAccepted: true,
     pixCertifTermsOfServiceAccepted: true,
-    mustValidateTermsOfService: false,
   };
   await createUserInDB(finalUserData, knex);
 

@@ -396,11 +396,8 @@ describe('Unit | Identity Access Management | Domain | Model | User', function (
         'username',
         'email',
         'emailConfirmedAt',
-        'cgu',
-        'lastTermsOfServiceValidatedAt',
         'lastPixCertifTermsOfServiceValidatedAt',
         'lastDataProtectionPolicySeenAt',
-        'mustValidateTermsOfService',
         'pixCertifTermsOfServiceAccepted',
         'hasSeenAssessmentInstructions',
         'hasSeenNewDashboardInfo',
@@ -449,7 +446,6 @@ describe('Unit | Identity Access Management | Domain | Model | User', function (
       expect(anonymizedUser.username).to.be.null;
       expect(anonymizedUser.hasBeenAnonymised).to.be.true;
       expect(anonymizedUser.hasBeenAnonymisedBy).to.equal(adminId);
-      expect(anonymizedUser.lastTermsOfServiceValidatedAt).to.be.null;
       expect(anonymizedUser.lastPixCertifTermsOfServiceValidatedAt).to.be.null;
       expect(anonymizedUser.lastDataProtectionPolicySeenAt).to.be.null;
       expect(anonymizedUser.createdAt.toISOString()).to.equal('2012-12-01T00:00:00.000Z');
@@ -470,10 +466,8 @@ describe('Unit | Identity Access Management | Domain | Model | User', function (
         firstName: null,
         lastName: null,
         email: null,
-        cgu: false,
         lang: 'fr',
         locale: null,
-        mustValidateTermsOfService: true,
         hasSeenAssessmentInstructions: true,
         isAnonymous: true,
         memberships: null,
@@ -485,7 +479,6 @@ describe('Unit | Identity Access Management | Domain | Model | User', function (
         firstName: 'John',
         lastName: 'Doe',
         email: 'john.doe@example.com',
-        cgu: true,
         locale: 'fr-FR',
       };
 
@@ -496,8 +489,6 @@ describe('Unit | Identity Access Management | Domain | Model | User', function (
       expect(realUser.id).to.be.equal(anonymousUser.id);
       expect(realUser).to.include(userAttributes);
       expect(realUser.isAnonymous).to.be.false;
-      expect(realUser.mustValidateTermsOfService).to.be.false;
-      expect(realUser.lastTermsOfServiceValidatedAt).to.deep.equal(now);
       expect(realUser.lastDataProtectionPolicySeenAt).to.deep.equal(now);
     });
   });

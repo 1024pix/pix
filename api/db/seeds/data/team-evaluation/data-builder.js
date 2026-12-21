@@ -1,7 +1,7 @@
 import { Training } from '../../../../src/devcomp/domain/models/Training.js';
 import { COUNTRY_CANADA_CODE } from '../common/constants.js';
 import * as tooling from '../common/tooling/index.js';
-import { acceptPixOrgaTermsOfService } from '../common/tooling/legal-documents.js';
+import { acceptPixAppTermsOfService, acceptPixOrgaTermsOfService } from '../common/tooling/legal-documents.js';
 import { ADMINISTRATION_TEAM_SOLO_ID, ORGANIZATION_LEARNER_TYPE_STUDENT_ID } from '../team-acquisition/constants.js';
 import createAutonomousCourses from './autonomous-courses/create-autonomous-courses.js';
 import {
@@ -46,14 +46,12 @@ function createScoOrganization(databaseBuilder) {
     firstName: 'Orga Sco',
     lastName: 'Team Eval',
     email: 'eval-sco@example.net',
-    cgu: true,
     lang: 'fr',
-    lastTermsOfServiceValidatedAt: new Date(),
-    mustValidateTermsOfService: false,
     pixCertifTermsOfServiceAccepted: false,
     hasSeenAssessmentInstructions: false,
   });
 
+  acceptPixAppTermsOfService(databaseBuilder, SCO_ORGANIZATION_USER_ID);
   acceptPixOrgaTermsOfService(databaseBuilder, SCO_ORGANIZATION_USER_ID);
 
   databaseBuilder.factory.buildMembership({
