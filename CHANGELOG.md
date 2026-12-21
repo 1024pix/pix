@@ -1,5 +1,44 @@
 # Pix Changelog
 
+# [5.569.0](https://github.com/1024pix/pix/compare/v5.568.1...v5.569.0) (2026-12-21)
+
+### :rocket: Amélioration
+
+- [#19464](https://github.com/1024pix/pix/pull/19464) Bloc définition - Encadrer le terme en pointillés (PIX-25619)
+- [#19484](https://github.com/1024pix/pix/pull/19484) Retirer la colonne « Accessibilité » et remettre la colonne « E-mail de convocation » dans les fichiers ODS et CSV de gestion des candidats (PIX-25658)
+
+### :building_construction: Tech
+
+- [#19458](https://github.com/1024pix/pix/pull/19458) Calculer la certificabilité des prescrits par lots
+- [#19456](https://github.com/1024pix/pix/pull/19456) Générer le `state` et le `nonce` avec `openid_client` (PIX-25597)
+- [#19492](https://github.com/1024pix/pix/pull/19492) Rechercher une seule fois chaque module recommandé dans la liste des participations d'un parcours combiné (PIX-25199).
+- [#19112](https://github.com/1024pix/pix/pull/19112) Réduction du nombre de requêtes de la génération d'usernames
+- [#19487](https://github.com/1024pix/pix/pull/19487) Répare un flaky sur l'ordre des ids dans un test sur la récupération des durationSpan
+
+### :arrow_up: Montée de version
+
+- [#19490](https://github.com/1024pix/pix/pull/19490) Update babel monorepo to v7.29.19 (certif,orga)
+- [#19489](https://github.com/1024pix/pix/pull/19489) Update dependency @babel/eslint-parser to v8.1.7 (audit-logger)
+- [#19496](https://github.com/1024pix/pix/pull/19496) Update dependency @types/papaparse to v5.5.3 (api)
+- [#19497](https://github.com/1024pix/pix/pull/19497) Update dependency ember-auto-import to v2.13.2 (orga,mon-pix,junior,certif,admin)
+- [#19495](https://github.com/1024pix/pix/pull/19495) Update dependency ember-cli to v7.5.0 (orga,mon-pix,junior,certif,admin)
+- [#19502](https://github.com/1024pix/pix/pull/19502) Update dependency ember-cookies to v1.5.1 (orga,mon-pix,certif,admin)
+- [#19503](https://github.com/1024pix/pix/pull/19503) Update dependency ember-simple-auth to v8.5.0 (orga,mon-pix,certif,admin)
+- [#19476](https://github.com/1024pix/pix/pull/19476) Update dependency ember-source to v7.5.0 (orga,mon-pix,junior,certif,admin)
+- [#19494](https://github.com/1024pix/pix/pull/19494) Update dependency eslint to v10.17.0 (audit-logger,api)
+- [#19486](https://github.com/1024pix/pix/pull/19486) Update dependency eslint-plugin-import-x to v4.20.0 (certif,audit-logger)
+- [#19498](https://github.com/1024pix/pix/pull/19498) Update dependency eslint-plugin-import-x to v4.20.1 (certif,audit-logger)
+- [#19505](https://github.com/1024pix/pix/pull/19505) Update dependency eslint-plugin-unicorn to v81 (certif,audit-logger,api)
+- [#19478](https://github.com/1024pix/pix/pull/19478) Update dependency hyparquet-writer to v0.18.9 (api)
+- [#19499](https://github.com/1024pix/pix/pull/19499) Update dependency js-base64 to v3.9.10 (admin)
+- [#19504](https://github.com/1024pix/pix/pull/19504) Update dependency knip to v6.56.0 (api)
+- [#19500](https://github.com/1024pix/pix/pull/19500) Update dependency nodemailer to v10.6.7 (api)
+- [#19506](https://github.com/1024pix/pix/pull/19506) Update dependency pg-boss to v12.42.0 (api)
+- [#19472](https://github.com/1024pix/pix/pull/19472) Update dependency playwright to v1.66.0 (.circleci)
+- [#19493](https://github.com/1024pix/pix/pull/19493) Update dependency postcss to v8.5.35 (orga)
+- [#19507](https://github.com/1024pix/pix/pull/19507) Update dependency prettier to v3.10.3 (root,orga,mon-pix,junior,certif,audit-logger,admin)
+- [#19501](https://github.com/1024pix/pix/pull/19501) Update dependency tsx to v4.23.16 (audit-logger)
+
 ## [5.568.1](https://github.com/1024pix/pix/compare/v5.568.0...v5.568.1) (2026-12-18)
 
 ### :arrow_up: Montée de version
