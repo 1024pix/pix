@@ -1,10 +1,20 @@
+// eslint-disable-next-line n/no-unsupported-features/node-builtins
+import { locks } from 'node:worker_threads';
+
 import { InvalidIdentityProviderError } from '../../../shared/domain/errors.js';
+import { OidcError } from '../../../shared/domain/errors.js';
 import { cryptoService } from '../../../shared/domain/services/crypto-service.js';
+import { child, SCOPES } from '../../../shared/infrastructure/utils/logger.js';
 import { PromiseUtils } from '../../../shared/infrastructure/utils/promise-utils.js';
 import { oidcProviderRepository } from '../../infrastructure/repositories/oidc-provider-repository.js';
 import { FwbOidcAuthenticationService } from './fwb-oidc-authentication-service.js';
 import { OidcAuthenticationService } from './oidc-authentication-service.js';
 import { PoleEmploiOidcAuthenticationService } from './pole-emploi-oidc-authentication-service.js';
+
+const LOCK_REQUEST_TIMEOUT = 5000; // 5s in ms
+const LOADALL_LOCKNAME = 'loadAllOidcProviderServices';
+
+const logger = child('iam:user-service', { event: SCOPES.IAM });
 
 export class OidcAuthenticationServiceRegistry {
   /** @type {OidcAuthenticationService[] | null} */
@@ -80,33 +90,57 @@ export class OidcAuthenticationServiceRegistry {
       return;
     }
 
-    if (oidcProviderServices) {
-      this.#allOidcProviderServices = oidcProviderServices;
-    } else {
-      const oidcProviders = await this.oidcProviderRepository.findAllOidcProviders();
+    try {
+      await locks.request(LOADALL_LOCKNAME, { signal: AbortSignal.timeout(LOCK_REQUEST_TIMEOUT) }, async () => {
+        // The lock has been acquired.
+        // eslint-disable-next-line no-console
+        console.log('lock loadAllOidcProviderServices has been acquired↑↑↑');
 
-      this.#allOidcProviderServices = await PromiseUtils.mapSeries(oidcProviders, async (oidcProvider) => {
-        await oidcProvider.decryptClientSecret(cryptoService);
-        switch (oidcProvider.identityProvider) {
-          case 'FWB':
-            return new FwbOidcAuthenticationService(oidcProvider);
-          case 'POLE_EMPLOI':
-            return new PoleEmploiOidcAuthenticationService(oidcProvider);
-          default:
-            return new OidcAuthenticationService(oidcProvider);
+        // For lock requests queued before #oidcProviderServicesByRequestedApplication was initialized
+        if (this.#oidcProviderServicesByRequestedApplication) {
+          return;
         }
+
+        if (oidcProviderServices) {
+          this.#allOidcProviderServices = oidcProviderServices;
+        } else {
+          const oidcProviders = await this.oidcProviderRepository.findAllOidcProviders();
+
+          this.#allOidcProviderServices = await PromiseUtils.mapSeries(oidcProviders, async (oidcProvider) => {
+            await oidcProvider.decryptClientSecret(cryptoService);
+            switch (oidcProvider.identityProvider) {
+              case 'FWB':
+                return new FwbOidcAuthenticationService(oidcProvider);
+              case 'POLE_EMPLOI':
+                return new PoleEmploiOidcAuthenticationService(oidcProvider);
+              default:
+                return new OidcAuthenticationService(oidcProvider);
+            }
+          });
+        }
+
+        const enabledOidcProviderServices = this.#allOidcProviderServices.filter(
+          (oidcProviderService) => oidcProviderService.isEnabled,
+        );
+
+        this.#oidcProviderServicesByRequestedApplication = Object.groupBy(
+          enabledOidcProviderServices,
+          (oidcProviderService) =>
+            generateGroupByKeyForRequestedApplication(
+              oidcProviderService.application,
+              oidcProviderService.applicationTld,
+            ),
+        );
       });
+    } catch (error) {
+      logger.error(error, 'Error during #loadAllOidcProviderServices');
+
+      throw new OidcError({ message: 'Error during #loadAllOidcProviderServices' });
     }
 
-    const enabledOidcProviderServices = this.#allOidcProviderServices.filter(
-      (oidcProviderService) => oidcProviderService.isEnabled,
-    );
-
-    this.#oidcProviderServicesByRequestedApplication = Object.groupBy(
-      enabledOidcProviderServices,
-      (oidcProviderService) =>
-        generateGroupByKeyForRequestedApplication(oidcProviderService.application, oidcProviderService.applicationTld),
-    );
+    // The lock has been released here.
+    // eslint-disable-next-line no-console
+    console.log('lock loadAllOidcProviderServices has been released↓↓↓');
   }
 }
 
