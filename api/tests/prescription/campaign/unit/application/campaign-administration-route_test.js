@@ -42,6 +42,21 @@ describe('Unit | Application | Router | campaign-administration-router', functio
       // then
       expect(response.statusCode).to.equal(400);
     });
+
+    it('should return 400 when payload has no data', async function () {
+      // given
+      sinon.stub(campaignAdministrationController, 'update').returns('ok');
+      const httpTestServer = new HttpTestServer();
+      await httpTestServer.register(moduleUnderTest);
+
+      // when
+      const response = await httpTestServer.request('PATCH', '/api/campaigns/1234', {});
+
+      // then
+      expect(response.statusCode).to.equal(400);
+      expect(campaignAdministrationController.update).to.not.have.been.called;
+    });
+
     it('should call checkCampaignBelongsToCombinedCourse pre-handler', async function () {
       // given
       sinon
@@ -189,6 +204,20 @@ describe('Unit | Application | Router | campaign-administration-router', functio
 
       // then
       expect(response.statusCode).to.equal(400);
+    });
+
+    it('should return 400 when payload has no data', async function () {
+      // given
+      sinon.stub(campaignAdministrationController, 'updateCampaignDetails').returns('ok');
+      const httpTestServer = new HttpTestServer();
+      await httpTestServer.register(moduleUnderTest);
+
+      // when
+      const response = await httpTestServer.request('PATCH', '/api/admin/campaigns/1', {});
+
+      // then
+      expect(response.statusCode).to.equal(400);
+      expect(campaignAdministrationController.updateCampaignDetails).to.not.have.been.called;
     });
 
     it('should return 400 when name is null', async function () {

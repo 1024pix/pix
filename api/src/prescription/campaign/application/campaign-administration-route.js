@@ -51,15 +51,15 @@ const register = async function (server) {
             campaignId: identifiersType.campaignId,
           }),
           payload: Joi.object({
-            data: {
+            data: Joi.object({
               type: 'campaigns',
-              attributes: {
+              attributes: Joi.object({
                 'owner-id': identifiersType.ownerId,
                 name: Joi.string().required(),
                 title: Joi.string().allow(null).required(),
                 'custom-landing-page-text': Joi.string().allow(null).required(),
-              },
-            },
+              }).required(),
+            }).required(),
           }),
           options: {
             allowUnknown: true,
@@ -186,9 +186,9 @@ const register = async function (server) {
             campaignId: identifiersType.campaignId,
           }),
           payload: Joi.object({
-            data: {
+            data: Joi.object({
               type: 'campaigns',
-              attributes: {
+              attributes: Joi.object({
                 name: Joi.string().empty(Joi.string().regex(/^\s*$/)).required(),
                 title: Joi.string().allow(null).required(),
                 'custom-landing-page-text': Joi.string().allow(null).required(),
@@ -196,8 +196,8 @@ const register = async function (server) {
                 'custom-result-page-button-text': Joi.string().allow(null).required(),
                 'custom-result-page-button-url': Joi.string().allow(null).required(),
                 'multiple-sendings': Joi.boolean().required(),
-              },
-            },
+              }).required(),
+            }).required(),
           }),
           options: {
             allowUnknown: true,
