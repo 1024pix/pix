@@ -8,6 +8,7 @@ import {
   CannotEnrollCandidateIndividuallyError,
   CannotEnrollScoCandidateError,
   CertificationCandidateForbiddenDeletionError,
+  ForbidenUpdateCandidateError,
   InvalidCertificationCandidate,
   SessionExpiredError,
   SessionStartedDeletionError,
@@ -18,6 +19,10 @@ import {
 const enrolmentDomainErrorMappingConfiguration = [
   {
     name: CertificationCandidateForbiddenDeletionError.name,
+    httpErrorFn: (error) => new ForbiddenError(error.message, error.code),
+  },
+  {
+    name: ForbidenUpdateCandidateError.name,
     httpErrorFn: (error) => new ForbiddenError(error.message, error.code),
   },
   { name: SessionStartedDeletionError.name, httpErrorFn: (error) => new ConflictError(error.message) },

@@ -20,6 +20,8 @@ module('Unit | Serializer | certification-candidate', function (hooks) {
       birthPostalCode: 76260,
       sex: 'F',
       hasStartedTest: true,
+      canBeUpdated: true,
+      canBeDeleted: true,
     });
     const snapshot = record._createSnapshot();
 
@@ -38,5 +40,7 @@ module('Unit | Serializer | certification-candidate', function (hooks) {
     assert.strictEqual(json.data.attributes.sex, 'F');
     assert.false(json.data.attributes['accessibility-adjustment-needed']);
     assert.false('has-started-test' in json.data.attributes);
+    assert.false('can-be-updated' in json.data.attributes);
+    assert.false('can-be-deleted' in json.data.attributes);
   });
 });

@@ -69,5 +69,51 @@ describe('Acceptance | Controller | session-controller-delete-certification-cand
         expect(response.statusCode).to.equal(204);
       });
     });
+
+    context('when the candidate is not linked and the session has started', function () {
+      beforeEach(function () {
+        const otherUserId = databaseBuilder.factory.buildUser().id;
+        databaseBuilder.factory.buildCertificationCourse({ sessionId, userId: otherUserId, createdAt: new Date() });
+        certificationCandidateId = domainBuilder.certification.enrolment
+          .candidateBuilder()
+          .withParameters({ sessionId })
+          .insertToDB({ databaseBuilder }).id;
+        options.url = `/api/sessions/${sessionId}/certification-candidates/${certificationCandidateId}`;
+        return databaseBuilder.commit();
+      });
+
+      it('should return 204 status code', async function () {
+        // when
+        const response = await server.inject(options);
+
+        // then
+        expect(response.statusCode).to.equal(204);
+      });
+    });
+
+    context('when the candidate is not linked and the session is finalized', function () {
+      beforeEach(function () {
+        const certificationCenterId = databaseBuilder.factory.buildCertificationCenter().id;
+        databaseBuilder.factory.buildCertificationCenterMembership({ userId, certificationCenterId });
+        const finalizedSessionId = databaseBuilder.factory.buildSession({
+          certificationCenterId,
+          finalizedAt: new Date(),
+        }).id;
+        certificationCandidateId = domainBuilder.certification.enrolment
+          .candidateBuilder()
+          .withParameters({ sessionId: finalizedSessionId })
+          .insertToDB({ databaseBuilder }).id;
+        options.url = `/api/sessions/${finalizedSessionId}/certification-candidates/${certificationCandidateId}`;
+        return databaseBuilder.commit();
+      });
+
+      it('should return a 403 forbidden error', async function () {
+        // when
+        const response = await server.inject(options);
+
+        // then
+        expect(response.statusCode).to.equal(403);
+      });
+    });
   });
 });

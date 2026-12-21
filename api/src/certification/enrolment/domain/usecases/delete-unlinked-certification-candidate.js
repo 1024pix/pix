@@ -1,27 +1,40 @@
 /**
  * @typedef {import('./index.js').CandidateRepository} CandidateRepository
+ * @typedef {import('./index.js').SessionAuthorizationAdapter} SessionAuthorizationAdapter
  */
 
-import { withTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { NotFoundError } from '../../../../shared/domain/errors.js';
 import { CertificationCandidateForbiddenDeletionError } from '../errors.js';
 
 /**
  * @param {object} params
  * @param {CandidateRepository} params.candidateRepository
+ * @param {SessionAuthorizationAdapter} params.sessionAuthorizationAdapter
  */
-const deleteUnlinkedCertificationCandidate = withTransaction(async ({ candidateId, candidateRepository }) => {
+export async function deleteUnlinkedCertificationCandidate({
+  candidateId,
+  candidateRepository,
+  sessionAuthorizationAdapter,
+}) {
   const candidate = await candidateRepository.get({ certificationCandidateId: candidateId });
 
   if (!candidate) {
     throw new NotFoundError();
   }
 
-  if (!candidate.isReconciled()) {
-    return candidateRepository.remove({ id: candidateId });
+  if (candidate.isReconciled()) {
+    throw new CertificationCandidateForbiddenDeletionError();
   }
 
-  throw new CertificationCandidateForbiddenDeletionError();
-});
+  const sessionAuthorization = await sessionAuthorizationAdapter.find({ sessionId: candidate.sessionId });
 
-export { deleteUnlinkedCertificationCandidate };
+  if (!sessionAuthorization) {
+    throw new NotFoundError("La session n'existe pas ou son accès est restreint");
+  }
+
+  if (!sessionAuthorization.canDeleteEnrolledCandidate) {
+    throw new CertificationCandidateForbiddenDeletionError("Il n'est plus possible de supprimer le candidat");
+  }
+
+  return candidateRepository.remove({ id: candidateId });
+}

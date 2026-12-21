@@ -148,6 +148,8 @@ describe('Certification | Enrolment | Acceptance | Application | Routes | enrolm
                 'has-seen-certification-instructions': false,
                 'accessibility-adjustment-needed': false,
                 'has-started-test': false,
+                'can-be-updated': true,
+                'can-be-deleted': true,
               },
             },
           ],

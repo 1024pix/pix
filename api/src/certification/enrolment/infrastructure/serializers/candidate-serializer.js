@@ -70,6 +70,8 @@ function serialize(candidates) {
       'hasSeenCertificationInstructions',
       'accessibilityAdjustmentNeeded',
       'hasStartedTest',
+      'canBeUpdated',
+      'canBeDeleted',
     ],
   }).serialize(candidates);
 }

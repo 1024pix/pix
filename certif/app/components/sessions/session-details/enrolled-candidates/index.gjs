@@ -106,6 +106,13 @@ export default class EnrolledCandidates extends Component {
     return this.intl.t(`${TRANSLATE_PREFIX}.list.subscriptions.${candidate.subscription}`);
   };
 
+  disabledActionTooltip = (action, candidate) => {
+    if (candidate.isLinked) {
+      return this.intl.t(`${TRANSLATE_PREFIX}.list.actions.${action}.tooltip`);
+    }
+    return this.intl.t(`${TRANSLATE_PREFIX}.list.actions.${action}.session-expired-tooltip`);
+  };
+
   @action
   isAccessibilityAdjustmentEnabled(hasCoreScopeSubscription) {
     if (hasCoreScopeSubscription) return true;
@@ -235,22 +242,7 @@ export default class EnrolledCandidates extends Component {
                   />
                 {{/unless}}
                 {{#if (this.isAccessibilityAdjustmentEnabled candidate.hasCoreScopeSubscription)}}
-                  {{#if candidate.isLinked}}
-                    <PixTooltip @position='left' @isInline={{true}} @id='tooltip-edit-student-button'>
-                      <:triggerElement>
-                        <PixIconButton
-                          @iconName='edit'
-                          @plainIcon={{true}}
-                          @ariaLabel='{{t
-                            "pages.sessions.detail.candidates.list.actions.edit.extra-information"
-                          }} {{candidate.firstName}} {{candidate.lastName}}'
-                          disabled
-                          aria-describedby='tooltip-edit-student-button'
-                        />
-                      </:triggerElement>
-                      <:tooltip>{{t 'pages.sessions.detail.candidates.list.actions.edit.tooltip'}}</:tooltip>
-                    </PixTooltip>
-                  {{else}}
+                  {{#if candidate.canBeUpdated}}
                     {{#if this.featureToggles.featureToggles.isCandidateEditionEnabled}}
                       <PixIconButton
                         @iconName='edit'
@@ -270,9 +262,33 @@ export default class EnrolledCandidates extends Component {
                         }} {{candidate.firstName}} {{candidate.lastName}}'
                       />
                     {{/if}}
+                  {{else}}
+                    <PixTooltip @position='left' @isInline={{true}} @id='tooltip-edit-student-button'>
+                      <:triggerElement>
+                        <PixIconButton
+                          @iconName='edit'
+                          @plainIcon={{true}}
+                          @ariaLabel='{{t
+                            "pages.sessions.detail.candidates.list.actions.edit.extra-information"
+                          }} {{candidate.firstName}} {{candidate.lastName}}'
+                          disabled
+                          aria-describedby='tooltip-edit-student-button'
+                        />
+                      </:triggerElement>
+                      <:tooltip>{{this.disabledActionTooltip 'edit' candidate}}</:tooltip>
+                    </PixTooltip>
                   {{/if}}
                 {{/if}}
-                {{#if candidate.isLinked}}
+                {{#if candidate.canBeDeleted}}
+                  <PixIconButton
+                    @iconName='delete'
+                    @plainIcon={{true}}
+                    {{on 'click' (fn this.toggleDeletionModal candidate)}}
+                    @ariaLabel='{{t
+                      "pages.sessions.detail.candidates.list.actions.delete.extra-information"
+                    }} {{candidate.firstName}} {{candidate.lastName}}'
+                  />
+                {{else}}
                   <PixTooltip @position='left' @isInline={{true}} @id='tooltip-delete-student-button'>
                     <:triggerElement>
                       <PixIconButton
@@ -285,17 +301,8 @@ export default class EnrolledCandidates extends Component {
                         aria-describedby='tooltip-delete-student-button'
                       />
                     </:triggerElement>
-                    <:tooltip>{{t 'pages.sessions.detail.candidates.list.actions.delete.tooltip'}}</:tooltip>
+                    <:tooltip>{{this.disabledActionTooltip 'delete' candidate}}</:tooltip>
                   </PixTooltip>
-                {{else}}
-                  <PixIconButton
-                    @iconName='delete'
-                    @plainIcon={{true}}
-                    {{on 'click' (fn this.toggleDeletionModal candidate)}}
-                    @ariaLabel='{{t
-                      "pages.sessions.detail.candidates.list.actions.delete.extra-information"
-                    }} {{candidate.firstName}} {{candidate.lastName}}'
-                  />
                 {{/if}}
               </div>
             </:cell>

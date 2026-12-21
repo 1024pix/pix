@@ -33,6 +33,18 @@ export class SessionAuthorization {
     return !this.certificationCenterArchived && this.sessionStatus.isAtMostStarted();
   }
 
+  get canDeleteEnrolledCandidate() {
+    return !this.certificationCenterArchived && this.sessionStatus.isAtMostStarted();
+  }
+
+  canUpdateCandidate(candidate) {
+    return this.canUpdateEnrolledCandidate && !candidate.isReconciled();
+  }
+
+  canDeleteCandidate(candidate) {
+    return this.canDeleteEnrolledCandidate && !candidate.isReconciled();
+  }
+
   get canJoinSession() {
     return !this.certificationCenterArchived && this.sessionStatus.isAtMostStarted();
   }

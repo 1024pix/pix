@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 
 import { Candidate } from '../../../../../../src/certification/enrolment/domain/models/Candidate.js';
+import { EnrolledCandidate } from '../../../../../../src/certification/enrolment/domain/read-models/EnrolledCandidate.ts';
 import { candidateSerializer } from '../../../../../../src/certification/enrolment/infrastructure/serializers/candidate-serializer.js';
 import { BILLING_MODES, SUBSCRIPTION_TYPES } from '../../../../../../src/certification/shared/domain/constants.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
@@ -234,6 +235,28 @@ describe('Certification | Enrolment | Unit | Serializer | candidate', function (
 
       // then
       expect(jsonApi).to.deep.equal(expectedJsonApiData);
+    });
+  });
+
+  describe('#serialize() with an EnrolledCandidate', function () {
+    it('should add what can be done on the candidate', function () {
+      // given
+      const candidate = new EnrolledCandidate({
+        id: 123,
+        firstName: 'Michel',
+        lastName: 'Jacques',
+        canBeUpdated: true,
+        canBeDeleted: false,
+      });
+
+      // when
+      const jsonApi = candidateSerializer.serialize(candidate);
+
+      // then
+      expect(jsonApi.data.attributes).to.deep.include({
+        'can-be-updated': true,
+        'can-be-deleted': false,
+      });
     });
   });
 
