@@ -151,7 +151,6 @@ describe('Integration | LTI | Domain | Usecases | startLtiCampaign', function ()
     const ltiCampaignParticipation = new LtiCampaignParticipation({
       clientId: registration.clientId,
       platformUserSub,
-      campaignId,
       campaignParticipationId,
       assignmentAndGradeService: {
         scope: [
@@ -170,7 +169,7 @@ describe('Integration | LTI | Domain | Usecases | startLtiCampaign', function ()
     });
 
     // when
-    await usecases.startLtiCampaign({ ltiCampaignParticipation });
+    await usecases.startLtiCampaign({ ltiCampaignParticipation, campaignId });
 
     // then
     expect(await findLtiCampaignParticipations()).to.deep.equal([
@@ -205,7 +204,6 @@ describe('Integration | LTI | Domain | Usecases | startLtiCampaign', function ()
       const ltiCampaignParticipation = new LtiCampaignParticipation({
         clientId: 'unknownClientId',
         platformUserSub,
-        campaignId,
         campaignParticipationId,
         assignmentAndGradeService: {
           scope: [
@@ -224,7 +222,7 @@ describe('Integration | LTI | Domain | Usecases | startLtiCampaign', function ()
       });
 
       // when
-      const error = await catchErr(usecases.startLtiCampaign)({ ltiCampaignParticipation });
+      const error = await catchErr(usecases.startLtiCampaign)({ ltiCampaignParticipation, campaignId });
 
       // then
       expect(error).to.be.instanceOf(InvalidLtiPlatformRegistrationError);
@@ -238,7 +236,6 @@ describe('Integration | LTI | Domain | Usecases | startLtiCampaign', function ()
       const ltiCampaignParticipation = new LtiCampaignParticipation({
         clientId: registration.clientId,
         platformUserSub,
-        campaignId: campaignId + 1,
         campaignParticipationId,
         assignmentAndGradeService: {
           scope: [
@@ -257,7 +254,7 @@ describe('Integration | LTI | Domain | Usecases | startLtiCampaign', function ()
       });
 
       // when
-      const error = await catchErr(usecases.startLtiCampaign)({ ltiCampaignParticipation });
+      const error = await catchErr(usecases.startLtiCampaign)({ ltiCampaignParticipation, campaignId: campaignId + 1 });
 
       // then
       expect(error).to.be.instanceOf(LtiCampaignNotFoundError);
@@ -274,7 +271,6 @@ describe('Integration | LTI | Domain | Usecases | startLtiCampaign', function ()
       const ltiCampaignParticipation = new LtiCampaignParticipation({
         clientId: registration.clientId,
         platformUserSub,
-        campaignId,
         campaignParticipationId,
         assignmentAndGradeService: {
           scope: [
@@ -293,7 +289,7 @@ describe('Integration | LTI | Domain | Usecases | startLtiCampaign', function ()
       });
 
       // when
-      const error = await catchErr(usecases.startLtiCampaign)({ ltiCampaignParticipation });
+      const error = await catchErr(usecases.startLtiCampaign)({ ltiCampaignParticipation, campaignId });
 
       // then
       expect(error).to.be.instanceOf(LtiLineItemsInitializationError);
@@ -310,7 +306,6 @@ describe('Integration | LTI | Domain | Usecases | startLtiCampaign', function ()
       const ltiCampaignParticipation = new LtiCampaignParticipation({
         clientId: registration.clientId,
         platformUserSub,
-        campaignId,
         campaignParticipationId,
         assignmentAndGradeService: {
           scope: [
@@ -329,7 +324,7 @@ describe('Integration | LTI | Domain | Usecases | startLtiCampaign', function ()
       });
 
       // when
-      const error = await catchErr(usecases.startLtiCampaign)({ ltiCampaignParticipation });
+      const error = await catchErr(usecases.startLtiCampaign)({ ltiCampaignParticipation, campaignId });
 
       // then
       expect(error).to.be.instanceOf(LtiLineItemsInitializationError);
