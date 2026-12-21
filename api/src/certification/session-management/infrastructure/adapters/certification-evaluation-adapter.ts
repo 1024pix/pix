@@ -10,7 +10,7 @@ export async function endAssessmentByInvigilator({
   certificationCourseId: number;
   dependencies?: { certificationEvaluationApi: Pick<CertificationEvaluationApi, 'endAssessmentByInvigilator'> };
 }): Promise<void> {
-  return dependencies.certificationEvaluationApi.endAssessmentByInvigilator({ certificationCourseId });
+  await dependencies.certificationEvaluationApi.endAssessmentByInvigilator({ certificationCourseId });
 }
 
 export async function rescoreV3Certification({
@@ -20,7 +20,7 @@ export async function rescoreV3Certification({
   event: RescoringEvent;
   dependencies?: { certificationEvaluationApi: Pick<CertificationEvaluationApi, 'rescoreV3Certification'> };
 }): Promise<void> {
-  return dependencies.certificationEvaluationApi.rescoreV3Certification({ event });
+  await dependencies.certificationEvaluationApi.rescoreV3Certification({ event });
 }
 
 export async function rescoreV2Certification({
@@ -30,5 +30,5 @@ export async function rescoreV2Certification({
   event: RescoringEvent;
   dependencies?: { certificationEvaluationApi: Pick<CertificationEvaluationApi, 'rescoreV2Certification'> };
 }): Promise<void> {
-  return dependencies.certificationEvaluationApi.rescoreV2Certification({ event });
+  await dependencies.certificationEvaluationApi.rescoreV2Certification({ event });
 }

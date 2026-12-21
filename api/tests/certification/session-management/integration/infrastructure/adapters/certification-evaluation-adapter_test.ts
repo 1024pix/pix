@@ -1,16 +1,13 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 
-import * as certificationEvaluationRepository from '../../../../../../src/certification/session-management/infrastructure/adapters/certification-evaluation-repository.ts';
+import * as certificationEvaluationAdapter from '../../../../../../src/certification/session-management/infrastructure/adapters/certification-evaluation-adapter.ts';
 import { CERTIFICATION_ASSESSMENT_STATES } from '../../../../../../src/certification/shared/domain/constants.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import CertificationCancelled from '../../../../../../src/shared/domain/events/deprecated/CertificationCancelled.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
-const knexConn = knex as Knex;
-
-describe('Certification | Session Management | Integration | Infrastructure | Adapters | certification-evaluation-repository', function () {
+describe('Certification | Session Management | Integration | Infrastructure | Adapters | certification-evaluation-adapter', function () {
   describe('#endAssessmentByInvigilator', function () {
     it('should end the started assessment of the certification course', async function () {
       // given
@@ -27,12 +24,12 @@ describe('Certification | Session Management | Integration | Infrastructure | Ad
       await databaseBuilder.commit();
 
       // when
-      await certificationEvaluationRepository.endAssessmentByInvigilator({
+      await certificationEvaluationAdapter.endAssessmentByInvigilator({
         certificationCourseId: certificationCourse.id,
       });
 
       // then
-      const assessmentRow = await knexConn('assessments')
+      const assessmentRow = await knex('assessments')
         .select('state')
         .where({ id: assessment.id })
         .first<{ state: string }>();
@@ -47,7 +44,7 @@ describe('Certification | Session Management | Integration | Infrastructure | Ad
       const certificationCancelledEvent = new CertificationCancelled({ certificationCourseId, juryId: 555 });
 
       // when
-      const error = await catchErr(certificationEvaluationRepository.rescoreV2Certification)({
+      const error = await catchErr(certificationEvaluationAdapter.rescoreV2Certification)({
         event: certificationCancelledEvent,
       });
 
@@ -65,7 +62,7 @@ describe('Certification | Session Management | Integration | Infrastructure | Ad
       const certificationCancelledEvent = new CertificationCancelled({ certificationCourseId: 444, juryId: 555 });
 
       // when
-      const error = await catchErr(certificationEvaluationRepository.rescoreV3Certification)({
+      const error = await catchErr(certificationEvaluationAdapter.rescoreV3Certification)({
         event: certificationCancelledEvent,
       });
 

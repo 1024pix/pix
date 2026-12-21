@@ -17,27 +17,26 @@ const certificationDomainBuilder = domainBuilder.certification as {
 const STATES = certificationDomainBuilder.evaluation.buildAssessmentSheet.STATES;
 
 describe('Certification | Evaluation | Unit | Domain | UseCases | end-assessment-by-invigilator', function () {
-  it('should end the assessment and save it when it is started', async function () {
+  it('should end the assessment and save its state when it is started', async function () {
     // given
-    const now = new Date('2026-12-12T10:00:00Z');
-    sinon.useFakeTimers({ now, toFake: ['Date'] });
     const assessmentSheet = certificationDomainBuilder.evaluation.buildAssessmentSheet({
       certificationCourseId: 123,
       state: STATES.STARTED,
-      assessmentUpdatedAt: new Date('2021-10-29'),
     });
-    const assessmentSheetRepository = { findByCertificationCourseId: sinon.stub(), update: sinon.stub().resolves() };
+    const assessmentSheetRepository = {
+      findByCertificationCourseId: sinon.stub(),
+      updateStateIfStarted: sinon.stub().resolves(),
+    };
     assessmentSheetRepository.findByCertificationCourseId.withArgs(123).resolves(assessmentSheet);
 
     // when
     await endAssessmentByInvigilator({ certificationCourseId: 123, assessmentSheetRepository });
 
     // then
-    expect(assessmentSheetRepository.update).to.have.been.calledOnceWithExactly(
+    expect(assessmentSheetRepository.updateStateIfStarted).to.have.been.calledOnceWithExactly(
       certificationDomainBuilder.evaluation.buildAssessmentSheet({
-        certificationCourseId: 123,
+        ...assessmentSheet,
         state: STATES.ENDED_BY_INVIGILATOR,
-        assessmentUpdatedAt: now,
       }),
     );
   });
@@ -48,19 +47,19 @@ describe('Certification | Evaluation | Unit | Domain | UseCases | end-assessment
       certificationCourseId: 123,
       state: STATES.COMPLETED,
     });
-    const assessmentSheetRepository = { findByCertificationCourseId: sinon.stub(), update: sinon.stub() };
+    const assessmentSheetRepository = { findByCertificationCourseId: sinon.stub(), updateStateIfStarted: sinon.stub() };
     assessmentSheetRepository.findByCertificationCourseId.withArgs(123).resolves(assessmentSheet);
 
     // when
     await endAssessmentByInvigilator({ certificationCourseId: 123, assessmentSheetRepository });
 
     // then
-    expect(assessmentSheetRepository.update).to.have.callCount(0);
+    expect(assessmentSheetRepository.updateStateIfStarted).to.have.callCount(0);
   });
 
   it('should throw a NotFoundError when the assessment does not exist', async function () {
     // given
-    const assessmentSheetRepository = { findByCertificationCourseId: sinon.stub(), update: sinon.stub() };
+    const assessmentSheetRepository = { findByCertificationCourseId: sinon.stub(), updateStateIfStarted: sinon.stub() };
     assessmentSheetRepository.findByCertificationCourseId.withArgs(123).resolves(null);
 
     // when
@@ -68,6 +67,6 @@ describe('Certification | Evaluation | Unit | Domain | UseCases | end-assessment
 
     // then
     expect(error).to.be.instanceOf(NotFoundError);
-    expect(assessmentSheetRepository.update).to.have.callCount(0);
+    expect(assessmentSheetRepository.updateStateIfStarted).to.have.callCount(0);
   });
 });

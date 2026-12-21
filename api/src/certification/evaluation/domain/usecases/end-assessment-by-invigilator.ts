@@ -3,7 +3,7 @@ import type { AssessmentSheet } from '../models/AssessmentSheet.js';
 
 type AssessmentSheetRepository = {
   findByCertificationCourseId: (certificationCourseId: number) => Promise<AssessmentSheet | null>;
-  update: (assessmentSheet: AssessmentSheet) => Promise<void>;
+  updateStateIfStarted: (assessmentSheet: AssessmentSheet) => Promise<void>;
 };
 
 export async function endAssessmentByInvigilator({
@@ -20,5 +20,5 @@ export async function endAssessmentByInvigilator({
   if (!assessmentSheet.isStarted) return;
 
   assessmentSheet.endByInvigilator();
-  await assessmentSheetRepository.update(assessmentSheet);
+  await assessmentSheetRepository.updateStateIfStarted(assessmentSheet);
 }

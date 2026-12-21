@@ -1,12 +1,5 @@
 /**
- * @typedef {import ('../../domain/events/ChallengeDeneutralized.js').ChallengeDeneutralized} ChallengeDeneutralized
- * @typedef {import ('../../domain/events/ChallengeNeutralized.js').ChallengeNeutralized} ChallengeNeutralized
- * @typedef {import ('../../domain/events/CertificationJuryDone.js').CertificationJuryDone} CertificationJuryDone
- * @typedef {import ('../../domain/events/CertificationCourseRejected.js').CertificationCourseRejected} CertificationCourseRejected
- * @typedef {import ('../../domain/events/CertificationCourseUnrejected.js').CertificationCourseUnrejected} CertificationCourseUnrejected
- * @typedef {import ('../../domain/events/CertificationCancelled.js').CertificationCancelled} CertificationCancelled
- * @typedef {import ('../../domain/events/CertificationRescored.js').CertificationRescored} CertificationRescored
- * @typedef {import ('../../domain/events/CertificationUncancelled.js').CertificationUncancelled} CertificationUncancelled
+ * @typedef {{ certificationCourseId: number, juryId?: number }} RescoringEvent
  * @typedef {import ('../../../../shared/domain/errors.js').AssessmentEndedError} AssessmentEndedError
  * @typedef {import ('../../../../shared/domain/errors.js').AssessmentLackOfChallengesError} AssessmentLackOfChallengesError
  * @typedef {import ('../../../../shared/domain/models/Challenge.js').Challenge} Challenge
@@ -28,7 +21,7 @@ const GET_NEXT_LOCK_DELAY = config.timeouts.server ? Math.max(config.timeouts.se
  * @name rescoreV3Certification
  *
  * @param {object} params
- * @param {CertificationJuryDone|CertificationCourseRejected|CertificationCourseUnrejected|CertificationCancelled|CertificationRescored|CertificationUncancelled} params.event
+ * @param {RescoringEvent} params.event
  *
  * @returns {Promise<void>}
  */
@@ -40,7 +33,7 @@ export async function rescoreV3Certification({ event }) {
  * @name rescoreV2Certification
  *
  * @param {object} params
- * @param {ChallengeNeutralized|ChallengeDeneutralized|CertificationJuryDone|CertificationCourseRejected|CertificationCourseUnrejected|CertificationCancelled|CertificationRescored|CertificationUncancelled} params.event
+ * @param {RescoringEvent} params.event
  *
  * @returns {Promise<void>}
  */
@@ -111,7 +104,8 @@ export async function evaluateAndSaveAnswer({ answer, userId, certificationCours
  * @returns {Promise<void>}
  */
 export async function endAssessmentByInvigilator({ certificationCourseId }) {
-  return usecases.endAssessmentByInvigilator({ certificationCourseId });
+  addCorrelationInfo('certificationId', certificationCourseId);
+  await usecases.endAssessmentByInvigilator({ certificationCourseId });
 }
 
 /**

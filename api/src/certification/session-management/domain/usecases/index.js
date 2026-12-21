@@ -12,7 +12,7 @@ import * as versionApi from '../../../configuration/application/api/version-api.
 import * as certificationCpfCityRepository from '../../../enrolment/infrastructure/repositories/certification-cpf-city-repository.js';
 import * as certificationCpfCountryRepository from '../../../enrolment/infrastructure/repositories/certification-cpf-country-repository.js';
 import { createLiveAlert } from '../../../evaluation/domain/usecases/create-live-alert.js';
-import * as certificationEvaluationRepository from '../../../session-management/infrastructure/adapters/certification-evaluation-repository.ts';
+import * as certificationEvaluationRepository from '../../../session-management/infrastructure/adapters/certification-evaluation-adapter.ts';
 import * as certificationCpfService from '../../../shared/domain/services/certification-cpf-service.js';
 import * as sessionCodeService from '../../../shared/domain/services/session-code-service.ts';
 import * as certificationAssessmentRepository from '../../../shared/infrastructure/repositories/certification-assessment-repository.js';

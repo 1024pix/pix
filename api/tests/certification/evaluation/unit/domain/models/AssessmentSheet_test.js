@@ -456,37 +456,15 @@ describe('Certification | Evaluation | Unit | Domain | Models | AssessmentSheet'
   });
 
   context('#endByInvigilator', function () {
-    let assessmentSheetBaseData;
-    const now = new Date();
-
-    beforeEach(function () {
-      assessmentSheetBaseData = {
-        certificationCourseId: 123,
-        assessmentId: 456,
-        answers: [domainBuilder.buildAnswer()],
-      };
-      sinon.useFakeTimers({ now, toFake: ['Date'] });
-    });
-
-    it(`should set state to ${STATES.ENDED_BY_INVIGILATOR} and update assessmentUpdatedAt when assessment sheet is in state ${STATES.STARTED}`, function () {
+    it(`should set state to ${STATES.ENDED_BY_INVIGILATOR} when assessment sheet is in state ${STATES.STARTED}`, function () {
       // given
-      const assessmentSheet = domainBuilder.certification.evaluation.buildAssessmentSheet({
-        ...assessmentSheetBaseData,
-        state: STATES.STARTED,
-        assessmentUpdatedAt: new Date('2021-10-29'),
-      });
+      const assessmentSheet = domainBuilder.certification.evaluation.buildAssessmentSheet({ state: STATES.STARTED });
 
       // when
       assessmentSheet.endByInvigilator();
 
       // then
-      expect(assessmentSheet).to.deepEqualInstance(
-        domainBuilder.certification.evaluation.buildAssessmentSheet({
-          ...assessmentSheetBaseData,
-          state: STATES.ENDED_BY_INVIGILATOR,
-          assessmentUpdatedAt: now,
-        }),
-      );
+      expect(assessmentSheet.state).to.equal(STATES.ENDED_BY_INVIGILATOR);
     });
 
     Object.values(STATES)
@@ -494,23 +472,13 @@ describe('Certification | Evaluation | Unit | Domain | Models | AssessmentSheet'
       .forEach((state) => {
         it(`should do nothing when state is ${state}`, function () {
           // given
-          const assessmentSheet = domainBuilder.certification.evaluation.buildAssessmentSheet({
-            ...assessmentSheetBaseData,
-            state,
-            assessmentUpdatedAt: new Date('2021-10-29'),
-          });
+          const assessmentSheet = domainBuilder.certification.evaluation.buildAssessmentSheet({ state });
 
           // when
           assessmentSheet.endByInvigilator();
 
           // then
-          expect(assessmentSheet).to.deepEqualInstance(
-            domainBuilder.certification.evaluation.buildAssessmentSheet({
-              ...assessmentSheetBaseData,
-              state,
-              assessmentUpdatedAt: new Date('2021-10-29'),
-            }),
-          );
+          expect(assessmentSheet.state).to.equal(state);
         });
       });
   });

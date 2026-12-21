@@ -143,9 +143,8 @@ export class AssessmentSheet {
   }
 
   endByInvigilator() {
-    if (this.state === STATES.STARTED) {
+    if (this.isStarted) {
       this.state = STATES.ENDED_BY_INVIGILATOR;
-      this.assessmentUpdatedAt = new Date();
     }
   }
 
