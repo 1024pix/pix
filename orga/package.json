@@ -130,7 +130,7 @@
     "stylelint": "18.2.0",
     "typescript": "6.0.3",
     "typescript-eslint": "8.75.0",
-    "vite": "8.4.2",
+    "vite": "8.4.3",
     "xss": "1.0.17"
   },
   "overrides": {
