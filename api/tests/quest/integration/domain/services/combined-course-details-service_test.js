@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import sinon from 'sinon';
 
 import { CombinedCourseStatuses } from '../../../../../src/prescription/shared/domain/constants.ts';
 import { CampaignParticipationStatuses } from '../../../../../src/prescription/shared/domain/constants.ts';
@@ -18,7 +17,6 @@ import { CombinedCourse } from '../../../../../src/quest/domain/models/combined-
 import combinedCourseDetailsService from '../../../../../src/quest/domain/services/combined-course-details-service.js';
 import { repositories } from '../../../../../src/quest/infrastructure/repositories/index.js';
 import { NotFoundError } from '../../../../../src/shared/domain/errors.js';
-import { cryptoService } from '../../../../../src/shared/domain/services/crypto-service.js';
 import { injectDependencies } from '../../../../../src/shared/infrastructure/utils/dependency-injection.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
 import { catchErr } from '../../../../tooling/test-utils/error.ts';
@@ -42,9 +40,6 @@ describe('Integration | Quest | Domain | Services | CombinedCourseDetailsService
   let code;
   beforeEach(function () {
     code = 'SOMETHING';
-
-    sinon.stub(cryptoService, 'encrypt');
-    cryptoService.encrypt.resolves('encryptedUrl');
   });
 
   it('should throw an error if CombinedCourse does not exist', async function () {
@@ -155,7 +150,6 @@ describe('Integration | Quest | Domain | Services | CombinedCourseDetailsService
           reference: campaign.code,
           title: campaign.title,
           masteryRate: null,
-          redirection: undefined,
           participationStatus: undefined,
           isCompleted: false,
           isLocked: false,
@@ -169,7 +163,7 @@ describe('Integration | Quest | Domain | Services | CombinedCourseDetailsService
           id: moduleId1,
           reference: 'bac-a-sable',
           title: 'Bac à sable',
-          redirection: 'encryptedUrl',
+          redirection: '/parcours/SOMETHING/checkpoint',
           participationStatus: undefined,
           isCompleted: false,
           isLocked: true,
@@ -184,7 +178,7 @@ describe('Integration | Quest | Domain | Services | CombinedCourseDetailsService
           id: moduleId2,
           reference: 'bases-clavier-1',
           title: 'Les bases du clavier sur ordinateur 1/2',
-          redirection: 'encryptedUrl',
+          redirection: '/parcours/SOMETHING/checkpoint',
           participationStatus: undefined,
           isCompleted: false,
           isLocked: true,
@@ -281,7 +275,6 @@ describe('Integration | Quest | Domain | Services | CombinedCourseDetailsService
           reference: campaign.code,
           title: campaign.title,
           masteryRate: 0.5,
-          redirection: undefined,
           participationStatus: CampaignParticipationStatuses.SHARED,
           isCompleted: true,
           isLocked: false,
@@ -295,7 +288,7 @@ describe('Integration | Quest | Domain | Services | CombinedCourseDetailsService
           id: moduleId1,
           reference: 'bac-a-sable',
           title: 'Bac à sable',
-          redirection: 'encryptedUrl',
+          redirection: '/parcours/SOMETHING/checkpoint',
           participationStatus: ORGANIZATION_LEARNER_PARTICIPATION_STATUSES.COMPLETED,
           isCompleted: true,
           isLocked: false,
@@ -310,7 +303,7 @@ describe('Integration | Quest | Domain | Services | CombinedCourseDetailsService
           id: moduleId3,
           reference: 'bien-ecrire-son-adresse-mail',
           title: 'Bien écrire une adresse mail',
-          redirection: 'encryptedUrl',
+          redirection: '/parcours/SOMETHING/checkpoint',
           participationStatus: undefined,
           isCompleted: false,
           isLocked: false,

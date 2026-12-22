@@ -5,7 +5,6 @@ type CombinedCourseItemParams = {
   id: number | string;
   title?: string;
   reference: string | number;
-  redirection?: string;
   participationStatus?: string;
   duration?: number;
   image?: string;
@@ -28,13 +27,13 @@ type ModuleCombinedCourseItemParams = CombinedCourseItemParams & {
   level: string;
   description: string;
   objectives: string[];
+  redirection: string;
 };
 
 class CombinedCourseItem {
   id: number | string;
   title?: string;
   reference: string | number;
-  redirection?: string;
   participationStatus?: string;
   isLocked: boolean;
   duration?: number;
@@ -44,7 +43,6 @@ class CombinedCourseItem {
     id,
     title,
     reference,
-    redirection,
     participationStatus,
     duration,
     image,
@@ -53,7 +51,6 @@ class CombinedCourseItem {
     this.id = id;
     this.title = title;
     this.reference = reference;
-    this.redirection = redirection;
     this.participationStatus = participationStatus;
     this.isLocked = isLocked;
     this.duration = duration;
@@ -66,7 +63,6 @@ export class TrainingCombinedCourseItem extends CombinedCourseItem {
     id,
     title,
     reference,
-    redirection,
     participationStatus,
     duration,
     image,
@@ -76,7 +72,6 @@ export class TrainingCombinedCourseItem extends CombinedCourseItem {
       id,
       title,
       reference,
-      redirection,
       participationStatus,
       isLocked,
       duration,
@@ -99,7 +94,6 @@ export class CampaignCombinedCourseItem extends CombinedCourseItem {
     id,
     title,
     reference,
-    redirection,
     participationStatus,
     isCompleted = false,
     duration,
@@ -114,7 +108,6 @@ export class CampaignCombinedCourseItem extends CombinedCourseItem {
       id,
       title,
       reference,
-      redirection,
       participationStatus,
       duration,
       image,
@@ -138,6 +131,7 @@ export class ModuleCombinedCourseItem extends CombinedCourseItem {
   description: string;
   objectives: string[];
   isCompleted: boolean;
+  redirection: string;
 
   constructor({
     id,
@@ -158,7 +152,6 @@ export class ModuleCombinedCourseItem extends CombinedCourseItem {
       id,
       title,
       reference,
-      redirection,
       participationStatus,
       isLocked,
       duration,
@@ -169,6 +162,7 @@ export class ModuleCombinedCourseItem extends CombinedCourseItem {
     this.description = description;
     this.objectives = objectives;
     this.isCompleted = isCompleted;
+    this.redirection = redirection;
   }
   get type(): CombinedCourseItemCategory {
     return COMBINED_COURSE_ITEM_TYPES.MODULE;
