@@ -1,4 +1,4 @@
-import { knex } from '../db.ts';
+import { createAppLegalDocumentVersionInDB, knex } from '../db.ts';
 import { CERTIFICATIONS_DATA } from '../db-data.ts';
 import {
   buildCleaData,
@@ -17,6 +17,7 @@ export async function buildCertificationData() {
   if (res.length > 0) {
     return;
   }
+  await createAppLegalDocumentVersionInDB();
   await buildCpfData(knex);
   await buildCoreVersion(knex);
   await buildCleaData(knex);
