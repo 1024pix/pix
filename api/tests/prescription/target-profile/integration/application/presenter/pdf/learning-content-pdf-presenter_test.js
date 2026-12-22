@@ -2,6 +2,7 @@ import { writeFile } from 'node:fs/promises';
 import * as url from 'node:url';
 
 import { expect } from 'chai';
+import { PDFPage } from 'pdf-lib';
 import pdfLibUtils from 'pdf-lib/cjs/utils/index.js';
 import sinon from 'sinon';
 
@@ -59,6 +60,58 @@ describe('Integration | Application | Target-Profiles | Presenter | PDF | Learni
       await isSameBinary(`${__dirname}/${referencePdfPath}`, buffer),
       referencePdfPath + ' is not generated as expected',
     ).to.be.true;
+  });
+
+  [
+    {
+      language: 'fr',
+      version: 'Version du 1 décembre 2020',
+      legalMention:
+        "Ceci est un document de travail. Il évolue régulièrement. Sa diffusion est restreinte et son usage limité aux utilisateurs de Pix Orga dans le cadre de la mise en oeuvre de l'accompagnement de leurs publics.",
+    },
+    {
+      language: 'en',
+      version: 'Version December 1, 2020',
+      legalMention:
+        'This is a working document, updated regularly. Its distribution is restricted and its use limited to Pix Orga members in the context of the implementation of the support of their users.',
+    },
+    {
+      language: 'nl',
+      version: 'Versie van 1 december 2020',
+      legalMention:
+        'Dit is een werkdocument. Het wordt regelmatig bijgewerkt. De verspreiding ervan is beperkt en het gebruik ervan is voorbehouden aan gebruikers van Pix Orga in het kader van de begeleiding van hun publiek.',
+    },
+    {
+      language: 'de',
+      version: 'Version vom 1. Dezember 2020',
+      legalMention:
+        'Dies ist ein Arbeitsdokument. Es wird regelmäßig aktualisiert. Seine Verbreitung ist eingeschränkt und seine Nutzung ist den Nutzern von Pix Orga im Rahmen der Begleitung ihrer Zielgruppen vorbehalten.',
+    },
+    {
+      language: 'es',
+      version: 'Versión del 1 de diciembre de 2020',
+      legalMention:
+        'Este es un documento de trabajo. Se actualiza periódicamente. Su difusión está restringida y su uso se limita a los usuarios de Pix Orga en el marco del acompañamiento de sus públicos.',
+    },
+    {
+      language: 'it',
+      version: 'Versione del 1 dicembre 2020',
+      legalMention:
+        'Questo è un documento di lavoro. Viene aggiornato regolarmente. La sua diffusione è limitata e il suo utilizzo è riservato agli utenti di Pix Orga nel quadro dell’accompagnamento del loro pubblico.',
+    },
+  ].forEach(function ({ language, version, legalMention }) {
+    it(`should write legal mentions and dates in "${language}"`, async function () {
+      // given
+      const learningContent = _buildPoorLearningContent();
+      const drawText = sinon.spy(PDFPage.prototype, 'drawText');
+
+      // when
+      await learningContentPDFPresenter.present(learningContent, 'Mon profil cible', language);
+
+      // then
+      const writtenTexts = drawText.args.map(([text]) => text);
+      expect(writtenTexts).to.include.members([version, legalMention, `${legalMention} - ${version}`]);
+    });
   });
 });
 

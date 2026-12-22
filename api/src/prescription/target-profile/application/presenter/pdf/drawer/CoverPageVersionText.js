@@ -10,6 +10,9 @@ const textByLang = {
   en: 'Version {date}',
   fr: 'Version du {date}',
   nl: 'Versie van {date}',
+  de: 'Version vom {date}',
+  es: 'Versión del {date}',
+  it: 'Versione del {date}',
 };
 
 class CoverPageVersionText extends Text {
