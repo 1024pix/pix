@@ -1,4 +1,6 @@
 import dayjs from 'dayjs';
+import localizedFormat from 'dayjs/plugin/localizedFormat.js';
+dayjs.extend(localizedFormat);
 
 import * as ColorManager from '../manager/color-manager.js';
 import { FontManager } from '../manager/font-manager.js';
@@ -14,7 +16,7 @@ const textByLang = {
 class LegalMentionText extends Text {
   constructor({ language }) {
     let text = textByLang[language];
-    const todayDateString = dayjs().locale(language).format('DD MMMM YYYY');
+    const todayDateString = dayjs().locale(language).format('LL');
     text = text.replace('{date}', todayDateString);
     const font = FontManager.legalMentionFont;
     const fontSize = FontManager.legalMentionHeight;
