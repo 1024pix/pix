@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 
 import { CertificationCompletedJob } from '../../../../../../src/certification/evaluation/domain/events/CertificationCompleted.js';
+import { ExportCertificationChallengeCapacitiesJob } from '../../../../../../src/certification/evaluation/domain/models/ExportCertificationChallengeCapacitiesJob.ts';
 import { usecases } from '../../../../../../src/certification/evaluation/domain/usecases/index.js';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
@@ -249,6 +250,8 @@ describe('Certification | Evaluation | Integration | Domain | Usecases | Score v
           knex('certification-challenges').select('id').where({ courseId: certificationCourseId }),
         );
         expect(certificationChallengeCapacities).to.have.lengthOf(10);
+
+        await expect(ExportCertificationChallengeCapacitiesJob.name).to.have.been.performed.withJobsCount(1);
       });
     });
 

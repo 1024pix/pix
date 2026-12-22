@@ -1,9 +1,11 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
+import { ExportCertificationChallengeCapacitiesJob } from '../../../../../../src/certification/evaluation/domain/models/ExportCertificationChallengeCapacitiesJob.ts';
 import { scoreV3Certification } from '../../../../../../src/certification/evaluation/domain/usecases/score-v3-certification.js';
 import { SessionAlreadyPublishedError } from '../../../../../../src/certification/session-management/domain/errors.js';
 import { NotFinalizedSessionError, NotFoundError } from '../../../../../../src/shared/domain/errors.js';
+import { logger } from '../../../../../../src/shared/infrastructure/utils/logger.js';
 import { knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
@@ -115,6 +117,76 @@ describe('Unit | Certification | Evaluation | Domain | UseCase | Score V3 Certif
         expect(dependencies.complementaryCertificationCourseResultRepository.save).not.to.have.been.called;
       });
     });
+
+    context('when exporting the capacities to the data lake', function () {
+      it('should send a job with the capacities of the scoring', async function () {
+        // given
+        const scoredAt = new Date('2026-12-22T10:00:00Z');
+        sinon.useFakeTimers({ now: scoredAt, toFake: ['Date'] });
+        const dependencies = createDependencies({
+          services: stubServices({
+            challengeCalibrationsWithoutLiveAlerts: [
+              domainBuilder.certification.evaluation.buildChallengeCalibration({ certificationChallengeId: 11 }),
+              domainBuilder.certification.evaluation.buildChallengeCalibration({ certificationChallengeId: 12 }),
+            ],
+            capacityHistory: [
+              { answerId: 21, capacity: 0.5, errorRate: 1 },
+              { answerId: 22, capacity: 1.5, errorRate: 1 },
+            ],
+          }),
+        });
+        const { certificationCourseId } = await dependencies.assessmentSheetRepository.findByCertificationCourseId();
+
+        // when
+        await scoreV3Certification(dependencies);
+
+        // then
+        expect(dependencies.exportCertificationChallengeCapacitiesJobRepository.performAsync).to.have.been.calledOnce;
+        const [job] = dependencies.exportCertificationChallengeCapacitiesJobRepository.performAsync.firstCall.args;
+        expect(job).to.deepEqualInstance(
+          new ExportCertificationChallengeCapacitiesJob({
+            certificationCourseId,
+            scoredAt,
+            capacities: [
+              { certificationChallengeId: 11, answerId: 21, capacity: 0.5 },
+              { certificationChallengeId: 12, answerId: 22, capacity: 1.5 },
+            ],
+          }),
+        );
+      });
+
+      it('should send the job once the scoring is saved', async function () {
+        // given
+        const dependencies = createDependencies();
+
+        // when
+        await scoreV3Certification(dependencies);
+
+        // then
+        expect(dependencies.exportCertificationChallengeCapacitiesJobRepository.performAsync).to.have.been.calledAfter(
+          dependencies.assessmentResultRepository.save,
+        );
+      });
+
+      it('should log, without failing the scoring, when the job cannot be sent', async function () {
+        // given
+        const error = new Error('job queue unavailable');
+        sinon.stub(logger, 'error');
+        const dependencies = createDependencies({
+          exportCertificationChallengeCapacitiesJobRepository: { performAsync: sinon.stub().rejects(error) },
+        });
+
+        // when
+        await scoreV3Certification(dependencies);
+
+        // then
+        expect(dependencies.assessmentResultRepository.save).to.have.been.called;
+        expect(logger.error).to.have.been.calledOnceWith(
+          sinon.match({ err: error }),
+          'The capacities of the certification scoring could not be sent to the data lake',
+        );
+      });
+    });
   });
 });
 
@@ -164,7 +236,11 @@ function stubVersionApi() {
 
   return versionApi;
 }
-function stubServices({ hasPixPlusSubscription = false } = {}) {
+function stubServices({
+  hasPixPlusSubscription = false,
+  challengeCalibrationsWithoutLiveAlerts = [],
+  capacityHistory = [],
+} = {}) {
   const services = {
     findCalibratedChallenges: sinon.stub(),
     handleV3CertificationScoring: sinon.stub(),
@@ -175,7 +251,7 @@ function stubServices({ hasPixPlusSubscription = false } = {}) {
   const object = {
     allChallenges: [],
     askedChallengesWithoutLiveAlerts: [],
-    challengeCalibrationsWithoutLiveAlerts: [],
+    challengeCalibrationsWithoutLiveAlerts,
   };
   const assessmentResultId = 123;
 
@@ -190,7 +266,7 @@ function stubServices({ hasPixPlusSubscription = false } = {}) {
   };
   services.findCalibratedChallenges.resolves(object);
   services.handleV3CertificationScoring.returns(scoringObject);
-  services.flashAlgorithmService.getCapacityAndErrorRateHistory.returns([]);
+  services.flashAlgorithmService.getCapacityAndErrorRateHistory.returns(capacityHistory);
 
   return services;
 }
@@ -211,6 +287,10 @@ function stubCertificationAssessmentHistoryRepository() {
   };
 
   return certificationAssessmentHistoryRepository;
+}
+
+function stubExportCertificationChallengeCapacitiesJobRepository() {
+  return { performAsync: sinon.stub().resolves() };
 }
 
 function stubAssessmentResultRepository() {
@@ -274,6 +354,7 @@ function createDependencies(overrides = {}) {
     services: stubServices(),
     scoringConfigurationRepository: stubScoringConfigurationRepository(),
     certificationAssessmentHistoryRepository: stubCertificationAssessmentHistoryRepository(),
+    exportCertificationChallengeCapacitiesJobRepository: stubExportCertificationChallengeCapacitiesJobRepository(),
     assessmentResultRepository: stubAssessmentResultRepository(),
     certificationCourseRepository: stubCertificationCourseRepository(),
     sharedCompetenceMarkRepository: stubSharedCompetenceMarkRepository(),
