@@ -84,6 +84,26 @@ describe('Unit | Shared | Domain | Services | Crypto', function () {
     });
   });
 
+  describe('#isCrypted', function () {
+    it('returns true when text is crypted', async function () {
+      // when
+      const output = await cryptoService.isCrypted(
+        '$scrypt+aes-256-ctr$N=8192$r=8$p=10$jXTXUj3GLDWDQoV9JaX3Ng==$8HYIDMee4owS5MTnr9z7DjI+ABILdWExBFhd/VYM0I8XKTKN',
+      );
+
+      // then
+      expect(output).to.be.true;
+    });
+
+    it('returns false when text is notcrypted', async function () {
+      // when
+      const output = await cryptoService.isCrypted('chatons-mignons');
+
+      // then
+      expect(output).to.be.false;
+    });
+  });
+
   describe('#generateJSONWebKeyPair', function () {
     it('should generate a new JSON Web Key pair', async function () {
       // when

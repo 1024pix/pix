@@ -24,7 +24,7 @@ describe('Unit | Devcomp | Domain | UseCases | get-module-by-short-id', function
       expect(module).to.equal(expectedModule);
     });
 
-    it('should get and return a Module with a redirection url', async function () {
+    it('should get and return a Module with a decrypted redirection url', async function () {
       // given
       const id = 1;
       const shortId = 'f9f8bk1d';
@@ -62,6 +62,97 @@ describe('Unit | Devcomp | Domain | UseCases | get-module-by-short-id', function
 
       // then
       expect(module.redirectionUrl).to.equal(expectedUrl);
+    });
+
+    it('should get and return a Module with a clear relative redirection url', async function () {
+      // given
+      const id = 1;
+      const shortId = 'f9f8bk1d';
+      const slug = 'les-adresses-email';
+      const title = 'Les adresses email';
+      const isBeta = false;
+      const sections = [Symbol('text')];
+      const details = Symbol('details');
+      const version = Symbol('version');
+      const visibility = Symbol('visibility');
+
+      const glossary = [];
+
+      const expectedModule = new Module({
+        id,
+        shortId,
+        slug,
+        title,
+        isBeta,
+        sections,
+        details,
+        version,
+        visibility,
+        glossary,
+      });
+      const moduleRepository = {
+        getByShortId: sinon.stub(),
+      };
+      moduleRepository.getByShortId.withArgs({ shortId }).resolves(expectedModule);
+      const expectedUrl = '/parcours/COMBINIX1';
+      const redirectionUrl = expectedUrl;
+
+      // when
+      const module = await getModuleByShortId({ shortId, redirectionUrl, moduleRepository });
+
+      // then
+      expect(module.redirectionUrl).to.equal(expectedUrl);
+    });
+
+    [
+      '//evil.example',
+      '///evil.example',
+      '/\\evil.example',
+      '/\\/evil.example',
+      '/\t/evil.example',
+      '/\n/evil.example',
+      '//trusted.example@evil.example',
+      '//trusted.example.evil.example',
+    ].forEach((url) => {
+      it(`should get and return a Module with no redirection url with invalid redirection url: ${url}`, async function () {
+        // given
+        const id = 1;
+        const shortId = 'f9f8bk1d';
+        const slug = 'les-adresses-email';
+        const title = 'Les adresses email';
+        const isBeta = false;
+        const sections = [Symbol('text')];
+        const details = Symbol('details');
+        const version = Symbol('version');
+        const visibility = Symbol('visibility');
+
+        const glossary = [];
+
+        const expectedModule = new Module({
+          id,
+          shortId,
+          slug,
+          title,
+          isBeta,
+          sections,
+          details,
+          version,
+          visibility,
+          glossary,
+        });
+        const moduleRepository = {
+          getByShortId: sinon.stub(),
+        };
+        moduleRepository.getByShortId.withArgs({ shortId }).resolves(expectedModule);
+        const expectedUrl = url;
+        const redirectionUrl = expectedUrl;
+
+        // when
+        const module = await getModuleByShortId({ shortId, redirectionUrl, moduleRepository });
+
+        // then
+        expect(module.redirectionUrl).to.be.undefined;
+      });
     });
 
     it('should highlight glossary words in module content', async function () {
