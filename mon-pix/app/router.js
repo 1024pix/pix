@@ -117,9 +117,10 @@ Router.map(function () {
     });
   });
 
-  // eslint-disable-next-line ember/routes-segments-snake-case
-  this.route('module-preview-existing', { path: '/modules/preview/:shortId/:slug' });
-  this.route('module-preview', { path: '/modules/preview' });
+  this.route('module-preview', { path: '/modules/preview' }, function () {
+    // eslint-disable-next-line ember/routes-segments-snake-case
+    this.route('existing', { path: '/:shortId/:slug' });
+  });
 
   // eslint-disable-next-line ember/routes-segments-snake-case
   this.route('module', { path: '/modules/:shortId/:slug' }, function () {
