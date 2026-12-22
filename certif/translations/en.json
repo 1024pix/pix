@@ -651,6 +651,8 @@
       "detail": {
         "candidates": {
           "add-form": {
+            "accessibility-adjustment-description": "ℹ️ The accommodation consists of removing non-accessible questions and enabling the challenge instructions to be read aloud.",
+            "accessibility-adjustment-title": "Digital accessibility accommodation",
             "actions": {
               "back": "Return to the candidates list",
               "enrol-the-candidate": "Enrol the candidate"
