@@ -1,5 +1,37 @@
 # Pix Changelog
 
+# [5.571.0](https://github.com/1024pix/pix/compare/v5.570.0...v5.571.0) (2026-12-22)
+
+### :rocket: Amélioration
+
+- [#19483](https://github.com/1024pix/pix/pull/19483) Afficher les statistiques de crédits d'une organisation dans Pix Admin (PIX-25447)
+- [#19522](https://github.com/1024pix/pix/pull/19522) Changer le message d'erreur des places (PIX-25629)
+- [#19465](https://github.com/1024pix/pix/pull/19465) Créer la route de consultation des crédits consommés pour Pix Admin (PIX-25446)
+
+### :bug: Correction
+
+- [#19523](https://github.com/1024pix/pix/pull/19523) Renvoyer une 400 quand le payload d'une route ne contient rien
+
+### :building_construction: Tech
+
+- [#19462](https://github.com/1024pix/pix/pull/19462) Déplacer le sous-domaine organization-learner-feature dans le sous-domaine organization-learner
+- [#19511](https://github.com/1024pix/pix/pull/19511) Ne plus passer par l'ancien modèle de certification pour la fin de test par le surveillant.
+- [#19282](https://github.com/1024pix/pix/pull/19282) Nettoyage de fin d'Epix "CGU de Pix App" (PIX-21750)
+- [#19488](https://github.com/1024pix/pix/pull/19488) Supprimer le feature toggle de modification d'un candidat en certification (PIX-25661)
+
+### :arrow_up: Montée de version
+
+- [#19527](https://github.com/1024pix/pix/pull/19527) Update aws-sdk-js-v3 monorepo to v3.1190.0 (api)
+- [#19529](https://github.com/1024pix/pix/pull/19529) Update dependency @1024pix/stylelint-config to v7.0.5 (orga,mon-pix,junior,certif,admin)
+- [#19520](https://github.com/1024pix/pix/pull/19520) Update dependency @getbrevo/brevo to v6.3.0 (api)
+- [#19514](https://github.com/1024pix/pix/pull/19514) Update dependency baseline-browser-mapping to v2.11.44 (high-level-tests/e2e)
+- [#19528](https://github.com/1024pix/pix/pull/19528) Update dependency eslint-plugin-ember to v13.11.13 (orga,mon-pix,junior,certif,admin)
+- [#19525](https://github.com/1024pix/pix/pull/19525) Update dependency eslint-plugin-import-x to v4.20.2 (certif,audit-logger)
+- [#19521](https://github.com/1024pix/pix/pull/19521) Update dependency oxfmt to v0.83.0 (api)
+- [#19530](https://github.com/1024pix/pix/pull/19530) Update dependency pg-boss to v12.42.1 (api)
+- [#19524](https://github.com/1024pix/pix/pull/19524) Update dependency typescript-eslint to v8.76.0 (orga,high-level-tests/e2e,audit-logger,api)
+- [#19519](https://github.com/1024pix/pix/pull/19519) Update ember-intl (orga,mon-pix,junior,certif,admin)
+
 # [5.570.0](https://github.com/1024pix/pix/compare/v5.569.0...v5.570.0) (2026-12-21)
 
 ### :rocket: Amélioration
