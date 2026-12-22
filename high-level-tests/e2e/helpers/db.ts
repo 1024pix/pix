@@ -411,7 +411,7 @@ async function createOrgaLegalDocumentVersionInDB() {
   return id;
 }
 
-async function createAppLegalDocumentVersionInDB() {
+export async function createAppLegalDocumentVersionInDB() {
   const someDate = new Date('2025-07-09');
   const [{ id }] = await knex('legal-document-versions')
     .insert({
