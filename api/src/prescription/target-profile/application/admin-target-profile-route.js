@@ -282,11 +282,11 @@ const register = async function (server) {
         ],
         validate: {
           payload: Joi.object({
-            data: {
-              attributes: {
+            data: Joi.object({
+              attributes: Joi.object({
                 'organization-ids': Joi.array().items(Joi.number().integer()).required(),
-              },
-            },
+              }).required(),
+            }).required(),
           }),
           params: Joi.object({
             targetProfileId: identifiersType.targetProfileId,

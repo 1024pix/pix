@@ -205,13 +205,13 @@ const register = async (server) => {
       config: {
         validate: {
           payload: Joi.object({
-            data: {
-              attributes: {
+            data: Joi.object({
+              attributes: Joi.object({
                 'organization-id': identifiersType.organizationId,
                 'reconciliation-infos': Joi.object().required(),
-              },
+              }).required(),
               type: Joi.string().required(),
-            },
+            }).required(),
           }),
         },
         handler: organizationLearnersController.reconcileCommonOrganizationLearner,

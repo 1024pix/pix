@@ -56,9 +56,9 @@ export const oidcProviderAdminRoutes = [
             attributes: Joi.object({
               identity_provider: Joi.string().required(),
               authentication_key: Joi.string().required(),
-            }),
+            }).required(),
             type: Joi.string(),
-          }),
+          }).required(),
         }),
       },
       handler: (request, h) => oidcProviderAdminController.reconcileUserForAdmin(request, h),

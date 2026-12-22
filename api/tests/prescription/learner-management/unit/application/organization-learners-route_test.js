@@ -189,6 +189,18 @@ describe('Unit | Prescription | learner management | Application | Router | orga
     });
 
     describe('error cases', function () {
+      it('should return 400 when payload has no data', async function () {
+        // given
+        const payload = {};
+
+        // when
+        const response = await httpTestServer.request(method, url, payload, null, headers);
+
+        // then
+        expect(response.statusCode).to.equal(400);
+        expect(reconcileCommonOrganizationLearnerStub.called).to.be.false;
+      });
+
       it('should throw an error when payload reconciliationInfos is not an object', async function () {
         // given
         const payload = { data: { attributes: { organizationId: 123, 'reconciliation-infos': null } } };

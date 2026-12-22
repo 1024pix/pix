@@ -62,14 +62,14 @@ export const oidcProviderRoutes = [
       auth: false,
       validate: {
         payload: Joi.object({
-          data: {
-            attributes: {
+          data: Joi.object({
+            attributes: Joi.object({
               identity_provider: Joi.string().required(),
               code: Joi.string().required(),
               state: Joi.string().required(),
               iss: Joi.string().optional(),
-            },
-          },
+            }).required(),
+          }).required(),
         }),
       },
       handler: (request, h) => oidcProviderController.authenticateOidcUser(request, h),
@@ -87,12 +87,12 @@ export const oidcProviderRoutes = [
       auth: false,
       validate: {
         payload: Joi.object({
-          data: {
-            attributes: {
+          data: Joi.object({
+            attributes: Joi.object({
               identity_provider: Joi.string().required(),
               authentication_key: Joi.string().required(),
-            },
-          },
+            }).required(),
+          }).required(),
         }),
       },
       handler: (request, h) => oidcProviderController.createUser(request, h),
@@ -116,9 +116,9 @@ export const oidcProviderRoutes = [
               password: Joi.string().required(),
               'identity-provider': Joi.string().required(),
               'authentication-key': Joi.string().required(),
-            }),
+            }).required(),
             type: Joi.string(),
-          }),
+          }).required(),
         }),
       },
       pre: [{ method: checkIfUserIsBlocked }],
@@ -141,9 +141,9 @@ export const oidcProviderRoutes = [
             attributes: Joi.object({
               identity_provider: Joi.string().required(),
               authentication_key: Joi.string().required(),
-            }),
+            }).required(),
             type: Joi.string(),
-          }),
+          }).required(),
         }),
       },
       handler: (request, h) => oidcProviderController.reconcileUser(request, h),

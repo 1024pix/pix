@@ -107,6 +107,20 @@ describe('Integration | Identity Access Management | Application | Route | oidc-
   });
 
   describe('POST /api/oidc/token', function () {
+    context('when payload has no data', function () {
+      it('returns a 400 status code', async function () {
+        // given
+        sinon.stub(oidcProviderController, 'authenticateOidcUser').resolves('ok');
+
+        // when
+        const response = await httpTestServer.request('POST', '/api/oidc/token', {});
+
+        // then
+        expect(response.statusCode).to.equal(400);
+        expect(oidcProviderController.authenticateOidcUser).to.not.have.been.called;
+      });
+    });
+
     context('when state is missing in session', function () {
       it('returns a BadRequestError', async function () {
         // given
@@ -132,7 +146,53 @@ describe('Integration | Identity Access Management | Application | Route | oidc-
     });
   });
 
+  describe('POST /api/oidc/users', function () {
+    context('when payload has no data', function () {
+      it('returns a 400 status code', async function () {
+        // given
+        sinon.stub(oidcProviderController, 'createUser').resolves('ok');
+
+        // when
+        const response = await httpTestServer.request('POST', '/api/oidc/users', {});
+
+        // then
+        expect(response.statusCode).to.equal(400);
+        expect(oidcProviderController.createUser).to.not.have.been.called;
+      });
+    });
+  });
+
+  describe('POST /api/oidc/user/reconcile', function () {
+    context('when payload has no data', function () {
+      it('returns a 400 status code', async function () {
+        // given
+        sinon.stub(oidcProviderController, 'reconcileUser').resolves('ok');
+
+        // when
+        const response = await httpTestServer.request('POST', '/api/oidc/user/reconcile', {});
+
+        // then
+        expect(response.statusCode).to.equal(400);
+        expect(oidcProviderController.reconcileUser).to.not.have.been.called;
+      });
+    });
+  });
+
   describe('POST /api/oidc/user/check-reconciliation', function () {
+    context('when payload has no data', function () {
+      it('returns a 400 status code', async function () {
+        // given
+        sinon.stub(oidcProviderController, 'findUserForReconciliation').resolves('ok');
+
+        // when
+        const response = await httpTestServer.request('POST', '/api/oidc/user/check-reconciliation', {});
+
+        // then
+        expect(response.statusCode).to.equal(400);
+        expect(oidcProviderController.findUserForReconciliation).to.not.have.been.called;
+      });
+    });
+
     context('when user is not found', function () {
       it('returns a response with HTTP status code 404', async function () {
         // given

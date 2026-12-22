@@ -112,14 +112,14 @@ export const certificationCenterInvitationRoutes = [
           id: identifiersType.certificationCenterInvitationId,
         }),
         payload: Joi.object({
-          data: {
+          data: Joi.object({
             id: Joi.string().required(),
             type: Joi.string().required(),
-            attributes: {
+            attributes: Joi.object({
               code: Joi.string().required(),
               email: Joi.string().email().required(),
-            },
-          },
+            }).required(),
+          }).required(),
         }),
       },
       tags: ['api'],

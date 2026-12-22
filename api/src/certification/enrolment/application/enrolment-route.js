@@ -15,6 +15,13 @@ async function register(server) {
           params: Joi.object({
             sessionId: identifiersType.sessionId,
           }),
+          payload: Joi.object({
+            data: Joi.object({
+              attributes: Joi.object({
+                'organization-learner-ids': Joi.array().items(identifiersType.organizationLearnerId).required(),
+              }).required(),
+            }).required(),
+          }),
         },
         pre: [
           {
