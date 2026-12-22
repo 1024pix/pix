@@ -4,8 +4,8 @@ export function buildThematic({
   id = 'thematicIdA',
   name_i18n = { fr: 'name FR Thématique A', en: 'name EN Thématique A' },
   index = 8,
-  competenceId = null,
-  tubeIds = [],
+  competenceId = defaultCompetenceId(),
+  tubeIds = defaultTubeIds(),
 } = {}) {
   return buildThematicInDB({
     id,
@@ -38,4 +38,14 @@ function buildThematicInDB({ id, name_i18n, index, competenceId, tubeIds }) {
     tableName: 'learningcontent.thematics',
     values,
   });
+}
+
+/** @returns {string | null} */
+function defaultCompetenceId() {
+  return null;
+}
+
+/** @returns {string[]} */
+function defaultTubeIds() {
+  return [];
 }
