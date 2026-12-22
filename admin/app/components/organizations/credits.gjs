@@ -6,6 +6,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
 import formatDate from 'ember-intl/helpers/format-date';
+import PlacesLotTable from 'pix-admin/components/organizations/places/list';
 
 import LotCreationForm from './credits/lot-creation-form';
 import Statistics from './credits/statistics';
@@ -144,6 +145,15 @@ export default class Credits extends Component {
         <p class="table__empty">{{t "components.organizations.credits.table.empty"}}</p>
       {{/if}}
     </section>
+
+    {{#if @placesLots.length}}
+      <section class="page-section">
+        <h2 class="page-section__title page-section__title--sub">{{t
+            "components.organizations.places.table.title"
+          }}</h2>
+        <PlacesLotTable @hideActionsColumn={{true}} @places={{@placesLots}} />
+      </section>
+    {{/if}}
 
     <PixModal
       @title={{t "components.organizations.credits.creation.modal-title"}}
