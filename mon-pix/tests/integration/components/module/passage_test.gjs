@@ -4,6 +4,7 @@ import { click, findAll } from '@ember/test-helpers';
 import ApplicationAdapter from 'mon-pix/adapters/application';
 import { VERIFY_RESPONSE_DELAY } from 'mon-pix/components/module/component/element';
 import ModulePassage from 'mon-pix/components/module/passage';
+import ENV from 'mon-pix/config/environment';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
@@ -1596,7 +1597,17 @@ module('Integration | Component | Module | Passage', function (hooks) {
     });
   });
 
-  module('when grainIndex is provided', function () {
+  module('when grainIndex is provided', function (hooks) {
+    let originalEnableModulePreview;
+
+    hooks.beforeEach(function () {
+      originalEnableModulePreview = ENV.APP.ENABLE_MODULE_PREVIEW;
+    });
+
+    hooks.afterEach(function () {
+      ENV.APP.ENABLE_MODULE_PREVIEW = originalEnableModulePreview;
+    });
+
     function buildModuleWithGrains(count) {
       const textElement = { content: 'content', type: 'text', tag: ' ' };
       const grains = Array.from({ length: count }, () => ({
@@ -1606,94 +1617,106 @@ module('Integration | Component | Module | Passage', function (hooks) {
       return { title: 'Module title', sections: [section] };
     }
 
-    test('when grainIndex is valid, should display grains up to and including grainIndex', async function (assert) {
-      // given
-      const module = buildModuleWithGrains(4);
-      const passage = { id: '1' };
-      const grainIndex = '2';
+    module('when module preview is enabled', function (hooks) {
+      hooks.beforeEach(function () {
+        ENV.APP.ENABLE_MODULE_PREVIEW = true;
+      });
 
-      // when
-      const screen = await render(
-        <template><ModulePassage @module={{module}} @passage={{passage}} @grainIndex={{grainIndex}} /></template>,
-      );
+      test('when grainIndex is valid, should display grains up to and including grainIndex', async function (assert) {
+        // given
+        const module = buildModuleWithGrains(4);
+        const passage = { id: '1' };
+        const grainIndex = '2';
 
-      // then
-      assert.strictEqual(screen.getAllByRole('article').length, 3);
+        // when
+        const screen = await render(
+          <template><ModulePassage @module={{module}} @passage={{passage}} @grainIndex={{grainIndex}} /></template>,
+        );
+
+        // then
+        assert.strictEqual(screen.getAllByRole('article').length, 3);
+      });
+
+      test('when grainIndex is "0", should display only the first grain', async function (assert) {
+        // given
+        const module = buildModuleWithGrains(4);
+        const passage = { id: '1' };
+        const grainIndex = '0';
+
+        // when
+        const screen = await render(
+          <template><ModulePassage @module={{module}} @passage={{passage}} @grainIndex={{grainIndex}} /></template>,
+        );
+
+        // then
+        assert.strictEqual(screen.getAllByRole('article').length, 1);
+      });
+
+      test('when grainIndex equals the total number of grains, should display only the first grain', async function (assert) {
+        // given
+        const module = buildModuleWithGrains(4);
+        const passage = { id: '1' };
+        const grainIndex = '4';
+
+        // when
+        const screen = await render(
+          <template><ModulePassage @module={{module}} @passage={{passage}} @grainIndex={{grainIndex}} /></template>,
+        );
+
+        // then
+        assert.strictEqual(screen.getAllByRole('article').length, 1);
+      });
+
+      test('when grainIndex is negative, should display only the first grain', async function (assert) {
+        // given
+        const module = buildModuleWithGrains(4);
+        const passage = { id: '1' };
+        const grainIndex = '-1';
+
+        // when
+        const screen = await render(
+          <template><ModulePassage @module={{module}} @passage={{passage}} @grainIndex={{grainIndex}} /></template>,
+        );
+
+        // then
+        assert.strictEqual(screen.getAllByRole('article').length, 1);
+      });
+
+      test('when grainIndex is non-numeric, should display only the first grain', async function (assert) {
+        // given
+        const module = buildModuleWithGrains(4);
+        const passage = { id: '1' };
+        const grainIndex = 'abc';
+
+        // when
+        const screen = await render(
+          <template><ModulePassage @module={{module}} @passage={{passage}} @grainIndex={{grainIndex}} /></template>,
+        );
+
+        // then
+        assert.strictEqual(screen.getAllByRole('article').length, 1);
+      });
     });
 
-    test('when grainIndex is "0", should display only the first grain', async function (assert) {
-      // given
-      const module = buildModuleWithGrains(4);
-      const passage = { id: '1' };
-      const grainIndex = '0';
+    module('when module preview is disabled', function (hooks) {
+      hooks.beforeEach(function () {
+        ENV.APP.ENABLE_MODULE_PREVIEW = false;
+      });
 
-      // when
-      const screen = await render(
-        <template><ModulePassage @module={{module}} @passage={{passage}} @grainIndex={{grainIndex}} /></template>,
-      );
+      test('when grainIndex is valid, should display only the first grain', async function (assert) {
+        // given
+        const module = buildModuleWithGrains(4);
+        const passage = { id: '1' };
+        const grainIndex = '2';
 
-      // then
-      assert.strictEqual(screen.getAllByRole('article').length, 1);
-    });
+        // when
+        const screen = await render(
+          <template><ModulePassage @module={{module}} @passage={{passage}} @grainIndex={{grainIndex}} /></template>,
+        );
 
-    test('when grainIndex equals the total number of grains, should display only the first grain', async function (assert) {
-      // given
-      const module = buildModuleWithGrains(4);
-      const passage = { id: '1' };
-      const grainIndex = '4';
-
-      // when
-      const screen = await render(
-        <template><ModulePassage @module={{module}} @passage={{passage}} @grainIndex={{grainIndex}} /></template>,
-      );
-
-      // then
-      assert.strictEqual(screen.getAllByRole('article').length, 1);
-    });
-
-    test('when grainIndex is negative, should display only the first grain', async function (assert) {
-      // given
-      const module = buildModuleWithGrains(4);
-      const passage = { id: '1' };
-      const grainIndex = '-1';
-
-      // when
-      const screen = await render(
-        <template><ModulePassage @module={{module}} @passage={{passage}} @grainIndex={{grainIndex}} /></template>,
-      );
-
-      // then
-      assert.strictEqual(screen.getAllByRole('article').length, 1);
-    });
-
-    test('when grainIndex is non-numeric, should display only the first grain', async function (assert) {
-      // given
-      const module = buildModuleWithGrains(4);
-      const passage = { id: '1' };
-      const grainIndex = 'abc';
-
-      // when
-      const screen = await render(
-        <template><ModulePassage @module={{module}} @passage={{passage}} @grainIndex={{grainIndex}} /></template>,
-      );
-
-      // then
-      assert.strictEqual(screen.getAllByRole('article').length, 1);
-    });
-
-    test('when grainIndex is valid but module has a redirectionUrl, should display only the first grain', async function (assert) {
-      // given
-      const module = { ...buildModuleWithGrains(4), redirectionUrl: 'https://example.com' };
-      const passage = { id: '1' };
-      const grainIndex = '2';
-
-      // when
-      const screen = await render(
-        <template><ModulePassage @module={{module}} @passage={{passage}} @grainIndex={{grainIndex}} /></template>,
-      );
-
-      // then
-      assert.strictEqual(screen.getAllByRole('article').length, 1);
+        // then
+        assert.strictEqual(screen.getAllByRole('article').length, 1);
+      });
     });
   });
 
