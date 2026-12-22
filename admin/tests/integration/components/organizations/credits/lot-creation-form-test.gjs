@@ -14,7 +14,7 @@ module('Integration | Component | organizations/credits/lot-creation-form', func
     count: t('components.organizations.credits.creation.labels.count'),
     activationDate: t('components.organizations.credits.creation.labels.activation-date'),
     expirationDate: t('components.organizations.credits.creation.labels.expiration-date'),
-    reference: t('components.organizations.credits.creation.labels.reference'),
+    reference: `${t('components.organizations.credits.creation.labels.reference')} * ${t('components.organizations.credits.creation.sublabels.reference')}`,
   });
 
   test('it submits the filled lot', async function (assert) {
@@ -27,7 +27,7 @@ module('Integration | Component | organizations/credits/lot-creation-form', func
     await fillIn(screen.getByLabelText(LABELS.count, { exact: false }), 50);
     await fillIn(screen.getByLabelText(LABELS.activationDate, { exact: false }), '2026-01-01');
     await fillIn(screen.getByLabelText(LABELS.expirationDate, { exact: false }), '2026-12-31');
-    await fillIn(screen.getByLabelText(LABELS.reference, { exact: false }), 'CONV-2026-042');
+    await fillIn(screen.getByLabelText(LABELS.reference), 'CONV-2026-042');
     await click(screen.getByRole('button', { name: t('common.actions.add') }));
 
     // then

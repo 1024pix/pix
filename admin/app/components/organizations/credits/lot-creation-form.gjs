@@ -106,6 +106,7 @@ export default class LotCreationForm extends Component {
           maxlength="255"
           @value={{this.form.reference}}
           @requiredLabel={{t "common.forms.mandatory"}}
+          @subLabel={{t "components.organizations.credits.creation.sublabels.reference"}}
           required={{false}}
           {{on "change" (fn this.handleInputChange "reference")}}
           @validationStatus={{if this.validator.errors.reference "error"}}

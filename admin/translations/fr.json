@@ -1271,7 +1271,10 @@
             },
             "success": "Le lot de crédits a bien été créé."
           },
-          "open-button": "Ajouter des crédits"
+          "open-button": "Ajouter des crédits",
+          "sublabels": {
+            "reference": "Saisir le numéro du devis ou de la convention"
+          }
         },
         "statistics": {
           "available": {
