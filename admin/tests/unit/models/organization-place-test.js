@@ -4,8 +4,8 @@ import { module, test } from 'qunit';
 module('Unit | Model | organization place', function (hooks) {
   setupTest(hooks);
 
-  module('#displayStatus', function () {
-    test('it formats status ACTIVE', function (assert) {
+  module('#statusTranslationKey', function () {
+    test('it returns correct translation key for status ACTIVE', function (assert) {
       // given
       const store = this.owner.lookup('service:store');
 
@@ -13,10 +13,10 @@ module('Unit | Model | organization place', function (hooks) {
       const model = store.createRecord('organization-place', { status: 'ACTIVE' });
 
       // then
-      assert.strictEqual(model.displayStatus, 'Actif');
+      assert.strictEqual(model.statusTranslationKey, 'components.organizations.places.table.status.ACTIVE');
     });
 
-    test('it formats status EXPIRED', function (assert) {
+    test('it returns correct translation key for status EXPIRED', function (assert) {
       // given
       const store = this.owner.lookup('service:store');
 
@@ -24,10 +24,10 @@ module('Unit | Model | organization place', function (hooks) {
       const model = store.createRecord('organization-place', { status: 'EXPIRED' });
 
       // then
-      assert.strictEqual(model.displayStatus, 'Expiré');
+      assert.strictEqual(model.statusTranslationKey, 'components.organizations.places.table.status.EXPIRED');
     });
 
-    test('it formats status PENDING', function (assert) {
+    test('it returns correct translation key for status PENDING', function (assert) {
       // given
       const store = this.owner.lookup('service:store');
 
@@ -35,7 +35,7 @@ module('Unit | Model | organization place', function (hooks) {
       const model = store.createRecord('organization-place', { status: 'PENDING' });
 
       // then
-      assert.strictEqual(model.displayStatus, 'À venir');
+      assert.strictEqual(model.statusTranslationKey, 'components.organizations.places.table.status.PENDING');
     });
   });
 
