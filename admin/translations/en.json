@@ -1263,7 +1263,10 @@
             },
             "success": "The credits lot has been created."
           },
-          "open-button": "Add credits"
+          "open-button": "Add credits",
+          "sublabels": {
+            "reference": "Enter the quotation or agreement number"
+          }
         },
         "statistics": {
           "available": {
