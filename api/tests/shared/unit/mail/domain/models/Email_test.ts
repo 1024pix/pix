@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { Email } from '.././../../../../../src/shared/mail/domain/models/Email.js';
+import { Email } from '../../../../../../src/shared/mail/domain/models/Email.ts';
 
 describe('Unit | Email | Domain | Models | Email', function () {
   it('creates an email with valid properties', function () {
@@ -31,6 +31,7 @@ describe('Unit | Email | Domain | Models | Email', function () {
       to: 'user@example.com',
     };
 
+    // @ts-expect-error: invalid on purpose
     expect(() => new Email(emailData)).to.throw();
   });
 

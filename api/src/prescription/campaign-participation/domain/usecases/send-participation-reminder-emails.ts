@@ -1,6 +1,6 @@
 import { getPixAppUrl } from '../../../../shared/domain/services/url-service.js';
-import { EmailFactory } from '../../../../shared/mail/domain/models/EmailFactory.js';
-import { mailer } from '../../../../shared/mail/infrastructure/services/mailer.js';
+import { EmailFactory } from '../../../../shared/mail/domain/models/EmailFactory.ts';
+import { mailer } from '../../../../shared/mail/infrastructure/services/mailer.ts';
 import type { Dependencies } from './index.js';
 
 const NO_REPLY_PIX_REMINDER_EMAIL = 'ne-pas-repondre+relance@pix.fr';
@@ -26,7 +26,7 @@ const sendParticipationReminderEmails = async function ({
     const { i18n } = factory;
     for (const user of users) {
       const email = factory.buildEmail({
-        template: mailer.participationReminderTemplateId as string,
+        template: mailer.participationReminderTemplateId,
         from: NO_REPLY_PIX_REMINDER_EMAIL,
         to: user.email,
         subject: i18n.__('participation-reminder-email.subject'),

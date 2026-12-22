@@ -6,7 +6,7 @@ import sinon from 'sinon';
 
 import { ComplementaryCertificationKeys } from '../../../../../src/certification/shared/domain/models/ComplementaryCertificationKeys.js';
 import { Frameworks } from '../../../../../src/certification/shared/domain/models/Frameworks.js';
-import { mailCheck } from '../../../../../src/shared/mail/infrastructure/services/mail-check.js';
+import { mailCheck } from '../../../../../src/shared/mail/infrastructure/services/mail-check.ts';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 import { getServer } from '../../../../tooling/server/shared-server.js';
 import { generateAuthenticatedUserRequestHeaders } from '../../../../tooling/test-utils/http-server.js';

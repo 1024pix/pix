@@ -1,51 +1,38 @@
 import { expect } from 'chai';
-import sinon from 'sinon';
+import sinon, { type SinonStub } from 'sinon';
 
 import { config } from '../../../../../../config/config.js';
 import { logger } from '../../../../../../src/shared/infrastructure/utils/logger.js';
-import { EmailingAttempt } from '../../../../../../src/shared/mail/domain/models/EmailingAttempt.js';
-import { MailingProviderInvalidEmailError } from '../../../../../../src/shared/mail/domain/models/MailingProviderInvalidEmailError.js';
-import { BrevoProvider } from '../../../../../../src/shared/mail/infrastructure/providers/BrevoProvider.js';
-import { MailpitProvider } from '../../../../../../src/shared/mail/infrastructure/providers/MailpitProvider.js';
-import { Mailer } from '../../../../../../src/shared/mail/infrastructure/services/mailer.js';
+import { EmailingAttempt } from '../../../../../../src/shared/mail/domain/models/EmailingAttempt.ts';
+import { MailingProviderInvalidEmailError } from '../../../../../../src/shared/mail/domain/models/MailingProviderInvalidEmailError.ts';
+import { BrevoProvider } from '../../../../../../src/shared/mail/infrastructure/providers/BrevoProvider.ts';
+import type { MailOptions } from '../../../../../../src/shared/mail/infrastructure/providers/MailingProvider.ts';
+import { MailpitProvider } from '../../../../../../src/shared/mail/infrastructure/providers/MailpitProvider.ts';
+import { createMailingProvider, Mailer } from '../../../../../../src/shared/mail/infrastructure/services/mailer.ts';
 
 const { mailing } = config;
 
 describe('Unit | Infrastructure | Mailers | mailer', function () {
-  let mailCheck;
+  let mailCheck: { assertEmailDomainHasMx: SinonStub<[string], Promise<boolean>> };
+  let mailingProvider: { sendEmail: SinonStub<[MailOptions], Promise<void>> };
 
   beforeEach(function () {
     mailCheck = {
-      assertEmailDomainHasMx: sinon.stub(),
+      assertEmailDomainHasMx: sinon.stub<[string], Promise<boolean>>(),
+    };
+    mailingProvider = {
+      sendEmail: sinon.stub<[MailOptions], Promise<void>>().resolves(),
     };
     sinon.stub(mailing, 'provider').value('brevo');
   });
 
-  describe('constructor', function () {
-    context('when the provider is brevo', function () {
-      it('selects the brevo provider', function () {
-        // given
-        sinon.stub(mailing, 'provider').value('brevo');
-
-        // when
-        const mailer = new Mailer();
-
-        // then
-        expect(mailer._provider).to.be.instanceof(BrevoProvider);
-      });
+  describe('createMailingProvider', function () {
+    it('creates the brevo provider', function () {
+      expect(createMailingProvider('brevo')).to.be.instanceof(BrevoProvider);
     });
 
-    context('when the provider is mailpit', function () {
-      it('selects the mailpit provider', function () {
-        // given
-        sinon.stub(mailing, 'provider').value('mailpit');
-
-        // when
-        const mailer = new Mailer();
-
-        // then
-        expect(mailer._provider).to.be.instanceof(MailpitProvider);
-      });
+    it('creates the mailpit provider', function () {
+      expect(createMailingProvider('mailpit')).to.be.instanceof(MailpitProvider);
     });
   });
 
@@ -63,15 +50,14 @@ describe('Unit | Infrastructure | Mailers | mailer', function () {
           template: '129291',
         };
 
-        const mailer = new Mailer({ dependencies: { mailCheck } });
-        const mailingProvider = _mockMailingProvider(mailer);
+        const mailer = new Mailer({ dependencies: { mailCheck, mailingProvider } });
 
         // when
         const result = await mailer.sendEmail(options);
 
         // then
         expect(result).to.deep.equal(EmailingAttempt.success('test@example.net'));
-        expect(mailingProvider.sendEmail).to.have.not.been.called;
+        sinon.assert.notCalled(mailingProvider.sendEmail);
       });
     });
 
@@ -82,7 +68,7 @@ describe('Unit | Infrastructure | Mailers | mailer', function () {
         it('should send email and return a success status', async function () {
           // given
           _enableMailing();
-          mailCheck.assertEmailDomainHasMx.withArgs(recipient).resolves();
+          mailCheck.assertEmailDomainHasMx.withArgs(recipient).resolves(true);
 
           const from = 'no-reply@example.net';
           const options = {
@@ -92,8 +78,7 @@ describe('Unit | Infrastructure | Mailers | mailer', function () {
             subject: 'Creation de compte',
             template: '129291',
           };
-          const mailer = new Mailer({ dependencies: { mailCheck } });
-          const mailingProvider = _mockMailingProvider(mailer);
+          const mailer = new Mailer({ dependencies: { mailCheck, mailingProvider } });
 
           // when
           const result = await mailer.sendEmail(options);
@@ -113,11 +98,14 @@ describe('Unit | Infrastructure | Mailers | mailer', function () {
           mailCheck.assertEmailDomainHasMx.withArgs(recipient).rejects(expectedError);
 
           sinon.stub(logger, 'warn');
-          const mailer = new Mailer({ dependencies: { mailCheck } });
-          _mockMailingProvider(mailer);
+          const mailer = new Mailer({ dependencies: { mailCheck, mailingProvider } });
 
           // when
-          const result = await mailer.sendEmail({ to: recipient });
+          const result = await mailer.sendEmail({
+            from: 'no-reply@example.net',
+            fromName: 'Ne Pas Repondre',
+            to: recipient,
+          });
 
           // then
           expect(logger.warn).to.have.been.calledWithExactly(
@@ -134,16 +122,19 @@ describe('Unit | Infrastructure | Mailers | mailer', function () {
         it('should log a warning and return an error status', async function () {
           // given
           _enableMailing();
-          mailCheck.assertEmailDomainHasMx.withArgs(recipient).resolves();
+          mailCheck.assertEmailDomainHasMx.withArgs(recipient).resolves(true);
 
           sinon.stub(logger, 'warn');
-          const mailer = new Mailer({ dependencies: { mailCheck } });
-          const mailingProvider = _mockMailingProvider(mailer);
+          const mailer = new Mailer({ dependencies: { mailCheck, mailingProvider } });
           const error = new Error('fail');
           mailingProvider.sendEmail.rejects(error);
 
           // when
-          const result = await mailer.sendEmail({ to: recipient });
+          const result = await mailer.sendEmail({
+            from: 'no-reply@example.net',
+            fromName: 'Ne Pas Repondre',
+            to: recipient,
+          });
 
           // then
           expect(logger.warn).to.have.been.calledOnceWith({ err: error }, "Could not send email to 'test@example.net'");
@@ -159,16 +150,19 @@ describe('Unit | Infrastructure | Mailers | mailer', function () {
             // Given
             _enableMailing();
             const invalidEmailRecipient = 'invalid@email.net';
-            mailCheck.assertEmailDomainHasMx.withArgs(invalidEmailRecipient).resolves();
+            mailCheck.assertEmailDomainHasMx.withArgs(invalidEmailRecipient).resolves(true);
 
-            const mailer = new Mailer({ dependencies: { mailCheck } });
-            const mailingProvider = _mockMailingProvider(mailer);
+            const mailer = new Mailer({ dependencies: { mailCheck, mailingProvider } });
             const error = new MailingProviderInvalidEmailError('Mailing provider invalid email error message');
             mailingProvider.sendEmail.rejects(error);
             sinon.stub(logger, 'warn');
 
             // When
-            const result = await mailer.sendEmail({ to: invalidEmailRecipient });
+            const result = await mailer.sendEmail({
+              from: 'no-reply@example.net',
+              fromName: 'Ne Pas Repondre',
+              to: invalidEmailRecipient,
+            });
 
             // Then
             expect(logger.warn).to.have.been.calledOnceWith(
@@ -195,12 +189,4 @@ function _disableMailing() {
 
 function _enableMailing() {
   sinon.stub(mailing, 'enabled').value(true);
-}
-
-function _mockMailingProvider(mailer) {
-  const mailingProvider = { sendEmail: sinon.stub() };
-  mailingProvider.sendEmail.resolves();
-  mailer._provider = mailingProvider;
-
-  return mailingProvider;
 }

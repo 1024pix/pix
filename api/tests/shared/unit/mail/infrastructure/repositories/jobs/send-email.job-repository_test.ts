@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 
 import { JobRetry } from '../../../../../../../src/shared/infrastructure/jobs/default-config.js';
-import { sendEmailJobRepository } from '../../../../../../../src/shared/mail/infrastructure/repositories/jobs/send-email.job-repository.js';
+import { sendEmailJobRepository } from '../../../../../../../src/shared/mail/infrastructure/repositories/jobs/send-email.job-repository.ts';
 
 describe('Unit | Email | Infrastructure | Jobs | SendEmailJobRepository', function () {
   it('sets up the send email job configuration', function () {

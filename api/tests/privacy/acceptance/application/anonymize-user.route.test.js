@@ -6,7 +6,7 @@ import { RemoveLegalDocumentByUsersEventHandler } from '../../../../src/legal-do
 import { AnonymizeLearnersAndCampaignParticipationsEventHandler } from '../../../../src/prescription/learner-management/application/jobs/anonymize-learners-and-campaign-participations-event-handler.js';
 import { PIX_ADMIN } from '../../../../src/shared/constants.js';
 import { AuditLoggingJob } from '../../../../src/shared/domain/models/jobs/AuditLoggingJob.js';
-import { SendEmailJobController } from '../../../../src/shared/mail/application/jobs/send-email.job-controller.js';
+import { SendEmailJobController } from '../../../../src/shared/mail/application/jobs/send-email.job-controller.ts';
 import { AnonymizeCertificationCenterMembershipEventHandler } from '../../../../src/team/application/certification-center-membership/anonymize-certification-center-membership.event-handler.js';
 import { AnonymizeMembershipEventHandler } from '../../../../src/team/application/membership/anonymize-membership.event-handler.js';
 import { databaseBuilder } from '../../../tooling/databases.js';

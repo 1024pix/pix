@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 
-import { Email } from '../../../../../../src/shared/mail/domain/models/Email.js';
-import { EmailFactory } from '.././../../../../../src/shared/mail/domain/models/EmailFactory.js';
+import { Email } from '../../../../../../src/shared/mail/domain/models/Email.ts';
+import { EmailFactory } from '../../../../../../src/shared/mail/domain/models/EmailFactory.ts';
 
 describe('Unit | Email | Domain | Models | EmailFactory', function () {
   describe('buildEmail', function () {
@@ -49,7 +49,7 @@ describe('Unit | Email | Domain | Models | EmailFactory', function () {
       expect(email.to).to.equal(emailParameters.to);
       expect(email.template).to.equal(emailParameters.template);
       expect(email.variables).to.deep.equal({ homeName: 'pix.fr' });
-      expect(email.tags).to.be.undefined;
+      expect(email.tags).to.equal(undefined);
     });
 
     it('builds an email for another locale than french', function () {
@@ -72,11 +72,12 @@ describe('Unit | Email | Domain | Models | EmailFactory', function () {
       expect(email.to).to.equal(emailParameters.to);
       expect(email.template).to.equal(emailParameters.template);
       expect(email.variables).to.deep.equal({ homeName: 'pix.org' });
-      expect(email.tags).to.be.undefined;
+      expect(email.tags).to.equal(undefined);
     });
 
     it('throws an error if emailParameters is not provided', function () {
       const emailFactory = new EmailFactory({ app: 'pix-app', locale: 'fr' });
+      // @ts-expect-error: invalid on purpose
       expect(() => emailFactory.buildEmail()).to.throw('Email parameters are required.');
     });
   });

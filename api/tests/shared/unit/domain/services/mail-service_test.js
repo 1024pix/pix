@@ -8,7 +8,7 @@ import {
 } from '../../../../../src/shared/domain/services/locale-service.js';
 import * as mailService from '../../../../../src/shared/domain/services/mail-service.js';
 import { getI18n } from '../../../../../src/shared/infrastructure/i18n/i18n.js';
-import { mailer } from '../../../../../src/shared/mail/infrastructure/services/mailer.js';
+import { mailer } from '../../../../../src/shared/mail/infrastructure/services/mailer.ts';
 
 describe('Unit | Service | MailService', function () {
   const senderEmailAddress = 'ne-pas-repondre@pix.fr';

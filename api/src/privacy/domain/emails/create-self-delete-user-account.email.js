@@ -1,6 +1,6 @@
 import { getPixWebsiteDomain, getPixWebsiteUrl, getSupportUrl } from '../../../shared/domain/services/url-service.js';
-import { EmailFactory } from '../../../shared/mail/domain/models/EmailFactory.js';
-import { mailer } from '../../../shared/mail/infrastructure/services/mailer.js';
+import { EmailFactory } from '../../../shared/mail/domain/models/EmailFactory.ts';
+import { mailer } from '../../../shared/mail/infrastructure/services/mailer.ts';
 
 /**
  * Creates an email for self-deleting a user account.
