@@ -36,6 +36,48 @@ describe('Unit | Infrastructure | Mailers | mailer', function () {
     });
   });
 
+  describe('template ids', function () {
+    const templateIdNames = [
+      'accountCreationTemplateId',
+      'accountRecoveryTemplateId',
+      'acquiredCleaResultTemplateId',
+      'certificationCenterInvitationTemplateId',
+      'certificationResultTemplateId',
+      'emailVerificationCodeTemplateId',
+      'organizationInvitationTemplateId',
+      'organizationInvitationScoTemplateId',
+      'participationReminderTemplateId',
+      'passwordResetTemplateId',
+      'selfAccountDeletionTemplateId',
+      'targetProfileNotCertifiableTemplateId',
+      'warningConnectionTemplateId',
+    ] as const;
+
+    for (const templateIdName of templateIdNames) {
+      it(`returns the configured ${templateIdName} with brevo`, function () {
+        // given
+        sinon.stub(mailing.brevo.templates, templateIdName).value(`brevo-${templateIdName}`);
+
+        // when
+        const mailer = new Mailer({ dependencies: { mailCheck, mailingProvider } });
+
+        // then
+        expect(mailer[templateIdName]).to.equal(`brevo-${templateIdName}`);
+      });
+
+      it(`returns no ${templateIdName} with mailpit`, function () {
+        // given
+        sinon.stub(mailing, 'provider').value('mailpit');
+
+        // when
+        const mailer = new Mailer({ dependencies: { mailCheck, mailingProvider } });
+
+        // then
+        expect(mailer[templateIdName]).to.equal(undefined);
+      });
+    }
+  });
+
   describe('#sendEmail', function () {
     context('when mailing is disabled', function () {
       it('should resolve immediately and return a skip status', async function () {
@@ -63,6 +105,26 @@ describe('Unit | Infrastructure | Mailers | mailer', function () {
 
     context('when mailing is enabled', function () {
       const recipient = 'test@example.net';
+
+      for (const { provider, Provider } of [
+        { provider: 'brevo', Provider: BrevoProvider },
+        { provider: 'mailpit', Provider: MailpitProvider },
+      ]) {
+        it(`sends the email with the configured ${provider} provider by default`, async function () {
+          // given
+          _enableMailing();
+          sinon.stub(mailing, 'provider').value(provider);
+          mailCheck.assertEmailDomainHasMx.withArgs(recipient).resolves(true);
+          const sendEmail = sinon.stub(Provider.prototype, 'sendEmail').resolves();
+          const options = { from: 'no-reply@example.net', fromName: 'Ne Pas Repondre', to: recipient };
+
+          // when
+          await new Mailer({ dependencies: { mailCheck } }).sendEmail(options);
+
+          // then
+          expect(sendEmail).to.have.been.calledOnceWithExactly(options);
+        });
+      }
 
       context('when email check succeed', function () {
         it('should send email and return a success status', async function () {

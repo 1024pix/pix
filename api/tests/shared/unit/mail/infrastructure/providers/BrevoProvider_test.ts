@@ -58,6 +58,23 @@ describe('Unit | Class | BrevoProvider', function () {
       });
     }
 
+    it('should send the variables as params', async function () {
+      // when
+      await mailingProvider.sendEmail({ ...options, variables: { firstName: 'Ada' } });
+
+      // then
+      expect(sendTransacEmail).to.have.been.calledOnceWithExactly({ ...expectedPayload, params: { firstName: 'Ada' } });
+    });
+
+    it('should not send a template id when there is no template', async function () {
+      // when
+      await mailingProvider.sendEmail({ ...options, template: undefined });
+
+      // then
+      sinon.assert.calledOnce(sendTransacEmail);
+      expect(sendTransacEmail.firstCall.args[0]).to.not.have.property('templateId');
+    });
+
     context('when email sending fails with code invalid_parameter', function () {
       it('should throw a MailingProviderInvalidEmailError with provider message', async function () {
         // given
@@ -69,6 +86,19 @@ describe('Unit | Class | BrevoProvider', function () {
         // then
         expect(error).to.be.instanceof(MailingProviderInvalidEmailError);
         expect(error.message).to.equal('email is not valid in to');
+      });
+    });
+
+    context('when the invalid_parameter error has no usable message', function () {
+      it('should still throw a MailingProviderInvalidEmailError', async function () {
+        // given
+        sendTransacEmail.rejects({ body: { code: 'invalid_parameter', message: null } });
+
+        // when
+        const error = await catchErr(() => mailingProvider.sendEmail(options))();
+
+        // then
+        expect(error).to.be.instanceof(MailingProviderInvalidEmailError);
       });
     });
 
