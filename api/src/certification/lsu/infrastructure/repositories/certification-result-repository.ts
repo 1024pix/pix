@@ -1,3 +1,7 @@
+import {
+  CERTIFICATION_ASSESSMENT_STATES,
+  MAXIMAL_CERTIFICATION_DURATION_IN_MS,
+} from '../../../../certification/shared/domain/constants.js';
 import { AlgorithmEngineVersion } from '../../../../certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../certification/shared/domain/models/Frameworks.js';
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
@@ -6,6 +10,7 @@ import { CertificationResult, type CertificationResultProps } from '../../domain
 
 export async function findMostRecentByUserIds({ userIds }: { userIds: number[] }): Promise<CertificationResult[]> {
   const knexConn = DomainTransaction.getConnection();
+  const durationExceededIfStartedBefore = new Date(Date.now() - MAXIMAL_CERTIFICATION_DURATION_IN_MS);
 
   const withResult = knexConn('certification_results')
     .select({
@@ -72,8 +77,14 @@ export async function findMostRecentByUserIds({ userIds }: { userIds: number[] }
         .on('organization-learners.id', 'certification-candidates.organizationLearnerId')
         .andOnNull('organization-learners.deletedAt');
     })
+    .join('assessments', 'assessments.certificationCourseId', 'certification-courses.id')
     .whereIn('certification-courses.userId', userIds)
     .whereNull('sessions.publishedAt')
+    .where((builder) => {
+      builder
+        .whereNot('assessments.state', CERTIFICATION_ASSESSMENT_STATES.STARTED)
+        .orWhere('certification-courses.createdAt', '<', durationExceededIfStartedBefore);
+    })
     .where((builder) => {
       builder
         .where('certification-courses.version', '<', AlgorithmEngineVersion.V3)

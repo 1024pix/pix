@@ -1,4 +1,5 @@
 import { expect } from 'chai';
+import sinon from 'sinon';
 
 import {
   CERTIFICATION_RESULT_STATUSES,
@@ -11,12 +12,14 @@ import {
   EXTRA_CERTIFICATE_STATUSES,
 } from '../../../../../../src/certification/results/domain/models/CertificateSummary.js';
 import * as certificateSummaryRepository from '../../../../../../src/certification/results/infrastructure/repositories/certificate-summary-repository.ts';
+import { CERTIFICATION_ASSESSMENT_STATES } from '../../../../../../src/certification/shared/domain/constants.js';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import {
   type JuryComment,
   JuryCommentContexts,
 } from '../../../../../../src/certification/shared/domain/models/JuryComment.js';
+import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
@@ -59,6 +62,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         verificationCode: 'P-ABC123',
         createdAt: new Date('2026-03-01'),
       }).id;
+      buildCertificationAssessment({ userId, certificationCourseId });
       await databaseBuilder.commit();
 
       // when
@@ -82,11 +86,81 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       ]);
     });
 
+    context('when the test of a certification without result may still be accessible', function () {
+      beforeEach(function () {
+        sinon.useFakeTimers({ now: new Date('2026-03-02T10:00:00Z'), toFake: ['Date'] });
+      });
+
+      it('ignores it while the test is in progress for less than 24 hours', async function () {
+        // given
+        const userId = databaseBuilder.factory.buildUser().id;
+        buildCertificationWithoutResult({
+          userId,
+          startedAt: new Date('2026-03-01T10:00:01Z'),
+          assessmentState: CERTIFICATION_ASSESSMENT_STATES.STARTED,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const certificateSummaries = await certificateSummaryRepository.findByUserId({ userId });
+
+        // then
+        expect(certificateSummaries).to.deep.equal([]);
+      });
+
+      it('builds it as waiting for results as soon as the test is over', async function () {
+        // given
+        const userId = databaseBuilder.factory.buildUser().id;
+        const completedCertificationCourseId = buildCertificationWithoutResult({
+          userId,
+          startedAt: new Date('2026-03-02T08:00:00Z'),
+          assessmentState: CERTIFICATION_ASSESSMENT_STATES.COMPLETED,
+        });
+        const endedByInvigilatorCertificationCourseId = buildCertificationWithoutResult({
+          userId,
+          startedAt: new Date('2026-03-02T08:00:00Z'),
+          assessmentState: CERTIFICATION_ASSESSMENT_STATES.ENDED_BY_INVIGILATOR,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const certificateSummaries = await certificateSummaryRepository.findByUserId({ userId });
+
+        // then
+        expect(
+          certificateSummaries.map(({ id, status }) => ({ id: id as number, status: status as string })),
+        ).to.deep.equal([
+          { id: completedCertificationCourseId, status: CERTIFICATE_STATUSES.WAITING_FOR_RESULTS },
+          { id: endedByInvigilatorCertificationCourseId, status: CERTIFICATE_STATUSES.WAITING_FOR_RESULTS },
+        ]);
+      });
+
+      it('builds it as waiting for results once 24 hours have passed since the start of the test', async function () {
+        // given
+        const userId = databaseBuilder.factory.buildUser().id;
+        const certificationCourseId = buildCertificationWithoutResult({
+          userId,
+          startedAt: new Date('2026-03-01T09:59:59Z'),
+          assessmentState: CERTIFICATION_ASSESSMENT_STATES.STARTED,
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const certificateSummaries = await certificateSummaryRepository.findByUserId({ userId });
+
+        // then
+        expect(
+          certificateSummaries.map(({ id, status }) => ({ id: id as number, status: status as string })),
+        ).to.deep.equal([{ id: certificationCourseId, status: CERTIFICATE_STATUSES.WAITING_FOR_RESULTS }]);
+      });
+    });
+
     it('ignores a certification without result in a published session', async function () {
       // given
       const userId = databaseBuilder.factory.buildUser().id;
       const sessionId = databaseBuilder.factory.buildSession({ publishedAt: new Date('2026-03-10') }).id;
-      databaseBuilder.factory.buildCertificationCourse({ userId, sessionId });
+      const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({ userId, sessionId }).id;
+      buildCertificationAssessment({ userId, certificationCourseId });
       await databaseBuilder.commit();
 
       // when
@@ -270,11 +344,16 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       const sessionId = databaseBuilder.factory.buildSession().id;
       const firstCertificationCourseId = databaseBuilder.factory.buildCertificationCourse({ userId, sessionId }).id;
       const secondCertificationCourseId = databaseBuilder.factory.buildCertificationCourse({ userId, sessionId }).id;
+      buildCertificationAssessment({ userId, certificationCourseId: secondCertificationCourseId });
       const thirdCertificationCourseId = databaseBuilder.factory.buildCertificationCourse({ userId, sessionId }).id;
       buildResultForCertificationCourse({ userId, sessionId, certificationCourseId: thirdCertificationCourseId });
       buildResultForCertificationCourse({ userId, sessionId, certificationCourseId: firstCertificationCourseId });
       buildCertificationWithResult({ userId: otherUserId });
-      databaseBuilder.factory.buildCertificationCourse({ userId: otherUserId, sessionId });
+      const otherUserCertificationCourseId = databaseBuilder.factory.buildCertificationCourse({
+        userId: otherUserId,
+        sessionId,
+      }).id;
+      buildCertificationAssessment({ userId: otherUserId, certificationCourseId: otherUserCertificationCourseId });
       await databaseBuilder.commit();
 
       // when
@@ -289,6 +368,42 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
     });
   });
 });
+
+function buildCertificationWithoutResult({
+  userId,
+  startedAt,
+  assessmentState,
+}: {
+  userId: number;
+  startedAt: Date;
+  assessmentState: string;
+}) {
+  const sessionId = databaseBuilder.factory.buildSession().id;
+  const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({
+    userId,
+    sessionId,
+    createdAt: startedAt,
+  }).id;
+  buildCertificationAssessment({ userId, certificationCourseId, state: assessmentState });
+  return certificationCourseId;
+}
+
+function buildCertificationAssessment({
+  userId,
+  certificationCourseId,
+  state = CERTIFICATION_ASSESSMENT_STATES.COMPLETED,
+}: {
+  userId: number;
+  certificationCourseId: number;
+  state?: string;
+}) {
+  databaseBuilder.factory.buildAssessment({
+    userId,
+    certificationCourseId,
+    type: Assessment.types.CERTIFICATION,
+    state,
+  });
+}
 
 function buildCertificationWithResult({
   userId,

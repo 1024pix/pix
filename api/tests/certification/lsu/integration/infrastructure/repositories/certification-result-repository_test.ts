@@ -1,12 +1,15 @@
 import { expect } from 'chai';
+import sinon from 'sinon';
 
 import type {
   CertificationResult,
   CertificationResultProps,
 } from '../../../../../../src/certification/lsu/domain/read-models/CertificationResult.ts';
 import * as certificationResultRepository from '../../../../../../src/certification/lsu/infrastructure/repositories/certification-result-repository.ts';
+import { CERTIFICATION_ASSESSMENT_STATES } from '../../../../../../src/certification/shared/domain/constants.js';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
+import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
@@ -256,6 +259,75 @@ describe('Certification | LSU | Integration | Infrastructure | Repository | cert
           expectedCertificationCourseId,
         ]);
       });
+
+      context('when its test may still be accessible', function () {
+        beforeEach(function () {
+          sinon.useFakeTimers({ now: new Date('2026-03-02T10:00:00Z'), toFake: ['Date'] });
+        });
+
+        it('returns the previous result while the test is in progress for less than 24 hours', async function () {
+          // given
+          const previousCertificationCourseId = buildResult({ userId, startedAt: new Date('2025-01-01') });
+          buildStartedCertificationWithoutResult({
+            userId,
+            startedAt: new Date('2026-03-01T10:00:01Z'),
+            assessmentState: CERTIFICATION_ASSESSMENT_STATES.STARTED,
+          });
+          await databaseBuilder.commit();
+
+          // when
+          const certificationResults = await certificationResultRepository.findMostRecentByUserIds({
+            userIds: [userId],
+          });
+
+          // then
+          expect(certificationResults.map(({ certificationCourseId }) => certificationCourseId)).to.deep.equal([
+            previousCertificationCourseId,
+          ]);
+        });
+
+        it('returns it as pending as soon as the test is ended by the invigilator', async function () {
+          // given
+          buildResult({ userId, startedAt: new Date('2025-01-01') });
+          const certificationCourseId = buildStartedCertificationWithoutResult({
+            userId,
+            startedAt: new Date('2026-03-02T08:00:00Z'),
+            assessmentState: CERTIFICATION_ASSESSMENT_STATES.ENDED_BY_INVIGILATOR,
+          });
+          await databaseBuilder.commit();
+
+          // when
+          const certificationResults = await certificationResultRepository.findMostRecentByUserIds({
+            userIds: [userId],
+          });
+
+          // then
+          expect(
+            certificationResults.map(({ certificationCourseId, status }) => ({ certificationCourseId, status })),
+          ).to.deep.equal([{ certificationCourseId, status: 'pending' }]);
+        });
+
+        it('returns it as pending once 24 hours have passed since the start of the test', async function () {
+          // given
+          buildResult({ userId, startedAt: new Date('2025-01-01') });
+          const certificationCourseId = buildStartedCertificationWithoutResult({
+            userId,
+            startedAt: new Date('2026-03-01T09:59:59Z'),
+            assessmentState: CERTIFICATION_ASSESSMENT_STATES.STARTED,
+          });
+          await databaseBuilder.commit();
+
+          // when
+          const certificationResults = await certificationResultRepository.findMostRecentByUserIds({
+            userIds: [userId],
+          });
+
+          // then
+          expect(
+            certificationResults.map(({ certificationCourseId, status }) => ({ certificationCourseId, status })),
+          ).to.deep.equal([{ certificationCourseId, status: 'pending' }]);
+        });
+      });
     });
 
     it('returns an empty array when no certification result belongs to the given users', async function () {
@@ -340,10 +412,12 @@ function buildStartedCertificationWithoutResult({
   version = AlgorithmEngineVersion.V3,
   learnerDeletedAt = null,
   sessionPublishedAt = null,
+  assessmentState = CERTIFICATION_ASSESSMENT_STATES.COMPLETED,
   verificationCode,
 }: {
   userId: number;
   sessionPublishedAt?: Date | null;
+  assessmentState?: string;
   verificationCode?: string;
   startedAt?: Date;
   framework?: string;
@@ -363,7 +437,7 @@ function buildStartedCertificationWithoutResult({
     deletedAt: learnerDeletedAt,
   }).id;
   const candidateId = databaseBuilder.factory.buildCertificationCandidate({ sessionId, organizationLearnerId }).id;
-  return databaseBuilder.factory.buildCertificationCourse({
+  const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({
     userId,
     sessionId,
     candidateId,
@@ -375,4 +449,11 @@ function buildStartedCertificationWithoutResult({
     framework,
     version,
   }).id;
+  databaseBuilder.factory.buildAssessment({
+    userId,
+    certificationCourseId,
+    type: Assessment.types.CERTIFICATION,
+    state: assessmentState,
+  });
+  return certificationCourseId;
 }

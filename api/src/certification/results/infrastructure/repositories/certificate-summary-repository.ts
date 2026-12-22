@@ -1,4 +1,8 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
+import {
+  CERTIFICATION_ASSESSMENT_STATES,
+  MAXIMAL_CERTIFICATION_DURATION_IN_MS,
+} from '../../../shared/domain/constants.js';
 import type { Framework } from '../../../shared/domain/types.ts';
 import { PENDING_CERTIFICATION_RESULT_STATUS } from '../../domain/constants.ts';
 import { CertificateSummary } from '../../domain/models/CertificateSummary.js';
@@ -24,6 +28,7 @@ type CertificateSummaryRow = {
 
 export async function findByUserId({ userId }: { userId: number }): Promise<CertificateSummary[]> {
   const knexConn = DomainTransaction.getConnection();
+  const durationExceededIfStartedBefore = new Date(Date.now() - MAXIMAL_CERTIFICATION_DURATION_IN_MS);
 
   const withResult = knexConn('certification_results')
     .select<CertificateSummaryRow[]>(
@@ -65,8 +70,14 @@ export async function findByUserId({ userId }: { userId: number }): Promise<Cert
       v2EduVoletExterneAcquired: knexConn.raw('NULL'),
     })
     .join('sessions', 'sessions.id', 'certification-courses.sessionId')
+    .join('assessments', 'assessments.certificationCourseId', 'certification-courses.id')
     .where('certification-courses.userId', userId)
     .whereNull('sessions.publishedAt')
+    .where((builder) => {
+      builder
+        .whereNot('assessments.state', CERTIFICATION_ASSESSMENT_STATES.STARTED)
+        .orWhere('certification-courses.createdAt', '<', durationExceededIfStartedBefore);
+    })
     .whereNotExists(
       knexConn('user_certification_results')
         .select(1)
