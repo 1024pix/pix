@@ -163,7 +163,7 @@ export default {
     type: 'boolean',
     description: 'Send the certificates of a published session to the CPF information system',
     defaultValue: false,
-    devDefaultValues: { test: true, development: true },
+    devDefaultValues: { test: true, development: false },
     tags: ['team-certification', 'backend', 'pix-api'],
   },
 };

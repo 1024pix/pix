@@ -1,3 +1,6 @@
+import path from 'node:path';
+
+import { config } from '../../../../../config/config.js';
 import { EventHandler } from '../../../../shared/application/jobs/event-handler.js';
 import { JobTeam } from '../../../../shared/application/jobs/job-controller.js';
 import {
@@ -7,6 +10,7 @@ import {
 import { addCorrelationInfo } from '../../../../shared/infrastructure/execution-context-manager.js';
 import { featureToggles } from '../../../../shared/infrastructure/feature-toggles/index.js';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
+import { sftpClient } from '../../../../shared/infrastructure/utils/sftp/sftp-client.ts';
 import { usecases } from '../../domain/usecases/index.js';
 import { serializeCreationFlux } from '../../infrastructure/serializers/xml/creation-flux-serializer.ts';
 
@@ -14,7 +18,7 @@ export class SendSessionCertificatesToCpfEventHandler extends EventHandler {
   constructor() {
     super('session-published.cpf.event-queue', SessionPublishedEvent.eventName, {
       description:
-        "À la publication d'une session, sélectionne les certifications à déclarer au SI-CPF et produit le fichier XML, sans l'envoyer pour l'instant.",
+        "À la publication d'une session, sélectionne les certifications à déclarer au SI-CPF, produit le fichier XML et le dépose sur le serveur SFTP de la Caisse des dépôts.",
       team: JobTeam.CERTIFICATION,
       isIdempotent: true,
     });
@@ -32,10 +36,12 @@ export class SendSessionCertificatesToCpfEventHandler extends EventHandler {
       idFlux: jobId,
     });
 
-    let xmlLineCount = 0;
+    let remotePath: string | null = null;
     if (cpfBatchCreation.validatedResults.length > 0) {
-      const xml = serializeCreationFlux(cpfBatchCreation);
-      xmlLineCount = xml.split('\n').length;
+      const { remoteDirectory, ...connection } = config.cpf.sftp;
+      const timestamp = toCompactUtcTimestamp(new Date(event.payload.publishedAt));
+      remotePath = path.posix.join(remoteDirectory, `${jobId}-${timestamp}.xml`);
+      await sftpClient.uploadFile({ connection, content: serializeCreationFlux(cpfBatchCreation), remotePath });
     }
 
     logger.info(
@@ -50,9 +56,14 @@ export class SendSessionCertificatesToCpfEventHandler extends EventHandler {
           certificationResultId: idTechnique,
           reasons: exclusionReasons,
         })),
-        xmlLineCount,
+        remotePath,
       },
-      'Certifications of the session selected for the CPF',
+      'Certifications of the session sent to the CPF',
     );
   }
+}
+
+// 2026-11-15T09:00:00.000Z → 20261115T090000Z
+function toCompactUtcTimestamp(date: Date): string {
+  return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
 }
