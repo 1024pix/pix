@@ -1,7 +1,5 @@
 import { expect } from 'chai';
-import sinon from 'sinon';
 
-import { config as settings } from '../../../../../config/config.js';
 import { PoleEmploiOidcAuthenticationService } from '../../../../../src/identity-access-management/domain/services/pole-emploi-oidc-authentication-service.js';
 import { createOpenIdClientMock, OIDC_PROVIDER_TEST_CONFIG } from '../../../../tooling/mocks/openid-client.mock.js';
 
@@ -39,8 +37,6 @@ describe('Unit | Identity Access Management | Domain | Services | pole-emploi-oi
   describe('#initializeClientConfig', function () {
     it('creates an openid client config', async function () {
       // given
-      sinon.stub(settings, 'poleEmploi').value(OIDC_PROVIDER_TEST_CONFIG);
-
       const poleEmploiOidcAuthenticationService = new PoleEmploiOidcAuthenticationService(
         {
           ...OIDC_PROVIDER_TEST_CONFIG,

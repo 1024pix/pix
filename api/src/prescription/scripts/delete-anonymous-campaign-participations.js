@@ -53,7 +53,6 @@ const DELETION_PLAN = [
   // ── campaign participations ──────────────────────────────────────────────────────────────────
   { table: 'badge-acquisitions', column: 'campaignParticipationId', scope: 'campaignParticipationIds' },
   { table: 'knowledge-element-snapshots', column: 'campaignParticipationId', scope: 'campaignParticipationIds' },
-  { table: 'pole-emploi-sendings', column: 'campaignParticipationId', scope: 'campaignParticipationIds' },
   { table: 'stage-acquisitions', column: 'campaignParticipationId', scope: 'campaignParticipationIds' },
   { table: 'user-recommended-trainings', column: 'campaignParticipationId', scope: 'campaignParticipationIds' },
   { table: 'campaign-participations', column: 'id', scope: 'campaignParticipationIds' },
