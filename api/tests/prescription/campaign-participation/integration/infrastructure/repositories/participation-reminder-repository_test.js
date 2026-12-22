@@ -2,7 +2,10 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import * as participationReminderRepository from '../../../../../../src/prescription/campaign-participation/infrastructure/repositories/participation-reminder-repository.ts';
-import { CampaignParticipationStatuses } from '../../../../../../src/prescription/shared/domain/constants.ts';
+import {
+  CampaignParticipationStatuses,
+  CampaignTypes,
+} from '../../../../../../src/prescription/shared/domain/constants.ts';
 import { ORGANIZATION_LEARNER_PARTICIPATION_STATUSES } from '../../../../../../src/quest/domain/constants.js';
 import { ORGANIZATION_FEATURE } from '../../../../../../src/shared/constants.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
@@ -137,6 +140,30 @@ describe('Integration | Prescription | Campaign Participation | Infrastructure |
         userId: user.id,
         organizationLearnerId: organizationLearner.id,
         status: CampaignParticipationStatuses.SHARED,
+        createdAt: new Date('2026-01-08'),
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const participants = await participationReminderRepository.findUsersWithCampaignParticipationToRemind(
+        new Date('2026-01-15'),
+      );
+
+      // then
+      expect(participants).to.be.empty;
+    });
+
+    it('should not return participants with a participation to a profiles collection campaign', async function () {
+      // given
+      const profilesCollectionCampaign = databaseBuilder.factory.buildCampaign({
+        organizationId,
+        type: CampaignTypes.PROFILES_COLLECTION,
+      });
+      databaseBuilder.factory.buildCampaignParticipation({
+        campaignId: profilesCollectionCampaign.id,
+        userId: user.id,
+        organizationLearnerId: organizationLearner.id,
+        status: CampaignParticipationStatuses.STARTED,
         createdAt: new Date('2026-01-08'),
       });
       await databaseBuilder.commit();

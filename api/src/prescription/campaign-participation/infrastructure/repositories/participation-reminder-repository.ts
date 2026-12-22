@@ -4,7 +4,7 @@ import {
 } from '../../../../quest/domain/constants.js';
 import { ORGANIZATION_FEATURE } from '../../../../shared/constants.js';
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
-import { CampaignParticipationStatuses } from '../../../shared/domain/constants.ts';
+import { CampaignParticipationStatuses, CampaignTypes } from '../../../shared/domain/constants.ts';
 import type { UserToRemind } from '../../domain/read-models/UserToRemind.ts';
 
 export const findUsersWithCampaignParticipationToRemind = async function (currentDate: Date): Promise<UserToRemind[]> {
@@ -12,6 +12,7 @@ export const findUsersWithCampaignParticipationToRemind = async function (curren
 
   return await knexConn('campaign-participations')
     .select<UserToRemind[]>('users.id', 'users.firstName', 'users.lastName', 'users.email', 'users.locale')
+    .join('campaigns', 'campaigns.id', 'campaign-participations.campaignId')
     .join(
       'view-active-organization-learners',
       'view-active-organization-learners.id',
@@ -26,6 +27,7 @@ export const findUsersWithCampaignParticipationToRemind = async function (curren
     .join('features', 'features.id', 'organization-features.featureId')
     .where('campaign-participations.status', CampaignParticipationStatuses.STARTED)
     .whereNull('campaign-participations.deletedAt')
+    .whereNot('campaigns.type', CampaignTypes.PROFILES_COLLECTION)
     .whereBetween('campaign-participations.createdAt', [
       knexConn.raw(`?::date - INTERVAL '11 days'`, currentDate),
       knexConn.raw(`?::date - INTERVAL '5 days'`, currentDate),
