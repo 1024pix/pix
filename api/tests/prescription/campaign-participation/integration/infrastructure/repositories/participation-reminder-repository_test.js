@@ -177,6 +177,30 @@ describe('Integration | Prescription | Campaign Participation | Infrastructure |
       expect(participants).to.be.empty;
     });
 
+    it('should not return participants with a participation to an archived campaign', async function () {
+      // given
+      const archivedCampaign = databaseBuilder.factory.buildCampaign({
+        organizationId,
+        archivedAt: new Date('2026-01-10'),
+      });
+      databaseBuilder.factory.buildCampaignParticipation({
+        campaignId: archivedCampaign.id,
+        userId: user.id,
+        organizationLearnerId: organizationLearner.id,
+        status: CampaignParticipationStatuses.STARTED,
+        createdAt: new Date('2026-01-08'),
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const participants = await participationReminderRepository.findUsersWithCampaignParticipationToRemind(
+        new Date('2026-01-15'),
+      );
+
+      // then
+      expect(participants).to.be.empty;
+    });
+
     it('should not return participants with a deleted participation', async function () {
       // given
       databaseBuilder.factory.buildCampaignParticipation({

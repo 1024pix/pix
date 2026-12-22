@@ -28,6 +28,7 @@ export const findUsersWithCampaignParticipationToRemind = async function (curren
     .where('campaign-participations.status', CampaignParticipationStatuses.STARTED)
     .whereNull('campaign-participations.deletedAt')
     .whereNot('campaigns.type', CampaignTypes.PROFILES_COLLECTION)
+    .whereNull('campaigns.archivedAt')
     .whereBetween('campaign-participations.createdAt', [
       knexConn.raw(`?::date - INTERVAL '11 days'`, currentDate),
       knexConn.raw(`?::date - INTERVAL '5 days'`, currentDate),
