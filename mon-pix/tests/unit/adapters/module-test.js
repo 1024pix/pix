@@ -32,7 +32,6 @@ module('Unit | Adapter | Module | Module', function (hooks) {
       test('should trigger an ajax call with the right url (v2) and method', async function (assert) {
         // given
         const query = {
-          slug: 'bac-a-sable',
           shortId: 'egd653do',
         };
 
@@ -41,6 +40,27 @@ module('Unit | Adapter | Module | Module', function (hooks) {
         const type = { modelName: 'module' };
         sinon.stub(adapter, 'ajax').resolves();
         const expectedUrl = `http://localhost:3000/api/modules/v2/${query.shortId}`;
+
+        // when
+        await adapter.queryRecord(store, type, query);
+
+        // then
+        sinon.assert.calledWith(adapter.ajax, expectedUrl, 'GET');
+        assert.ok(true);
+      });
+
+      test('should add redirectionUrl if provided', async function (assert) {
+        // given
+        const query = {
+          shortId: 'egd653do',
+          redirectionUrl: 'redirect-to-dashboard',
+        };
+
+        const store = this.owner.lookup('service:store');
+        const adapter = this.owner.lookup('adapter:module');
+        const type = { modelName: 'module' };
+        sinon.stub(adapter, 'ajax').resolves();
+        const expectedUrl = `http://localhost:3000/api/modules/v2/${query.shortId}?redirectionUrl=redirect-to-dashboard`;
 
         // when
         await adapter.queryRecord(store, type, query);

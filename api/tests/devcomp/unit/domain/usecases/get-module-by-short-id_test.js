@@ -55,10 +55,10 @@ describe('Unit | Devcomp | Domain | UseCases | get-module-by-short-id', function
       };
       moduleRepository.getByShortId.withArgs({ shortId }).resolves(expectedModule);
       const expectedUrl = '/parcours/COMBINIX1';
-      const encryptedRedirectionUrl = await cryptoService.encrypt(expectedUrl, config.module.secret);
+      const redirectionUrl = await cryptoService.encrypt(expectedUrl, config.module.secret);
 
       // when
-      const module = await getModuleByShortId({ shortId, encryptedRedirectionUrl, moduleRepository });
+      const module = await getModuleByShortId({ shortId, redirectionUrl, moduleRepository });
 
       // then
       expect(module.redirectionUrl).to.equal(expectedUrl);
