@@ -40,7 +40,7 @@ export class SendSessionCertificatesToCpfEventHandler extends EventHandler {
     if (cpfBatchCreation.validatedResults.length > 0) {
       const { remoteDirectory, ...connection } = config.cpf.sftp;
       const timestamp = toCompactUtcTimestamp(new Date(event.payload.publishedAt));
-      remotePath = path.posix.join(remoteDirectory, `${jobId}-${timestamp}.xml`);
+      remotePath = path.posix.join(remoteDirectory, `EXTPC5GIPPICS_${jobId}_${timestamp}.xml`);
       await sftpClient.uploadFile({ connection, content: serializeCreationFlux(cpfBatchCreation), remotePath });
     }
 
@@ -63,7 +63,7 @@ export class SendSessionCertificatesToCpfEventHandler extends EventHandler {
   }
 }
 
-// 2026-11-15T09:00:00.000Z → 20261115T090000Z
+// 2026-11-15T09:00:00.000Z → 20261115090000
 function toCompactUtcTimestamp(date: Date): string {
-  return date.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  return date.toISOString().slice(0, 19).replace(/\D/g, '');
 }

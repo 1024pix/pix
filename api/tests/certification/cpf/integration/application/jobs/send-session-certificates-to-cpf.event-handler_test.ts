@@ -46,7 +46,7 @@ describe('Certification | CPF | Integration | Application | Jobs | send-session-
       expect(sftpClient.uploadFile).to.have.been.calledOnceWith({
         connection: { host: 'sftp.cpf.test', port: 2222, username: 'pix', privateKey: 'private-key' },
         content: sinon.match(`<cpf:idFlux>${JOB_ID}</cpf:idFlux>`),
-        remotePath: `/depot/${JOB_ID}-20261115T090000Z.xml`,
+        remotePath: `/depot/EXTPC5GIPPICS_${JOB_ID}_20261115090000.xml`,
       });
     });
 
@@ -74,7 +74,7 @@ describe('Certification | CPF | Integration | Application | Jobs | send-session-
               reasons: ["nomNaissance: Invalid string: must match pattern /^[-A-Za-zÀ-ÖØ-öø-ÿ' ]+$/"],
             },
           ],
-          remotePath: `/depot/${JOB_ID}-20261115T090000Z.xml`,
+          remotePath: `/depot/EXTPC5GIPPICS_${JOB_ID}_20261115090000.xml`,
         },
         'Certifications of the session sent to the CPF',
       );
