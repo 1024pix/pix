@@ -8,14 +8,23 @@ export default class CreditsLot extends Route {
   async model() {
     const organization = await this.modelFor('authenticated.organizations.get');
 
-    const creditsLots = await this.store.query('credits-lot', { organizationId: organization.id });
-    const creditsStatistics = await this.store.queryRecord('organization-credits-statistic', {
+    const creditsLotsPromise = this.store.query('credits-lot', { organizationId: organization.id });
+    const creditsStatisticsPromise = this.store.queryRecord('organization-credits-statistic', {
       organizationId: organization.id,
     });
+    const placesLotsPromise = this.store.query('organization-place', { organizationId: organization.id });
+
+    const [creditsLots, creditsStatistics, placesLots] = await Promise.all([
+      creditsLotsPromise,
+      creditsStatisticsPromise,
+      placesLotsPromise,
+    ]);
+
     return {
       organization,
       creditsLots,
       creditsStatistics,
+      placesLots,
     };
   }
 
