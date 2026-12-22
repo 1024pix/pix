@@ -1,5 +1,3 @@
-import type { I18n } from 'i18n';
-
 import { getPixAppUrl } from '../../../../shared/domain/services/url-service.js';
 import { EmailFactory } from '../../../../shared/mail/domain/models/EmailFactory.js';
 import { mailer } from '../../../../shared/mail/infrastructure/services/mailer.js';
@@ -25,7 +23,7 @@ const sendParticipationReminderEmails = async function ({
 
   for (const [locale, users] of usersPerLocale.entries()) {
     const factory = new EmailFactory({ app: 'pix-app', locale });
-    const i18n = factory.i18n as I18n;
+    const { i18n } = factory;
     for (const user of users) {
       const email = factory.buildEmail({
         template: mailer.participationReminderTemplateId as string,

@@ -18,7 +18,7 @@ import { getI18n } from '../../../../../../../src/shared/infrastructure/i18n/i18
 describe('Certification | Results | Unit | Infrastructure | Serializer | CSV | certification-results', function () {
   let i18n: I18n;
   beforeEach(function () {
-    i18n = getI18n('fr') as I18n;
+    i18n = getI18n('fr');
   });
 
   context('#serialize', function () {

@@ -179,6 +179,7 @@
     "@ls-lint/ls-lint": "2.3.2",
     "@types/chai": "5.2.3",
     "@types/chai-as-promised": "8.0.2",
+    "@types/debug": "4.1.13",
     "@types/i18n": "0.13.12",
     "@types/mocha": "10.0.10",
     "@types/node": "26.6.12",

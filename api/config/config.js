@@ -491,10 +491,10 @@ export const config = {
   },
   mailing: {
     enabled: toBoolean(process.env.MAILING_ENABLED),
-    provider: process.env.MAILING_PROVIDER || 'mailpit',
+    provider: /** @type {'brevo' | 'mailpit'} */ (process.env.MAILING_PROVIDER || 'mailpit'),
     smtpUrl: process.env.MAILING_SMTP_URL || 'smtp://username:password@localhost:1025/',
     mailpit: {
-      templates: {},
+      templates: /** @type {Record<string, undefined>} */ ({}),
     },
     brevo: {
       apiKey: process.env.BREVO_API_KEY,
