@@ -1,5 +1,6 @@
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
+import ENV from 'mon-pix/config/environment';
 
 export default class ModulePassageRoute extends Route {
   @service store;
@@ -26,7 +27,7 @@ export default class ModulePassageRoute extends Route {
   afterModel({ module }, transition) {
     const grainIndex = transition.to?.queryParams?.grainIndex;
 
-    if (grainIndex) {
+    if (grainIndex && ENV.APP.ENABLE_MODULE_PREVIEW) {
       this.modulixNavigationProgress.computeCurrentSectionByGrainIndex(module, Number(grainIndex));
     }
   }
