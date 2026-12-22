@@ -6,6 +6,7 @@ import { t } from 'pix-certif/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
 
+import { stubFeatureTogglesService } from '../../../../../helpers/service-stubs';
 import setupIntlRenderingTest from '../../../../../helpers/setup-intl-rendering';
 
 module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates | candidate-form', function (hooks) {
@@ -593,13 +594,6 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
       assert.dom(screen.getByLabelText('Identifiant local (numéro étudiant, matricule)')).hasValue('11AA2233');
       assert.dom(screen.getByLabelText('Temps majoré (%)')).hasValue('20');
       assert.dom(screen.getByLabelText(/E-mail du prescripteur/)).hasValue('eddy.thaurial@example.com');
-      assert
-        .dom(
-          screen.getByRole('checkbox', {
-            name: t('common.forms.certification-labels.accessibility-adjustment-needed'),
-          }),
-        )
-        .isChecked();
       assert.dom(screen.getByRole('radio', { name: t('common.labels.billing-mode.paid') })).isChecked();
       assert.dom(screen.getByRole('radio', { name: 'Pix+ Droit', exact: false })).isChecked();
       assert.dom(screen.getByRole('button', { name: t('common.actions.update') })).exists();
@@ -644,6 +638,125 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
       assert.strictEqual(submittedData.lastName, 'Pafromage');
       assert.strictEqual(submittedData.birthInseeCode, '59386');
       assert.false(submittedData.accessibilityAdjustmentNeeded);
+    });
+  });
+
+  module('accessibility adjustment', function () {
+    const ACCESSIBILITY_CHECKBOX_NAME = 'common.forms.certification-labels.accessibility-adjustment-needed';
+
+    test('it shows the accessibility adjustment option for a CORE candidate', async function (assert) {
+      // given
+      stubFeatureTogglesService(this.owner, { isPixPlusCandidateA11yEnabled: false });
+      const countries = [{ id: '1', code: '99100', name: 'FRANCE' }];
+      const candidate = { firstName: 'Lara', subscription: 'CORE', accessibilityAdjustmentNeeded: true };
+
+      // when
+      const screen = await render(
+        <template><CandidateForm @countries={{countries}} @candidate={{candidate}} /></template>,
+      );
+
+      // then
+      assert.dom(screen.getByRole('checkbox', { name: t(ACCESSIBILITY_CHECKBOX_NAME) })).isChecked();
+    });
+
+    module('when Pix+ candidate accessibility adjustment is disabled', function () {
+      test('it hides the accessibility adjustment option for a Pix+ candidate', async function (assert) {
+        // given
+        stubFeatureTogglesService(this.owner, { isPixPlusCandidateA11yEnabled: false });
+        const countries = [{ id: '1', code: '99100', name: 'FRANCE' }];
+        const candidate = { firstName: 'Lara', subscription: 'DROIT', accessibilityAdjustmentNeeded: false };
+
+        // when
+        const screen = await render(
+          <template><CandidateForm @countries={{countries}} @candidate={{candidate}} /></template>,
+        );
+
+        // then
+        assert.dom(screen.queryByRole('checkbox', { name: t(ACCESSIBILITY_CHECKBOX_NAME) })).doesNotExist();
+        assert.dom(screen.getByRole('radio', { name: 'Pix+ Droit', exact: false })).isChecked();
+      });
+
+      test('it unchecks and hides the accessibility adjustment option when a Pix+ subscription is selected', async function (assert) {
+        // given
+        stubFeatureTogglesService(this.owner, { isPixPlusCandidateA11yEnabled: false });
+        const saveCandidateStub = sinon.stub();
+        const countries = [{ id: '1', code: '99100', name: 'FRANCE' }];
+        const candidate = {
+          firstName: 'Lara',
+          lastName: 'Pafromage',
+          birthdate: '1985-08-23',
+          birthCountry: 'FRANCE',
+          birthInseeCode: '59386',
+          sex: 'F',
+          subscription: 'CORE',
+          accessibilityAdjustmentNeeded: true,
+          billingMode: 'FREE',
+        };
+
+        const screen = await render(
+          <template>
+            <CandidateForm @countries={{countries}} @candidate={{candidate}} @saveCandidate={{saveCandidateStub}} />
+          </template>,
+        );
+
+        // when
+        await click(screen.getByRole('radio', { name: 'Pix+ Droit', exact: false }));
+        await click(screen.getByRole('button', { name: t('common.actions.update') }));
+
+        // then
+        assert.dom(screen.queryByRole('checkbox', { name: t(ACCESSIBILITY_CHECKBOX_NAME) })).doesNotExist();
+        const submittedData = saveCandidateStub.firstCall.args[0];
+        assert.strictEqual(submittedData.subscription, 'DROIT');
+        assert.false(submittedData.accessibilityAdjustmentNeeded);
+      });
+      test('it submits no accessibility adjustment for a Pix+ candidate already registered with one', async function (assert) {
+        // given
+        stubFeatureTogglesService(this.owner, { isPixPlusCandidateA11yEnabled: false });
+        const saveCandidateStub = sinon.stub();
+        const countries = [{ id: '1', code: '99100', name: 'FRANCE' }];
+        const candidate = {
+          firstName: 'Lara',
+          lastName: 'Pafromage',
+          birthdate: '1985-08-23',
+          birthCountry: 'FRANCE',
+          birthInseeCode: '59386',
+          sex: 'F',
+          subscription: 'DROIT',
+          accessibilityAdjustmentNeeded: true,
+          billingMode: 'FREE',
+        };
+
+        const screen = await render(
+          <template>
+            <CandidateForm @countries={{countries}} @candidate={{candidate}} @saveCandidate={{saveCandidateStub}} />
+          </template>,
+        );
+
+        // when
+        await click(screen.getByRole('button', { name: t('common.actions.update') }));
+
+        // then
+        const submittedData = saveCandidateStub.firstCall.args[0];
+        assert.strictEqual(submittedData.subscription, 'DROIT');
+        assert.false(submittedData.accessibilityAdjustmentNeeded);
+      });
+    });
+
+    module('when Pix+ candidate accessibility adjustment is enabled', function () {
+      test('it shows the accessibility adjustment option for a Pix+ candidate', async function (assert) {
+        // given
+        stubFeatureTogglesService(this.owner, { isPixPlusCandidateA11yEnabled: true });
+        const countries = [{ id: '1', code: '99100', name: 'FRANCE' }];
+        const candidate = { firstName: 'Lara', subscription: 'DROIT', accessibilityAdjustmentNeeded: true };
+
+        // when
+        const screen = await render(
+          <template><CandidateForm @countries={{countries}} @candidate={{candidate}} /></template>,
+        );
+
+        // then
+        assert.dom(screen.getByRole('checkbox', { name: t(ACCESSIBILITY_CHECKBOX_NAME) })).isChecked();
+      });
     });
   });
 

@@ -22,9 +22,11 @@ const FRANCE_COUNTRY_CODE = '99100';
 const FRANCE_COUNTRY_NAME = 'FRANCE';
 const INSEE_CODE_OPTION = 'insee';
 const POSTAL_CODE_OPTION = 'postal';
+const CORE_SCOPE_SUBSCRIPTIONS = ['CORE', 'CLEA'];
 
 export default class CandidateForm extends Component {
   @service currentUser;
+  @service featureToggles;
   @service intl;
   @service router;
 
@@ -134,6 +136,14 @@ export default class CandidateForm extends Component {
     return this.intl.t('common.forms.required');
   }
 
+  get isAccessibilityAdjustmentAvailable() {
+    const { subscription } = this.candidateData;
+    if (!subscription || CORE_SCOPE_SUBSCRIPTIONS.includes(subscription)) {
+      return true;
+    }
+    return Boolean(this.featureToggles.featureToggles?.isPixPlusCandidateA11yEnabled);
+  }
+
   get countryOptions() {
     return this.args.countries?.map((country) => {
       return { label: country.name, value: country.name };
@@ -168,6 +178,10 @@ export default class CandidateForm extends Component {
   subscritionTypeChange(event) {
     this.selectedSubscriptionType = event.target.value;
     this.updateField('subscription', event.target.value);
+
+    if (!this.isAccessibilityAdjustmentAvailable) {
+      this.updateField('accessibilityAdjustmentNeeded', false);
+    }
   }
 
   @action
@@ -236,7 +250,11 @@ export default class CandidateForm extends Component {
     this.isLoading = true;
 
     try {
-      const result = await this.args.saveCandidate(this.candidateData);
+      const result = await this.args.saveCandidate({
+        ...this.candidateData,
+        accessibilityAdjustmentNeeded:
+          this.isAccessibilityAdjustmentAvailable && this.candidateData.accessibilityAdjustmentNeeded,
+      });
 
       if (result) {
         this.router.transitionTo('authenticated.sessions.details.certification-candidates', this.args.sessionId);
@@ -438,37 +456,6 @@ export default class CandidateForm extends Component {
         >
           <:label>{{t 'common.forms.certification-labels.local-id'}}</:label>
         </PixInput>
-
-      </fieldset>
-
-      <fieldset class='new-candidate-form__fields-group'>
-        <h2 class='new-candidate-form__fields-group__title'>
-          {{t 'common.forms.section-labels.accessibility'}}
-        </h2>
-        <PixInput
-          @id='extra-time-percentage'
-          {{on 'input' (fn this.updateFieldFromEvent 'extraTimePercentage')}}
-          @value={{this.candidateData.extraTimePercentage}}
-          autocomplete='off'
-        >
-          <:label>{{t 'common.forms.certification-labels.extratime-percentage'}}</:label>
-        </PixInput>
-
-        <fieldset>
-          <PixLabel
-            class='new-candidate-form__accessibility-adjustment-checkbox'
-            @useAsLegend={{true}}
-            @subLabel={{t 'pages.sessions.detail.candidates.add-form.accessibility-adjustment-description'}}
-          >
-            {{t 'pages.sessions.detail.candidates.add-form.accessibility-adjustment-title'}}
-          </PixLabel>
-          <PixCheckbox
-            @checked={{this.candidateData.accessibilityAdjustmentNeeded}}
-            {{on 'click' this.toggleAccessibilityOption}}
-          >
-            <:label>{{t 'common.forms.certification-labels.accessibility-adjustment-needed'}}</:label>
-          </PixCheckbox>
-        </fieldset>
       </fieldset>
 
       <fieldset class='new-candidate-form__fields-group'>
@@ -565,6 +552,38 @@ export default class CandidateForm extends Component {
                 <:label>{{subscriptionType.label}}</:label>
               </PixRadioButton>
             {{/each}}
+          </fieldset>
+        {{/if}}
+      </fieldset>
+
+      <fieldset class='new-candidate-form__fields-group'>
+        <h2 class='new-candidate-form__fields-group__title'>
+          {{t 'common.forms.section-labels.accessibility'}}
+        </h2>
+        <PixInput
+          @id='extra-time-percentage'
+          {{on 'input' (fn this.updateFieldFromEvent 'extraTimePercentage')}}
+          @value={{this.candidateData.extraTimePercentage}}
+          autocomplete='off'
+        >
+          <:label>{{t 'common.forms.certification-labels.extratime-percentage'}}</:label>
+        </PixInput>
+
+        {{#if this.isAccessibilityAdjustmentAvailable}}
+          <fieldset>
+            <PixLabel
+              class='new-candidate-form__accessibility-adjustment-checkbox'
+              @useAsLegend={{true}}
+              @subLabel={{t 'pages.sessions.detail.candidates.add-form.accessibility-adjustment-description'}}
+            >
+              {{t 'pages.sessions.detail.candidates.add-form.accessibility-adjustment-title'}}
+            </PixLabel>
+            <PixCheckbox
+              @checked={{this.candidateData.accessibilityAdjustmentNeeded}}
+              {{on 'click' this.toggleAccessibilityOption}}
+            >
+              <:label>{{t 'common.forms.certification-labels.accessibility-adjustment-needed'}}</:label>
+            </PixCheckbox>
           </fieldset>
         {{/if}}
       </fieldset>

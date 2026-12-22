@@ -144,7 +144,7 @@ module('Acceptance | Session Add Candidate', function (hooks) {
 
     await click(
       screen.getByRole('radio', {
-        name: 'Pix+ Droit',
+        name: 'Double Certification Pix-CléA Numérique',
       }),
     );
     await click(screen.getByRole('button', { name: 'Inscrire le candidat' }));
@@ -153,7 +153,7 @@ module('Acceptance | Session Add Candidate', function (hooks) {
     assert.dom(screen.getByRole('cell', { name: 'Quatorze' })).exists();
     assert.dom(screen.getByRole('cell', { name: 'Louis' })).exists();
     assert.dom(screen.getByRole('cell', { name: '01/01/2000' })).exists();
-    assert.dom(screen.getByRole('cell', { name: 'Pix+ Droit' })).exists();
+    assert.dom(screen.getByRole('cell', { name: 'Double Certification Pix-CléA Numérique' })).exists();
     assert.dom(screen.getByRole('cell', { name: 'Oui' })).exists();
   });
 
