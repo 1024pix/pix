@@ -24,11 +24,19 @@ export default class CombinedCourseBlueprintForm extends Component {
   constructor() {
     super(...arguments);
     this.blueprint = this.args.model.blueprint ?? this.store.createRecord('combined-course-blueprint');
-    this.router.on('routeWillChange', () => {
-      if (this.blueprint.hasDirtyAttributes && !this.blueprint.isSaving) {
-        this.blueprint.unloadRecord();
-      }
-    });
+    this.router.on('routeWillChange', this.unloadUnsavedBlueprint);
+  }
+
+  willDestroy() {
+    super.willDestroy(...arguments);
+    this.router.off('routeWillChange', this.unloadUnsavedBlueprint);
+  }
+
+  @action
+  unloadUnsavedBlueprint() {
+    if (this.blueprint.hasDirtyAttributes && !this.blueprint.isSaving) {
+      this.blueprint.unloadRecord();
+    }
   }
 
   @action
