@@ -48,6 +48,13 @@ export async function dismissLiveAlert({ sessionId, userId }) {
   await request(`/api/sessions/${sessionId}/candidates/${userId}/dismiss-live-alert`, { method: 'PATCH' });
 }
 
+export async function setAuthorizedToStart({ candidateId, authorizedToStart }) {
+  await request(`/api/certification-candidates/${candidateId}/authorize-to-start`, {
+    method: 'POST',
+    body: { 'authorized-to-start': authorizedToStart },
+  });
+}
+
 export async function openSessionEvents(sessionId, signal) {
   return fetch(`/api/sessions/${sessionId}/supervising/events`, {
     headers: { Authorization: `Bearer ${await getAccessToken()}` },

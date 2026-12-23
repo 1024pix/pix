@@ -17,8 +17,12 @@ const dialog = byId('alert-dialog');
 let session = null;
 let watcher = null;
 let dialogCandidateId = null;
+const pendingPresences = new Set();
 
-const candidateList = createCandidateList(byId('candidates'), { onAlertClick: openAlertDialog });
+const candidateList = createCandidateList(byId('candidates'), {
+  onAlertClick: openAlertDialog,
+  onPresenceClick: togglePresence,
+});
 
 const refresh = coalesce(async () => {
   const currentWatcher = watcher;
@@ -44,8 +48,28 @@ function render() {
   byId('session-details').textContent = [session.address, `salle ${session.room}`, session.examiner].join(' · ');
   const started = candidates.filter(({ assessmentStatus }) => assessmentStatus === 'started').length;
   byId('candidates-count').textContent = `${candidates.length} candidat(s), dont ${started} en cours de test`;
-  candidateList.update(candidates.filter((candidate) => matchesSearch(candidate, byId('search').value)));
+  candidateList.update(
+    candidates.filter((candidate) => matchesSearch(candidate, byId('search').value)),
+    session,
+  );
   if (dialog.open) renderDialog();
+}
+
+async function togglePresence(candidateId) {
+  // Not a disabled button, which would lose the focus
+  if (pendingPresences.has(candidateId)) return;
+  pendingPresences.add(candidateId);
+  byId('candidates-error').textContent = '';
+  const candidate = session.candidates.find(({ id }) => id === candidateId);
+  try {
+    await api.setAuthorizedToStart({ candidateId, authorizedToStart: !candidate.authorizedToStart });
+    await refresh();
+  } catch {
+    byId('candidates-error').textContent =
+      `La présence de ${getFullName(candidate)} n'a pas pu être modifiée. Merci de réessayer.`;
+  } finally {
+    pendingPresences.delete(candidateId);
+  }
 }
 
 function openAlertDialog(candidateId) {
@@ -113,6 +137,7 @@ function leave(message = '') {
   api.clearAuth();
   if (dialog.open) dialog.close();
   byId('search').value = '';
+  byId('candidates-error').textContent = '';
   candidateList.update([]);
   byId('login-error').textContent = message;
   byId('supervising').hidden = true;

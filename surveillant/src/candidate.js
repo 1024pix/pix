@@ -20,6 +20,10 @@ export function getStatusLabel(candidate) {
   return candidate.authorizedToStart ? 'Autorisé à commencer' : 'Présence à confirmer';
 }
 
+export function canConfirmPresence({ assessmentStatus }, { hasExpired }) {
+  return !assessmentStatus && !hasExpired;
+}
+
 export function matchesSearch({ firstName, lastName }, search) {
   const query = search.trim();
   return [`${firstName} ${lastName}`, `${lastName} ${firstName}`].some(

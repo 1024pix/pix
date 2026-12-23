@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { deserializeSession } from '../src/api.js';
-import { findNewAlerts, getOngoingAlert, matchesSearch } from '../src/candidate.js';
+import { canConfirmPresence, findNewAlerts, getOngoingAlert, matchesSearch } from '../src/candidate.js';
 import { coalesce } from '../src/coalesce.js';
 
 const alerting = { id: '1', challengeLiveAlert: { status: 'ongoing' } };
@@ -29,6 +29,12 @@ test('detects both kinds of alerts', () => {
 
 test('only finds the alerts that were not there before', () => {
   assert.deepEqual(findNewAlerts([alerting, calm], [alerting, { ...alerting, id: '2' }]), [{ ...alerting, id: '2' }]);
+});
+
+test('only allows to confirm the presence before the test starts and the session expires', () => {
+  assert.equal(canConfirmPresence({ assessmentStatus: null }, { hasExpired: false }), true);
+  assert.equal(canConfirmPresence({ assessmentStatus: 'started' }, { hasExpired: false }), false);
+  assert.equal(canConfirmPresence({ assessmentStatus: null }, { hasExpired: true }), false);
 });
 
 test('searches by first or last name, ignoring case and accents', () => {

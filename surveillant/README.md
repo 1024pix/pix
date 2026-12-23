@@ -32,7 +32,7 @@ Le flux se ferme à l'expiration de l'access token. Le front le rouvre avec un n
 ## Limites du prototype
 
 - Seule la création d'un signalement de question émet un signal. Les autres changements arrivent par le polling.
-- Actions absentes : confirmer une présence, reprendre ou terminer un test, valider un signalement, extension, kit surveillant.
+- Actions absentes : reprendre ou terminer un test, valider un signalement, extension, kit surveillant.
 - Pas de CGU, de traductions, de Nebulix, ni de configuration CI et Scalingo.
 - En production, nginx devra avoir `proxy_buffering off` sur `/api/`, comme `mon-pix`.
 - Le proxy de Vite ne transmet pas les coupures brutales de l'API : en développement, le front peut mettre jusqu'à 60 s à les voir.

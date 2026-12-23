@@ -1,4 +1,4 @@
-import { getFullName, getOngoingAlert, getStatusLabel } from './candidate.js';
+import { canConfirmPresence, getFullName, getOngoingAlert, getStatusLabel } from './candidate.js';
 
 const timeFormat = new Intl.DateTimeFormat('fr', { hour: '2-digit', minute: '2-digit' });
 
@@ -6,14 +6,14 @@ const timeFormat = new Intl.DateTimeFormat('fr', { hour: '2-digit', minute: '2-d
  * Keeps one row per candidate and only touches what changed, so that an update never disturbs the invigilator.
  *
  * @param {HTMLElement} listElement
- * @param {{ onAlertClick: (candidateId: string) => void }} handlers
+ * @param {{ onAlertClick: (candidateId: string) => void, onPresenceClick: (candidateId: string) => void }} handlers
  */
-export function createCandidateList(listElement, { onAlertClick }) {
+export function createCandidateList(listElement, { onAlertClick, onPresenceClick }) {
   /** @type {Map<string, ReturnType<typeof createRow>>} */
   const rows = new Map();
 
   return {
-    update(candidates) {
+    update(candidates, session) {
       const focused = document.activeElement;
       const candidateIds = new Set(candidates.map(({ id }) => id));
 
@@ -25,13 +25,17 @@ export function createCandidateList(listElement, { onAlertClick }) {
       }
 
       candidates.forEach((candidate, index) => {
-        if (!rows.has(candidate.id))
+        if (!rows.has(candidate.id)) {
           rows.set(
             candidate.id,
-            createRow(() => onAlertClick(candidate.id)),
+            createRow({
+              onAlertClick: () => onAlertClick(candidate.id),
+              onPresenceClick: () => onPresenceClick(candidate.id),
+            }),
           );
+        }
         const row = rows.get(candidate.id);
-        row.update(candidate);
+        row.update(candidate, session);
         const elementAtIndex = listElement.children[index] ?? null;
         if (elementAtIndex !== row.element) listElement.insertBefore(row.element, elementAtIndex);
       });
@@ -42,17 +46,19 @@ export function createCandidateList(listElement, { onAlertClick }) {
   };
 }
 
-function createRow(onAlertClick) {
+function createRow({ onAlertClick, onPresenceClick }) {
   const element = document.createElement('li');
   const name = append(element, 'span', 'candidate-name');
   const status = append(element, 'span', 'candidate-status');
   const times = append(element, 'span', 'candidate-times');
   const alertButton = append(element, 'button', 'candidate-alert');
   alertButton.addEventListener('click', onAlertClick);
+  const presenceButton = append(element, 'button', 'candidate-presence');
+  presenceButton.addEventListener('click', onPresenceClick);
 
   return {
     element,
-    update(candidate) {
+    update(candidate, session) {
       const alert = getOngoingAlert(candidate);
       setText(name, getFullName(candidate));
       setText(status, getStatusLabel(candidate));
@@ -60,6 +66,10 @@ function createRow(onAlertClick) {
       setText(alertButton, alert === 'companion' ? 'Extension non détectée' : 'Signalement en cours');
       alertButton.setAttribute('aria-label', `${alertButton.textContent} : ${getFullName(candidate)}`);
       alertButton.hidden = !alert;
+      setText(presenceButton, candidate.authorizedToStart ? 'Annuler la confirmation' : 'Confirmer la présence');
+      presenceButton.setAttribute('aria-label', `${presenceButton.textContent} : ${getFullName(candidate)}`);
+      presenceButton.classList.toggle('secondary', Boolean(candidate.authorizedToStart));
+      presenceButton.hidden = !canConfirmPresence(candidate, session);
       element.classList.toggle('has-alert', Boolean(alert));
     },
   };
