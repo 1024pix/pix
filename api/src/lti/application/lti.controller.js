@@ -1,8 +1,12 @@
-import { createPublicKey } from 'node:crypto';
-
-import { stringifySetCookie } from 'cookie';
-import jsonwebtoken from 'jsonwebtoken';
-import { randomNonce, randomState } from 'openid-client';
+import { parseCookie, stringifySetCookie } from 'cookie';
+import {
+  allowInsecureRequests,
+  Configuration,
+  implicitAuthentication,
+  randomNonce,
+  randomState,
+  useIdTokenResponseType,
+} from 'openid-client';
 
 import { BadRequestError } from '../../shared/application/errors/http-errors.js';
 import * as urlService from '../../shared/domain/services/url-service.js';
@@ -262,13 +266,7 @@ export const ltiController = {
 };
 
 async function preLaunch(request, dependencies = { ltiPlatformRegistrationRepository, httpAgent }) {
-  const encodedToken = request.payload.id_token;
-
-  const decodedToken = jsonwebtoken.decode(encodedToken, { complete: true });
-
-  logger.info({ decodedToken }, 'Launch');
-
-  const { aud: clientId } = decodedToken.payload;
+  const [clientId, state] = request.payload.state.split('.');
 
   const registration = await dependencies.ltiPlatformRegistrationRepository.findByClientId(clientId);
 
@@ -284,16 +282,26 @@ async function preLaunch(request, dependencies = { ltiPlatformRegistrationReposi
 
   await registration.fetchPlatformOpenIdConfig({ httpAgent: dependencies.httpAgent });
 
-  const { keys } = await registration.fetchJwks({ httpAgent: dependencies.httpAgent });
+  const implicitFlowUrl = new URL(request.url);
+  implicitFlowUrl.hash = new URLSearchParams({
+    state,
+    id_token: request.payload.id_token,
+  });
 
-  const key = keys.find(({ kid }) => kid === decodedToken.header.kid);
+  const { [`${clientId}_state`]: expectedState, [`${clientId}_nonce`]: expectedNonce } = parseCookie(
+    request.headers.cookie,
+  );
+  const hashedExpectedNonce = new Uint8Array(
+    await crypto.subtle.digest('SHA-512', new TextEncoder().encode(expectedNonce)),
+  ).toHex();
 
-  if (key === undefined) {
-    logger.warn({ kid: decodedToken.header.kid }, 'could not find key');
-    throw new BadRequestError();
-  }
+  const openidclientConfig = new Configuration(registration.platformOpenIdConfig, clientId, registration.toolConfig);
+  useIdTokenResponseType(openidclientConfig);
+  allowInsecureRequests(openidclientConfig);
 
-  const verifiedToken = jsonwebtoken.verify(encodedToken, createPublicKey({ key, format: 'jwk' }));
+  const verifiedToken = await implicitAuthentication(openidclientConfig, implicitFlowUrl, hashedExpectedNonce, {
+    expectedState,
+  });
 
   return { verifiedToken, registration };
 }
