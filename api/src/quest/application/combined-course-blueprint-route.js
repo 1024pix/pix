@@ -176,7 +176,11 @@ const register = async function (server) {
       config: {
         pre: [
           {
-            method: securityPreHandlers.checkAdminMemberHasRoleSuperAdmin,
+            method: (request, h) =>
+              securityPreHandlers.hasAtLeastOneAccessOf([
+                securityPreHandlers.checkAdminMemberHasRoleSuperAdmin,
+                securityPreHandlers.checkAdminMemberHasRoleMetier,
+              ])(request, h),
             assign: 'hasAuthorizationToAccessAdminScope',
           },
         ],

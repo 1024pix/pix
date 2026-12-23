@@ -310,45 +310,48 @@ describe('Quest | Acceptance | Application | Combined course blueprint Route ', 
   });
 
   describe('PATCH /api/combined-course-blueprints/:id', function () {
-    context('when user is admin', function () {
-      let superAdmin;
-      let combinedCourseBlueprintId;
+    let combinedCourseBlueprintId, payload;
 
-      beforeEach(async function () {
-        combinedCourseBlueprintId = databaseBuilder.factory.buildCombinedCourseBlueprint().id;
-        superAdmin = databaseBuilder.factory.buildUser.withRoleSuperAdmin();
+    beforeEach(async function () {
+      combinedCourseBlueprintId = databaseBuilder.factory.buildCombinedCourseBlueprint().id;
+      await databaseBuilder.commit();
 
-        await databaseBuilder.commit();
-      });
-
-      it('should return 204', async function () {
-        const payload = {
-          data: {
-            type: 'combined-course-blueprints',
-            attributes: {
-              name: 'Mon parcours combiné',
-              'internal-name': 'Mon schéma de parcours combiné',
-              description: 'La description combinix',
-              'prescriber-description': 'La description prescripteur',
-              illustration: 'illustration.svg',
-              'reward-requirements-description': 'Description of the reward requirements',
-            },
+      payload = {
+        data: {
+          type: 'combined-course-blueprints',
+          attributes: {
+            name: 'Mon parcours combiné',
+            'internal-name': 'Mon schéma de parcours combiné',
+            description: 'La description combinix',
+            'prescriber-description': 'La description prescripteur',
+            illustration: 'illustration.svg',
+            'reward-requirements-description': 'Description of the reward requirements',
           },
-        };
-        const options = {
-          method: 'PATCH',
-          url: `/api/admin/combined-course-blueprints/${combinedCourseBlueprintId}`,
-          headers: generateAuthenticatedUserRequestHeaders({
-            userId: superAdmin.id,
-          }),
-          payload,
-        };
+        },
+      };
+    });
+
+    [
+      { role: 'SUPER_ADMIN', expectedStatusCode: 204 },
+      { role: 'METIER', expectedStatusCode: 204 },
+      { role: 'SUPPORT', expectedStatusCode: 403 },
+      { role: 'CERTIF', expectedStatusCode: 403 },
+    ].forEach(({ role, expectedStatusCode }) => {
+      it(`should return ${expectedStatusCode} when user has role ${role}`, async function () {
+        // given
+        const adminMember = databaseBuilder.factory.buildUser.withRole({ role });
+        await databaseBuilder.commit();
 
         // when
-        const response = await server.inject(options);
+        const response = await server.inject({
+          method: 'PATCH',
+          url: `/api/admin/combined-course-blueprints/${combinedCourseBlueprintId}`,
+          headers: generateAuthenticatedUserRequestHeaders({ userId: adminMember.id }),
+          payload,
+        });
 
         // then
-        expect(response.statusCode).to.equal(204);
+        expect(response.statusCode).to.equal(expectedStatusCode);
       });
     });
   });
