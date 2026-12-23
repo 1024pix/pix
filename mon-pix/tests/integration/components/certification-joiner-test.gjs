@@ -423,6 +423,40 @@ module('Integration | Component | certification-joiner', function (hooks) {
       .isRequired();
   });
 
+  module('submit button', function () {
+    test('should be enabled when all fields are filled', async function (assert) {
+      // given
+      const screen = await render(<template><CertificationJoiner @showModal={{true}} /></template>);
+
+      // when
+      await _fillInputsToJoinSession({ screen, t });
+
+      // then
+      assert.notOk(
+        screen
+          .getByRole('button', { name: t('pages.certification-joiner.form.actions.submit') })
+          .getAttribute('aria-disabled'),
+      );
+    });
+
+    test('should be disabled when a field is missing', async function (assert) {
+      // given
+      const screen = await render(<template><CertificationJoiner @showModal={{true}} /></template>);
+      await _fillInputsToJoinSession({ screen, t });
+
+      // when
+      await fillIn(
+        screen.getByRole('spinbutton', { name: t('pages.certification-joiner.form.fields.birth-year') }),
+        '',
+      );
+
+      // then
+      assert
+        .dom(screen.getByRole('button', { name: t('pages.certification-joiner.form.actions.submit') }))
+        .hasAttribute('aria-disabled', 'true');
+    });
+  });
+
   module('when filling form', function () {
     module('should not allow filling letters in birth date', function () {
       test('day', async function (assert) {

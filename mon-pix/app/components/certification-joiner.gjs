@@ -33,6 +33,17 @@ export default class CertificationJoiner extends Component {
     return [this.yearOfBirth, monthOfBirth, dayOfBirth].join('-');
   }
 
+  get isFormIncomplete() {
+    return [
+      this.sessionId,
+      this.firstName?.trim(),
+      this.lastName?.trim(),
+      this.dayOfBirth,
+      this.monthOfBirth,
+      this.yearOfBirth,
+    ].some((value) => !value);
+  }
+
   _isANumber(value) {
     return new RegExp(this.SESSION_ID_VALIDATION_PATTERN).test(value);
   }
@@ -181,7 +192,7 @@ export default class CertificationJoiner extends Component {
               @validationStatus={{this.sessionIdStatus}}
               title={{t "pages.certification-joiner.form.fields-validation.session-number-error"}}
               {{on "input" this.checkSessionIdIsValid}}
-              {{on "change" this.setSessionId}}
+              {{on "input" this.setSessionId}}
               type="number"
               inputmode="numeric"
               min="0"
@@ -197,7 +208,7 @@ export default class CertificationJoiner extends Component {
             <PixInput
               @id="certificationJoinerFirstName"
               required="true"
-              {{on "change" this.setFirstName}}
+              {{on "input" this.setFirstName}}
               placeholder={{t "pages.certification-joiner.form.placeholders.first-name"}}
               autocomplete="given-name"
             >
@@ -206,7 +217,7 @@ export default class CertificationJoiner extends Component {
             <PixInput
               @id="certificationJoinerLastName"
               required="true"
-              {{on "change" this.setLastName}}
+              {{on "input" this.setLastName}}
               placeholder={{t "pages.certification-joiner.form.placeholders.birth-name"}}
               autocomplete="family-name"
             >
@@ -223,7 +234,7 @@ export default class CertificationJoiner extends Component {
                   max="31"
                   type="number"
                   placeholder={{t "pages.certification-joiner.form.placeholders.birth-day"}}
-                  {{on "change" this.setDayOfBirth}}
+                  {{on "input" this.setDayOfBirth}}
                   {{on "input" this.handleDayInputChange}}
                   {{on "focus-in" this.handleInputFocus}}
                   @screenReaderOnly="true"
@@ -238,7 +249,7 @@ export default class CertificationJoiner extends Component {
                   max="12"
                   type="number"
                   placeholder={{t "pages.certification-joiner.form.placeholders.birth-month"}}
-                  {{on "change" this.setMonthOfBirth}}
+                  {{on "input" this.setMonthOfBirth}}
                   {{on "input" this.handleMonthInputChange}}
                   {{on "focus-in" this.handleInputFocus}}
                   @screenReaderOnly="true"
@@ -253,7 +264,7 @@ export default class CertificationJoiner extends Component {
                   max="2100"
                   type="number"
                   placeholder={{t "pages.certification-joiner.form.placeholders.birth-year"}}
-                  {{on "change" this.setYearOfBirth}}
+                  {{on "input" this.setYearOfBirth}}
                   {{on "focus-in" this.handleInputFocus}}
                   @screenReaderOnly="true"
                   required="true"
@@ -292,6 +303,7 @@ export default class CertificationJoiner extends Component {
           @id="certificationJoinerSubmitButton"
           @type="submit"
           @isLoading={{this.isFormLoading}}
+          @isDisabled={{this.isFormIncomplete}}
           form="certification-joiner-form"
         >
           {{t "pages.certification-joiner.form.actions.submit"}}
