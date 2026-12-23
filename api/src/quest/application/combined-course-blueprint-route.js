@@ -198,7 +198,7 @@ const register = async function (server) {
                 description: Joi.string().required(),
                 'prescriber-description': Joi.string().required(),
                 'duration-span': Joi.string().allow(null),
-                'survey-link': Joi.string().allow(null),
+                'survey-link': Joi.string().uri().allow(null),
                 'reward-requirements-description': Joi.string().allow(null),
               },
             },
