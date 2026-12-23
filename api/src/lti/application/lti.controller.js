@@ -1,10 +1,12 @@
 import { createPublicKey } from 'node:crypto';
 
+import { stringifySetCookie } from 'cookie';
 import jsonwebtoken from 'jsonwebtoken';
 import { randomNonce, randomState } from 'openid-client';
 
 import { BadRequestError } from '../../shared/application/errors/http-errors.js';
 import * as urlService from '../../shared/domain/services/url-service.js';
+import { getPixAuthUrl } from '../../shared/domain/services/url-service.js';
 import { httpAgent } from '../../shared/infrastructure/http-agent.js';
 import { getI18nFromRequest } from '../../shared/infrastructure/i18n/i18n.js';
 import { child, SCOPES } from '../../shared/infrastructure/utils/logger.js';
@@ -77,6 +79,7 @@ async function init(request, h, dependencies = { ltiPlatformRegistrationReposito
     await registration.fetchPlatformOpenIdConfig({ httpAgent: dependencies.httpAgent });
 
     const state = randomState();
+    const stateWithClientId = `${clientId}.${state}`;
 
     const nonce = randomNonce();
     const hashedNonce = new Uint8Array(await crypto.subtle.digest('SHA-512', new TextEncoder().encode(nonce))).toHex();
@@ -90,10 +93,25 @@ async function init(request, h, dependencies = { ltiPlatformRegistrationReposito
           ltiMessageHint,
           authorizationEndpoint: registration.authorizationEndpoint,
           nonce: hashedNonce,
-          state,
+          state: stateWithClientId,
         }),
       )
       .header('Content-Type', 'text/html; charset=utf-8')
+      .header(
+        'Set-Cookie',
+        buildLtiInitCookie({
+          name: `ltiState${clientId}`,
+          value: state,
+        }),
+      )
+      .header(
+        'Set-Cookie',
+        buildLtiInitCookie({
+          name: 'ltiNonce',
+          value: nonce,
+        }),
+        { append: true },
+      )
       .header('Content-Security-Policy', await dependencies.ltiService.getFrameAncestorsDirective());
   } catch (err) {
     return h
@@ -278,4 +296,23 @@ async function preLaunch(request, dependencies = { ltiPlatformRegistrationReposi
   const verifiedToken = jsonwebtoken.verify(encodedToken, createPublicKey({ key, format: 'jwk' }));
 
   return { verifiedToken, registration };
+}
+
+function buildLtiInitCookie({ name, value }) {
+  return stringifySetCookie({
+    name,
+    value,
+    secure: true,
+    httpOnly: true,
+    sameSite: 'none',
+    partitioned: true,
+    maxAge: 60,
+    domain: getDomain('fr-FR'),
+  });
+}
+// rajouter dans api/scalingo.json un DOMAIN_PIX_AUTH sinon la valeur par défaut est https://auth.pix et le retour final est pix.fr au lieu de review.pix.fr
+function getDomain(locale) {
+  const pixAuthUrl = getPixAuthUrl(locale);
+  const { hostname } = new URL(pixAuthUrl);
+  return hostname.split('.').slice(1).join('.');
 }
