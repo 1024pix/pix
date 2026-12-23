@@ -220,6 +220,18 @@ export const config = {
       answerBatchSize: parseInt(process.env.ANSWERS_HISTORY_ANSWER_BATCH_SIZE),
     },
   },
+  certificationChallengeCapacitiesExport: {
+    storage: {
+      client: {
+        accessKeyId: process.env.CERTIFICATION_CAPACITIES_EXPORT_STORAGE_ACCESS_KEY_ID,
+        secretAccessKey: process.env.CERTIFICATION_CAPACITIES_EXPORT_STORAGE_SECRET_ACCESS_KEY,
+        endpoint: process.env.CERTIFICATION_CAPACITIES_EXPORT_STORAGE_ENDPOINT,
+        region: process.env.CERTIFICATION_CAPACITIES_EXPORT_STORAGE_REGION,
+        bucket: process.env.CERTIFICATION_CAPACITIES_EXPORT_STORAGE_BUCKET_NAME,
+        forcePathStyle: true,
+      },
+    },
+  },
   migratedUserKnowledgeElementsExport: {
     storage: {
       client: {
