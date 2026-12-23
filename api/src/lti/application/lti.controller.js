@@ -100,14 +100,14 @@ async function init(request, h, dependencies = { ltiPlatformRegistrationReposito
       .header(
         'Set-Cookie',
         buildLtiInitCookie({
-          name: `ltiState${clientId}`,
+          name: `${clientId}_state`,
           value: state,
         }),
       )
       .header(
         'Set-Cookie',
         buildLtiInitCookie({
-          name: 'ltiNonce',
+          name: `${clientId}_nonce`,
           value: nonce,
         }),
         { append: true },
