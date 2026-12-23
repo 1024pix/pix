@@ -55,6 +55,12 @@ async function register(server, options, dependencies = { featureToggles }) {
       path: '/api/lti/deep-linking',
       options: {
         auth: false,
+        validate: {
+          payload: Joi.object({
+            state: Joi.string().required(),
+            id_token: Joi.string().required(),
+          }).required(),
+        },
         handler: (request, h) => ltiController.deepLink(request, h),
         notes: [
           'Cette route reçoit une deep-linking request, positionne un Cookie et redirige l’utilisateur vers un formulaire de sélection de campagne sur PixOrga.',
@@ -93,6 +99,12 @@ async function register(server, options, dependencies = { featureToggles }) {
       path: '/api/lti/resource-link',
       options: {
         auth: false,
+        validate: {
+          payload: Joi.object({
+            state: Joi.string().required(),
+            id_token: Joi.string().required(),
+          }).required(),
+        },
         handler: (request, h) => ltiController.resourceLink(request, h),
         notes: [`Cette route reçoit une resource link request et redirige l'utilisateur vers la ressource demandée`],
         tags: ['api', 'lti'],
