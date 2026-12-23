@@ -565,7 +565,7 @@ describe('Unit | Application | Admin Target Profiles | Routes', function () {
         await httpTestServer.register(moduleUnderTest);
 
         // when
-        const url = '/api/admin/target-profiles/123/learning-content-pdf?language=de';
+        const url = '/api/admin/target-profiles/123/learning-content-pdf?language=pt';
         const response = await httpTestServer.request(method, url);
 
         // then
@@ -574,7 +574,7 @@ describe('Unit | Application | Admin Target Profiles | Routes', function () {
         expect(error).to.deep.equal({
           status: '400',
           title: 'Bad Request',
-          detail: '"language" must be one of [fr, en, nl]',
+          detail: '"language" must be one of [fr, en, nl, de, es, it]',
         });
         expect(targetProfileController.getLearningContentAsPdf).to.not.have.been.called;
       });

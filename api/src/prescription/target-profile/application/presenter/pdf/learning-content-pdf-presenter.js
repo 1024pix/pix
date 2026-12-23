@@ -1,6 +1,9 @@
 import 'dayjs/locale/fr.js';
 import 'dayjs/locale/en.js';
 import 'dayjs/locale/nl.js';
+import 'dayjs/locale/de.js';
+import 'dayjs/locale/es.js';
+import 'dayjs/locale/it.js';
 
 import { PDFDocument } from 'pdf-lib';
 

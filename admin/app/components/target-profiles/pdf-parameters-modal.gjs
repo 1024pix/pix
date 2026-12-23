@@ -14,6 +14,9 @@ export default class PdfParametersModal extends Component {
       { value: 'fr', label: 'Français' },
       { value: 'en', label: 'Anglais' },
       { value: 'nl', label: 'Néerlandais' },
+      { value: 'de', label: 'Allemand' },
+      { value: 'es', label: 'Espagnol' },
+      { value: 'it', label: 'Italien' },
     ];
     this.language = 'fr';
   }
@@ -48,7 +51,7 @@ export default class PdfParametersModal extends Component {
           @hideDefaultOption={{true}}
           class="pdf-modal--select"
         >
-          <:label>Langue du référentiel (français, anglais ou néerlandais) :</:label>
+          <:label>Langue du référentiel :</:label>
         </PixSelect>
       </:content>
       <:footer>
