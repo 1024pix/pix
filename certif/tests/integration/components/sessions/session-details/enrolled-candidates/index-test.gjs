@@ -6,7 +6,6 @@ import { t } from 'pix-certif/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
 
-import { stubFeatureTogglesService } from '../../../../../helpers/service-stubs';
 import setupIntlRenderingTest from '../../../../../helpers/setup-intl-rendering';
 
 module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates', function (hooks) {
@@ -16,8 +15,6 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
 
   hooks.beforeEach(async function () {
     store = this.owner.lookup('service:store');
-
-    stubFeatureTogglesService(this.owner, { isPixPlusCandidateA11yEnabled: false });
 
     const currentAllowedCertificationCenterAccess = store.createRecord('allowed-certification-center-access', {
       id: '123',
@@ -577,55 +574,26 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
       countries = [store.createRecord('country', { name: 'CANADA', code: 99401 })];
     });
 
-    module('when feature toggle disables Pix+ candidate edition', function () {
-      test('it should display edit button only for CORE candidates when feature is disabled', async function (assert) {
-        // given
-        stubFeatureTogglesService(this.owner, { isPixPlusCandidateA11yEnabled: false });
+    test('it should display edit button for all candidates whatever their subscription', async function (assert) {
+      // given
+      const localCertificationCandidates = certificationCandidates;
+      const localCountries = countries;
 
-        const localCertificationCandidates = certificationCandidates;
-        const localCountries = countries;
+      // when
+      const screen = await render(
+        <template>
+          <EnrolledCandidates
+            @sessionId='1'
+            @certificationCandidates={{localCertificationCandidates}}
+            @countries={{localCountries}}
+          />
+        </template>,
+      );
 
-        // when
-        const screen = await render(
-          <template>
-            <EnrolledCandidates
-              @sessionId='1'
-              @certificationCandidates={{localCertificationCandidates}}
-              @countries={{localCountries}}
-            />
-          </template>,
-        );
-        // then
-        assert.dom(screen.getByRole('button', { name: 'Editer le candidat Bob Taurial' })).exists();
-        assert.dom(screen.queryByRole('button', { name: 'Editer le candidat Lana Taurial' })).doesNotExist();
-        assert.dom(screen.queryByRole('button', { name: 'Editer le candidat Dummy Taurial' })).doesNotExist();
-      });
-    });
-
-    module('when feature toggle enables Pix+ candidate edition', function () {
-      test('it should display edit button for all candidates when feature is enabled', async function (assert) {
-        // given
-        stubFeatureTogglesService(this.owner, { isPixPlusCandidateA11yEnabled: true });
-
-        const localCertificationCandidates = certificationCandidates;
-        const localCountries = countries;
-
-        // when
-        const screen = await render(
-          <template>
-            <EnrolledCandidates
-              @sessionId='1'
-              @certificationCandidates={{localCertificationCandidates}}
-              @countries={{localCountries}}
-            />
-          </template>,
-        );
-
-        // then
-        assert.dom(screen.getByRole('button', { name: 'Editer le candidat Bob Taurial' })).exists();
-        assert.dom(screen.getByRole('button', { name: 'Editer le candidat Lana Taurial' })).exists();
-        assert.dom(screen.getByRole('button', { name: 'Editer le candidat Dummy Taurial' })).exists();
-      });
+      // then
+      assert.dom(screen.getByRole('button', { name: 'Editer le candidat Bob Taurial' })).exists();
+      assert.dom(screen.getByRole('button', { name: 'Editer le candidat Lana Taurial' })).exists();
+      assert.dom(screen.getByRole('button', { name: 'Editer le candidat Dummy Taurial' })).exists();
     });
 
     test('it should redirect to the candidate edition page when clicking on the edit button', async function (assert) {

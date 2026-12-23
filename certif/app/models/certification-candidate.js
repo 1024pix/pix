@@ -53,8 +53,4 @@ export default class CertificationCandidate extends Model {
 
     return '-';
   }
-
-  get hasCoreScopeSubscription() {
-    return this.subscription === 'CORE' || this.subscription === 'CLEA';
-  }
 }

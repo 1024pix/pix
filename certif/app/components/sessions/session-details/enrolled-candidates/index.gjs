@@ -18,7 +18,6 @@ export default class EnrolledCandidates extends Component {
   @service store;
   @service intl;
   @service router;
-  @service featureToggles;
   @tracked shouldDisplayCertificationCandidateDetails = false;
   @tracked certificationCandidateInDetails = null;
   @tracked candidateToDelete = null;
@@ -69,12 +68,6 @@ export default class EnrolledCandidates extends Component {
     }
     return this.intl.t(`${TRANSLATE_PREFIX}.list.actions.${action}.session-expired-tooltip`);
   };
-
-  @action
-  isAccessibilityAdjustmentEnabled(hasCoreScopeSubscription) {
-    if (hasCoreScopeSubscription) return true;
-    return this.featureToggles.featureToggles?.isPixPlusCandidateA11yEnabled;
-  }
 
   <template>
     <header class='panel-header'>
@@ -198,32 +191,30 @@ export default class EnrolledCandidates extends Component {
                     aria-describedby='tooltip-edit-student-button'
                   />
                 {{/unless}}
-                {{#if (this.isAccessibilityAdjustmentEnabled candidate.hasCoreScopeSubscription)}}
-                  {{#if candidate.canBeUpdated}}
-                    <PixIconButton
-                      @iconName='edit'
-                      @plainIcon={{true}}
-                      {{on 'click' (fn this.goToEditPage candidate.id @sessionId)}}
-                      @ariaLabel='{{t
-                        "pages.sessions.detail.candidates.list.actions.edit.extra-information"
-                      }} {{candidate.firstName}} {{candidate.lastName}}'
-                    />
-                  {{else}}
-                    <PixTooltip @position='left' @isInline={{true}} @id='tooltip-edit-student-button'>
-                      <:triggerElement>
-                        <PixIconButton
-                          @iconName='edit'
-                          @plainIcon={{true}}
-                          @ariaLabel='{{t
-                            "pages.sessions.detail.candidates.list.actions.edit.extra-information"
-                          }} {{candidate.firstName}} {{candidate.lastName}}'
-                          disabled
-                          aria-describedby='tooltip-edit-student-button'
-                        />
-                      </:triggerElement>
-                      <:tooltip>{{this.disabledActionTooltip 'edit' candidate}}</:tooltip>
-                    </PixTooltip>
-                  {{/if}}
+                {{#if candidate.canBeUpdated}}
+                  <PixIconButton
+                    @iconName='edit'
+                    @plainIcon={{true}}
+                    {{on 'click' (fn this.goToEditPage candidate.id @sessionId)}}
+                    @ariaLabel='{{t
+                      "pages.sessions.detail.candidates.list.actions.edit.extra-information"
+                    }} {{candidate.firstName}} {{candidate.lastName}}'
+                  />
+                {{else}}
+                  <PixTooltip @position='left' @isInline={{true}} @id='tooltip-edit-student-button'>
+                    <:triggerElement>
+                      <PixIconButton
+                        @iconName='edit'
+                        @plainIcon={{true}}
+                        @ariaLabel='{{t
+                          "pages.sessions.detail.candidates.list.actions.edit.extra-information"
+                        }} {{candidate.firstName}} {{candidate.lastName}}'
+                        disabled
+                        aria-describedby='tooltip-edit-student-button'
+                      />
+                    </:triggerElement>
+                    <:tooltip>{{this.disabledActionTooltip 'edit' candidate}}</:tooltip>
+                  </PixTooltip>
                 {{/if}}
                 {{#if candidate.canBeDeleted}}
                   <PixIconButton
