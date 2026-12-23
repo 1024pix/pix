@@ -2049,7 +2049,7 @@
       "qcuDiscovery": {
         "direction": "Select the answer that you think is most accurate.",
         "proposals": {
-          "neutral": "I don't know"
+          "neutral": "I don't know."
         }
       },
       "qrocm": {

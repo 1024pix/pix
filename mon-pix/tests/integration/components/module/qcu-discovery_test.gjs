@@ -256,7 +256,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
 
       // then
       const proposalButtons = screen.getAllByRole('button');
-      assert.dom(proposalButtons.at(-1)).hasText('Je ne sais pas');
+      assert.dom(proposalButtons.at(-1)).hasText('Je ne sais pas.');
     });
 
     module('when user clicks on the neutral proposal', function () {
@@ -275,7 +275,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
             <ModuleQcuDiscovery @element={{qcuDiscoveryElementWithShortProposals}} @onAnswer={{onAnswerStub}} />
           </template>,
         );
-        await click(screen.getByRole('button', { name: 'Je ne sais pas' }));
+        await click(screen.getByRole('button', { name: 'Je ne sais pas.' }));
         await clock.tickAsync(VERIFY_RESPONSE_DELAY + 10);
 
         // then
@@ -295,7 +295,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
       );
 
       // then
-      assert.dom(screen.queryByRole('button', { name: 'Je ne sais pas' })).doesNotExist();
+      assert.dom(screen.queryByRole('button', { name: 'Je ne sais pas.' })).doesNotExist();
       const proposalButtons = screen.getAllByRole('button');
       assert.strictEqual(proposalButtons.length, 4);
     });
@@ -312,7 +312,7 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
       );
 
       // then
-      assert.dom(screen.queryByRole('button', { name: 'Je ne sais pas' })).doesNotExist();
+      assert.dom(screen.queryByRole('button', { name: 'Je ne sais pas.' })).doesNotExist();
       const proposalButtons = screen.getAllByRole('button');
       assert.strictEqual(proposalButtons.length, 4);
     });
