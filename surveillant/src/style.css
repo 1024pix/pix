@@ -138,8 +138,29 @@ fieldset {
   background: var(--alert);
 }
 
+button.danger {
+  border-color: var(--alert);
+  background: var(--alert);
+}
+
+.candidate-actions {
+  display: grid;
+  gap: 0.5rem;
+}
+
+[data-dialog='reasons'] {
+  padding: 0.75rem;
+}
+
+[data-dialog='reasons-list'] label {
+  grid-template-columns: auto 1fr;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 0;
+}
+
 dialog {
-  max-width: 30rem;
+  max-width: 38rem;
   border: 0;
   border-radius: 0.5rem;
   color: inherit;

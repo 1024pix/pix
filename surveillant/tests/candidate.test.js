@@ -2,7 +2,16 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { deserializeSession } from '../src/api.js';
-import { canConfirmPresence, findNewAlerts, getOngoingAlert, matchesSearch } from '../src/candidate.js';
+import { getAlertReasons } from '../src/alert-reasons.js';
+import {
+  canConfirmPresence,
+  canEndTest,
+  canResumeTest,
+  getStatusLabel,
+  findNewAlerts,
+  getOngoingAlert,
+  matchesSearch,
+} from '../src/candidate.js';
 import { coalesce } from '../src/coalesce.js';
 
 const alerting = { id: '1', challengeLiveAlert: { status: 'ongoing' } };
@@ -35,6 +44,26 @@ test('only allows to confirm the presence before the test starts and the session
   assert.equal(canConfirmPresence({ assessmentStatus: null }, { hasExpired: false }), true);
   assert.equal(canConfirmPresence({ assessmentStatus: 'started' }, { hasExpired: false }), false);
   assert.equal(canConfirmPresence({ assessmentStatus: null }, { hasExpired: true }), false);
+});
+
+test('only allows to resume a test during its duration, but to end it anytime', () => {
+  const playing = { assessmentStatus: 'started', hasExceededCertificationDuration: false };
+  const overtime = { assessmentStatus: 'started', hasExceededCertificationDuration: true };
+  const ended = { assessmentStatus: 'endedByInvigilator' };
+
+  assert.deepEqual([playing, overtime, ended].map(canResumeTest), [true, false, false]);
+  assert.deepEqual([playing, overtime, ended].map(canEndTest), [true, true, false]);
+  assert.deepEqual([playing, overtime, ended].map(getStatusLabel), ['En cours', 'Temps écoulé', 'Terminé']);
+});
+
+test('only offers the reasons that match the question', () => {
+  const values = getAlertReasons({ hasImage: true, hasEmbed: false, hasAttachment: false, isFocus: false }).map(
+    ({ value }) => value,
+  );
+
+  assert.equal(values.length, 7);
+  assert.equal(values[0], 'IMAGE_NOT_DISPLAYING');
+  assert.equal(values.includes('EMBED_NOT_WORKING'), false);
 });
 
 test('searches by first or last name, ignoring case and accents', () => {

@@ -1,4 +1,4 @@
-import { canConfirmPresence, getFullName, getOngoingAlert, getStatusLabel } from './candidate.js';
+import { canConfirmPresence, canEndTest, getFullName, getOngoingAlert, getStatusLabel } from './candidate.js';
 
 // Birthdates have no time: without UTC, they could be displayed as the day before
 const birthdateFormat = new Intl.DateTimeFormat('fr', { dateStyle: 'short', timeZone: 'UTC' });
@@ -8,9 +8,9 @@ const timeFormat = new Intl.DateTimeFormat('fr', { hour: '2-digit', minute: '2-d
  * Keeps one row per candidate and only touches what changed, so that an update never disturbs the invigilator.
  *
  * @param {HTMLElement} listElement
- * @param {{ onAlertClick: (candidateId: string) => void, onPresenceClick: (candidateId: string) => void }} handlers
+ * @param {Record<'onAlertClick' | 'onPresenceClick' | 'onOptionsClick', (candidateId: string) => void>} handlers
  */
-export function createCandidateList(listElement, { onAlertClick, onPresenceClick }) {
+export function createCandidateList(listElement, { onAlertClick, onPresenceClick, onOptionsClick }) {
   /** @type {Map<string, ReturnType<typeof createRow>>} */
   const rows = new Map();
 
@@ -33,6 +33,7 @@ export function createCandidateList(listElement, { onAlertClick, onPresenceClick
             createRow({
               onAlertClick: () => onAlertClick(candidate.id),
               onPresenceClick: () => onPresenceClick(candidate.id),
+              onOptionsClick: () => onOptionsClick(candidate.id),
             }),
           );
         }
@@ -45,20 +46,31 @@ export function createCandidateList(listElement, { onAlertClick, onPresenceClick
       // Moving an element in the document makes it lose the focus
       if (focused !== document.activeElement && listElement.contains(focused)) focused.focus({ preventScroll: true });
     },
+
+    /** @returns {boolean} whether there was something to focus */
+    focus(candidateId) {
+      const button = rows.get(candidateId)?.element.querySelector('button:not([hidden])');
+      button?.focus();
+      return Boolean(button);
+    },
   };
 }
 
-function createRow({ onAlertClick, onPresenceClick }) {
+function createRow({ onAlertClick, onPresenceClick, onOptionsClick }) {
   const element = document.createElement('li');
   const identity = append(element, 'span', 'candidate-identity');
   const name = append(identity, 'span', 'candidate-name');
   const birthdate = append(identity, 'span', 'candidate-birthdate');
   const status = append(element, 'span', 'candidate-status');
   const times = append(element, 'span', 'candidate-times');
-  const alertButton = append(element, 'button', 'candidate-alert');
+  const actions = append(element, 'div', 'candidate-actions');
+  const alertButton = append(actions, 'button', 'candidate-alert');
   alertButton.addEventListener('click', onAlertClick);
-  const presenceButton = append(element, 'button', 'candidate-presence');
+  const presenceButton = append(actions, 'button', 'candidate-presence');
   presenceButton.addEventListener('click', onPresenceClick);
+  const optionsButton = append(actions, 'button', 'candidate-options secondary');
+  optionsButton.textContent = 'Options';
+  optionsButton.addEventListener('click', onOptionsClick);
 
   return {
     element,
@@ -68,13 +80,15 @@ function createRow({ onAlertClick, onPresenceClick }) {
       setText(birthdate, `Date de naissance : ${birthdateFormat.format(new Date(candidate.birthdate))}`);
       setText(status, getStatusLabel(candidate));
       setText(times, formatTimes(candidate));
-      setText(alertButton, alert === 'companion' ? 'Extension non détectée' : 'Signalement en cours');
+      setText(alertButton, alert === 'companion' ? 'Extension non détectée' : 'Gérer le signalement');
       alertButton.setAttribute('aria-label', `${alertButton.textContent} : ${getFullName(candidate)}`);
       alertButton.hidden = !alert;
       setText(presenceButton, candidate.authorizedToStart ? 'Annuler la confirmation' : 'Confirmer la présence');
       presenceButton.setAttribute('aria-label', `${presenceButton.textContent} : ${getFullName(candidate)}`);
       presenceButton.classList.toggle('secondary', Boolean(candidate.authorizedToStart));
       presenceButton.hidden = !canConfirmPresence(candidate, session);
+      optionsButton.setAttribute('aria-label', `Options : ${getFullName(candidate)}`);
+      optionsButton.hidden = !canEndTest(candidate);
       element.classList.toggle('has-alert', Boolean(alert));
     },
   };

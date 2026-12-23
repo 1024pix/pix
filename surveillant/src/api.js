@@ -48,6 +48,25 @@ export async function dismissLiveAlert({ sessionId, userId }) {
   await request(`/api/sessions/${sessionId}/candidates/${userId}/dismiss-live-alert`, { method: 'PATCH' });
 }
 
+export async function validateLiveAlert({ sessionId, userId, subcategory }) {
+  await request(`/api/sessions/${sessionId}/candidates/${userId}/validate-live-alert`, {
+    method: 'PATCH',
+    body: { subcategory },
+  });
+}
+
+export async function clearCompanionAlert({ sessionId, userId }) {
+  await request(`/api/sessions/${sessionId}/users/${userId}/clear-companion-alert`, { method: 'PATCH' });
+}
+
+export async function authorizeToResume({ candidateId }) {
+  await request(`/api/certification-candidates/${candidateId}/authorize-to-resume`, { method: 'POST' });
+}
+
+export async function endTest({ candidateId }) {
+  await request(`/api/certification-candidates/${candidateId}/end-assessment-by-invigilator`, { method: 'PATCH' });
+}
+
 export async function setAuthorizedToStart({ candidateId, authorizedToStart }) {
   await request(`/api/certification-candidates/${candidateId}/authorize-to-start`, {
     method: 'POST',

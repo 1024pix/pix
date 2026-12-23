@@ -1,4 +1,5 @@
 import * as api from './api.js';
+import { createCandidateDialog } from './candidate-dialog.js';
 import { findNewAlerts, getFullName, getOngoingAlert, matchesSearch } from './candidate.js';
 import { createCandidateList } from './candidate-list.js';
 import { coalesce } from './coalesce.js';
@@ -12,16 +13,21 @@ const LOGIN_ERRORS = {
 
 const byId = (id) => document.getElementById(id);
 const loginForm = byId('login-form');
-const dialog = byId('alert-dialog');
 
 let session = null;
 let watcher = null;
-let dialogCandidateId = null;
 const pendingPresences = new Set();
 
 const candidateList = createCandidateList(byId('candidates'), {
-  onAlertClick: openAlertDialog,
+  onAlertClick: (id) => candidateDialog.open(id, getOngoingAlert(session.candidates.find((c) => c.id === id))),
   onPresenceClick: togglePresence,
+  onOptionsClick: (id) => candidateDialog.open(id, 'options'),
+});
+const candidateDialog = createCandidateDialog(byId('candidate-dialog'), {
+  api,
+  getSession: () => session,
+  onDone: () => refresh(),
+  onClose: restoreFocus,
 });
 
 const refresh = coalesce(async () => {
@@ -52,7 +58,16 @@ function render() {
     candidates.filter((candidate) => matchesSearch(candidate, byId('search').value)),
     session,
   );
-  if (dialog.open) renderDialog();
+  candidateDialog.update();
+}
+
+// The browser gives the focus back to the button that opened the dialog, unless it is hidden now
+function restoreFocus(candidateId) {
+  if (!session) return;
+  const { activeElement } = document;
+  // A button that has just been hidden may remain the active element for a while
+  if (activeElement !== document.body && activeElement.checkVisibility()) return;
+  if (!candidateList.focus(candidateId)) byId('candidates-title').focus();
 }
 
 async function togglePresence(candidateId) {
@@ -70,40 +85,6 @@ async function togglePresence(candidateId) {
   } finally {
     pendingPresences.delete(candidateId);
   }
-}
-
-function openAlertDialog(candidateId) {
-  dialogCandidateId = candidateId;
-  byId('alert-error').textContent = '';
-  renderDialog();
-  dialog.showModal();
-}
-
-function renderDialog() {
-  const candidate = session.candidates.find(({ id }) => id === dialogCandidateId);
-  const alert = candidate && getOngoingAlert(candidate);
-  if (candidate) byId('alert-title').textContent = `Signalement de ${getFullName(candidate)}`;
-  byId('alert-message').textContent =
-    {
-      challenge: 'Refuser le signalement permet au candidat de reprendre la question en cours.',
-      companion: "L'extension Pix Companion n'est pas détectée. À traiter dans Pix Certif pendant le prototype.",
-    }[alert] ?? 'Aucun signalement en cours pour ce candidat.';
-  byId('alert-dismiss').hidden = alert !== 'challenge';
-}
-
-async function dismissAlert() {
-  const button = byId('alert-dismiss');
-  const candidate = session.candidates.find(({ id }) => id === dialogCandidateId);
-  button.disabled = true;
-  try {
-    await api.dismissLiveAlert({ sessionId: session.id, userId: candidate.userId });
-    dialog.close();
-  } catch {
-    byId('alert-error').textContent = 'Une erreur a eu lieu. Merci de réessayer.';
-  } finally {
-    button.disabled = false;
-  }
-  await refresh();
 }
 
 function announce(message) {
@@ -135,7 +116,7 @@ function leave(message = '') {
   watcher = null;
   session = null;
   api.clearAuth();
-  if (dialog.open) dialog.close();
+  candidateDialog.close();
   byId('search').value = '';
   byId('candidates-error').textContent = '';
   candidateList.update([]);
@@ -160,8 +141,6 @@ loginForm.addEventListener('submit', async (event) => {
 });
 byId('search').addEventListener('input', () => session && render());
 byId('quit').addEventListener('click', () => leave());
-byId('alert-dismiss').addEventListener('click', dismissAlert);
-byId('alert-close').addEventListener('click', () => dialog.close());
 
 if (api.getSupervisedSessionId()) {
   supervise();

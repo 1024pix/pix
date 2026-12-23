@@ -17,7 +17,7 @@ npm test
 ## Fonctionnement
 
 1. Le front ouvre `GET /api/sessions/{id}/supervising/events`, un flux _Server-Sent Events_.
-2. Quand la session change (signalement, présence, démarrage d'un test), l'API publie un signal sur Redis, et chaque instance le transmet à ses surveillants connectés.
+2. Quand la session change (signalement, extension, présence, début ou fin d'un test), l'API publie un signal sur Redis, et chaque instance le transmet à ses surveillants connectés.
 3. Le signal ne contient aucune donnée : le front recharge `GET /api/sessions/{id}/supervising`. Après une coupure, il n'y a donc rien à rejouer.
 
 Le flux se ferme à l'expiration de l'access token. Le front le rouvre avec un nouveau token.
@@ -31,8 +31,8 @@ Le flux se ferme à l'expiration de l'access token. Le front le rouvre avec un n
 
 ## Limites du prototype
 
-- Signaux émis : signalement de question, présence confirmée ou annulée, reprise autorisée, test démarré ou repris. Les autres changements (fin de test, extension) arrivent par le polling.
-- Actions absentes : reprendre ou terminer un test, valider un signalement, extension, kit surveillant.
+- Un test arrêté par l'API parce que sa durée est dépassée n'émet pas de signal : il passe à « Terminé » au polling suivant.
+- Absents : kit surveillant, lien vers la documentation, certification choisie par le candidat, temps majoré.
 - Pas de CGU, de traductions, de Nebulix, ni de configuration CI et Scalingo.
 - En production, nginx devra avoir `proxy_buffering off` sur `/api/`, comme `mon-pix`.
 - Le proxy de Vite ne transmet pas les coupures brutales de l'API : en développement, le front peut mettre jusqu'à 60 s à les voir.

@@ -43,7 +43,7 @@
         <button id="quit" class="secondary">Quitter</button>
       </header>
       <section aria-labelledby="candidates-title">
-        <h2 id="candidates-title">Candidats</h2>
+        <h2 id="candidates-title" tabindex="-1">Candidats</h2>
         <label>Rechercher un candidat <input id="search" type="search" /></label>
         <p id="candidates-count"></p>
         <p>
@@ -56,14 +56,17 @@
       <p id="announcements" class="visually-hidden" role="alert"></p>
     </main>
 
-    <dialog id="alert-dialog" aria-labelledby="alert-title">
-      <h2 id="alert-title"></h2>
-      <p id="alert-message"></p>
-      <p id="alert-error" class="error" role="alert"></p>
-      <div class="actions">
-        <button id="alert-dismiss">Refuser le signalement</button>
-        <button id="alert-close" class="secondary">Fermer</button>
-      </div>
+    <dialog id="candidate-dialog" aria-labelledby="candidate-dialog-title">
+      <form>
+        <h2 id="candidate-dialog-title" data-dialog="title" tabindex="-1"></h2>
+        <p data-dialog="message"></p>
+        <fieldset data-dialog="reasons">
+          <legend>Motif du signalement</legend>
+          <div data-dialog="reasons-list"></div>
+        </fieldset>
+        <p data-dialog="error" class="error" role="alert"></p>
+        <div data-dialog="actions" class="actions"></div>
+      </form>
     </dialog>
   </body>
 </html>
