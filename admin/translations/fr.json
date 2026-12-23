@@ -267,9 +267,9 @@
         "upload-button": "Importer un fichier CSV"
       },
       "oidc-providers-import": {
-        "description": "Note: Chercher à importer à nouveau des OIDC Providers déjà existants renverrait une erreur.",
+        "description": "Note : Importer à nouveau des OIDC Providers déjà existants mettra à jour leur configuration.",
         "notifications": {
-          "success": "Les OIDC Providers ont bien été créés."
+          "success": "Les OIDC Providers ont bien été créés ou mis à jour."
         },
         "title": "Import d’OIDC Providers",
         "upload-button": "Importer un fichier JSON"
