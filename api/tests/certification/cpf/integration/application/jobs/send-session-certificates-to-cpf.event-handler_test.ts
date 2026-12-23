@@ -6,7 +6,7 @@ import { SessionPublishedEvent } from '../../../../../../src/shared/domain/event
 import { featureToggles } from '../../../../../../src/shared/infrastructure/feature-toggles/index.js';
 import { logger } from '../../../../../../src/shared/infrastructure/utils/logger.js';
 import { sftpClient } from '../../../../../../src/shared/infrastructure/utils/sftp/sftp-client.ts';
-import { databaseBuilder } from '../../../../../tooling/databases.js';
+import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 
 const JOB_ID = '6e3c7378-1110-497a-0110-dc405f903ed9';
 
@@ -21,13 +21,14 @@ describe('Certification | CPF | Integration | Application | Jobs | send-session-
 
   describe('#handle', function () {
     let sessionId: number;
+    let validResultId: string;
     let invalidResultId: string;
 
     beforeEach(async function () {
       sinon.stub(logger, 'info');
       sinon.stub(sftpClient, 'uploadFile').resolves();
       sessionId = databaseBuilder.factory.buildSession().id;
-      buildResultInSession(sessionId, { status: 'validated', lastName: 'Summers' });
+      validResultId = buildResultInSession(sessionId, { status: 'validated', lastName: 'Summers' });
       invalidResultId = buildResultInSession(sessionId, { status: 'validated', lastName: 'Summers2' });
       buildResultInSession(sessionId, { status: 'rejected' });
       await databaseBuilder.commit();
@@ -78,6 +79,49 @@ describe('Certification | CPF | Integration | Application | Jobs | send-session-
         },
         'Certifications of the session sent to the CPF',
       );
+    });
+
+    it('records which certifications were sent and which were excluded', async function () {
+      // given
+      await featureToggles.set('sendCertificatesToCpf', true);
+      const event = new SessionPublishedEvent({ sessionId, publishedAt: new Date('2026-11-15T09:00:00Z') });
+
+      // when
+      const handler = new SendSessionCertificatesToCpfEventHandler();
+      await handler.handle({ data: event.payload, jobId: JOB_ID });
+
+      // then
+      const sendings = (await knex('cpf_sendings').select(
+        'certificationResultId',
+        'status',
+        'idFlux',
+        'exclusionReasons',
+      )) as unknown[];
+      expect(sendings).to.have.deep.members([
+        { certificationResultId: validResultId, status: 'sent', idFlux: JOB_ID, exclusionReasons: null },
+        {
+          certificationResultId: invalidResultId,
+          status: 'excluded',
+          idFlux: null,
+          exclusionReasons: ["nomNaissance: Invalid string: must match pattern /^[-A-Za-zÀ-ÖØ-öø-ÿ' ]+$/"],
+        },
+      ]);
+    });
+
+    it('records nothing when the upload fails, so that the job can be retried', async function () {
+      // given
+      await featureToggles.set('sendCertificatesToCpf', true);
+      const uploadError = new Error('SFTP server unavailable');
+      (sftpClient.uploadFile as sinon.SinonStub).rejects(uploadError);
+      const event = new SessionPublishedEvent({ sessionId, publishedAt: new Date('2026-11-15T09:00:00Z') });
+
+      // when
+      const handler = new SendSessionCertificatesToCpfEventHandler();
+      const error: unknown = await handler.handle({ data: event.payload, jobId: JOB_ID }).catch((err: unknown) => err);
+
+      // then
+      expect(error).to.equal(uploadError);
+      expect(await knex('cpf_sendings')).to.have.lengthOf(0);
     });
 
     it('uploads no XML when the session has no result to declare', async function () {
