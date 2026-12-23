@@ -113,6 +113,64 @@ describe('Acceptance | LTI | Route | LTI', function () {
     });
   });
 
+  describe('POST /api/lti/init', function () {
+    it('stores the state and the nonce in cookies readable by Pix App and Pix Orga', async function () {
+      // given
+      const platformId = databaseBuilder.factory.buildLtiPlatform().id;
+      const platformRegistration = databaseBuilder.factory.buildLtiPlatformRegistration({ platformId });
+      await databaseBuilder.commit();
+
+      nock('https://moodle.example.net')
+        .get('/mod/lti/openid-configuration.php')
+        .reply(200, { authorization_endpoint: 'https://moodle.example.net/mod/lti/auth.php' });
+
+      const options = generateInjectOptions({
+        url: '/api/lti/init',
+        method: 'POST',
+        payload: {
+          client_id: platformRegistration.clientId,
+          login_hint: '2',
+          lti_message_hint: 'hint',
+          target_link_uri: 'https://orga.pix.fr/api/lti/deep-linking',
+        },
+        audience: 'https://auth.pix.fr',
+        urlEncodePayload: true,
+      });
+
+      // when
+      const response = await server.inject(options);
+
+      // then
+      expect(response.statusCode).to.equal(200);
+
+      expect(response.headers).to.have.property('set-cookie');
+      const parsedCookies = response.headers['set-cookie'].map((cookie) => parseSetCookie(cookie));
+      for (const cookie of parsedCookies) {
+        expect(cookie).to.contain({
+          domain: 'test.pix.fr',
+          httpOnly: true,
+          secure: true,
+          sameSite: 'none',
+          partitioned: true,
+          maxAge: 60,
+        });
+      }
+
+      const stateCookie = parsedCookies.find(({ name }) => name === `ltiState${platformRegistration.clientId}`);
+      expect(stateCookie.value).not.to.be.empty;
+
+      expect(response.payload).to.contain(`${platformRegistration.clientId}.${stateCookie.value}`);
+
+      const nonceCookie = parsedCookies.find(({ name }) => name === 'ltiNonce');
+      expect(nonceCookie.value).not.to.be.empty;
+
+      const hashedNonce = new Uint8Array(
+        await crypto.subtle.digest('SHA-512', new TextEncoder().encode(nonceCookie.value)),
+      ).toHex();
+      expect(response.payload).to.contain(hashedNonce);
+    });
+  });
+
   describe('GET /api/lti/campaigns', function () {
     it('returns the lti campaigns of the organizations with an HTTP status code 200', async function () {
       // given

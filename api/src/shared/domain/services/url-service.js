@@ -44,6 +44,16 @@ export function getPixWebsiteDomain(locale) {
 
 /**
  * @param {string} locale - user locale or a challenge locale
+ * @returns {string} - Pix Website domain in current environment according the locale
+ */
+export function getPixWebsiteEnvironmentDomain(locale) {
+  const pixAppUrl = getPixAppUrl(locale);
+  const { hostname } = new URL(pixAppUrl);
+  return hostname.split('.').slice(1).join('.');
+}
+
+/**
+ * @param {string} locale - user locale or a challenge locale
  * @param {Object} options - options for building the URL
  * @param {string} [options.pathname] - optional pathname to append to the URL
  * @param {Object} [options.queryParams] - optional query parameters to append to the URL

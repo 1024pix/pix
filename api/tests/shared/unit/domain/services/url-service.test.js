@@ -9,6 +9,7 @@ import {
   getPixCertifUrl,
   getPixOrgaUrl,
   getPixWebsiteDomain,
+  getPixWebsiteEnvironmentDomain,
   getPixWebsiteUrl,
   getSupportUrl,
   PIX_WEBSITE_PATHS,
@@ -56,6 +57,19 @@ describe('Unit | Shared | Domain | Services | url-service', function () {
 
       // then
       expect(domain).to.equal('pix.fr');
+    });
+  });
+
+  describe('getPixWebsiteEnvironmentDomain', function () {
+    it('returns the Pix Website domain in the current environment according to the locale', function () {
+      // given
+      const locale = 'fr-FR';
+
+      // when
+      const domain = getPixWebsiteEnvironmentDomain(locale);
+
+      // then
+      expect(domain).to.equal('test.pix.fr');
     });
   });
 
