@@ -7,6 +7,7 @@ export async function createLiveAlert({
   certificationChallengeLiveAlertRepository,
   answerRepository,
   sharedChallengeRepository,
+  supervisingEventsRepository,
 }) {
   const unhandledCertificationChallengeLiveAlert =
     await certificationChallengeLiveAlertRepository.getOngoingByChallengeIdAndAssessmentId({
@@ -42,7 +43,8 @@ export async function createLiveAlert({
     isFocus: focused,
   });
 
-  return certificationChallengeLiveAlertRepository.save({ certificationChallengeLiveAlert });
+  await certificationChallengeLiveAlertRepository.save({ certificationChallengeLiveAlert });
+  await supervisingEventsRepository.notifyAssessmentChanged({ assessmentId });
 }
 
 function _getCurrentQuestionNumber(answers) {

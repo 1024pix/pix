@@ -8,12 +8,14 @@ import { CertificationCompletedJob } from '../events/CertificationCompleted.js';
  * @param {string} params.locale
  * @param {import('./index.js').AssessmentSheetRepository} params.assessmentSheetRepository
  * @param {import('./index.js').CertificationCompletedJobRepository} params.certificationCompletedJobRepository
+ * @param {import('./index.js').SupervisingEventsRepository} params.supervisingEventsRepository
  **/
 export async function completeCertificationAssessment({
   certificationCourseId,
   locale,
   assessmentSheetRepository,
   certificationCompletedJobRepository,
+  supervisingEventsRepository,
 }) {
   const assessmentSheet = await assessmentSheetRepository.findByCertificationCourseId(certificationCourseId);
 
@@ -22,6 +24,9 @@ export async function completeCertificationAssessment({
   if (assessmentSheet.isStarted) {
     assessmentSheet.complete();
     await assessmentSheetRepository.update(assessmentSheet);
+    await DomainTransaction.addSuccessHandler(() =>
+      supervisingEventsRepository.notifyAssessmentChanged({ assessmentId: assessmentSheet.assessmentId }),
+    );
     await DomainTransaction.addSuccessHandler(async () => {
       await certificationCompletedJobRepository.performAsync(
         new CertificationCompletedJob({

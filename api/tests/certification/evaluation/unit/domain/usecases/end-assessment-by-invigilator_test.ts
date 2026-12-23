@@ -17,6 +17,12 @@ const certificationDomainBuilder = domainBuilder.certification as {
 const STATES = certificationDomainBuilder.evaluation.buildAssessmentSheet.STATES;
 
 describe('Certification | Evaluation | Unit | Domain | UseCases | end-assessment-by-invigilator', function () {
+  let supervisingEventsRepository: { notifyAssessmentChanged: sinon.SinonStub };
+
+  beforeEach(function () {
+    supervisingEventsRepository = { notifyAssessmentChanged: sinon.stub().resolves() };
+  });
+
   it('should end the assessment and save its state when it is started', async function () {
     // given
     const assessmentSheet = certificationDomainBuilder.evaluation.buildAssessmentSheet({
@@ -30,7 +36,11 @@ describe('Certification | Evaluation | Unit | Domain | UseCases | end-assessment
     assessmentSheetRepository.findByCertificationCourseId.withArgs(123).resolves(assessmentSheet);
 
     // when
-    await endAssessmentByInvigilator({ certificationCourseId: 123, assessmentSheetRepository });
+    await endAssessmentByInvigilator({
+      certificationCourseId: 123,
+      assessmentSheetRepository,
+      supervisingEventsRepository,
+    });
 
     // then
     expect(assessmentSheetRepository.updateStateIfStarted).to.have.been.calledOnceWithExactly(
@@ -38,6 +48,12 @@ describe('Certification | Evaluation | Unit | Domain | UseCases | end-assessment
         ...assessmentSheet,
         state: STATES.ENDED_BY_INVIGILATOR,
       }),
+    );
+    expect(supervisingEventsRepository.notifyAssessmentChanged).to.have.been.calledOnceWithExactly({
+      assessmentId: assessmentSheet.assessmentId,
+    });
+    expect(supervisingEventsRepository.notifyAssessmentChanged).to.have.been.calledAfter(
+      assessmentSheetRepository.updateStateIfStarted,
     );
   });
 
@@ -51,10 +67,15 @@ describe('Certification | Evaluation | Unit | Domain | UseCases | end-assessment
     assessmentSheetRepository.findByCertificationCourseId.withArgs(123).resolves(assessmentSheet);
 
     // when
-    await endAssessmentByInvigilator({ certificationCourseId: 123, assessmentSheetRepository });
+    await endAssessmentByInvigilator({
+      certificationCourseId: 123,
+      assessmentSheetRepository,
+      supervisingEventsRepository,
+    });
 
     // then
     expect(assessmentSheetRepository.updateStateIfStarted).to.have.callCount(0);
+    expect(supervisingEventsRepository.notifyAssessmentChanged).to.have.callCount(0);
   });
 
   it('should throw a NotFoundError when the assessment does not exist', async function () {
@@ -63,10 +84,15 @@ describe('Certification | Evaluation | Unit | Domain | UseCases | end-assessment
     assessmentSheetRepository.findByCertificationCourseId.withArgs(123).resolves(null);
 
     // when
-    const error = await catchErr(endAssessmentByInvigilator)({ certificationCourseId: 123, assessmentSheetRepository });
+    const error = await catchErr(endAssessmentByInvigilator)({
+      certificationCourseId: 123,
+      assessmentSheetRepository,
+      supervisingEventsRepository,
+    });
 
     // then
     expect(error).to.be.instanceOf(NotFoundError);
     expect(assessmentSheetRepository.updateStateIfStarted).to.have.callCount(0);
+    expect(supervisingEventsRepository.notifyAssessmentChanged).to.have.callCount(0);
   });
 });

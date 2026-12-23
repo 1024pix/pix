@@ -19,6 +19,9 @@ describe('Certification | Session Management | Unit | Application | Controller |
         onCandidateUnauthorizedToStart: sinon.stub(),
         onCandidateAuthorizedToResume: sinon.stub(),
       },
+      supervisingEventsRepository: {
+        notifyCandidateChanged: sinon.stub(),
+      },
     };
   });
 
@@ -43,6 +46,9 @@ describe('Certification | Session Management | Unit | Application | Controller |
 
       // then
       expect(response.statusCode).to.equal(204);
+      sinon.assert.calledOnceWithExactly(dependencies.supervisingEventsRepository.notifyCandidateChanged, {
+        candidateId: 99,
+      });
       sinon.assert.calledOnceWith(dependencies.eventAdapter.onCandidateAuthorizedToStart, {
         candidateId: 99,
         authorizedToStartAt: someDateForAuthorizedtoStartAt,
@@ -68,6 +74,9 @@ describe('Certification | Session Management | Unit | Application | Controller |
 
       // then
       expect(response.statusCode).to.equal(204);
+      sinon.assert.calledOnceWithExactly(dependencies.supervisingEventsRepository.notifyCandidateChanged, {
+        candidateId: 99,
+      });
       sinon.assert.calledOnceWith(dependencies.eventAdapter.onCandidateUnauthorizedToStart, {
         candidateId: 99,
       });
@@ -94,6 +103,9 @@ describe('Certification | Session Management | Unit | Application | Controller |
 
       // then
       expect(response.statusCode).to.equal(204);
+      sinon.assert.calledOnceWithExactly(dependencies.supervisingEventsRepository.notifyCandidateChanged, {
+        candidateId: 99,
+      });
       sinon.assert.calledOnceWith(dependencies.eventAdapter.onCandidateAuthorizedToResume, {
         candidateId: 99,
         authorizedToStartAt: someDateForAuthorizedtoStartAt,

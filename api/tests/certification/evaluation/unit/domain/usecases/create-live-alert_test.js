@@ -11,6 +11,7 @@ describe('Certification | Evaluation | Unit | UseCase | create-live-alert', func
   let certificationChallengeLiveAlertRepository;
   let sharedChallengeRepository;
   let answerRepository;
+  let supervisingEventsRepository;
 
   beforeEach(function () {
     certificationChallengeLiveAlertRepository = {
@@ -24,6 +25,10 @@ describe('Certification | Evaluation | Unit | UseCase | create-live-alert', func
 
     answerRepository = {
       findByAssessment: sinon.stub(),
+    };
+
+    supervisingEventsRepository = {
+      notifyAssessmentChanged: sinon.stub(),
     };
   });
 
@@ -58,6 +63,7 @@ describe('Certification | Evaluation | Unit | UseCase | create-live-alert', func
       certificationChallengeLiveAlertRepository,
       answerRepository,
       sharedChallengeRepository,
+      supervisingEventsRepository,
     });
 
     // then
@@ -77,6 +83,10 @@ describe('Certification | Evaluation | Unit | UseCase | create-live-alert', func
     expect(certificationChallengeLiveAlertRepository.save).to.have.been.calledWith({
       certificationChallengeLiveAlert: sinon.match(expectedLiveAlert),
     });
+    expect(supervisingEventsRepository.notifyAssessmentChanged).to.have.been.calledOnceWithExactly({ assessmentId });
+    expect(supervisingEventsRepository.notifyAssessmentChanged).to.have.been.calledAfter(
+      certificationChallengeLiveAlertRepository.save,
+    );
   });
 
   context('when the candidate has already answered the current challenge', function () {
@@ -95,11 +105,13 @@ describe('Certification | Evaluation | Unit | UseCase | create-live-alert', func
         certificationChallengeLiveAlertRepository,
         answerRepository,
         sharedChallengeRepository,
+        supervisingEventsRepository,
       });
 
       // then
       expect(error).to.be.instanceOf(ChallengeAlreadyAnsweredError);
       expect(certificationChallengeLiveAlertRepository.save).to.not.have.been.called;
+      expect(supervisingEventsRepository.notifyAssessmentChanged).to.not.have.been.called;
     });
   });
 
@@ -127,10 +139,12 @@ describe('Certification | Evaluation | Unit | UseCase | create-live-alert', func
       certificationChallengeLiveAlertRepository,
       answerRepository,
       sharedChallengeRepository,
+      supervisingEventsRepository,
     });
 
     // then
     expect(certificationChallengeLiveAlertRepository.getOngoingByChallengeIdAndAssessmentId).to.have.been.calledOnce;
     expect(certificationChallengeLiveAlertRepository.save).to.not.have.been.called;
+    expect(supervisingEventsRepository.notifyAssessmentChanged).to.not.have.been.called;
   });
 });

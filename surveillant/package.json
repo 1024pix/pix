@@ -1,0 +1,21 @@
+{
+  "name": "pix-surveillant",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Prototype d'espace surveillant autonome, sans framework",
+  "license": "AGPL-3.0",
+  "author": "GIP Pix",
+  "engines": {
+    "node": "^26.15.1"
+  },
+  "scripts": {
+    "build": "vite build",
+    "dev": "vite",
+    "start": "vite",
+    "test": "node --test 'tests/*.test.js'"
+  },
+  "devDependencies": {
+    "vite": "8.4.4"
+  }
+}

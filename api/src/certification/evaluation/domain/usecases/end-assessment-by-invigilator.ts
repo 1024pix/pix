@@ -6,12 +6,18 @@ type AssessmentSheetRepository = {
   updateStateIfStarted: (assessmentSheet: AssessmentSheet) => Promise<void>;
 };
 
+type SupervisingEventsRepository = {
+  notifyAssessmentChanged: (params: { assessmentId: number }) => Promise<void>;
+};
+
 export async function endAssessmentByInvigilator({
   certificationCourseId,
   assessmentSheetRepository,
+  supervisingEventsRepository,
 }: {
   certificationCourseId: number;
   assessmentSheetRepository: AssessmentSheetRepository;
+  supervisingEventsRepository: SupervisingEventsRepository;
 }): Promise<void> {
   const assessmentSheet = await assessmentSheetRepository.findByCertificationCourseId(certificationCourseId);
 
@@ -21,4 +27,5 @@ export async function endAssessmentByInvigilator({
 
   assessmentSheet.endByInvigilator();
   await assessmentSheetRepository.updateStateIfStarted(assessmentSheet);
+  await supervisingEventsRepository.notifyAssessmentChanged({ assessmentId: assessmentSheet.assessmentId });
 }

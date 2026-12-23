@@ -1,0 +1,8 @@
+.scalingo/node
+node_modules
+package*.json
+public
+README.md
+src
+tests
+vite.config.mjs
