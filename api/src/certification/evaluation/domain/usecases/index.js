@@ -16,6 +16,7 @@ import * as sessionManagementCertificationChallengeRepository from '../../../sha
 import * as certificationCourseRepository from '../../../shared/infrastructure/repositories/certification-course-repository.js';
 import * as sharedCompetenceMarkRepository from '../../../shared/infrastructure/repositories/competence-mark-repository.js';
 import * as complementaryCertificationCourseResultRepository from '../../../shared/infrastructure/repositories/complementary-certification-course-result-repository.js';
+import * as supervisingEventsRepository from '../../../shared/infrastructure/repositories/supervising-events-repository.ts';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
 import * as candidateAuthorizationAdapter from '../../infrastructure/adapters/candidate-authorization-adapter.js';
 import * as sessionAdapter from '../../infrastructure/adapters/session-adapter.js';
@@ -96,6 +97,7 @@ const dependencies = {
   certificationAssessmentRepository,
   complementaryCertificationScoringCriteriaRepository,
   certificationChallengeLiveAlertRepository,
+  supervisingEventsRepository,
   correctionApi,
   versionApi,
   candidateAuthorizationAdapter,
