@@ -1,15 +1,19 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { KnowledgeElement } from '../../../../shared/domain/models/KnowledgeElement.js';
+import { logger, SCOPES } from '../../../../shared/infrastructure/utils/logger.js';
+import { LtiCampaignParticipationEvent } from '../events/LtiCampaignParticipationEvent.ts';
 
 export const startCampaignParticipation = async ({
   campaignParticipation,
   userId,
+  ltiCampaignParticipationToken,
   campaignRepository,
   assessmentRepository,
   knowledgeElementRepository,
   campaignParticipantRepository,
   campaignParticipationRepository,
   competenceEvaluationRepository,
+  eventJobPublisherService,
   creditsApi,
 }) => {
   const campaignParticipant = await campaignParticipantRepository.get({
@@ -50,6 +54,14 @@ export const startCampaignParticipation = async ({
     return createdCampaignParticipation;
   });
 
+  if (ltiCampaignParticipationToken) {
+    await startLtiCampaignParticipation({
+      ltiCampaignParticipationToken,
+      campaignParticipation: createdCampaignParticipation,
+      eventJobPublisherService,
+    });
+  }
+
   return {
     campaignParticipation: createdCampaignParticipation,
   };
@@ -83,4 +95,35 @@ async function _resetCampaignParticipation({
     .filter((competenceEvaluation) => competenceIds.includes(competenceEvaluation.competenceId))
     .map(({ assessmentId }) => assessmentId);
   await assessmentRepository.setAssessmentsAsStarted({ assessmentIds });
+}
+
+/**
+ * @param {object} args
+ * @param {import('../models/LtiCampaignParticipationToken.ts').LtiCampaignParticipationToken} args.ltiCampaignParticipationToken
+ * @param {import('../models/CampaignParticipation.js').CampaignParticipation} args.campaignParticipation
+ * @param {import('../../../../shared/infrastructure/jobs/event-job-publisher-service.js')} args.eventJobPublisherService
+ */
+async function startLtiCampaignParticipation({
+  ltiCampaignParticipationToken,
+  campaignParticipation,
+  eventJobPublisherService,
+}) {
+  if (ltiCampaignParticipationToken.campaignId !== campaignParticipation.campaignId) {
+    logger.warn(
+      {
+        event: SCOPES.LTI,
+        campaignParticipationId: campaignParticipation.id,
+        campaignId: ltiCampaignParticipationToken.campaignId,
+      },
+      'campaign ID in LTI participation token does not match campaign participation',
+    );
+    return;
+  }
+
+  await eventJobPublisherService.publishEvent(
+    new LtiCampaignParticipationEvent({
+      ...ltiCampaignParticipationToken,
+      campaignParticipationId: campaignParticipation.id,
+    }),
+  );
 }

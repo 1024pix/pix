@@ -16,6 +16,7 @@ const LINE_ITEMS_LOCALE = 'fr';
  *
  * @param {object} args
  * @param {import('../models/LtiCampaignParticipation.js').LtiCampaignParticipation} args.ltiCampaignParticipation
+ * @param {number} args.campaignId
  * @param {typeof import('../../infrastructure/repositories/lti-platform-registration.repository.js').ltiPlatformRegistrationRepository} args.ltiPlatformRegistrationRepository
  * @param {typeof import('../../infrastructure/repositories/lti-campaign.repository.js').ltiCampaignRepository} args.ltiCampaignRepository
  * @param {typeof import('../../infrastructure/repositories/lti-campaign-participation.repository.js').ltiCampaignParticipationRepository} args.ltiCampaignParticipationRepository
@@ -29,6 +30,7 @@ const LINE_ITEMS_LOCALE = 'fr';
  */
 export async function startLtiCampaign({
   ltiCampaignParticipation,
+  campaignId,
   ltiPlatformRegistrationRepository,
   ltiCampaignParticipationRepository,
   ltiCampaignRepository,
@@ -43,9 +45,9 @@ export async function startLtiCampaign({
     throw new InvalidLtiPlatformRegistrationError();
   }
 
-  const campaign = await ltiCampaignRepository.getLtiCampaign({ campaignId: ltiCampaignParticipation.campaignId });
+  const campaign = await ltiCampaignRepository.getLtiCampaign({ campaignId });
   if (!campaign) {
-    logger.error({ campaignId: ltiCampaignParticipation.campaignId }, 'unknown campaign ID');
+    logger.error({ campaignId }, 'unknown campaign ID');
     throw new LtiCampaignNotFoundError();
   }
 

@@ -13,6 +13,19 @@ export class LtiPlatformRegistration {
   /** @type {import('./LtiPlatform.js').LtiPlatform} */
   #platform;
 
+  /** @type {import('openid-client').ServerMetadata} */
+  platformOpenIdConfig;
+
+  /**
+   * @param {object} args
+   * @param {string} args.clientId
+   * @param {import('./LtiPlatform.js').LtiPlatform} args.platform
+   * @param {typeof LtiPlatformRegistration['status'][keyof typeof LtiPlatformRegistration['status']]} args.status
+   * @param {object} args.toolConfig
+   * @param {string} args.encryptedPrivateKey
+   * @param {object} args.publicKey
+   * @param {string} args.platformOpenIdConfigUrl
+   */
   constructor({ clientId, platform, status, toolConfig, encryptedPrivateKey, publicKey, platformOpenIdConfigUrl }) {
     this.clientId = clientId;
     this.#platform = platform;

@@ -1,13 +1,14 @@
 import { LTI_SCOPES, LTI_TOOL_CONFIGURATION } from '../../../src/lti/domain/constants.js';
 import { cryptoService } from '../../../src/shared/domain/services/crypto-service.js';
 import { databaseBuffer } from '../database-buffer.ts';
+import { buildLtiPlatform } from './build-lti-platform.js';
 
 const defaultKeyPair = await cryptoService.generateJSONWebKeyPair();
 defaultKeyPair.encryptedPrivateKey = await cryptoService.encrypt(JSON.stringify(defaultKeyPair.privateKey));
 
 export function buildLtiPlatformRegistration({
   clientId = 'AbCD1234',
-  platformId,
+  platformId = defaultPlatformId(),
   encryptedPrivateKey = defaultKeyPair.encryptedPrivateKey,
   platformOpenIdConfigUrl = 'https://moodle.example.net/mod/lti/openid-configuration.php',
   publicKey = defaultKeyPair.publicKey,
@@ -52,4 +53,8 @@ export function buildLtiPlatformRegistration({
       toolConfig,
     },
   });
+}
+
+function defaultPlatformId() {
+  return buildLtiPlatform().id;
 }

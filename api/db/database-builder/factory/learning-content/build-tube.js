@@ -7,9 +7,9 @@ export function buildTube({
   description = 'description Tube A',
   practicalTitle_i18n = { fr: 'practicalTitle FR Tube A', en: 'practicalTitle EN Tube A' },
   practicalDescription_i18n = { fr: 'practicalDescription FR Tube A', en: 'practicalDescription EN Tube A' },
-  competenceId = null,
-  thematicId = null,
-  skillIds = [],
+  competenceId = defaultCompetenceId(),
+  thematicId = defaultThematicId(),
+  skillIds = defaultSkillIds(),
   isMobileCompliant = true,
   isTabletCompliant = true,
 } = {}) {
@@ -86,4 +86,19 @@ function buildTubeInDB({
     tableName: 'learningcontent.tubes',
     values,
   });
+}
+
+/** @returns {string | null} */
+function defaultCompetenceId() {
+  return null;
+}
+
+/** @returns {string | null} */
+function defaultThematicId() {
+  return null;
+}
+
+/** @returns {string[]} */
+function defaultSkillIds() {
+  return [];
 }

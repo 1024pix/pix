@@ -485,7 +485,9 @@ export const config = {
   logOpsMetrics: toBoolean(process.env.LOG_OPS_METRICS),
   lti: {
     jwkModulusLength: _getNumber(process.env.LTI_JWK_MODULUS_LENGTH, 4096),
+    /** @type {ms.StringValue} */
     deepLinkingAccessTokenLifespan: process.env.LTI_DEEP_LINKING_ACCESS_TOKEN_LIFESPAN ?? '10m',
+    /** @type {ms.StringValue} */
     campaignParticipationTokenLifespan: process.env.LTI_CAMPAIGN_PARTICIPATION_TOKEN_LIFESPAN ?? '10m',
   },
   mailing: {

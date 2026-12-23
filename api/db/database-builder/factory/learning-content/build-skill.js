@@ -8,10 +8,10 @@ export function buildSkill({
   version = 5,
   level = 2,
   hintStatus = 'hintStatus Acquis A',
-  competenceId = null,
-  tubeId = null,
-  tutorialIds = [],
-  learningMoreTutorialIds = [],
+  competenceId = defaultCompetenceId(),
+  tubeId = defaultTubeId(),
+  tutorialIds = defaultTutorialIds(),
+  learningMoreTutorialIds = defaultTutorialIds(),
   hint_i18n = { fr: 'Un indice' },
 } = {}) {
   return buildSkillInDB({
@@ -92,4 +92,19 @@ function buildSkillInDB({
     tableName: 'learningcontent.skills',
     values,
   });
+}
+
+/** @returns {string | null} */
+function defaultCompetenceId() {
+  return null;
+}
+
+/** @returns {string | null} */
+function defaultTubeId() {
+  return null;
+}
+
+/** @returns {string[]} */
+function defaultTutorialIds() {
+  return [];
 }

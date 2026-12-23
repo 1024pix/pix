@@ -6,7 +6,7 @@ export function buildCompetence({
   description_i18n = { fr: 'description FR Compétence A', en: 'description EN Compétence A' },
   index = 'index Compétence A',
   origin = 'origin Compétence A',
-  areaId = null,
+  areaId = defaultAreaId(),
   skillIds = [],
   thematicIds = [],
 } = {}) {
@@ -41,4 +41,9 @@ function buildCompetenceInDB({ id, name_i18n, description_i18n, index, origin, a
     tableName: 'learningcontent.competences',
     values,
   });
+}
+
+/** @returns {string | null} */
+function defaultAreaId() {
+  return null;
 }

@@ -1,11 +1,7 @@
-import _ from 'lodash';
-
 import { databaseBuffer } from '../database-buffer.ts';
 import { buildCampaign } from './build-campaign.js';
 
-const buildCampaignSkill = function ({ campaignId, skillId = 'recSKI456' } = {}) {
-  campaignId = _.isUndefined(campaignId) ? buildCampaign().id : campaignId;
-
+export function buildCampaignSkill({ campaignId = defaultCampaignId(), skillId = 'recSKI456' } = {}) {
   const values = {
     campaignId,
     skillId,
@@ -14,6 +10,8 @@ const buildCampaignSkill = function ({ campaignId, skillId = 'recSKI456' } = {})
     tableName: 'campaign_skills',
     values,
   });
-};
+}
 
-export { buildCampaignSkill };
+function defaultCampaignId() {
+  return buildCampaign().id;
+}

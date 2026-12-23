@@ -1,7 +1,9 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
+import { LtiCampaignParticipationEvent } from '../../../../../../src/prescription/campaign-participation/domain/events/LtiCampaignParticipationEvent.ts';
 import { CampaignParticipant } from '../../../../../../src/prescription/campaign-participation/domain/models/CampaignParticipant.js';
+import { LtiCampaignParticipationToken } from '../../../../../../src/prescription/campaign-participation/domain/models/LtiCampaignParticipationToken.ts';
 import { usecases } from '../../../../../../src/prescription/campaign-participation/domain/usecases/index.js';
 import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
 import { KnowledgeElement } from '../../../../../../src/shared/domain/models/KnowledgeElement.js';
@@ -13,6 +15,7 @@ describe('Unit | UseCase | start-campaign-participation', function () {
   let campaignParticipantRepository;
   let campaignParticipationRepository;
   let creditsApi;
+  let eventJobPublisherService;
 
   beforeEach(function () {
     sinon.stub(DomainTransaction, 'execute');
@@ -32,6 +35,9 @@ describe('Unit | UseCase | start-campaign-participation', function () {
     };
     creditsApi = {
       consumeCredit: sinon.stub(),
+    };
+    eventJobPublisherService = {
+      publishEvent: sinon.stub(),
     };
   });
 
@@ -66,6 +72,7 @@ describe('Unit | UseCase | start-campaign-participation', function () {
       campaignParticipantRepository,
       campaignParticipationRepository,
       creditsApi,
+      eventJobPublisherService,
     });
 
     // then
@@ -112,6 +119,7 @@ describe('Unit | UseCase | start-campaign-participation', function () {
       campaignParticipantRepository,
       campaignParticipationRepository,
       creditsApi,
+      eventJobPublisherService,
     });
 
     // then
@@ -196,6 +204,7 @@ describe('Unit | UseCase | start-campaign-participation', function () {
           creditsApi,
           knowledgeElementRepository,
           competenceEvaluationRepository,
+          eventJobPublisherService,
         });
 
         // then
@@ -220,6 +229,7 @@ describe('Unit | UseCase | start-campaign-participation', function () {
           assessmentRepository,
           knowledgeElementRepository,
           competenceEvaluationRepository,
+          eventJobPublisherService,
         });
 
         // then
@@ -250,6 +260,7 @@ describe('Unit | UseCase | start-campaign-participation', function () {
           assessmentRepository,
           knowledgeElementRepository,
           competenceEvaluationRepository,
+          eventJobPublisherService,
         });
 
         // then
@@ -276,10 +287,135 @@ describe('Unit | UseCase | start-campaign-participation', function () {
           campaignParticipantRepository,
           campaignParticipationRepository,
           creditsApi,
+          eventJobPublisherService,
         });
 
         // then
         expect(campaignRepository.findAllSkills).not.to.have.been.called;
+      });
+    });
+  });
+
+  context('when there is a LtiCampaignParticipationToken', function () {
+    it('publishes a LtiCampaignParticipationEvent', async function () {
+      // given
+      const campaignToStartParticipation = domainBuilder.buildCampaignToStartParticipation({ organizationId: 777 });
+      const campaignParticipant = new CampaignParticipant({
+        campaignToStartParticipation,
+        organizationLearner: { id: null, hasParticipated: false },
+        userIdentity: { id: userId },
+      });
+      const campaignParticipationAttributes = { campaignId: 12, participantExternalId: 'NicoLoL', isReset: false };
+      const expectedCampaignParticipation = domainBuilder.prescription.campaignParticipation.buildCampaignParticipation(
+        {
+          id: 34,
+          organizationLearnerId: 456,
+          campaign: domainBuilder.prescription.campaign.buildCampaign({ id: 12 }),
+        },
+      );
+
+      campaignParticipantRepository.get
+        .withArgs({ userId, campaignId: campaignParticipationAttributes.campaignId })
+        .resolves(campaignParticipant);
+
+      sinon.stub(campaignParticipant, 'start');
+
+      campaignParticipantRepository.save
+        .withArgs({ campaignParticipant: sinon.match(campaignParticipant) })
+        .resolves(34);
+
+      campaignParticipationRepository.get.withArgs(34).resolves(expectedCampaignParticipation);
+
+      const resourceLink = { type: 'resourceLink' };
+      const assignmentAndGradeService = { type: 'assignmentAndGradeService' };
+      const ltiCampaignParticipationToken = new LtiCampaignParticipationToken({
+        clientId: 'Abcd1234',
+        platformUserSub: '123',
+        campaignId: 12,
+        resourceLink,
+        assignmentAndGradeService,
+      });
+
+      const expectedLtiCampaignParticipationEvent = new LtiCampaignParticipationEvent({
+        clientId: 'Abcd1234',
+        platformUserSub: '123',
+        campaignId: 12,
+        campaignParticipationId: 34,
+        resourceLink: { type: 'resourceLink' },
+        assignmentAndGradeService: { type: 'assignmentAndGradeService' },
+      });
+
+      // when
+      await usecases.startCampaignParticipation({
+        campaignParticipation: campaignParticipationAttributes,
+        userId,
+        ltiCampaignParticipationToken,
+        campaignRepository,
+        campaignParticipantRepository,
+        campaignParticipationRepository,
+        creditsApi,
+        eventJobPublisherService,
+      });
+
+      // then
+      expect(eventJobPublisherService.publishEvent).to.have.been.calledOnceWithExactly(
+        expectedLtiCampaignParticipationEvent,
+      );
+    });
+
+    context('when campaignId in token does not match started campaign', function () {
+      it('does not publish an event', async function () {
+        // given
+        const campaignToStartParticipation = domainBuilder.buildCampaignToStartParticipation({ organizationId: 777 });
+        const campaignParticipant = new CampaignParticipant({
+          campaignToStartParticipation,
+          organizationLearner: { id: null, hasParticipated: false },
+          userIdentity: { id: userId },
+        });
+        const campaignParticipationAttributes = { campaignId: 12, participantExternalId: 'NicoLoL', isReset: false };
+        const expectedCampaignParticipation =
+          domainBuilder.prescription.campaignParticipation.buildCampaignParticipation({
+            id: 34,
+            organizationLearnerId: 456,
+            campaign: domainBuilder.prescription.campaign.buildCampaign({ id: 12 }),
+          });
+
+        campaignParticipantRepository.get
+          .withArgs({ userId, campaignId: campaignParticipationAttributes.campaignId })
+          .resolves(campaignParticipant);
+
+        sinon.stub(campaignParticipant, 'start');
+
+        campaignParticipantRepository.save
+          .withArgs({ campaignParticipant: sinon.match(campaignParticipant) })
+          .resolves(34);
+
+        campaignParticipationRepository.get.withArgs(34).resolves(expectedCampaignParticipation);
+
+        const resourceLink = { type: 'resourceLink' };
+        const assignmentAndGradeService = { type: 'assignmentAndGradeService' };
+        const ltiCampaignParticipationToken = new LtiCampaignParticipationToken({
+          clientId: 'Abcd1234',
+          platformUserSub: '123',
+          campaignId: 21,
+          resourceLink,
+          assignmentAndGradeService,
+        });
+
+        // when
+        await usecases.startCampaignParticipation({
+          campaignParticipation: campaignParticipationAttributes,
+          userId,
+          ltiCampaignParticipationToken,
+          campaignRepository,
+          campaignParticipantRepository,
+          campaignParticipationRepository,
+          creditsApi,
+          eventJobPublisherService,
+        });
+
+        // then
+        expect(eventJobPublisherService.publishEvent).not.to.have.been.called;
       });
     });
   });

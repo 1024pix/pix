@@ -3,6 +3,7 @@ import { createPublicKey } from 'node:crypto';
 import jsonwebtoken from 'jsonwebtoken';
 import { randomNonce, randomState } from 'openid-client';
 
+import { LtiCampaignParticipationToken } from '../../prescription/campaign-participation/domain/models/LtiCampaignParticipationToken.ts';
 import { BadRequestError } from '../../shared/application/errors/http-errors.js';
 import * as urlService from '../../shared/domain/services/url-service.js';
 import { httpAgent } from '../../shared/infrastructure/http-agent.js';
@@ -10,7 +11,6 @@ import { getI18nFromRequest } from '../../shared/infrastructure/i18n/i18n.js';
 import { child, SCOPES } from '../../shared/infrastructure/utils/logger.js';
 import { getForwardedOrigin, RequestedApplication } from '../../shared/infrastructure/utils/network.js';
 import { LTI_CLAIMS } from '../domain/constants.js';
-import { LtiCampaignParticipation } from '../domain/models/LtiCampaignParticipation.js';
 import { LtiDeepLinkingAccessToken } from '../domain/models/LtiDeepLinkingAccessToken.js';
 import { ltiService } from '../domain/services/lti.service.js';
 import { usecases } from '../domain/usecases/index.js';
@@ -219,7 +219,7 @@ async function resourceLink(request, h, dependencies = { urlService, startLtiCam
 
   const { campaign_id: campaignId, campaign_code: campaignCode } = verifiedToken[LTI_CLAIMS.CORE_CUSTOM];
 
-  const ltiCampaignParticipation = new LtiCampaignParticipation({
+  const ltiCampaignParticipationToken = new LtiCampaignParticipationToken({
     clientId: registration.clientId,
     platformUserSub: verifiedToken.sub,
     campaignId,
@@ -230,7 +230,8 @@ async function resourceLink(request, h, dependencies = { urlService, startLtiCam
   const locale = 'fr-FR'; // TODO: Generate this dynamically
 
   const campaignUrl = dependencies.urlService.getPixAppUrl(locale, { pathname: `/campagnes/${campaignCode}` });
-  return h.redirect(campaignUrl).header('Set-Cookie', ltiCampaignParticipation.encodedForSetCookieHeader);
+
+  return h.redirect(campaignUrl).header('Set-Cookie', ltiCampaignParticipationToken.encodedForSetCookieHeader);
 }
 
 export const ltiController = {
