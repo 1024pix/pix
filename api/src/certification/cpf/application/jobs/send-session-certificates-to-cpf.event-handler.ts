@@ -18,7 +18,7 @@ export class SendSessionCertificatesToCpfEventHandler extends EventHandler {
   constructor() {
     super('session-published.cpf.event-queue', SessionPublishedEvent.eventName, {
       description:
-        "À la publication d'une session, sélectionne les certifications à déclarer au SI-CPF, produit le fichier XML et le dépose sur le serveur SFTP de la Caisse des dépôts.",
+        "À la publication d'une session, sélectionne les certifications à déclarer au SI-CPF, produit le fichier XML, le dépose sur le serveur SFTP de la Caisse des dépôts et garde la trace des envois.",
       team: JobTeam.CERTIFICATION,
       isIdempotent: true,
     });
@@ -43,6 +43,7 @@ export class SendSessionCertificatesToCpfEventHandler extends EventHandler {
       remotePath = path.posix.join(remoteDirectory, `EXTPC5GIPPICS_${jobId}_${timestamp}.xml`);
       await sftpClient.uploadFile({ connection, content: serializeCreationFlux(cpfBatchCreation), remotePath });
     }
+    await usecases.recordCpfSendings({ cpfBatchCreation, sentAt: new Date() });
 
     logger.info(
       {
