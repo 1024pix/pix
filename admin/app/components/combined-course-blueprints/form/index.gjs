@@ -68,16 +68,17 @@ export default class CombinedCourseBlueprintForm extends Component {
       });
       this.router.transitionTo('authenticated.combined-course-blueprints.list');
     } catch (responseError) {
-      if (!responseError.errors) {
+      const displayableErrors = (responseError.errors ?? []).filter((error) =>
+        ['400', '404', '412', '422'].includes(error.status),
+      );
+      if (!displayableErrors.length) {
         return this.pixToast.sendErrorNotification({
           message: this.args.updateMode
             ? this.intl.t('components.combined-course-blueprints.update.notifications.error')
             : this.intl.t('components.combined-course-blueprints.create.notifications.error'),
         });
       }
-      return responseError.errors
-        .filter((error) => ['400', '404', '412', '422'].includes(error.status))
-        .forEach((error) => this.pixToast.sendErrorNotification({ message: error.detail }));
+      displayableErrors.forEach((error) => this.pixToast.sendErrorNotification({ message: error.detail }));
     }
   }
 
