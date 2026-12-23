@@ -2,8 +2,12 @@ import { PixButton } from '@1024pix/nebulix-ember';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { t } from 'ember-intl';
+import CardsList from 'pix-admin/components/ui/cards-list/cards-list';
+import { CardsListItem } from 'pix-admin/components/ui/cards-list/cards-list-item';
+import { CardContent } from 'pix-admin/components/ui/cards-list/cards-list-item';
+import { CardContentItem } from 'pix-admin/components/ui/cards-list/cards-list-item';
 
-import Card from '../card';
+// import Card from '../card';
 
 export default class OrganizationInformationSection extends Component {
   @service accessControl;
@@ -64,94 +68,105 @@ class OrganizationDescription extends Component {
   }
 
   <template>
-    <section class="admin-form__content">
-      <Card
-        class="admin-form__card organization-information-section__card organization-information-section__card--general"
-        @title={{t "common.cards.titles.general-information"}}
-      >
-        <div class="organization-information-section__left-block">
-          <div class="organization-information-section__field">
-            <span class="organization-information-section__label">{{t
+    <CardsList>
+      <CardsListItem @title="Informations générales" @isFull={{true}}>
+        <CardContent @columCount={{2}}>
+          <CardContentItem class="">
+            <dt class="organization-information-section__label">{{t
                 "components.organizations.information-section-view.type"
-              }}</span>
-            <span class="organization-information-section__value">{{@organization.type}}</span>
-          </div>
-          <div class="organization-information-section__field">
-            <span class="organization-information-section__label">{{t
-                "components.organizations.information-section-view.created-by"
-              }}</span>
-            <span class="organization-information-section__value">{{@organization.creatorFullName}}
-              ({{@organization.createdBy}})</span>
-          </div>
-          <div class="organization-information-section__field">
-            <span class="organization-information-section__label">{{t
-                "components.organizations.information-section-view.created-at"
-              }}</span>
-            <span class="organization-information-section__value">{{@organization.createdAtFormattedDate}}</span>
-          </div>
-          <div class="organization-information-section__field">
-            <span class="organization-information-section__label">{{t
-                "components.organizations.information-section-view.administration-team"
-              }}</span>
-            <span class="organization-information-section__value">{{if
-                @organization.administrationTeamName
-                @organization.administrationTeamName
-                (t "common.not-specified")
-              }}</span>
-          </div>
-          <div class="organization-information-section__field">
-            <span class="organization-information-section__label">{{t
-                "components.organizations.information-section-view.category"
-              }}</span>
-            <span class="organization-information-section__value">{{if
-                @organization.categoryLabel
-                @organization.categoryLabel
-                (t "common.not-specified")
-              }}</span>
-          </div>
-        </div>
-        <div class="organization-information-section__right-block">
-          <div class="organization-information-section__field">
-            <span class="organization-information-section__label">
-              {{t "components.organizations.information-section-view.organization-learner-type"}}
-            </span>
-            <span class="organization-information-section__value">{{@organization.organizationLearnerTypeName}}</span>
-          </div>
-          <div class="organization-information-section__field">
-            <span class="organization-information-section__label">{{t
-                "components.organizations.information-section-view.country.label"
-              }}</span>
-            <span class="organization-information-section__value">{{this.country}}</span>
-          </div>
-          {{#if @organization.provinceCode}}
-            <div class="organization-information-section__field">
-              <span class="organization-information-section__label">{{t
-                  "components.organizations.information-section-view.province-code"
-                }}</span>
-              <span class="organization-information-section__value">{{@organization.provinceCode}}</span>
-            </div>
-          {{/if}}
-          {{#if @organization.externalId}}
-            <div class="organization-information-section__field">
-              <span class="organization-information-section__label">{{t
-                  "components.organizations.information-section-view.external-id"
-                }}</span>
-              <span class="organization-information-section__value">{{@organization.externalId}}</span>
-            </div>
-          {{/if}}
-        </div>
-      </Card>
+              }}</dt>
+            <dd class="organization-information-section__value">{{@organization.type}}</dd>
+          </CardContentItem>
 
-      <div class="organization-information-section__side-by-side">
-        <Card
-          class="admin-form__card organization-information-section__card organization-information-section__card--side"
-          @title={{t "components.organizations.creation.configuration"}}
-        >
-          <div class="organization-information-section__field">
-            <span class="organization-information-section__label">{{t
+          <CardContentItem class="">
+            <dt class="organization-information-section__label">
+              {{t "components.organizations.information-section-view.organization-learner-type"}}
+            </dt>
+            <dd class="organization-information-section__value">{{@organization.organizationLearnerTypeName}}</dd>
+          </CardContentItem>
+
+          <CardContentItem class="">
+            <dt class="organization-information-section__label">{{t
+                "components.organizations.information-section-view.created-by"
+              }}</dt>
+            <dd class="organization-information-section__value">{{@organization.creatorFullName}}
+              ({{@organization.createdBy}})</dd>
+          </CardContentItem>
+
+          <CardContentItem class="">
+            <dt class="organization-information-section__label">{{t
+                "components.organizations.information-section-view.country.label"
+              }}</dt>
+            <dd class="organization-information-section__value">{{this.country}}</dd>
+          </CardContentItem>
+
+          <CardContentItem class="">
+            <dt class="organization-information-section__label">{{t
+                "components.organizations.information-section-view.created-at"
+              }}</dt>
+            <dd class="organization-information-section__value">{{@organization.createdAtFormattedDate}}</dd>
+          </CardContentItem>
+
+          {{#if @organization.provinceCode}}
+            <CardContentItem class="">
+              <dt class="organization-information-section__label">{{t
+                  "components.organizations.information-section-view.province-code"
+                }}</dt>
+              <dd class="organization-information-section__value">{{@organization.provinceCode}}</dd>
+            </CardContentItem>
+          {{/if}}
+
+          <CardContentItem class="">
+            <dt class="organization-information-section__label">{{t
+                "components.organizations.information-section-view.administration-team"
+              }}</dt>
+            <dd class="organization-information-section__value">{{if
+                @organization.administrationTeamName
+                @organization.administrationTeamName
+                (t "common.not-specified")
+              }}</dd>
+          </CardContentItem>
+
+          {{#if @organization.externalId}}
+            <CardContentItem class="">
+              <dt class="organization-information-section__label">{{t
+                  "components.organizations.information-section-view.external-id"
+                }}</dt>
+              <dd class="organization-information-section__value">{{@organization.externalId}}</dd>
+            </CardContentItem>
+          {{/if}}
+
+          <CardContentItem class="">
+            <dt class="organization-information-section__label">{{t
+                "components.organizations.information-section-view.category"
+              }}</dt>
+            <dd class="organization-information-section__value">{{if
+                @organization.categoryLabel
+                @organization.categoryLabel
+                (t "common.not-specified")
+              }}</dd>
+          </CardContentItem>
+
+          <CardContentItem class="">
+            <dt class="organization-information-section__label">{{t
+                "components.organizations.information-section-view.category"
+              }}</dt>
+            <dd class="organization-information-section__value">{{if
+                @organization.categoryLabel
+                @organization.categoryLabel
+                (t "common.not-specified")
+              }}</dd>
+          </CardContentItem>
+        </CardContent>
+      </CardsListItem>
+
+      <CardsListItem @title="Paramétrage">
+        <CardContent>
+          <CardContentItem class="">
+            <dt class="organization-information-section__label">{{t
                 "components.organizations.information-section-view.documentation-link"
-              }}</span>
-            <span class="organization-information-section__value">
+              }}</dt>
+            <dd class="organization-information-section__value">
               {{#if @organization.documentationUrl}}
                 <a href="{{@organization.documentationUrl}}" target="_blank" rel="noopener noreferrer">
                   {{@organization.documentationUrl}}
@@ -159,48 +174,51 @@ class OrganizationDescription extends Component {
               {{else}}
                 {{t "common.not-specified"}}
               {{/if}}
-            </span>
-          </div>
-          <div class="organization-information-section__field">
-            <span class="organization-information-section__label">{{t
-                "components.organizations.information-section-view.sso"
-              }}</span>
-            <span class="organization-information-section__value">{{this.identityProviderName}}</span>
-          </div>
-          <div class="organization-information-section__field">
-            <span class="organization-information-section__label">{{t
-                "components.organizations.information-section-view.sco-activation-email"
-              }}</span>
-            <span class="organization-information-section__value">{{@organization.email}}</span>
-          </div>
-          {{#if @organization.code}}
-            <div class="organization-information-section__field">
-              <span class="organization-information-section__label">{{t
-                  "components.organizations.information-section-view.code"
-                }}</span>
-              <span class="organization-information-section__value">{{@organization.code}}</span>
-            </div>
-          {{/if}}
-        </Card>
+            </dd>
+          </CardContentItem>
 
-        <Card
-          class="admin-form__card organization-information-section__card organization-information-section__card--side"
-          @title={{this.dpoSectionTitle}}
-        >
-          <div class="organization-information-section__field">
-            <span class="organization-information-section__label">{{t
+          <CardContentItem class="">
+            <dt class="organization-information-section__label">{{t
+                "components.organizations.information-section-view.sso"
+              }}</dt>
+            <dd class="organization-information-section__value">{{this.identityProviderName}}</dd>
+          </CardContentItem>
+
+          <CardContentItem class="">
+            <dt class="organization-information-section__label">{{t
+                "components.organizations.information-section-view.sco-activation-email"
+              }}</dt>
+            <dd class="organization-information-section__value">{{@organization.email}}</dd>
+          </CardContentItem>
+
+          {{#if @organization.code}}
+            <CardContentItem class="">
+              <dt class="organization-information-section__label">{{t
+                  "components.organizations.information-section-view.code"
+                }}</dt>
+              <dd class="organization-information-section__value">{{@organization.code}}</dd>
+            </CardContentItem>
+          {{/if}}</CardContent>
+      </CardsListItem>
+
+      <CardsListItem @title="Délégué à la protection des données (DPO)">
+        <CardContent>
+          <CardContentItem class="">
+            <dt class="organization-information-section__label">{{t
                 "components.organizations.information-section-view.dpo-name"
-              }}</span>
-            <span class="organization-information-section__value">{{@organization.dataProtectionOfficerFullName}}</span>
-          </div>
-          <div class="organization-information-section__field">
-            <span class="organization-information-section__label">{{t
+              }}</dt>
+            <dd class="organization-information-section__value">{{@organization.dataProtectionOfficerFullName}}</dd>
+          </CardContentItem>
+
+          <CardContentItem class="">
+            <dt class="organization-information-section__label">{{t
                 "components.organizations.information-section-view.dpo-email"
-              }}</span>
-            <span class="organization-information-section__value">{{@organization.dataProtectionOfficerEmail}}</span>
-          </div>
-        </Card>
-      </div>
-    </section>
+              }}</dt>
+            <dd class="organization-information-section__value">{{@organization.dataProtectionOfficerEmail}}</dd>
+          </CardContentItem>
+        </CardContent>
+      </CardsListItem>
+
+    </CardsList>
   </template>
 }

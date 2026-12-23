@@ -1,0 +1,33 @@
+@use 'pix-design-tokens/typography';
+@use 'pix-design-tokens/shadows';
+
+.cards-list-container {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--pix-spacing-6x) var(--pix-spacing-6x);
+}
+
+.cards-list-item {
+  @extend %pix-shadow-default;
+
+  grid-column: span 1;
+  background: var(--pix-neutral-0);
+  border-radius: var(--pix-spacing-2x);
+}
+
+.cards-list-item__title {
+  @extend %pix-title-xs;
+
+  padding: 11px var(--pix-spacing-8x);
+  color: var(--pix-neutral-0);
+  background: var(--pix-primary-900);
+  border-radius: var(--pix-spacing-2x) var(--pix-spacing-2x) 0 0;
+}
+
+.cards-list-item--full {
+  grid-column: 1 / span 2;
+}
+
+.cards-list-item--start {
+  grid-column-start: 1;
+}
