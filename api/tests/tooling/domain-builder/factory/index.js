@@ -212,8 +212,9 @@ import { buildCertificationResult } from './certification/results/build-certific
 import { buildCleaCertifiedCandidate } from './certification/results/build-clea-certified-candidate.ts';
 import { buildLearner } from './certification/results/build-learner.ts';
 import { buildPendingCertificationResult } from './certification/results/build-pending-certification-result.ts';
+import { buildResultRecipient } from './certification/results/build-result-recipient.ts';
 import { sessionAuthorizationBuilder as sessionAuthorizationBuilderForResults } from './certification/results/build-session-authorization.js';
-import { buildSessionForResultsSharing } from './certification/results/build-session-for-results-sharing.js';
+import { buildSessionForResultsSharing } from './certification/results/build-session-for-results-sharing.ts';
 import { buildCertificate } from './certification/results/build-v3-certification-attestation.js';
 import { buildCertificationResult as parcoursupCertificationResult } from './certification/results/parcoursup/build-certification-result.js';
 import { buildCompetence as parcoursupCompetence } from './certification/results/parcoursup/build-competence.js';
@@ -337,6 +338,7 @@ const certification = {
     buildSessionForResultsSharing,
     buildCertificationResult,
     buildPendingCertificationResult,
+    buildResultRecipient,
     sessionAuthorizationBuilder: sessionAuthorizationBuilderForResults,
     buildLearner,
     parcoursup: {

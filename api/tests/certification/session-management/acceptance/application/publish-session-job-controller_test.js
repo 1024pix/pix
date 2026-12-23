@@ -1,9 +1,9 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
+import { SendCleaResultsToReferersEventHandler } from '../../../../../src/certification/results/application/jobs/send-clea-results-to-referers.event-handler.ts';
+import { SendResultsToPrescribersEventHandler } from '../../../../../src/certification/results/application/jobs/send-results-to-prescribers.event-handler.ts';
 import { PublishSessionJobController } from '../../../../../src/certification/session-management/application/publish-session-job-controller.js';
-import { SendResultsToCleaPrescribersEventHandler } from '../../../../../src/certification/session-management/application/send-results-to-clea-prescribers.event-handler.js';
-import { SendResultsToPrescribersEventHandler } from '../../../../../src/certification/session-management/application/send-results-to-prescribers.event-handler.js';
 import { AssessmentResult } from '../../../../../src/shared/domain/models/AssessmentResult.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 
@@ -75,7 +75,7 @@ describe('Acceptance | Application | publish-session-job-controller', function (
       const [sessionToCheck] = await knex('sessions').where({ id: session.id });
       expect(sessionToCheck.publishedAt).to.deep.equal(publishedAt);
 
-      const cleaHandler = new SendResultsToCleaPrescribersEventHandler();
+      const cleaHandler = new SendCleaResultsToReferersEventHandler();
       // withEventPayload also asserts that exactly one job was performed
       await expect(cleaHandler.jobName).to.have.been.performed.withEventPayload(payload);
       const prescriberHandler = new SendResultsToPrescribersEventHandler();

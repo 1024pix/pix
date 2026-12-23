@@ -27,9 +27,33 @@ class NoCertificationResultsToDownloadError extends DomainError {
   }
 }
 
+class SendingEmailToRefererError extends DomainError {
+  constructor(failedEmailingAttempts) {
+    super(
+      `Échec lors de l'envoi du mail au(x) référent(s) du centre de certification : ${describeFailedEmailingAttempts(failedEmailingAttempts)}`,
+    );
+  }
+}
+
+class SendingEmailToResultRecipientError extends DomainError {
+  constructor(failedEmailingAttempts) {
+    super(
+      `Échec lors de l'envoi des résultats au(x) destinataire(s) : ${describeFailedEmailingAttempts(failedEmailingAttempts)}`,
+    );
+  }
+}
+
+function describeFailedEmailingAttempts(failedEmailingAttempts) {
+  return failedEmailingAttempts
+    .map(({ email, errorCode, errorMessage }) => `${email} (${errorCode}: ${errorMessage})`)
+    .join(', ');
+}
+
 export {
   CertificateGenerationError,
   MoreThanOneMatchingCertificationError,
   NoCertificationResultForDivision,
   NoCertificationResultsToDownloadError,
+  SendingEmailToRefererError,
+  SendingEmailToResultRecipientError,
 };

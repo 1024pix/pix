@@ -20,7 +20,6 @@ const SESSION_PROPS = [
   'finalizedAt',
   'resultsSentToPrescriberAt',
   'publishedAt',
-  'certificationCandidates',
   'certificationCenterId',
   'assignedCertificationOfficerId',
   'version',
@@ -48,8 +47,6 @@ describe('Unit | Certification | Session | Domain | Models | SessionManagement',
       finalizedAt: '',
       resultsSentToPrescriberAt: '',
       publishedAt: '',
-      // includes
-      certificationCandidates: [],
       // references
       certificationCenterId: '',
       assignedCertificationOfficerId: '',

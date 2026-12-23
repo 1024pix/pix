@@ -1,7 +1,7 @@
 import { NotFoundError } from '../../../../shared/domain/errors.js';
 import { type SessionAuthorization } from '../models/SessionAuthorization.js';
 import { type CertificationResultForCsv } from '../read-models/CertificationResultForCsv.ts';
-import { type SessionForResultsSharing } from '../read-models/SessionForResultsSharing.js';
+import { type SessionForResultsSharing } from '../read-models/SessionForResultsSharing.ts';
 
 type SessionAuthorizationAdapter = {
   find: (params: { sessionId: number }) => Promise<SessionAuthorization | null>;

@@ -41,14 +41,7 @@ export async function get({ id }) {
     return null;
   }
 
-  const certificationCandidates = await knexConn
-    .select('id', 'userId', 'reconciledAt', 'resultRecipientEmail')
-    .from('certification-candidates')
-    .groupBy('certification-candidates.id')
-    .where({ sessionId: id })
-    .orderByRaw('LOWER(??) ASC, LOWER(??) ASC', ['lastName', 'firstName']);
-
-  return new SessionManagement({ ...foundSession, certificationCandidates });
+  return new SessionManagement(foundSession);
 }
 
 export async function isFinalized({ id }) {
@@ -84,15 +77,6 @@ export async function unfinalize({ id }) {
   if (updates === 0) {
     throw new NotFoundError("La session n'existe pas ou son accès est restreint");
   }
-}
-
-export async function flagResultsAsSentToPrescriber({ id, resultsSentToPrescriberAt }) {
-  const knexConn = DomainTransaction.getConnection();
-  const [flaggedSession] = await knexConn('sessions')
-    .where({ id })
-    .update({ resultsSentToPrescriberAt })
-    .returning('*');
-  return new SessionManagement(flaggedSession);
 }
 
 export async function updatePublishedAt({ id, publishedAt }) {

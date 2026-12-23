@@ -16,7 +16,6 @@ import * as certificationEvaluationRepository from '../../../session-management/
 import * as certificationCpfService from '../../../shared/domain/services/certification-cpf-service.js';
 import * as sessionCodeService from '../../../shared/domain/services/session-code-service.ts';
 import * as certificationAssessmentRepository from '../../../shared/infrastructure/repositories/certification-assessment-repository.js';
-import * as certificationCenterRepository from '../../../shared/infrastructure/repositories/certification-center-repository.js';
 import * as certificationChallengeLiveAlertRepository from '../../../shared/infrastructure/repositories/certification-challenge-live-alert-repository.js';
 import * as certificationIssueReportRepository from '../../../shared/infrastructure/repositories/certification-issue-report-repository.js';
 import * as sharedCompetenceMarkRepository from '../../../shared/infrastructure/repositories/competence-mark-repository.js';
@@ -47,7 +46,6 @@ import * as sessionManagementRepository from '../../infrastructure/repositories/
 import * as sessionRepository from '../../infrastructure/repositories/session-repository.js';
 import * as sessionSummaryRepository from '../../infrastructure/repositories/session-summary-repository.js';
 import * as v3CertificationCourseDetailsForAdministrationRepository from '../../infrastructure/repositories/v3-certification-course-details-for-administration-repository.js';
-import { mailService } from '../services/mail-service.js';
 import { abortCertificationCourse } from './abort-certification-course.js';
 import { assignCertificationOfficerToJurySession } from './assign-certification-officer-to-jury-session.js';
 import { cancel } from './cancel.js';
@@ -78,10 +76,6 @@ import { requestMultipleSessionPublication } from './request-multiple-session-pu
 import { requestSessionPublication } from './request-session-publication.js';
 import { saveCertificationIssueReport } from './save-certification-issue-report.js';
 import { saveJuryComplementaryCertificationCourseResult } from './save-jury-complementary-certification-course-result.js';
-import {
-  sendCleaSessionResultsToReferers,
-  sendSessionResultsToPrescribers,
-} from './send-session-results-to-referers.usecase.js';
 import { superviseSession } from './supervise-session.js';
 import { uncancel } from './uncancel.js';
 import { unfinalizeSession } from './unfinalize-session.js';
@@ -132,7 +126,6 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {assessmentRepository} AssessmentRepository
  * @typedef {assessmentResultRepository} AssessmentResultRepository
  * @typedef {certificationAssessmentRepository} CertificationAssessmentRepository
- * @typedef {certificationCenterRepository} CertificationCenterRepository
  * @typedef {certificationIssueReportRepository} CertificationIssueReportRepository
  * @typedef {competenceMarkRepository} CompetenceMarkRepository
  * @typedef {certificationChallengeLiveAlertRepository} CertificationChallengeLiveAlertRepository
@@ -212,9 +205,7 @@ const dependencies = {
   finalizedSessionRepository,
   certificationCpfService,
   eventJobPublisherService,
-  mailService,
   juryCertificationSummaryRepository,
-  certificationCenterRepository,
   certificationRepository,
   certificationIssueReportRepository,
   certificationCenterMembershipRepository,
@@ -261,8 +252,6 @@ const usecasesWithoutInjectedDependencies = {
   rejectCertificationCourse,
   saveCertificationIssueReport,
   saveJuryComplementaryCertificationCourseResult,
-  sendCleaSessionResultsToReferers,
-  sendSessionResultsToPrescribers,
   superviseSession,
   uncancel,
   unfinalizeSession,

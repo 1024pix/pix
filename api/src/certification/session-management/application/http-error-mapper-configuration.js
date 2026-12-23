@@ -2,7 +2,6 @@ import {
   BadRequestError,
   ConflictError,
   PreconditionFailedError,
-  ServiceUnavailableError,
   UnauthorizedError,
 } from '../../../shared/application/errors/http-errors.js';
 import { NotFoundError } from '../../../shared/domain/errors.js';
@@ -11,8 +10,6 @@ import {
   ChallengeToBeDeneutralizedNotFoundError,
   ChallengeToBeNeutralizedNotFoundError,
   InvalidSessionSupervisingLoginError,
-  SendingEmailToRefererError,
-  SendingEmailToResultRecipientError,
   SessionAlreadyFinalizedError,
   SessionAlreadyPublishedError,
   SessionAlreadyStartedError,
@@ -71,14 +68,6 @@ const sessionDomainErrorMappingConfiguration = [
   {
     name: CertificationCenterIsArchivedError.name,
     httpErrorFn: (error) => new UnauthorizedError(error.message, error.code),
-  },
-  {
-    name: SendingEmailToRefererError.name,
-    httpErrorFn: (error) => new ServiceUnavailableError(error.message),
-  },
-  {
-    name: SendingEmailToResultRecipientError.name,
-    httpErrorFn: (error) => new ServiceUnavailableError(error.message),
   },
 ];
 

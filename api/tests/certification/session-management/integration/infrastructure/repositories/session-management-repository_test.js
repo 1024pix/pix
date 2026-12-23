@@ -12,13 +12,10 @@ describe('Certification | SessionManagement | Integration | Infrastructure | Rep
     let session;
     let expectedSessionValues;
     let sessionCreator;
-    let userForCandidate;
-    let certificationCandidate;
 
     beforeEach(async function () {
       // given
       sessionCreator = databaseBuilder.factory.buildUser({});
-      userForCandidate = databaseBuilder.factory.buildUser({});
       session = databaseBuilder.factory.buildSession({
         certificationCenter: 'Tour Gamma',
         address: 'rue de Bercy',
@@ -29,11 +26,6 @@ describe('Certification | SessionManagement | Integration | Infrastructure | Rep
         description: 'CertificationPix pour les jeunes',
         accessCode: 'NJR10',
         createdBy: sessionCreator.id,
-      });
-      certificationCandidate = databaseBuilder.factory.buildCertificationCandidate({
-        sessionId: session.id,
-        userId: userForCandidate.id,
-        reconciledAt: new Date(),
       });
       databaseBuilder.factory.buildCertificationCourse({
         sessionId: session.id,
@@ -57,14 +49,6 @@ describe('Certification | SessionManagement | Integration | Infrastructure | Rep
         description: session.description,
         accessCode: session.accessCode,
         createdBy: sessionCreator.id,
-        certificationCandidates: [
-          {
-            id: certificationCandidate.id,
-            userId: certificationCandidate.userId,
-            reconciledAt: certificationCandidate.reconciledAt,
-            resultRecipientEmail: certificationCandidate.resultRecipientEmail,
-          },
-        ],
         firstCertificationStartedAt: new Date('2026-06-06T12:00:00Z'),
       };
       await databaseBuilder.commit();
@@ -245,30 +229,6 @@ describe('Certification | SessionManagement | Integration | Infrastructure | Rep
         // then
         expect(error).to.be.instanceOf(NotFoundError);
       });
-    });
-  });
-
-  describe('#flagResultsAsSentToPrescriber', function () {
-    let id;
-    const resultsSentToPrescriberAt = new Date('2017-09-01T12:14:33Z');
-
-    beforeEach(function () {
-      id = databaseBuilder.factory.buildSession({ resultsSentToPrescriberAt: null }).id;
-
-      return databaseBuilder.commit();
-    });
-
-    it('should return a flagged SessionManagement domain object', async function () {
-      // when
-      const sessionFlagged = await sessionManagementRepository.flagResultsAsSentToPrescriber({
-        id,
-        resultsSentToPrescriberAt,
-      });
-
-      // then
-      expect(sessionFlagged).to.be.an.instanceof(SessionManagement);
-      expect(sessionFlagged.id).to.deep.equal(id);
-      expect(sessionFlagged.resultsSentToPrescriberAt).to.deep.equal(resultsSentToPrescriberAt);
     });
   });
 

@@ -1,87 +1,77 @@
 import { expect } from 'chai';
+import type { I18n } from 'i18n';
 import sinon from 'sinon';
 
 import { CertificationResultsLinkByEmailToken } from '../../../../../../src/certification/results/domain/models/tokens/CertificationResultsLinkByEmailToken.js';
-import * as mailService from '../../../../../../src/certification/session-management/domain/services/mail-service.js';
-import { ENGLISH_SPOKEN, FRENCH_FRANCE } from '../../../../../../src/shared/domain/services/locale-service.js';
+import * as mailService from '../../../../../../src/certification/results/infrastructure/services/mail-service.ts';
 import { getI18n } from '../../../../../../src/shared/infrastructure/i18n/i18n.js';
+import { EmailingAttempt } from '../../../../../../src/shared/mail/domain/models/EmailingAttempt.js';
 import { mailer } from '../../../../../../src/shared/mail/infrastructure/services/mailer.js';
 
-describe('Unit | Certification | Session-Management | Domain | Services | MailService', function () {
-  beforeEach(function () {
-    sinon.stub(mailer, 'sendEmail').resolves();
-  });
-
-  describe('#sendNotificationToCertificationCenterRefererForCleaResults', function () {
-    it(`should call sendEmail with the right options`, async function () {
+describe('Certification | Results | Integration | Infrastructure | Services | Mail Service', function () {
+  describe('#sendCleaResultsToReferer', function () {
+    it('sends the CléA results notification to the referer and returns the emailing attempt', async function () {
       // given
-      const email = 'user@example.net';
-      const sessionId = 123;
-      const sessionDate = new Date('2022-01-01');
+      const emailingAttempt = EmailingAttempt.success('referent@example.net');
+      const sendEmail = sinon.stub(mailer, 'sendEmail').resolves(emailingAttempt);
 
       // when
-      await mailService.sendNotificationToCertificationCenterRefererForCleaResults({
-        email,
-        sessionId,
-        sessionDate,
+      const result = await mailService.sendCleaResultsToReferer({
+        email: 'referent@example.net',
+        sessionId: 123,
+        sessionDate: '2022-01-31',
       });
 
       // then
-      expect(mailer.sendEmail).to.have.been.calledWithExactly({
+      expect(sendEmail).to.have.been.calledOnceWithExactly({
         from: 'ne-pas-repondre@pix.fr',
         fromName: 'PIX - Ne pas répondre',
-        to: email,
-        template: mailer.acquiredCleaResultTemplateId,
-        variables: { sessionId, sessionDate: '01/01/2022' },
+        to: 'referent@example.net',
+        template: mailer.acquiredCleaResultTemplateId as string,
+        variables: { sessionId: 123, sessionDate: '31/01/2022' },
       });
+      expect(result).to.equal(emailingAttempt);
     });
   });
 
-  describe('#sendCertificationResultEmail', function () {
-    it(`should call sendEmail with from, to, template, tags, ${FRENCH_FRANCE} and ${ENGLISH_SPOKEN} translations`, async function () {
+  describe('#sendResultsLinkToRecipient', function () {
+    it('sends a link to download the session results, valid for 30 days, and returns the emailing attempt', async function () {
       // given
-      const sessionDate = '2020-10-03';
-      const sessionId = '3';
-      const userEmailAddress = 'user@example.net';
-      const certificationCenterName = 'Vincennes';
-      const resultRecipientEmail = 'email1@example.net';
-      const daysBeforeExpiration = 30;
-      const link = 'https://app.test.pix.org/api/sessions/download-results/token-1';
-
+      const emailingAttempt = EmailingAttempt.success('prescripteur@example.net');
+      const sendEmail = sinon.stub(mailer, 'sendEmail').resolves(emailingAttempt);
       sinon
         .stub(CertificationResultsLinkByEmailToken, 'generate')
-        .withArgs({ sessionId, resultRecipientEmail, daysBeforeExpiration })
+        .withArgs({ sessionId: 3, resultRecipientEmail: 'prescripteur@example.net', daysBeforeExpiration: 30 })
         .returns('token-1');
+      const link = 'https://app.test.pix.org/api/sessions/download-results/token-1';
+      const i18nFr = getI18n('fr') as I18n;
+      const i18nEn = getI18n('en') as I18n;
 
       // when
-      await mailService.sendCertificationResultEmail({
-        email: userEmailAddress,
-        sessionId,
-        sessionDate,
-        certificationCenterName,
-        resultRecipientEmail,
-        daysBeforeExpiration,
+      const result = await mailService.sendResultsLinkToRecipient({
+        email: 'prescripteur@example.net',
+        sessionId: 3,
+        sessionDate: '2020-10-03',
+        certificationCenterName: 'Vincennes',
       });
 
       // then
-      const options = mailer.sendEmail.firstCall.args[0];
-
-      const i18nFr = getI18n('fr');
-      const i18nEn = getI18n('en');
-
-      expect(options).to.deep.equal({
+      expect(sendEmail).to.have.been.calledOnceWithExactly({
         from: 'ne-pas-repondre@pix.fr',
         fromName: 'PIX - Ne pas répondre / PIX - Noreply',
-        to: userEmailAddress,
+        to: 'prescripteur@example.net',
         template: 'test-certification-result-template-id',
         variables: {
+          certificationCenterName: 'Vincennes',
+          sessionId: 3,
+          sessionDate: '03/10/2020',
           fr: {
             homeName: 'pix.fr',
             homeUrl: 'https://pix.fr',
             homeNameInternational: 'pix.org',
             homeUrlInternational: 'https://pix.org/fr',
             link: `${link}?locale=fr`,
-            title: i18nFr.__('certification-result-email.title', { sessionId }),
+            title: i18nFr.__('certification-result-email.title', { sessionId: '3' }),
             doNotReply: i18nFr.__('certification-result-email.params.doNotReply'),
             download: i18nFr.__('certification-result-email.params.download'),
             emailValidFor: i18nFr.__('certification-result-email.params.emailValidFor'),
@@ -101,7 +91,7 @@ describe('Unit | Certification | Session-Management | Domain | Services | MailSe
             homeName: 'pix.org',
             homeUrl: 'https://pix.org/en',
             link: `${link}?locale=en`,
-            title: i18nEn.__('certification-result-email.title', { sessionId }),
+            title: i18nEn.__('certification-result-email.title', { sessionId: '3' }),
             doNotReply: i18nEn.__('certification-result-email.params.doNotReply'),
             download: i18nEn.__('certification-result-email.params.download'),
             emailValidFor: i18nEn.__('certification-result-email.params.emailValidFor'),
@@ -117,11 +107,9 @@ describe('Unit | Certification | Session-Management | Domain | Services | MailSe
             subject: i18nEn.__('certification-result-email.params.subject'),
             viewResultsInProfile: i18nEn.__('certification-result-email.params.viewResultsInProfile'),
           },
-          sessionId,
-          sessionDate: '03/10/2020',
-          certificationCenterName,
         },
       });
+      expect(result).to.equal(emailingAttempt);
     });
   });
 });

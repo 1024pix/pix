@@ -2,7 +2,7 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import type { SessionAuthorization } from '../../../../../../src/certification/results/domain/models/SessionAuthorization.js';
-import type { SessionForResultsSharing } from '../../../../../../src/certification/results/domain/read-models/SessionForResultsSharing.js';
+import type { SessionForResultsSharing } from '../../../../../../src/certification/results/domain/read-models/SessionForResultsSharing.ts';
 import { getCleaCertifiedCandidateBySession } from '../../../../../../src/certification/results/domain/usecases/get-clea-certified-candidate-by-session.ts';
 import type { SessionStatus } from '../../../../../../src/certification/shared/domain/value-objects/SessionStatus.ts';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';

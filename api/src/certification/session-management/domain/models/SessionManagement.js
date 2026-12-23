@@ -20,7 +20,6 @@ export class SessionManagement {
     finalizedAt,
     resultsSentToPrescriberAt,
     publishedAt,
-    certificationCandidates,
     certificationCenterId,
     assignedCertificationOfficerId,
     version = AlgorithmEngineVersion.V3,
@@ -42,7 +41,6 @@ export class SessionManagement {
     this.finalizedAt = finalizedAt;
     this.resultsSentToPrescriberAt = resultsSentToPrescriberAt;
     this.publishedAt = publishedAt;
-    this.certificationCandidates = certificationCandidates;
     this.certificationCenterId = certificationCenterId;
     this.assignedCertificationOfficerId = assignedCertificationOfficerId;
     this.version = version;
