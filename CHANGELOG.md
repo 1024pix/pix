@@ -1,5 +1,29 @@
 # Pix Changelog
 
+# [5.572.0](https://github.com/1024pix/pix/compare/v5.571.0...v5.572.0) (2026-12-23)
+
+### :rocket: Amélioration
+
+- [#19540](https://github.com/1024pix/pix/pull/19540) Afficher un sous-label sur le champ Référence dans le formulaire de création de crédits (PIX-25682)
+- [#19421](https://github.com/1024pix/pix/pull/19421) Pouvoir réimporter le même provider OIDC (PIX-25490)
+
+### :bug: Correction
+
+- [#19532](https://github.com/1024pix/pix/pull/19532) Corriger la recette e2e certif cassée par l'absence de CGU Pix App
+
+### :building_construction: Tech
+
+- [#19485](https://github.com/1024pix/pix/pull/19485) Suppression des pole-emploi-sendings (PIX-25652)
+
+### :arrow_up: Montée de version
+
+- [#19551](https://github.com/1024pix/pix/pull/19551) Update aws-sdk-js-v3 monorepo to v3.1191.0 (api)
+- [#19544](https://github.com/1024pix/pix/pull/19544) Update babel monorepo to v7.29.20 (certif,orga,mon-pix,junior,admin)
+- [#19550](https://github.com/1024pix/pix/pull/19550) Update dependency @embroider/vite to v1.8.4 (orga,mon-pix,junior,certif,admin)
+- [#19553](https://github.com/1024pix/pix/pull/19553) Update dependency @embroider/vite to v1.8.5 (orga,mon-pix,junior,certif,admin)
+- [#19552](https://github.com/1024pix/pix/pull/19552) Update dependency sax to v1.6.2 (api)
+- [#19535](https://github.com/1024pix/pix/pull/19535) Update dependency vite to v8.4.4 (orga,mon-pix,junior,certif,admin)
+
 # [5.571.0](https://github.com/1024pix/pix/compare/v5.570.0...v5.571.0) (2026-12-22)
 
 ### :rocket: Amélioration
