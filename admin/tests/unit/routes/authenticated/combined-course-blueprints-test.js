@@ -45,7 +45,7 @@ module('Unit | Route | authenticated/combined-course-blueprints', function (hook
   });
 
   module('edit', function () {
-    test('it should check if current user has super admin role', function (assert) {
+    test('it should check if current user has super admin or metier role', function (assert) {
       // given
       const route = this.owner.lookup('route:authenticated/combined-course-blueprints/edit');
       const restrictAccessToStub = sinon.stub().returns();
@@ -59,7 +59,7 @@ module('Unit | Route | authenticated/combined-course-blueprints', function (hook
       route.beforeModel();
 
       // then
-      assert.ok(restrictAccessToStub.calledWith(['isSuperAdmin'], 'authenticated'));
+      assert.ok(restrictAccessToStub.calledWith(['isSuperAdmin', 'isMetier'], 'authenticated'));
     });
   });
   module('details', function () {

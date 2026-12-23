@@ -1,4 +1,4 @@
-import { PixButton } from '@1024pix/nebulix-ember';
+import { PixButton, PixNotificationAlert } from '@1024pix/nebulix-ember';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
@@ -138,6 +138,12 @@ export default class CombinedCourseBlueprintForm extends Component {
           (t "components.combined-course-blueprints.update.title")
           (t "components.combined-course-blueprints.create.title")
         }}</h1>
+
+      {{#if @updateMode}}
+        <PixNotificationAlert @type="info" @withIcon={{true}}>
+          {{t "components.combined-course-blueprints.update.existing-campaigns-information"}}
+        </PixNotificationAlert>
+      {{/if}}
 
       <GeneralInfoSection @blueprint={{this.blueprint}} />
 

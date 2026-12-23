@@ -810,8 +810,8 @@ module('Integration | Component | CombinedCourseBlueprints::Form::CombinedCourse
       );
 
       await fillIn(
-        screen.getByRole('textbox', {
-          name: t('components.combined-course-blueprints.labels.reward-requirements.description'),
+        screen.getByLabelText(t('components.combined-course-blueprints.labels.reward-requirements.description'), {
+          exact: false,
         }),
         'Updated requirements',
       );
@@ -841,6 +841,19 @@ module('Integration | Component | CombinedCourseBlueprints::Form::CombinedCourse
         }),
       );
       sinon.assert.calledWithExactly(router.transitionTo, 'authenticated.combined-course-blueprints.list');
+    });
+
+    test('it should inform about the impact on existing campaigns', async function (assert) {
+      // given
+      const model = { blueprint: { id: '1', name: 'name', internalName: 'internalName' } };
+
+      // when
+      const screen = await render(
+        <template><CombinedCourseBlueprintForm @updateMode={{true}} @model={{model}} /></template>,
+      );
+
+      // then
+      assert.ok(screen.getByText(t('components.combined-course-blueprints.update.existing-campaigns-information')));
     });
   });
 
