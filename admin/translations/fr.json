@@ -12,6 +12,7 @@
       "copied": "Copié !",
       "copy-id": "Copier l'ID",
       "deactivate": "Désactiver",
+      "delete": "Supprimer",
       "download-template": "Télécharger le template",
       "edit": "Modifier",
       "next": "Suivant",
@@ -1511,6 +1512,28 @@
             "title": "Places occupées",
             "value": "/{total} places"
           }
+        },
+        "table": {
+          "activation-period": {
+            "from": "Du:",
+            "to": "Au:"
+          },
+          "caption": "Affichage des lots de place disponible triés par ordre anti-chronologique d'activation puis d'expiration",
+          "headers": {
+            "actions": "Actions",
+            "activation-date": "Date d'activation",
+            "category": "Catégorie",
+            "count": "Nombre",
+            "creator-full-name": "Créé par",
+            "reference": "Référence",
+            "status": "Statut"
+          },
+          "status": {
+            "ACTIVE": "Actif",
+            "EXPIRED": "Expiré",
+            "PENDING": "À venir"
+          },
+          "title": "Historique des lots de places"
         }
       },
       "statistics": {

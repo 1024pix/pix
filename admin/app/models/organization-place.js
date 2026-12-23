@@ -1,9 +1,9 @@
 import Model, { attr } from '@warp-drive/legacy/model';
 
-const statuses = {
-  ACTIVE: 'Actif',
-  EXPIRED: 'Expiré',
-  PENDING: 'À venir',
+const statusesTranslationKeys = {
+  ACTIVE: 'components.organizations.places.table.status.ACTIVE',
+  EXPIRED: 'components.organizations.places.table.status.EXPIRED',
+  PENDING: 'components.organizations.places.table.status.PENDING',
 };
 
 const categories = {
@@ -23,8 +23,8 @@ export default class OrganizationPlace extends Model {
   @attr('date') createdAt;
   @attr('string') creatorFullName;
 
-  get displayStatus() {
-    return statuses[this.status];
+  get statusTranslationKey() {
+    return statusesTranslationKeys[this.status];
   }
 
   get categoryLabel() {

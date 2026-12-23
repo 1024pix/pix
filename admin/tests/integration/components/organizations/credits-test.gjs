@@ -75,24 +75,20 @@ module('Integration | Component | organizations/credits', function (hooks) {
       const screen = await render(<template><Credits @creditsLots={{creditsLots}} /></template>);
 
       // then
-      assert
-        .dom(
-          screen.getByRole('table', {
-            name: t('components.organizations.credits.table.caption'),
-          }),
-        )
-        .exists();
+      const creditsTable = screen.getByRole('table', {
+        name: t('components.organizations.credits.table.caption'),
+      });
 
       assert
         .dom(
-          screen.getByRole('columnheader', {
+          within(creditsTable).getByRole('columnheader', {
             name: t('components.organizations.credits.table.headers.count'),
           }),
         )
         .exists();
       assert
         .dom(
-          screen.getByRole('cell', {
+          within(creditsTable).getByRole('cell', {
             name: 456,
           }),
         )
@@ -100,14 +96,14 @@ module('Integration | Component | organizations/credits', function (hooks) {
 
       assert
         .dom(
-          screen.getByRole('columnheader', {
+          within(creditsTable).getByRole('columnheader', {
             name: t('components.organizations.credits.table.headers.reference'),
           }),
         )
         .exists();
       assert
         .dom(
-          screen.getByRole('cell', {
+          within(creditsTable).getByRole('cell', {
             name: 'REF123',
           }),
         )
@@ -115,14 +111,14 @@ module('Integration | Component | organizations/credits', function (hooks) {
 
       assert
         .dom(
-          screen.getByRole('columnheader', {
+          within(creditsTable).getByRole('columnheader', {
             name: t('components.organizations.credits.table.headers.activationDate'),
           }),
         )
         .exists();
       assert
         .dom(
-          screen.getByRole('cell', {
+          within(creditsTable).getByRole('cell', {
             name: '01/01/2026',
           }),
         )
@@ -130,14 +126,14 @@ module('Integration | Component | organizations/credits', function (hooks) {
 
       assert
         .dom(
-          screen.getByRole('columnheader', {
+          within(creditsTable).getByRole('columnheader', {
             name: t('components.organizations.credits.table.headers.expirationDate'),
           }),
         )
         .exists();
       assert
         .dom(
-          screen.getByRole('cell', {
+          within(creditsTable).getByRole('cell', {
             name: '12/12/2027',
           }),
         )
@@ -145,14 +141,14 @@ module('Integration | Component | organizations/credits', function (hooks) {
 
       assert
         .dom(
-          screen.getByRole('columnheader', {
+          within(creditsTable).getByRole('columnheader', {
             name: t('components.organizations.credits.table.headers.status'),
           }),
         )
         .exists();
       assert
         .dom(
-          screen.getByRole('cell', {
+          within(creditsTable).getByRole('cell', {
             name: t('components.organizations.credits.table.status.ACTIVE'),
           }),
         )
@@ -160,14 +156,14 @@ module('Integration | Component | organizations/credits', function (hooks) {
 
       assert
         .dom(
-          screen.getByRole('columnheader', {
+          within(creditsTable).getByRole('columnheader', {
             name: t('components.organizations.credits.table.headers.creatorFullName'),
           }),
         )
         .exists();
       assert
         .dom(
-          screen.getByRole('cell', {
+          within(creditsTable).getByRole('cell', {
             name: 'Peter Parker',
           }),
         )
@@ -262,5 +258,66 @@ module('Integration | Component | organizations/credits', function (hooks) {
         }),
       )
       .doesNotExist();
+  });
+
+  module('places lots history', function () {
+    test('it renders places lots history table with title but no Actions column when there are places lots', async function (assert) {
+      // given
+      const placesLots = [
+        store.createRecord('organization-place', {
+          count: 7777,
+          reference: 'FFVII',
+          category: 'FULL_RATE',
+          status: 'ACTIVE',
+          activationDate: '1997-01-31',
+          expirationDate: '2100-12-31',
+          createdAt: '1996-01-12',
+          creatorFullName: 'Hironobu Sakaguchi',
+        }),
+      ];
+      const organization = EmberObject.create({
+        id: 9999,
+      });
+
+      // when
+      const screen = await render(
+        <template><Credits @placesLots={{placesLots}} @organization={{organization}} /></template>,
+      );
+
+      // then
+      assert
+        .dom(screen.getByRole('heading', { name: t('components.organizations.places.table.title'), level: 2 }))
+        .exists();
+
+      const placesTable = screen.getByRole('table', { name: t('components.organizations.places.table.caption') });
+      assert
+        .dom(
+          within(placesTable).queryByRole('columnheader', {
+            name: t('components.organizations.places.table.headers.actions'),
+          }),
+        )
+        .doesNotExist();
+    });
+
+    test('it does not render places lots history table nor title when there are no places lots', async function (assert) {
+      // given
+      const placesLots = [];
+      const organization = EmberObject.create({
+        id: 9999,
+      });
+
+      // when
+      const screen = await render(
+        <template><Credits @placesLots={{placesLots}} @organization={{organization}} /></template>,
+      );
+
+      // then
+      assert
+        .dom(screen.queryByRole('heading', { name: t('components.organizations.places.table.title'), level: 2 }))
+        .doesNotExist();
+      assert
+        .dom(screen.queryByRole('table', { name: t('components.organizations.places.table.caption') }))
+        .doesNotExist();
+    });
   });
 });

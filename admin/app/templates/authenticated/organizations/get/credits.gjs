@@ -7,5 +7,6 @@ import Credits from 'pix-admin/components/organizations/credits';
     @organization={{@model.organization}}
     @creditsLots={{@model.creditsLots}}
     @creditsStatistics={{@model.creditsStatistics}}
+    @placesLots={{@model.placesLots}}
   />
 </template>

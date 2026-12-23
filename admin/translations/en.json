@@ -12,6 +12,7 @@
       "copied": "Copied!",
       "copy-id": "Copy ID",
       "deactivate": "Deactivate",
+      "delete": "Delete",
       "download-template": "Download template",
       "edit": "Edit",
       "next": "Next",
@@ -1503,6 +1504,28 @@
             "title": "Seats occupied",
             "value": "/{total} seats"
           }
+        },
+        "table": {
+          "activation-period": {
+            "from": "From:",
+            "to": "To:"
+          },
+          "caption": "Display of seat lots, sorted in reverse chronological order by activation date and then by expiration date",
+          "headers": {
+            "actions": "Actions",
+            "activation-date": "Activation date",
+            "category": "Category",
+            "count": "Count",
+            "creator-full-name": "Created by",
+            "reference": "Reference",
+            "status": "Status"
+          },
+          "status": {
+            "ACTIVE": "Active",
+            "EXPIRED": "Expired",
+            "PENDING": "Pending"
+          },
+          "title": "Seats Lot History"
         }
       },
       "statistics": {
