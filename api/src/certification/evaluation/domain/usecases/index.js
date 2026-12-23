@@ -71,6 +71,7 @@ import { startOrResumeCertification } from './start-or-resume-certification.js';
  * @typedef {candidateAuthorizationAdapter} CandidateAuthorizationAdapter
  * @typedef {sessionAdapter} SessionAdapter
  * @typedef {certificationCompletedJobRepository} CertificationCompletedJobRepository
+ * @typedef {supervisingEventsRepository} SupervisingEventsRepository
  * @typedef {services} Services
  */
 const dependencies = {

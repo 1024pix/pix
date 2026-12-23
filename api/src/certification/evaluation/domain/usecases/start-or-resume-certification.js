@@ -10,6 +10,7 @@
  * @typedef {import('./index.js').SessionAdapter} SessionAdapter
  * @typedef {import('./index.js').CertificationBadgesService} CertificationBadgesService
  * @typedef {import('./index.js').VerifyCertificateCodeService} VerifyCertificateCodeService
+ * @typedef {import('./index.js').SupervisingEventsRepository} SupervisingEventsRepository
  */
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { LanguageNotSupportedError, UnexpectedUserAccountError } from '../../../../shared/domain/errors.js';
@@ -36,6 +37,7 @@ const DEFAULT_LOCALE = 'fr-fr';
  * @param {VersionApi} params.versionApi
  * @param {CertificationBadgesService} params.certificationBadgesService
  * @param {VerifyCertificateCodeService} params.verifyCertificateCodeService
+ * @param {SupervisingEventsRepository} params.supervisingEventsRepository
  */
 export async function startOrResumeCertification({
   accessCode,
@@ -53,6 +55,7 @@ export async function startOrResumeCertification({
   versionApi,
   certificationBadgesService,
   verifyCertificateCodeService,
+  supervisingEventsRepository,
 }) {
   const candidateAuthorization = await candidateAuthorizationAdapter.find({ userId, sessionId });
   if (!candidateAuthorization) {
@@ -74,6 +77,7 @@ export async function startOrResumeCertification({
       candidateId: existingCertificationCourseInfo.candidateId,
       timezone: clientTimezone,
     });
+    supervisingEventsRepository.notifySessionChanged({ sessionId });
     return {
       hasResumed: true,
       certificationCourseInfo: existingCertificationCourseInfo,
@@ -85,7 +89,7 @@ export async function startOrResumeCertification({
     date: candidateAuthorization.reconciledAt,
   });
 
-  return _startNewCertification({
+  const startedCertification = await _startNewCertification({
     sessionId,
     userId,
     locale,
@@ -100,6 +104,8 @@ export async function startOrResumeCertification({
     certificationBadgesService,
     clientTimezone,
   });
+  supervisingEventsRepository.notifySessionChanged({ sessionId });
+  return startedCertification;
 }
 
 function _validateUserLocale(userLanguage) {

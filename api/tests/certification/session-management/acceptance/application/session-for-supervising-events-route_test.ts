@@ -19,6 +19,7 @@ describe('Certification | Session Management | Acceptance | Application | Routes
   beforeEach(async function () {
     nock.enableNetConnect('localhost');
     server = (await createServer()) as Server;
+    server.settings.port = 0; // any free port, the default one may be used by a running API
     await server.start();
 
     userId = databaseBuilder.factory.buildUser().id;

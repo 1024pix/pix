@@ -3,6 +3,8 @@ import sinon from 'sinon';
 
 import {
   notifyAssessmentChanged,
+  notifyCandidateChanged,
+  notifySessionChanged,
   subscribeToSession,
 } from '../../../../../../src/certification/shared/infrastructure/repositories/supervising-events-repository.ts';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
@@ -39,6 +41,32 @@ describe('Certification | Shared | Integration | Infrastructure | Repositories |
     // then
     await notified;
     expect(onOtherSessionUpdated.callCount).to.equal(0);
+  });
+
+  it('should notify the subscribers of the session of the candidate', async function () {
+    // given
+    const candidateId = databaseBuilder.factory.buildCertificationCandidate({ sessionId }).id;
+    await databaseBuilder.commit();
+    const { promise: notified, resolve: onSessionUpdated } = Promise.withResolvers<void>();
+    unsubscribes.push(subscribeToSession({ sessionId, onSessionUpdated }));
+
+    // when
+    await notifyCandidateChanged({ candidateId });
+
+    // then
+    await notified;
+  });
+
+  it('should notify the subscribers of the given session', async function () {
+    // given
+    const { promise: notified, resolve: onSessionUpdated } = Promise.withResolvers<void>();
+    unsubscribes.push(subscribeToSession({ sessionId, onSessionUpdated }));
+
+    // when
+    notifySessionChanged({ sessionId });
+
+    // then
+    await notified;
   });
 
   it('should not notify anymore after unsubscribing', async function () {
