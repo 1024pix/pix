@@ -242,6 +242,20 @@ describe('Shared | Unit | Infrastructure | Utils | network', function () {
             expect(requestedApplication.isPixJunior).to.be.true;
           });
         });
+
+        context('when port is 4206', function () {
+          it('returns the application name based on port 4206', function () {
+            // given
+            const origin = 'http://localhost:4206/';
+
+            // when
+            const requestedApplication = RequestedApplication.fromOrigin(origin);
+
+            // then
+            expect(requestedApplication.applicationName).to.equal('surveillant');
+            expect(requestedApplication.applicationTld).to.equal('');
+          });
+        });
       });
 
       context('when the origin is unsupported', function () {
