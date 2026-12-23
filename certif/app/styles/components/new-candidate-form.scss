@@ -54,6 +54,10 @@
     }
   }
 
+  &__accessibility-adjustment-checkbox {
+    margin-bottom: var(--pix-spacing-2x);
+  }
+
   &__actions {
     display: flex;
     gap: var(--pix-spacing-6x);

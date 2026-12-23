@@ -454,14 +454,21 @@ export default class CandidateForm extends Component {
           <:label>{{t 'common.forms.certification-labels.extratime-percentage'}}</:label>
         </PixInput>
 
-        <PixCheckbox
-          @label='Aménagement d’accéssibilité numérique'
-          @subLabel="L'aménagement consiste à retirer les questions non accessibles ainsi qu'à permettre l'oralisation de l'énoncé des épreuves."
-          @checked={{this.candidateData.accessibilityAdjustmentNeeded}}
-          {{on 'click' this.toggleAccessibilityOption}}
-        >
-          <:label>{{t 'common.forms.certification-labels.accessibility-adjustment-needed'}}</:label>
-        </PixCheckbox>
+        <fieldset>
+          <PixLabel
+            class='new-candidate-form__accessibility-adjustment-checkbox'
+            @useAsLegend={{true}}
+            @subLabel={{t 'pages.sessions.detail.candidates.add-form.accessibility-adjustment-description'}}
+          >
+            {{t 'pages.sessions.detail.candidates.add-form.accessibility-adjustment-title'}}
+          </PixLabel>
+          <PixCheckbox
+            @checked={{this.candidateData.accessibilityAdjustmentNeeded}}
+            {{on 'click' this.toggleAccessibilityOption}}
+          >
+            <:label>{{t 'common.forms.certification-labels.accessibility-adjustment-needed'}}</:label>
+          </PixCheckbox>
+        </fieldset>
       </fieldset>
 
       <fieldset class='new-candidate-form__fields-group'>

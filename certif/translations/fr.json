@@ -651,6 +651,8 @@
       "detail": {
         "candidates": {
           "add-form": {
+            "accessibility-adjustment-description": "ℹ️ L'aménagement consiste à retirer les questions non accessibles ainsi qu'à permettre l'oralisation de l'énoncé des épreuves.",
+            "accessibility-adjustment-title": "Aménagement d’accessibilité numérique",
             "actions": {
               "back": "Retour à la liste des candidats",
               "enrol-the-candidate": "Inscrire le candidat"

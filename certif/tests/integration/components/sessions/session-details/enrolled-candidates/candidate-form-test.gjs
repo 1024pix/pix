@@ -1,4 +1,4 @@
-import { render } from '@1024pix/ember-testing-library';
+import { render, within } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
 import { click, fillIn } from '@ember/test-helpers';
 import CandidateForm from 'pix-certif/components/sessions/session-details/enrolled-candidates/candidate-form';
@@ -51,6 +51,26 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
       .dom(screen.getByText(/Les candidats verront leurs résultats affichés directement sur leur compte Pix/))
       .exists();
     assert.dom(screen.queryByRole('textbox', { name: /E-mail de convocation/ })).doesNotExist();
+  });
+
+  test('it describes the accessibility adjustment option', async function (assert) {
+    // given
+    const countries = [];
+
+    // when
+    const screen = await render(<template><CandidateForm @countries={{countries}} /></template>);
+
+    // then
+    const title = t('pages.sessions.detail.candidates.add-form.accessibility-adjustment-title');
+    const description = t('pages.sessions.detail.candidates.add-form.accessibility-adjustment-description');
+    const accessibilityAdjustmentGroup = screen.getByRole('group', { name: `${title} ${description}` });
+    assert
+      .dom(
+        within(accessibilityAdjustmentGroup).getByRole('checkbox', {
+          name: t('common.forms.certification-labels.accessibility-adjustment-needed'),
+        }),
+      )
+      .exists();
   });
 
   test('it should have some inputs required', async function (assert) {
