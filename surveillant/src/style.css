@@ -124,6 +124,11 @@ fieldset {
   overflow-wrap: anywhere;
 }
 
+.candidate-identity {
+  display: grid;
+}
+
+.candidate-birthdate,
 .candidate-times {
   color: var(--muted);
 }

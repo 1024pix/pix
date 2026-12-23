@@ -1,5 +1,7 @@
 import { canConfirmPresence, getFullName, getOngoingAlert, getStatusLabel } from './candidate.js';
 
+// Birthdates have no time: without UTC, they could be displayed as the day before
+const birthdateFormat = new Intl.DateTimeFormat('fr', { dateStyle: 'short', timeZone: 'UTC' });
 const timeFormat = new Intl.DateTimeFormat('fr', { hour: '2-digit', minute: '2-digit' });
 
 /**
@@ -48,7 +50,9 @@ export function createCandidateList(listElement, { onAlertClick, onPresenceClick
 
 function createRow({ onAlertClick, onPresenceClick }) {
   const element = document.createElement('li');
-  const name = append(element, 'span', 'candidate-name');
+  const identity = append(element, 'span', 'candidate-identity');
+  const name = append(identity, 'span', 'candidate-name');
+  const birthdate = append(identity, 'span', 'candidate-birthdate');
   const status = append(element, 'span', 'candidate-status');
   const times = append(element, 'span', 'candidate-times');
   const alertButton = append(element, 'button', 'candidate-alert');
@@ -61,6 +65,7 @@ function createRow({ onAlertClick, onPresenceClick }) {
     update(candidate, session) {
       const alert = getOngoingAlert(candidate);
       setText(name, getFullName(candidate));
+      setText(birthdate, `Date de naissance : ${birthdateFormat.format(new Date(candidate.birthdate))}`);
       setText(status, getStatusLabel(candidate));
       setText(times, formatTimes(candidate));
       setText(alertButton, alert === 'companion' ? 'Extension non détectée' : 'Signalement en cours');
