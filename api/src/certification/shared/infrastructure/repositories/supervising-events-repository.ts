@@ -4,12 +4,13 @@ import { child } from '../../../../shared/infrastructure/utils/logger.js';
 
 const logger = child('certification:supervising-events', { event: 'supervising-events' }, {});
 
-/**
- * Tells the invigilators that something changed in the session of the given assessment.
+/*
+ * The notify functions tell the invigilators that something changed in their session.
  *
- * It only sends a signal, invigilators then fetch the up-to-date session. A failure must never
- * prevent the candidate from going on, so it is only logged.
+ * They only send a signal, invigilators then fetch the up-to-date session: call them after the transaction is
+ * committed. A failure must never prevent the candidate from going on, so it is only logged.
  */
+
 export async function notifyAssessmentChanged({ assessmentId }: { assessmentId: number }): Promise<void> {
   try {
     const knexConn = DomainTransaction.getConnection();
@@ -21,9 +22,33 @@ export async function notifyAssessmentChanged({ assessmentId }: { assessmentId: 
 
     if (!certificationCourse) return;
 
-    _getSessionTopic(certificationCourse.sessionId).publish({ type: 'session-updated' });
+    notifySessionChanged({ sessionId: certificationCourse.sessionId });
   } catch (err) {
     logger.error({ err, assessmentId }, 'Could not notify invigilators');
+  }
+}
+
+export async function notifyCandidateChanged({ candidateId }: { candidateId: number }): Promise<void> {
+  try {
+    const knexConn = DomainTransaction.getConnection();
+    const candidate = await knexConn('certification-candidates')
+      .select('sessionId')
+      .where({ id: candidateId })
+      .first<{ sessionId: number } | undefined>();
+
+    if (!candidate) return;
+
+    notifySessionChanged({ sessionId: candidate.sessionId });
+  } catch (err) {
+    logger.error({ err, candidateId }, 'Could not notify invigilators');
+  }
+}
+
+export function notifySessionChanged({ sessionId }: { sessionId: number }): void {
+  try {
+    _getSessionTopic(sessionId).publish({ type: 'session-updated' });
+  } catch (err) {
+    logger.error({ err, sessionId }, 'Could not notify invigilators');
   }
 }
 
