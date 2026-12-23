@@ -29,10 +29,18 @@ Le flux se ferme à l'expiration de l'access token. Le front le rouvre avec un n
 | `src/candidate-list.js` | mise à jour ligne par ligne, sans perdre le focus            |
 | `src/api.js`            | appels à l'API, tokens                                       |
 
+## Déployer sur Scalingo
+
+Même principe que les autres fronts : build Node, puis nginx (`servers.conf.erb`) qui sert `dist/` et relaie `/api/`.
+
+- **Nom de l'application** : `pix-surveillant-<environnement>`. nginx en déduit l'API : `pix-surveillant-integration` appelle `pix-api-integration`.
+- **Domaine** : le premier segment doit être `surveillant` (`surveillant-pr<numéro>` en review app), sans autre tiret. L'API en déduit l'application appelante.
+- **Variables** : `PROJECT_DIR=surveillant` et `NPM_CONFIG_PRODUCTION=false`. Pour le reste (maintenance, canary, en-têtes), celles de `certif`.
+- **`proxy_buffering off`** sur `/api/` : précaution, comme dans `mon-pix`, pour que nginx ne retienne jamais un événement.
+
 ## Limites du prototype
 
 - Un test arrêté par l'API parce que sa durée est dépassée n'émet pas de signal : il passe à « Terminé » au polling suivant.
 - Absents : kit surveillant, lien vers la documentation, certification choisie par le candidat, temps majoré.
-- Pas de CGU, de traductions, de Nebulix, ni de configuration CI et Scalingo.
-- En production, nginx devra avoir `proxy_buffering off` sur `/api/`, comme `mon-pix`.
+- Pas de CGU, de traductions, de Nebulix, ni de CI.
 - Le proxy de Vite ne transmet pas les coupures brutales de l'API : en développement, le front peut mettre jusqu'à 60 s à les voir.
