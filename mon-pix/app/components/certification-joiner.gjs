@@ -174,7 +174,7 @@ export default class CertificationJoiner extends Component {
     >
       <:content>
         <section class="certification-joiner">
-          <form {{on "submit" this.handleSubmit}}>
+          <form id="certification-joiner-form" {{on "submit" this.handleSubmit}}>
             <PixInput
               @id="certificationJoinerSessionId"
               @errorMessage={{this.sessionIdIsNotANumberMessage}}
@@ -284,12 +284,19 @@ export default class CertificationJoiner extends Component {
                 </PixNotificationAlert>
               </div>
             {{/if}}
-            <PixButton @id="certificationJoinerSubmitButton" @type="submit" @isLoading={{this.isFormLoading}}>
-              {{t "pages.certification-joiner.form.actions.submit"}}
-            </PixButton>
           </form>
         </section>
       </:content>
+      <:footer>
+        <PixButton
+          @id="certificationJoinerSubmitButton"
+          @type="submit"
+          @isLoading={{this.isFormLoading}}
+          form="certification-joiner-form"
+        >
+          {{t "pages.certification-joiner.form.actions.submit"}}
+        </PixButton>
+      </:footer>
     </PixModal>
   </template>
 }
