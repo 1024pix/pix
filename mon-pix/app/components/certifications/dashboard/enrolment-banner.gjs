@@ -1,4 +1,4 @@
-import { PixButton, PixModal } from '@1024pix/nebulix-ember';
+import { PixButton } from '@1024pix/nebulix-ember';
 import { action } from '@ember/object';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
@@ -71,17 +71,7 @@ export default class UserCertifications extends Component {
         {{t "pages.certifications-dashboard.enrolment-banner.action"}}
       </PixButton>
 
-      <PixModal
-        @title={{t "pages.certifications-dashboard.modal.title"}}
-        @subtitle={{t "pages.certifications-dashboard.modal.sub-title"}}
-        @showModal={{this.isModalOpen}}
-        @onCloseButtonClick={{this.toggleModalVisibility}}
-        @variant="certif"
-      >
-        <:content>
-          <CertificationJoiner />
-        </:content>
-      </PixModal>
+      <CertificationJoiner @showModal={{this.isModalOpen}} @onClose={{this.toggleModalVisibility}} />
     </section>
   </template>
 }
