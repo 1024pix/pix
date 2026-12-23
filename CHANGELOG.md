@@ -1,5 +1,16 @@
 # Pix Changelog
 
+# [5.573.0](https://github.com/1024pix/pix/compare/v5.572.0...v5.573.0) (2026-12-23)
+
+### :rocket: Amélioration
+
+- [#19537](https://github.com/1024pix/pix/pull/19537) Afficher la description de l'aménagement d'accessibilité dans le formulaire candidat (PIX-25686)
+- [#19542](https://github.com/1024pix/pix/pull/19542) Permettre la modification d'un candidat inscrit sur un Pix+ (PIX-25689)
+
+### :arrow_up: Montée de version
+
+- [#19557](https://github.com/1024pix/pix/pull/19557) Update dependency knip to v6.56.2 (api)
+
 # [5.572.0](https://github.com/1024pix/pix/compare/v5.571.0...v5.572.0) (2026-12-23)
 
 ### :rocket: Amélioration
