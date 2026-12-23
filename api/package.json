@@ -180,7 +180,7 @@
     "@types/chai": "5.2.3",
     "@types/chai-as-promised": "8.0.2",
     "@types/i18n": "0.13.12",
-    "@types/jsonwebtoken": "^9.0.10",
+    "@types/jsonwebtoken": "9.0.10",
     "@types/mocha": "10.0.10",
     "@types/node": "26.6.12",
     "@types/papaparse": "5.5.3",
