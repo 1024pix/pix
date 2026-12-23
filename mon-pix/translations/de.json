@@ -2049,7 +2049,7 @@
       "qcuDiscovery": {
         "direction": "Wähle die Antwort aus, die dir am zutreffendsten erscheint.",
         "proposals": {
-          "neutral": "Ich weiß es nicht"
+          "neutral": "Ich weiß es nicht."
         }
       },
       "qrocm": {
