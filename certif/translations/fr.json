@@ -514,7 +514,8 @@
         "display-candidate-options": "Afficher les options du candidat",
         "double-certification-non-eligibility-warning": "Candidat pas ou plus éligible à CléA Numérique. Il passe la certification Pix.",
         "end-date-time": "Fin théorique : ",
-        "extratime": "+ temps majoré {extraTimePercentage}",
+        "end-date-time-with-extratime": "Fin théorique (temps majoré inclus) : ",
+        "extratime": "Temps majoré : {extraTimePercentage}",
         "handle-live-alert-modal": {
           "ask": {
             "description": "Refuser le signalement permet la reprise de la question en cours.<br />Sélectionnez un motif pour valider le signalement et permettre le changement de question.",
