@@ -127,6 +127,15 @@ export const schema = Joi.object({
   CPF_SFTP_USERNAME: Joi.string().optional(),
   CPF_SFTP_PRIVATE_KEY: Joi.string().optional(),
   CPF_SFTP_REMOTE_DIRECTORY: Joi.string().optional(),
+  CPF_RECEIPTS_SFTP_AUTHORIZED_KEYS: Joi.string().optional(),
+  CPF_RECEIPTS_SFTP_HOST_PRIVATE_KEY: Joi.string().optional(),
+  CPF_RECEIPTS_SFTP_MAX_FILE_SIZE: Joi.number().integer().min(1).optional(),
+  CPF_RECEIPTS_SFTP_USERNAME: Joi.string().optional(),
+  CPF_RECEIPTS_STORAGE_ACCESS_KEY_ID: Joi.string().optional(),
+  CPF_RECEIPTS_STORAGE_BUCKET_NAME: Joi.string().optional(),
+  CPF_RECEIPTS_STORAGE_ENDPOINT: Joi.string().uri().optional(),
+  CPF_RECEIPTS_STORAGE_REGION: Joi.string().optional(),
+  CPF_RECEIPTS_STORAGE_SECRET_ACCESS_KEY: Joi.string().optional(),
   SCHEDULE_EXPORT_MIGRATED_USER_KE_JOB_CRON: Joi.string().optional(),
   SCHEDULE_PURGE_MIGRATED_USER_KE_JOB_CRON: Joi.string().optional(),
   DATABASE_CONNECTION_POOL_MAX_SIZE: Joi.number().integer().min(0).optional(),
@@ -328,6 +337,27 @@ export const config = {
       username: process.env.CPF_SFTP_USERNAME,
       privateKey: process.env.CPF_SFTP_PRIVATE_KEY,
       remoteDirectory: process.env.CPF_SFTP_REMOTE_DIRECTORY || '/',
+    },
+  },
+  cpfReceipts: {
+    sftp: {
+      hostPrivateKey: process.env.CPF_RECEIPTS_SFTP_HOST_PRIVATE_KEY,
+      username: process.env.CPF_RECEIPTS_SFTP_USERNAME,
+      authorizedKeys: (process.env.CPF_RECEIPTS_SFTP_AUTHORIZED_KEYS ?? '')
+        .split('\n')
+        .map((key) => key.trim())
+        .filter(Boolean),
+      maxFileSize: _getNumber(process.env.CPF_RECEIPTS_SFTP_MAX_FILE_SIZE, 20 * 1024 * 1024),
+    },
+    storage: {
+      client: {
+        accessKeyId: process.env.CPF_RECEIPTS_STORAGE_ACCESS_KEY_ID,
+        secretAccessKey: process.env.CPF_RECEIPTS_STORAGE_SECRET_ACCESS_KEY,
+        endpoint: process.env.CPF_RECEIPTS_STORAGE_ENDPOINT,
+        region: process.env.CPF_RECEIPTS_STORAGE_REGION,
+        bucket: process.env.CPF_RECEIPTS_STORAGE_BUCKET_NAME,
+        forcePathStyle: true,
+      },
     },
   },
   dataProtectionPolicy: {
