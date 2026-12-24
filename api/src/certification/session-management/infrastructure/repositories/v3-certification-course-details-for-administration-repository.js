@@ -41,9 +41,11 @@ export async function getV3DetailsByCertificationCourseId({ certificationCourseI
       certificationFramework: 'certification-courses.framework',
       versionId: 'certification-courses.versionId',
       lastAnswerAt: 'certification-courses.lastAnswerAt',
+      extraTimePercentage: 'certification-candidates.extraTimePercentage',
     })
     .from('certification-courses')
     .leftJoin('assessments', 'assessments.certificationCourseId', 'certification-courses.id')
+    .leftJoin('certification-candidates', 'certification-candidates.id', 'certification-courses.candidateId')
     .leftJoin(
       'certification-courses-last-assessment-results',
       'certification-courses.id',
@@ -100,6 +102,9 @@ function _toDomain({ certificationChallengesDetailsDTO, liveAlertsDTO, certifica
 
   return new V3CertificationCourseDetailsForAdministration({
     ...certificationCourseDTO,
+    extraTimePercentage: certificationCourseDTO.extraTimePercentage
+      ? parseFloat(certificationCourseDTO.extraTimePercentage)
+      : null,
     numberOfChallenges: null,
     certificationChallengesForAdministration,
   });

@@ -1,3 +1,5 @@
+import { computeMaximumDurationInMs } from '../services/maximum-duration-service.ts';
+
 export class V3CertificationCourseDetailsForAdministration {
   constructor({
     certificationCourseId,
@@ -14,6 +16,8 @@ export class V3CertificationCourseDetailsForAdministration {
     certificationFramework,
     versionId,
     lastAnswerAt,
+    assessmentDuration = null,
+    extraTimePercentage = null,
   }) {
     this.certificationCourseId = certificationCourseId;
     this.isRejectedForFraud = isRejectedForFraud;
@@ -29,6 +33,15 @@ export class V3CertificationCourseDetailsForAdministration {
     this.certificationFramework = certificationFramework;
     this.versionId = versionId;
     this.lastAnswerAt = lastAnswerAt;
+    this.assessmentDuration = assessmentDuration;
+    this.extraTimePercentage = extraTimePercentage;
+  }
+
+  get maximumDurationInMs() {
+    return computeMaximumDurationInMs({
+      assessmentDuration: this.assessmentDuration,
+      extraTimePercentage: this.extraTimePercentage,
+    });
   }
 
   get reachedResultKey() {
