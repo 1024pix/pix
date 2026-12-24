@@ -1,5 +1,34 @@
 # Pix Changelog
 
+# [5.574.0](https://github.com/1024pix/pix/compare/v5.573.0...v5.574.0) (2026-12-24)
+
+### :rocket: Amélioration
+
+- [#19561](https://github.com/1024pix/pix/pull/19561)  Mettre à jour le message d'erreur quand l'accès à l'espace surveillant n'est plus possible (PIX-25511).
+- [#19548](https://github.com/1024pix/pix/pull/19548) Afficher l'historique des places dans l'onglet Crédits d'une organisation (PIX-25678)
+- [#19549](https://github.com/1024pix/pix/pull/19549) Ajouter de, es et it aux langues pour télécharger un PDF de profil cible (PIX-25690)
+- [#19533](https://github.com/1024pix/pix/pull/19533) Enregistrer la participation LTI au démarrage de la campagne (PIX-25589)
+- [#19555](https://github.com/1024pix/pix/pull/19555) Permettre au rôle MÉTIER de modifier les infos d'un blueprint (PIX-25691)
+
+### :bug: Correction
+
+- [#19554](https://github.com/1024pix/pix/pull/19554) Compléter le terme de la proposition "je ne sais pas" (PIX-25593)
+- [#19567](https://github.com/1024pix/pix/pull/19567) Masquer temporairement le state dans le feedback du QCU Disco 🪩 (PIX-25703)
+
+### :building_construction: Tech
+
+- [#19579](https://github.com/1024pix/pix/pull/19579) Ajouter une API interne pour récupérer le résultat d'une campagne de collecte de profils (PIX-25705)
+
+### :arrow_up: Montée de version
+
+- [#19565](https://github.com/1024pix/pix/pull/19565) Pin dependency @types/jsonwebtoken to 9.0.10 (api)
+- [#19570](https://github.com/1024pix/pix/pull/19570) Update aws-sdk-js-v3 monorepo to v3.1192.0 (api)
+- [#19576](https://github.com/1024pix/pix/pull/19576) Update dependency @1024pix/stylelint-config to v7.0.6 (orga,mon-pix,junior,certif,admin)
+- [#19571](https://github.com/1024pix/pix/pull/19571) Update dependency hyparquet to v1.35.2 (api)
+- [#19568](https://github.com/1024pix/pix/pull/19568) Update dependency sax to v1.7.0 (api)
+- [#19569](https://github.com/1024pix/pix/pull/19569) Update dependency sax to v1.8.0 (api)
+- [#19572](https://github.com/1024pix/pix/pull/19572) Update dependency sax to v1.8.1 (api)
+
 # [5.573.0](https://github.com/1024pix/pix/compare/v5.572.0...v5.573.0) (2026-12-23)
 
 ### :rocket: Amélioration
