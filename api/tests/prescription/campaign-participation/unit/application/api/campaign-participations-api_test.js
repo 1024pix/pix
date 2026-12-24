@@ -48,7 +48,6 @@ describe('Unit | API | Campaign Participations', function () {
       sinon.stub(usecases, 'getResultLevelsPerTubesAndCompetences').resolves({
         id: campaignParticipationId,
         masteryRate: 0.42,
-        pixScore: 42,
         maxReachableLevel: 3,
         meanReachedLevel: 1.5,
         levelsPerCompetence: [
@@ -98,7 +97,7 @@ describe('Unit | API | Campaign Participations', function () {
       expect(result).to.deep.equal({
         id: campaignParticipationId,
         masteryRate: 0.42,
-        pixScore: 42,
+        pixScore: undefined,
         maxReachableLevel: 3,
         meanReachedLevel: 1.5,
         levelsPerCompetence: [
