@@ -139,10 +139,7 @@ function _selectJuryCertifications(knexConn) {
       'certification-courses-last-assessment-results.lastAssessmentResultId',
     )
     .leftJoin('certification_versions', 'certification_versions.id', 'certification-courses.versionId')
-    .leftJoin('certification-candidates', {
-      'certification-candidates.userId': 'certification-courses.userId',
-      'certification-candidates.sessionId': 'certification-courses.sessionId',
-    })
+    .leftJoin('certification-candidates', 'certification-candidates.id', 'certification-courses.candidateId')
     .groupBy(
       'certification-courses.id',
       'assessments.id',

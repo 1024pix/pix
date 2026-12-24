@@ -38,18 +38,22 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
           accessibilityAdjustmentNeeded: false,
           extraTimePercentage: 0.5,
         });
-        databaseBuilder.factory.buildCertificationCandidate({
+        const candidateId = databaseBuilder.factory.buildCertificationCandidate({
           userId,
           sessionId,
           accessibilityAdjustmentNeeded: true,
           extraTimePercentage: 0.33,
-        });
+        }).id;
         databaseBuilder.factory.buildCertificationCandidate({
           sessionId,
           accessibilityAdjustmentNeeded: false,
           extraTimePercentage: 0.1,
         });
-        const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({ userId, sessionId }).id;
+        const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({
+          userId,
+          sessionId,
+          candidateId,
+        }).id;
         databaseBuilder.factory.buildAssessment({ certificationCourseId });
         await databaseBuilder.commit();
 
