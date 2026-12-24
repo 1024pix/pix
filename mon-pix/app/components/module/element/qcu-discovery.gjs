@@ -11,6 +11,16 @@ import ModuleElement from './module-element';
 
 const NEUTRAL_PROPOSAL_ID = 'idk';
 
+// TODO: à retirer lorsqu'on s'attaque au ticket front (PIX-25616)
+function withoutState(feedback) {
+  if (!feedback) {
+    return feedback;
+  }
+  // eslint-disable-next-line no-unused-vars
+  const { state, ...feedbackWithoutState } = feedback;
+  return feedbackWithoutState;
+}
+
 export default class ModuleQcuDiscovery extends ModuleElement {
   @tracked selectedProposalId = null;
   @tracked shouldDisplayFeedback = false;
@@ -25,7 +35,7 @@ export default class ModuleQcuDiscovery extends ModuleElement {
   }
 
   get selectedProposalFeedback() {
-    return this.selectedProposal.feedback;
+    return withoutState(this.selectedProposal.feedback);
   }
 
   get selectedProposalAnswer() {
@@ -107,7 +117,7 @@ export default class ModuleQcuDiscovery extends ModuleElement {
               @isDiscoveryVariant={{true}}
             />
             {{#if this.modulixPreviewMode.isEnabled}}
-              <ModulixFeedback @feedback={{proposal.feedback}} />
+              <ModulixFeedback @feedback={{withoutState proposal.feedback}} />
             {{/if}}
           {{/each}}
         </div>

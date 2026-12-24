@@ -74,6 +74,28 @@ module('Integration | Component | Module | QCUDiscovery', function (hooks) {
       });
     });
 
+    test('it should not display feedback state', async function (assert) {
+      // given
+      const passageEventService = this.owner.lookup('service:passageEvents');
+      sinon.stub(passageEventService, 'record');
+      const onAnswerStub = sinon.stub();
+
+      const qcuDiscoveryElement = _getQcuDiscoveryElement({});
+      qcuDiscoveryElement.proposals[0].feedback.state = 'Eh oui !';
+      const { proposals } = qcuDiscoveryElement;
+
+      // when
+      const screen = await render(
+        <template><ModuleQcuDiscovery @element={{qcuDiscoveryElement}} @onAnswer={{onAnswerStub}} /></template>,
+      );
+      await click(screen.getByRole('button', { name: proposals[0].content }));
+      await clock.tickAsync(VERIFY_RESPONSE_DELAY + 10);
+
+      // then
+      assert.ok(screen.getByText('Il n’y a rien de plus réconfortant que des cookies tout juste sortis du four !'));
+      assert.dom(screen.queryByText('Eh oui !')).doesNotExist();
+    });
+
     test('it should call "onAnswer" function pass as argument', async function (assert) {
       // given
       const passageEventService = this.owner.lookup('service:passageEvents');
