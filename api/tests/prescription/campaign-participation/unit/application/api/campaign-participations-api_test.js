@@ -40,7 +40,7 @@ describe('Unit | API | Campaign Participations', function () {
     });
   });
 
-  describe('#getCampaignParticipationResult', function () {
+  describe('#getAssessmentCampaignParticipationResult', function () {
     it('should call usecase and return an CampaignParticipationResult read-model', async function () {
       // given
       const campaignParticipationId = 12;
@@ -83,7 +83,7 @@ describe('Unit | API | Campaign Participations', function () {
       });
 
       // when
-      const result = await campaignParticipationsApi.getCampaignParticipationResult({
+      const result = await campaignParticipationsApi.getAssessmentCampaignParticipationResult({
         campaignParticipationId,
         locale,
       });
@@ -144,7 +144,7 @@ describe('Unit | API | Campaign Participations', function () {
       });
 
       // when
-      await campaignParticipationsApi.getCampaignParticipationResult({ campaignParticipationId: 1 });
+      await campaignParticipationsApi.getAssessmentCampaignParticipationResult({ campaignParticipationId: 1 });
 
       // then
       expect(usecases.getResultLevelsPerTubesAndCompetences).to.have.been.calledOnceWithExactly({

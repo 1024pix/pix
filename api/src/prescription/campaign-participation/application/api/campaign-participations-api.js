@@ -61,7 +61,7 @@ export const deleteCampaignParticipations = async ({
  * Returns the mastery rate and reached levels by tube and competence for a shared participation.
  *
  * @function
- * @name getCampaignParticipationResult
+ * @name getAssessmentCampaignParticipationResult
  *
  * @param {Object} params
  * @param {number} params.campaignParticipationId
@@ -69,7 +69,7 @@ export const deleteCampaignParticipations = async ({
  * @returns {Promise<CampaignParticipationResult>}
  * @throws {UserNotAuthorizedToAccessEntityError} when the participation is not shared
  */
-export const getCampaignParticipationResult = async ({ campaignParticipationId, locale = 'fr-FR' }) => {
+export const getAssessmentCampaignParticipationResult = async ({ campaignParticipationId, locale = 'fr-FR' }) => {
   const result = await usecases.getResultLevelsPerTubesAndCompetences({ campaignParticipationId, locale });
   return new CampaignParticipationResult(result);
 };
