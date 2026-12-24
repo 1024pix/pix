@@ -16,7 +16,10 @@ export const ltiCampaignParticipationRepository = {
    * @returns {Promise<CampaignParticipationResult>}
    */
   async getCampaignParticipationResult({ campaignParticipationId, locale, campaignParticipationsApi }) {
-    const result = await campaignParticipationsApi.getCampaignParticipationResult({ campaignParticipationId, locale });
+    const result = await campaignParticipationsApi.getAssessmentCampaignParticipationResult({
+      campaignParticipationId,
+      locale,
+    });
 
     return new CampaignParticipationResult({
       campaignParticipationId: result.id,
