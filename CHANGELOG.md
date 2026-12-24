@@ -1,5 +1,11 @@
 # Pix Changelog
 
+## [5.574.1](https://github.com/1024pix/pix/compare/v5.574.0...v5.574.1) (2026-12-24)
+
+### :building_construction: Tech
+
+- [#19582](https://github.com/1024pix/pix/pull/19582) Exclusion du tracking
+
 # [5.574.0](https://github.com/1024pix/pix/compare/v5.573.0...v5.574.0) (2026-12-24)
 
 ### :rocket: Amélioration
