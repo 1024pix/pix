@@ -33,6 +33,12 @@ describe('Integration | Infrastructure | Repository | v3-certification-course-de
 
       const userId = databaseBuilder.factory.buildUser().id;
       const sessionId = databaseBuilder.factory.buildSession().id;
+      const extraTimePercentage = 0.33;
+      const candidateId = databaseBuilder.factory.buildCertificationCandidate({
+        userId,
+        sessionId,
+        extraTimePercentage,
+      }).id;
       const versionId = domainBuilder.certification.configuration
         .versionBuilder()
         .withParameters({ scope: SCOPES.PIX_PLUS_DROIT, tubeIds: ['recTube1'] })
@@ -45,6 +51,7 @@ describe('Integration | Infrastructure | Repository | v3-certification-course-de
         abortReason,
         userId,
         sessionId,
+        candidateId,
         framework: certificationFramework,
         versionId,
         lastAnswerAt,
@@ -121,6 +128,7 @@ describe('Integration | Infrastructure | Repository | v3-certification-course-de
         certificationChallengesForAdministration: [certificationChallengeForAdministration],
         versionId,
         lastAnswerAt,
+        extraTimePercentage,
       });
 
       expect(certificationChallenges).to.deep.equal(expectedCertificationCourseDetails);

@@ -16,6 +16,7 @@ export function serialize({ certificationDetails }) {
     'numberOfChallenges',
     'certificationFramework',
     'lastAnswerAt',
+    'maximumDurationInMs',
   ];
 
   return new Serializer('v3-certification-course-details-for-administration', {
@@ -24,6 +25,7 @@ export function serialize({ certificationDetails }) {
       return {
         ...record,
         reachedResultKey: record.reachedResultKey,
+        maximumDurationInMs: record.maximumDurationInMs,
         certificationChallengesForAdministration: record.certificationChallengesForAdministration.map(
           (certificationChallenge) => ({
             ...certificationChallenge,

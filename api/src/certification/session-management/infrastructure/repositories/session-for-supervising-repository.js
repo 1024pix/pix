@@ -8,6 +8,7 @@ import { Frameworks } from '../../../shared/domain/models/Frameworks.js';
 import * as certificationBadgesService from '../../../shared/domain/services/certification-badges-service.js';
 import { SessionStatus } from '../../../shared/domain/value-objects/SessionStatus.ts';
 import { CandidateForSupervising, SessionForSupervising } from '../../domain/read-models/SessionForSupervising.js';
+import { computeMaximumDurationInMs } from '../../domain/services/maximum-duration-service.ts';
 
 export async function get({ id, dependencies = { certificationBadgesService } }) {
   const knexConn = DomainTransaction.getConnection();
@@ -99,20 +100,26 @@ async function _toDomain(results, certificationBadgesService) {
       );
     }
 
+    const extraTimePercentage =
+      candidateRow.extraTimePercentage != null
+        ? parseFloat(candidateRow.extraTimePercentage)
+        : candidateRow.extraTimePercentage;
+
     const candidate = new CandidateForSupervising({
       id: candidateRow.id,
       userId: candidateRow.userId,
       firstName: candidateRow.firstName,
       lastName: candidateRow.lastName,
       birthdate: candidateRow.birthdate,
-      extraTimePercentage:
-        candidateRow.extraTimePercentage != null
-          ? parseFloat(candidateRow.extraTimePercentage)
-          : candidateRow.extraTimePercentage,
+      extraTimePercentage,
       authorizedToStartAt: candidateRow.authorizedToStartAt ? new Date(candidateRow.authorizedToStartAt) : null,
       assessmentStatus: candidateRow.assessmentStatus,
       startDateTime: candidateRow.startDateTime ? new Date(candidateRow.startDateTime) : null,
-      theoricalEndDateTime: computeTheoricalEndDateTime(candidateRow.startDateTime, candidateRow.assessmentDuration),
+      theoricalEndDateTime: computeTheoricalEndDateTime({
+        startDateTime: candidateRow.startDateTime,
+        assessmentDuration: candidateRow.assessmentDuration,
+        extraTimePercentage,
+      }),
       subscription: candidateRow.subscription,
       isStillEligibleToDoubleCertification,
       challengeLiveAlert: candidateRow.challengeLiveAlert?.status ? candidateRow.challengeLiveAlert : null,
@@ -129,11 +136,11 @@ async function _toDomain(results, certificationBadgesService) {
   });
 }
 
-function computeTheoricalEndDateTime(startDateTime, assessmentDuration) {
+function computeTheoricalEndDateTime({ startDateTime, assessmentDuration, extraTimePercentage }) {
   const start = dayjs(startDateTime || null);
   if (!start.isValid()) {
     return null;
   }
 
-  return start.add(assessmentDuration, 'minute').toDate();
+  return start.add(computeMaximumDurationInMs({ assessmentDuration, extraTimePercentage }), 'millisecond').toDate();
 }

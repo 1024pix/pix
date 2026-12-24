@@ -64,6 +64,16 @@ export default class CandidateInList extends Component {
     return this.args.candidate.hasStarted;
   }
 
+  get shouldDisplayExtraTime() {
+    return this.args.candidate.extraTimePercentage && !this.args.candidate.hasCompleted && !this.isOvertime;
+  }
+
+  get theoricalEndLabel() {
+    return this.args.candidate.extraTimePercentage
+      ? this.intl.t('pages.session-supervising.candidate-in-list.end-date-time-with-extratime')
+      : this.intl.t('pages.session-supervising.candidate-in-list.end-date-time');
+  }
+
   get shouldDisplayEnrolledComplementaryCertification() {
     return this.args.candidate.subscription !== 'CORE';
   }
@@ -120,7 +130,10 @@ export default class CandidateInList extends Component {
     const pixPlusDuration = this._getPixPlusDurationInMinutes(); // todo should be removed ?
 
     if (pixPlusDuration !== null) {
-      return this.intl.formatTime(addMinutes(this.args.candidate.startDateTime, pixPlusDuration), { format: 'hhmm' });
+      const durationWithExtraTime = pixPlusDuration * (1 + (this.args.candidate.extraTimePercentage ?? 0));
+      return this.intl.formatTime(addMinutes(this.args.candidate.startDateTime, durationWithExtraTime), {
+        format: 'hhmm',
+      });
     }
 
     return this.intl.formatTime(this.args.candidate.theoricalEndDateTime, { format: 'hhmm' });
@@ -388,6 +401,14 @@ export default class CandidateInList extends Component {
 
           <div class='session-supervising-candidate-in-list__middle-information'>
             <p>{{formatUtcDate @candidate.birthdate}}</p>
+            {{#if this.shouldDisplayExtraTime}}
+              <PixTag @color='grey'>
+                {{t
+                  'pages.session-supervising.candidate-in-list.extratime'
+                  extraTimePercentage=(formatPercentage @candidate.extraTimePercentage)
+                }}
+              </PixTag>
+            {{/if}}
             {{#if this.shouldDisplayEnrolledComplementaryCertification}}
               <p class='session-supervising-candidate-in-list-details__enrolment'>
                 <PixIcon
@@ -422,18 +443,10 @@ export default class CandidateInList extends Component {
                     <time>{{this.candidateStartTime}}</time>
                   </span>
                   <span class='session-supervising-candidate-in-list-details-time__text__end-date-time'>
-                    {{t 'pages.session-supervising.candidate-in-list.end-date-time'}}
+                    {{this.theoricalEndLabel}}
                     <time>{{this.candidateTheoricalEndDateTime}}</time>
                   </span>
                 </div>
-                {{#if @candidate.extraTimePercentage}}
-                  <PixTag @color='grey'>
-                    {{t
-                      'pages.session-supervising.candidate-in-list.extratime'
-                      extraTimePercentage=(formatPercentage @candidate.extraTimePercentage)
-                    }}
-                  </PixTag>
-                {{/if}}
               </div>
             </div>
           {{/if}}

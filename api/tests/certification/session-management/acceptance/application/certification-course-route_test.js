@@ -511,6 +511,7 @@ describe('Certification | Session Management | Acceptance | Application | Routes
         .withParameters({
           scope: 'CORE',
           tubeIds: ['tubeA'],
+          assessmentDuration: 90,
           challengesConfiguration: domainBuilder.buildFlashAlgorithmConfiguration({
             maximumAssessmentLength: 10,
             defaultCandidateCapacity: -3,
@@ -524,6 +525,7 @@ describe('Certification | Session Management | Acceptance | Application | Routes
         sessionId: session.id,
         userId: superAdmin.id,
         reconciledAt: new Date('2020-01-01'),
+        extraTimePercentage: 0.5,
       }).id;
       certificationCourse = databaseBuilder.factory.buildCertificationCourse({
         version: 3,
@@ -569,6 +571,7 @@ describe('Certification | Session Management | Acceptance | Application | Routes
           'abort-reason': null,
           'certification-course-id': certificationCourse.id,
           'last-answer-at': certificationCourse.lastAnswerAt,
+          'maximum-duration-in-ms': 135 * 60 * 1000,
           'created-at': certificationCourse.createdAt,
           'is-rejected-for-fraud': false,
           'pix-score': assessmentResult.pixScore,
