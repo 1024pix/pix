@@ -76,7 +76,7 @@ module('Integration | Component | SessionSupervising::CandidateInList', function
     // then
     assert.dom(screen.getByText('Zen Whoberi Ben Titan Gamora')).exists();
     assert.dom(screen.getByText('28/05/1984')).exists();
-    assert.dom(screen.queryByText('temps majoré')).doesNotExist();
+    assert.dom(screen.getByText('Temps majoré : 8 %')).exists();
     assert
       .dom(
         screen.queryByRole('button', {
@@ -115,7 +115,7 @@ module('Integration | Component | SessionSupervising::CandidateInList', function
       assert.dom(screen.queryByRole('button', { name: "Confirmer la présence de l'élève Star Lord" })).doesNotExist();
     });
 
-    test('it does not render the time nor extra time', async function (assert) {
+    test('it renders the extra time but not the time', async function (assert) {
       // given
       this.candidate = store.createRecord('certification-candidate-for-supervising', {
         id: '456',
@@ -123,7 +123,7 @@ module('Integration | Component | SessionSupervising::CandidateInList', function
         lastName: 'Lord',
         startDateTime: new Date('2022-10-19T14:30:15Z'),
         theoricalEndDateTime: new Date('2022-10-19T16:00:00Z'),
-        extraTimePercentage: 12,
+        extraTimePercentage: 0.12,
         authorizedToStart: true,
         assessmentStatus: null,
       });
@@ -136,8 +136,8 @@ module('Integration | Component | SessionSupervising::CandidateInList', function
         .dom(screen.getByRole('button', { name: "Annuler la confirmation de présence de l'élève Star Lord" }))
         .exists();
       assert.dom(screen.queryByText('Début :')).doesNotExist();
-      assert.dom(screen.queryByText('Fin théorique :')).doesNotExist();
-      assert.dom(screen.queryByText('+ temps majoré 12 %')).doesNotExist();
+      assert.dom(screen.queryByText(/Fin théorique/)).doesNotExist();
+      assert.dom(screen.getByText('Temps majoré : 12 %')).exists();
     });
   });
 
@@ -202,7 +202,7 @@ module('Integration | Component | SessionSupervising::CandidateInList', function
         assert.ok(true);
       });
 
-      test('it does not render the time nor extra time', async function (assert) {
+      test('it renders the extra time but not the time', async function (assert) {
         // given
         this.candidate = store.createRecord('certification-candidate-for-supervising', {
           id: '456',
@@ -210,7 +210,7 @@ module('Integration | Component | SessionSupervising::CandidateInList', function
           lastName: 'Tutu',
           startDateTime: new Date('2022-10-19T14:30:15Z'),
           theoricalEndDateTime: new Date('2022-10-19T16:00:00Z'),
-          extraTimePercentage: 12,
+          extraTimePercentage: 0.12,
           authorizedToStart: false,
           assessmentStatus: null,
         });
@@ -221,8 +221,8 @@ module('Integration | Component | SessionSupervising::CandidateInList', function
         // then
         assert.dom(screen.getByRole('button', { name: "Confirmer la présence de l'élève Toto Tutu" })).exists();
         assert.dom(screen.queryByText('Début :')).doesNotExist();
-        assert.dom(screen.queryByText('Fin théorique :')).doesNotExist();
-        assert.dom(screen.queryByText('+ temps majoré 12 %')).doesNotExist();
+        assert.dom(screen.queryByText(/Fin théorique/)).doesNotExist();
+        assert.dom(screen.getByText('Temps majoré : 12 %')).exists();
       });
     });
   });
@@ -344,8 +344,8 @@ module('Integration | Component | SessionSupervising::CandidateInList', function
         );
 
         assert.dom(screen.getByText('Délai dépassé')).exists();
-        assert.dom(screen.queryByText('Fin théorique :')).doesNotExist();
-        assert.dom(screen.queryByText('+ temps majoré 12 %')).doesNotExist();
+        assert.dom(screen.queryByText(/Fin théorique/)).doesNotExist();
+        assert.dom(screen.queryByText('Temps majoré : 12 %')).doesNotExist();
         assert.dom(screen.queryByText('Afficher les options du candidat')).doesNotExist();
         assert.dom(screen.queryByRole('button', { name: "Confirmer la présence de l'élève Lolo Roro" })).doesNotExist();
       });
@@ -368,8 +368,8 @@ module('Integration | Component | SessionSupervising::CandidateInList', function
         const screen = await renderScreen(hbs`<SessionSupervising::CandidateInList @candidate={{this.candidate}} />`);
 
         assert.dom(screen.getByText('Délai dépassé')).exists();
-        assert.dom(screen.queryByText('Fin théorique :')).doesNotExist();
-        assert.dom(screen.queryByText('+ temps majoré 12 %')).doesNotExist();
+        assert.dom(screen.queryByText(/Fin théorique/)).doesNotExist();
+        assert.dom(screen.queryByText('Temps majoré : 12 %')).doesNotExist();
 
         await click(screen.getByRole('button', { name: 'Afficher les options du candidat' }));
 
@@ -395,8 +395,8 @@ module('Integration | Component | SessionSupervising::CandidateInList', function
         );
 
         assert.dom(screen.getByText('En cours')).exists();
-        assert.dom(screen.queryByText('Fin théorique :')).exists();
-        assert.dom(screen.queryByText('+ temps majoré 12 %')).exists();
+        assert.dom(screen.getByText('Fin théorique (temps majoré inclus) :')).exists();
+        assert.dom(screen.queryByText('Temps majoré : 12 %')).exists();
 
         await click(screen.getByRole('button', { name: 'Afficher les options du candidat' }));
 
@@ -422,8 +422,8 @@ module('Integration | Component | SessionSupervising::CandidateInList', function
       // then
       assert.dom(screen.getByText('En cours')).exists();
       assert.dom(screen.getByText('Début :')).exists();
-      assert.dom(screen.getByText('Fin théorique :')).exists();
-      assert.dom(screen.getByText('+ temps majoré 12 %')).exists();
+      assert.dom(screen.getByText('Fin théorique (temps majoré inclus) :')).exists();
+      assert.dom(screen.getByText('Temps majoré : 12 %')).exists();
       assert.dom(screen.queryByText('Signalement en cours')).doesNotExist();
       assert.dom(screen.queryByText('Terminé')).doesNotExist();
     });
@@ -500,8 +500,8 @@ module('Integration | Component | SessionSupervising::CandidateInList', function
 
       // then
       assert.dom(screen.getByText('Début :')).exists();
-      assert.dom(screen.getByText('Fin théorique :')).exists();
-      assert.dom(screen.getByText('+ temps majoré 12 %')).exists();
+      assert.dom(screen.getByText('Fin théorique (temps majoré inclus) :')).exists();
+      assert.dom(screen.getByText('Temps majoré : 12 %')).exists();
       assert.dom(screen.queryByText('En cours')).exists();
       assert.dom(screen.queryByText('Signalement en cours')).doesNotExist();
       assert.dom(screen.queryByText('Terminé')).doesNotExist();
@@ -515,7 +515,7 @@ module('Integration | Component | SessionSupervising::CandidateInList', function
         id: '456',
         startDateTime: new Date('2022-10-19T14:30:15Z'),
         theoricalEndDateTime: new Date('2022-10-19T16:00:00Z'),
-        extraTimePercentage: 12,
+        extraTimePercentage: 0.12,
         authorizedToStart: false,
         assessmentStatus: 'completed',
       });
@@ -526,8 +526,8 @@ module('Integration | Component | SessionSupervising::CandidateInList', function
       // then
       assert.dom(screen.getByText('Terminé')).exists();
       assert.dom(screen.queryByText('Début :')).doesNotExist();
-      assert.dom(screen.queryByText('Fin théorique :')).doesNotExist();
-      assert.dom(screen.queryByText('+ temps majoré 12 %')).doesNotExist();
+      assert.dom(screen.queryByText(/Fin théorique/)).doesNotExist();
+      assert.dom(screen.queryByText('Temps majoré : 12 %')).doesNotExist();
       assert.dom(screen.queryByText('Signalement en cours')).doesNotExist();
       assert.dom(screen.queryByText('En cours')).doesNotExist();
     });
@@ -823,6 +823,26 @@ module('Integration | Component | SessionSupervising::CandidateInList', function
 
         // then
         assert.dom(screen.getByText(expectedEndTime)).exists();
+      });
+    });
+
+    module('when candidate has extra time', function () {
+      test('it adds the extra time to the Pix+ duration', async function (assert) {
+        // given
+        this.candidate = store.createRecord('certification-candidate-for-supervising', {
+          id: '456',
+          startDateTime: new Date(2022, 9, 19, 14, 30),
+          theoricalEndDateTime: new Date(2022, 9, 19, 16, 15),
+          extraTimePercentage: 0.5,
+          subscription: 'DROIT',
+          assessmentStatus: 'started',
+        });
+
+        // when
+        const screen = await renderScreen(hbs`<SessionSupervising::CandidateInList @candidate={{this.candidate}} />`);
+
+        // then
+        assert.dom(screen.getByText('16:00')).exists();
       });
     });
 
