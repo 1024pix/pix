@@ -28,7 +28,7 @@ const i18nInstances = {};
 
 /**
  * @param {string} locale a locale (language or BCP 47 format)
- * @returns i18n instance correctly setup with the language
+ * @returns {I18n} i18n instance correctly setup with the language
  */
 export function getI18n(locale, settings = defaultSettings) {
   const nearestLocale = getNearestSupportedLocale(locale) || getDefaultLocale();

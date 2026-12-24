@@ -9,7 +9,7 @@ import { adminMemberRepository } from '../../../shared/infrastructure/repositori
 import { auditLoggingJobRepository } from '../../../shared/infrastructure/repositories/jobs/audit-logging-job.repository.js';
 import * as organizationRepository from '../../../shared/infrastructure/repositories/organization-repository.js';
 import { injectDependencies } from '../../../shared/infrastructure/utils/dependency-injection.js';
-import * as emailRepository from '../../../shared/mail/infrastructure/repositories/email.repository.js';
+import * as emailRepository from '../../../shared/mail/infrastructure/repositories/email.repository.ts';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
 import { accountRecoveryDemandRepository } from '../../infrastructure/repositories/account-recovery-demand.repository.js';
 import * as authenticationMethodRepository from '../../infrastructure/repositories/authentication-method.repository.js';

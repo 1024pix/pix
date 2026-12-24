@@ -5,7 +5,7 @@ import { CertificationResultsLinkByEmailToken } from '../../../../../../src/cert
 import * as mailService from '../../../../../../src/certification/session-management/domain/services/mail-service.js';
 import { ENGLISH_SPOKEN, FRENCH_FRANCE } from '../../../../../../src/shared/domain/services/locale-service.js';
 import { getI18n } from '../../../../../../src/shared/infrastructure/i18n/i18n.js';
-import { mailer } from '../../../../../../src/shared/mail/infrastructure/services/mailer.js';
+import { mailer } from '../../../../../../src/shared/mail/infrastructure/services/mailer.ts';
 
 describe('Unit | Certification | Session-Management | Domain | Services | MailService', function () {
   beforeEach(function () {

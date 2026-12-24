@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 
 import { createAccountCreationEmail } from '../../../../../src/identity-access-management/domain/emails/create-account-creation.email.js';
-import { Email } from '../../../../../src/shared/mail/domain/models/Email.js';
-import { mailer } from '../../../../../src/shared/mail/infrastructure/services/mailer.js';
+import { Email } from '../../../../../src/shared/mail/domain/models/Email.ts';
+import { mailer } from '../../../../../src/shared/mail/infrastructure/services/mailer.ts';
 
 describe('Unit | Identity Access Management | Domain | Email | create-account-creation', function () {
   it('creates account creation email with correct parameters', function () {

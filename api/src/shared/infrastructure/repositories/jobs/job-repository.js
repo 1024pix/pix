@@ -31,9 +31,9 @@ export class JobRepository {
   /**
    * @param {Object} config
    * @param {string} config.name Job name
-   * @param {valueOf<JobPriority>} config.priority Job prority
-   * @param {valueOf<JobRetry>} config.retry Job retry strategy
-   * @param {valueOf<JobExpireIn>} config.expireIn Job retention duration
+   * @param {valueOf<JobPriority>} [config.priority] Job prority
+   * @param {valueOf<JobRetry>} [config.retry] Job retry strategy
+   * @param {valueOf<JobExpireIn>} [config.expireIn] Job retention duration
    */
   constructor(config) {
     this.name = config.name;

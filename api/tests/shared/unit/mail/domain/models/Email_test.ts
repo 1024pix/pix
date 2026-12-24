@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { Email } from '.././../../../../../src/shared/mail/domain/models/Email.js';
+import { Email } from '../../../../../../src/shared/mail/domain/models/Email.ts';
 
 describe('Unit | Email | Domain | Models | Email', function () {
   it('creates an email with valid properties', function () {
@@ -31,7 +31,33 @@ describe('Unit | Email | Domain | Models | Email', function () {
       to: 'user@example.com',
     };
 
+    // @ts-expect-error: invalid on purpose
     expect(() => new Email(emailData)).to.throw();
+  });
+
+  for (const property of ['template', 'subject', 'to', 'from', 'fromName']) {
+    it(`throws an error if ${property} is an empty string`, function () {
+      const emailData = {
+        template: 'welcome',
+        subject: 'Welcome to our service',
+        to: 'user@example.com',
+        from: 'no-reply@example.com',
+        fromName: 'Service Team',
+      };
+
+      expect(() => new Email({ ...emailData, [property]: '' })).to.throw(property);
+    });
+  }
+
+  it('has empty variables by default', function () {
+    const email = new Email({
+      subject: 'Welcome to our service',
+      to: 'user@example.com',
+      from: 'no-reply@example.com',
+      fromName: 'Service Team',
+    });
+
+    expect(email.variables).to.deep.equal({});
   });
 
   it('has a payload getter that returns the correct data', function () {
