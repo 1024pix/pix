@@ -2,8 +2,6 @@ import { service } from '@ember/service';
 import Model, { attr, hasMany } from '@warp-drive/legacy/model';
 import { assessmentStates } from 'pix-admin/models/certification';
 
-const ONE_HOUR_45_MINUTES_IN_MS = 1 * 60 * 60 * 1000 + 45 * 60 * 1000;
-
 export const abortReasons = {
   CANDIDATE: 'candidate',
   TECHNICAL: 'technical',
@@ -16,6 +14,7 @@ export default class V3CertificationCourseDetailsForAdministration extends Model
   @attr('boolean') isRejectedForFraud;
   @attr('date') createdAt;
   @attr('date') lastAnswerAt;
+  @attr('number') maximumDurationInMs;
   @attr('string') assessmentResultStatus;
   @attr('string') assessmentState;
   @attr('string') abortReason;
@@ -74,8 +73,7 @@ export default class V3CertificationCourseDetailsForAdministration extends Model
   }
 
   get hasExceededTimeLimit() {
-    const defaultDurationInMs = ONE_HOUR_45_MINUTES_IN_MS;
-    return this.duration > defaultDurationInMs;
+    return this.duration > this.maximumDurationInMs;
   }
 
   get hasNotBeenCompletedByCandidate() {
