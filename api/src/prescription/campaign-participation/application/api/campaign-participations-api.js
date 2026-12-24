@@ -73,3 +73,36 @@ export const getCampaignParticipationResult = async ({ campaignParticipationId, 
   const result = await usecases.getResultLevelsPerTubesAndCompetences({ campaignParticipationId, locale });
   return new CampaignParticipationResult(result);
 };
+
+/**
+ * Returns the pix score and reached levels by Pix competence of the participation of a user
+ * to a profiles collection campaign.
+ *
+ * @function
+ * @name getProfilesCollectionParticipationResult
+ *
+ * @param {Object} params
+ * @param {number} params.userId id of the participant
+ * @param {number} params.campaignId
+ * @param {string} [params.locale='fr-FR']
+ * @returns {Promise<CampaignParticipationResult>}
+ * @throws {NoCampaignParticipationForUserAndCampaign} when the user has no participation to the campaign
+ */
+export const getProfilesCollectionParticipationResult = async ({ userId, campaignId, locale = 'fr-FR' }) => {
+  const profile = await usecases.getSharedCampaignParticipationProfile({ userId, campaignId, locale });
+
+  return new CampaignParticipationResult({
+    id: profile.id,
+    masteryRate: null,
+    pixScore: profile.pixScore,
+    maxReachableLevel: profile.maxReachableLevel,
+    levelsPerCompetence: profile.scorecards.map((scorecard) => ({
+      id: scorecard.competenceId,
+      index: scorecard.index,
+      name: scorecard.name,
+      description: scorecard.description,
+      maxLevel: profile.maxReachableLevel,
+      meanLevel: scorecard.level,
+    })),
+  });
+};
