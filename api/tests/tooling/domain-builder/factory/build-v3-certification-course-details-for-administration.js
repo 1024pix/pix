@@ -15,6 +15,8 @@ export const buildV3CertificationCourseDetailsForAdministration = ({
   certificationFramework,
   versionId,
   lastAnswerAt,
+  assessmentDuration,
+  extraTimePercentage,
 }) => {
   return new V3CertificationCourseDetailsForAdministration({
     certificationCourseId,
@@ -31,5 +33,7 @@ export const buildV3CertificationCourseDetailsForAdministration = ({
     certificationFramework,
     versionId,
     lastAnswerAt,
+    assessmentDuration,
+    extraTimePercentage,
   });
 };

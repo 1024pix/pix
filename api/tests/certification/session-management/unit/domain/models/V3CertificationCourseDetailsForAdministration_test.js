@@ -74,6 +74,17 @@ describe('Unit | Domain | Models | V3CertificationCourseDetailsForAdministration
     });
   });
 
+  describe('#get maximumDurationInMs', function () {
+    it('returns the assessment duration increased by the extra time of the candidate', function () {
+      const certificationCourseDetails = domainBuilder.buildV3CertificationCourseDetailsForAdministration({
+        assessmentDuration: 90,
+        extraTimePercentage: 0.5,
+      });
+
+      expect(certificationCourseDetails.maximumDurationInMs).to.equal(135 * 60 * 1000);
+    });
+  });
+
   describe('#get reachedResultKey', function () {
     context('CORE', function () {
       [

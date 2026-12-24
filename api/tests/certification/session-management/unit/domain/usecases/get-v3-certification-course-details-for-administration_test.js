@@ -6,7 +6,7 @@ import { AnswerStatus } from '../../../../../../src/shared/domain/models/AnswerS
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Unit | UseCase | get-certification-course-details-for-administration', function () {
-  it('should return the details with the associated competence name and number of challenges', async function () {
+  it('should return the details with the associated competence name, number of challenges and assessment duration', async function () {
     // given
     const certificationCourseId = '1234';
     const challengeId = 'challenge1';
@@ -54,6 +54,7 @@ describe('Unit | UseCase | get-certification-course-details-for-administration',
     });
 
     const version = {
+      assessmentDuration: 90,
       challengesConfiguration: {
         maximumAssessmentLength: numberOfChallenges,
       },
@@ -79,6 +80,7 @@ describe('Unit | UseCase | get-certification-course-details-for-administration',
     expect(details).to.deep.equal({
       ...expectedDetails,
       numberOfChallenges,
+      assessmentDuration: 90,
       certificationChallengesForAdministration: [
         {
           ...challengeForAdministration,

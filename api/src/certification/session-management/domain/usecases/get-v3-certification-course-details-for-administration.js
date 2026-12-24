@@ -14,6 +14,7 @@ export async function getV3CertificationCourseDetailsForAdministration({
   const version = await versionApi.getById({ id: courseDetails.versionId });
 
   courseDetails.numberOfChallenges = version.challengesConfiguration.maximumAssessmentLength;
+  courseDetails.assessmentDuration = version.assessmentDuration;
 
   courseDetails.setCompetencesDetails(competences);
 

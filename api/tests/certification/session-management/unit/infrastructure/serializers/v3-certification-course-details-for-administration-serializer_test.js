@@ -68,6 +68,7 @@ describe('Unit | Serializer | JSONAPI | v3-certification-details-for-administrat
             'number-of-challenges': 20,
             'certification-framework': certificationFramework,
             'last-answer-at': lastAnswerAt,
+            'maximum-duration-in-ms': 135 * 60 * 1000,
           },
         },
         included: [
@@ -103,6 +104,8 @@ describe('Unit | Serializer | JSONAPI | v3-certification-details-for-administrat
         certificationChallengesForAdministration: [certificationChallenge],
         certificationFramework,
         lastAnswerAt,
+        assessmentDuration: 90,
+        extraTimePercentage: 0.5,
       });
 
       // when
