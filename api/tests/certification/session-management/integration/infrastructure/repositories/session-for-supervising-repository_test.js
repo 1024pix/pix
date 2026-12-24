@@ -113,6 +113,39 @@ describe('Integration | Repository | SessionForSupervising', function () {
         expect(sessionForSupervising).to.deepEqualInstance(expectedSessionForSupervising);
       });
 
+      it('includes the extra time in the theorical end date time', async function () {
+        // given
+        const sessionId = databaseBuilder.factory.buildSession().id;
+        const userId = databaseBuilder.factory.buildUser().id;
+        const candidateId = databaseBuilder.factory.buildCertificationCandidate({
+          sessionId,
+          userId,
+          extraTimePercentage: 0.5,
+          subscription: Frameworks.CORE,
+        }).id;
+        const versionId = domainBuilder.certification.configuration
+          .versionBuilder()
+          .withParameters({ assessmentDuration: 90, tubeIds: ['tubeA'] })
+          .insertToDB({ databaseBuilder }).id;
+        const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({
+          sessionId,
+          userId,
+          candidateId,
+          versionId,
+          createdAt: new Date('2022-10-01T13:30:00Z'),
+        }).id;
+        databaseBuilder.factory.buildAssessment({ certificationCourseId, state: Assessment.states.STARTED });
+        await databaseBuilder.commit();
+
+        // when
+        const sessionForSupervising = await sessionForSupervisingRepository.get({ id: sessionId, dependencies });
+
+        // then
+        expect(sessionForSupervising.candidates[0].theoricalEndDateTime).to.deep.equal(
+          new Date('2022-10-01T15:45:00Z'),
+        );
+      });
+
       context('when session has CLEA candidates', function () {
         it('returns the read model and computes badge acquisitions', async function () {
           const expectedSessionForSupervising = domainBuilder.certification.sessionManagement
@@ -132,7 +165,7 @@ describe('Integration | Repository | SessionForSupervising', function () {
               firstName: 'fifou',
               lastName: 'zouzou',
               birthdate: '1994-03-18',
-              extraTimePercentage: null,
+              extraTimePercentage: 1,
               authorizedToStartAt: null,
               assessmentStatus: Assessment.states.COMPLETED,
               startDateTime: new Date('2022-10-01T11:10:00Z'),
