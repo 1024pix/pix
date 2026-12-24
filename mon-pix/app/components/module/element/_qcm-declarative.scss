@@ -4,10 +4,9 @@
 .element-qcm-declarative {
   --modulix-glossary-term-border-color: var(--pix-neutral-0);
 
-  width: 100%;
   padding: var(--pix-spacing-6x);
   padding-bottom: var(--pix-spacing-10x);
-  background-color: rgb(var(--pix-primary-100-inline), 0.6);
+  background-color: transparent;
   border-radius: var(--pix-spacing-4x) var(--pix-spacing-4x) 0 0;
 
   &__instruction {
@@ -57,6 +56,7 @@
   }
 
   &__feedback {
+    padding-inline: 1.4rem;
     @media (not (prefers-reduced-motion: reduce)) {
       animation: 0.75s zoom-in-zoom-out ease;
 
@@ -83,16 +83,22 @@
 }
 
 .element-qcm-declarative-feedback {
+  box-shadow: 0 2px 5px 0
+    rgb(79 99 132 / 0.25), 0 -2px 5px 0
+    rgb(79 99 132 / 0.15) inset, 0 1px 1px 0
+    rgb(255 255 255 / 0.10) inset, 0 3px 4px 0
+    rgb(200 207 217 / 0.10) inset;
+
+
   &__content {
     @extend %pix-body-l;
 
-    --modulix-glossary-term-border-color: var(--pix-neutral-0);
-
+    border-radius: 16px;
+    color: var(--pix-info-900, #12316b);
     padding: var(--pix-spacing-6x);
-    color: var(--pix-neutral-0);
-    background: var(--pix-neutral-800);
-    border-radius: 0 0 var(--pix-spacing-4x) var(--pix-spacing-4x);
+    background: var(--pix-info-50, #eaf1ff);
   }
+
 
   &__report-button {
     display: flex;
