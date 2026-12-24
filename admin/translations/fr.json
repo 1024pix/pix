@@ -890,6 +890,7 @@
           "capped-tubes-criteria": "Critère d’obtention sur une sélection de sujets du schéma de parcours",
           "capped-tubes-selection-option": "sur une sélection de sujets du schéma de parcours",
           "description": "Description des critères d’obtention",
+          "description-sublabel": "Cette modification ne concerne que le descriptif visible sur la page sommaire du parcours, pas les critères d’obtention eux-mêmes.",
           "entire-blueprint-criteria": "Critère d’obtention sur l'ensemble du contenu du schéma de parcours",
           "entire-blueprint-criteria-option": "sur l'ensemble du contenu du schéma de parcours",
           "no-criteria-option": "pas de critère lié aux sujets du schéma de parcours",
@@ -949,6 +950,7 @@
         "not-provided": "Aucun questionnaire paramétré"
       },
       "update": {
+        "existing-campaigns-information": "Le nom externe, la description Pix App et l’illustration ne seront modifiés que pour les nouvelles campagnes créées, pas pour les campagnes existantes. La durée, la description des critères d’obtention et l’url du questionnaire seront aussi modifiées sur les campagnes existantes.",
         "notifications": {
           "error": "Oups. Une erreur est survenue lors de la mise à jour du schéma de parcours.",
           "success": "Mise à jour du schéma de parcours réussie !"

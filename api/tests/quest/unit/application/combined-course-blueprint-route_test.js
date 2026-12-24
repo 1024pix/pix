@@ -191,7 +191,7 @@ describe('Quest | Unit | Routes | combined-course-blueprint-route', function () 
   describe('PATCH /api/admin/combined-course-blueprints/{combinedCourseBlueprintId}', function () {
     it('should call prehandler', async function () {
       // given
-      sinon.stub(securityPreHandlers, 'checkAdminMemberHasRoleSuperAdmin').callsFake((request, h) => h.response(true));
+      sinon.stub(securityPreHandlers, 'hasAtLeastOneAccessOf').returns(() => true);
       sinon.stub(combinedCourseBlueprintController, 'update').callsFake((_, h) => h.response());
 
       const combinedCourseBlueprintId = '456';
@@ -224,7 +224,46 @@ describe('Quest | Unit | Routes | combined-course-blueprint-route', function () 
       );
 
       // then
-      expect(securityPreHandlers.checkAdminMemberHasRoleSuperAdmin).to.have.been.called;
+      expect(securityPreHandlers.hasAtLeastOneAccessOf).to.have.been.calledWithExactly([
+        securityPreHandlers.checkAdminMemberHasRoleSuperAdmin,
+        securityPreHandlers.checkAdminMemberHasRoleMetier,
+      ]);
+    });
+
+    it('should return 400 when survey link is not a valid url', async function () {
+      // given
+      sinon.stub(securityPreHandlers, 'hasAtLeastOneAccessOf').returns(() => true);
+      sinon.stub(combinedCourseBlueprintController, 'update').callsFake((_, h) => h.response());
+
+      const payload = {
+        data: {
+          type: 'combined-course-blueprints',
+          attributes: {
+            name: 'Mon parcours combiné',
+            'internal-name': 'Mon schéma de parcours combiné',
+            description: 'La description combinix',
+            'prescriber-description': 'La description prescripteur',
+            'survey-link': 'www.example.net',
+          },
+        },
+      };
+
+      const httpTestServer = new HttpTestServer();
+      httpTestServer.setupAuthentication();
+      await httpTestServer.register(combinedCourseBlueprintRoute);
+
+      // when
+      const response = await httpTestServer.request(
+        'PATCH',
+        '/api/admin/combined-course-blueprints/456',
+        payload,
+        null,
+        generateAuthenticatedUserRequestHeaders({ userId: 123 }),
+      );
+
+      // then
+      expect(response.statusCode).to.equal(400);
+      expect(combinedCourseBlueprintController.update).to.not.have.been.called;
     });
   });
 

@@ -882,6 +882,7 @@
           "capped-tubes-criteria": "Reward requirements on a selection of capped tubes",
           "capped-tubes-selection-option": "on a selection of capped tubes",
           "description": "Reward requirements",
+          "description-sublabel": "This only changes the description shown on the course summary page, not the requirements themselves.",
           "entire-blueprint-criteria": "Reward requirements on the whole blueprint content",
           "entire-blueprint-criteria-option": "on the whole blueprint content",
           "no-criteria-option": "no criteria on the blueprint content",
@@ -941,6 +942,7 @@
         "not-provided": "No survey link has been defined"
       },
       "update": {
+        "existing-campaigns-information": "The external name, Pix App description and illustration will only change for newly created campaigns, not for existing ones. The duration, reward requirements description and survey link will also change on existing campaigns.",
         "notifications": {
           "error": "Oops. Something went wrong. Please try again.",
           "success": "Combined course blueprint updated successfully!"

@@ -105,6 +105,10 @@ export default class RewardRequirementsSection extends Component {
           @value={{@blueprint.rewardRequirementsDescription}}
           {{on "change" this.setRewardRequirementsDescription}}
           rows="10"
+          @subLabel={{if
+            @updateMode
+            (t "components.combined-course-blueprints.labels.reward-requirements.description-sublabel")
+          }}
         >
           <:label>
             {{t "components.combined-course-blueprints.labels.reward-requirements.description"}}

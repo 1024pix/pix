@@ -62,7 +62,20 @@ module('Integration | Component | CombinedCourseBlueprints::Details', function (
     assert.ok(screen.getByText(t('components.combined-course-blueprints.survey-link.not-provided')));
   });
 
-  test('it should not display edit button when user is not super admin', async function (assert) {
+  test('it should display edit button when user has metier role', async function (assert) {
+    // given
+    const currentUser = this.owner.lookup('service:current-user');
+    currentUser.adminMember = { userId: 456, isMetier: true };
+    const combinedCourseBlueprint = { id: 123, internalName: 'Modèle de parcours apprenant' };
+
+    // when
+    const screen = await render(<template><Details @model={{combinedCourseBlueprint}} /></template>);
+
+    // then
+    assert.dom(screen.getByRole('link', { name: t('common.actions.edit') })).exists();
+  });
+
+  test('it should not display edit button when user is neither super admin nor metier', async function (assert) {
     // given
     const currentUser = this.owner.lookup('service:current-user');
     currentUser.adminMember = { userId: 456, isSuperAdmin: false };

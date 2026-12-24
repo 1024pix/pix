@@ -176,7 +176,11 @@ const register = async function (server) {
       config: {
         pre: [
           {
-            method: securityPreHandlers.checkAdminMemberHasRoleSuperAdmin,
+            method: (request, h) =>
+              securityPreHandlers.hasAtLeastOneAccessOf([
+                securityPreHandlers.checkAdminMemberHasRoleSuperAdmin,
+                securityPreHandlers.checkAdminMemberHasRoleMetier,
+              ])(request, h),
             assign: 'hasAuthorizationToAccessAdminScope',
           },
         ],
@@ -194,7 +198,7 @@ const register = async function (server) {
                 description: Joi.string().required(),
                 'prescriber-description': Joi.string().required(),
                 'duration-span': Joi.string().allow(null),
-                'survey-link': Joi.string().allow(null),
+                'survey-link': Joi.string().uri().allow(null),
                 'reward-requirements-description': Joi.string().allow(null),
               },
             },

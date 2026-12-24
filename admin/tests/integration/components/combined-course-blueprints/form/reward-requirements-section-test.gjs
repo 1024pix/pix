@@ -324,11 +324,14 @@ module('Integration | Component | CombinedCourseBlueprints::Form::Reward Require
       //then
       assert
         .dom(
-          screen.getByRole('textbox', {
-            name: t('components.combined-course-blueprints.labels.reward-requirements.description'),
+          screen.getByLabelText(t('components.combined-course-blueprints.labels.reward-requirements.description'), {
+            exact: false,
           }),
         )
         .hasValue('Atteindre tel niveau sur tel sujet');
+      assert.ok(
+        screen.getByText(t('components.combined-course-blueprints.labels.reward-requirements.description-sublabel')),
+      );
     });
   });
 });

@@ -1,5 +1,5 @@
 import { clickByName, render, within } from '@1024pix/ember-testing-library';
-import { click, fillIn } from '@ember/test-helpers';
+import { clearRender, click, fillIn } from '@ember/test-helpers';
 import CombinedCourseBlueprintForm from 'pix-admin/components/combined-course-blueprints/form/index';
 import { t } from 'pix-admin/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
@@ -810,8 +810,8 @@ module('Integration | Component | CombinedCourseBlueprints::Form::CombinedCourse
       );
 
       await fillIn(
-        screen.getByRole('textbox', {
-          name: t('components.combined-course-blueprints.labels.reward-requirements.description'),
+        screen.getByLabelText(t('components.combined-course-blueprints.labels.reward-requirements.description'), {
+          exact: false,
         }),
         'Updated requirements',
       );
@@ -841,6 +841,60 @@ module('Integration | Component | CombinedCourseBlueprints::Form::CombinedCourse
         }),
       );
       sinon.assert.calledWithExactly(router.transitionTo, 'authenticated.combined-course-blueprints.list');
+    });
+
+    test('it should inform about the impact on existing campaigns', async function (assert) {
+      // given
+      const model = { blueprint: { id: '1', name: 'name', internalName: 'internalName' } };
+
+      // when
+      const screen = await render(
+        <template><CombinedCourseBlueprintForm @updateMode={{true}} @model={{model}} /></template>,
+      );
+
+      // then
+      assert.ok(screen.getByText(t('components.combined-course-blueprints.update.existing-campaigns-information')));
+    });
+  });
+
+  module('when route changes', function (hooks) {
+    let blueprint, router;
+
+    hooks.beforeEach(function () {
+      router = this.owner.lookup('service:router');
+      blueprint = {
+        id: '1',
+        name: 'name',
+        internalName: 'internalName',
+        hasDirtyAttributes: true,
+        isSaving: false,
+        unloadRecord: sinon.stub(),
+      };
+    });
+
+    test('it should unload unsaved blueprint when form is displayed', async function (assert) {
+      // given
+      const model = { blueprint };
+      await render(<template><CombinedCourseBlueprintForm @updateMode={{true}} @model={{model}} /></template>);
+
+      // when
+      router.trigger('routeWillChange');
+
+      // then
+      assert.ok(blueprint.unloadRecord.calledOnce);
+    });
+
+    test('it should no longer listen to route changes once form is destroyed', async function (assert) {
+      // given
+      const model = { blueprint };
+      await render(<template><CombinedCourseBlueprintForm @updateMode={{true}} @model={{model}} /></template>);
+      await clearRender();
+
+      // when
+      router.trigger('routeWillChange');
+
+      // then
+      assert.ok(blueprint.unloadRecord.notCalled);
     });
   });
 

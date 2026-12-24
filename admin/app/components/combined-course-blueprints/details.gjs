@@ -17,8 +17,8 @@ export default class Details extends Component {
   @service intl;
   @service currentUser;
 
-  get isSuperAdmin() {
-    return this.currentUser.adminMember.isSuperAdmin;
+  get canEdit() {
+    return this.currentUser.adminMember.isSuperAdmin || this.currentUser.adminMember.isMetier;
   }
 
   displayRequirementsGroupName = (name, index) => {
@@ -110,7 +110,7 @@ export default class Details extends Component {
               {{/if}}
 
             </DescriptionList>
-            {{#if this.isSuperAdmin}}
+            {{#if this.canEdit}}
               <PixButtonLink
                 @route="authenticated.combined-course-blueprints.edit"
                 @model={{@model.id}}

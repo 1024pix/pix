@@ -26,12 +26,11 @@ module('Acceptance | Combined course blueprint | Update', function (hooks) {
       attestationLabel: 'attestation',
       rewardRequirementsDescription: 'oldRewardRequirements',
     });
-
-    await authenticateAdminMemberWithRole({ isSuperAdmin: true })(server);
   });
 
   test('it should unload record when the user does not submit the data', async function (assert) {
     //given
+    await authenticateAdminMemberWithRole({ isSuperAdmin: true })(server);
     const screen = await visit('/combined-course-blueprints/123/edit');
 
     //when
@@ -45,52 +44,57 @@ module('Acceptance | Combined course blueprint | Update', function (hooks) {
     assert.ok(screen.getByText('internal-name'));
   });
 
-  test('it should redirect to list after updating successfully', async function (assert) {
-    // when
-    const screen = await visit('/combined-course-blueprints/123/edit');
+  ['isSuperAdmin', 'isMetier'].forEach((role) => {
+    test(`it should redirect to list after updating successfully when user role is ${role}`, async function (assert) {
+      // given
+      await authenticateAdminMemberWithRole({ [role]: true })(server);
 
-    await fillIn(
-      screen.getByLabelText(t('components.combined-course-blueprints.labels.name'), { exact: false }),
-      'name',
-    );
-    await fillIn(
-      screen.getByLabelText(t('components.combined-course-blueprints.labels.internal-name'), { exact: false }),
-      'newInternalName',
-    );
+      // when
+      const screen = await visit('/combined-course-blueprints/123/edit');
 
-    await fillIn(
-      screen.getByLabelText(t('components.combined-course-blueprints.labels.illustration')),
-      'illustrations/hello.svg',
-    );
+      await fillIn(
+        screen.getByLabelText(t('components.combined-course-blueprints.labels.name'), { exact: false }),
+        'name',
+      );
+      await fillIn(
+        screen.getByLabelText(t('components.combined-course-blueprints.labels.internal-name'), { exact: false }),
+        'newInternalName',
+      );
 
-    await fillIn(
-      screen.getByLabelText(t('components.combined-course-blueprints.labels.description-sublabel'), { exact: false }),
-      'description prescrit',
-    );
+      await fillIn(
+        screen.getByLabelText(t('components.combined-course-blueprints.labels.illustration')),
+        'illustrations/hello.svg',
+      );
 
-    await fillIn(
-      screen.getByLabelText(t('components.combined-course-blueprints.labels.prescriber-description-sublabel'), {
-        exact: false,
-      }),
-      'description prescripteur',
-    );
+      await fillIn(
+        screen.getByLabelText(t('components.combined-course-blueprints.labels.description-sublabel'), { exact: false }),
+        'description prescrit',
+      );
 
-    await fillIn(
-      screen.getByLabelText(t('components.combined-course-blueprints.labels.survey-link'), { exact: false }),
-      'https://link.example.net',
-    );
+      await fillIn(
+        screen.getByLabelText(t('components.combined-course-blueprints.labels.prescriber-description-sublabel'), {
+          exact: false,
+        }),
+        'description prescripteur',
+      );
 
-    await fillIn(
-      screen.getByRole('textbox', {
-        name: t('components.combined-course-blueprints.labels.reward-requirements.description'),
-      }),
-      'New reward requirements',
-    );
+      await fillIn(
+        screen.getByLabelText(t('components.combined-course-blueprints.labels.survey-link'), { exact: false }),
+        'https://link.example.net',
+      );
 
-    await click(screen.getByRole('button', { name: t('components.combined-course-blueprints.update.updateButton') }));
+      await fillIn(
+        screen.getByLabelText(t('components.combined-course-blueprints.labels.reward-requirements.description'), {
+          exact: false,
+        }),
+        'New reward requirements',
+      );
 
-    // then
-    assert.strictEqual(currentURL(), '/combined-course-blueprints/list');
-    assert.ok(screen.getByText('newInternalName'));
+      await click(screen.getByRole('button', { name: t('components.combined-course-blueprints.update.updateButton') }));
+
+      // then
+      assert.strictEqual(currentURL(), '/combined-course-blueprints/list');
+      assert.ok(screen.getByText('newInternalName'));
+    });
   });
 });

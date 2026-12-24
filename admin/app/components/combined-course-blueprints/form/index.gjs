@@ -1,4 +1,4 @@
-import { PixButton } from '@1024pix/nebulix-ember';
+import { PixButton, PixNotificationAlert } from '@1024pix/nebulix-ember';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
@@ -24,11 +24,19 @@ export default class CombinedCourseBlueprintForm extends Component {
   constructor() {
     super(...arguments);
     this.blueprint = this.args.model.blueprint ?? this.store.createRecord('combined-course-blueprint');
-    this.router.on('routeWillChange', () => {
-      if (this.blueprint.hasDirtyAttributes && !this.blueprint.isSaving) {
-        this.blueprint.unloadRecord();
-      }
-    });
+    this.router.on('routeWillChange', this.unloadUnsavedBlueprint);
+  }
+
+  willDestroy() {
+    super.willDestroy(...arguments);
+    this.router.off('routeWillChange', this.unloadUnsavedBlueprint);
+  }
+
+  @action
+  unloadUnsavedBlueprint() {
+    if (this.blueprint.hasDirtyAttributes && !this.blueprint.isSaving) {
+      this.blueprint.unloadRecord();
+    }
   }
 
   @action
@@ -60,16 +68,17 @@ export default class CombinedCourseBlueprintForm extends Component {
       });
       this.router.transitionTo('authenticated.combined-course-blueprints.list');
     } catch (responseError) {
-      if (!responseError.errors) {
+      const displayableErrors = (responseError.errors ?? []).filter((error) =>
+        ['400', '404', '412', '422'].includes(error.status),
+      );
+      if (!displayableErrors.length) {
         return this.pixToast.sendErrorNotification({
           message: this.args.updateMode
             ? this.intl.t('components.combined-course-blueprints.update.notifications.error')
             : this.intl.t('components.combined-course-blueprints.create.notifications.error'),
         });
       }
-      return responseError.errors
-        .filter((error) => ['400', '404', '412', '422'].includes(error.status))
-        .forEach((error) => this.pixToast.sendErrorNotification({ message: error.detail }));
+      displayableErrors.forEach((error) => this.pixToast.sendErrorNotification({ message: error.detail }));
     }
   }
 
@@ -138,6 +147,12 @@ export default class CombinedCourseBlueprintForm extends Component {
           (t "components.combined-course-blueprints.update.title")
           (t "components.combined-course-blueprints.create.title")
         }}</h1>
+
+      {{#if @updateMode}}
+        <PixNotificationAlert @type="info" @withIcon={{true}}>
+          {{t "components.combined-course-blueprints.update.existing-campaigns-information"}}
+        </PixNotificationAlert>
+      {{/if}}
 
       <GeneralInfoSection @blueprint={{this.blueprint}} />
 
