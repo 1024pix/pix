@@ -20,7 +20,8 @@ export default class PixMetricsService extends Service {
     const currentUrl = this.router.currentURL;
     if (!currentUrl) return null;
 
-    const [base, queryParams] = currentUrl.split('?');
+    const [urlWithoutFragment] = currentUrl.split('#');
+    const [base, queryParams] = urlWithoutFragment.split('?');
     if (!base) return null;
 
     const redactedUrl = base
