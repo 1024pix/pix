@@ -83,6 +83,27 @@ module('Unit | Service | PixMetrics', function (hooks) {
       });
       assert.ok(true);
     });
+
+    test('it should not forward the url fragment', function (assert) {
+      // given
+      const currentRoute = {
+        name: 'some-route',
+        params: {},
+        parent: { name: 'application', params: {}, parent: null },
+      };
+      sinon.stub(routerService, 'currentRoute').value(currentRoute);
+      sinon.stub(routerService, 'currentURL').value('/some-page?lang=fr#some-fragment');
+
+      // when
+      pixMetricsService.trackPage({ params: 1 });
+
+      // then
+      sinon.assert.calledOnceWithExactly(metricsService.trackPage, {
+        plausibleAttributes: { u: `${new URL(window.location).origin}/some-page?lang=fr` },
+        params: 1,
+      });
+      assert.ok(true);
+    });
   });
   module('trackEvent', function () {
     test('it should not called mertricsService if disabled props to true', function (assert) {
@@ -177,6 +198,28 @@ module('Unit | Service | PixMetrics', function (hooks) {
         plausibleAttributes: {
           u: `${new URL(window.location).origin}/assessments/_ID_/checkpoint?finalCheckpoint=true`,
         },
+        params: 1,
+      });
+      assert.ok(true);
+    });
+
+    test('it should not forward the url fragment', function (assert) {
+      // given
+      const currentRoute = {
+        name: 'some-route',
+        params: {},
+        parent: { name: 'application', params: {}, parent: null },
+      };
+      sinon.stub(routerService, 'currentRoute').value(currentRoute);
+      sinon.stub(routerService, 'currentURL').value('/some-page?lang=fr#some-fragment');
+
+      // when
+      pixMetricsService.trackEvent('mon-event', { params: 1 });
+
+      // then
+      sinon.assert.calledOnceWithExactly(metricsService.trackEvent, {
+        eventName: 'mon-event',
+        plausibleAttributes: { u: `${new URL(window.location).origin}/some-page?lang=fr` },
         params: 1,
       });
       assert.ok(true);

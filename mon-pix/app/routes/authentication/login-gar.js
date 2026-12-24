@@ -5,6 +5,10 @@ import Location from 'mon-pix/utils/location';
 export default class LoginGarRoute extends Route {
   @service session;
 
+  buildRouteInfoMetadata() {
+    return { doNotTrackPage: true };
+  }
+
   async beforeModel() {
     const { hash } = new URL(Location.getHref());
     const token = decodeURIComponent(hash.slice(1));
