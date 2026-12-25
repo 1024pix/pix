@@ -11,6 +11,6 @@ export default class ModulePreviewExistingRoute extends Route {
   }
 
   redirect(model) {
-    this.router.transitionTo('module-preview-existing', model.shortId, model.slug);
+    this.router.transitionTo('module-preview.existing', model.shortId, model.slug);
   }
 }
