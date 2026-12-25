@@ -26,6 +26,46 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       expect(error.message).to.equal('Certification course of id 2 does not exist.');
     });
 
+    context('when the candidate has accommodations', function () {
+      it('should return the accommodations of the candidate linked to the certification', async function () {
+        // given
+        const userId = databaseBuilder.factory.buildUser().id;
+        const sessionId = databaseBuilder.factory.buildSession().id;
+        const otherSessionId = databaseBuilder.factory.buildSession().id;
+        databaseBuilder.factory.buildCertificationCandidate({
+          userId,
+          sessionId: otherSessionId,
+          accessibilityAdjustmentNeeded: false,
+          extraTimePercentage: 0.5,
+        });
+        const candidateId = databaseBuilder.factory.buildCertificationCandidate({
+          userId,
+          sessionId,
+          accessibilityAdjustmentNeeded: true,
+          extraTimePercentage: 0.33,
+        }).id;
+        databaseBuilder.factory.buildCertificationCandidate({
+          sessionId,
+          accessibilityAdjustmentNeeded: false,
+          extraTimePercentage: 0.1,
+        });
+        const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({
+          userId,
+          sessionId,
+          candidateId,
+        }).id;
+        databaseBuilder.factory.buildAssessment({ certificationCourseId });
+        await databaseBuilder.commit();
+
+        // when
+        const juryCertification = await juryCertificationRepository.get({ certificationCourseId });
+
+        // then
+        expect(juryCertification.accessibilityAdjustmentNeeded).to.equal(true);
+        expect(juryCertification.extraTimePercentage).to.equal(0.33);
+      });
+    });
+
     context('when certification version is 1 or 2', function () {
       context('When there is no external jury', function () {
         it('should return the JuryCertification for given certificationCourseId', async function () {

@@ -3,15 +3,24 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
+import { t } from 'ember-intl';
 import formatDate from 'ember-intl/helpers/format-date';
+import formatNumber from 'ember-intl/helpers/format-number';
 import { DescriptionList } from 'pix-admin/components/ui/description-list';
 
 import CandidateEditModal from '../../candidate-edit-modal';
 
 export default class CertificationInformationCandidate extends Component {
+  @service intl;
   @service pixToast;
 
   @tracked isCandidateEditModalOpen = false;
+
+  get accessibilityAdjustmentLabel() {
+    const { accessibilityAdjustmentNeeded } = this.args.certification;
+    if (typeof accessibilityAdjustmentNeeded !== 'boolean') return '-';
+    return this.intl.t(accessibilityAdjustmentNeeded ? 'common.words.yes' : 'common.words.no');
+  }
 
   @action
   toggleCandidateEditModal() {
@@ -73,6 +82,20 @@ export default class CertificationInformationCandidate extends Component {
 
         <DescriptionList.Item @label="Pays de naissance">
           {{@certification.birthCountry}}
+        </DescriptionList.Item>
+
+        <DescriptionList.Item
+          @label={{t "pages.certifications.certification.informations.candidate.accessibility-adjustment"}}
+        >
+          {{this.accessibilityAdjustmentLabel}}
+        </DescriptionList.Item>
+
+        <DescriptionList.Item @label={{t "pages.certifications.certification.informations.candidate.extra-time"}}>
+          {{if
+            @certification.extraTimePercentage
+            (formatNumber @certification.extraTimePercentage style="percent")
+            "-"
+          }}
         </DescriptionList.Item>
 
       </DescriptionList>
