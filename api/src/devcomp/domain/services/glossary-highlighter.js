@@ -61,6 +61,10 @@ function _processFeedbacks(element, glossaryEntries) {
     elementCopy.feedback = _highlightFeedback(elementCopy.feedback, glossaryEntries);
   }
 
+  if (elementCopy.neutralFeedback) {
+    elementCopy.neutralFeedback = _highlightFeedback(elementCopy.neutralFeedback, glossaryEntries);
+  }
+
   if (elementCopy.feedbacks) {
     elementCopy.feedbacks.valid = _highlightFeedback(elementCopy.feedbacks.valid, glossaryEntries);
     elementCopy.feedbacks.invalid = _highlightFeedback(elementCopy.feedbacks.invalid, glossaryEntries);
