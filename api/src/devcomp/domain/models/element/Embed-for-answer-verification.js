@@ -3,13 +3,11 @@ import Joi from 'joi';
 import { EntityValidationError } from '../../../../shared/domain/errors.js';
 import { EmbedCorrectionResponse } from '../EmbedCorrectionResponse.js';
 import { ValidatorEmbed } from '../validator/ValidatorEmbed.js';
-import { Embed } from './Embed.js';
 
-class EmbedForAnswerVerification extends Embed {
+class EmbedForAnswerVerification {
   userResponse;
-  constructor({ id, instruction, solution, validator, title, url, height }) {
-    super({ id, instruction, isCompletionRequired: true, solution, title, url, height });
-
+  constructor({ id, solution, validator }) {
+    this.id = id;
     this.solution = { value: solution };
 
     if (validator) {

@@ -85,6 +85,37 @@ describe('Integration | DevComp | Repositories | ModuleRepository', function () 
       // then
       expect(module).to.be.instanceOf(Module).and.deep.contain(expectedFoundModule);
     });
+
+    it('should return the module content as stored, without transforming it', async function () {
+      // given
+      const existingModuleId = '0e3b5d6a-2c1f-4e8b-9a7d-6f5c4b3a2e1d';
+      const sections = [
+        {
+          id: '1c2d3e4f-5a6b-4c7d-8e9f-0a1b2c3d4e5f',
+          type: 'blank',
+          grains: [
+            {
+              id: '2d3e4f5a-6b7c-4d8e-9f0a-1b2c3d4e5f6a',
+              type: 'lesson',
+              title: 'Grain',
+              components: [
+                { type: 'element', element: { id: 'a1', type: 'qcu', solution: '1', proposals: [] } },
+                { type: 'element', element: { id: 'a2', type: 'element-not-yet-known-by-the-api' } },
+                { type: 'component-not-yet-known-by-the-api' },
+              ],
+            },
+          ],
+        },
+      ];
+      databaseBuilder.factory.learningContent.buildModule({ id: existingModuleId, sections });
+      await databaseBuilder.commit();
+
+      // when
+      const module = await moduleRepository.getById({ id: existingModuleId });
+
+      // then
+      expect(module.sections).to.deep.equal(sections);
+    });
   });
 
   describe('getByShortId', function () {
