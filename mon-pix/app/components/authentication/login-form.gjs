@@ -67,7 +67,7 @@ export default class LoginForm extends Component {
 
   @action
   updatePassword(event) {
-    this.password = event.target.value?.trim();
+    this.password = event.target.value;
     this.validation.password.validate(this.password);
   }
 
