@@ -12,7 +12,6 @@ import ChallengeActions from 'mon-pix/components/challenge/challenge-actions';
 import ChallengeWrapper from 'mon-pix/components/challenge/challenge-wrapper';
 import CertificationFeedbackPanel from 'mon-pix/components/challenge/feedback/certification-feedback-panel';
 import FeedbackPanel from 'mon-pix/components/challenge/feedback/feedback-panel';
-import FocusedOutNotification from 'mon-pix/components/challenge/focusedOutNotification';
 import ChallengeItem from 'mon-pix/components/challenge/item';
 import ModeBanner from 'mon-pix/components/challenge/mode-banner';
 import ChallengeEmbedSimulator from 'mon-pix/components/challenge-embed-simulator';
@@ -247,12 +246,6 @@ export default class ChallengeContent extends Component {
         </PixBlock>
 
         {{#if @assessment}}
-          <FocusedOutNotification
-            @hasFocusedOutOfWindow={{@hasFocusedOutOfWindow}}
-            @isCertification={{@assessment.isCertification}}
-            @certificationVersion={{@assessment.certificationCourse.version}}
-            @isAdjustedCourseForAccessibility={{@assessment.certificationCourse.isAdjustedForAccessibility}}
-          />
           <div>
             <ChallengeActions
               @challenge={{@challenge}}
