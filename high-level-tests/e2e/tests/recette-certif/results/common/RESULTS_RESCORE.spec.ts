@@ -1,6 +1,10 @@
 import { expect, test } from '../../../../fixtures/certification/index.ts';
 import { changeCandidateAnswers } from '../../../../helpers/certification/db.ts';
-import { checkSessionInformationAndExpectSuccess, getTestRef } from '../../../../helpers/certification/utils.ts';
+import {
+  checkCertificationIsWaitingForResults,
+  checkSessionInformationAndExpectSuccess,
+  getTestRef,
+} from '../../../../helpers/certification/utils.ts';
 import { HomePage as AdminHomePage } from '../../../../pages/pix-admin/index.ts';
 import { SessionManagementPage } from '../../../../pages/pix-certif/index.ts';
 
@@ -50,6 +54,10 @@ test(
         }),
       ).toBeVisible();
       await waitForScoringJobToBeCompleted(certificationNumber);
+    });
+
+    await test.step('User sees their certification waiting for results', async () => {
+      await checkCertificationIsWaitingForResults(pixAppCertifiablePage, certificationNumber);
     });
 
     await test.step('Finalization and scoring', async () => {

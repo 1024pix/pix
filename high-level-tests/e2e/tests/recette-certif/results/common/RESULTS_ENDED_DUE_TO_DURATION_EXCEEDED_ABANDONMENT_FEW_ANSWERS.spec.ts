@@ -1,6 +1,10 @@
 import { expect, test } from '../../../../fixtures/certification/index.ts';
 import { expireCertification } from '../../../../helpers/certification/db.ts';
-import { checkSessionInformationAndExpectSuccess, getTestRef } from '../../../../helpers/certification/utils.ts';
+import {
+  checkCertificationIsWaitingForResults,
+  checkSessionInformationAndExpectSuccess,
+  getTestRef,
+} from '../../../../helpers/certification/utils.ts';
 import { getYesterdayAsDDMMYYYY } from '../../../../helpers/utils.ts';
 import { HomePage as AdminHomePage } from '../../../../pages/pix-admin/index.ts';
 import { ChallengePage, HomePage } from '../../../../pages/pix-app/index.ts';
@@ -58,6 +62,10 @@ test(
           'La durée maximale pour répondre à votre test de certification a été dépassée. Vous ne pouvez plus continuer de répondre aux questions.',
         ),
       ).toBeVisible();
+    });
+
+    await test.step('User sees their certification waiting for results', async () => {
+      await checkCertificationIsWaitingForResults(pixAppCertifiablePage, certificationNumber);
     });
 
     await test.step('Finalization by marking a technical issue and scoring', async () => {

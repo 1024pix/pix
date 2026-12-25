@@ -1,7 +1,19 @@
-import { expect } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import path from 'path';
 
 import { CertificationSessionPage } from '../../pages/pix-admin/index.ts';
+import { HomePage } from '../../pages/pix-app/index.ts';
+
+export async function checkCertificationIsWaitingForResults(pixAppPage: Page, certificationNumber: string) {
+  await pixAppPage.goto(process.env.PIX_APP_URL as string);
+  const certificateListPage = await new HomePage(pixAppPage).goToMyCertificates();
+  const { mainStatus, extraStatus, comment } = await certificateListPage.getCertificateData(certificationNumber);
+  expect(mainStatus).toBe('En attente du résultat');
+  expect(extraStatus).toBe(null);
+  expect(comment).toBe(
+    'Commentaire : Vos résultats seront disponibles au plus tôt 2 jours après votre test de certification, une fois la session finalisée par votre centre.',
+  );
+}
 
 export async function checkSessionInformationAndExpectSuccess(
   certificationSessionPage: CertificationSessionPage,
