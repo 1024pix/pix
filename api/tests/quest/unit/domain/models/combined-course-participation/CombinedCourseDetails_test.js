@@ -1,7 +1,6 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { config } from '../../../../../../config/config.js';
 import {
   CampaignParticipationStatuses,
   CombinedCourseParticipationStatuses,
@@ -268,7 +267,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
             type: COMBINED_COURSE_ITEM_TYPES.CAMPAIGN,
             masteryRate: null,
             validatedStagesCount: null,
-            redirection: undefined,
             totalStagesCount: null,
             participationStatus: CampaignParticipationStatuses.SHARED,
             isCompleted: true,
@@ -329,7 +327,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
           ],
         });
 
-        await combinedCourseDetails.setEncryptedUrl();
         combinedCourseDetails.setDataAndGenerateItems({ dataForQuest });
 
         // then
@@ -340,7 +337,7 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
             title: 'titleabcdefgh1',
             image: 'emileabcdefgh1',
             type: COMBINED_COURSE_ITEM_TYPES.MODULE,
-            redirection: 'encryptedUrl',
+            redirection: '/parcours/code/checkpoint',
             isCompleted: false,
             isLocked: false,
             duration: 10,
@@ -375,7 +372,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
           campaignParticipations: [{ campaignId: 777, status: CampaignParticipationStatuses.SHARED }],
         });
 
-        await combinedCourseDetails.setEncryptedUrl();
         combinedCourseDetails.setRecommandableModuleIds(recommendableModuleIds);
         combinedCourseDetails.setDataAndGenerateItems({ dataForQuest });
 
@@ -420,7 +416,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
           campaignParticipations: [{ campaignId: 777, status: CampaignParticipationStatuses.SHARED }],
         });
 
-        await combinedCourseDetails.setEncryptedUrl();
         combinedCourseDetails.setRecommandableModuleIds(recommendableModuleIds);
         combinedCourseDetails.setDataAndGenerateItems({ recommendedModuleIdsForUser, dataForQuest });
 
@@ -445,7 +440,7 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
             title: 'titleebcde1',
             image: 'emileebcde1',
             type: COMBINED_COURSE_ITEM_TYPES.MODULE,
-            redirection: 'encryptedUrl',
+            redirection: '/parcours/code/checkpoint',
             duration: 10,
             isCompleted: false,
             isLocked: false,
@@ -472,7 +467,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
           passages: [{ referenceId: 'abcde', isCompleted: true }],
         });
 
-        await combinedCourseDetails.setEncryptedUrl();
         combinedCourseDetails.setDataAndGenerateItems({ dataForQuest });
 
         const [moduleItem] = combinedCourseDetails.items;
@@ -517,7 +511,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
             { moduleId: 'abcdef1', targetProfileIds: [888] },
             { moduleId: 'abcdef2', targetProfileIds: [888] },
           ]);
-          await combinedCourseDetails.setEncryptedUrl();
           combinedCourseDetails.setDataAndGenerateItems({ dataForQuest });
 
           // then
@@ -578,7 +571,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
             { moduleId: 'abcdef1', targetProfileIds: [101, 888] },
             { moduleId: 'abcdef2', targetProfileIds: [101] },
           ]);
-          await combinedCourseDetails.setEncryptedUrl();
           combinedCourseDetails.setDataAndGenerateItems({ dataForQuest });
 
           // then
@@ -642,7 +634,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
             { moduleId: 'abcdef1', targetProfileIds: [888] },
             { moduleId: 'abcdef2', targetProfileIds: [888] },
           ]);
-          await combinedCourseDetails.setEncryptedUrl();
           combinedCourseDetails.setDataAndGenerateItems();
 
           // then
@@ -700,7 +691,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
           });
 
           combinedCourseDetails.setRecommandableModuleIds([{ moduleId: 'abcdef2', targetProfileIds: [888] }]);
-          await combinedCourseDetails.setEncryptedUrl();
           combinedCourseDetails.setDataAndGenerateItems({ dataForQuest });
 
           // then
@@ -725,7 +715,7 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
               image: 'emileabcdef1',
               duration: 10,
               type: COMBINED_COURSE_ITEM_TYPES.MODULE,
-              redirection: 'encryptedUrl',
+              redirection: '/parcours/code/checkpoint',
               isCompleted: false,
               isLocked: true,
               shortId: 'short-abcdef1',
@@ -766,7 +756,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
         ],
       });
 
-      await combinedCourseDetails.setEncryptedUrl();
       combinedCourseDetails.setDataAndGenerateItems({ dataForQuest });
 
       // then
@@ -802,7 +791,7 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
           title: 'titleabc2de',
           image: 'emileabc2de',
           type: COMBINED_COURSE_ITEM_TYPES.MODULE,
-          redirection: 'encryptedUrl',
+          redirection: '/parcours/code/checkpoint',
           isCompleted: false,
           isLocked: true,
           shortId: 'short-abc2de',
@@ -829,7 +818,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
         rewardType: REWARD_TYPES.ATTESTATION,
       });
 
-      await combinedCourseDetails.setEncryptedUrl();
       const dataForQuest = domainBuilder.buildCombinedCourseDataForQuest({ passages: [], campaignParticipations: [] });
       const profileReward = domainBuilder.buildProfileReward();
       combinedCourseDetails.setDataAndGenerateItems({ dataForQuest, reward: profileReward });
@@ -917,7 +905,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
         ],
       });
 
-      await combinedCourseDetails.setEncryptedUrl();
       combinedCourseDetails.setRecommandableModuleIds([
         { moduleId: 'abcde3', targetProfileIds: [888, 999] },
         { moduleId: 'abcde4', targetProfileIds: [888, 999] },
@@ -955,7 +942,7 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
           image: 'emileabcde3',
           duration: 10,
           type: COMBINED_COURSE_ITEM_TYPES.MODULE,
-          redirection: 'encryptedUrl',
+          redirection: '/parcours/code/checkpoint',
           isCompleted: true,
           isLocked: false,
           shortId: 'short-abcde3',
@@ -970,7 +957,7 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
           image: 'emileabcde4',
           duration: 10,
           type: COMBINED_COURSE_ITEM_TYPES.MODULE,
-          redirection: 'encryptedUrl',
+          redirection: '/parcours/code/checkpoint',
           isCompleted: true,
           isLocked: false,
           shortId: 'short-abcde4',
@@ -996,7 +983,7 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
           image: 'emileabcde1',
           duration: 10,
           type: COMBINED_COURSE_ITEM_TYPES.MODULE,
-          redirection: 'encryptedUrl',
+          redirection: '/parcours/code/checkpoint',
           isCompleted: false,
           isLocked: false,
           shortId: 'short-abcde1',
@@ -1011,7 +998,7 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
           image: 'emileabcde2',
           duration: 10,
           type: COMBINED_COURSE_ITEM_TYPES.MODULE,
-          redirection: 'encryptedUrl',
+          redirection: '/parcours/code/checkpoint',
           isCompleted: false,
           isLocked: true,
           shortId: 'short-abcde2',
@@ -1036,8 +1023,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
           cryptoService,
         });
 
-        await combinedCourseDetails.setEncryptedUrl();
-
         combinedCourseDetails.setDataAndGenerateItems();
 
         // then
@@ -1054,8 +1039,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
           cryptoService,
           baseSurveyUrl: 'https://link.to/survey',
         });
-
-        await combinedCourseDetails.setEncryptedUrl();
 
         combinedCourseDetails.setDataAndGenerateItems();
 
@@ -1080,8 +1063,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
           cryptoService,
         });
 
-        await combinedCourseDetails.setEncryptedUrl();
-
         combinedCourseDetails.setDataAndGenerateItems({ participation: combinedCourseParticipation });
 
         // then
@@ -1101,8 +1082,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
           combinedCourseItems: [{ campaignId: 3, targetProfileId: 999 }, { moduleId: 'abcde1' }],
           cryptoService,
         });
-
-        await combinedCourseDetails.setEncryptedUrl();
 
         combinedCourseDetails.setDataAndGenerateItems({ participation: combinedCourseParticipation });
 
@@ -1126,8 +1105,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
           baseSurveyUrl: 'https://link.to/survey',
         });
 
-        await combinedCourseDetails.setEncryptedUrl();
-
         combinedCourseDetails.setDataAndGenerateItems({ participation: combinedCourseParticipation });
 
         // then
@@ -1149,8 +1126,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
           cryptoService,
           baseSurveyUrl: null,
         });
-
-        await combinedCourseDetails.setEncryptedUrl();
 
         combinedCourseDetails.setDataAndGenerateItems({ participation: combinedCourseParticipation });
 
@@ -1188,8 +1163,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
       });
 
       combinedCourseDetails.setDataAndGenerateItems({ dataForQuest });
-
-      await combinedCourseDetails.setEncryptedUrl();
 
       const passages = [
         new OrganizationLearnerParticipation({
@@ -1250,7 +1223,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
         { moduleId: 'abcdef2', targetProfileIds: [888] },
         { moduleId: 'abcdef1', targetProfileIds: [888] },
       ]);
-      await combinedCourseDetails.setEncryptedUrl();
       combinedCourseDetails.setDataAndGenerateItems({
         recommendedModuleIdsForUser: [{ moduleId: 'abcdef2' }],
         dataForQuest,
@@ -1288,7 +1260,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
         { moduleId: 'abcdef2', targetProfileIds: [888] },
         { moduleId: 'abcdef1', targetProfileIds: [888] },
       ]);
-      await combinedCourseDetails.setEncryptedUrl();
       combinedCourseDetails.setDataAndGenerateItems({
         recommendedModuleIdsForUser: [{ moduleId: 'abcdef1' }, { moduleId: 'abcdef2' }],
         dataForQuest,
@@ -1326,26 +1297,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseDetails', function () {
       });
 
       expect(combinedCourseDetails.hasReward).to.be.false;
-    });
-  });
-
-  describe('#setEncryptedUrl', function () {
-    it('should correctly encrypt the combined course tunnel url', async function () {
-      // given
-      const combinedCourseDetails = domainBuilder.buildCombinedCourseDetails({
-        code,
-        combinedCourseItems: [],
-        cryptoService,
-      });
-
-      // when
-      await combinedCourseDetails.setEncryptedUrl();
-
-      // then
-      expect(cryptoService.encrypt).to.have.been.calledOnceWithExactly(
-        '/parcours/code/checkpoint',
-        config.module.secret,
-      );
     });
   });
 });

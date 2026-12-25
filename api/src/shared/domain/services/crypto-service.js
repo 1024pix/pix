@@ -93,6 +93,10 @@ const decrypt = async function (phcText, key = authenticationKey) {
   return decrypted.toString();
 };
 
+const isCrypted = function (phcText) {
+  return phcRegexp.test(phcText);
+};
+
 /**
  * Generates Key pair as a JsonWebKey (JWK).
  *
@@ -136,4 +140,5 @@ export const cryptoService = {
   hashPasswordSync,
   phcRegexp,
   generateJSONWebKeyPair,
+  isCrypted,
 };

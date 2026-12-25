@@ -10,7 +10,7 @@ export default class ModuleRoute extends Route {
     const modules = this.store.peekAll('module');
     const currentModule = modules.find((module) => module.shortId === params.shortId);
     if (!currentModule) {
-      return this.store.queryRecord('module', { shortId: params.shortId, encryptedRedirectionUrl: params.redirection });
+      return this.store.queryRecord('module', { shortId: params.shortId, redirectionUrl: params.redirection });
     }
     return currentModule;
   }
