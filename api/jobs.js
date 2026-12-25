@@ -1,3 +1,4 @@
+import { certificationCpfJobControllers } from './src/certification/cpf/jobs.js';
 import { certificationEvaluationJobControllers } from './src/certification/evaluation/jobs.js';
 import { certificationResultsJobControllers } from './src/certification/results/jobs.js';
 import { certificationSessionManagementJobControllers } from './src/certification/session-management/jobs.js';
@@ -20,6 +21,7 @@ import { teamJobControllers } from './src/team/jobs.js';
  * The documentation of the jobs (`JOBS.md`) is generated from this map by `npm run doc:jobs`.
  */
 export const jobControllersByContext = {
+  'certification/cpf': certificationCpfJobControllers,
   'certification/evaluation': certificationEvaluationJobControllers,
   'certification/session-management': certificationSessionManagementJobControllers,
   'certification/results': certificationResultsJobControllers,
