@@ -1,5 +1,6 @@
 import { createPublicKey } from 'node:crypto';
 
+import { stringifySetCookie } from 'cookie';
 import jsonwebtoken from 'jsonwebtoken';
 import { randomNonce, randomState } from 'openid-client';
 
@@ -77,6 +78,7 @@ async function init(request, h, dependencies = { ltiPlatformRegistrationReposito
     await registration.fetchPlatformOpenIdConfig({ httpAgent: dependencies.httpAgent });
 
     const state = randomState();
+    const stateWithClientId = `${clientId}.${state}`;
 
     const nonce = randomNonce();
     const hashedNonce = new Uint8Array(await crypto.subtle.digest('SHA-512', new TextEncoder().encode(nonce))).toHex();
@@ -90,10 +92,25 @@ async function init(request, h, dependencies = { ltiPlatformRegistrationReposito
           ltiMessageHint,
           authorizationEndpoint: registration.authorizationEndpoint,
           nonce: hashedNonce,
-          state,
+          state: stateWithClientId,
         }),
       )
       .header('Content-Type', 'text/html; charset=utf-8')
+      .header(
+        'Set-Cookie',
+        buildLtiInitCookie({
+          name: `ltiState${clientId}`,
+          value: state,
+        }),
+      )
+      .header(
+        'Set-Cookie',
+        buildLtiInitCookie({
+          name: 'ltiNonce',
+          value: nonce,
+        }),
+        { append: true },
+      )
       .header('Content-Security-Policy', await dependencies.ltiService.getFrameAncestorsDirective());
   } catch (err) {
     return h
@@ -279,4 +296,17 @@ async function preLaunch(request, dependencies = { ltiPlatformRegistrationReposi
   const verifiedToken = jsonwebtoken.verify(encodedToken, createPublicKey({ key, format: 'jwk' }));
 
   return { verifiedToken, registration };
+}
+
+function buildLtiInitCookie({ name, value }) {
+  return stringifySetCookie({
+    name,
+    value,
+    secure: true,
+    httpOnly: true,
+    sameSite: 'none',
+    partitioned: true,
+    maxAge: 60,
+    domain: urlService.getPixWebsiteEnvironmentDomain('fr-FR'),
+  });
 }
