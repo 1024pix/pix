@@ -1,5 +1,11 @@
 # Pix Changelog
 
+# [5.575.0](https://github.com/1024pix/pix/compare/v5.574.1...v5.575.0) (2026-12-25)
+
+### :rocket: Amélioration
+
+- [#19541](https://github.com/1024pix/pix/pull/19541) Exclure les campagnes de collecte de profils et archivées des relances de participation (PIX-25688)
+
 ## [5.574.1](https://github.com/1024pix/pix/compare/v5.574.0...v5.574.1) (2026-12-24)
 
 ### :building_construction: Tech
