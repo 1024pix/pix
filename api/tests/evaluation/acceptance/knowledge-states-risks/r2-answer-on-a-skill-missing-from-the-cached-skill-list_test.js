@@ -15,15 +15,15 @@
  * The `it.skip` test describes the expected behaviour: it fails as long as
  * the risk exists.
  */
-import { expect } from "chai";
+import { expect } from 'chai';
 
-import { Assessment } from "../../../../src/shared/domain/models/Assessment.js";
-import { KnowledgeElement } from "../../../../src/shared/domain/models/KnowledgeElement.js";
-import { learningContentCache } from "../../../../src/shared/infrastructure/caches/learning-content-redis-cache.js";
-import * as skillRepository from "../../../../src/shared/infrastructure/repositories/skill-repository.js";
-import { databaseBuilder, knex } from "../../../tooling/databases.js";
-import { getServer } from "../../../tooling/server/shared-server.js";
-import { generateAuthenticatedUserRequestHeaders } from "../../../tooling/test-utils/http-server.js";
+import { Assessment } from '../../../../src/shared/domain/models/Assessment.js';
+import { KnowledgeElement } from '../../../../src/shared/domain/models/KnowledgeElement.js';
+import { learningContentCache } from '../../../../src/shared/infrastructure/caches/learning-content-redis-cache.js';
+import * as skillRepository from '../../../../src/shared/infrastructure/repositories/skill-repository.js';
+import { databaseBuilder, knex } from '../../../tooling/databases.js';
+import { getServer } from '../../../tooling/server/shared-server.js';
+import { generateAuthenticatedUserRequestHeaders } from '../../../tooling/test-utils/http-server.js';
 
 const {
   buildAssessment,
@@ -36,15 +36,15 @@ const {
   learningContent,
 } = databaseBuilder.factory;
 
-const COMPETENCE_ID = "recCompetence";
-const TUBE_ID = "tube_web";
-const NEW_SKILL_ID = "skill_web_3";
-const NEW_CHALLENGE_ID = "challenge_web_3";
+const COMPETENCE_ID = 'recCompetence';
+const TUBE_ID = 'tube_web';
+const NEW_SKILL_ID = 'skill_web_3';
+const NEW_CHALLENGE_ID = 'challenge_web_3';
 
 const skillOfLevel = (level) => ({
   id: `skill_web_${level}`,
   name: `@web${level}`,
-  status: "actif",
+  status: 'actif',
   competenceId: COMPETENCE_ID,
   tubeId: TUBE_ID,
   level,
@@ -56,21 +56,21 @@ const buildContentBeforeRelease = () =>
   learningContent.build({
     areas: [
       {
-        id: "recArea",
-        title_i18n: { fr: "Domaine" },
-        color: "jaffa",
-        code: "1",
+        id: 'recArea',
+        title_i18n: { fr: 'Domaine' },
+        color: 'jaffa',
+        code: '1',
         competenceIds: [COMPETENCE_ID],
       },
     ],
     competences: [
       {
         id: COMPETENCE_ID,
-        areaId: "recArea",
-        origin: "Pix",
-        index: "1.1",
-        name_i18n: { fr: "Nom de la compétence" },
-        description_i18n: { fr: "Une description" },
+        areaId: 'recArea',
+        origin: 'Pix',
+        index: '1.1',
+        name_i18n: { fr: 'Nom de la compétence' },
+        description_i18n: { fr: 'Une description' },
       },
     ],
     skills: [1, 2, 4].map(skillOfLevel),
@@ -85,11 +85,11 @@ const releaseNewSkill = async () => {
         id: NEW_CHALLENGE_ID,
         competenceId: COMPETENCE_ID,
         skillId: NEW_SKILL_ID,
-        status: "validé",
-        solution: "correct",
-        proposals: "${a}",
-        locales: ["fr-fr"],
-        type: "QROC",
+        status: 'validé',
+        solution: 'correct',
+        proposals: '${a}',
+        locales: ['fr-fr'],
+        type: 'QROC',
       },
     ],
   });
@@ -106,12 +106,12 @@ const buildAssessedUser = () => {
   buildKnowledgeElement({
     userId,
     assessmentId: earlierAssessmentId,
-    skillId: "skill_web_1",
+    skillId: 'skill_web_1',
     competenceId: COMPETENCE_ID,
     status: KnowledgeElement.StatusType.VALIDATED,
     source: KnowledgeElement.SourceType.DIRECT,
     earnedPix: 2,
-    createdAt: new Date("2020-01-01"),
+    createdAt: new Date('2020-01-01'),
   });
   const assessmentId = buildAssessment({
     userId,
@@ -147,28 +147,25 @@ const buildMigratedUser = () => {
 };
 
 const knowledgeStatesOf = (userId) =>
-  knex("knowledge_states")
-    .select("tubeId", "floor", "ceiling")
-    .where({ userId })
-    .orderBy("tubeId");
+  knex('knowledge_states').select('tubeId', 'floor', 'ceiling').where({ userId }).orderBy('tubeId');
 
-describe("Acceptance | Knowledge states risks | R2 - answer on a skill missing from the cached skill list", function () {
+describe('Acceptance | Knowledge states risks | R2 - answer on a skill missing from the cached skill list', function () {
   let server;
   let migratedUser;
   let otherUser;
 
   const answerNewChallenge = ({ userId, assessmentId }) =>
     server.inject({
-      method: "POST",
-      url: "/api/answers",
+      method: 'POST',
+      url: '/api/answers',
       headers: generateAuthenticatedUserRequestHeaders({ userId }),
       payload: {
         data: {
-          type: "answers",
-          attributes: { value: "correct" },
+          type: 'answers',
+          attributes: { value: 'correct' },
           relationships: {
-            assessment: { data: { type: "assessments", id: assessmentId } },
-            challenge: { data: { type: "challenges", id: NEW_CHALLENGE_ID } },
+            assessment: { data: { type: 'assessments', id: assessmentId } },
+            challenge: { data: { type: 'challenges', id: NEW_CHALLENGE_ID } },
           },
         },
       },
@@ -186,7 +183,7 @@ describe("Acceptance | Knowledge states risks | R2 - answer on a skill missing f
     await releaseNewSkill();
   });
 
-  it("serves the new skill everywhere but in the cached skill list", async function () {
+  it('serves the new skill everywhere but in the cached skill list', async function () {
     // when
     const releasedSkill = await skillRepository.get(NEW_SKILL_ID);
     const listedSkillIds = (await skillRepository.list()).map(({ id }) => id);
@@ -196,7 +193,7 @@ describe("Acceptance | Knowledge states risks | R2 - answer on a skill missing f
     expect(listedSkillIds).not.to.include(NEW_SKILL_ID);
   });
 
-  it("rejects the answer of a migrated user on the new skill, again and again, while another user answers it", async function () {
+  it('rejects the answer of a migrated user on the new skill, again and again, while another user answers it', async function () {
     // when
     const firstResponse = await answerNewChallenge(migratedUser);
     const secondResponse = await answerNewChallenge(migratedUser);
@@ -205,20 +202,14 @@ describe("Acceptance | Knowledge states risks | R2 - answer on a skill missing f
     // then
     expect(firstResponse.statusCode).to.equal(500);
     expect(secondResponse.statusCode).to.equal(500);
-    expect(
-      await knex("answers").where({ assessmentId: migratedUser.assessmentId }),
-    ).to.be.empty;
-    expect(await knowledgeStatesOf(migratedUser.userId)).to.deep.equal([
-      { tubeId: TUBE_ID, floor: 1, ceiling: null },
-    ]);
+    expect(await knex('answers').where({ assessmentId: migratedUser.assessmentId })).to.be.empty;
+    expect(await knowledgeStatesOf(migratedUser.userId)).to.deep.equal([{ tubeId: TUBE_ID, floor: 1, ceiling: null }]);
 
     expect(otherUserResponse.statusCode).to.equal(201);
-    expect(
-      await knex("answers").where({ assessmentId: otherUser.assessmentId }),
-    ).to.have.lengthOf(1);
+    expect(await knex('answers').where({ assessmentId: otherUser.assessmentId })).to.have.lengthOf(1);
   });
 
-  it("saves the answer of a migrated user once the process renews its skill list", async function () {
+  it('saves the answer of a migrated user once the process renews its skill list', async function () {
     // given
     skillRepository.clearCache();
 
@@ -227,21 +218,17 @@ describe("Acceptance | Knowledge states risks | R2 - answer on a skill missing f
 
     // then
     expect(response.statusCode).to.equal(201);
-    expect(await knowledgeStatesOf(migratedUser.userId)).to.deep.equal([
-      { tubeId: TUBE_ID, floor: 3, ceiling: null },
-    ]);
+    expect(await knowledgeStatesOf(migratedUser.userId)).to.deep.equal([{ tubeId: TUBE_ID, floor: 3, ceiling: null }]);
   });
 
   // Expected behaviour: fails as long as the risk exists, hence skipped.
   // eslint-disable-next-line mocha/no-pending-tests
-  it.skip("[expected] saves the answer of a migrated user on the new skill", async function () {
+  it.skip('[expected] saves the answer of a migrated user on the new skill', async function () {
     // when
     const response = await answerNewChallenge(migratedUser);
 
     // then
     expect(response.statusCode).to.equal(201);
-    expect(await knowledgeStatesOf(migratedUser.userId)).to.deep.equal([
-      { tubeId: TUBE_ID, floor: 3, ceiling: null },
-    ]);
+    expect(await knowledgeStatesOf(migratedUser.userId)).to.deep.equal([{ tubeId: TUBE_ID, floor: 3, ceiling: null }]);
   });
 });
