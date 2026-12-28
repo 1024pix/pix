@@ -1,0 +1,5 @@
+{
+  "name": "certification/cpf",
+  "dependsOn": ["certification/shared", "shared"],
+  "circular": "forbidden"
+}

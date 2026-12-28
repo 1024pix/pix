@@ -119,6 +119,9 @@ export const schema = Joi.object({
   BREVO_PASSWORD_RESET_TEMPLATE_ID: Joi.number().optional(),
   BREVO_SELF_ACCOUNT_DELETION_TEMPLATE_ID: Joi.number().optional(),
   CONTAINER_VERSION: Joi.string().optional(),
+  CPF_ID_CLIENT: Joi.string().optional(),
+  CPF_ID_CONTRAT: Joi.string().optional(),
+  CPF_RS_CODES: Joi.string().optional(),
   SCHEDULE_EXPORT_MIGRATED_USER_KE_JOB_CRON: Joi.string().optional(),
   SCHEDULE_PURGE_MIGRATED_USER_KE_JOB_CRON: Joi.string().optional(),
   DATABASE_CONNECTION_POOL_MAX_SIZE: Joi.number().integer().min(0).optional(),
@@ -309,6 +312,11 @@ export const config = {
   caching: {
     redisCacheKeyLockTTL: parseInt(process.env.REDIS_CACHE_KEY_LOCK_TTL, 10) || 60000,
     redisCacheLockedWaitBeforeRetry: parseInt(process.env.REDIS_CACHE_LOCKED_WAIT_BEFORE_RETRY, 10) || 1000,
+  },
+  cpf: {
+    idClient: process.env.CPF_ID_CLIENT,
+    idContrat: process.env.CPF_ID_CONTRAT,
+    rsCodes: parseJSONEnv('CPF_RS_CODES') ?? [],
   },
   dataProtectionPolicy: {
     updateDate: process.env.DATA_PROTECTION_POLICY_UPDATE_DATE || null,

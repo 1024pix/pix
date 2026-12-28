@@ -159,4 +159,11 @@ export default {
     defaultValue: 100,
     tags: ['team-prescription', 'backend', 'pix-api'],
   },
+  sendCertificatesToCpf: {
+    type: 'boolean',
+    description: 'Send the certificates of a published session to the CPF information system',
+    defaultValue: false,
+    devDefaultValues: { test: true, development: true },
+    tags: ['team-certification', 'backend', 'pix-api'],
+  },
 };
