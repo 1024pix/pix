@@ -29,7 +29,7 @@ export default class CoreCertificate extends Component {
   }
 
   <template>
-    <section class="v3-shareable-certificate">
+    <section class="v3-certificate">
       <CertificateHero
         @certificate={{@certificate}}
         @subTitle={{this.subTitle}}
@@ -47,7 +47,7 @@ export default class CoreCertificate extends Component {
       {{#if this.isUserCertificate}}
         <CandidateGlobalLevel @certificate={{@certificate}} />
       {{else}}
-        <PixBlock class="v3-shareable-certificate__global-level">
+        <PixBlock class="v3-core-certificate__global-level">
           <h2 class="pix-title-xs">
             {{t "pages.certificate.global.progress-bar-explanation.shareable-progress-bar-title"}}
           </h2>
@@ -65,21 +65,21 @@ export default class CoreCertificate extends Component {
         </ResultsInfos>
       {{/if}}
 
-      <section class="v3-candidate-certificate__complementary">
+      <section class="v3-core-certificate__complementary">
         {{#if @certificate.resultCompetenceTree}}
           <CompetencesDetails @certificate={{@certificate}} @isShareableContext={{not this.isUserCertificate}} />
         {{/if}}
 
         {{#if @certificate.acquiredComplementaryCertification}}
           <section>
-            <h2 class="v3-candidate-certificate-complementary__title">
+            <h2 class="v3-core-certificate-complementary__title">
               {{t "pages.certificate.complementary.title"}}
             </h2>
-            <p class="v3-candidate-certificate-complementary__description">
+            <p class="v3-core-certificate-complementary__description">
               {{t "pages.certificate.complementary.clea"}}
             </p>
-            <PixBlock class="v3-candidate-certificate-complementary__information">
-              <div class="v3-complementary-certification-details-image">
+            <PixBlock class="v3-core-certificate-complementary__information">
+              <div class="v3-core-certificate-complementary__image">
                 <img
                   src={{@certificate.acquiredComplementaryCertification}}
                   alt="{{t 'pages.certificate.complementary.alternative'}}"

@@ -2,7 +2,17 @@
 @use 'pix-design-tokens/typography';
 @use 'pix-design-tokens/breakpoints';
 
-.v3-candidate-certificate {
+.v3-core-certificate {
+  &__global-level {
+    h2 {
+      margin-bottom: var(--pix-spacing-1x);
+    }
+
+    .result-level-gauge {
+      margin-top: var(--pix-spacing-4x);
+    }
+  }
+
   &__complementary {
     @extend %pix-body-l;
 
@@ -20,7 +30,7 @@
   }
 }
 
-.v3-candidate-certificate-complementary {
+.v3-core-certificate-complementary {
   &__title {
     @extend %pix-title-xs;
   }
@@ -35,17 +45,17 @@
   &__information {
     margin-top: var(--pix-spacing-4x);
   }
-}
 
-.v3-complementary-certification-details-image {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
+  &__image {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
 
-  img {
-    width: 130px;
-    height: 130px;
+    img {
+      width: 130px;
+      height: 130px;
+    }
   }
 }
