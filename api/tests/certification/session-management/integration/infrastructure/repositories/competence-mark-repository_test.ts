@@ -17,8 +17,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
     it('should return an empty array when there are no competence-marks for a certificationCourseId', async function () {
       // given
       const certificationCourseId = factory.buildCertificationCourse().id;
-      const assessmentId = factory.buildAssessment({ certificationCourseId }).id;
-      factory.buildAssessmentResult.last({ certificationCourseId, assessmentId });
+      factory.buildAssessmentResult.last({ certificationCourseId });
       factory.buildCompetenceMark();
       await databaseBuilder.commit();
 
@@ -32,8 +31,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
     it('should return all competence-marks for a certificationCourseId', async function () {
       // given
       const certificationCourseId = factory.buildCertificationCourse().id;
-      const assessmentId = factory.buildAssessment({ certificationCourseId }).id;
-      const assessmentResultId = factory.buildAssessmentResult.last({ certificationCourseId, assessmentId }).id;
+      const assessmentResultId = factory.buildAssessmentResult.last({ certificationCourseId }).id;
       const anotherAssessmentResultId = factory.buildAssessmentResult().id;
       [
         {
@@ -100,28 +98,9 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       // given
       const certificationCourseId = factory.buildCertificationCourse({}).id;
       const assessmentId = factory.buildAssessment({ certificationCourseId }).id;
-      const olderAssessmentResultId = factory.buildAssessmentResult({
-        assessmentId,
-        createdAt: new Date('2020-01-01'),
-      }).id;
-      const latestAssessmentResult = factory.buildAssessmentResult.last({
-        certificationCourseId,
-        assessmentId,
-        createdAt: new Date('2021-01-01'),
-      }).id;
-      [
-        {
-          id: 1,
-          score: 13,
-          level: 2,
-          area_code: '4',
-          competence_code: '4.2',
-          competenceId: 'recXYZ',
-          assessmentResultId: olderAssessmentResultId,
-        },
-      ].forEach((mark) => {
-        factory.buildCompetenceMark(mark);
-      });
+      const olderAssessmentResultId = factory.buildAssessmentResult({ assessmentId }).id;
+      const latestAssessmentResult = factory.buildAssessmentResult.last({ certificationCourseId, assessmentId }).id;
+      factory.buildCompetenceMark({ assessmentResultId: olderAssessmentResultId });
       const expectedCompetenceMarks = [
         {
           id: 4,

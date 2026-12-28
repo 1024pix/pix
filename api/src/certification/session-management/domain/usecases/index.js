@@ -103,7 +103,6 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {import('../../infrastructure/repositories/session-for-invigilator-kit-repository.js').SessionForInvigilatorKitRepository} SessionForInvigilatorKitRepository
  * @typedef {import('../../../../shared/infrastructure/repositories/assessment-repository.js').AssessmentRepository} AssessmentRepository
  * @typedef {import('../../../../shared/infrastructure/repositories/assessment-result-repository.js').AssessmentResultRepository} AssessmentResultRepository
- * @typedef {import('../../infrastructure/repositories/competence-mark-repository.ts').CompetenceMarkRepository} CompetenceMarkRepository
  * @typedef {import('../../../../shared/infrastructure/repositories/challenge-repository.js').ChallengeRepository} ChallengeRepository
  * @typedef {import('../../infrastructure/repositories/certification-repository.js').CertificationRepository} CertificationRepository
  * @typedef {import('../../../../shared/infrastructure/repositories/answer-repository.js').AnswerRepository} AnswerRepository
@@ -111,7 +110,6 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {import('../../infrastructure/repositories/session-jury-comment-repository.js').SessionJuryCommentRepository} SessionJuryCommentRepository
  * @typedef {import('../../infrastructure/repositories/session-management-repository.js').SessionManagementRepository} SessionManagementRepository
  * @typedef {import('../../../shared/infrastructure/repositories/certification-report-repository.js').CertificationReportRepository} CertificationReportRepository
- * @typedef {import('../../infrastructure/repositories/competence-mark-repository.ts').CompetenceMarkRepository} CompetenceMarkRepository
  * @typedef {import('../../../shared/infrastructure/repositories/complementary-certification-course-result-repository.js').ComplementaryCertificationCourseResultRepository} ComplementaryCertificationCourseResultRepository
  * @typedef {import('../../../shared/infrastructure/repositories/certification-assessment-repository.js').CertificationAssessmentRepository} CertificationAssessmentRepository
  * @typedef {import('../../../enrolment/infrastructure/repositories/certification-cpf-city-repository.js').CertificationCpfCityRepository} CertificationCpfCityRepository
