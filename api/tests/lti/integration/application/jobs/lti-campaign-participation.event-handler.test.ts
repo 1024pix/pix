@@ -102,7 +102,6 @@ describe('Integration | LTI | Application | Jobs | LtiCampaignParticipationEvent
       .query({
         type_id: searchParams.get('type_id'),
         resource_link_id: resourceLinkId,
-        tag: `pix-campaign-${campaignId}`,
         limit: '1000',
       })
       .reply(status, existingLineItems);
@@ -131,14 +130,12 @@ describe('Integration | LTI | Application | Jobs | LtiCampaignParticipationEvent
       label: 'ABCD12345 : 1.1 Mener une recherche',
       resourceId: `pix:campaign:${campaignId}:competence:recCompetence1`,
       scoreMaximum: 3,
-      tag: `pix-campaign-${campaignId}`,
       resourceLinkId,
     });
     const masteryRateLineItemCreation = mockLineItemCreation({
       label: 'ABCD12345 : Taux de réussite',
       resourceId: `pix:campaign:${campaignId}:mastery-rate`,
       scoreMaximum: 100,
-      tag: `pix-campaign-${campaignId}`,
       resourceLinkId,
     });
 
