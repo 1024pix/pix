@@ -7,6 +7,7 @@ import CleaCertification from '../certificate-information/clea-certification';
 import CompetencesDetails from '../certificate-information/competences-details';
 import PixScoreHexagon from '../certificate-information/pix-score-hexagon';
 import CertificateHero from '../shareable-certificate/certificate-hero';
+import ResultsInfos from '../shareable-certificate/results-infos';
 
 <template>
   <section class="v3-candidate-certificate">
@@ -29,6 +30,13 @@ import CertificateHero from '../shareable-certificate/certificate-hero';
     </CertificateHero>
 
     <CandidateGlobalLevel @certificate={{@certificate}} />
+
+    {{#if @certificate.globalLevelLabel}}
+      <ResultsInfos @summary={{@certificate.globalSummaryLabel}}>
+        <:tag><PixTag>{{@certificate.globalLevelLabel}}</PixTag></:tag>
+        <:description><p>{{@certificate.globalDescriptionLabel}}</p></:description>
+      </ResultsInfos>
+    {{/if}}
 
     <section class="v3-candidate-certificate__complementary">
       {{#if @certificate.resultCompetenceTree}}

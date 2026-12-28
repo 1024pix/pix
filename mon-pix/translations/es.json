@@ -914,8 +914,7 @@
           "advanced": "Avanzado",
           "beginner": "Principiante",
           "expert": "Experto",
-          "independent": "Independiente",
-          "level": "Tu nivel"
+          "independent": "Independiente"
         },
         "progress-bar-explanation": {
           "default": "Barra de progreso que indica el nivel que has alcanzado ({level}, es decir, el nivel {globalLevelLabel}) de un máximo de 7 niveles (nivel Experto 1)",

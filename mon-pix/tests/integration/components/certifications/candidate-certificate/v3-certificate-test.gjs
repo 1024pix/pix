@@ -34,6 +34,9 @@ module('Integration | Component | Certifications | Candidate certificate | v3-ce
         )
         .exists();
       assert
+        .dom(screen.queryByRole('heading', { level: 3, name: t('pages.certificate.results.title') }))
+        .doesNotExist();
+      assert
         .dom(screen.queryByRole('heading', { name: t('pages.certificate.details.competences.title') }))
         .doesNotExist();
       assert
@@ -58,6 +61,8 @@ module('Integration | Component | Certifications | Candidate certificate | v3-ce
         resultCompetenceTree: store.createRecord('result-competence-tree'),
         maxReachableLevelOnCertificationDate: new Date('2018-02-15T15:15:52Z'),
         globalLevelLabel: 'Expert 1',
+        globalSummaryLabel: 'Expert de tous les domaines, Pix vous dit bravo !',
+        globalDescriptionLabel: 'Vous êtes capable de tout.',
       });
 
       // when
@@ -72,6 +77,16 @@ module('Integration | Component | Certifications | Candidate certificate | v3-ce
           }),
         )
         .exists();
+      assert
+        .dom(
+          screen.getByRole('heading', {
+            level: 3,
+            name: `${t('pages.certificate.results.title')} ${certification.globalLevelLabel}`,
+          }),
+        )
+        .exists();
+      assert.dom(screen.getByText(certification.globalSummaryLabel)).exists();
+      assert.dom(screen.getByText(certification.globalDescriptionLabel)).exists();
       const globalLevelLabels = screen.getAllByText(certification.globalLevelLabel);
       assert.strictEqual(globalLevelLabels.length, 2);
     });
