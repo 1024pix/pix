@@ -2,7 +2,7 @@ import { expect } from 'chai';
 
 import type { CpfSending } from '../../../../../../src/certification/cpf/domain/models/CpfSending.ts';
 import * as cpfSendingRepository from '../../../../../../src/certification/cpf/infrastructure/repositories/cpf-sending-repository.ts';
-import { knex } from '../../../../../tooling/databases.js';
+import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 const cpfBuilders = (
@@ -57,6 +57,22 @@ describe('Certification | CPF | Integration | Infrastructure | Repositories | Cp
 
       // then
       expect(await findSendings()).to.deep.equal([]);
+    });
+  });
+
+  describe('#findSentIds', function () {
+    it('returns only the given certifications that were sent', async function () {
+      // given
+      const sentId = databaseBuilder.factory.buildCpfSending({ status: 'sent' }).certificationResultId;
+      const excludedId = databaseBuilder.factory.buildCpfSending({ status: 'excluded' }).certificationResultId;
+      databaseBuilder.factory.buildCpfSending({ status: 'sent' });
+      await databaseBuilder.commit();
+
+      // when
+      const ids = await cpfSendingRepository.findSentIds([sentId, excludedId, CERTIFICATION_RESULT_ID]);
+
+      // then
+      expect(ids).to.deep.equal([sentId]);
     });
   });
 });

@@ -4,7 +4,7 @@ import type { CpfBatch } from '../../../../../../../src/certification/cpf/domain
 import type { Result } from '../../../../../../../src/certification/cpf/domain/models/Result.ts';
 import { serializeCreationFlux } from '../../../../../../../src/certification/cpf/infrastructure/serializers/xml/creation-flux-serializer.ts';
 import { domainBuilder } from '../../../../../../tooling/domain-builder/domain-builder.js';
-import { findCreationFluxViolations } from '../../../../tooling/creation-flux-validator.ts';
+import { findCreationFluxViolations } from '../../../../tooling/flux-validator.ts';
 
 const certificationDomainBuilder = domainBuilder.certification as {
   cpf: {
