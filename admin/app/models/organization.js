@@ -44,18 +44,19 @@ export default class Organization extends Model {
   @belongsTo('network', { async: true, inverse: null }) network;
 
   static get featureList() {
+    // changing order here changes order in features layout
     return {
-      MULTIPLE_SENDING_ASSESSMENT: 'MULTIPLE_SENDING_ASSESSMENT',
-      PLACES_MANAGEMENT: 'PLACES_MANAGEMENT',
-      COMPUTE_ORGANIZATION_LEARNER_CERTIFICABILITY: 'COMPUTE_ORGANIZATION_LEARNER_CERTIFICABILITY',
-      LEARNER_IMPORT: 'LEARNER_IMPORT',
-      IS_MANAGING_STUDENTS: 'IS_MANAGING_STUDENTS',
-      SHOW_NPS: 'SHOW_NPS',
-      CAMPAIGN_WITHOUT_USER_PROFILE: 'CAMPAIGN_WITHOUT_USER_PROFILE',
-      SHOW_SKILLS: 'SHOW_SKILLS',
-      ATTESTATIONS_MANAGEMENT: 'ATTESTATIONS_MANAGEMENT',
-      COVER_RATE: 'COVER_RATE',
-      CREDITS_MANAGEMENT: 'CREDITS_MANAGEMENT',
+      CREDITS_MANAGEMENT: { category: 'invoicing' },
+      PLACES_MANAGEMENT: { category: 'invoicing' },
+      IS_MANAGING_STUDENTS: { category: 'learnerManagement' },
+      LEARNER_IMPORT: { category: 'learnerManagement' },
+      COMPUTE_ORGANIZATION_LEARNER_CERTIFICABILITY: { category: 'learnerManagement' },
+      MULTIPLE_SENDING_ASSESSMENT: { category: 'campaignManagement' },
+      SHOW_NPS: { category: 'campaignManagement' },
+      CAMPAIGN_WITHOUT_USER_PROFILE: { category: 'campaignManagement' },
+      SHOW_SKILLS: { category: 'campaignManagement' },
+      ATTESTATIONS_MANAGEMENT: { category: 'campaignManagement' },
+      COVER_RATE: { category: 'campaignManagement' },
     };
   }
 
@@ -100,11 +101,11 @@ export default class Organization extends Model {
   }
 
   get isPlacesManagementEnabled() {
-    return this.features[Organization.featureList.PLACES_MANAGEMENT].active;
+    return this.features.PLACES_MANAGEMENT.active;
   }
 
   get isCreditsManagementEnabled() {
-    return Boolean(this.features[Organization.featureList.CREDITS_MANAGEMENT]?.active);
+    return Boolean(this.features.CREDITS_MANAGEMENT?.active);
   }
 
   get dataProtectionOfficerFullName() {
