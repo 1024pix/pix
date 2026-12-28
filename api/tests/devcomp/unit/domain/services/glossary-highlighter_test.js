@@ -323,6 +323,9 @@ describe('Unit | Devcomp | Domain | Services | glossary-highlighter', function (
                     },
                   },
                 ],
+                neutralFeedback: {
+                  diagnosis: '<p>Le chien et le chat sont aussi des animaux</p>',
+                },
               },
             };
 
@@ -367,6 +370,9 @@ describe('Unit | Devcomp | Domain | Services | glossary-highlighter', function (
 
             expect(qcuDiscoveryElement.proposals[1].feedback.diagnosis).to.equal(
               `<p>Eh non ! Pas de <highlighted-button word="chat" definition="${chatDefinition}">chat</highlighted-button> mais un lapin</p>`,
+            );
+            expect(qcuDiscoveryElement.neutralFeedback.diagnosis).to.equal(
+              `<p>Le <highlighted-button word="chien" definition="${chienDefinition}">chien</highlighted-button> et le <highlighted-button word="chat" definition="${chatDefinition}">chat</highlighted-button> sont aussi des animaux</p>`,
             );
 
             expect(qcmDeclarativeElement.proposals[0].content).to.deep.equal(

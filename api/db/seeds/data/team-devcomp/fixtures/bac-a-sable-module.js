@@ -567,7 +567,10 @@ export const bacASableModule = {
                 ],
                 instruction: '<p>Quel est le dessert classique idéal lors d’un goûter&nbsp;?</p>',
                 hasShortProposals: false,
-                neutralFeedback: { diagnosis: "C'est pas grave, mon lapin" },
+                neutralFeedback: {
+                  diagnosis:
+                    "<p>C'est pas grave mon lapin, chez Pix on rapporte pleins de bonnes choses pour le goûter !</p>",
+                },
               },
             },
           ],
