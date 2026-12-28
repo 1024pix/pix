@@ -907,7 +907,7 @@
       },
       "global": {
         "explanation": {
-          "default": "Vous avez atteint le niveau {globalLevelLabel} de la Certification Pix !",
+          "default": "Vous avez obtenu votre certification Pix !",
           "pre-beginner-level": "Vous avez terminé votre test de Certification Pix, mais vos résultats ne permettent pas l’obtention du premier niveau."
         },
         "labels": {

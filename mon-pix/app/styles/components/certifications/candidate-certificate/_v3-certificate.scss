@@ -7,18 +7,6 @@
   flex-direction: column;
   gap: var(--pix-spacing-10x);
 
-  &__information {
-    display: flex;
-    flex-direction: column;
-    gap: var(--pix-spacing-6x);
-
-    @include breakpoints.device-is('tablet') {
-      display: grid;
-      grid-template-columns: auto min-content;
-      gap: var(--pix-spacing-8x);
-    }
-  }
-
   &__complementary {
     @extend %pix-body-l;
 
@@ -33,18 +21,6 @@
         flex: 2;
       }
     }
-  }
-}
-
-.v3-candidate-certificate-information {
-  &__congratulations {
-    @extend %pix-title-s;
-  }
-
-  &__global-level-information {
-    @extend %pix-title-xs;
-
-    margin-bottom: var(--pix-spacing-4x);
   }
 }
 

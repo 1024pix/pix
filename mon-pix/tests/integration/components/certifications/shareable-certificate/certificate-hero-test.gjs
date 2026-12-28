@@ -92,5 +92,40 @@ module('Integration | Component | Certifications | Shareable certificate | certi
       assert.dom(screen.queryByText(t('pages.certificate.valid-status'))).doesNotExist();
       assert.dom('.download-pdf').exists();
     });
+
+    module('when the congratulations are hidden', function () {
+      test('it displays only the sub-title in the title', async function (assert) {
+        // given
+        const store = this.owner.lookup('service:store');
+        const certification = store.createRecord('certification', {
+          birthdate: '2000-01-22',
+          birthplace: 'Paris',
+          firstName: 'Jean',
+          lastName: 'Bon',
+          certificationDate: new Date('2018-02-15T15:15:52Z'),
+          deliveredAt: new Date('2018-02-17T15:15:52Z'),
+          certificationCenter: 'Université de Lyon',
+          verificationCode: 'P-ABC123',
+        });
+
+        // when
+        const screen = await render(
+          <template>
+            <CertificateHero
+              @certificate={{certification}}
+              @subTitle="Vous n'avez pas obtenu le premier niveau"
+              @isUserCertificate={{true}}
+              @hideCongratulations={{true}}
+            />
+          </template>,
+        );
+
+        // then
+        assert
+          .dom(screen.getByRole('heading', { level: 2, name: "Vous n'avez pas obtenu le premier niveau" }))
+          .exists();
+        assert.dom(screen.queryByText(t('pages.certificate.congratulations'))).doesNotExist();
+      });
+    });
   });
 });

@@ -64,12 +64,12 @@ module('Integration | Component | Certifications | Candidate certificate | v3-ce
       const screen = await render(<template><V3Certificate @certificate={{certification}} /></template>);
 
       // then
-      assert.dom(screen.getByRole('heading', { level: 2, name: t('pages.certificate.congratulations') })).exists();
       assert
         .dom(
-          screen.getByText(
-            t('pages.certificate.global.explanation.default', { globalLevelLabel: certification.globalLevelLabel }),
-          ),
+          screen.getByRole('heading', {
+            level: 2,
+            name: `${t('pages.certificate.congratulations')} ${t('pages.certificate.global.explanation.default')}`,
+          }),
         )
         .exists();
       const globalLevelLabels = screen.getAllByText(certification.globalLevelLabel);
