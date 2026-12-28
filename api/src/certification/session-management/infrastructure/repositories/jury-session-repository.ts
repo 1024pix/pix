@@ -215,25 +215,16 @@ function toDomain(jurySessionFromDB: JurySessionRow, counters?: JurySessionCount
     });
   }
 
-  const sessionStatus = SessionStatus.build({
-    finalizedAt: jurySessionFromDB.finalizedAt,
-    publishedAt: jurySessionFromDB.publishedAt,
-    assignedCertificationOfficerId: assignedCertificationOfficer?.id,
-    firstCertificationStartedAt: jurySessionFromDB.firstCertificationStartedAt,
-  });
-
-  const jurySession = new JurySession({
+  return new JurySession({
     ...jurySessionFromDB,
     certificationCenterName: jurySessionFromDB.certificationCenter,
     certificationCenterType: jurySessionFromDB.type,
     certificationCenterExternalId: jurySessionFromDB.externalId,
     assignedCertificationOfficer,
     juryCommentAuthor,
-    sessionStatus,
+    sessionStatus: SessionStatus.build(jurySessionFromDB),
     counters,
   });
-
-  return jurySession;
 }
 
 function setupFilters(query: Knex.QueryBuilder, filters: JurySessionFilters) {
