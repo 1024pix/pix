@@ -2686,15 +2686,20 @@
         }
       },
       "connexion-methods": {
+        "add-email-button": "Een e-mailadres toevoegen",
         "authentication-methods": {
           "connection-via": "Inloggen via {identityProviderOrganizationName}",
           "gar": "Inloggen via ENT/Mediacentre",
           "label": "Extern inloggen",
           "other-authentication-label": "Andere inlogmethode"
         },
-        "edit-button": "Wijzigen",
+        "edit-email-button": "E-mailadres wijzigen",
+        "edit-password-button": "Wachtwoord wijzigen",
         "email": "E-mailadres",
+        "email-and-password-title": "E-mailadres en wachtwoord",
         "menu-link-title": "Mijn huidige inlogmethoden",
+        "other-methods-title": "Andere inlogmethoden",
+        "password": "Wachtwoord",
         "username": "Gebruikersnaam"
       },
       "delete-account": {
