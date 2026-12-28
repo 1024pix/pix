@@ -73,7 +73,7 @@ module('Acceptance | Organizations | Create', function (hooks) {
             name: t('components.organizations.creation.parent-organization-name', {
               parentOrganizationName: parentOrganization.name,
             }),
-            level: 2,
+            level: 3,
           }),
         )
         .exists();

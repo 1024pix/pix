@@ -11,10 +11,6 @@
     .card__content > * + * {
       margin-top: 0;
     }
-
-    .pix-input__input {
-      height: 42px;
-    }
   }
 
   &__input {
@@ -23,11 +19,13 @@
     }
   }
 
-  &__parent-name--full {
-    grid-column: 1 / span 2;
+  .pix-input__input {
+    height: 42px;
   }
 
-  &__field--force-grid-start {
-    grid-column-start: 1;
+  &__sub-title {
+    @extend %pix-title-xs;
+
+    color: var(--pix-neutral-900);
   }
 }
