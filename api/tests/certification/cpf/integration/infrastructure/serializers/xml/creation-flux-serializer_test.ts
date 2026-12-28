@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import type { CpfBatchCreation } from '../../../../../../../src/certification/cpf/domain/models/CpfBatchCreation.ts';
+import type { CpfBatch } from '../../../../../../../src/certification/cpf/domain/models/CpfBatch.ts';
 import type { Result } from '../../../../../../../src/certification/cpf/domain/models/Result.ts';
 import { serializeCreationFlux } from '../../../../../../../src/certification/cpf/infrastructure/serializers/xml/creation-flux-serializer.ts';
 import { domainBuilder } from '../../../../../../tooling/domain-builder/domain-builder.js';
@@ -8,7 +8,7 @@ import { findCreationFluxViolations } from '../../../../tooling/creation-flux-va
 
 const certificationDomainBuilder = domainBuilder.certification as {
   cpf: {
-    buildCpfBatchCreation: (props?: Partial<ConstructorParameters<typeof CpfBatchCreation>[0]>) => CpfBatchCreation;
+    buildCpfBatch: (props?: Partial<ConstructorParameters<typeof CpfBatch<Result>>[0]>) => CpfBatch<Result>;
     buildResult: (props?: Partial<ConstructorParameters<typeof Result>[0]>) => Result;
   };
 };
@@ -91,7 +91,7 @@ describe('Certification | CPF | Integration | Infrastructure | Serializers | XML
 
     it('serializes one certification block per RS code', function () {
       // given
-      const cpfBatchCreation = cpfBuilders.buildCpfBatchCreation({
+      const cpfBatchCreation = cpfBuilders.buildCpfBatch({
         certifications: [
           {
             rsCode: 'RS6894',
@@ -132,7 +132,7 @@ describe('Certification | CPF | Integration | Infrastructure | Serializers | XML
         nomNaissance: 'Summers2',
       });
       excludedResult.exclude(["nomNaissance: Invalid string: must match pattern /^[-A-Za-zÀ-ÖØ-öø-ÿ' ]+$/"]);
-      const cpfBatchCreation = cpfBuilders.buildCpfBatchCreation({
+      const cpfBatchCreation = cpfBuilders.buildCpfBatch({
         certifications: [
           {
             rsCode: 'RS6894',
@@ -208,5 +208,5 @@ describe('Certification | CPF | Integration | Infrastructure | Serializers | XML
 });
 
 function batchOf(result: Result) {
-  return cpfBuilders.buildCpfBatchCreation({ certifications: [{ rsCode: 'RS6894', results: [result] }] });
+  return cpfBuilders.buildCpfBatch({ certifications: [{ rsCode: 'RS6894', results: [result] }] });
 }

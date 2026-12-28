@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { InvalidCpfBatchHeaderError } from '../errors.ts';
-import type { Result, RsCode } from './Result.ts';
+import type { PassageCertification, RsCode } from './PassageCertification.ts';
 
 const NO_RS_CODE_REASON = 'rsCode: no RS code at the start date';
 
@@ -20,24 +20,25 @@ const HeaderSchema = z.object({
     .min(1),
 });
 
-type Certification = { rsCode: string; results: Result[] };
+type Certification<T> = { rsCode: string; results: T[] };
 
-type CpfBatchCreationProps = {
+type CpfBatchProps<T> = {
   idFlux: string;
   idClient: string;
   idContrat: string;
-  certifications: Certification[];
-  excludedResults: Result[];
+  certifications: Certification<T>[];
+  excludedResults: T[];
 };
 
-export class CpfBatchCreation {
+/** Certifications grouped by RS code, without those that the CDC schema would refuse */
+export class CpfBatch<T extends PassageCertification> {
   readonly idFlux: string;
   readonly idClient: string;
   readonly idContrat: string;
-  readonly certifications: Certification[];
-  readonly excludedResults: Result[];
+  readonly certifications: Certification<T>[];
+  readonly excludedResults: T[];
 
-  constructor(props: CpfBatchCreationProps) {
+  constructor(props: CpfBatchProps<T>) {
     this.idFlux = props.idFlux;
     this.idClient = props.idClient;
     this.idContrat = props.idContrat;
@@ -45,7 +46,7 @@ export class CpfBatchCreation {
     this.excludedResults = props.excludedResults;
   }
 
-  static create({
+  static create<T extends PassageCertification>({
     results,
     ...header
   }: {
@@ -53,12 +54,12 @@ export class CpfBatchCreation {
     idClient: string | undefined;
     idContrat: string | undefined;
     rsCodes: RsCode[];
-    results: Result[];
-  }): CpfBatchCreation {
+    results: T[];
+  }): CpfBatch<T> {
     const { idFlux, idClient, idContrat, rsCodes } = parseHeader(header);
 
-    const validatedResults: { rsCode: string; result: Result }[] = [];
-    const excludedResults: Result[] = [];
+    const validatedResults: { rsCode: string; result: T }[] = [];
+    const excludedResults: T[] = [];
     for (const result of results) {
       const rsCode = result.findRsCode(rsCodes);
       const schemaViolations = result.findSchemaViolations();
@@ -74,10 +75,10 @@ export class CpfBatchCreation {
       rsCode,
       results: group.map(({ result }) => result),
     }));
-    return new CpfBatchCreation({ idFlux, idClient, idContrat, certifications, excludedResults });
+    return new CpfBatch({ idFlux, idClient, idContrat, certifications, excludedResults });
   }
 
-  get validatedResults(): Result[] {
+  get validatedResults(): T[] {
     return this.certifications.flatMap(({ results }) => results);
   }
 }

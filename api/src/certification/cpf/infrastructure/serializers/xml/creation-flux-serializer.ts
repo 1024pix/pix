@@ -1,37 +1,16 @@
-import { create } from 'xmlbuilder2';
-
-import type { CpfBatchCreation } from '../../../domain/models/CpfBatchCreation.ts';
+import type { CpfBatch } from '../../../domain/models/CpfBatch.ts';
 import type { Result } from '../../../domain/models/Result.ts';
+import { serializeFlux, toIdentificationTitulaire } from './flux-serializer.ts';
 
 const CREATION_NAMESPACE = 'urn:cdc:cpf:pc5:schema:creation:1.0.0';
 
-export function serializeCreationFlux({ idFlux, idClient, idContrat, certifications }: CpfBatchCreation): string {
-  const flux = {
-    'cpf:fluxCreation': {
-      '@xmlns:cpf': CREATION_NAMESPACE,
-      'cpf:idFlux': idFlux,
-      'cpf:emetteur': {
-        'cpf:idClient': idClient,
-        'cpf:certificateurs': {
-          'cpf:certificateur': {
-            'cpf:idClient': idClient,
-            'cpf:idContrat': idContrat,
-            'cpf:certifications': {
-              'cpf:certification': certifications.map(({ rsCode, results }) => ({
-                'cpf:type': 'RS',
-                'cpf:code': rsCode,
-                'cpf:passageCertifications': {
-                  'cpf:passageCertification': results.map(toPassageCertification),
-                },
-              })),
-            },
-          },
-        },
-      },
-    },
-  };
-
-  return create({ version: '1.0', encoding: 'UTF-8' }, flux).end({ prettyPrint: true });
+export function serializeCreationFlux(cpfBatchCreation: CpfBatch<Result>): string {
+  return serializeFlux({
+    rootElement: 'fluxCreation',
+    namespace: CREATION_NAMESPACE,
+    cpfBatch: cpfBatchCreation,
+    toPassageCertification,
+  });
 }
 
 function toPassageCertification(result: Result) {
@@ -43,28 +22,6 @@ function toPassageCertification(result: Result) {
     'cpf:modalitesInscription': {
       'cpf:modaliteAcces': result.modaliteAcces,
     },
-    'cpf:identificationTitulaire': {
-      'cpf:titulaire': toTitulaire(result),
-    },
+    'cpf:identificationTitulaire': toIdentificationTitulaire(result),
   };
-}
-
-function toTitulaire(result: Result) {
-  return {
-    'cpf:nomNaissance': result.nomNaissance,
-    'cpf:prenom1': result.prenom1,
-    'cpf:prenom2': result.prenom2,
-    'cpf:prenom3': result.prenom3,
-    'cpf:anneeNaissance': result.anneeNaissance?.toString(),
-    'cpf:moisNaissance': result.moisNaissance?.toString(),
-    'cpf:jourNaissance': result.jourNaissance?.toString(),
-    'cpf:codeCommuneNaissance': toCodeCommuneNaissance(result),
-    'cpf:codePaysNaissance': result.codePaysNaissance,
-  };
-}
-
-function toCodeCommuneNaissance({ codeInsee, codePostal }: Result) {
-  if (codeInsee) return { 'cpf:codeInseeNaissance': { 'cpf:codeInsee': codeInsee } };
-  if (codePostal) return { 'cpf:codePostalNaissance': { 'cpf:codePostal': codePostal } };
-  return undefined;
 }

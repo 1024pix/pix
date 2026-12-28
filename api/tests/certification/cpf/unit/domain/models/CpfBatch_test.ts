@@ -1,14 +1,14 @@
 import { expect } from 'chai';
 
 import { InvalidCpfBatchHeaderError } from '../../../../../../src/certification/cpf/domain/errors.ts';
-import { CpfBatchCreation } from '../../../../../../src/certification/cpf/domain/models/CpfBatchCreation.ts';
+import { CpfBatch } from '../../../../../../src/certification/cpf/domain/models/CpfBatch.ts';
 import type { Result } from '../../../../../../src/certification/cpf/domain/models/Result.ts';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { catchErrSync } from '../../../../../tooling/test-utils/error.ts';
 
 const certificationDomainBuilder = domainBuilder.certification as {
   cpf: {
-    buildCpfBatchCreation: (props?: Partial<ConstructorParameters<typeof CpfBatchCreation>[0]>) => CpfBatchCreation;
+    buildCpfBatch: (props?: Partial<ConstructorParameters<typeof CpfBatch<Result>>[0]>) => CpfBatch<Result>;
     buildResult: (props?: Partial<ConstructorParameters<typeof Result>[0]>) => Result;
   };
 };
@@ -24,7 +24,7 @@ const HEADER = {
   ],
 };
 
-describe('Certification | CPF | Unit | Domain | Models | CpfBatchCreation', function () {
+describe('Certification | CPF | Unit | Domain | Models | CpfBatch', function () {
   describe('#create', function () {
     it('groups the validated results by the RS code of their start date', function () {
       // given
@@ -36,14 +36,14 @@ describe('Certification | CPF | Unit | Domain | Models | CpfBatchCreation', func
       });
 
       // when
-      const cpfBatchCreation = CpfBatchCreation.create({
+      const cpfBatchCreation = CpfBatch.create({
         ...HEADER,
         results: [recentResult, oldResult, otherRecentResult],
       });
 
       // then
       expect(cpfBatchCreation).to.deep.equal(
-        cpfBuilders.buildCpfBatchCreation({
+        cpfBuilders.buildCpfBatch({
           idFlux: HEADER.idFlux,
           idClient: HEADER.idClient,
           idContrat: HEADER.idContrat,
@@ -67,14 +67,14 @@ describe('Certification | CPF | Unit | Domain | Models | CpfBatchCreation', func
       });
 
       // when
-      const cpfBatchCreation = CpfBatchCreation.create({
+      const cpfBatchCreation = CpfBatch.create({
         ...HEADER,
         results: [declarableResult, tooOldResult, invalidResult, tooOldAndInvalidResult],
       });
 
       // then
       expect(cpfBatchCreation).to.deep.equal(
-        cpfBuilders.buildCpfBatchCreation({
+        cpfBuilders.buildCpfBatch({
           idFlux: HEADER.idFlux,
           idClient: HEADER.idClient,
           idContrat: HEADER.idContrat,
@@ -105,7 +105,7 @@ describe('Certification | CPF | Unit | Domain | Models | CpfBatchCreation', func
       // given
       const recentResult = cpfBuilders.buildResult({ idTechnique: id(1) });
       const oldResult = cpfBuilders.buildResult({ idTechnique: id(2), startedAt: new Date('2023-06-01T09:00:00Z') });
-      const cpfBatchCreation = cpfBuilders.buildCpfBatchCreation({
+      const cpfBatchCreation = cpfBuilders.buildCpfBatch({
         certifications: [
           { rsCode: 'RS6894', results: [recentResult] },
           { rsCode: 'RS5875', results: [oldResult] },
@@ -124,7 +124,7 @@ describe('Certification | CPF | Unit | Domain | Models | CpfBatchCreation', func
     it('throws with the Zod reasons of each header attribute that does not match the CDC schema', function () {
       // when
       const error = catchErrSync(() =>
-        CpfBatchCreation.create({
+        CpfBatch.create({
           idFlux: 'f'.repeat(51),
           idClient: '1234',
           idContrat: '',
@@ -150,7 +150,7 @@ describe('Certification | CPF | Unit | Domain | Models | CpfBatchCreation', func
 
     it('requires at least one RS code', function () {
       // when
-      const error = catchErrSync(() => CpfBatchCreation.create({ ...HEADER, rsCodes: [], results: [] }))();
+      const error = catchErrSync(() => CpfBatch.create({ ...HEADER, rsCodes: [], results: [] }))();
 
       // then
       expect(error).to.be.instanceOf(InvalidCpfBatchHeaderError);
