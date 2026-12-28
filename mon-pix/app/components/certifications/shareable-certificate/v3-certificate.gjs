@@ -5,7 +5,6 @@ import { t } from 'ember-intl';
 import { not } from 'ember-truth-helpers';
 
 import CandidateGlobalLevel from '../certificate-information/candidate-global-level';
-import CleaCertification from '../certificate-information/clea-certification';
 import CompetencesDetails from '../certificate-information/competences-details';
 import GlobalLevelGauge from '../certificate-information/global-level-gauge';
 import PixScoreHexagon from '../certificate-information/pix-score-hexagon';
@@ -76,7 +75,22 @@ export default class V3Certificate extends Component {
           {{/if}}
 
           {{#if @certificate.acquiredComplementaryCertification}}
-            <CleaCertification @certificate={{@certificate}} />
+            <section>
+              <h2 class="v3-candidate-certificate-complementary__title">
+                {{t "pages.certificate.complementary.title"}}
+              </h2>
+              <p class="v3-candidate-certificate-complementary__description">
+                {{t "pages.certificate.complementary.clea"}}
+              </p>
+              <PixBlock class="v3-candidate-certificate-complementary__information">
+                <div class="v3-complementary-certification-details-image">
+                  <img
+                    src={{@certificate.acquiredComplementaryCertification}}
+                    alt="{{t 'pages.certificate.complementary.alternative'}}"
+                  />
+                </div>
+              </PixBlock>
+            </section>
           {{/if}}
         </section>
       {{/if}}
