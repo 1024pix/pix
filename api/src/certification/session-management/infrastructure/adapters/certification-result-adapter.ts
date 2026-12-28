@@ -1,3 +1,4 @@
+import type { DeletedCertificationResult } from '../../../../shared/domain/events/CertificationResultsDeletedEvent.ts';
 import * as certificationResultApi from '../../../results/application/api/certification-result-api.ts';
 import type { CandidateIdentity } from '../../domain/models/CandidateIdentity.ts';
 
@@ -19,8 +20,8 @@ export async function deleteCertificationResults({
 }: {
   sessionId: number;
   dependencies?: { certificationResultApi: Pick<CertificationResultApi, 'deleteForSession'> };
-}): Promise<void> {
-  await dependencies.certificationResultApi.deleteForSession({ sessionId });
+}): Promise<DeletedCertificationResult[]> {
+  return dependencies.certificationResultApi.deleteForSession({ sessionId });
 }
 /**
  * @param {object} params

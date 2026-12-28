@@ -1,3 +1,4 @@
+import { expect } from 'chai';
 import type { SinonStub } from 'sinon';
 import sinon from 'sinon';
 
@@ -7,6 +8,7 @@ import type {
 } from '../../../../../../src/certification/session-management/domain/models/CandidateIdentity.ts';
 import * as certificationResultAdapter from '../../../../../../src/certification/session-management/infrastructure/adapters/certification-result-adapter.ts';
 import { PIX_PLUS_EDU_EXTERNAL_LEVELS } from '../../../../../../src/certification/shared/domain/constants/mesh-configuration.js';
+import type { DeletedCertificationResult } from '../../../../../../src/shared/domain/events/CertificationResultsDeletedEvent.ts';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 const certificationDomainBuilder = domainBuilder.certification as {
@@ -18,7 +20,7 @@ const certificationDomainBuilder = domainBuilder.certification as {
 describe('Certification | SessionManagement | Unit | Adapter | certification result', function () {
   let certificationResultApi: {
     buildForSession: SinonStub<[{ sessionId: number }], Promise<void>>;
-    deleteForSession: SinonStub<[{ sessionId: number }], Promise<void>>;
+    deleteForSession: SinonStub<[{ sessionId: number }], Promise<DeletedCertificationResult[]>>;
     updateEduV3ExternalJuryResult: SinonStub<
       [{ certificationCourseId: number; v3EduExternalJuryResult: string | null }],
       Promise<void>
@@ -75,8 +77,13 @@ describe('Certification | SessionManagement | Unit | Adapter | certification res
   });
 
   context('#deleteCertificationResults', function () {
-    it('triggers deleting certification results by passing the session id', async function () {
-      await certificationResultAdapter.deleteCertificationResults({
+    it('triggers deleting certification results by passing the session id and returns them', async function () {
+      const deletedCertificationResults: DeletedCertificationResult[] = [
+        { certificationResultId: '00000000-0000-4000-8000-000000000001', certificationCourseId: 1 },
+      ];
+      certificationResultApi.deleteForSession.resolves(deletedCertificationResults);
+
+      const result = await certificationResultAdapter.deleteCertificationResults({
         sessionId: 123,
         dependencies,
       });
@@ -84,6 +91,7 @@ describe('Certification | SessionManagement | Unit | Adapter | certification res
       sinon.assert.calledOnceWithExactly(certificationResultApi.deleteForSession, {
         sessionId: 123,
       });
+      expect(result).to.deep.equal(deletedCertificationResults);
     });
   });
 

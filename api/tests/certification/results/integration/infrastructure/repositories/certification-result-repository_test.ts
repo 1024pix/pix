@@ -446,15 +446,18 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       // given
       const sessionId = databaseBuilder.factory.buildSession().id;
       const otherSessionId = databaseBuilder.factory.buildSession().id;
-      buildResultInSession(sessionId);
-      buildResultInSession(sessionId);
+      const resultIds = [buildResultInSession(sessionId), buildResultInSession(sessionId)];
       const otherResultId = buildResultInSession(otherSessionId);
       await databaseBuilder.commit();
 
       // when
-      await certificationResultRepository.deleteBySession(sessionId);
+      const deletedResults = await certificationResultRepository.deleteBySession(sessionId);
 
       // then
+      expect(deletedResults.map(({ certificationResultId }) => certificationResultId)).to.have.members(resultIds);
+      expect(deletedResults.every(({ certificationCourseId }) => Number.isInteger(certificationCourseId))).to.equal(
+        true,
+      );
       const remainingUserCertificationResults = await knex('user_certification_results').pluck('certificationResultId');
       expect(remainingUserCertificationResults).to.deep.equal([otherResultId]);
       const remainingCertificationResults = await knex('certification_results').pluck('id');
@@ -471,9 +474,10 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       await databaseBuilder.commit();
 
       // when
-      await certificationResultRepository.deleteBySession(sessionId);
+      const deletedResults = await certificationResultRepository.deleteBySession(sessionId);
 
       // then
+      expect(deletedResults).to.deep.equal([]);
       expect(await knex('user_certification_results').pluck('certificationResultId')).to.deep.equal([otherResultId]);
       expect(await knex('certification_results').pluck('id')).to.deep.equal([otherResultId]);
       expect(await knex('certification_competence_results').pluck('certificationResultId')).to.deep.equal([
