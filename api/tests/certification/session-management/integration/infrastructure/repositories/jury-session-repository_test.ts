@@ -1,9 +1,9 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { CertificationOfficer } from '../../../../../../src/certification/session-management/domain/models/CertificationOfficer.js';
-import { JurySession } from '../../../../../../src/certification/session-management/domain/models/JurySession.js';
-import * as jurySessionRepository from '../../../../../../src/certification/session-management/infrastructure/repositories/jury-session-repository.js';
+import { CertificationOfficer } from '../../../../../../src/certification/session-management/domain/models/CertificationOfficer.ts';
+import { JurySession } from '../../../../../../src/certification/session-management/domain/models/JurySession.ts';
+import * as jurySessionRepository from '../../../../../../src/certification/session-management/infrastructure/repositories/jury-session-repository.ts';
 import {
   CertificationIssueReportCategory,
   ImpactfulCategories,
@@ -23,10 +23,10 @@ import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 describe('Integration | Repository | JurySession', function () {
   describe('#get', function () {
     context('when id of session exists', function () {
-      let sessionId;
-      let certificationCenterId;
-      let assignedCertificationOfficer;
-      let juryCommentAuthor;
+      let sessionId: number;
+      let certificationCenterId: number;
+      let assignedCertificationOfficer: { id: number; firstName: string; lastName: string };
+      let juryCommentAuthor: { id: number; firstName: string; lastName: string };
 
       beforeEach(function () {
         assignedCertificationOfficer = databaseBuilder.factory.buildUser({
@@ -75,18 +75,17 @@ describe('Integration | Repository | JurySession', function () {
           resultsSentToPrescriberAt: null,
           publishedAt: null,
           juryComment: 'Les mecs ils font des sessions de certif dans le jardin ??',
-          juryCommentAuthorId: juryCommentAuthor.id,
           juryCommentedAt: new Date('2020-02-28T14:30:25Z'),
-          assignedCertificationOfficer: {
+          assignedCertificationOfficer: domainBuilder.buildCertificationOfficer({
             id: assignedCertificationOfficer.id,
             firstName: assignedCertificationOfficer.firstName,
             lastName: assignedCertificationOfficer.lastName,
-          },
-          juryCommentAuthor: {
+          }),
+          juryCommentAuthor: domainBuilder.buildCertificationOfficer({
             id: juryCommentAuthor.id,
             firstName: juryCommentAuthor.firstName,
             lastName: juryCommentAuthor.lastName,
-          },
+          }),
           sessionStatus: new SessionStatus({ status: SESSION_STATUSES.IN_PROCESS }),
         });
         // when
@@ -110,8 +109,8 @@ describe('Integration | Repository | JurySession', function () {
 
   describe('#findPaginatedFiltered', function () {
     context('when there are Sessions in the database', function () {
-      let sessionWithCertificationOfficerId;
-      let sessionWithoutCertificationCenterId;
+      let sessionWithCertificationOfficerId: number;
+      let sessionWithoutCertificationCenterId: number;
 
       beforeEach(function () {
         const assignedCertificationOfficerId = databaseBuilder.factory.buildUser({
@@ -137,7 +136,6 @@ describe('Integration | Repository | JurySession', function () {
         });
 
         // then
-        expect(matchingJurySessions).to.exist;
         expect(matchingJurySessions).to.have.lengthOf(2);
         expect(matchingJurySessions[0]).to.be.an.instanceOf(JurySession);
         expect(pagination).to.deep.equal(expectedPagination);
@@ -157,8 +155,8 @@ describe('Integration | Repository | JurySession', function () {
         // then
         const sessionWithOfficer = matchingJurySessions.find(({ id }) => id === sessionWithCertificationOfficerId);
         const anotherSession = matchingJurySessions.find(({ id }) => id === sessionWithoutCertificationCenterId);
-        expect(sessionWithOfficer.assignedCertificationOfficer).be.an.instanceOf(CertificationOfficer);
-        expect(anotherSession.assignedCertificationOfficer).not.be.an.instanceOf(CertificationOfficer);
+        expect(sessionWithOfficer?.assignedCertificationOfficer).be.an.instanceOf(CertificationOfficer);
+        expect(anotherSession?.assignedCertificationOfficer).not.be.an.instanceOf(CertificationOfficer);
       });
     });
 
@@ -189,12 +187,12 @@ describe('Integration | Repository | JurySession', function () {
     });
 
     context('orders', function () {
-      let firstPublishedSessionId,
-        secondPublishedSessionId,
-        firstFinalizedSessionId,
-        secondFinalizedSessionId,
-        firstCreatedSessionId,
-        secondCreatedSessionId;
+      let firstPublishedSessionId: number;
+      let secondPublishedSessionId: number;
+      let firstFinalizedSessionId: number;
+      let secondFinalizedSessionId: number;
+      let firstCreatedSessionId: number;
+      let secondCreatedSessionId: number;
 
       beforeEach(function () {
         firstPublishedSessionId = databaseBuilder.factory.buildSession({
@@ -258,7 +256,10 @@ describe('Integration | Repository | JurySession', function () {
           const expectedPagination = { page: page.number, pageSize: page.size, pageCount: 1, rowCount: 2 };
 
           // when
-          const { jurySessions, pagination } = await jurySessionRepository.findPaginatedFiltered({ filters, page });
+          const { jurySessions, pagination } = await jurySessionRepository.findPaginatedFiltered({
+            filters: filters as object,
+            page,
+          });
 
           // then
           expect(pagination).to.deep.equal(expectedPagination);
@@ -267,8 +268,8 @@ describe('Integration | Repository | JurySession', function () {
       });
 
       context('when there is a filter on the IDs', function () {
-        let firstExpectedSession;
-        let secondExpectedSession;
+        let firstExpectedSession: { id: number };
+        let secondExpectedSession: { id: number };
 
         beforeEach(function () {
           firstExpectedSession = databaseBuilder.factory.buildSession({ id: 121 });
@@ -294,7 +295,7 @@ describe('Integration | Repository | JurySession', function () {
       });
 
       context('when there is a filter on the certificationCenterName', function () {
-        let expectedSession;
+        let expectedSession: { id: number };
 
         beforeEach(function () {
           const certificationCenter = databaseBuilder.factory.buildCertificationCenter({
@@ -326,9 +327,9 @@ describe('Integration | Repository | JurySession', function () {
       });
 
       context('when there is a filter on the certificationCenterType', function () {
-        let expectedSCOSession;
-        let expectedSUPSession;
-        let expectedPROSession;
+        let expectedSCOSession: { id: number };
+        let expectedSUPSession: { id: number };
+        let expectedPROSession: { id: number };
 
         beforeEach(function () {
           const certificationCenterSCO = databaseBuilder.factory.buildCertificationCenter({ type: 'SCO' });
@@ -387,7 +388,7 @@ describe('Integration | Repository | JurySession', function () {
       });
 
       context('when there is a filter on the certificationCenterExternalId', function () {
-        let expectedSession;
+        let expectedSession: { id: number };
 
         beforeEach(function () {
           const firstCertificationCenter = databaseBuilder.factory.buildCertificationCenter({
@@ -449,7 +450,7 @@ describe('Integration | Repository | JurySession', function () {
 
       context('when there is a filter regarding session status', function () {
         context('when there is a filter on created sessions', function () {
-          let expectedSessionId;
+          let expectedSessionId: number;
 
           beforeEach(function () {
             expectedSessionId = databaseBuilder.factory.buildSession({ finalizedAt: null, publishedAt: null }).id;
@@ -473,7 +474,7 @@ describe('Integration | Repository | JurySession', function () {
         });
 
         context('when there is a filter on started sessions', function () {
-          let expectedSessionId;
+          let expectedSessionId: number;
 
           beforeEach(function () {
             expectedSessionId = databaseBuilder.factory.buildSession({
@@ -504,7 +505,8 @@ describe('Integration | Repository | JurySession', function () {
         });
 
         context('when there is a filter on to_finalized sessions', function () {
-          let expectedSessionId, clock;
+          let expectedSessionId: number;
+          let clock: sinon.SinonFakeTimers;
 
           beforeEach(function () {
             const now = new Date();
@@ -543,7 +545,7 @@ describe('Integration | Repository | JurySession', function () {
         });
 
         context('when there is a filter on finalized sessions', function () {
-          let expectedSessionId;
+          let expectedSessionId: number;
 
           beforeEach(function () {
             const someDate = new Date('2020-01-01T00:00:00Z');
@@ -576,7 +578,7 @@ describe('Integration | Repository | JurySession', function () {
         });
 
         context('when there is a filter on in process sessions', function () {
-          let expectedSessionId;
+          let expectedSessionId: number;
 
           beforeEach(function () {
             const someDate = new Date('2020-01-01T00:00:00Z');
@@ -606,7 +608,7 @@ describe('Integration | Repository | JurySession', function () {
         });
 
         context('when there is a filter on published sessions', function () {
-          let expectedSessionId;
+          let expectedSessionId: number;
 
           beforeEach(function () {
             const someDate = new Date('2020-01-01T00:00:00Z');
@@ -632,9 +634,9 @@ describe('Integration | Repository | JurySession', function () {
       });
 
       context('when there is a filter on the date', function () {
-        let firstSession;
-        let secondSession;
-        let thirdSession;
+        let firstSession: { id: number };
+        let secondSession: { id: number };
+        let thirdSession: { id: number };
 
         beforeEach(function () {
           firstSession = databaseBuilder.factory.buildSession({ id: 121, date: '2026-01-01' });
@@ -689,7 +691,7 @@ describe('Integration | Repository | JurySession', function () {
 
       context('when there is a filter on the version', function () {
         context('when there is a filter on sessions version', function () {
-          let expectedSessionId;
+          let expectedSessionId: number;
 
           beforeEach(function () {
             expectedSessionId = databaseBuilder.factory.buildSession({
@@ -938,11 +940,11 @@ describe('Integration | Repository | JurySession', function () {
           });
 
           // then
-          const [sessionAssignedCertificationOfficerId] = await knex('sessions')
-            .pluck('assignedCertificationOfficerId')
-            .where({ id: sessionId });
+          const updatedSession = await knex('sessions')
+            .where({ id: sessionId })
+            .first<{ assignedCertificationOfficerId: number }>('assignedCertificationOfficerId');
 
-          expect(sessionAssignedCertificationOfficerId).to.deep.equals(assignedCertificationOfficerId);
+          expect(updatedSession.assignedCertificationOfficerId).to.equal(assignedCertificationOfficerId);
         });
       });
     });

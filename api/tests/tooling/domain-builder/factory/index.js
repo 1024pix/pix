@@ -54,7 +54,7 @@ import { buildCertificationCourse } from './build-certification-course.js';
 import { buildCertificationCpfCity } from './build-certification-cpf-city.js';
 import { buildCertificationCpfCountry } from './build-certification-cpf-country.js';
 import { buildCertificationIssueReport } from './build-certification-issue-report.js';
-import { buildCertificationOfficer } from './build-certification-officer.js';
+import { buildCertificationOfficer } from './build-certification-officer.ts';
 import { buildCertificationPointOfContact } from './build-certification-point-of-contact.js';
 import { buildCertificationReport } from './build-certification-report.js';
 import { buildCertificationSessionCandidate } from './build-certification-session-candidate.js';
@@ -94,7 +94,7 @@ import { buildFlashAlgorithmConfiguration } from './build-flash-algorithm-config
 import { buildFramework } from './build-framework.js';
 import { buildHabilitation } from './build-habilitation.js';
 import { buildHint } from './build-hint.js';
-import { buildJurySession } from './build-jury-session.js';
+import { buildJurySession } from './build-jury-session.ts';
 import { buildKnowledgeElement, buildKnowledgeElementSnapshot } from './build-knowledge-element.js';
 import { buildLearningContent } from './build-learning-content.js';
 import { buildMembership } from './build-membership.js';

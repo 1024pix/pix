@@ -1,9 +1,9 @@
 import { getI18nFromRequest } from '../../../shared/infrastructure/i18n/i18n.js';
 import { usecases } from '../domain/usecases/index.js';
 import * as juryCertificationSummaryRepository from '../infrastructure/repositories/jury-certification-summary-repository.js';
-import * as jurySessionRepository from '../infrastructure/repositories/jury-session-repository.js';
+import * as jurySessionRepository from '../infrastructure/repositories/jury-session-repository.ts';
 import * as juryCertificationSummarySerializer from '../infrastructure/serializers/jury-certification-summary-serializer.js';
-import * as jurySessionSerializer from '../infrastructure/serializers/jury-session-serializer.js';
+import * as jurySessionSerializer from '../infrastructure/serializers/jury-session-serializer.ts';
 import * as sessionSerializer from '../infrastructure/serializers/session-serializer.js';
 
 async function get(request, h, dependencies = { sessionSerializer }) {

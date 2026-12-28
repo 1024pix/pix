@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { CertificationOfficer } from '../../../../../../src/certification/session-management/domain/models/CertificationOfficer.js';
+import { CertificationOfficer } from '../../../../../../src/certification/session-management/domain/models/CertificationOfficer.ts';
 
 describe('Unit | Domain | Models | CertificationOfficer', function () {
   describe('#getFullName', function () {

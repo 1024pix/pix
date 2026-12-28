@@ -10,7 +10,7 @@ import { DEFAULT_PASSWORD } from '../../constants.js';
 import { databaseBuffer } from '../database-buffer.ts';
 import { getUserHashedPassword } from './build-authentication-method.js';
 import { buildCertificationCenter } from './build-certification-center.js';
-import { buildCertificationCenterMembership } from './build-certification-center-membership.js';
+import { buildCertificationCenterMembership } from './build-certification-center-membership.ts';
 import { buildMembership } from './build-membership.js';
 import { buildOrganization } from './build-organization.js';
 import { buildPixAdminRole } from './build-pix-admin-role.js';

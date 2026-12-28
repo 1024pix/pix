@@ -1,11 +1,16 @@
-import _ from 'lodash';
+import {
+  JurySession,
+  type JurySessionProps,
+} from '../../../../src/certification/session-management/domain/models/JurySession.ts';
+import {
+  SESSION_STATUSES,
+  SessionStatus,
+} from '../../../../src/certification/shared/domain/value-objects/SessionStatus.ts';
+import { buildJurySessionCounters } from './certification/session-management/build-jury-session-counters.ts';
 
-import { JurySession } from '../../../../src/certification/session-management/domain/models/JurySession.js';
-import { domainBuilder } from '../domain-builder.js';
-
-const buildJurySession = function ({
+export function buildJurySession({
   id = 123,
-  certificationCenterName = null,
+  certificationCenterName = 'Centre de certif Pix',
   certificationCenterType = null,
   certificationCenterId = null,
   certificationCenterExternalId = null,
@@ -16,7 +21,7 @@ const buildJurySession = function ({
   time = '14:30',
   accessCode = 'ABCD123',
   description = 'Bonne année',
-  examinerGlobalComment,
+  examinerGlobalComment = null,
   createdAt = new Date('2021-01-01'),
   finalizedAt = null,
   resultsSentToPrescriberAt = null,
@@ -28,21 +33,9 @@ const buildJurySession = function ({
   hasIncident = false,
   hasJoiningIssue = false,
   version = 2,
-  sessionStatus,
-  counters,
-} = {}) {
-  if (_.isUndefined(certificationCenterId)) {
-    const certificationCenter = domainBuilder.buildCertificationCenter();
-    certificationCenterId = certificationCenter.id;
-    certificationCenterName = certificationCenter.id;
-    certificationCenterType = certificationCenter.type;
-    certificationCenterExternalId = certificationCenter.externalId;
-  }
-
-  if (counters === undefined) {
-    counters = domainBuilder.certification.sessionManagement.buildJurySessionCounters();
-  }
-
+  counters = buildJurySessionCounters(),
+  sessionStatus = new SessionStatus({ status: SESSION_STATUSES.CREATED }),
+}: Partial<JurySessionProps> = {}): JurySession {
   return new JurySession({
     id,
     certificationCenterName,
@@ -71,6 +64,4 @@ const buildJurySession = function ({
     counters,
     sessionStatus,
   });
-};
-
-export { buildJurySession };
+}

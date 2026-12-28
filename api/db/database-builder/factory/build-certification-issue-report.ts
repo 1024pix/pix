@@ -1,13 +1,25 @@
-import _ from 'lodash';
-
 import { databaseBuffer } from '../database-buffer.ts';
 import { buildCertificationCourse } from './build-certification-course.js';
 import { buildIssueReportCategory } from './build-issue-report-category.js';
 
-const buildCertificationIssueReport = function ({
+type CertificationIssueReportRow = {
+  id: number;
+  certificationCourseId: number | null;
+  categoryId: number | null;
+  category?: string | null;
+  description: string | null;
+  subcategory: string | null;
+  questionNumber: number | null;
+  hasBeenAutomaticallyResolved: boolean | null;
+  resolvedAt: Date | null;
+  resolution: string | null;
+  liveAlertId: number | null;
+};
+
+export function buildCertificationIssueReport({
   id = databaseBuffer.getNextId(),
-  certificationCourseId,
-  categoryId,
+  certificationCourseId = buildCertificationCourse().id,
+  categoryId = buildIssueReportCategory().id,
   category,
   description = 'Une super description',
   subcategory = null,
@@ -16,10 +28,7 @@ const buildCertificationIssueReport = function ({
   resolvedAt = null,
   resolution = null,
   liveAlertId = null,
-} = {}) {
-  certificationCourseId = _.isUndefined(certificationCourseId) ? buildCertificationCourse().id : certificationCourseId;
-  categoryId = _.isUndefined(categoryId) ? buildIssueReportCategory().id : categoryId;
-
+}: Partial<CertificationIssueReportRow> = {}): CertificationIssueReportRow {
   const values = {
     id,
     certificationCourseId,
@@ -37,6 +46,4 @@ const buildCertificationIssueReport = function ({
     tableName: 'certification-issue-reports',
     values,
   });
-};
-
-export { buildCertificationIssueReport };
+}

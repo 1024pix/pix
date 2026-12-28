@@ -1,11 +1,17 @@
 import { expect } from 'chai';
 
-import { JurySessionCounters } from '../../../../../../src/certification/session-management/domain/read-models/JurySessionCounters.js';
+import { JurySessionCounters } from '../../../../../../src/certification/session-management/domain/read-models/JurySessionCounters.ts';
 import {
   CertificationIssueReportCategory,
   ImpactfulCategories,
   ImpactfulSubcategories,
 } from '../../../../../../src/certification/shared/domain/models/CertificationIssueReportCategory.js';
+
+const nonImpactfulIssueReport = {
+  category: CertificationIssueReportCategory.CONNECTION_OR_END_SCREEN,
+  subcategory: null,
+  resolvedAt: null,
+};
 
 describe('Unit | Certification | Session-Management | Domain | Models | JurySessionCounters', function () {
   it('should compute the number of started certifications', function () {
@@ -33,13 +39,7 @@ describe('Unit | Certification | Session-Management | Domain | Models | JurySess
       // given
 
       // when
-      const jurySession = new JurySessionCounters({
-        issueReports: [
-          {
-            category: CertificationIssueReportCategory.CONNECTION_OR_END_SCREEN,
-          },
-        ],
-      });
+      const jurySession = new JurySessionCounters({ issueReports: [nonImpactfulIssueReport] });
 
       // then
       expect(jurySession.issueReports).to.equal(1);
@@ -47,16 +47,11 @@ describe('Unit | Certification | Session-Management | Domain | Models | JurySess
 
     it('should detect unresolved impactfull categories', function () {
       // given
-      const anImpactfulIssueReport = {
-        category: ImpactfulCategories[0],
-      };
-      const aNonImpactfuIssueReport = {
-        category: CertificationIssueReportCategory.CONNECTION_OR_END_SCREEN,
-      };
+      const anImpactfulIssueReport = { ...nonImpactfulIssueReport, category: ImpactfulCategories[0] };
 
       // when
       const jurySession = new JurySessionCounters({
-        issueReports: [anImpactfulIssueReport, aNonImpactfuIssueReport],
+        issueReports: [anImpactfulIssueReport, nonImpactfulIssueReport],
       });
 
       // then
@@ -66,16 +61,11 @@ describe('Unit | Certification | Session-Management | Domain | Models | JurySess
 
     it('should detect unresolved impactfull subcategories', function () {
       // given
-      const anImpactfulIssueReport = {
-        subcategory: ImpactfulSubcategories[0],
-      };
-      const aNonImpactfuIssueReport = {
-        category: CertificationIssueReportCategory.CONNECTION_OR_END_SCREEN,
-      };
+      const anImpactfulIssueReport = { ...nonImpactfulIssueReport, subcategory: ImpactfulSubcategories[0] };
 
       // when
       const jurySession = new JurySessionCounters({
-        issueReports: [anImpactfulIssueReport, aNonImpactfuIssueReport],
+        issueReports: [anImpactfulIssueReport, nonImpactfulIssueReport],
       });
 
       // then
@@ -86,16 +76,14 @@ describe('Unit | Certification | Session-Management | Domain | Models | JurySess
     it('should not count as impactfull resolved impactfull categories', function () {
       // given
       const aResolvedImpactfulIssueReport = {
+        ...nonImpactfulIssueReport,
         category: ImpactfulCategories[1],
         resolvedAt: new Date(),
-      };
-      const aNonImpactfuIssueReport = {
-        category: CertificationIssueReportCategory.CONNECTION_OR_END_SCREEN,
       };
 
       // when
       const jurySession = new JurySessionCounters({
-        issueReports: [aResolvedImpactfulIssueReport, aNonImpactfuIssueReport],
+        issueReports: [aResolvedImpactfulIssueReport, nonImpactfulIssueReport],
       });
 
       // then
@@ -106,16 +94,14 @@ describe('Unit | Certification | Session-Management | Domain | Models | JurySess
     it('should not count as impactfull resolved impactfull subcategories', function () {
       // given
       const aResolvedImpactfulIssueReport = {
+        ...nonImpactfulIssueReport,
         subcategory: ImpactfulSubcategories[1],
         resolvedAt: new Date(),
-      };
-      const aNonImpactfuIssueReport = {
-        category: CertificationIssueReportCategory.CONNECTION_OR_END_SCREEN,
       };
 
       // when
       const jurySession = new JurySessionCounters({
-        issueReports: [aResolvedImpactfulIssueReport, aNonImpactfuIssueReport],
+        issueReports: [aResolvedImpactfulIssueReport, nonImpactfulIssueReport],
       });
 
       // then

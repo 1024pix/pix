@@ -1,17 +1,20 @@
-import _ from 'lodash';
-
 import { databaseBuffer } from '../database-buffer.ts';
 import { buildSession } from './build-session.js';
 import { buildUser } from './build-user.js';
 
+type InvigilatorAccessRow = {
+  id: number;
+  userId: number;
+  sessionId: number;
+  authorizedAt: Date;
+};
+
 export function buildInvigilatorAccess({
   id = databaseBuffer.getNextId(),
-  sessionId,
-  userId,
+  userId = buildUser().id,
+  sessionId = buildSession().id,
   authorizedAt = new Date('2020-01-01'),
-} = {}) {
-  userId = _.isUndefined(userId) ? buildUser().id : userId;
-  sessionId = _.isUndefined(sessionId) ? buildSession().id : sessionId;
+}: Partial<InvigilatorAccessRow> = {}): InvigilatorAccessRow {
   const values = {
     id,
     userId,

@@ -1,6 +1,6 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { UserNotFoundError } from '../../../../shared/domain/errors.js';
-import { CertificationOfficer } from '../../domain/models/CertificationOfficer.js';
+import { CertificationOfficer } from '../../domain/models/CertificationOfficer.ts';
 
 export async function get({ userId }) {
   const knexConn = DomainTransaction.getConnection();

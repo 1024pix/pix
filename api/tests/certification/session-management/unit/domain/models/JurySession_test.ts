@@ -1,12 +1,20 @@
 import { expect } from 'chai';
 
-import { JurySession } from '../../../../../../src/certification/session-management/domain/models/JurySession.js';
+import { JurySession } from '../../../../../../src/certification/session-management/domain/models/JurySession.ts';
+import type {
+  JurySessionCounters,
+  JurySessionCountersProps,
+} from '../../../../../../src/certification/session-management/domain/read-models/JurySessionCounters.ts';
 import {
   SESSION_STATUSES,
   SessionStatus,
 } from '../../../../../../src/certification/shared/domain/value-objects/SessionStatus.ts';
 import { CERTIFICATION_CENTER_TYPES } from '../../../../../../src/shared/constants.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
+
+const certificationDomainBuilder = domainBuilder.certification as {
+  sessionManagement: { buildJurySessionCounters: (data?: JurySessionCountersProps) => JurySessionCounters };
+};
 
 describe('Unit | Certification | Session-Management | Domain | Models | JurySession', function () {
   it('should return a jury session', function () {
@@ -47,7 +55,7 @@ describe('Unit | Certification | Session-Management | Domain | Models | JurySess
       hasJoiningIssue: false,
       version: 3,
       sessionStatus: new SessionStatus({ status: SESSION_STATUSES.PROCESSED }),
-      counters: domainBuilder.certification.sessionManagement.buildJurySessionCounters({
+      counters: certificationDomainBuilder.sessionManagement.buildJurySessionCounters({
         startedCertifications: 1,
         certificationsWithScoringError: 2,
       }),
@@ -101,10 +109,8 @@ describe('Unit | Certification | Session-Management | Domain | Models | JurySess
       // given
 
       // when
-      const jurySession = new JurySession({
-        id: 123,
+      const jurySession = domainBuilder.buildJurySession({
         publishedAt: new Date('2025-03-03'),
-        counters: domainBuilder.certification.sessionManagement.buildJurySessionCounters(),
         sessionStatus: new SessionStatus({ status: SESSION_STATUSES.PROCESSED }),
       });
 
@@ -116,15 +122,13 @@ describe('Unit | Certification | Session-Management | Domain | Models | JurySess
       // given
 
       // when
-      const jurySession = new JurySession({
-        id: 123,
+      const jurySession = domainBuilder.buildJurySession({
         publishedAt: null,
         assignedCertificationOfficer: domainBuilder.buildCertificationOfficer({
           id: 2,
           firstName: 'Certif',
           lastName: 'Officer',
         }),
-        counters: domainBuilder.certification.sessionManagement.buildJurySessionCounters(),
         sessionStatus: new SessionStatus({ status: SESSION_STATUSES.IN_PROCESS }),
       });
 
@@ -136,10 +140,8 @@ describe('Unit | Certification | Session-Management | Domain | Models | JurySess
       // given
 
       // when
-      const jurySession = new JurySession({
-        id: 123,
+      const jurySession = domainBuilder.buildJurySession({
         finalizedAt: new Date('2025-03-03'),
-        counters: domainBuilder.certification.sessionManagement.buildJurySessionCounters(),
         sessionStatus: new SessionStatus({ status: SESSION_STATUSES.FINALIZED }),
       });
 
@@ -151,9 +153,7 @@ describe('Unit | Certification | Session-Management | Domain | Models | JurySess
       // given
 
       // when
-      const jurySession = new JurySession({
-        id: 123,
-        counters: domainBuilder.certification.sessionManagement.buildJurySessionCounters(),
+      const jurySession = domainBuilder.buildJurySession({
         sessionStatus: new SessionStatus({ status: SESSION_STATUSES.CREATED }),
       });
 

@@ -1,7 +1,10 @@
 import { expect } from 'chai';
-import sinon from 'sinon';
 
-import * as serializer from '../../../../../../src/certification/session-management/infrastructure/serializers/jury-session-serializer.js';
+import type {
+  JurySessionCounters,
+  JurySessionCountersProps,
+} from '../../../../../../src/certification/session-management/domain/read-models/JurySessionCounters.ts';
+import * as serializer from '../../../../../../src/certification/session-management/infrastructure/serializers/jury-session-serializer.ts';
 import { ImpactfulCategories } from '../../../../../../src/certification/shared/domain/models/CertificationIssueReportCategory.js';
 import {
   SESSION_STATUSES,
@@ -9,20 +12,30 @@ import {
 } from '../../../../../../src/certification/shared/domain/value-objects/SessionStatus.ts';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
+const certificationDomainBuilder = domainBuilder.certification as {
+  sessionManagement: { buildJurySessionCounters: (data?: JurySessionCountersProps) => JurySessionCounters };
+};
+
 describe('Unit | Serializer | JSONAPI | jury-session-serializer', function () {
   describe('#serializeForPaginatedList()', function () {
-    it('should call serialize method by destructuring passed parameter', function () {
+    it('should serialize the sessions, their officers and the pagination', function () {
       // given
-      const serialize = sinon.stub().resolves();
-      const jurySessions = Symbol('someJurySessions');
-      const pagination = Symbol('somePagination');
-      const parameter = { jurySessions, pagination, someUnusedField: 'unused' };
+      const officer = domainBuilder.buildCertificationOfficer({ id: 2, firstName: 'Jean', lastName: 'de la Flûte' });
+      const jurySessions = [
+        domainBuilder.buildJurySession({ id: 1, assignedCertificationOfficer: officer }),
+        domainBuilder.buildJurySession({ id: 3 }),
+      ];
+      const pagination = { page: 1, pageSize: 10, rowCount: 2, pageCount: 1 };
 
       // when
-      serializer.serializeForPaginatedList(parameter, serialize);
+      const json = serializer.serializeForPaginatedList({ jurySessions, pagination });
 
       // then
-      expect(serialize).to.have.been.calledWithExactly(jurySessions, pagination);
+      expect(json.data).to.deep.equal(jurySessions.map((jurySession) => serializer.serialize(jurySession).data));
+      expect(json.included).to.deep.equal([
+        { type: 'user', id: '2', attributes: { 'first-name': 'Jean', 'last-name': 'de la Flûte' } },
+      ]);
+      expect(json.meta).to.deep.equal(pagination);
     });
   });
 
@@ -39,7 +52,7 @@ describe('Unit | Serializer | JSONAPI | jury-session-serializer', function () {
           id: 1,
           certificationCenterName: 'someCenterName',
           certificationCenterType: 'someCenterType',
-          certificationCenterId: 'someCenterId',
+          certificationCenterId: 456,
           certificationCenterExternalId: 'someCenterExternalId',
           address: 'someAddress',
           room: 'someRoom',
@@ -56,10 +69,10 @@ describe('Unit | Serializer | JSONAPI | jury-session-serializer', function () {
           hasIncident: true,
           version: 2,
           sessionStatus: new SessionStatus({ status: SESSION_STATUSES.IN_PROCESS }),
-          counters: domainBuilder.certification.sessionManagement.buildJurySessionCounters({
+          counters: certificationDomainBuilder.sessionManagement.buildJurySessionCounters({
             startedCertifications: 4,
             certificationsWithScoringError: 3,
-            issueReports: [{ category: ImpactfulCategories[0] }],
+            issueReports: [{ category: ImpactfulCategories[0], subcategory: null, resolvedAt: null }],
           }),
         });
 
@@ -74,7 +87,7 @@ describe('Unit | Serializer | JSONAPI | jury-session-serializer', function () {
             attributes: {
               'certification-center-name': 'someCenterName',
               'certification-center-type': 'someCenterType',
-              'certification-center-id': 'someCenterId',
+              'certification-center-id': 456,
               'certification-center-external-id': 'someCenterExternalId',
               address: 'someAddress',
               room: 'someRoom',
@@ -137,7 +150,7 @@ describe('Unit | Serializer | JSONAPI | jury-session-serializer', function () {
           id: 1,
           certificationCenterName: 'someCenterName',
           certificationCenterType: 'someCenterType',
-          certificationCenterId: 'someCenterId',
+          certificationCenterId: 456,
           certificationCenterExternalId: 'someCenterExternalId',
           address: 'someAddress',
           room: 'someRoom',
@@ -167,7 +180,7 @@ describe('Unit | Serializer | JSONAPI | jury-session-serializer', function () {
             attributes: {
               'certification-center-name': 'someCenterName',
               'certification-center-type': 'someCenterType',
-              'certification-center-id': 'someCenterId',
+              'certification-center-id': 456,
               'certification-center-external-id': 'someCenterExternalId',
               address: 'someAddress',
               room: 'someRoom',
@@ -225,7 +238,7 @@ describe('Unit | Serializer | JSONAPI | jury-session-serializer', function () {
           id: 1,
           certificationCenterName: 'someCenterName',
           certificationCenterType: 'someCenterType',
-          certificationCenterId: 'someCenterId',
+          certificationCenterId: 456,
           certificationCenterExternalId: 'someCenterExternalId',
           address: 'someAddress',
           room: 'someRoom',
@@ -254,7 +267,7 @@ describe('Unit | Serializer | JSONAPI | jury-session-serializer', function () {
             attributes: {
               'certification-center-name': 'someCenterName',
               'certification-center-type': 'someCenterType',
-              'certification-center-id': 'someCenterId',
+              'certification-center-id': 456,
               'certification-center-external-id': 'someCenterExternalId',
               address: 'someAddress',
               room: 'someRoom',

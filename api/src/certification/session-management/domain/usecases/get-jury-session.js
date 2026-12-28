@@ -1,6 +1,6 @@
 /**
  * @typedef {import('./index.js').JurySessionRepository} JurySessionRepository
- * @typedef {import('../models/JurySession.js').JurySession} JurySession
+ * @typedef {import('../models/JurySession.ts').JurySession} JurySession
  */
 
 /**

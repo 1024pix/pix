@@ -38,7 +38,7 @@ import * as finalizedSessionRepository from '../../infrastructure/repositories/f
 import * as invigilatorAccessRepository from '../../infrastructure/repositories/invigilator-access-repository.js';
 import * as juryCertificationRepository from '../../infrastructure/repositories/jury-certification-repository.js';
 import * as juryCertificationSummaryRepository from '../../infrastructure/repositories/jury-certification-summary-repository.js';
-import * as jurySessionRepository from '../../infrastructure/repositories/jury-session-repository.js';
+import * as jurySessionRepository from '../../infrastructure/repositories/jury-session-repository.ts';
 import { publishSessionJobRepository } from '../../infrastructure/repositories/publish-session-job-repository.js';
 import * as sessionAuthorizationInfoRepository from '../../infrastructure/repositories/session-authorization-info-repository.js';
 import * as sessionForInvigilatorKitRepository from '../../infrastructure/repositories/session-for-invigilator-kit-repository.js';
@@ -99,7 +99,7 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {import('../../../shared/infrastructure/repositories/certification-issue-report-repository.js').CertificationIssueReportRepository} CertificationIssueReportRepository
  * @typedef {import('../../infrastructure/repositories/finalized-session-repository.js').FinalizedSessionRepository} FinalizedSessionRepository
  * @typedef {import('../../infrastructure/repositories/jury-certification-repository.js').JuryCertificationRepository} JuryCertificationRepository
- * @typedef {import('../../infrastructure/repositories/jury-session-repository.js').JurySessionRepository} JurySessionRepository
+ * @typedef {import('../../infrastructure/repositories/jury-session-repository.ts').JurySessionRepository} JurySessionRepository
  * @typedef {import('../../infrastructure/repositories/session-for-invigilator-kit-repository.js').SessionForInvigilatorKitRepository} SessionForInvigilatorKitRepository
  * @typedef {import('../../../../shared/infrastructure/repositories/assessment-repository.js').AssessmentRepository} AssessmentRepository
  * @typedef {import('../../../../shared/infrastructure/repositories/assessment-result-repository.js').AssessmentResultRepository} AssessmentResultRepository

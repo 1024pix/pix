@@ -64,12 +64,12 @@ export function generateInjectOptions({ url, method, payload, locale, audience, 
 }
 
 /**
- * @param {Object} params
- * @param {number} params.userId
- * @param {string} params.sessionId
- * @param {string} params.audience - an origin URL, for example: https://app.pix.org
- * @param {string} params.source
- * @returns {Object} headers
+ * @param {Object} [params]
+ * @param {number} [params.userId]
+ * @param {string} [params.sessionId]
+ * @param {string} [params.audience] - an origin URL, for example: https://app.pix.org
+ * @param {string} [params.source]
+ * @returns {Record<string, string>} headers
  */
 export function generateAuthenticatedUserRequestHeaders({
   userId = 1234,

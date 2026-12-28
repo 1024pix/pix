@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { CertificationOfficer } from '../../../../../../src/certification/session-management/domain/models/CertificationOfficer.js';
+import { CertificationOfficer } from '../../../../../../src/certification/session-management/domain/models/CertificationOfficer.ts';
 import * as certificationOfficerRepository from '../../../../../../src/certification/session-management/infrastructure/repositories/certification-officer-repository.js';
 import { UserNotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
