@@ -6,10 +6,10 @@ import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 // The types of the JS builders are inferred from their default values: attributes without one (id, assessmentId…) are missing.
-const factory = databaseBuilder.factory as unknown as Record<
-  string,
-  (attributes?: Record<string, unknown>) => { id: number }
->;
+type LooseBuilder = ((attributes?: Record<string, unknown>) => { id: number }) & {
+  last: (attributes?: Record<string, unknown>) => { id: number };
+};
+const factory = databaseBuilder.factory as unknown as Record<string, LooseBuilder>;
 const buildCompetenceMark = domainBuilder.buildCompetenceMark as (data: Record<string, unknown>) => CompetenceMark;
 
 describe('Certification | Session-management | Integration | Infrastructure | Repositories | competence-mark-repository', function () {
@@ -18,7 +18,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       // given
       const certificationCourseId = factory.buildCertificationCourse().id;
       const assessmentId = factory.buildAssessment({ certificationCourseId }).id;
-      factory.buildAssessmentResult({ assessmentId });
+      factory.buildAssessmentResult.last({ certificationCourseId, assessmentId });
       factory.buildCompetenceMark();
       await databaseBuilder.commit();
 
@@ -33,7 +33,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       // given
       const certificationCourseId = factory.buildCertificationCourse().id;
       const assessmentId = factory.buildAssessment({ certificationCourseId }).id;
-      const assessmentResultId = factory.buildAssessmentResult({ assessmentId }).id;
+      const assessmentResultId = factory.buildAssessmentResult.last({ certificationCourseId, assessmentId }).id;
       const anotherAssessmentResultId = factory.buildAssessmentResult().id;
       [
         {
@@ -104,7 +104,8 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
         assessmentId,
         createdAt: new Date('2020-01-01'),
       }).id;
-      const latestAssessmentResult = factory.buildAssessmentResult({
+      const latestAssessmentResult = factory.buildAssessmentResult.last({
+        certificationCourseId,
         assessmentId,
         createdAt: new Date('2021-01-01'),
       }).id;

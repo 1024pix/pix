@@ -27,18 +27,13 @@ export async function findByCertificationCourseId({
       'competence-marks.score',
       'competence-marks.assessmentResultId',
     )
-    .from('assessments')
-    .join('assessment-results', 'assessments.id', 'assessment-results.assessmentId')
-    .leftJoin({ 'latest-assessment-results': 'assessment-results' }, function () {
-      this.on('assessments.id', 'latest-assessment-results.assessmentId').andOn(
-        'assessment-results.createdAt',
-        '<',
-        'latest-assessment-results.createdAt',
-      );
-    })
-    .join('competence-marks', 'assessment-results.id', 'competence-marks.assessmentResultId')
-    .whereNull('latest-assessment-results.id')
-    .where('assessments.certificationCourseId', certificationCourseId)
+    .from('certification-courses-last-assessment-results')
+    .join(
+      'competence-marks',
+      'competence-marks.assessmentResultId',
+      'certification-courses-last-assessment-results.lastAssessmentResultId',
+    )
+    .where('certification-courses-last-assessment-results.certificationCourseId', certificationCourseId)
     .orderBy('competence-marks.id');
 
   return competenceMarks.map((competenceMark) => new CompetenceMark(competenceMark));
