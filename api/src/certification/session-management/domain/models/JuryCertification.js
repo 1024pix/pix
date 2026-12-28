@@ -35,6 +35,8 @@ export class JuryCertification {
    * @param {object} props.commonComplementaryCertificationCourseResult
    * @param {string} props.version
    * @param {Date} props.lastAnswerAt
+   * @param {boolean | null} props.accessibilityAdjustmentNeeded
+   * @param {number | null} props.extraTimePercentage
    */
   constructor({
     certificationCourseId,
@@ -67,6 +69,8 @@ export class JuryCertification {
     version,
     certificationFramework,
     lastAnswerAt,
+    accessibilityAdjustmentNeeded,
+    extraTimePercentage,
   }) {
     this.certificationCourseId = certificationCourseId;
     this.sessionId = sessionId;
@@ -98,6 +102,8 @@ export class JuryCertification {
     this.version = version;
     this.certificationFramework = certificationFramework;
     this.lastAnswerAt = lastAnswerAt;
+    this.accessibilityAdjustmentNeeded = accessibilityAdjustmentNeeded;
+    this.extraTimePercentage = extraTimePercentage;
   }
 
   get reachedResultKey() {
@@ -177,6 +183,10 @@ export class JuryCertification {
       version: juryCertificationDTO.version,
       certificationFramework: juryCertificationDTO.certificationFramework,
       lastAnswerAt: juryCertificationDTO.lastAnswerAt,
+      accessibilityAdjustmentNeeded: juryCertificationDTO.accessibilityAdjustmentNeeded ?? null,
+      extraTimePercentage: juryCertificationDTO.extraTimePercentage
+        ? parseFloat(juryCertificationDTO.extraTimePercentage)
+        : null,
     });
   }
 

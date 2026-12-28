@@ -120,6 +120,8 @@ function _selectJuryCertifications(knexConn) {
       commentByAutoJury: 'assessment-results.commentByAutoJury',
       certificationFramework: 'certification-courses.framework',
       lastAnswerAt: 'certification-courses.lastAnswerAt',
+      accessibilityAdjustmentNeeded: 'certification-candidates.accessibilityAdjustmentNeeded',
+      extraTimePercentage: 'certification-candidates.extraTimePercentage',
       hasScoringConfiguration: knexConn.raw(
         `(certification_versions."globalScoringConfiguration" IS NOT NULL AND jsonb_array_length(certification_versions."globalScoringConfiguration") > 0)`,
       ),
@@ -137,7 +139,14 @@ function _selectJuryCertifications(knexConn) {
       'certification-courses-last-assessment-results.lastAssessmentResultId',
     )
     .leftJoin('certification_versions', 'certification_versions.id', 'certification-courses.versionId')
-    .groupBy('certification-courses.id', 'assessments.id', 'assessment-results.id', 'certification_versions.id');
+    .leftJoin('certification-candidates', 'certification-candidates.id', 'certification-courses.candidateId')
+    .groupBy(
+      'certification-courses.id',
+      'assessments.id',
+      'assessment-results.id',
+      'certification_versions.id',
+      'certification-candidates.id',
+    );
 }
 
 async function _toDomainWithComplementaryCertifications({

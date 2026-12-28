@@ -43,6 +43,8 @@ export function serialize(juryCertification, { translate }) {
       'version',
       'certificationFramework',
       'lastAnswerAt',
+      'accessibilityAdjustmentNeeded',
+      'extraTimePercentage',
     ],
 
     commonComplementaryCertificationCourseResult: {

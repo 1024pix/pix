@@ -146,6 +146,8 @@ describe('Certification | Session Management | Acceptance | Application | Routes
           'is-rejected-for-fraud': false,
           'created-at': new Date('2020-01-01'),
           'last-answer-at': new Date('2020-02-01'),
+          'accessibility-adjustment-needed': null,
+          'extra-time-percentage': null,
           'pix-score': 55,
           'reached-result-key': 'CLEA.NONE',
           'certification-framework': 'CLEA',

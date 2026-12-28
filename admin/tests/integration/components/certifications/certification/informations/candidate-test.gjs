@@ -71,6 +71,36 @@ module('Integration | Component | Certifications | Certification | Information |
     assert.strictEqual(definitionsList[7].textContent.trim(), certification.birthCountry);
   });
 
+  module('candidate accommodations', function () {
+    [
+      { accessibilityAdjustmentNeeded: true, extraTimePercentage: 0.33, expected: ['Oui', '33 %'] },
+      { accessibilityAdjustmentNeeded: false, extraTimePercentage: null, expected: ['Non', '-'] },
+      { accessibilityAdjustmentNeeded: null, extraTimePercentage: null, expected: ['-', '-'] },
+    ].forEach(({ accessibilityAdjustmentNeeded, extraTimePercentage, expected }) => {
+      test(`should display ${expected.join(' and ')} when accessibility adjustment is ${accessibilityAdjustmentNeeded} and extra time is ${extraTimePercentage}`, async function (assert) {
+        // given
+        const certification = store.createRecord('certification', {
+          accessibilityAdjustmentNeeded,
+          extraTimePercentage,
+        });
+
+        // when
+        const screen = await render(
+          <template><CertificationInformationCandidate @certification={{certification}} /></template>,
+        );
+
+        // then
+        const terms = screen.getAllByRole('term').map((term) => term.textContent.trim());
+        const definitions = screen
+          .getAllByRole('definition')
+          .map((definition) => definition.textContent.trim().replace(/\s/g, ' '));
+
+        assert.strictEqual(definitions[terms.indexOf("Aménagement d'accessibilité")], expected[0]);
+        assert.strictEqual(definitions[terms.indexOf('Temps majoré')], expected[1]);
+      });
+    });
+  });
+
   module('edit candidate info', function (hooks) {
     let screen, errorNotificationStub, successNotificationStub;
 

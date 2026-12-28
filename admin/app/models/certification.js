@@ -56,6 +56,8 @@ export default class Certification extends Model {
   @attr('number') version;
   @attr('string') certificationFramework;
   @attr() lastAnswerAt;
+  @attr('boolean', { allowNull: true }) accessibilityAdjustmentNeeded;
+  @attr('number') extraTimePercentage;
 
   @belongsTo('complementary-certification-course-result-with-external', { async: true, inverse: null })
   complementaryCertificationCourseResultWithExternal;

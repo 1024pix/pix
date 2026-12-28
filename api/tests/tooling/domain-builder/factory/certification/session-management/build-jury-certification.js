@@ -39,6 +39,8 @@ const buildJuryCertification = function ({
   version = AlgorithmEngineVersion.V2,
   certificationFramework = null,
   lastAnswerAt = null,
+  accessibilityAdjustmentNeeded = null,
+  extraTimePercentage = null,
 } = {}) {
   return new JuryCertification({
     certificationCourseId,
@@ -79,6 +81,8 @@ const buildJuryCertification = function ({
     version,
     certificationFramework,
     lastAnswerAt,
+    accessibilityAdjustmentNeeded,
+    extraTimePercentage,
   });
 };
 

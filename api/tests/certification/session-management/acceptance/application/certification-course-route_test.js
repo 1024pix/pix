@@ -677,6 +677,8 @@ describe('Certification | Session Management | Acceptance | Application | Routes
         version: certificationCourseFromDB.version,
         'certification-framework': certificationCourseFromDB.framework,
         'last-answer-at': certificationCourseFromDB.lastAnswerAt,
+        'accessibility-adjustment-needed': null,
+        'extra-time-percentage': null,
         'is-published': certificationCourseFromDB.isPublished,
         'assessment-id': assessmentResultFromDB.assessmentId,
         'is-rejected-for-fraud': certificationCourseFromDB.isRejectedForFraud,
