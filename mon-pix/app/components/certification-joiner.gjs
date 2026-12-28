@@ -1,4 +1,4 @@
-import { PixButton, PixIcon, PixInput, PixNotificationAlert } from '@1024pix/nebulix-ember';
+import { PixButton, PixIcon, PixInput, PixModal, PixNotificationAlert } from '@1024pix/nebulix-ember';
 import { on } from '@ember/modifier';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
@@ -31,6 +31,17 @@ export default class CertificationJoiner extends Component {
     const monthOfBirth = String(this.monthOfBirth).padStart(2, '0');
     const dayOfBirth = String(this.dayOfBirth).padStart(2, '0');
     return [this.yearOfBirth, monthOfBirth, dayOfBirth].join('-');
+  }
+
+  get isFormIncomplete() {
+    return [
+      this.sessionId,
+      this.firstName?.trim(),
+      this.lastName?.trim(),
+      this.dayOfBirth,
+      this.monthOfBirth,
+      this.yearOfBirth,
+    ].some((value) => !value);
   }
 
   _isANumber(value) {
@@ -165,122 +176,140 @@ export default class CertificationJoiner extends Component {
   }
 
   <template>
-    <section class="certification-joiner">
-      <form {{on "submit" this.handleSubmit}}>
-        <PixInput
-          @id="certificationJoinerSessionId"
-          @errorMessage={{this.sessionIdIsNotANumberMessage}}
-          @validationStatus={{this.sessionIdStatus}}
-          title={{t "pages.certification-joiner.form.fields-validation.session-number-error"}}
-          {{on "input" this.checkSessionIdIsValid}}
-          {{on "change" this.setSessionId}}
-          type="number"
-          inputmode="numeric"
-          min="0"
-          step="1"
-          pattern={{this.SESSION_ID_VALIDATION_PATTERN}}
-          required="true"
-          @subLabel={{t "pages.certification-joiner.form.fields.session-number-information"}}
-          placeholder={{t "pages.certification-joiner.form.placeholders.session-number"}}
-          autocomplete="organization"
-        >
-          <:label>{{t "pages.certification-joiner.form.fields.session-number"}}</:label>
-        </PixInput>
-        <PixInput
-          @id="certificationJoinerFirstName"
-          required="true"
-          {{on "change" this.setFirstName}}
-          placeholder={{t "pages.certification-joiner.form.placeholders.first-name"}}
-          autocomplete="given-name"
-        >
-          <:label>{{t "pages.certification-joiner.form.fields.first-name"}}</:label>
-        </PixInput>
-        <PixInput
-          @id="certificationJoinerLastName"
-          required="true"
-          {{on "change" this.setLastName}}
-          placeholder={{t "pages.certification-joiner.form.placeholders.birth-name"}}
-          autocomplete="family-name"
-        >
-          <:label>{{t "pages.certification-joiner.form.fields.birth-name"}}</:label>
-        </PixInput>
-        <fieldset>
-          <legend class="certification-joiner__label" for="certificationJoinerDayOfBirth">{{t
-              "pages.certification-joiner.form.fields.birth-date"
-            }}</legend>
-          <div class="certification-joiner__birthdate" id="certificationJoinerBirthDate">
+    <PixModal
+      @title={{t "pages.certifications-dashboard.modal.title"}}
+      @subtitle={{t "pages.certifications-dashboard.modal.sub-title"}}
+      @showModal={{@showModal}}
+      @onCloseButtonClick={{@onClose}}
+      @variant="certif"
+    >
+      <:content>
+        <section class="certification-joiner">
+          <form id="certification-joiner-form" {{on "submit" this.handleSubmit}}>
             <PixInput
-              @id="certificationJoinerDayOfBirth"
-              min="1"
-              max="31"
+              @id="certificationJoinerSessionId"
+              @errorMessage={{this.sessionIdIsNotANumberMessage}}
+              @validationStatus={{this.sessionIdStatus}}
+              title={{t "pages.certification-joiner.form.fields-validation.session-number-error"}}
+              {{on "input" this.checkSessionIdIsValid}}
+              {{on "input" this.setSessionId}}
               type="number"
-              placeholder={{t "pages.certification-joiner.form.placeholders.birth-day"}}
-              {{on "change" this.setDayOfBirth}}
-              {{on "input" this.handleDayInputChange}}
-              {{on "focus-in" this.handleInputFocus}}
-              @screenReaderOnly="true"
+              inputmode="numeric"
+              min="0"
+              step="1"
+              pattern={{this.SESSION_ID_VALIDATION_PATTERN}}
               required="true"
-              autocomplete="bday-day"
+              @subLabel={{t "pages.certification-joiner.form.fields.session-number-information"}}
+              placeholder={{t "pages.certification-joiner.form.placeholders.session-number"}}
+              autocomplete="organization"
             >
-              <:label>{{t "pages.certification-joiner.form.fields.birth-day"}}</:label>
+              <:label>{{t "pages.certification-joiner.form.fields.session-number"}}</:label>
             </PixInput>
             <PixInput
-              @id="certificationJoinerMonthOfBirth"
-              min="1"
-              max="12"
-              type="number"
-              placeholder={{t "pages.certification-joiner.form.placeholders.birth-month"}}
-              {{on "change" this.setMonthOfBirth}}
-              {{on "input" this.handleMonthInputChange}}
-              {{on "focus-in" this.handleInputFocus}}
-              @screenReaderOnly="true"
+              @id="certificationJoinerFirstName"
               required="true"
-              autocomplete="bday-month"
+              {{on "input" this.setFirstName}}
+              placeholder={{t "pages.certification-joiner.form.placeholders.first-name"}}
+              autocomplete="given-name"
             >
-              <:label>{{t "pages.certification-joiner.form.fields.birth-month"}}</:label>
+              <:label>{{t "pages.certification-joiner.form.fields.first-name"}}</:label>
             </PixInput>
             <PixInput
-              @id="certificationJoinerYearOfBirth"
-              min="1900"
-              max="2100"
-              type="number"
-              placeholder={{t "pages.certification-joiner.form.placeholders.birth-year"}}
-              {{on "change" this.setYearOfBirth}}
-              {{on "focus-in" this.handleInputFocus}}
-              @screenReaderOnly="true"
+              @id="certificationJoinerLastName"
               required="true"
-              autocomplete="bday-year"
+              {{on "input" this.setLastName}}
+              placeholder={{t "pages.certification-joiner.form.placeholders.birth-name"}}
+              autocomplete="family-name"
             >
-              <:label>{{t "pages.certification-joiner.form.fields.birth-year"}}</:label>
+              <:label>{{t "pages.certification-joiner.form.fields.birth-name"}}</:label>
             </PixInput>
-          </div>
-        </fieldset>
+            <fieldset>
+              <legend class="certification-joiner__label" for="certificationJoinerDayOfBirth">{{t
+                  "pages.certification-joiner.form.fields.birth-date"
+                }}</legend>
+              <div class="certification-joiner__birthdate" id="certificationJoinerBirthDate">
+                <PixInput
+                  @id="certificationJoinerDayOfBirth"
+                  min="1"
+                  max="31"
+                  type="number"
+                  placeholder={{t "pages.certification-joiner.form.placeholders.birth-day"}}
+                  {{on "input" this.setDayOfBirth}}
+                  {{on "input" this.handleDayInputChange}}
+                  {{on "focus-in" this.handleInputFocus}}
+                  @screenReaderOnly="true"
+                  required="true"
+                  autocomplete="bday-day"
+                >
+                  <:label>{{t "pages.certification-joiner.form.fields.birth-day"}}</:label>
+                </PixInput>
+                <PixInput
+                  @id="certificationJoinerMonthOfBirth"
+                  min="1"
+                  max="12"
+                  type="number"
+                  placeholder={{t "pages.certification-joiner.form.placeholders.birth-month"}}
+                  {{on "input" this.setMonthOfBirth}}
+                  {{on "input" this.handleMonthInputChange}}
+                  {{on "focus-in" this.handleInputFocus}}
+                  @screenReaderOnly="true"
+                  required="true"
+                  autocomplete="bday-month"
+                >
+                  <:label>{{t "pages.certification-joiner.form.fields.birth-month"}}</:label>
+                </PixInput>
+                <PixInput
+                  @id="certificationJoinerYearOfBirth"
+                  min="1900"
+                  max="2100"
+                  type="number"
+                  placeholder={{t "pages.certification-joiner.form.placeholders.birth-year"}}
+                  {{on "input" this.setYearOfBirth}}
+                  {{on "focus-in" this.handleInputFocus}}
+                  @screenReaderOnly="true"
+                  required="true"
+                  autocomplete="bday-year"
+                >
+                  <:label>{{t "pages.certification-joiner.form.fields.birth-year"}}</:label>
+                </PixInput>
+              </div>
+            </fieldset>
 
-        {{#if this.errorMessage}}
-          <div class="certification-course-page__errors">
-            <PixNotificationAlert @type="error">
-              {{this.errorMessage}}
-              {{#if this.errorDetailList}}
-                <ul class="certification-course-page__errors__list">
-                  {{#each this.errorDetailList as |errorDetailElement|}}
-                    <li>{{errorDetailElement}}</li>
-                  {{/each}}
-                </ul>
-              {{/if}}
-              {{#if this.errorMessageLink}}
-                <a rel="noopener noreferrer" target="_blank" href={{this.errorMessageLink.url}}>
-                  {{this.errorMessageLink.label}}
-                  <PixIcon @name="openNew" @title={{t "navigation.external-link-title"}} />
-                </a>
-              {{/if}}
-            </PixNotificationAlert>
-          </div>
-        {{/if}}
-        <PixButton @id="certificationJoinerSubmitButton" @type="submit" @isLoading={{this.isFormLoading}}>
+            {{#if this.errorMessage}}
+              <div class="certification-course-page__errors">
+                <PixNotificationAlert @type="error">
+                  {{this.errorMessage}}
+                  {{#if this.errorDetailList}}
+                    <ul class="certification-course-page__errors__list">
+                      {{#each this.errorDetailList as |errorDetailElement|}}
+                        <li>{{errorDetailElement}}</li>
+                      {{/each}}
+                    </ul>
+                  {{/if}}
+                  {{#if this.errorMessageLink}}
+                    <a rel="noopener noreferrer" target="_blank" href={{this.errorMessageLink.url}}>
+                      {{this.errorMessageLink.label}}
+                      <PixIcon @name="openNew" @title={{t "navigation.external-link-title"}} />
+                    </a>
+                  {{/if}}
+                </PixNotificationAlert>
+              </div>
+            {{/if}}
+          </form>
+        </section>
+      </:content>
+      <:footer>
+        <PixButton
+          @id="certificationJoinerSubmitButton"
+          @type="submit"
+          @isLoading={{this.isFormLoading}}
+          @isDisabled={{this.isFormIncomplete}}
+          form="certification-joiner-form"
+        >
           {{t "pages.certification-joiner.form.actions.submit"}}
         </PixButton>
-      </form>
-    </section>
+      </:footer>
+    </PixModal>
   </template>
 }
 
