@@ -1,11 +1,9 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { CpfSending } from '../../domain/models/CpfSending.ts';
 
-const TABLE_NAME = 'cpf_sendings';
-
 export async function save(cpfSendings: CpfSending[]): Promise<void> {
   const knexConn = DomainTransaction.getConnection();
-  await knexConn.batchInsert(TABLE_NAME, cpfSendings.map(toRow));
+  await knexConn.batchInsert('cpf_sendings', cpfSendings.map(toRow));
 }
 
 function toRow(cpfSending: CpfSending): object {

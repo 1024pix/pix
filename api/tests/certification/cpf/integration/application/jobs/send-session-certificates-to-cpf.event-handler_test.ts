@@ -7,6 +7,7 @@ import { featureToggles } from '../../../../../../src/shared/infrastructure/feat
 import { logger } from '../../../../../../src/shared/infrastructure/utils/logger.js';
 import { sftpClient } from '../../../../../../src/shared/infrastructure/utils/sftp/sftp-client.ts';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
+import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 const JOB_ID = '6e3c7378-1110-497a-0110-dc405f903ed9';
 
@@ -27,6 +28,7 @@ describe('Certification | CPF | Integration | Application | Jobs | send-session-
     beforeEach(async function () {
       sinon.stub(logger, 'info');
       sinon.stub(sftpClient, 'uploadFile').resolves();
+      await featureToggles.set('sendCertificatesToCpf', true);
       sessionId = databaseBuilder.factory.buildSession().id;
       validResultId = buildResultInSession(sessionId, { status: 'validated', lastName: 'Summers' });
       invalidResultId = buildResultInSession(sessionId, { status: 'validated', lastName: 'Summers2' });
@@ -36,7 +38,6 @@ describe('Certification | CPF | Integration | Application | Jobs | send-session-
 
     it('uploads the XML file of the session on the CPF SFTP server', async function () {
       // given
-      await featureToggles.set('sendCertificatesToCpf', true);
       const event = new SessionPublishedEvent({ sessionId, publishedAt: new Date('2026-11-15T09:00:00Z') });
 
       // when
@@ -53,7 +54,6 @@ describe('Certification | CPF | Integration | Application | Jobs | send-session-
 
     it('logs the summary of the certifications sent to the CPF', async function () {
       // given
-      await featureToggles.set('sendCertificatesToCpf', true);
       const event = new SessionPublishedEvent({ sessionId, publishedAt: new Date('2026-11-15T09:00:00Z') });
 
       // when
@@ -83,7 +83,6 @@ describe('Certification | CPF | Integration | Application | Jobs | send-session-
 
     it('records which certifications were sent and which were excluded', async function () {
       // given
-      await featureToggles.set('sendCertificatesToCpf', true);
       const event = new SessionPublishedEvent({ sessionId, publishedAt: new Date('2026-11-15T09:00:00Z') });
 
       // when
@@ -110,14 +109,13 @@ describe('Certification | CPF | Integration | Application | Jobs | send-session-
 
     it('records nothing when the upload fails, so that the job can be retried', async function () {
       // given
-      await featureToggles.set('sendCertificatesToCpf', true);
       const uploadError = new Error('SFTP server unavailable');
       (sftpClient.uploadFile as sinon.SinonStub).rejects(uploadError);
       const event = new SessionPublishedEvent({ sessionId, publishedAt: new Date('2026-11-15T09:00:00Z') });
 
       // when
       const handler = new SendSessionCertificatesToCpfEventHandler();
-      const error: unknown = await handler.handle({ data: event.payload, jobId: JOB_ID }).catch((err: unknown) => err);
+      const error = await catchErr(() => handler.handle({ data: event.payload, jobId: JOB_ID }))();
 
       // then
       expect(error).to.equal(uploadError);
@@ -126,7 +124,6 @@ describe('Certification | CPF | Integration | Application | Jobs | send-session-
 
     it('uploads no XML when the session has no result to declare', async function () {
       // given
-      await featureToggles.set('sendCertificatesToCpf', true);
       const sessionWithoutDeclarableResultId = databaseBuilder.factory.buildSession().id;
       buildResultInSession(sessionWithoutDeclarableResultId, { status: 'rejected' });
       await databaseBuilder.commit();
@@ -156,6 +153,29 @@ describe('Certification | CPF | Integration | Application | Jobs | send-session-
       expect(sftpClient.uploadFile).to.have.callCount(0);
     });
 
+    it('records the excluded certifications without uploading any XML when none can be declared', async function () {
+      // given
+      const sessionWithOnlyExcludedResultId = databaseBuilder.factory.buildSession().id;
+      const excludedResultId = buildResultInSession(sessionWithOnlyExcludedResultId, {
+        status: 'validated',
+        lastName: 'Summers2',
+      });
+      await databaseBuilder.commit();
+      const event = new SessionPublishedEvent({
+        sessionId: sessionWithOnlyExcludedResultId,
+        publishedAt: new Date('2026-11-15T09:00:00Z'),
+      });
+
+      // when
+      const handler = new SendSessionCertificatesToCpfEventHandler();
+      await handler.handle({ data: event.payload, jobId: JOB_ID });
+
+      // then
+      expect(sftpClient.uploadFile).to.have.callCount(0);
+      const sendings = (await knex('cpf_sendings').select('certificationResultId', 'status')) as unknown[];
+      expect(sendings).to.deep.equal([{ certificationResultId: excludedResultId, status: 'excluded' }]);
+    });
+
     it('does nothing when the feature is disabled', async function () {
       // given
       await featureToggles.set('sendCertificatesToCpf', false);
@@ -168,6 +188,7 @@ describe('Certification | CPF | Integration | Application | Jobs | send-session-
       // then
       expect(logger.info).to.have.callCount(0);
       expect(sftpClient.uploadFile).to.have.callCount(0);
+      expect(await knex('cpf_sendings')).to.have.lengthOf(0);
     });
   });
 });

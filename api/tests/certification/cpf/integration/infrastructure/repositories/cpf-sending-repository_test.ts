@@ -1,8 +1,18 @@
 import { expect } from 'chai';
 
-import { CpfSending } from '../../../../../../src/certification/cpf/domain/models/CpfSending.ts';
+import type { CpfSending } from '../../../../../../src/certification/cpf/domain/models/CpfSending.ts';
 import * as cpfSendingRepository from '../../../../../../src/certification/cpf/infrastructure/repositories/cpf-sending-repository.ts';
 import { knex } from '../../../../../tooling/databases.js';
+import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
+
+const cpfBuilders = (
+  domainBuilder.certification as {
+    cpf: {
+      buildSentCpfSending: (props?: Partial<CpfSending>) => CpfSending;
+      buildExcludedCpfSending: (props?: Partial<CpfSending>) => CpfSending;
+    };
+  }
+).cpf;
 
 const CERTIFICATION_RESULT_ID = '00000000-0000-4000-8000-000000000001';
 const OTHER_CERTIFICATION_RESULT_ID = '00000000-0000-4000-8000-000000000002';
@@ -15,12 +25,11 @@ describe('Certification | CPF | Integration | Infrastructure | Repositories | Cp
 
       // when
       await cpfSendingRepository.save([
-        { certificationResultId: CERTIFICATION_RESULT_ID, status: CpfSending.Status.SENT, idFlux: 'id-flux', sentAt },
-        {
+        cpfBuilders.buildSentCpfSending({ certificationResultId: CERTIFICATION_RESULT_ID, idFlux: 'id-flux', sentAt }),
+        cpfBuilders.buildExcludedCpfSending({
           certificationResultId: OTHER_CERTIFICATION_RESULT_ID,
-          status: CpfSending.Status.EXCLUDED,
           exclusionReasons: ['scoring: invalid', 'prenom1: invalid'],
-        },
+        }),
       ]);
 
       // then

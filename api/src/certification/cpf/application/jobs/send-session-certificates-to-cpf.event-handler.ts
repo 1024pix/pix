@@ -48,8 +48,6 @@ export class SendSessionCertificatesToCpfEventHandler extends EventHandler {
       remotePath = path.posix.join(remoteDirectory, `EXTPC5GIPPICS_${jobId}_${timestamp}.xml`);
       await sftpClient.uploadFile({ connection, content: serializeCreationFlux(cpfBatchCreation), remotePath });
     }
-    await cpfSendingRepository.save(toCpfSendings(cpfBatchCreation, new Date()));
-
     logger.info(
       {
         event: 'cpf-sending',
@@ -66,6 +64,8 @@ export class SendSessionCertificatesToCpfEventHandler extends EventHandler {
       },
       'Certifications of the session sent to the CPF',
     );
+
+    await cpfSendingRepository.save(toCpfSendings(cpfBatchCreation, new Date()));
   }
 }
 

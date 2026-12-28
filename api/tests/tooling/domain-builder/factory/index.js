@@ -176,6 +176,7 @@ import {
 import { versionBuilder } from './certification/configuration/build-version.js';
 import { versionDetailsBuilder } from './certification/configuration/build-version-details.js';
 import { buildCpfBatchCreation } from './certification/cpf/build-cpf-batch-creation.ts';
+import { buildExcludedCpfSending, buildSentCpfSending } from './certification/cpf/build-cpf-sending.ts';
 import { buildResult as buildCpfResult } from './certification/cpf/build-result.ts';
 import { candidateBuilder } from './certification/enrolment/build-candidate.js';
 import { buildComplementaryCertificationBadgeWithOffsetVersion as buildComplementaryCertificationBadgeForEnrolment } from './certification/enrolment/build-complementary-certification-badge.js';
@@ -281,7 +282,9 @@ const certification = {
   },
   cpf: {
     buildCpfBatchCreation,
+    buildExcludedCpfSending,
     buildResult: buildCpfResult,
+    buildSentCpfSending,
   },
   complementaryCertification: {
     buildComplementaryCertificationBadge: buildComplementaryCertificationBadge,
