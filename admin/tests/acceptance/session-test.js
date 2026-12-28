@@ -1,7 +1,7 @@
 import { clickByName, fillByLabel, visit } from '@1024pix/ember-testing-library';
 import { click, currentURL } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
-import { FINALIZED, PROCESSED } from 'pix-admin/models/session';
+import { FINALIZED } from 'pix-admin/models/session';
 import setupIntl from 'pix-admin/tests/helpers/setup-intl';
 import { t } from 'pix-admin/tests/helpers/setup-intl';
 import { authenticateAdminMemberWithRole } from 'pix-admin/tests/helpers/test-init';
@@ -126,11 +126,7 @@ module('Acceptance | Session pages', function (hooks) {
         module('When the session has no certificates to download', function () {
           test('it disables the certificates download button and explains why', async function (assert) {
             // given
-            this.server.create('session', {
-              id: 2,
-              status: PROCESSED,
-              canDownloadPdfCertificates: false,
-            });
+            this.server.create('session', { id: 2, canDownloadPdfCertificates: false });
 
             // when
             const screen = await visit('/sessions/2');
@@ -148,11 +144,7 @@ module('Acceptance | Session pages', function (hooks) {
         module('When the session has certificates to download', function () {
           test('it enables the certificates download button', async function (assert) {
             // given
-            this.server.create('session', {
-              id: 2,
-              status: PROCESSED,
-              canDownloadPdfCertificates: true,
-            });
+            this.server.create('session', { id: 2, canDownloadPdfCertificates: true });
 
             // when
             const screen = await visit('/sessions/2');
@@ -161,6 +153,24 @@ module('Acceptance | Session pages', function (hooks) {
             assert
               .dom(screen.getByRole('button', { name: 'Télécharger les certificats' }))
               .doesNotHaveAttribute('aria-disabled');
+            assert
+              .dom(screen.queryByText(t('pages.sessions.informations.tooltips.no-certificates-to-download')))
+              .doesNotExist();
+          });
+        });
+
+        module('When the session comes from the list, without its downloadable certificates status', function () {
+          test('it disables the certificates download button without any explanation', async function (assert) {
+            // given
+            this.server.create('session', { id: 2 });
+
+            // when
+            const screen = await visit('/sessions/2');
+
+            // then
+            assert
+              .dom(screen.getByRole('button', { name: 'Télécharger les certificats' }))
+              .hasAttribute('aria-disabled');
             assert
               .dom(screen.queryByText(t('pages.sessions.informations.tooltips.no-certificates-to-download')))
               .doesNotExist();

@@ -2,7 +2,7 @@ import { PixButton, PixTooltip } from '@1024pix/nebulix-ember';
 import { LinkTo } from '@ember/routing';
 import { t } from 'ember-intl';
 import formatDate from 'ember-intl/helpers/format-date';
-import { not } from 'ember-truth-helpers';
+import { not, notEq } from 'ember-truth-helpers';
 import { DescriptionList } from 'pix-admin/components/ui/description-list';
 
 import ConfirmPopup from '../confirm-popup';
@@ -162,7 +162,11 @@ import JuryComment from './jury-comment';
           </div>
 
           <div class="session-info__published-buttons">
-            <PixTooltip @position="right" @isWide={{true}} @hide={{@sessionModel.canDownloadPdfCertificates}}>
+            <PixTooltip
+              @position="right"
+              @isWide={{true}}
+              @hide={{notEq @sessionModel.canDownloadPdfCertificates false}}
+            >
               <:triggerElement>
                 <PixButton
                   @triggerAction={{@downloadPDFAttestations}}

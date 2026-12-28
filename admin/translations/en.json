@@ -2207,7 +2207,7 @@
         },
         "tooltips": {
           "cannot-unfinalize-published": "You cannot unfinalize a published session. Please unpublish the session before unfinalizing it.",
-          "no-certificates-to-download": "This session has no certificates to download."
+          "no-certificates-to-download": "This session is not published or has no validated results."
         },
         "unfinalization-confirmation-modal": "Are you sure you want to unfinalize this session ? Click on confirm to process."
       },
