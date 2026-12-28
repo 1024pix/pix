@@ -16,53 +16,49 @@
  * The `it.skip` test describes the expected behaviour: it fails as long as
  * the risk exists.
  */
-import { expect } from "chai";
+import { expect } from 'chai';
 
-import { AlgorithmEngineVersion } from "../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js";
-import { AnswerStatus } from "../../../../../src/shared/domain/models/AnswerStatus.js";
-import { Assessment } from "../../../../../src/shared/domain/models/Assessment.js";
-import { KnowledgeElement } from "../../../../../src/shared/domain/models/KnowledgeElement.js";
-import { sharedUsecases } from "../../../../../src/shared/domain/usecases/index.js";
-import * as knowledgeElementRepository from "../../../../../src/shared/infrastructure/repositories/knowledge-element-repository.js";
-import { databaseBuilder, knex } from "../../../../tooling/databases.js";
-import { getServer } from "../../../../tooling/server/shared-server.js";
-import { generateAuthenticatedUserRequestHeaders } from "../../../../tooling/test-utils/http-server.js";
+import { AlgorithmEngineVersion } from '../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
+import { AnswerStatus } from '../../../../../src/shared/domain/models/AnswerStatus.js';
+import { Assessment } from '../../../../../src/shared/domain/models/Assessment.js';
+import { KnowledgeElement } from '../../../../../src/shared/domain/models/KnowledgeElement.js';
+import { sharedUsecases } from '../../../../../src/shared/domain/usecases/index.js';
+import * as knowledgeElementRepository from '../../../../../src/shared/infrastructure/repositories/knowledge-element-repository.js';
+import { databaseBuilder, knex } from '../../../../tooling/databases.js';
+import { getServer } from '../../../../tooling/server/shared-server.js';
+import { generateAuthenticatedUserRequestHeaders } from '../../../../tooling/test-utils/http-server.js';
 
 const { factory } = databaseBuilder;
 
-const COMPETENCE_IDS = ["c1", "c2"];
+const COMPETENCE_IDS = ['c1', 'c2'];
 const PIX_OF_LEVEL_ONE = 8;
 const CHALLENGES_PER_COMPETENCE = 3;
-const BEFORE_CERTIFICATION = new Date("2019-06-01");
-const RECONCILED_AT = new Date("2020-01-01T10:00:00Z");
+const BEFORE_CERTIFICATION = new Date('2019-06-01');
+const RECONCILED_AT = new Date('2020-01-01T10:00:00Z');
 
 const skillId = (competenceId, level) => `skill_${competenceId}_${level}`;
-const challengeId = (competenceId, index) =>
-  `challenge_${competenceId}_${index}`;
-const challengeIndexes = Array.from(
-  { length: CHALLENGES_PER_COMPETENCE },
-  (_, index) => index,
-);
+const challengeId = (competenceId, index) => `challenge_${competenceId}_${index}`;
+const challengeIndexes = Array.from({ length: CHALLENGES_PER_COMPETENCE }, (_, index) => index);
 
 // Each competence has one tube with levels 1 and 2, and three challenges on level 1.
 const buildLearningContent = () =>
   factory.learningContent.build({
     areas: [
       {
-        id: "recArea",
-        title_i18n: { fr: "Domaine" },
-        color: "jaffa",
-        code: "1",
+        id: 'recArea',
+        title_i18n: { fr: 'Domaine' },
+        color: 'jaffa',
+        code: '1',
         competenceIds: COMPETENCE_IDS,
       },
     ],
     competences: COMPETENCE_IDS.map((competenceId, index) => ({
       id: competenceId,
-      areaId: "recArea",
-      origin: "Pix",
+      areaId: 'recArea',
+      origin: 'Pix',
       index: `1.${index + 1}`,
       name_i18n: { fr: `Compétence ${competenceId}` },
-      description_i18n: { fr: "Une description" },
+      description_i18n: { fr: 'Une description' },
     })),
     tubes: COMPETENCE_IDS.map((competenceId) => ({
       id: `tube_${competenceId}`,
@@ -72,7 +68,7 @@ const buildLearningContent = () =>
       [1, 2].map((level) => ({
         id: skillId(competenceId, level),
         name: `@${competenceId}${level}`,
-        status: "actif",
+        status: 'actif',
         competenceId,
         tubeId: `tube_${competenceId}`,
         level,
@@ -84,8 +80,8 @@ const buildLearningContent = () =>
         id: challengeId(competenceId, index),
         competenceId,
         skillId: skillId(competenceId, 1),
-        status: "validé",
-        locales: ["fr-fr"],
+        status: 'validé',
+        locales: ['fr-fr'],
       })),
     ),
   });
@@ -144,7 +140,7 @@ const buildV2Certification = ({ userId, sessionId }) => {
   const assessmentResultId = factory.buildAssessmentResult({
     assessmentId,
     pixScore: 2 * PIX_OF_LEVEL_ONE,
-    status: "validated",
+    status: 'validated',
   }).id;
   factory.buildCertificationCourseLastAssessmentResult({
     certificationCourseId,
@@ -160,8 +156,8 @@ const practiseCompetenceC1 = (userId) =>
     knowledgeElements: [
       new KnowledgeElement({
         userId,
-        skillId: skillId("c1", 2),
-        competenceId: "c1",
+        skillId: skillId('c1', 2),
+        competenceId: 'c1',
         status: KnowledgeElement.StatusType.VALIDATED,
         source: KnowledgeElement.SourceType.DIRECT,
         earnedPix: PIX_OF_LEVEL_ONE,
@@ -171,7 +167,7 @@ const practiseCompetenceC1 = (userId) =>
     ],
   });
 
-describe("Acceptance | Knowledge states risks | R4 - v2 certification rescored with a truncated profile", function () {
+describe('Acceptance | Knowledge states risks | R4 - v2 certification rescored with a truncated profile', function () {
   let server;
   let juryId;
   let migratedCandidate;
@@ -179,36 +175,32 @@ describe("Acceptance | Knowledge states risks | R4 - v2 certification rescored w
 
   const rescore = (certificationCourseId) =>
     server.inject({
-      method: "POST",
+      method: 'POST',
       url: `/api/admin/certifications/${certificationCourseId}/rescore`,
       headers: generateAuthenticatedUserRequestHeaders({ userId: juryId }),
     });
 
   /** The result of the latest scoring: its pix score and the competences it certifies. */
   const latestResultOf = async (certificationCourseId) => {
-    const { lastAssessmentResultId } = await knex(
-      "certification-courses-last-assessment-results",
-    )
+    const { lastAssessmentResultId } = await knex('certification-courses-last-assessment-results')
       .where({ certificationCourseId })
       .first();
-    const { pixScore } = await knex("assessment-results")
-      .where({ id: lastAssessmentResultId })
-      .first();
-    const certifiedCompetenceIds = await knex("competence-marks")
+    const { pixScore } = await knex('assessment-results').where({ id: lastAssessmentResultId }).first();
+    const certifiedCompetenceIds = await knex('competence-marks')
       .where({ assessmentResultId: lastAssessmentResultId })
-      .orderBy("competenceId")
-      .pluck("competenceId");
+      .orderBy('competenceId')
+      .pluck('competenceId');
 
     return { pixScore, certifiedCompetenceIds };
   };
 
   beforeEach(async function () {
     server = await getServer();
-    juryId = factory.buildUser.withRole({ role: "SUPER_ADMIN" }).id;
+    juryId = factory.buildUser.withRole({ role: 'SUPER_ADMIN' }).id;
     buildLearningContent();
     const sessionId = factory.buildSession({
       version: AlgorithmEngineVersion.V2,
-      finalizedAt: new Date("2020-01-02"),
+      finalizedAt: new Date('2020-01-02'),
       publishedAt: null,
     }).id;
 
@@ -228,59 +220,47 @@ describe("Acceptance | Knowledge states risks | R4 - v2 certification rescored w
     });
   });
 
-  it("rescores the certification of a migrated candidate who did not practise since as that of another candidate", async function () {
+  it('rescores the certification of a migrated candidate who did not practise since as that of another candidate', async function () {
     // when
     await rescore(migratedCandidate.certificationCourseId);
     await rescore(otherCandidate.certificationCourseId);
 
     // then
-    expect(
-      await latestResultOf(migratedCandidate.certificationCourseId),
-    ).to.deep.equal({
+    expect(await latestResultOf(migratedCandidate.certificationCourseId)).to.deep.equal({
       pixScore: 16,
-      certifiedCompetenceIds: ["c1", "c2"],
+      certifiedCompetenceIds: ['c1', 'c2'],
     });
-    expect(
-      await latestResultOf(otherCandidate.certificationCourseId),
-    ).to.deep.equal({
+    expect(await latestResultOf(otherCandidate.certificationCourseId)).to.deep.equal({
       pixScore: 16,
-      certifiedCompetenceIds: ["c1", "c2"],
+      certifiedCompetenceIds: ['c1', 'c2'],
     });
   });
 
-  it("drops from the certification of a migrated candidate the competence they practised since", async function () {
+  it('drops from the certification of a migrated candidate the competence they practised since', async function () {
     // given
     await practiseCompetenceC1(migratedCandidate.userId);
     await practiseCompetenceC1(otherCandidate.userId);
 
     // when
-    const migratedCandidateResponse = await rescore(
-      migratedCandidate.certificationCourseId,
-    );
-    const otherCandidateResponse = await rescore(
-      otherCandidate.certificationCourseId,
-    );
+    const migratedCandidateResponse = await rescore(migratedCandidate.certificationCourseId);
+    const otherCandidateResponse = await rescore(otherCandidate.certificationCourseId);
 
     // then
     expect(migratedCandidateResponse.statusCode).to.equal(201);
     expect(otherCandidateResponse.statusCode).to.equal(201);
-    expect(
-      await latestResultOf(otherCandidate.certificationCourseId),
-    ).to.deep.equal({
+    expect(await latestResultOf(otherCandidate.certificationCourseId)).to.deep.equal({
       pixScore: 16,
-      certifiedCompetenceIds: ["c1", "c2"],
+      certifiedCompetenceIds: ['c1', 'c2'],
     });
-    expect(
-      await latestResultOf(migratedCandidate.certificationCourseId),
-    ).to.deep.equal({
+    expect(await latestResultOf(migratedCandidate.certificationCourseId)).to.deep.equal({
       pixScore: 8,
-      certifiedCompetenceIds: ["c2"],
+      certifiedCompetenceIds: ['c2'],
     });
   });
 
   // Expected behaviour: fails as long as the risk exists, hence skipped.
   // eslint-disable-next-line mocha/no-pending-tests
-  it.skip("[expected] rescores the certification of a migrated candidate as that of another candidate", async function () {
+  it.skip('[expected] rescores the certification of a migrated candidate as that of another candidate', async function () {
     // given
     await practiseCompetenceC1(migratedCandidate.userId);
     await practiseCompetenceC1(otherCandidate.userId);
@@ -290,8 +270,8 @@ describe("Acceptance | Knowledge states risks | R4 - v2 certification rescored w
     await rescore(otherCandidate.certificationCourseId);
 
     // then
-    expect(
-      await latestResultOf(migratedCandidate.certificationCourseId),
-    ).to.deep.equal(await latestResultOf(otherCandidate.certificationCourseId));
+    expect(await latestResultOf(migratedCandidate.certificationCourseId)).to.deep.equal(
+      await latestResultOf(otherCandidate.certificationCourseId),
+    );
   });
 });
