@@ -1024,13 +1024,6 @@ describe('Integration | Repository | JurySession', function () {
 });
 
 function buildCertificationResultInSession({ sessionId, status }: { sessionId: number; status: string }) {
-  const userId = databaseBuilder.factory.buildUser().id;
-  const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({ sessionId, userId }).id;
   const certificationResultId = databaseBuilder.factory.buildCertificationResult({ status }).id;
-  databaseBuilder.factory.buildUserCertificationResult({
-    certificationResultId,
-    userId,
-    sessionId,
-    certificationCourseId,
-  });
+  databaseBuilder.factory.buildUserCertificationResult({ certificationResultId, sessionId });
 }

@@ -27,9 +27,8 @@ export type JurySessionProps = {
   hasIncident: boolean;
   hasJoiningIssue: boolean;
   version: number;
-  /** Only computed when a single session is read, not in the paginated list */
+  /** The next two are only computed when a single session is read, not in the paginated list */
   counters?: JurySessionCounters;
-  /** Only computed when a single session is read, not in the paginated list */
   hasValidatedCertification?: boolean;
   sessionStatus: SessionStatus;
 };
