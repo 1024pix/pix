@@ -1,0 +1,60 @@
+@use 'pix-design-tokens/breakpoints';
+
+.card-description-list {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pix-spacing-4x) var(--pix-spacing-6x);
+
+  // hides the border of the last row. Do not use clip-path here: it would also clip dropdowns
+  &::after {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 2px;
+    background: var(--pix-neutral-0);
+    content: '';
+  }
+
+  &--two-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @include breakpoints.device-is('mobile') {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  &__item {
+    display: flex;
+    gap: var(--pix-spacing-8x);
+    align-items: center;
+    justify-content: space-between;
+    padding-bottom: var(--pix-spacing-3x);
+    border-bottom: 1px solid var(--pix-neutral-100);
+
+    &--full {
+      grid-column: 1 / -1;
+    }
+
+    &--start {
+      grid-column-start: 1;
+    }
+  }
+
+  &__label {
+    color: var(--pix-neutral-900);
+    font-weight: bold;
+  }
+
+  &__value {
+    min-width: 0;
+    color: var(--pix-neutral-800);
+    overflow-wrap: anywhere;
+
+    a {
+      color: var(--pix-primary-500);
+      text-decoration: underline;
+    }
+  }
+}
