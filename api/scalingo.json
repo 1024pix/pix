@@ -37,13 +37,13 @@
     {
       "plan": "postgresql:postgresql-starter-512",
       "options": {
-        "version": "17"
+        "version": "18"
       }
     },
     {
       "plan": "redis:redis-starter-256",
       "options": {
-        "version": "7.2.11"
+        "version": "7.2.16"
       }
     }
   ],
