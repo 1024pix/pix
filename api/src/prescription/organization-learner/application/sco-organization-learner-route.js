@@ -261,15 +261,15 @@ const register = async function (server) {
         handler: scoOrganizationLearnerController.sendEmailForScoAccountRecovery,
         validate: {
           payload: Joi.object({
-            data: {
-              attributes: {
+            data: Joi.object({
+              attributes: Joi.object({
                 'first-name': Joi.string().empty(Joi.string().regex(/^\s*$/)).required(),
                 'last-name': Joi.string().empty(Joi.string().regex(/^\s*$/)).required(),
-                'ine-ina': studentIdentifierType,
+                'ine-ina': studentIdentifierType.required(),
                 birthdate: Joi.date().format('YYYY-MM-DD').required(),
                 email: Joi.string().email().required(),
-              },
-            },
+              }).required(),
+            }).required(),
           }),
           options: {
             allowUnknown: true,
