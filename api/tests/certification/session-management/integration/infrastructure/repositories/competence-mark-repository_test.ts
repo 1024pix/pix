@@ -1,33 +1,40 @@
 import { expect } from 'chai';
 
-import * as competenceMarkRepository from '../../../../../../src/certification/session-management/infrastructure/repositories/competence-mark-repository.js';
+import * as competenceMarkRepository from '../../../../../../src/certification/session-management/infrastructure/repositories/competence-mark-repository.ts';
 import { CompetenceMark } from '../../../../../../src/certification/shared/domain/models/CompetenceMark.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
+
+// The types of the JS builders are inferred from their default values: attributes without one (id, assessmentId…) are missing.
+const factory = databaseBuilder.factory as unknown as Record<
+  string,
+  (attributes?: Record<string, unknown>) => { id: number }
+>;
+const buildCompetenceMark = domainBuilder.buildCompetenceMark as (data: Record<string, unknown>) => CompetenceMark;
 
 describe('Certification | Session-management | Integration | Infrastructure | Repositories | competence-mark-repository', function () {
   describe('#findByCertificationCourseId', function () {
     it('should return an empty array when there are no competence-marks for a certificationCourseId', async function () {
       // given
-      const certificationCourseId = databaseBuilder.factory.buildCertificationCourse().id;
-      const assessmentId = databaseBuilder.factory.buildAssessment({ certificationCourseId }).id;
-      databaseBuilder.factory.buildAssessmentResult({ assessmentId });
-      databaseBuilder.factory.buildCompetenceMark();
+      const certificationCourseId = factory.buildCertificationCourse().id;
+      const assessmentId = factory.buildAssessment({ certificationCourseId }).id;
+      factory.buildAssessmentResult({ assessmentId });
+      factory.buildCompetenceMark();
       await databaseBuilder.commit();
 
       // when
       const competenceMarks = await competenceMarkRepository.findByCertificationCourseId({ certificationCourseId });
 
       // then
-      expect(competenceMarks).to.be.empty;
+      expect(competenceMarks).to.deep.equal([]);
     });
 
     it('should return all competence-marks for a certificationCourseId', async function () {
       // given
-      const certificationCourseId = databaseBuilder.factory.buildCertificationCourse().id;
-      const assessmentId = databaseBuilder.factory.buildAssessment({ certificationCourseId }).id;
-      const assessmentResultId = databaseBuilder.factory.buildAssessmentResult({ assessmentId }).id;
-      const anotherAssessmentResultId = databaseBuilder.factory.buildAssessmentResult().id;
+      const certificationCourseId = factory.buildCertificationCourse().id;
+      const assessmentId = factory.buildAssessment({ certificationCourseId }).id;
+      const assessmentResultId = factory.buildAssessmentResult({ assessmentId }).id;
+      const anotherAssessmentResultId = factory.buildAssessmentResult().id;
       [
         {
           id: 1,
@@ -57,10 +64,10 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
           assessmentResultId,
         },
       ].forEach((mark) => {
-        databaseBuilder.factory.buildCompetenceMark(mark);
+        factory.buildCompetenceMark(mark);
       });
       const expectedCompetenceMarks = [
-        domainBuilder.buildCompetenceMark({
+        buildCompetenceMark({
           id: 1,
           score: 13,
           level: 2,
@@ -69,7 +76,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
           competenceId: 'recABC',
           assessmentResultId,
         }),
-        domainBuilder.buildCompetenceMark({
+        buildCompetenceMark({
           id: 3,
           score: 24,
           level: 3,
@@ -91,13 +98,13 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
 
     it('should only take into account competence-marks of the latest assessment-results if there are more than one', async function () {
       // given
-      const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({}).id;
-      const assessmentId = databaseBuilder.factory.buildAssessment({ certificationCourseId }).id;
-      const olderAssessmentResultId = databaseBuilder.factory.buildAssessmentResult({
+      const certificationCourseId = factory.buildCertificationCourse({}).id;
+      const assessmentId = factory.buildAssessment({ certificationCourseId }).id;
+      const olderAssessmentResultId = factory.buildAssessmentResult({
         assessmentId,
         createdAt: new Date('2020-01-01'),
       }).id;
-      const latestAssessmentResult = databaseBuilder.factory.buildAssessmentResult({
+      const latestAssessmentResult = factory.buildAssessmentResult({
         assessmentId,
         createdAt: new Date('2021-01-01'),
       }).id;
@@ -112,7 +119,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
           assessmentResultId: olderAssessmentResultId,
         },
       ].forEach((mark) => {
-        databaseBuilder.factory.buildCompetenceMark(mark);
+        factory.buildCompetenceMark(mark);
       });
       const expectedCompetenceMarks = [
         {
@@ -143,8 +150,8 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
           assessmentResultId: latestAssessmentResult,
         },
       ].map((mark) => {
-        databaseBuilder.factory.buildCompetenceMark(mark);
-        return domainBuilder.buildCompetenceMark(mark);
+        factory.buildCompetenceMark(mark);
+        return buildCompetenceMark(mark);
       });
       await databaseBuilder.commit();
 
