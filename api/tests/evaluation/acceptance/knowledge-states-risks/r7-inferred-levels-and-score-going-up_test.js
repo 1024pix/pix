@@ -185,13 +185,28 @@ describe('Acceptance | Knowledge states risks | R7 - inferred levels and score g
       expect(await invalidatedSkillIdsOf(otherUser.userId)).to.deep.equal([skillId(2), skillId(3)]);
     });
 
-    it('ends at once a later campaign on the levels above, while it asks the other user', async function () {
+    it('ends at once a campaign on the levels above, started before the failure, while it asks the other user', async function () {
       // when
       const nextChallengeOfMigratedUser = await nextChallengeIdOf(migratedUserInSecondCampaign);
       const nextChallengeOfOtherUser = await nextChallengeIdOf(otherUserInSecondCampaign);
 
       // then
       expect(nextChallengeOfMigratedUser).to.be.null;
+      expect(nextChallengeOfOtherUser).to.be.oneOf([challengeId(4), challengeId(5)]);
+    });
+
+    it('asks both users a later campaign started after the failure, since a campaign ignores older failures', async function () {
+      // given
+      await knex('assessments')
+        .whereIn('id', [migratedUserInSecondCampaign.assessmentId, otherUserInSecondCampaign.assessmentId])
+        .update({ createdAt: new Date(Date.now() + 60 * 1000) });
+
+      // when
+      const nextChallengeOfMigratedUser = await nextChallengeIdOf(migratedUserInSecondCampaign);
+      const nextChallengeOfOtherUser = await nextChallengeIdOf(otherUserInSecondCampaign);
+
+      // then
+      expect(nextChallengeOfMigratedUser).to.be.oneOf([challengeId(4), challengeId(5)]);
       expect(nextChallengeOfOtherUser).to.be.oneOf([challengeId(4), challengeId(5)]);
     });
 
