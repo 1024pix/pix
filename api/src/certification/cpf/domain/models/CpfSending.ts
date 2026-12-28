@@ -5,19 +5,16 @@ const Status = Object.freeze({
   EXCLUDED: 'excluded',
 });
 
-type CpfSendingStatus = (typeof Status)[keyof typeof Status];
-
-type CertificationWithStatus<S extends CpfSendingStatus> = {
+type SentCertification = {
   certificationResultId: UUID;
-  status: S;
-};
-
-type SentCertification = CertificationWithStatus<typeof Status.SENT> & {
+  status: typeof Status.SENT;
   idFlux: string;
   sentAt: Date;
 };
 
-type ExcludedCertification = CertificationWithStatus<typeof Status.EXCLUDED> & {
+type ExcludedCertification = {
+  certificationResultId: UUID;
+  status: typeof Status.EXCLUDED;
   exclusionReasons: string[];
 };
 
