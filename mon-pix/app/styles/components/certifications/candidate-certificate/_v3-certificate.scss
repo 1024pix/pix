@@ -3,10 +3,6 @@
 @use 'pix-design-tokens/breakpoints';
 
 .v3-candidate-certificate {
-  display: flex;
-  flex-direction: column;
-  gap: var(--pix-spacing-10x);
-
   &__complementary {
     @extend %pix-body-l;
 
