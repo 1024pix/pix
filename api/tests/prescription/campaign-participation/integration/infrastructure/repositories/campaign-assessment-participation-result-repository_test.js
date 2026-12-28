@@ -1,6 +1,7 @@
 import { expect } from 'chai';
 
 import * as campaignAssessmentParticipationResultRepository from '../../../../../../src/prescription/campaign-participation/infrastructure/repositories/campaign-assessment-participation-result-repository.js';
+import { CampaignParticipationStatuses } from '../../../../../../src/prescription/shared/domain/constants.ts';
 import { KnowledgeElementCollection } from '../../../../../../src/prescription/shared/domain/models/KnowledgeElementCollection.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { KnowledgeElement } from '../../../../../../src/shared/domain/models/KnowledgeElement.js';
@@ -267,6 +268,81 @@ describe('Integration | Repository | Campaign Assessment Participation Result', 
 
         //then
         expect(error).to.be.instanceof(NotFoundError);
+      });
+    });
+
+    context('When the user has been anonymized', function () {
+      it('should still return the participation', async function () {
+        // given
+        const campaignId = databaseBuilder.factory.buildCampaign().id;
+        _buildCampaignSkills(campaignId);
+        const anonymizedUserId = databaseBuilder.factory.buildUser.anonymous().id;
+        const anonymizedCampaignParticipation = databaseBuilder.factory.buildCampaignParticipation({
+          campaignId,
+          userId: null,
+          status: CampaignParticipationStatuses.SHARED,
+        });
+        databaseBuilder.factory.buildAssessment({
+          campaignParticipationId: anonymizedCampaignParticipation.id,
+          userId: anonymizedUserId,
+        });
+        const ke1 = databaseBuilder.factory.buildKnowledgeElement({
+          userId: anonymizedUserId,
+          skillId: 'skill1',
+          competenceId: 'rec1',
+          createdAt: new Date('2020-01-01'),
+          status: KnowledgeElement.StatusType.VALIDATED,
+        });
+        const ke2 = databaseBuilder.factory.buildKnowledgeElement({
+          userId: anonymizedUserId,
+          skillId: 'skill2',
+          competenceId: 'rec2',
+          createdAt: new Date('2020-01-01'),
+          status: KnowledgeElement.StatusType.INVALIDATED,
+        });
+        const ke3 = databaseBuilder.factory.buildKnowledgeElement({
+          userId: anonymizedUserId,
+          skillId: 'skill3',
+          competenceId: 'rec2',
+          createdAt: new Date('2020-01-01'),
+          status: KnowledgeElement.StatusType.VALIDATED,
+        });
+
+        databaseBuilder.factory.buildKnowledgeElementSnapshot({
+          campaignParticipationId: anonymizedCampaignParticipation.id,
+          snapshot: new KnowledgeElementCollection([ke1, ke2, ke3]).toSnapshot(),
+        });
+
+        await databaseBuilder.commit();
+
+        // when
+        const result = await campaignAssessmentParticipationResultRepository.getByCampaignIdAndCampaignParticipationId({
+          campaignId,
+          campaignParticipationId: anonymizedCampaignParticipation.id,
+          locale: 'fr-FR',
+        });
+
+        expect(result).to.deep.equal({
+          campaignParticipationId: anonymizedCampaignParticipation.id,
+          campaignId,
+          isShared: true,
+          competenceResults: [
+            {
+              id: '100010-rec1',
+              name: 'Compétence 1',
+              index: '1.1',
+              areaColor: 'orange',
+              competenceMasteryRate: 1,
+            },
+            {
+              id: '100010-rec2',
+              name: 'Compétence 2',
+              index: '1.2',
+              areaColor: 'orange',
+              competenceMasteryRate: 0,
+            },
+          ],
+        });
       });
     });
   });

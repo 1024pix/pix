@@ -25,7 +25,6 @@ async function _fetchCampaignAssessmentParticipationResultAttributesFromCampaign
   const [campaignAssessmentParticipationResult] = await knexConn
     .with('campaignAssessmentParticipationResult', (qb) => {
       qb.select([
-        'users.id AS userId',
         'campaign-participations.id AS campaignParticipationId',
         'campaign-participations.campaignId',
         'campaign-participations.sharedAt',
@@ -33,8 +32,6 @@ async function _fetchCampaignAssessmentParticipationResultAttributesFromCampaign
       ])
         .from('campaign-participations')
         .join('assessments', 'assessments.campaignParticipationId', 'campaign-participations.id')
-        .join('users', 'users.id', 'campaign-participations.userId')
-        .leftJoin('campaigns', 'campaign-participations.campaignId', 'campaigns.id')
         .where({
           campaignId,
           'campaign-participations.id': campaignParticipationId,
