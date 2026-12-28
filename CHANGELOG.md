@@ -1,5 +1,23 @@
 # Pix Changelog
 
+# [5.576.0](https://github.com/1024pix/pix/compare/v5.575.0...v5.576.0) (2026-12-28)
+
+### :rocket: Amélioration
+
+- [#19580](https://github.com/1024pix/pix/pull/19580) Afficher les aménagements du candidat sur la page d'une certification dans Pix Admin (PIX-13365)
+- [#19559](https://github.com/1024pix/pix/pull/19559) Améliorer la modale d'entrée en certif (PIX-24871).
+- [#19061](https://github.com/1024pix/pix/pull/19061) Envoyer le score des campagnes à la plateforme LTI (PIX-25183)
+- [#19558](https://github.com/1024pix/pix/pull/19558) Permettre d'afficher un bloc définition sur un feedback neutre d'un QCU Discovery (PIX-25635).
+
+### :bug: Correction
+
+- [#19536](https://github.com/1024pix/pix/pull/19536) Afficher la page résultat d'un prescrit dont l'utilisateur a été anonymisé (PIX-25685)
+
+### :building_construction: Tech
+
+- [#19564](https://github.com/1024pix/pix/pull/19564) Ajouter une migration pour rendre la colonne category_id de la table structures non nullable (PIX-23581)
+- [#18493](https://github.com/1024pix/pix/pull/18493) Génère le fichier XML à destination du CPF pour une session venant d'être publiée (PIX-24792)
+
 # [5.575.0](https://github.com/1024pix/pix/compare/v5.574.1...v5.575.0) (2026-12-25)
 
 ### :rocket: Amélioration
