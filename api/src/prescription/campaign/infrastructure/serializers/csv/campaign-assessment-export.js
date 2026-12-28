@@ -215,16 +215,13 @@ class CampaignAssessmentExport {
     sharedKnowledgeElementsByUserIdAndCompetenceId,
     startedKnowledgeElementsByUserIdAndCompetenceId,
   }) {
-    if (!campaignParticipationInfo.userId) return this.learningContent.getKnowledgeElementsGroupedByCompetence([]);
-
     if (campaignParticipationInfo.isShared) {
       const sharedResultInfo = sharedKnowledgeElementsByUserIdAndCompetenceId.find(
-        (knowledElementForSharedParticipation) => {
-          const sameParticipationId =
+        (knowledgeElementForSharedParticipation) => {
+          return (
             campaignParticipationInfo.campaignParticipationId ===
-            knowledElementForSharedParticipation.campaignParticipationId;
-
-          return sameParticipationId;
+            knowledgeElementForSharedParticipation.campaignParticipationId
+          );
         },
       );
 
@@ -232,14 +229,18 @@ class CampaignAssessmentExport {
     }
 
     if (campaignParticipationInfo.isCompleted === false) {
+      if (!this.campaign.isExam && !campaignParticipationInfo.userId) {
+        return this.learningContent.getKnowledgeElementsGroupedByCompetence([]);
+      }
+
       const othersResultInfo = startedKnowledgeElementsByUserIdAndCompetenceId.find(
-        (knowledElementForOtherParticipation) => {
+        (knowledgeElementForOtherParticipation) => {
           const assessmentValidation =
-            !this.campaign.isExam && campaignParticipationInfo.userId === knowledElementForOtherParticipation.userId;
+            !this.campaign.isExam && campaignParticipationInfo.userId === knowledgeElementForOtherParticipation.userId;
           const examValidation =
             this.campaign.isExam &&
             campaignParticipationInfo.campaignParticipationId ===
-              knowledElementForOtherParticipation.campaignParticipationId;
+              knowledgeElementForOtherParticipation.campaignParticipationId;
 
           return assessmentValidation || examValidation;
         },

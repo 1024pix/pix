@@ -555,6 +555,107 @@ describe('Integration | Domain | Use Cases | export-campaign-assessment-results'
           });
         });
 
+        context('participation shared by an anonymized user', function () {
+          beforeEach(async function () {
+            const anonymizedUser = databaseBuilder.factory.buildUser.anonymous();
+            organizationLearner = databaseBuilder.factory.buildOrganizationLearner({
+              firstName: 'Anonymized',
+              lastName: 'Anonymized',
+              organizationId: organization.id,
+              userId: null,
+            });
+
+            campaignParticipation = databaseBuilder.factory.buildCampaignParticipation({
+              campaignId: campaign.id,
+              organizationLearnerId: organizationLearner.id,
+              userId: null,
+              masteryRate: 1,
+              validatedSkillsCount: 3,
+              createdAt,
+              sharedAt,
+            });
+
+            databaseBuilder.factory.buildStageAcquisition({
+              stageId: stageIds[0],
+              campaignParticipationId: campaignParticipation.id,
+            });
+            databaseBuilder.factory.buildStageAcquisition({
+              stageId: stageIds[1],
+              campaignParticipationId: campaignParticipation.id,
+            });
+
+            databaseBuilder.factory.buildAssessment({
+              campaignParticipationId: campaignParticipation.id,
+              userId: anonymizedUser.id,
+              state: Assessment.states.COMPLETED,
+              type: Assessment.types.CAMPAIGN,
+            });
+
+            const knowledgeElements = ['recSkillWeb1', 'recSkillWeb2', 'recSkillWeb3'].map((skillId) =>
+              databaseBuilder.factory.buildKnowledgeElement({
+                status: 'validated',
+                skillId,
+                competenceId: 'recCompetence1',
+                userId: anonymizedUser.id,
+                createdAt,
+              }),
+            );
+            databaseBuilder.factory.buildKnowledgeElementSnapshot({
+              campaignParticipationId: campaignParticipation.id,
+              snapshot: new KnowledgeElementCollection(knowledgeElements).toSnapshot(),
+            });
+
+            ['recSkillWeb1', 'recSkillWeb2', 'recSkillWeb3'].forEach((skillId) => {
+              databaseBuilder.factory.buildCampaignSkill({
+                campaignId: campaign.id,
+                skillId: skillId,
+              });
+            });
+
+            await databaseBuilder.commit();
+          });
+
+          it('should return the complete line with the snapshot results', async function () {
+            // given
+            const expectedCsvLine =
+              `"${organization.name}";` +
+              `${campaign.id};` +
+              `"${campaign.code}";` +
+              `"'${campaign.name}";` +
+              `"'${targetProfile.name}";` +
+              `"Anonymized";` +
+              `"Anonymized";` +
+              '1;' +
+              `"${createdAtFormated}";` +
+              '"Oui";' +
+              `"${sharedAtFormated}";` +
+              '1;' +
+              '"Non";' +
+              '1;' +
+              '1;' +
+              '3;' +
+              '3;' +
+              '1;' +
+              '3;' +
+              '3;' +
+              '"OK";' +
+              '"OK";' +
+              '"OK"';
+
+            // when
+            const { csvChunks } = await usecases.exportCampaignAssessmentResults({
+              campaignId: campaign.id,
+              i18n,
+            });
+
+            const csv = await text(csvChunks);
+            const csvLines = csv.split('\n');
+
+            // then
+            expect(csvLines[1]).to.equal(expectedCsvLine);
+          });
+        });
+
         context('participation started', function () {
           beforeEach(async function () {
             ['recSkillWeb1', 'recSkillWeb2', 'recSkillWeb3'].forEach((skillId) => {
@@ -622,7 +723,19 @@ describe('Integration | Domain | Use Cases | export-campaign-assessment-results'
             });
 
             if (type === 'EXAM') {
-              const ke = domainBuilder.buildKnowledgeElement({
+              const participantKe = domainBuilder.buildKnowledgeElement({
+                status: 'validated',
+                skillId: 'recSkillWeb1',
+                competenceId: 'recCompetence1',
+                userId: participant.id,
+                createdAt,
+              });
+              databaseBuilder.factory.buildKnowledgeElementSnapshot({
+                campaignParticipationId: campaignParticipation.id,
+                snapshot: new KnowledgeElementCollection([participantKe]).toSnapshot(),
+              });
+
+              const anonymizedKe = domainBuilder.buildKnowledgeElement({
                 status: 'validated',
                 skillId: 'recSkillWeb1',
                 competenceId: 'recCompetence1',
@@ -630,8 +743,8 @@ describe('Integration | Domain | Use Cases | export-campaign-assessment-results'
                 createdAt: new Date('2018-01-01'),
               });
               databaseBuilder.factory.buildKnowledgeElementSnapshot({
-                campaignParticipationId: campaignParticipation.id,
-                snapshot: new KnowledgeElementCollection([ke]).toSnapshot(),
+                campaignParticipationId: anonymizedCampaignParticipation.id,
+                snapshot: new KnowledgeElementCollection([anonymizedKe]).toSnapshot(),
               });
             } else {
               databaseBuilder.factory.buildKnowledgeElement({
@@ -684,7 +797,8 @@ describe('Integration | Domain | Use Cases | export-campaign-assessment-results'
               `"'${targetProfile.name}";` +
               `"Anonymized";` +
               `"Anonymized";`;
-            csvThirdLine += '0;';
+            // en EXAM, les KE sont lus dans le snapshot de la participation, sans dépendre du userId
+            csvThirdLine += type === CampaignTypes.EXAM ? '0,333;' : '0;';
             csvThirdLine +=
               `"01/01/2018 01:00";` +
               '"Non";' +
