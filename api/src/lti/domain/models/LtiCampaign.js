@@ -60,18 +60,13 @@ export class LtiCampaign {
     return this.type === 'PROFILES_COLLECTION';
   }
 
-  /** @returns {string} tag shared by every line item of the campaign, used to find them on the platform */
-  get lineItemTag() {
-    return `pix-campaign-${this.id}`;
-  }
-
   /**
    * Builds the AGS line items expected on the platform for this campaign:
    * one per competence, plus a global one depending on the campaign type.
    *
    * @param { string } resourceLinkId LTI resource link id
    * @param {{ __: (key: string) => string }} i18n
-   * @returns {Array<{ label: string, resourceId: string, scoreMaximum: number, tag: string }>}
+   * @returns {Array<{ label: string, resourceId: string, scoreMaximum: number, resourceLinkId: string }>}
    */
   buildLineItems(resourceLinkId, i18n) {
     return this.competences
@@ -79,7 +74,6 @@ export class LtiCampaign {
         label: `${this.code} : ${competence.index} ${competence.name}`,
         resourceId: this.#competenceResourceId(competence.id),
         scoreMaximum: Math.round(competence.maxLevel),
-        tag: this.lineItemTag,
         resourceLinkId,
       }))
       .concat(this.#buildGlobalLineItem(resourceLinkId, i18n))
@@ -155,7 +149,6 @@ export class LtiCampaign {
           label: `${this.code} : ${i18n.__('lti.line-item-mastery-rate')}`,
           resourceId: this.#masteryRateResourceId,
           scoreMaximum: MASTERY_RATE_SCORE_MAXIMUM,
-          tag: this.lineItemTag,
           resourceLinkId,
         };
       case 'PROFILES_COLLECTION':
@@ -163,7 +156,6 @@ export class LtiCampaign {
           label: `${this.code} : ${i18n.__('lti.line-item-pix-score')}`,
           resourceId: this.#pixScoreResourceId,
           scoreMaximum: PIX_SCORE_MAXIMUM,
-          tag: this.lineItemTag,
           resourceLinkId,
         };
       default:
