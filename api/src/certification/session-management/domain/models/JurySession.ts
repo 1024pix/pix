@@ -29,6 +29,8 @@ export type JurySessionProps = {
   version: number;
   /** Only computed when a single session is read, not in the paginated list */
   counters?: JurySessionCounters;
+  /** Only computed when a single session is read, not in the paginated list */
+  hasValidatedCertification?: boolean;
   sessionStatus: SessionStatus;
 };
 
@@ -62,6 +64,7 @@ export class JurySession {
   readonly totalNumberOfIssueReports: number | undefined;
   readonly numberOfImpactfullIssueReports: number | undefined;
   readonly status: SessionStatus['status'];
+  readonly canDownloadPdfCertificates: boolean | undefined;
 
   constructor(props: JurySessionProps) {
     this.id = props.id;
@@ -93,5 +96,6 @@ export class JurySession {
     this.totalNumberOfIssueReports = props.counters?.issueReports;
     this.numberOfImpactfullIssueReports = props.counters?.impactfullIssueReports;
     this.status = props.sessionStatus.status;
+    this.canDownloadPdfCertificates = props.sessionStatus.isProcessed() && props.hasValidatedCertification;
   }
 }

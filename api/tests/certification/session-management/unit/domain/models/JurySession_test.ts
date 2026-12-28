@@ -59,6 +59,7 @@ describe('Unit | Certification | Session-Management | Domain | Models | JurySess
         startedCertifications: 1,
         certificationsWithScoringError: 2,
       }),
+      hasValidatedCertification: true,
     });
 
     // then
@@ -101,6 +102,26 @@ describe('Unit | Certification | Session-Management | Domain | Models | JurySess
       totalNumberOfIssueReports: 0,
       numberOfImpactfullIssueReports: 0,
       status: SESSION_STATUSES.PROCESSED,
+      canDownloadPdfCertificates: true,
+    });
+  });
+
+  context('#canDownloadPdfCertificates', function () {
+    [
+      { status: SESSION_STATUSES.PROCESSED, hasValidatedCertification: true, expected: true },
+      { status: SESSION_STATUSES.PROCESSED, hasValidatedCertification: false, expected: false },
+      { status: SESSION_STATUSES.IN_PROCESS, hasValidatedCertification: true, expected: false },
+    ].forEach(({ status, hasValidatedCertification, expected }) => {
+      it(`should be ${expected} when session is ${status} and hasValidatedCertification is ${hasValidatedCertification}`, function () {
+        // when
+        const jurySession = domainBuilder.buildJurySession({
+          sessionStatus: new SessionStatus({ status }),
+          hasValidatedCertification,
+        });
+
+        // then
+        expect(jurySession.canDownloadPdfCertificates).to.equal(expected);
+      });
     });
   });
 

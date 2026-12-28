@@ -96,6 +96,38 @@ describe('Integration | Repository | JurySession', function () {
       });
     });
 
+    context('when the session is published', function () {
+      it('should allow downloading certificates when at least one certification is validated', async function () {
+        // given
+        const sessionId = databaseBuilder.factory.buildSession({ publishedAt: new Date('2022-01-03') }).id;
+        buildCertificationResultInSession({ sessionId, status: 'validated' });
+        buildCertificationResultInSession({ sessionId, status: 'rejected' });
+        await databaseBuilder.commit();
+
+        // when
+        const jurySession = await jurySessionRepository.get({ id: sessionId });
+
+        // then
+        expect(jurySession.canDownloadPdfCertificates).to.equal(true);
+      });
+
+      it('should not allow downloading certificates when no certification of the session is validated', async function () {
+        // given
+        const sessionId = databaseBuilder.factory.buildSession({ publishedAt: new Date('2022-01-03') }).id;
+        const anotherSessionId = databaseBuilder.factory.buildSession({ publishedAt: new Date('2022-01-03') }).id;
+        buildCertificationResultInSession({ sessionId, status: 'rejected' });
+        buildCertificationResultInSession({ sessionId, status: 'cancelled' });
+        buildCertificationResultInSession({ sessionId: anotherSessionId, status: 'validated' });
+        await databaseBuilder.commit();
+
+        // when
+        const jurySession = await jurySessionRepository.get({ id: sessionId });
+
+        // then
+        expect(jurySession.canDownloadPdfCertificates).to.equal(false);
+      });
+    });
+
     context('when id of session does not exist', function () {
       it('should throw a NotFoundError', async function () {
         // when
@@ -990,3 +1022,15 @@ describe('Integration | Repository | JurySession', function () {
     });
   });
 });
+
+function buildCertificationResultInSession({ sessionId, status }: { sessionId: number; status: string }) {
+  const userId = databaseBuilder.factory.buildUser().id;
+  const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({ sessionId, userId }).id;
+  const certificationResultId = databaseBuilder.factory.buildCertificationResult({ status }).id;
+  databaseBuilder.factory.buildUserCertificationResult({
+    certificationResultId,
+    userId,
+    sessionId,
+    certificationCourseId,
+  });
+}

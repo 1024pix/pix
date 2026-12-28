@@ -224,6 +224,7 @@ describe('Certification | Session Management | Acceptance | Application | Route 
               'number-of-scoring-errors': 0,
               'number-of-started-certifications': 0,
               'total-number-of-issue-reports': 0,
+              'can-download-pdf-certificates': false,
               version: 2,
             },
             relationships: {

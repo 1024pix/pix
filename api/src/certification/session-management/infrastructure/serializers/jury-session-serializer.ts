@@ -38,6 +38,7 @@ export function serialize(jurySessions: JurySession | JurySession[], meta?: Pagi
       'numberOfScoringErrors',
       'totalNumberOfIssueReports',
       'numberOfImpactfullIssueReports',
+      'canDownloadPdfCertificates',
       // included
       'assignedCertificationOfficer',
       'juryCommentAuthor',

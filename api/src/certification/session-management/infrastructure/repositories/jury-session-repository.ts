@@ -59,9 +59,15 @@ const ALIASED_COLUMNS = Object.freeze({
   juryCommentAuthorFirstName: 'jury-comment-authors.firstName',
   juryCommentAuthorLastName: 'jury-comment-authors.lastName',
 });
+const VALIDATED_CERTIFICATION_RESULT_STATUS = 'validated';
 
 export async function get({ id }: { id: number }): Promise<JurySession> {
   const knexConn = DomainTransaction.getConnection();
+  const validatedCertificationResult = knexConn('certification_results')
+    .select(knexConn.raw('1'))
+    .join('user_certification_results', 'user_certification_results.certificationResultId', 'certification_results.id')
+    .where('user_certification_results.sessionId', knexConn.ref('sessions.id'))
+    .where('certification_results.status', VALIDATED_CERTIFICATION_RESULT_STATUS);
   const jurySessionDTO = await knexConn
     .select(COLUMNS)
     .select(ALIASED_COLUMNS)
@@ -71,6 +77,7 @@ export async function get({ id }: { id: number }): Promise<JurySession> {
         .where('certification-courses.sessionId', knexConn.ref('sessions.id'))
         .orderBy('createdAt', 'asc')
         .first(),
+      hasValidatedCertification: knexConn.raw('EXISTS ?', [validatedCertificationResult]),
     })
     .from('sessions')
     .leftJoin('certification-centers', 'certification-centers.id', 'sessions.certificationCenterId')
