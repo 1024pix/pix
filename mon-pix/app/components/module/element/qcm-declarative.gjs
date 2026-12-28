@@ -6,10 +6,10 @@ import { trackedSet } from '@ember/reactive/collections';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
+import ModulixFeedback from 'mon-pix/components/module/feedback';
 
 import { htmlUnsafe } from '../../../helpers/html-unsafe';
 import { VERIFY_RESPONSE_DELAY } from '../component/element';
-import ModulixIssueReportBlock from '../issue-report/issue-report-block';
 import ModuleElement from './module-element';
 
 export default class ModuleQcmDeclarative extends ModuleElement {
@@ -23,7 +23,7 @@ export default class ModuleQcmDeclarative extends ModuleElement {
   @tracked isSubmitted = false;
 
   get feedback() {
-    return this.element.feedback.diagnosis;
+    return this.element.feedback;
   }
 
   get disableInput() {
@@ -116,11 +116,7 @@ export default class ModuleQcmDeclarative extends ModuleElement {
             </PixCheckbox>
           {{/each}}
           {{#if this.modulixPreviewMode.isEnabled}}
-            <div class="element-qcm-declarative__feedback" role="status" tabindex="-1">
-              <div class="element-qcm-declarative-feedback__content">
-                {{htmlUnsafe this.element.feedback.diagnosis}}
-              </div>
-            </div>
+            <ModulixFeedback @feedback={{this.element.feedback}} />
           {{/if}}
         </div>
         {{#if this.shouldDisplayRequiredMessage}}
@@ -138,14 +134,7 @@ export default class ModuleQcmDeclarative extends ModuleElement {
       </fieldset>
     </form>
     {{#if this.shouldDisplayFeedback}}
-      <div class="element-qcm-declarative__feedback" role="status" tabindex="-1">
-        <div class="element-qcm-declarative-feedback__content">
-          {{htmlUnsafe this.feedback}}
-        </div>
-        <div class="element-qcm-declarative-feedback__report-button">
-          <ModulixIssueReportBlock @reportInfo={{this.reportInfo}} />
-        </div>
-      </div>
+      <ModulixFeedback @feedback={{this.feedback}} @reportInfo={{this.reportInfo}} />
     {{/if}}
   </template>
 }
