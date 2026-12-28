@@ -34,3 +34,10 @@ export class UnauthorizedLtiOrganizationsError extends DomainError {
     this.status = 403;
   }
 }
+
+export class LtiScoreSendingError extends DomainError {
+  constructor(message = 'Could not send LTI score', { cause } = {}) {
+    super(message, 'LTI_SCORE_SENDING_ERROR');
+    this.cause = cause;
+  }
+}
