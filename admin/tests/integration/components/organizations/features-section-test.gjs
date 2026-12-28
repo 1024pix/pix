@@ -3,6 +3,7 @@ import EmberObject from '@ember/object';
 import Service from '@ember/service';
 import { click } from '@ember/test-helpers';
 import FeaturesSection from 'pix-admin/components/organizations/features-section';
+import Organization from 'pix-admin/models/organization';
 import { t } from 'pix-admin/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
@@ -35,6 +36,25 @@ module('Integration | Component | organizations/features-section', function (hoo
       hasAccessToOrganizationActionsScope = false;
     }
     this.owner.register('service:access-control', AccessControlStub);
+  });
+
+  test('it displays every feature of the organization model', async function (assert) {
+    // given
+    const onSubmit = onSubmitStub;
+    const organization = EmberObject.create({ features: {} });
+
+    // when
+    const screen = await render(
+      <template><FeaturesSection @organization={{organization}} @onSubmit={{onSubmit}} /></template>,
+    );
+
+    // then
+    const features = Object.keys(Organization.featureList);
+    assert.expect(features.length);
+    features.forEach((feature) => {
+      const name = t(`components.organizations.information-section-view.features.${feature}`);
+      assert.dom(screen.getByRole('checkbox', { name })).exists();
+    });
   });
 
   module('access control', function () {
@@ -396,7 +416,7 @@ module('Integration | Component | organizations/features-section', function (hoo
       const button = screen.getByRole('button', {
         name: new RegExp(t('components.organizations.editing.attestations.selector.label')),
       });
-      await button.click();
+      await click(button);
       const list = await screen.findByRole('menu');
       await fillByLabel('Rechercher', '6');
       const results = within(list).getAllByRole('menuitem');

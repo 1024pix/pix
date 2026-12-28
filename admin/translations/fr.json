@@ -1232,7 +1232,6 @@
           "label": "Identifiant externe",
           "placeholder": "Spécifier l'UAI, le SIRET etc"
         },
-        "features": "Fonctionnalités",
         "name": {
           "label": "Nom de l'organisation",
           "placeholder": "Ma nouvelle organisation"
@@ -1370,6 +1369,13 @@
           "label": "Département (en 3 chiffres)"
         },
         "required-fields-error": "Veuillez remplir tous les champs obligatoires."
+      },
+      "features-section": {
+        "categories": {
+          "campaign-management": "Gestion et données des campagnes",
+          "invoicing": "Facturation",
+          "learner-management": "Gestion des prescrits"
+        }
       },
       "head-information": {
         "change-logo": "Changer le logo",
