@@ -74,7 +74,7 @@ import {
 } from './build-combined-course-details.js';
 import { buildCompetence } from './build-competence.js';
 import { buildCompetenceEvaluation } from './build-competence-evaluation.js';
-import { buildCompetenceMark } from './build-competence-mark.js';
+import { buildCompetenceMark } from './build-competence-mark.ts';
 import { buildCompetenceResult } from './build-competence-result.js';
 import { buildCompetenceTree } from './build-competence-tree.js';
 import { buildComplementaryCertificationBadgeForAdmin } from './build-complementary-certification-badge-for-admin.js';
