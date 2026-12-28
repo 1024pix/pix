@@ -1,5 +1,3 @@
-import EmberObject from '@ember/object';
-import Service from '@ember/service';
 import { setupTest } from 'ember-qunit';
 import { module, test } from 'qunit';
 
@@ -48,94 +46,45 @@ module('Unit | Controller | user-account | connection-methods', function (hooks)
     });
   });
 
-  module('#shouldShowPixAuthenticationMethod', function () {
-    test('should display pix authentication method', function (assert) {
-      // given & when
+  module('#enablePasswordEditionMode', function () {
+    test('should show password edition form', async function (assert) {
+      // given
       const controller = this.owner.lookup('controller:authenticated/user-account/connection-methods');
-      const authenticationMethods = [EmberObject.create({ identityProvider: 'PIX' })];
-      const model = {
-        user: {},
-        authenticationMethods,
-      };
-      controller.set('model', model);
+      controller.set('isPasswordEditionMode', false);
+
+      // when
+      await controller.enablePasswordEditionMode();
 
       // then
-      assert.true(controller.shouldShowPixAuthenticationMethod);
+      assert.true(controller.isPasswordEditionMode);
     });
   });
 
-  module('#shouldShowGarAuthenticationMethod', function () {
-    test('should display gar authentication method', function (assert) {
-      // given & when
+  module('#disablePasswordEditionMode', function () {
+    test('should hide password edition form when cancelling process', async function (assert) {
+      // given
       const controller = this.owner.lookup('controller:authenticated/user-account/connection-methods');
-      const authenticationMethods = [EmberObject.create({ identityProvider: 'GAR' })];
-      const model = {
-        user: {},
-        authenticationMethods,
-      };
-      controller.set('model', model);
+      controller.set('isPasswordEditionMode', true);
+
+      // when
+      await controller.disablePasswordEditionMode();
 
       // then
-      assert.true(controller.shouldShowGarAuthenticationMethod);
+      assert.false(controller.isPasswordEditionMode);
     });
   });
 
-  module('#oidcAuthenticationMethodOrganizationNames', function () {
-    test('should return method organization names', function (assert) {
-      // given & when
-      class OidcIdentityProvidersStub extends Service {
-        getIdentityProviderNamesByAuthenticationMethods() {
-          return ['France Connect', 'Impots.gouv'];
-        }
-      }
-      this.owner.register('service:oidcIdentityProviders', OidcIdentityProvidersStub);
+  module('#displayPasswordUpdatedMessage', function () {
+    test('should display password update message', function (assert) {
+      // given
       const controller = this.owner.lookup('controller:authenticated/user-account/connection-methods');
-      const model = {
-        user: {},
-        authenticationMethods: [EmberObject.create({ identityProvider: 'FRANCE_CONNECT' })],
-      };
-      controller.set('model', model);
+      controller.set('showPasswordUpdatedMessage', false);
+
+      // when
+      controller.displayPasswordUpdatedMessage();
 
       // then
-      assert.ok(controller.oidcAuthenticationMethodOrganizationNames.includes('France Connect'));
-    });
-  });
-
-  module('#shouldShowEmailConfirmedBanner', function () {
-    module('when email is confirmed', function () {
-      test('returns true', function (assert) {
-        // given
-        const controller = this.owner.lookup('controller:authenticated/user-account/connection-methods');
-        const authenticationMethods = [EmberObject.create({ identityProvider: 'PIX' })];
-        const model = {
-          user: { emailConfirmed: true },
-          authenticationMethods,
-        };
-
-        // when
-        controller.set('model', model);
-
-        // then
-        assert.true(controller.shouldShowEmailConfirmedBanner);
-      });
-    });
-
-    module('when email is not confirmed', function () {
-      test('returns false', function (assert) {
-        // given
-        const controller = this.owner.lookup('controller:authenticated/user-account/connection-methods');
-        const authenticationMethods = [EmberObject.create({ identityProvider: 'PIX' })];
-        const model = {
-          user: { emailConfirmed: false },
-          authenticationMethods,
-        };
-
-        // when
-        controller.set('model', model);
-
-        // then
-        assert.false(controller.shouldShowEmailConfirmedBanner);
-      });
+      assert.true(controller.showPasswordUpdatedMessage);
     });
   });
 
