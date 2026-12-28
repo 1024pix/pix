@@ -15,13 +15,14 @@ import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder
 import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Integration | Organizational Entities | Infrastructure | Repository | organization-for-admin', function () {
-  let byDefaultFeatureId, administrationTeam, organizationLearnerType, domainOrganizationLearnerType;
+  let byDefaultFeatureId, administrationTeam, organizationLearnerType, domainOrganizationLearnerType, category;
   const now = new Date('2022-02-02');
 
   beforeEach(async function () {
     sinon.useFakeTimers({ now, toFake: ['Date'] });
     administrationTeam = databaseBuilder.factory.buildAdministrationTeam({ name: 'ma team' });
     organizationLearnerType = databaseBuilder.factory.buildOrganizationLearnerType();
+    category = databaseBuilder.factory.buildStructureCategory();
     domainOrganizationLearnerType = domainBuilder.acquisition.buildOrganizationLearnerType({
       ...organizationLearnerType,
     });
@@ -1236,6 +1237,7 @@ describe('Integration | Organizational Entities | Infrastructure | Repository | 
           id: organizationLearnerType.id,
           name: organizationLearnerType.name,
         }),
+        categoryId: category.id,
       });
 
       // when
@@ -1282,6 +1284,7 @@ describe('Integration | Organizational Entities | Infrastructure | Repository | 
             id: organizationLearnerType.id,
             name: organizationLearnerType.name,
           }),
+          categoryId: category.id,
         });
 
         // when
@@ -1320,6 +1323,7 @@ describe('Integration | Organizational Entities | Infrastructure | Repository | 
           administrationTeamId: administrationTeam.id,
           countryCode: 99100,
           organizationLearnerType: new OrganizationLearnerType(organizationLearnerType),
+          categoryId: category.id,
         });
 
         const savedOrganization = await organizationForAdminRepository.save({ organization });
@@ -1365,6 +1369,7 @@ describe('Integration | Organizational Entities | Infrastructure | Repository | 
         parentOrganizationId,
         countryCode: 99243,
         organizationLearnerType: domainOrganizationLearnerType,
+        categoryId: category.id,
       });
 
       // when
