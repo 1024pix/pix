@@ -162,15 +162,21 @@ import JuryComment from './jury-comment';
           </div>
 
           <div class="session-info__published-buttons">
-            <PixButton
-              @triggerAction={{@downloadPDFAttestations}}
-              @variant="secondary"
-              class="session-info__download-button"
-              @isDisabled={{not @sessionModel.isPublished}}
-              @iconBefore="download"
-            >
-              {{t "pages.sessions.informations.actions.download-certificates"}}
-            </PixButton>
+            <PixTooltip @position="right" @isWide={{true}} @hide={{@sessionModel.canDownloadPdfCertificates}}>
+              <:triggerElement>
+                <PixButton
+                  @triggerAction={{@downloadPDFAttestations}}
+                  @variant="secondary"
+                  class="session-info__download-button"
+                  @isDisabled={{not @sessionModel.canDownloadPdfCertificates}}
+                  @iconBefore="download"
+                >
+                  {{t "pages.sessions.informations.actions.download-certificates"}}
+                </PixButton>
+              </:triggerElement>
+
+              <:tooltip>{{t "pages.sessions.informations.tooltips.no-certificates-to-download"}}</:tooltip>
+            </PixTooltip>
           </div>
         </div>
       {{/if}}

@@ -2206,7 +2206,8 @@
           "joining-issue-info": "One or more candidates were present at the certification session but were unable to join the session."
         },
         "tooltips": {
-          "cannot-unfinalize-published": "You cannot unfinalize a published session. Please unpublish the session before unfinalizing it."
+          "cannot-unfinalize-published": "You cannot unfinalize a published session. Please unpublish the session before unfinalizing it.",
+          "no-certificates-to-download": "This session has no certificates to download."
         },
         "unfinalization-confirmation-modal": "Are you sure you want to unfinalize this session ? Click on confirm to process."
       },

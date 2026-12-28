@@ -2209,7 +2209,8 @@
           "joining-issue-info": "Un ou plusieurs candidats étaient présents en session de certification mais n'ont pas pu rejoindre la session."
         },
         "tooltips": {
-          "cannot-unfinalize-published": "Vous ne pouvez pas définaliser une session publiée. Merci de dépublier la session avant de la définaliser."
+          "cannot-unfinalize-published": "Vous ne pouvez pas définaliser une session publiée. Merci de dépublier la session avant de la définaliser.",
+          "no-certificates-to-download": "Cette session ne contient aucun certificat à télécharger."
         },
         "unfinalization-confirmation-modal": "Êtes-vous sûr.e de vouloir définaliser cette session ? Cliquez sur confirmer pour poursuivre."
       },

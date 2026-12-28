@@ -123,11 +123,13 @@ module('Acceptance | Session pages', function (hooks) {
       });
 
       module('Buttons section', function () {
-        module('When the session has not been published', function () {
-          test('it show the disabled certificates download button', async function (assert) {
+        module('When the session has no certificates to download', function () {
+          test('it disables the certificates download button and explains why', async function (assert) {
             // given
             this.server.create('session', {
-              publishedAt: null,
+              id: 2,
+              status: PROCESSED,
+              canDownloadPdfCertificates: false,
             });
 
             // when
@@ -137,15 +139,19 @@ module('Acceptance | Session pages', function (hooks) {
             assert
               .dom(screen.getByRole('button', { name: 'Télécharger les certificats' }))
               .hasAttribute('aria-disabled');
+            assert
+              .dom(screen.getByText(t('pages.sessions.informations.tooltips.no-certificates-to-download')))
+              .exists();
           });
         });
 
-        module('When the session has been published', function () {
-          test('it shows the certificates download button', async function (assert) {
+        module('When the session has certificates to download', function () {
+          test('it enables the certificates download button', async function (assert) {
             // given
             this.server.create('session', {
               id: 2,
               status: PROCESSED,
+              canDownloadPdfCertificates: true,
             });
 
             // when
@@ -155,6 +161,9 @@ module('Acceptance | Session pages', function (hooks) {
             assert
               .dom(screen.getByRole('button', { name: 'Télécharger les certificats' }))
               .doesNotHaveAttribute('aria-disabled');
+            assert
+              .dom(screen.queryByText(t('pages.sessions.informations.tooltips.no-certificates-to-download')))
+              .doesNotExist();
           });
         });
 
