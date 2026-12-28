@@ -14,6 +14,8 @@ export const CERTIFICATION_ASSESSMENT_STATES = Object.freeze({
   ENDED_DUE_TO_DURATION_EXCEEDED: 'endedDueToDurationExceeded',
 });
 
+export const MAXIMAL_CERTIFICATION_DURATION_IN_MS = 24 * 60 * 60 * 1000;
+
 export const SESSION_STATUSES = Object.freeze({
   CREATED: 'created',
   TO_FINALIZE: 'to_finalize',

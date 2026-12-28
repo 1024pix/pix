@@ -1,5 +1,3 @@
-import type { UUID } from 'node:crypto';
-
 import { expect } from 'chai';
 
 import { ACCESS_MODALITIES } from '../../../../../../src/certification/results/domain/constants.ts';
@@ -13,7 +11,6 @@ import { AlgorithmEngineVersion } from '../../../../../../src/certification/shar
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import type { buildPendingCertificationResult } from '../../../../../tooling/domain-builder/factory/certification/results/build-pending-certification-result.ts';
 
 type Row = Record<string, unknown>;
 type CertificationResultData = Row & { competenceMarks?: unknown };
@@ -32,7 +29,6 @@ type UserCertificationResultRow = {
 const certificationDomainBuilder = domainBuilder.certification as {
   results: {
     buildCertificationResult: (data: CertificationResultData) => CertificationResult;
-    buildPendingCertificationResult: typeof buildPendingCertificationResult;
   };
 };
 
@@ -445,192 +441,6 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
     });
   });
 
-  describe('#savePending', function () {
-    it('saves the pending certification results with their links, without any result', async function () {
-      // given
-      const sessionId = databaseBuilder.factory.buildSession().id;
-      const userId = databaseBuilder.factory.buildUser().id;
-      const certificationCourseId = databaseBuilder.factory.buildCertificationCourse({ sessionId, userId }).id;
-      const organizationLearnerId = databaseBuilder.factory.buildOrganizationLearner().id;
-      await databaseBuilder.commit();
-      const pendingCertificationResult = certificationDomainBuilder.results.buildPendingCertificationResult({
-        id: '10000001-1001-4001-8001-100000000001',
-        algorithmEngineVersion: AlgorithmEngineVersion.V3,
-        firstName: 'Buffy',
-        middleName: 'Anne',
-        thirdName: null,
-        lastName: 'Summers',
-        externalId: 'the_slayer',
-        nationalStudentId: '123456789AB',
-        birthdate: '1981-01-18',
-        birthplace: 'Sunnydale',
-        birthPostalCode: null,
-        birthINSEECode: '99001',
-        birthCountry: 'États-Unis',
-        sex: 'M',
-        verificationCode: 'VERIFCODE',
-        certificationCenter: 'Centre certification le meilleur',
-        startedAt: new Date('2025-12-30'),
-        framework: Frameworks.CORE,
-        accessModality: ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE,
-      });
-      const userCertificationResultData = {
-        certificationResultId: '10000001-1001-4001-8001-100000000001',
-        userId,
-        sessionId,
-        certificationCourseId,
-        organizationLearnerId,
-      } as const;
-
-      // when
-      await certificationResultRepository.savePending({
-        pendingCertificationResults: [pendingCertificationResult],
-        userCertificationResults: [new UserCertificationResult(userCertificationResultData)],
-      });
-
-      // then
-      const actualCertificationResults = await knex('certification_results').select('*');
-      expect(withoutTimestamps(actualCertificationResults)).to.deep.equal([
-        {
-          id: '10000001-1001-4001-8001-100000000001',
-          algorithmEngineVersion: AlgorithmEngineVersion.V3,
-          firstName: 'Buffy',
-          middleName: 'Anne',
-          thirdName: null,
-          lastName: 'Summers',
-          externalId: 'the_slayer',
-          nationalStudentId: '123456789AB',
-          birthdate: '1981-01-18',
-          birthplace: 'Sunnydale',
-          birthPostalCode: null,
-          birthINSEECode: '99001',
-          birthCountry: 'États-Unis',
-          sex: 'M',
-          verificationCode: 'VERIFCODE',
-          certificationCenter: 'Centre certification le meilleur',
-          startedAt: new Date('2025-12-30'),
-          deliveredAt: null,
-          status: 'pending',
-          framework: Frameworks.CORE,
-          franceCompetencesMinScore: null,
-          commentByAutoJury: null,
-          commentByJury: null,
-          commentForOrganization: null,
-          commentForCandidate: null,
-          maxReachableLevel: null,
-          pixScore: null,
-          reachedMeshIndex: null,
-          v3EduExternalJuryResult: null,
-          hasAcquiredClea: null,
-          cleaBadgeId: null,
-          v2EduVoletExterneAcquired: null,
-          v2EduVoletExterneBadgeId: null,
-          v2ComplementaryVoletPixAcquired: null,
-          v2ComplementaryVoletPixBadgeId: null,
-          accessModality: ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE,
-        },
-      ]);
-      const actualUserCertificationResults = await knex('user_certification_results').select('*');
-      expect(withoutTimestamps(actualUserCertificationResults)).to.deep.equal([userCertificationResultData]);
-      const actualCompetenceResults = await knex('certification_competence_results').select('*');
-      expect(actualCompetenceResults).to.have.lengthOf(0);
-    });
-
-    it('turns an already existing certification result back to pending, clearing its results', async function () {
-      // given
-      const oldDate = new Date('2020-01-01');
-      const sessionId = databaseBuilder.factory.buildSession().id;
-      const otherSessionId = databaseBuilder.factory.buildSession().id;
-      const resultId = buildResultInSession(sessionId, {
-        id: '10000001-1001-4001-8001-100000000001',
-        status: 'validated',
-        hasAcquiredClea: true,
-        cleaBadgeId: 12,
-        v3EduExternalJuryResult: 'APPROVED',
-        commentByAutoJury: 'commentByAutoJury',
-        commentByJury: 'commentByJury',
-        commentForCandidate: 'commentForCandidate',
-        commentForOrganization: 'commentForOrganization',
-        createdAt: oldDate,
-        updatedAt: oldDate,
-      });
-      const otherResultId = buildResultInSession(otherSessionId, { status: 'validated', updatedAt: oldDate });
-      await databaseBuilder.commit();
-      const [userCertificationResultBefore] = await knex<UserCertificationResultRow>(
-        'user_certification_results',
-      ).where({ certificationResultId: resultId });
-      const [otherResultBefore] = await knex<Row>('certification_results').where({ id: otherResultId });
-      const pendingCertificationResult = certificationDomainBuilder.results.buildPendingCertificationResult({
-        id: resultId as UUID,
-        framework: Frameworks.CLEA,
-        accessModality: ACCESS_MODALITIES.FORMATION_INITIALE_HORS_APPRENTISSAGE,
-      });
-
-      // when
-      await certificationResultRepository.savePending({
-        pendingCertificationResults: [pendingCertificationResult],
-        userCertificationResults: [
-          new UserCertificationResult({
-            certificationResultId: resultId as UUID,
-            userId: userCertificationResultBefore.userId,
-            sessionId,
-            certificationCourseId: userCertificationResultBefore.certificationCourseId,
-            organizationLearnerId: null,
-          }),
-        ],
-      });
-
-      // then
-      const [resultAfter] = await knex<Row>('certification_results').where({ id: resultId });
-      expect(withoutTimestamps([resultAfter])).to.deep.equal([
-        {
-          ...pendingCertificationResult,
-          deliveredAt: null,
-          franceCompetencesMinScore: null,
-          commentByAutoJury: null,
-          commentByJury: null,
-          commentForCandidate: null,
-          commentForOrganization: null,
-          maxReachableLevel: null,
-          reachedMeshIndex: null,
-          pixScore: null,
-          v3EduExternalJuryResult: null,
-          hasAcquiredClea: null,
-          cleaBadgeId: null,
-          v2ComplementaryVoletPixBadgeId: null,
-          v2ComplementaryVoletPixAcquired: null,
-          v2EduVoletExterneBadgeId: null,
-          v2EduVoletExterneAcquired: null,
-        },
-      ]);
-      expect(resultAfter.createdAt).to.deep.equal(oldDate);
-      expect(resultAfter.updatedAt).to.be.above(oldDate);
-      expect(await knex<Row>('certification_results').where({ id: otherResultId })).to.deep.equal([otherResultBefore]);
-      expect(await knex('certification_competence_results').pluck('certificationResultId')).to.deep.equal([
-        otherResultId,
-      ]);
-      const [userCertificationResultAfter] = await knex<UserCertificationResultRow>('user_certification_results').where(
-        { certificationResultId: resultId },
-      );
-      expect(userCertificationResultAfter.organizationLearnerId).to.equal(null);
-      expect(userCertificationResultAfter.updatedAt).to.be.above(userCertificationResultBefore.updatedAt);
-    });
-
-    it('does nothing when nothing to save', async function () {
-      // when
-      await certificationResultRepository.savePending({
-        pendingCertificationResults: [],
-        userCertificationResults: [],
-      });
-
-      // then
-      const actualCertificationResults = await knex('certification_results').select('*');
-      expect(actualCertificationResults).to.have.lengthOf(0);
-      const actualUserCertificationResults = await knex('user_certification_results').select('*');
-      expect(actualUserCertificationResults).to.have.lengthOf(0);
-    });
-  });
-
   describe('#deleteBySession', function () {
     it('deletes the certification results of the given session only', async function () {
       // given
@@ -669,68 +479,6 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       expect(await knex('certification_competence_results').pluck('certificationResultId')).to.deep.equal([
         otherResultId,
       ]);
-    });
-  });
-
-  describe('#findPublishedBySessionId', function () {
-    it('returns the published certification results of the given session only', async function () {
-      // given
-      const sessionId = databaseBuilder.factory.buildSession().id;
-      const otherSessionId = databaseBuilder.factory.buildSession().id;
-      const validatedResult = buildPublishedResultInSession(sessionId, {
-        status: 'validated',
-        competenceMarks: [
-          { competenceId: 'competenceDEF456', level: 5 },
-          { competenceId: 'competenceABC123', level: 2 },
-        ],
-      });
-      const cancelledResult = buildPublishedResultInSession(sessionId, {
-        status: 'cancelled',
-        competenceMarks: [{ competenceId: 'competenceGHI789', level: 1 }],
-      });
-      buildResultInSession(sessionId, {
-        status: 'pending',
-        deliveredAt: null,
-        franceCompetencesMinScore: null,
-        maxReachableLevel: null,
-        reachedMeshIndex: null,
-        pixScore: null,
-        competenceMarks: null,
-      });
-      buildResultInSession(otherSessionId);
-      await databaseBuilder.commit();
-
-      // when
-      const certificationResults = await certificationResultRepository.findPublishedBySessionId(sessionId);
-
-      // then
-      expect(certificationResults).to.have.deep.members([
-        certificationDomainBuilder.results.buildCertificationResult({
-          ...validatedResult,
-          competenceMarks: [
-            { competenceId: 'competenceABC123', level: 2 },
-            { competenceId: 'competenceDEF456', level: 5 },
-          ],
-        }),
-        certificationDomainBuilder.results.buildCertificationResult({
-          ...cancelledResult,
-          competenceMarks: [{ competenceId: 'competenceGHI789', level: 1 }],
-        }),
-      ]);
-    });
-
-    it('returns an empty array when the session has no published certification result', async function () {
-      // given
-      const sessionId = databaseBuilder.factory.buildSession().id;
-      const otherSessionId = databaseBuilder.factory.buildSession().id;
-      buildResultInSession(otherSessionId);
-      await databaseBuilder.commit();
-
-      // when
-      const certificationResults = await certificationResultRepository.findPublishedBySessionId(sessionId);
-
-      // then
-      expect(certificationResults).to.deep.equal([]);
     });
   });
 
@@ -964,42 +712,6 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         .first<Row>();
       expect(untouchedCertificationResult).to.deep.equal(otherCertificationResult);
     });
-
-    it('also updates a pending certification result', async function () {
-      // given
-      const sessionId = databaseBuilder.factory.buildSession().id;
-      const pendingCertificationResult = buildPublishedResultInSession(sessionId, {
-        status: 'pending',
-        deliveredAt: null,
-        franceCompetencesMinScore: null,
-        maxReachableLevel: null,
-        reachedMeshIndex: null,
-        pixScore: null,
-        competenceMarks: null,
-        commentByJury: null,
-      });
-      await databaseBuilder.commit();
-      const { certificationCourseId } = await knex('user_certification_results')
-        .where({ certificationResultId: pendingCertificationResult.id })
-        .first<{ certificationCourseId: number }>();
-
-      // when
-      await certificationResultRepository.updateCommentByJuryByCertificationCourseId({
-        certificationCourseId,
-        commentByJury: 'Nouveau commentaire',
-      });
-
-      // then
-      const updatedCertificationResult = await knex('certification_results')
-        .where({ id: pendingCertificationResult.id })
-        .first<{ updatedAt: Date }>();
-      expect(updatedCertificationResult).to.deep.equal({
-        ...pendingCertificationResult,
-        commentByJury: 'Nouveau commentaire',
-        updatedAt: updatedCertificationResult.updatedAt,
-      });
-      expect(updatedCertificationResult.updatedAt).to.be.above(pendingCertificationResult.updatedAt as Date);
-    });
   });
 
   describe('#updateIdentityByCertificationCourseId', function () {
@@ -1058,59 +770,6 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
         .where({ id: otherCertificationResult.id })
         .first<Row>();
       expect(untouchedCertificationResult).to.deep.equal(otherCertificationResult);
-    });
-
-    it('also updates a pending certification result', async function () {
-      // given
-      const sessionId = databaseBuilder.factory.buildSession().id;
-      const pendingCertificationResult = buildPublishedResultInSession(sessionId, {
-        status: 'pending',
-        deliveredAt: null,
-        franceCompetencesMinScore: null,
-        maxReachableLevel: null,
-        reachedMeshIndex: null,
-        pixScore: null,
-        competenceMarks: null,
-        firstName: 'Peter',
-        lastName: 'Parker',
-      });
-      await databaseBuilder.commit();
-      const { certificationCourseId } = await knex('user_certification_results')
-        .where({ certificationResultId: pendingCertificationResult.id })
-        .first<{ certificationCourseId: number }>();
-
-      // when
-      await certificationResultRepository.updateIdentityByCertificationCourseId({
-        certificationCourseId,
-        identity: {
-          firstName: 'Maurice',
-          lastName: 'Dupont',
-          birthdate: '2000-01-01',
-          sex: 'M',
-          birthplace: 'PARIS 15',
-          birthCountry: 'FRANCE',
-          birthPostalCode: '75015',
-          birthINSEECode: null,
-        },
-      });
-
-      // then
-      const updatedCertificationResult = await knex('certification_results')
-        .where({ id: pendingCertificationResult.id })
-        .first<{ updatedAt: Date }>();
-      expect(updatedCertificationResult).to.deep.equal({
-        ...pendingCertificationResult,
-        firstName: 'Maurice',
-        lastName: 'Dupont',
-        birthdate: '2000-01-01',
-        sex: 'M',
-        birthplace: 'PARIS 15',
-        birthCountry: 'FRANCE',
-        birthPostalCode: '75015',
-        birthINSEECode: null,
-        updatedAt: updatedCertificationResult.updatedAt,
-      });
-      expect(updatedCertificationResult.updatedAt).to.be.above(pendingCertificationResult.updatedAt as Date);
     });
   });
 

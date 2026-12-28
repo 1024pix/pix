@@ -32,7 +32,7 @@ class JuryComment {
   /**
    * @param {object} props
    * @param {AutoJuryCommentKey} [props.commentByAutoJury]
-   * @param {string} [props.fallbackComment]
+   * @param {string | null} [props.fallbackComment]
    * @param {JuryCommentContext} props.context mandatory if AutoJuryCommentKeys given
    */
   constructor({ commentByAutoJury, fallbackComment, context }) {

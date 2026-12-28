@@ -1,4 +1,5 @@
-import { AUTHORIZED_TO_START_DURATION_VALIDITY_IN_MS, MAXIMAL_CERTIFICATION_DURATION_IN_MS } from '../constants.js';
+import { MAXIMAL_CERTIFICATION_DURATION_IN_MS } from '../../../shared/domain/constants.js';
+import { AUTHORIZED_TO_START_DURATION_VALIDITY_IN_MS } from '../constants.js';
 
 /**
  * @typedef {object} LiveAlert
