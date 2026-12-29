@@ -2,6 +2,17 @@ import Joi from 'joi';
 
 import { EntityValidationError } from '../../../../shared/domain/errors.js';
 
+/**
+ * Schema of one setting validated alone: its own rules, without the conditions depending on other settings.
+ * @param {Joi.ObjectSchema} configurationSchema
+ * @param {string} key
+ * @returns {Joi.Schema}
+ */
+function buildSettingSchemaWithoutConditions(configurationSchema, key) {
+  const settingDescription = configurationSchema.extract(key).describe();
+  return Joi.build({ ...settingDescription, whens: undefined }).optional();
+}
+
 export class FlashAssessmentAlgorithmConfiguration {
   static #schema = Joi.object({
     maximumAssessmentLength: Joi.number().integer().min(0).required(),
@@ -36,6 +47,30 @@ export class FlashAssessmentAlgorithmConfiguration {
       }),
     questionNumberToPickFromSkillList: Joi.array().items(Joi.number().integer().min(1)).allow(null),
   });
+
+  /**
+   * Names of the configuration settings, read from the validation schema.
+   * @returns {string[]}
+   */
+  static get configurationKeys() {
+    return Object.keys(FlashAssessmentAlgorithmConfiguration.#schema.describe().keys);
+  }
+
+  /**
+   * Validation schema of settings applied over a complete configuration:
+   * each setting keeps its own rules and becomes optional; rules between settings are checked on the merged configuration.
+   * @returns {Joi.ObjectSchema}
+   */
+  static get overridesSchema() {
+    return Joi.object(
+      Object.fromEntries(
+        FlashAssessmentAlgorithmConfiguration.configurationKeys.map((key) => [
+          key,
+          buildSettingSchemaWithoutConditions(FlashAssessmentAlgorithmConfiguration.#schema, key),
+        ]),
+      ),
+    );
+  }
 
   /**
    * @param {object} props

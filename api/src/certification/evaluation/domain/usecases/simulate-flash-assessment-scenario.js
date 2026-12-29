@@ -11,6 +11,7 @@ import { FlashAssessmentAlgorithm } from '../models/FlashAssessmentAlgorithm.js'
 /**
  * @param {object} params
  * @param {number} params.stopAtChallenge - force scenario to stop at challenge before maximumAssessmentLength
+ * @param {object} [params.challengesConfiguration] - algorithm configuration applied over the version configuration
  * @param {CalibratedChallengeRepository} params.calibratedChallengeRepository
  * @param {VersionApi} params.versionApi
  */
@@ -25,6 +26,7 @@ export async function simulateFlashAssessmentScenario({
   stopAtChallenge,
   versionId,
   skillIds,
+  challengesConfiguration,
   calibratedChallengeRepository,
   versionApi,
 }) {
@@ -42,6 +44,7 @@ export async function simulateFlashAssessmentScenario({
     stopAtChallenge,
     version,
     skillIds,
+    challengesConfiguration,
   });
 }
 
@@ -61,6 +64,7 @@ async function _simulateCertificationScenario({
   stopAtChallenge,
   version,
   skillIds,
+  challengesConfiguration,
 }) {
   let challenges = await challengeRepository.findActiveFlashCompatible({
     locale,
@@ -73,7 +77,7 @@ async function _simulateCertificationScenario({
 
   return _simulation({
     challenges,
-    mostRecentAlgorithmConfiguration: version.challengesConfiguration,
+    mostRecentAlgorithmConfiguration: { ...version.challengesConfiguration, ...challengesConfiguration },
     flashAlgorithmService,
     pickChallenge,
     pickAnswerStatus,

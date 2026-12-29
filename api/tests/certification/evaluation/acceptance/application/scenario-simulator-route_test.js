@@ -1,5 +1,6 @@
 import { expect } from 'chai';
 
+import * as simulatorCalibrationRepository from '../../../../../src/certification/evaluation/infrastructure/repositories/simulator-calibration-repository.js';
 import { SCOPES } from '../../../../../src/certification/shared/domain/models/Scopes.js';
 import { PIX_ADMIN } from '../../../../../src/shared/constants.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
@@ -18,6 +19,7 @@ describe('Acceptance | Controller | scenario-simulator-controller', function () 
   let validPayload;
 
   beforeEach(async function () {
+    simulatorCalibrationRepository.clearCache();
     const { id: adminId } = databaseBuilder.factory.buildUser.withRole({
       role: SUPER_ADMIN,
     });
@@ -215,6 +217,8 @@ describe('Acceptance | Controller | scenario-simulator-controller', function () 
       const parsedResponse = parseNDJSON(response.result);
       expect(parsedResponse[0].simulationReport).to.have.lengthOf(2);
       expect(parsedResponse[0].simulationReport[0].challengeId).to.exist;
+      expect(parsedResponse[0].simulationReport[0].skillId).to.exist;
+      expect(parsedResponse[0].simulationReport[0].competenceId).to.exist;
       expect(parsedResponse[0].simulationReport[0].capacity).to.exist;
       expect(parsedResponse[0].simulationReport[0].difficulty).to.exist;
       expect(parsedResponse[0].simulationReport[0].discriminant).to.exist;
@@ -240,6 +244,62 @@ describe('Acceptance | Controller | scenario-simulator-controller', function () 
         expect(response).to.have.property('statusCode', 200);
         const parsedResponse = parseNDJSON(response.result);
         expect(parsedResponse[0].simulationReport).to.have.lengthOf(1);
+      });
+    });
+
+    describe('when an algorithm configuration is given', function () {
+      it('should apply it over the version configuration', async function () {
+        // given
+        options.headers = adminAuthorizationHeaders;
+        options.payload = {
+          ...validPayload,
+          challengesConfiguration: { maximumAssessmentLength: 1 },
+        };
+
+        // when
+        const response = await server.inject(options);
+
+        // then
+        expect(response).to.have.property('statusCode', 200);
+        const parsedResponse = parseNDJSON(response.result);
+        expect(parsedResponse[0].simulationReport).to.have.lengthOf(1);
+      });
+
+      it('should reject an invalid setting', async function () {
+        // given
+        options.headers = adminAuthorizationHeaders;
+        options.payload = {
+          ...validPayload,
+          challengesConfiguration: { variationPercent: 5 },
+        };
+
+        // when
+        const response = await server.inject(options);
+
+        // then
+        expect(response).to.have.property('statusCode', 400);
+        expect(response.result.errors[0].detail).to.have.string(
+          '"challengesConfiguration.variationPercent" must be less than or equal to 1',
+        );
+      });
+    });
+
+    describe('when a first passation index is given', function () {
+      it('should replay the same passations for the same request', async function () {
+        // given
+        options.headers = adminAuthorizationHeaders;
+        options.payload = { ...validPayload, numberOfIterations: 2, firstPassationIndex: 7 };
+
+        // when
+        const firstResponse = await server.inject(options);
+        const secondResponse = await server.inject(options);
+
+        // then
+        expect(firstResponse).to.have.property('statusCode', 200);
+        const firstPassations = parseNDJSON(firstResponse.result);
+        expect(firstPassations.map(({ passationIndex }) => passationIndex)).to.deep.equal([7, 8]);
+        expect(firstPassations[0].seed).to.be.a('number');
+        expect(parseNDJSON(secondResponse.result)).to.deep.equal(firstPassations);
       });
     });
 
@@ -359,6 +419,308 @@ describe('Acceptance | Controller | scenario-simulator-controller', function () 
         // then
         expect(response).to.have.property('statusCode', 400);
       });
+    });
+  });
+
+  describe('#getChallengeBank', function () {
+    function buildBankRequest({ versionId, headers }) {
+      return {
+        method: 'GET',
+        url: `/api/scenario-simulator/versions/${versionId}/challenges?locale=fr-fr`,
+        headers,
+      };
+    }
+
+    it('should return the calibrated challenges of the version with skill, competence, tube and accessibility', async function () {
+      // when
+      const response = await server.inject(
+        buildBankRequest({ versionId: validPayload.versionId, headers: adminAuthorizationHeaders }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 200);
+      expect(response.result.versionId).to.equal(validPayload.versionId);
+      expect(response.result.locale).to.equal('fr-fr');
+      expect(response.result.challenges.map(({ challengeId }) => challengeId)).to.deep.equal([
+        'challenge1',
+        'challenge2',
+        'challenge3',
+        'challenge4',
+        'challenge5',
+        'challenge6',
+      ]);
+      expect(response.result.challenges[0]).to.include({
+        challengeId: 'challenge1',
+        skillId: 'skill1',
+        competenceId: 'rec1',
+        tubeId: 'recTube1',
+        isAccessible: false,
+      });
+      expect(response.result.challenges[0].difficulty).to.be.a('number');
+      expect(response.result.challenges[0].discriminant).to.be.a('number');
+      expect(response.result.challenges[3].isAccessible).to.be.true;
+    });
+
+    it('should return status code 404 when the version does not exist', async function () {
+      // when
+      const response = await server.inject(buildBankRequest({ versionId: 999999, headers: adminAuthorizationHeaders }));
+
+      // then
+      expect(response).to.have.property('statusCode', 404);
+    });
+
+    it('should return status code 403 when the connected user does not have role SUPER_ADMIN', async function () {
+      // given
+      const { id: userId } = databaseBuilder.factory.buildUser();
+      await databaseBuilder.commit();
+
+      // when
+      const response = await server.inject(
+        buildBankRequest({
+          versionId: validPayload.versionId,
+          headers: generateAuthenticatedUserRequestHeaders({ userId }),
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 403);
+    });
+  });
+
+  describe('#validateConfiguration', function () {
+    function buildValidationRequest({ payload, headers = adminAuthorizationHeaders }) {
+      return { method: 'POST', url: '/api/scenario-simulator/configuration-validation', payload, headers };
+    }
+
+    it('should return the configuration merged over the version configuration when it is valid', async function () {
+      // when
+      const response = await server.inject(
+        buildValidationRequest({
+          payload: { versionId: validPayload.versionId, challengesConfiguration: { maximumAssessmentLength: 1 } },
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 200);
+      expect(response.result.isValid).to.be.true;
+      expect(response.result.challengesConfiguration).to.include({
+        maximumAssessmentLength: 1,
+        defaultProbabilityToPickChallenge: 51,
+      });
+    });
+
+    it('should return the errors when the configuration is invalid', async function () {
+      // when
+      const response = await server.inject(
+        buildValidationRequest({
+          payload: { versionId: validPayload.versionId, challengesConfiguration: { variationPercent: 5 } },
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 200);
+      expect(response.result).to.deep.equal({
+        isValid: false,
+        errors: [{ attribute: 'variationPercent', message: '"variationPercent" must be less than or equal to 1' }],
+      });
+    });
+
+    it('should return status code 400 when a setting is unknown', async function () {
+      // when
+      const response = await server.inject(
+        buildValidationRequest({
+          payload: { versionId: validPayload.versionId, challengesConfiguration: { unknownSetting: 1 } },
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 400);
+    });
+
+    it('should return status code 404 when the version does not exist', async function () {
+      // when
+      const response = await server.inject(buildValidationRequest({ payload: { versionId: 999999 } }));
+
+      // then
+      expect(response).to.have.property('statusCode', 404);
+    });
+
+    it('should return status code 403 when the connected user does not have role SUPER_ADMIN', async function () {
+      // given
+      const { id: userId } = databaseBuilder.factory.buildUser();
+      await databaseBuilder.commit();
+
+      // when
+      const response = await server.inject(
+        buildValidationRequest({
+          payload: { versionId: validPayload.versionId },
+          headers: generateAuthenticatedUserRequestHeaders({ userId }),
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 403);
+    });
+  });
+
+  describe('#recalculateCapacities', function () {
+    function buildRecalculationRequest({ payload, headers = adminAuthorizationHeaders }) {
+      return { method: 'POST', url: '/api/scenario-simulator/capacity-recalculation', payload, headers };
+    }
+
+    it('should return the capacity and error rate after each answer of each passation', async function () {
+      // when
+      const response = await server.inject(
+        buildRecalculationRequest({
+          payload: {
+            versionId: validPayload.versionId,
+            passations: [
+              {
+                answers: [
+                  { challengeId: 'challenge1', answerStatus: 'ok' },
+                  { challengeId: 'challenge2', answerStatus: 'ko' },
+                ],
+              },
+              { answers: [{ challengeId: 'challenge2', answerStatus: 'ok' }] },
+            ],
+          },
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 200);
+      const { passations } = response.result;
+      expect(passations.map(({ steps }) => steps.map(({ challengeId }) => challengeId))).to.deep.equal([
+        ['challenge1', 'challenge2'],
+        ['challenge2'],
+      ]);
+      expect(passations[0].steps[0].capacity).to.be.a('number');
+      expect(passations[0].steps[0].errorRate).to.be.a('number');
+    });
+
+    it('should return status code 422 when an answered challenge is not calibrated in the version', async function () {
+      // when
+      const response = await server.inject(
+        buildRecalculationRequest({
+          payload: {
+            versionId: validPayload.versionId,
+            passations: [{ answers: [{ challengeId: 'unknown', answerStatus: 'ok' }] }],
+          },
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 422);
+    });
+
+    it('should return status code 404 when the version does not exist', async function () {
+      // when
+      const response = await server.inject(
+        buildRecalculationRequest({ payload: { versionId: 999999, passations: [{ answers: [] }] } }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 404);
+    });
+
+    it('should return status code 400 when an answer status is neither ok nor ko', async function () {
+      // when
+      const response = await server.inject(
+        buildRecalculationRequest({
+          payload: {
+            versionId: validPayload.versionId,
+            passations: [{ answers: [{ challengeId: 'challenge1', answerStatus: 'aband' }] }],
+          },
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 400);
+    });
+
+    it('should return status code 403 when the connected user does not have role SUPER_ADMIN', async function () {
+      // given
+      const { id: userId } = databaseBuilder.factory.buildUser();
+      await databaseBuilder.commit();
+
+      // when
+      const response = await server.inject(
+        buildRecalculationRequest({
+          payload: { versionId: validPayload.versionId, passations: [{ answers: [] }] },
+          headers: generateAuthenticatedUserRequestHeaders({ userId }),
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 403);
+    });
+  });
+
+  describe('#replayEarlyStop', function () {
+    const configuration = {
+      earlyStopConsecutiveFailures: 3,
+      earlyStopMinimumLength: 4,
+      earlyStopCapacityThreshold: -3,
+      earlyStopConfidence: 0.9,
+    };
+    const answers = ['ok', 'ko', 'ko', 'ko', 'ko'].map((answerStatus, index) => ({
+      challengeId: `challenge${index + 1}`,
+      answerStatus,
+      estimatedCapacity: -5,
+      errorRate: 0.5,
+    }));
+
+    function buildReplayRequest({ payload, headers = adminAuthorizationHeaders }) {
+      return { method: 'POST', url: '/api/scenario-simulator/early-stop-replay', payload, headers };
+    }
+
+    it('should return the stop step of each passation for each configuration', async function () {
+      // when
+      const response = await server.inject(
+        buildReplayRequest({
+          payload: {
+            configurations: [configuration, { ...configuration, earlyStopConsecutiveFailures: 6 }],
+            maximumLength: 10,
+            passations: [{ answers }],
+          },
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 200);
+      expect(response.result).to.deep.equal({ passations: [{ stopSteps: [4, null] }] });
+    });
+
+    it('should return status code 400 when a configuration has no capacity threshold', async function () {
+      // given
+      const configurationWithoutThreshold = { ...configuration, earlyStopCapacityThreshold: undefined };
+
+      // when
+      const response = await server.inject(
+        buildReplayRequest({
+          payload: { configurations: [configurationWithoutThreshold], maximumLength: 10, passations: [{ answers }] },
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 400);
+    });
+
+    it('should return status code 403 when the connected user does not have role SUPER_ADMIN', async function () {
+      // given
+      const { id: userId } = databaseBuilder.factory.buildUser();
+      await databaseBuilder.commit();
+
+      // when
+      const response = await server.inject(
+        buildReplayRequest({
+          payload: { configurations: [configuration], maximumLength: 10, passations: [{ answers }] },
+          headers: generateAuthenticatedUserRequestHeaders({ userId }),
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 403);
     });
   });
 });
