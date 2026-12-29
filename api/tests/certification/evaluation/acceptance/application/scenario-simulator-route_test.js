@@ -243,6 +243,43 @@ describe('Acceptance | Controller | scenario-simulator-controller', function () 
       });
     });
 
+    describe('when an algorithm configuration is given', function () {
+      it('should apply it over the version configuration', async function () {
+        // given
+        options.headers = adminAuthorizationHeaders;
+        options.payload = {
+          ...validPayload,
+          challengesConfiguration: { maximumAssessmentLength: 1 },
+        };
+
+        // when
+        const response = await server.inject(options);
+
+        // then
+        expect(response).to.have.property('statusCode', 200);
+        const parsedResponse = parseNDJSON(response.result);
+        expect(parsedResponse[0].simulationReport).to.have.lengthOf(1);
+      });
+
+      it('should reject an invalid setting', async function () {
+        // given
+        options.headers = adminAuthorizationHeaders;
+        options.payload = {
+          ...validPayload,
+          challengesConfiguration: { variationPercent: 5 },
+        };
+
+        // when
+        const response = await server.inject(options);
+
+        // then
+        expect(response).to.have.property('statusCode', 400);
+        expect(response.result.errors[0].detail).to.have.string(
+          '"challengesConfiguration.variationPercent" must be less than or equal to 1',
+        );
+      });
+    });
+
     describe('when the accessibilityAdjustmentNeeded parameter is given', function () {
       it('should return a report that contains the targeted number of challenges', async function () {
         // given

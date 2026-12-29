@@ -5,6 +5,53 @@ import { EntityValidationError } from '../../../../../../src/shared/domain/error
 import { catchErrSync } from '../../../../../tooling/test-utils/error.js';
 
 describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', function () {
+  describe('#configurationKeys', function () {
+    it('lists every setting of the configuration, early stop included', function () {
+      expect(FlashAssessmentAlgorithmConfiguration.configurationKeys).to.have.members([
+        'maximumAssessmentLength',
+        'challengesBetweenSameCompetence',
+        'limitToOneQuestionPerTube',
+        'enablePassageByAllCompetences',
+        'variationPercent',
+        'defaultCandidateCapacity',
+        'defaultProbabilityToPickChallenge',
+        'earlyStopConsecutiveFailures',
+        'earlyStopMinimumLength',
+        'earlyStopCapacityThreshold',
+        'earlyStopConfidence',
+        'questionNumberToPickFromSkillList',
+      ]);
+    });
+  });
+
+  describe('#overridesSchema', function () {
+    it('accepts a partial set of settings', function () {
+      const { error } = FlashAssessmentAlgorithmConfiguration.overridesSchema.validate({ maximumAssessmentLength: 1 });
+
+      expect(error).to.be.undefined;
+    });
+
+    it('accepts an early stop setting without the settings it depends on', function () {
+      const { error } = FlashAssessmentAlgorithmConfiguration.overridesSchema.validate({
+        earlyStopConsecutiveFailures: 3,
+      });
+
+      expect(error).to.be.undefined;
+    });
+
+    it('rejects a setting breaking its own rule', function () {
+      const { error } = FlashAssessmentAlgorithmConfiguration.overridesSchema.validate({ variationPercent: 5 });
+
+      expect(error.message).to.equal('"variationPercent" must be less than or equal to 1');
+    });
+
+    it('rejects an unknown setting', function () {
+      const { error } = FlashAssessmentAlgorithmConfiguration.overridesSchema.validate({ unknownSetting: 1 });
+
+      expect(error.message).to.equal('"unknownSetting" is not allowed');
+    });
+  });
+
   context('class invariants', function () {
     const params = {
       maximumAssessmentLength: 30,

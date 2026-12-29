@@ -20,7 +20,7 @@ async function simulateFlashAssessmentScenario(
   const {
     initialCapacity,
     numberOfIterations = 1,
-    challengePickProbability = DEFAULT_PROBABILITY_TO_PICK_CHALLENGE,
+    challengePickProbability,
     variationPercent,
     capacity,
     accessibilityAdjustmentNeeded,
@@ -28,13 +28,18 @@ async function simulateFlashAssessmentScenario(
     stopAtChallenge,
     versionId,
     skillIds,
+    challengesConfiguration,
   } = request.payload;
+  const probabilityToPickChallenge =
+    challengePickProbability ??
+    challengesConfiguration?.defaultProbabilityToPickChallenge ??
+    DEFAULT_PROBABILITY_TO_PICK_CHALLENGE;
 
   const pickAnswerStatus = dependencies.pickAnswerStatusService.pickAnswerStatusForCapacity(capacity);
 
   async function* generate() {
     for (let index = 0; index < numberOfIterations; index++) {
-      const pickChallenge = dependencies.pickChallengeService.getChallengePicker(challengePickProbability);
+      const pickChallenge = dependencies.pickChallengeService.getChallengePicker(probabilityToPickChallenge);
 
       const usecaseParams = {
         pickAnswerStatus,
@@ -46,6 +51,7 @@ async function simulateFlashAssessmentScenario(
         stopAtChallenge,
         versionId,
         skillIds,
+        challengesConfiguration,
       };
       Object.keys(usecaseParams).forEach((key) => usecaseParams[key] === undefined && delete usecaseParams[key]);
 

@@ -2,6 +2,7 @@ import Joi from 'joi';
 
 import { securityPreHandlers } from '../../../shared/application/security-pre-handlers.js';
 import { getChallengeLocales } from '../../../shared/domain/services/locale-service.js';
+import { FlashAssessmentAlgorithmConfiguration } from '../../shared/domain/models/FlashAssessmentAlgorithmConfiguration.js';
 import { scenarioSimulatorController } from './scenario-simulator-controller.js';
 
 async function register(server) {
@@ -35,6 +36,11 @@ async function register(server) {
               versionId: Joi.number().integer().min(0).required(),
               stopAtChallenge: Joi.number().min(1).max(32).description('Limit the number of question in an iteration.'),
               skillIds: Joi.array().items(Joi.string()),
+              challengesConfiguration: FlashAssessmentAlgorithmConfiguration.overridesSchema
+                .unknown(false)
+                .description(
+                  'Algorithm configuration applied over the version configuration (any key of FlashAssessmentAlgorithmConfiguration, early stop included)',
+                ),
             })
             .required(),
         },
