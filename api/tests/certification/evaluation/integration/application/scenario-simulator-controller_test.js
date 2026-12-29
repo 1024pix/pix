@@ -99,6 +99,8 @@ describe('Integration | Application | scenario-simulator-controller', function (
               simulationReport: [
                 {
                   challengeId: challenge1.id,
+                  skillId: challenge1.skill.id,
+                  competenceId: challenge1.skill.competenceId,
                   errorRate: errorRate1,
                   capacity: capacity1,
                   minimumCapability: 0.6190392084062237,
@@ -159,6 +161,8 @@ describe('Integration | Application | scenario-simulator-controller', function (
                 simulationReport: [
                   {
                     challengeId: challenge1.id,
+                    skillId: challenge1.skill.id,
+                    competenceId: challenge1.skill.competenceId,
                     errorRate: errorRate1,
                     capacity: capacity1,
                     minimumCapability: 0.6190392084062237,
@@ -220,6 +224,8 @@ describe('Integration | Application | scenario-simulator-controller', function (
                 simulationReport: [
                   {
                     challengeId: challenge1.id,
+                    skillId: challenge1.skill.id,
+                    competenceId: challenge1.skill.competenceId,
                     errorRate: errorRate1,
                     capacity: capacity1,
                     minimumCapability: 0.6190392084062237,
@@ -281,6 +287,8 @@ describe('Integration | Application | scenario-simulator-controller', function (
                 simulationReport: [
                   {
                     challengeId: challenge1.id,
+                    skillId: challenge1.skill.id,
+                    competenceId: challenge1.skill.competenceId,
                     errorRate: errorRate1,
                     capacity: capacity1,
                     minimumCapability: 0.6190392084062237,
@@ -539,6 +547,8 @@ describe('Integration | Application | scenario-simulator-controller', function (
                 simulationReport: [
                   {
                     challengeId: challenge1.id,
+                    skillId: challenge1.skill.id,
+                    competenceId: challenge1.skill.competenceId,
                     errorRate: errorRate1,
                     capacity: capacity1,
                     minimumCapability: 0.6190392084062237,

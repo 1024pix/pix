@@ -215,6 +215,8 @@ describe('Acceptance | Controller | scenario-simulator-controller', function () 
       const parsedResponse = parseNDJSON(response.result);
       expect(parsedResponse[0].simulationReport).to.have.lengthOf(2);
       expect(parsedResponse[0].simulationReport[0].challengeId).to.exist;
+      expect(parsedResponse[0].simulationReport[0].skillId).to.exist;
+      expect(parsedResponse[0].simulationReport[0].competenceId).to.exist;
       expect(parsedResponse[0].simulationReport[0].capacity).to.exist;
       expect(parsedResponse[0].simulationReport[0].difficulty).to.exist;
       expect(parsedResponse[0].simulationReport[0].discriminant).to.exist;

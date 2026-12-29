@@ -81,6 +81,8 @@ async function simulateFlashAssessmentScenario(
           seed,
           simulationReport: simulationReport.map((answer) => ({
             challengeId: answer.challenge.id,
+            skillId: answer.challenge.skill.id,
+            competenceId: answer.challenge.skill.competenceId,
             minimumCapability: answer.challenge.minimumCapability,
             difficulty: answer.challenge.difficulty,
             discriminant: answer.challenge.discriminant,
