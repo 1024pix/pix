@@ -280,6 +280,25 @@ describe('Acceptance | Controller | scenario-simulator-controller', function () 
       });
     });
 
+    describe('when a first passation index is given', function () {
+      it('should replay the same passations for the same request', async function () {
+        // given
+        options.headers = adminAuthorizationHeaders;
+        options.payload = { ...validPayload, numberOfIterations: 2, firstPassationIndex: 7 };
+
+        // when
+        const firstResponse = await server.inject(options);
+        const secondResponse = await server.inject(options);
+
+        // then
+        expect(firstResponse).to.have.property('statusCode', 200);
+        const firstPassations = parseNDJSON(firstResponse.result);
+        expect(firstPassations.map(({ passationIndex }) => passationIndex)).to.deep.equal([7, 8]);
+        expect(firstPassations[0].seed).to.be.a('number');
+        expect(parseNDJSON(secondResponse.result)).to.deep.equal(firstPassations);
+      });
+    });
+
     describe('when the accessibilityAdjustmentNeeded parameter is given', function () {
       it('should return a report that contains the targeted number of challenges', async function () {
         // given

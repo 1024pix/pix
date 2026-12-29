@@ -36,6 +36,12 @@ async function register(server) {
               versionId: Joi.number().integer().min(0).required(),
               stopAtChallenge: Joi.number().min(1).max(32).description('Limit the number of question in an iteration.'),
               skillIds: Joi.array().items(Joi.string()),
+              firstPassationIndex: Joi.number()
+                .integer()
+                .min(0)
+                .description(
+                  'Seeded draws: iteration k is the passation firstPassationIndex + k, the same capacity and passation always give the same passation',
+                ),
               challengesConfiguration: FlashAssessmentAlgorithmConfiguration.overridesSchema
                 .unknown(false)
                 .description(

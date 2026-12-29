@@ -4,6 +4,7 @@ import { random } from '../../../shared/infrastructure/utils/random.js';
 import { DEFAULT_PROBABILITY_TO_PICK_CHALLENGE } from '../../shared/domain/constants.js';
 import { pickAnswerStatusService } from '../../shared/domain/services/pick-answer-status-service.js';
 import pickChallengeService from '../domain/services/pick-challenge-service.js';
+import { createSeededPassationPickers } from '../domain/services/simulation/seeded-passation-pickers.js';
 import { usecases } from '../domain/usecases/index.js';
 import { scenarioSimulatorBatchSerializer } from '../infrastructure/serializers/scenario-simulator-batch-serializer.js';
 
@@ -15,6 +16,7 @@ async function simulateFlashAssessmentScenario(
     random,
     pickAnswerStatusService,
     pickChallengeService,
+    createSeededPassationPickers,
   },
 ) {
   const {
@@ -29,17 +31,32 @@ async function simulateFlashAssessmentScenario(
     versionId,
     skillIds,
     challengesConfiguration,
+    firstPassationIndex,
   } = request.payload;
   const probabilityToPickChallenge =
     challengePickProbability ??
     challengesConfiguration?.defaultProbabilityToPickChallenge ??
     DEFAULT_PROBABILITY_TO_PICK_CHALLENGE;
 
-  const pickAnswerStatus = dependencies.pickAnswerStatusService.pickAnswerStatusForCapacity(capacity);
+  function buildPassationDraws(index) {
+    if (firstPassationIndex === undefined) {
+      return {
+        pickAnswerStatus: dependencies.pickAnswerStatusService.pickAnswerStatusForCapacity(capacity),
+        pickChallenge: dependencies.pickChallengeService.getChallengePicker(probabilityToPickChallenge),
+      };
+    }
+    const passationIndex = firstPassationIndex + index;
+    const { seed, pickAnswerStatus, pickChallenge } = dependencies.createSeededPassationPickers({
+      capacity,
+      passationIndex,
+      probabilityToPickChallenge,
+    });
+    return { passationIndex, seed, pickAnswerStatus, pickChallenge };
+  }
 
   async function* generate() {
     for (let index = 0; index < numberOfIterations; index++) {
-      const pickChallenge = dependencies.pickChallengeService.getChallengePicker(probabilityToPickChallenge);
+      const { passationIndex, seed, pickAnswerStatus, pickChallenge } = buildPassationDraws(index);
 
       const usecaseParams = {
         pickAnswerStatus,
@@ -60,6 +77,8 @@ async function simulateFlashAssessmentScenario(
       yield (
         JSON.stringify({
           index,
+          passationIndex,
+          seed,
           simulationReport: simulationReport.map((answer) => ({
             challengeId: answer.challenge.id,
             minimumCapability: answer.challenge.minimumCapability,

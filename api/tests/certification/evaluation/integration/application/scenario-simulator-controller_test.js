@@ -3,6 +3,7 @@ import sinon from 'sinon';
 
 import { scenarioSimulatorRoute as moduleUnderTest } from '../../../../../src/certification/evaluation/application/scenario-simulator-route.js';
 import pickChallengeService from '../../../../../src/certification/evaluation/domain/services/pick-challenge-service.js';
+import { buildPassationSeed } from '../../../../../src/certification/evaluation/domain/services/simulation/seeded-random.js';
 import { usecases } from '../../../../../src/certification/evaluation/domain/usecases/index.js';
 import { pickAnswerStatusService } from '../../../../../src/certification/shared/domain/services/pick-answer-status-service.js';
 import { securityPreHandlers } from '../../../../../src/shared/application/security-pre-handlers.js';
@@ -446,6 +447,49 @@ describe('Integration | Application | scenario-simulator-controller', function (
             expect(response.result.errors[0].detail).to.have.string(
               '"challengesConfiguration.unknownSetting" is not allowed',
             );
+          });
+        });
+
+        context('When the route is called with a first passation index', function () {
+          it('should simulate seeded passations and give their index and seed', async function () {
+            // given
+            const capacity = 1.5;
+            usecases.simulateFlashAssessmentScenario.resolves(simulationResults);
+            securityPreHandlers.checkAdminMemberHasRoleSuperAdmin.returns(() => true);
+
+            // when
+            const response = await httpTestServer.request(
+              'POST',
+              '/api/scenario-simulator',
+              { capacity, locale: 'en', versionId: 1, numberOfIterations: 2, firstPassationIndex: 7 },
+              null,
+            );
+
+            // then
+            expect(response.statusCode).to.equal(200);
+            const parsedResult = parseNDJSON(response.result);
+            expect(
+              parsedResult.map(({ index, passationIndex, seed }) => ({ index, passationIndex, seed })),
+            ).to.deep.equal([
+              { index: 0, passationIndex: 7, seed: buildPassationSeed({ capacity, passationIndex: 7 }) },
+              { index: 1, passationIndex: 8, seed: buildPassationSeed({ capacity, passationIndex: 8 }) },
+            ]);
+            expect(pickAnswerStatusService.pickAnswerStatusForCapacity).not.to.have.been.called;
+            expect(pickChallengeService.getChallengePicker).not.to.have.been.called;
+            expect(usecases.simulateFlashAssessmentScenario).to.have.been.calledTwice;
+          });
+
+          it('should return a 400 error when the first passation index is negative', async function () {
+            // when
+            const response = await httpTestServer.request(
+              'POST',
+              '/api/scenario-simulator',
+              { capacity: 1.5, locale: 'en', versionId: 1, firstPassationIndex: -1 },
+              null,
+            );
+
+            // then
+            expect(response.statusCode).to.equal(400);
           });
         });
 
