@@ -163,6 +163,60 @@ async function register(server) {
         ],
       },
     },
+    {
+      method: 'POST',
+      path: '/api/scenario-simulator/early-stop-replay',
+      config: {
+        pre: [
+          {
+            method: securityPreHandlers.checkAdminMemberHasRoleSuperAdmin,
+            assign: 'hasAuthorizationToAccessAdminScope',
+          },
+        ],
+        payload: { maxBytes: SIMULATION_BATCH_MAX_BYTES },
+        validate: {
+          payload: Joi.object({
+            configurations: Joi.array()
+              .items(
+                Joi.object({
+                  earlyStopConsecutiveFailures: Joi.number().integer().min(1).required(),
+                  earlyStopMinimumLength: Joi.number().integer().min(0).required(),
+                  earlyStopCapacityThreshold: Joi.number().required(),
+                  earlyStopConfidence: Joi.number().greater(0).less(1).required(),
+                }),
+              )
+              .min(1)
+              .required(),
+            maximumLength: Joi.number().integer().min(1).required(),
+            passations: Joi.array()
+              .items(
+                Joi.object({
+                  answers: Joi.array()
+                    .items(
+                      Joi.object({
+                        challengeId: Joi.string().required(),
+                        answerStatus: Joi.string()
+                          .valid(...ANSWER_STATUSES)
+                          .required(),
+                        estimatedCapacity: Joi.number().required(),
+                        errorRate: Joi.number().required(),
+                      }),
+                    )
+                    .required(),
+                }),
+              )
+              .min(1)
+              .required(),
+          }).required(),
+        },
+        handler: scenarioSimulatorController.replayEarlyStop,
+        tags: ['api'],
+        notes: [
+          'Cette route est restreinte aux utilisateurs Super Admin',
+          'Elle rejoue l’arrêt anticipé (R4) sur des passations enregistrées : étape d’arrêt de chaque passation du lot pour chaque configuration',
+        ],
+      },
+    },
   ]);
 }
 

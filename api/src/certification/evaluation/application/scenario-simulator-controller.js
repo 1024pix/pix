@@ -142,9 +142,16 @@ async function recalculateCapacities(request, h) {
   return h.response({ passations: recalculatedPassations });
 }
 
+async function replayEarlyStop(request, h) {
+  const { configurations, maximumLength, passations } = request.payload;
+  const replayedPassations = await usecases.replaySimulatedEarlyStop({ configurations, maximumLength, passations });
+  return h.response({ passations: replayedPassations });
+}
+
 export const scenarioSimulatorController = {
   simulateFlashAssessmentScenario,
   getChallengeBank,
   validateConfiguration,
   recalculateCapacities,
+  replayEarlyStop,
 };

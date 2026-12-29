@@ -655,4 +655,72 @@ describe('Acceptance | Controller | scenario-simulator-controller', function () 
       expect(response).to.have.property('statusCode', 403);
     });
   });
+
+  describe('#replayEarlyStop', function () {
+    const configuration = {
+      earlyStopConsecutiveFailures: 3,
+      earlyStopMinimumLength: 4,
+      earlyStopCapacityThreshold: -3,
+      earlyStopConfidence: 0.9,
+    };
+    const answers = ['ok', 'ko', 'ko', 'ko', 'ko'].map((answerStatus, index) => ({
+      challengeId: `challenge${index + 1}`,
+      answerStatus,
+      estimatedCapacity: -5,
+      errorRate: 0.5,
+    }));
+
+    function buildReplayRequest({ payload, headers = adminAuthorizationHeaders }) {
+      return { method: 'POST', url: '/api/scenario-simulator/early-stop-replay', payload, headers };
+    }
+
+    it('should return the stop step of each passation for each configuration', async function () {
+      // when
+      const response = await server.inject(
+        buildReplayRequest({
+          payload: {
+            configurations: [configuration, { ...configuration, earlyStopConsecutiveFailures: 6 }],
+            maximumLength: 10,
+            passations: [{ answers }],
+          },
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 200);
+      expect(response.result).to.deep.equal({ passations: [{ stopSteps: [4, null] }] });
+    });
+
+    it('should return status code 400 when a configuration has no capacity threshold', async function () {
+      // given
+      const configurationWithoutThreshold = { ...configuration, earlyStopCapacityThreshold: undefined };
+
+      // when
+      const response = await server.inject(
+        buildReplayRequest({
+          payload: { configurations: [configurationWithoutThreshold], maximumLength: 10, passations: [{ answers }] },
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 400);
+    });
+
+    it('should return status code 403 when the connected user does not have role SUPER_ADMIN', async function () {
+      // given
+      const { id: userId } = databaseBuilder.factory.buildUser();
+      await databaseBuilder.commit();
+
+      // when
+      const response = await server.inject(
+        buildReplayRequest({
+          payload: { configurations: [configuration], maximumLength: 10, passations: [{ answers }] },
+          headers: generateAuthenticatedUserRequestHeaders({ userId }),
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 403);
+    });
+  });
 });

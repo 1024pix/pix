@@ -40,6 +40,7 @@ import { getNextChallenge } from './get-next-challenge.js';
 import { getSimulatorChallengeBank } from './get-simulator-challenge-bank.js';
 import { neutralizeChallenge } from './neutralize-challenge.js';
 import { recalculateSimulatedCapacities } from './recalculate-simulated-capacities.js';
+import { replaySimulatedEarlyStop } from './replay-simulated-early-stop.js';
 import { rescoreV2Certification } from './rescore-v2-certification.js';
 import { scoreV3Certification } from './score-v3-certification.js';
 import { simulateCapacityFromScore } from './simulate-capacity-from-score.js';
@@ -127,6 +128,7 @@ const usecasesWithoutInjectedDependencies = {
   getSimulatorChallengeBank,
   validateSimulatorConfiguration,
   recalculateSimulatedCapacities,
+  replaySimulatedEarlyStop,
 };
 const usecases = injectDependencies(usecasesWithoutInjectedDependencies, dependencies, boundedContext);
 
