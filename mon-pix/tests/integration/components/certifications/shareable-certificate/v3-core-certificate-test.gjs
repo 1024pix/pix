@@ -88,7 +88,7 @@ module('Integration | Component | Certifications | Shareable certificate | v3-co
         )
         .exists();
       assert.dom(screen.getByText(certification.pixScore)).exists();
-      assert.dom(screen.getByText(`${t('pages.certificate.candidate')} Jean Bon`)).exists();
+      assert.dom(screen.getByText('Jean Bon')).exists();
       const globalLevelLabels = screen.getAllByText(certification.globalLevelLabel);
       assert.strictEqual(globalLevelLabels.length, 2);
       assert

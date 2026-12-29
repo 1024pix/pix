@@ -44,7 +44,8 @@ module('Integration | Component | Certifications | Shareable certificate | certi
         )
         .exists();
       assert.strictEqual(screen.getAllByText(t('pages.certificate.valid-status')).length, 2);
-      assert.dom(screen.getByText(`${t('pages.certificate.candidate')} Jean Bon`)).exists();
+      assert.dom(screen.getByText(t('pages.certificate.candidate'))).exists();
+      assert.dom(screen.getByText('Jean Bon')).exists();
       assert.dom(screen.getByText('Université de Lyon')).exists();
       assert.dom(screen.getByText('15/02/2018')).exists();
       assert.dom(screen.getByText('17/02/2018')).exists();
