@@ -71,7 +71,7 @@ module(
         test('displays organization custom link with stage queryParams', async function (assert) {
           // given
           const store = this.owner.lookup('service:store');
-          const reachedStage = store.createRecord('reachedStage', {
+          const reachedStage = store.createRecord('reached-stage', {
             threshold: 18,
           });
           const customResultPageButtonUrl = 'https://pix.org/';
@@ -98,7 +98,7 @@ module(
         test('displays organization custom link with combined queryParams', async function (assert) {
           // given
           const store = this.owner.lookup('service:store');
-          const reachedStage = store.createRecord('reachedStage', {
+          const reachedStage = store.createRecord('reached-stage', {
             threshold: 18,
           });
           const participantExternalId = 'mauriceLeChocoSuisse';
