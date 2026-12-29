@@ -65,7 +65,7 @@ module('Integration | Component | Certifications | Shareable certificate | v3-ce
         .dom(
           screen.getByRole('heading', {
             level: 2,
-            name: `${t('pages.certificate.congratulations')} ${t('pages.certificate.global.explanation.default')}`,
+            name: `${t('pages.certificate.congratulations')} ${t('pages.certificate.global.explanation.default', { globalLevelLabel: certification.globalLevelLabel })}`,
           }),
         )
         .exists();

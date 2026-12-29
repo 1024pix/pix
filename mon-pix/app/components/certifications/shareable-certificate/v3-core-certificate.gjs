@@ -23,7 +23,9 @@ export default class CoreCertificate extends Component {
       return this.intl.t('pages.certificate.obtained-certification.shareable-core');
     }
     if (this.args.certificate.globalLevelLabel) {
-      return this.intl.t('pages.certificate.global.explanation.default');
+      return this.intl.t('pages.certificate.global.explanation.default', {
+        globalLevelLabel: this.args.certificate.globalLevelLabel,
+      });
     }
     return this.intl.t('pages.certificate.global.explanation.pre-beginner-level');
   }

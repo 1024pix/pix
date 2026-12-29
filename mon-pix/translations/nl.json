@@ -907,7 +907,7 @@
       },
       "global": {
         "explanation": {
-          "default": "Je hebt je Pix-certificering behaald!",
+          "default": "Je hebt niveau {globalLevelLabel} van de Pix-certificering bereikt!",
           "pre-beginner-level": "Je hebt je Pix-certificeringstoets afgerond, maar op basis van je resultaten kom je niet in aanmerking voor het eerste niveau."
         },
         "labels": {
