@@ -1,32 +1,30 @@
-/* eslint ember/no-classic-classes: 0 */
-
-import { computed } from '@ember/object';
-import { equal, not } from '@ember/object/computed';
-import Mixin from '@ember/object/mixin';
 import Model, { attr, belongsTo } from '@warp-drive/legacy/model';
 import { load } from 'js-yaml';
 
-const ValueAsArrayOfString = Mixin.create({
-  _valuesAsMap: computed('value', function () {
+export default class Answer extends Model {
+  @attr('string') value;
+  @attr('string') result;
+  @attr('string') resultDetails;
+  @attr('number') timeout;
+  @attr('boolean') focusedOut;
+  @belongsTo('assessment', { async: true, inverse: 'answers' }) assessment;
+  @belongsTo('challenge', { async: true, inverse: 'answer' }) challenge;
+  @belongsTo('correction', { async: true, inverse: null }) correction;
+  @belongsTo('levelup', { async: false, inverse: null }) levelup;
+
+  get isResultOk() {
+    return this.result === 'ok';
+  }
+
+  get isResultNotOk() {
+    return !this.isResultOk;
+  }
+
+  get _valuesAsMap() {
     try {
       return load(this.value);
     } catch {
       return undefined;
     }
-  }),
-});
-
-export default Model.extend(ValueAsArrayOfString, {
-  value: attr('string'),
-  result: attr('string'),
-  resultDetails: attr('string'),
-  timeout: attr('number'),
-  focusedOut: attr('boolean'),
-  assessment: belongsTo('assessment', { async: true, inverse: 'answers' }),
-  challenge: belongsTo('challenge', { async: true, inverse: 'answer' }),
-  correction: belongsTo('correction', { async: true, inverse: null }),
-  levelup: belongsTo('levelup', { async: false, inverse: null }),
-
-  isResultOk: equal('result', 'ok'),
-  isResultNotOk: not('isResultOk'),
-});
+  }
+}
