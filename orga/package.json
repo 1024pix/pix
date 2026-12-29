@@ -45,7 +45,7 @@
     "@1024pix/nebulix-ember": "1.6.0",
     "@1024pix/pix-types": "file:../packages/pix-types",
     "@1024pix/stylelint-config": "7.0.6",
-    "@babel/eslint-parser": "7.29.17",
+    "@babel/eslint-parser": "7.29.20",
     "@babel/plugin-proposal-decorators": "7.29.17",
     "@babel/plugin-transform-runtime": "7.29.20",
     "@babel/plugin-transform-typescript": "7.29.20",
@@ -129,7 +129,7 @@
     "striptags": "3.2.0",
     "stylelint": "18.2.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.76.0",
+    "typescript-eslint": "8.77.0",
     "vite": "8.4.4",
     "xss": "1.0.17"
   },
