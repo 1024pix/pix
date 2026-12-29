@@ -25,7 +25,7 @@ export async function sendSessionCertificatesToCpf({
   resultRepository: ResultRepository;
 }): Promise<CpfSelection> {
   const publishedResults = await resultRepository.findPublishedBySessionId(sessionId);
-  const resultsInCpfScope = publishedResults.filter((result) => result.isInCpfScope);
+  const resultsInCpfScope = publishedResults.filter((result) => result.isInCpfScope(cpfConfiguration.rsCodes));
 
   const cpfBatchCreation = CpfBatchCreation.create({
     idFlux,

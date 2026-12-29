@@ -14,6 +14,7 @@ const HeaderSchema = z.object({
       z.object({
         code: z.string().min(1).max(100),
         startDate: z.iso.date(),
+        minPixScore: z.number().int().min(0),
       }),
     )
     .min(1),
@@ -62,7 +63,7 @@ export class CpfBatchCreation {
       const rsCode = result.findRsCode(rsCodes);
       const schemaViolations = result.findSchemaViolations();
       if (rsCode && schemaViolations.length === 0) {
-        validatedResults.push({ rsCode, result });
+        validatedResults.push({ rsCode: rsCode.code, result });
       } else {
         result.exclude([...(rsCode ? [] : [NO_RS_CODE_REASON]), ...schemaViolations]);
         excludedResults.push(result);

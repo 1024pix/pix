@@ -10,6 +10,12 @@ const certificationDomainBuilder = domainBuilder.certification as {
 };
 const cpfBuilders = certificationDomainBuilder.cpf;
 
+const RS_CODES = [
+  { code: 'RS6894', startDate: '2024-11-28', minPixScore: 256 },
+  { code: 'RS5875', startDate: '2022-02-25', minPixScore: 120 },
+  { code: 'RS3807', startDate: '2018-01-04', minPixScore: 120 },
+];
+
 describe('Certification | CPF | Unit | Domain | Models | Result', function () {
   describe('#isInCpfScope', function () {
     context('when the certification is validated', function () {
@@ -32,7 +38,7 @@ describe('Certification | CPF | Unit | Domain | Models | Result', function () {
           });
 
           // when / then
-          expect(result.isInCpfScope).to.equal(true);
+          expect(result.isInCpfScope(RS_CODES)).to.equal(true);
         });
       });
 
@@ -46,7 +52,7 @@ describe('Certification | CPF | Unit | Domain | Models | Result', function () {
           });
 
           // when / then
-          expect(result.isInCpfScope).to.equal(true);
+          expect(result.isInCpfScope(RS_CODES)).to.equal(true);
         });
       });
 
@@ -66,7 +72,7 @@ describe('Certification | CPF | Unit | Domain | Models | Result', function () {
           });
 
           // when / then
-          expect(result.isInCpfScope).to.equal(false);
+          expect(result.isInCpfScope(RS_CODES)).to.equal(false);
         });
       });
 
@@ -79,8 +85,41 @@ describe('Certification | CPF | Unit | Domain | Models | Result', function () {
         });
 
         // when / then
-        expect(result.isInCpfScope).to.equal(false);
+        expect(result.isInCpfScope(RS_CODES)).to.equal(false);
       });
+    });
+
+    [
+      { rsCode: 'RS3807', startedAt: '2020-06-01T10:00:00Z', pixScore: 119, expected: false },
+      { rsCode: 'RS3807', startedAt: '2020-06-01T10:00:00Z', pixScore: 120, expected: true },
+      { rsCode: 'RS5875', startedAt: '2023-06-01T10:00:00Z', pixScore: 119, expected: false },
+      { rsCode: 'RS5875', startedAt: '2023-06-01T10:00:00Z', pixScore: 120, expected: true },
+      { rsCode: 'RS6894', startedAt: '2026-11-01T10:00:00Z', pixScore: 255, expected: false },
+      { rsCode: 'RS6894', startedAt: '2026-11-01T10:00:00Z', pixScore: 256, expected: true },
+    ].forEach(({ rsCode, startedAt, pixScore, expected }) => {
+      it(`is ${expected} for a score of ${pixScore} when the certification was taken under ${rsCode}`, function () {
+        // given
+        const result = cpfBuilders.buildResult({ startedAt: new Date(startedAt), pixScore });
+
+        // when / then
+        expect(result.isInCpfScope(RS_CODES)).to.equal(expected);
+      });
+    });
+
+    it('is true without score, so that the result is excluded with a reason', function () {
+      // given
+      const result = cpfBuilders.buildResult({ pixScore: null });
+
+      // when / then
+      expect(result.isInCpfScope(RS_CODES)).to.equal(true);
+    });
+
+    it('is true without RS code at the start date, so that the result is excluded with a reason', function () {
+      // given
+      const result = cpfBuilders.buildResult({ startedAt: new Date('2017-12-01T10:00:00Z'), pixScore: 50 });
+
+      // when / then
+      expect(result.isInCpfScope(RS_CODES)).to.equal(true);
     });
 
     [RESULT_STATUSES.REJECTED, RESULT_STATUSES.CANCELLED, RESULT_STATUSES.CANCELLED_BY_JURY].forEach((status) => {
@@ -93,18 +132,12 @@ describe('Certification | CPF | Unit | Domain | Models | Result', function () {
         });
 
         // when / then
-        expect(result.isInCpfScope).to.equal(false);
+        expect(result.isInCpfScope(RS_CODES)).to.equal(false);
       });
     });
   });
 
   describe('#findRsCode', function () {
-    const rsCodes = [
-      { code: 'RS6894', startDate: '2024-11-28' },
-      { code: 'RS5875', startDate: '2022-02-25' },
-      { code: 'RS3807', startDate: '2018-01-04' },
-    ];
-
     [
       { startedAt: '2018-01-04T10:00:00Z', expectedCode: 'RS3807' },
       { startedAt: '2022-01-15T10:00:00Z', expectedCode: 'RS3807' },
@@ -119,10 +152,10 @@ describe('Certification | CPF | Unit | Domain | Models | Result', function () {
         const result = cpfBuilders.buildResult({ startedAt: new Date(startedAt) });
 
         // when
-        const rsCode = result.findRsCode(rsCodes);
+        const rsCode = result.findRsCode(RS_CODES);
 
         // then
-        expect(rsCode).to.equal(expectedCode);
+        expect(rsCode?.code).to.equal(expectedCode);
       });
     });
 
@@ -131,10 +164,10 @@ describe('Certification | CPF | Unit | Domain | Models | Result', function () {
       const result = cpfBuilders.buildResult({ startedAt: new Date('2024-11-27T23:30:00Z') });
 
       // when
-      const rsCode = result.findRsCode(rsCodes);
+      const rsCode = result.findRsCode(RS_CODES);
 
       // then
-      expect(rsCode).to.equal('RS6894');
+      expect(rsCode?.code).to.equal('RS6894');
     });
 
     it('does not depend on the order of the codes', function () {
@@ -142,10 +175,10 @@ describe('Certification | CPF | Unit | Domain | Models | Result', function () {
       const result = cpfBuilders.buildResult({ startedAt: new Date('2023-06-01T10:00:00Z') });
 
       // when
-      const rsCode = result.findRsCode(rsCodes.toReversed());
+      const rsCode = result.findRsCode(RS_CODES.toReversed());
 
       // then
-      expect(rsCode).to.equal('RS5875');
+      expect(rsCode?.code).to.equal('RS5875');
     });
 
     it('returns null for a certification started before the first code', function () {
@@ -153,7 +186,7 @@ describe('Certification | CPF | Unit | Domain | Models | Result', function () {
       const result = cpfBuilders.buildResult({ startedAt: new Date('2017-12-01T10:00:00Z') });
 
       // when
-      const rsCode = result.findRsCode(rsCodes);
+      const rsCode = result.findRsCode(RS_CODES);
 
       // then
       expect(rsCode).to.equal(null);
