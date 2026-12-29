@@ -1,5 +1,47 @@
 # Pix Changelog
 
+# [5.577.0](https://github.com/1024pix/pix/compare/v5.576.0...v5.577.0) (2026-12-29)
+
+### :rocket: Amélioration
+
+- [#19560](https://github.com/1024pix/pix/pull/19560) Créer la table cpf_sendings pour tracer les envois au CPF (PIX-25602)
+- [#19534](https://github.com/1024pix/pix/pull/19534) Envoie le fichier XML CPF par SFTP à la publication d'une session (PIX-24792)
+- [#19563](https://github.com/1024pix/pix/pull/19563) Garder la trace des envois au CPF à la publication d'une session (PIX-25701)
+
+### :bug: Correction
+
+- [#19508](https://github.com/1024pix/pix/pull/19508) Afficher les certifications en attente de résultat dès le démarrage du test (PIX-25666).
+- [#19611](https://github.com/1024pix/pix/pull/19611) Corriger un test flaky sur delete-organization-learners-service
+- [#19538](https://github.com/1024pix/pix/pull/19538) Supprimer les lignes "pending" de la table certification_results
+
+### :building_construction: Tech
+
+- [#19607](https://github.com/1024pix/pix/pull/19607) Passer en TypeScript la lecture d'une session dans PixAdmin.
+- [#19606](https://github.com/1024pix/pix/pull/19606) Simplifier la lecture des compétences du dernier résultat d'une certification (PIX-23383)
+- [#19599](https://github.com/1024pix/pix/pull/19599) Supprimer le script temporaire de suppression des participations anonymes.
+- [#19603](https://github.com/1024pix/pix/pull/19603) Update PG and Redis versions on review apps
+
+### :arrow_up: Montée de version
+
+- [#19577](https://github.com/1024pix/pix/pull/19577) Update dependency @1024pix/oppsy to v1.1.15 (api)
+- [#19610](https://github.com/1024pix/pix/pull/19610) Update dependency @babel/core to v7.29.21 (certif)
+- [#19612](https://github.com/1024pix/pix/pull/19612) Update dependency @embroider/vite to v1.8.6 (orga,mon-pix,junior,certif,admin)
+- [#19613](https://github.com/1024pix/pix/pull/19613) Update dependency @formatjs/intl to v6.2.3 (mon-pix)
+- [#19614](https://github.com/1024pix/pix/pull/19614) Update dependency @hapi/hapi to v21.4.15 (audit-logger,api)
+- [#19615](https://github.com/1024pix/pix/pull/19615) Update dependency @typescript/native to v7.1.2 (api)
+- [#19616](https://github.com/1024pix/pix/pull/19616) Update dependency baseline-browser-mapping to v2.11.46 (high-level-tests/e2e)
+- [#19617](https://github.com/1024pix/pix/pull/19617) Update dependency ember-inflector to v7.0.3 (orga)
+- [#19618](https://github.com/1024pix/pix/pull/19618) Update dependency globals to v17.15.1 (orga,mon-pix,junior,high-level-tests/e2e,certif,audit-logger,admin)
+- [#19619](https://github.com/1024pix/pix/pull/19619) Update dependency hyparquet to v1.35.3 (api)
+- [#19575](https://github.com/1024pix/pix/pull/19575) Update dependency hyparquet-writer to v0.18.12 (api)
+- [#19620](https://github.com/1024pix/pix/pull/19620) Update dependency i18next-browser-languagedetector to v8.3.2 (orga,mon-pix,certif,admin)
+- [#19621](https://github.com/1024pix/pix/pull/19621) Update dependency js-base64 to v3.9.11 (admin)
+- [#19622](https://github.com/1024pix/pix/pull/19622) Update dependency js-yaml to v5.6.1 (mon-pix,api)
+- [#19623](https://github.com/1024pix/pix/pull/19623) Update dependency lru-cache to v11.6.6 (api)
+- [#19624](https://github.com/1024pix/pix/pull/19624) Update dependency nodemailer to v10.6.10 (api)
+- [#19625](https://github.com/1024pix/pix/pull/19625) Update dependency playwright to v1.66.1 (.circleci)
+- [#19545](https://github.com/1024pix/pix/pull/19545) Update linters (orga,mon-pix,junior,certif,audit-logger,admin,api,high-level-tests/e2e)
+
 # [5.576.0](https://github.com/1024pix/pix/compare/v5.575.0...v5.576.0) (2026-12-28)
 
 ### :rocket: Amélioration
