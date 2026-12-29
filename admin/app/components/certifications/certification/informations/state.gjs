@@ -2,6 +2,8 @@ import { PixBlock, PixTag } from '@1024pix/nebulix-ember';
 import { LinkTo } from '@ember/routing';
 import { DescriptionList } from 'pix-admin/components/ui/description-list';
 
+import DurationTag from '../duration-tag';
+
 <template>
   <PixBlock @variant="admin">
     <h2 class="certification-information__title certification-information__title--state">
@@ -35,6 +37,12 @@ import { DescriptionList } from 'pix-admin/components/ui/description-list';
 
       <DescriptionList.Item @label="Dernière réponse le">
         {{@certification.lastAnswerDate}}
+        {{#if @certification.hasDuration}}
+          <DurationTag
+            @duration={{@certification.duration}}
+            @hasExceededTimeLimit={{@certification.hasExceededTimeLimit}}
+          />
+        {{/if}}
       </DescriptionList.Item>
 
       <DescriptionList.Item @label="Résultat">

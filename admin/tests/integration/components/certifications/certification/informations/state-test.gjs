@@ -48,6 +48,58 @@ module('Integration | Component | Certifications | Certification | Information |
     assert.dom(within(lastAnswerAtInfo.parentNode).getByText(certification.lastAnswerDate)).exists();
   });
 
+  module('certification duration', function () {
+    [
+      { maximumDuration: '1h05', maximumDurationInMs: 65 * 60 * 1000, expectedClass: 'pix-tag--success' },
+      { maximumDuration: '1h04', maximumDurationInMs: 64 * 60 * 1000, expectedClass: 'pix-tag--error' },
+    ].forEach(({ maximumDuration, maximumDurationInMs, expectedClass }) => {
+      test(`should display a duration of 1h05 with ${expectedClass} when the maximum duration is ${maximumDuration}`, async function (assert) {
+        // given
+        const certification = store.createRecord('certification', {
+          version: 3,
+          certificationFramework: 'CORE',
+          createdAt: '2023-01-13T08:00:00Z',
+          lastAnswerAt: '2023-01-13T09:05:00Z',
+          maximumDurationInMs,
+        });
+        const session = store.createRecord('session', { id: '7404' });
+
+        // when
+        const screen = await render(
+          <template><CertificationInformationState @certification={{certification}} @session={{session}} /></template>,
+        );
+
+        // then
+        assert.dom(screen.getByText('01h05')).hasClass(expectedClass);
+      });
+    });
+
+    [
+      { title: 'the candidate has not answered', version: 3, lastAnswerAt: null },
+      { title: 'the certification is not a V3', version: 2, lastAnswerAt: '2023-01-13T09:05:00Z' },
+    ].forEach(({ title, version, lastAnswerAt }) => {
+      test(`should not display the duration when ${title}`, async function (assert) {
+        // given
+        const certification = store.createRecord('certification', {
+          version,
+          certificationFramework: 'CORE',
+          createdAt: '2023-01-13T08:00:00Z',
+          lastAnswerAt,
+        });
+        const session = store.createRecord('session', { id: '7404' });
+
+        // when
+        const screen = await render(
+          <template><CertificationInformationState @certification={{certification}} @session={{session}} /></template>,
+        );
+
+        // then
+        assert.dom(screen.getByText('Dernière réponse le')).exists();
+        assert.dom(screen.queryByText(/^(\d{2}h\d{2}|> 24h)$/)).doesNotExist();
+      });
+    });
+  });
+
   module('when the certification is published', function () {
     test('it should display a tag', async function (assert) {
       // given

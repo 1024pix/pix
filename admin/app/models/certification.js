@@ -56,6 +56,7 @@ export default class Certification extends Model {
   @attr('number') version;
   @attr('string') certificationFramework;
   @attr() lastAnswerAt;
+  @attr('number') maximumDurationInMs;
 
   @belongsTo('complementary-certification-course-result-with-external', { async: true, inverse: null })
   complementaryCertificationCourseResultWithExternal;
@@ -70,6 +71,18 @@ export default class Certification extends Model {
 
   get lastAnswerDate() {
     return this.lastAnswerAt ? this.intl.formatDate(this.lastAnswerAt, { format: 'long' }) : null;
+  }
+
+  get hasDuration() {
+    return this.isV3 && Boolean(this.lastAnswerAt);
+  }
+
+  get duration() {
+    return new Date(this.lastAnswerAt) - new Date(this.createdAt);
+  }
+
+  get hasExceededTimeLimit() {
+    return this.duration > this.maximumDurationInMs;
   }
 
   get certificationType() {

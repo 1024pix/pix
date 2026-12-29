@@ -15,13 +15,12 @@ import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
 import formatDate from 'ember-intl/helpers/format-date';
 import formatTime from 'ember-intl/helpers/format-time';
-import { lt } from 'ember-truth-helpers';
 
-import formatDuration from '../../../helpers/format-duration';
 import { assessmentStates } from '../../../models/certification';
 import { AnswerStatus } from '../../../models/certification-challenges-for-administration';
 import { subcategoryToCode, subcategoryToLabel } from '../../../models/certification-issue-report';
 import { abortReasons } from '../../../models/v3-certification-course-details-for-administration';
+import DurationTag from './duration-tag';
 
 const successColor = 'success';
 const errorColor = 'error';
@@ -99,8 +98,6 @@ export default class DetailsV3 extends Component {
   @tracked modalContent = null;
   @tracked subCategory = null;
 
-  twentyFourHoursInMs = 24 * 60 * 60 * 1000;
-
   answerStatusLabel(status) {
     return answerStatusMap.find((option) => option.value === status).label;
   }
@@ -144,10 +141,6 @@ export default class DetailsV3 extends Component {
 
   externalUrlForPixEditor(challengeId) {
     return `https://editor.pix.fr/challenge/${challengeId}`;
-  }
-
-  get durationTagColor() {
-    return this.args.details.hasExceededTimeLimit ? errorColor : successColor;
   }
 
   get shouldDisplayEndedByBlock() {
@@ -245,11 +238,7 @@ export default class DetailsV3 extends Component {
                   {{/if}}
                 </:tooltip>
               </PixTooltip>
-              {{#if (lt @details.duration this.twentyFourHoursInMs)}}
-                <PixTag @color={{this.durationTagColor}}>{{formatDuration @details.duration "HHhmm"}}</PixTag>
-              {{else}}
-                <PixTag @color={{this.durationTagColor}}> > 24h</PixTag>
-              {{/if}}
+              <DurationTag @duration={{@details.duration}} @hasExceededTimeLimit={{@details.hasExceededTimeLimit}} />
             </dd>
           {{/if}}
 
