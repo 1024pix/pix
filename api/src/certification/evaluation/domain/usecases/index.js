@@ -44,6 +44,7 @@ import { simulateCapacityFromScore } from './simulate-capacity-from-score.js';
 import { simulateFlashAssessmentScenario } from './simulate-flash-assessment-scenario.js';
 import { simulateScoreFromCapacity } from './simulate-score-from-capacity.js';
 import { startOrResumeCertification } from './start-or-resume-certification.js';
+import { validateSimulatorConfiguration } from './validate-simulator-configuration.js';
 
 /**
  * @typedef {complementaryCertificationCourseResultRepository} ComplementaryCertificationCourseResultRepository
@@ -120,6 +121,7 @@ const usecasesWithoutInjectedDependencies = {
   createLiveAlert,
   getAssessmentLiveAlerts,
   getSimulatorChallengeBank,
+  validateSimulatorConfiguration,
 };
 const usecases = injectDependencies(usecasesWithoutInjectedDependencies, dependencies, boundedContext);
 

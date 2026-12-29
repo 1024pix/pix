@@ -484,4 +484,80 @@ describe('Acceptance | Controller | scenario-simulator-controller', function () 
       expect(response).to.have.property('statusCode', 403);
     });
   });
+
+  describe('#validateConfiguration', function () {
+    function buildValidationRequest({ payload, headers = adminAuthorizationHeaders }) {
+      return { method: 'POST', url: '/api/scenario-simulator/configuration-validation', payload, headers };
+    }
+
+    it('should return the configuration merged over the version configuration when it is valid', async function () {
+      // when
+      const response = await server.inject(
+        buildValidationRequest({
+          payload: { versionId: validPayload.versionId, challengesConfiguration: { maximumAssessmentLength: 1 } },
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 200);
+      expect(response.result.isValid).to.be.true;
+      expect(response.result.challengesConfiguration).to.include({
+        maximumAssessmentLength: 1,
+        defaultProbabilityToPickChallenge: 51,
+      });
+    });
+
+    it('should return the errors when the configuration is invalid', async function () {
+      // when
+      const response = await server.inject(
+        buildValidationRequest({
+          payload: { versionId: validPayload.versionId, challengesConfiguration: { variationPercent: 5 } },
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 200);
+      expect(response.result).to.deep.equal({
+        isValid: false,
+        errors: [{ attribute: 'variationPercent', message: '"variationPercent" must be less than or equal to 1' }],
+      });
+    });
+
+    it('should return status code 400 when a setting is unknown', async function () {
+      // when
+      const response = await server.inject(
+        buildValidationRequest({
+          payload: { versionId: validPayload.versionId, challengesConfiguration: { unknownSetting: 1 } },
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 400);
+    });
+
+    it('should return status code 404 when the version does not exist', async function () {
+      // when
+      const response = await server.inject(buildValidationRequest({ payload: { versionId: 999999 } }));
+
+      // then
+      expect(response).to.have.property('statusCode', 404);
+    });
+
+    it('should return status code 403 when the connected user does not have role SUPER_ADMIN', async function () {
+      // given
+      const { id: userId } = databaseBuilder.factory.buildUser();
+      await databaseBuilder.commit();
+
+      // when
+      const response = await server.inject(
+        buildValidationRequest({
+          payload: { versionId: validPayload.versionId },
+          headers: generateAuthenticatedUserRequestHeaders({ userId }),
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 403);
+    });
+  });
 });

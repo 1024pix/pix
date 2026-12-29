@@ -87,6 +87,36 @@ async function register(server) {
         ],
       },
     },
+    {
+      method: 'POST',
+      path: '/api/scenario-simulator/configuration-validation',
+      config: {
+        pre: [
+          {
+            method: securityPreHandlers.checkAdminMemberHasRoleSuperAdmin,
+            assign: 'hasAuthorizationToAccessAdminScope',
+          },
+        ],
+        validate: {
+          payload: Joi.object({
+            versionId: Joi.number().integer().min(0).required(),
+            challengesConfiguration: Joi.object(
+              Object.fromEntries(
+                FlashAssessmentAlgorithmConfiguration.configurationKeys.map((key) => [key, Joi.any()]),
+              ),
+            )
+              .unknown(false)
+              .description('Settings applied over the version configuration, validated by the route handler'),
+          }).required(),
+        },
+        handler: scenarioSimulatorController.validateConfiguration,
+        tags: ['api'],
+        notes: [
+          'Cette route est restreinte aux utilisateurs Super Admin',
+          'Elle valide une configuration de l’algorithme appliquée par-dessus celle de la version : configuration fusionnée si elle est valide, erreurs sinon',
+        ],
+      },
+    },
   ]);
 }
 

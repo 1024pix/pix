@@ -125,4 +125,14 @@ async function getChallengeBank(request, h) {
   return h.response({ versionId, locale, challenges: challenges.map(toChallengeBankEntry) });
 }
 
-export const scenarioSimulatorController = { simulateFlashAssessmentScenario, getChallengeBank };
+async function validateConfiguration(request, h) {
+  const { versionId, challengesConfiguration } = request.payload;
+  const validation = await usecases.validateSimulatorConfiguration({ versionId, challengesConfiguration });
+  return h.response(validation);
+}
+
+export const scenarioSimulatorController = {
+  simulateFlashAssessmentScenario,
+  getChallengeBank,
+  validateConfiguration,
+};
