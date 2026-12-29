@@ -25,6 +25,50 @@ module('Unit | Route | application', function (hooks) {
     assert.strictEqual(SplashServiceStub.hideCount, 1);
   });
 
+  module('when the route changes', function (hooks) {
+    let route, triggerRouteDidChange;
+
+    hooks.beforeEach(function () {
+      sinon.stub(window, 'scrollTo');
+
+      route = this.owner.lookup('route:application');
+      route.set('splash', { hide: sinon.stub() });
+      route.set('pixToast', { removeAllNotifications: sinon.stub() });
+      route.set('pixMetrics', { trackPage: sinon.stub() });
+      route.set('router', { on: sinon.stub() });
+
+      route.activate();
+      triggerRouteDidChange = (transition) =>
+        route.router.on.withArgs('routeDidChange').args.forEach(([, listener]) => listener(transition));
+    });
+
+    hooks.afterEach(function () {
+      sinon.restore();
+    });
+
+    test('scrolls to top, removes notifications and tracks the page', function (assert) {
+      // when
+      triggerRouteDidChange({ to: { metadata: {} } });
+
+      // then
+      sinon.assert.calledOnceWithExactly(window.scrollTo, 0, 0);
+      sinon.assert.calledOnce(route.pixToast.removeAllNotifications);
+      sinon.assert.calledOnce(route.pixMetrics.trackPage);
+      assert.ok(true);
+    });
+
+    test('scrolls to top and removes notifications even when the page is not tracked', function (assert) {
+      // when
+      triggerRouteDidChange({ to: { metadata: { doNotTrackPage: true } } });
+
+      // then
+      sinon.assert.calledOnceWithExactly(window.scrollTo, 0, 0);
+      sinon.assert.calledOnce(route.pixToast.removeAllNotifications);
+      sinon.assert.notCalled(route.pixMetrics.trackPage);
+      assert.ok(true);
+    });
+  });
+
   module('#beforeModel', function (hooks) {
     let localeServiceStub,
       currentUserServiceStub,
