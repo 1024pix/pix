@@ -44,7 +44,7 @@
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "eslint-plugin-prettier": "5.5.7",
-    "globals": "17.15.0",
+    "globals": "17.15.1",
     "jsonwebtoken": "9.0.3",
     "knex": "3.3.0",
     "ms": "2.1.3",
