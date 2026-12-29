@@ -266,7 +266,7 @@ describe('Integration | Services | Organization Learners Management | Delete Org
     });
 
     // then
-    const deletedLearners = await knex('organization-learners').whereNull('userId').pluck('id');
+    const deletedLearners = await knex('organization-learners').whereNull('userId').orderBy('id').pluck('id');
     expect(deletedLearners).lengthOf(2);
     expect(deletedLearners).deep.equal([organizationLearner1.id, organizationLearner2.id]);
 
