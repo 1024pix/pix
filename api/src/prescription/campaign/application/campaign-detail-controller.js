@@ -115,11 +115,14 @@ const getCsvProfilesCollectionResults = async function (request, h) {
 const findParticipantsActivity = async function (
   request,
   h,
-  dependencies = { campaignParticipantsActivitySerializer: campaignParticipantActivitySerializer },
+  dependencies = {
+    campaignParticipantsActivitySerializer: campaignParticipantActivitySerializer,
+  },
 ) {
   const { campaignId } = request.params;
 
-  const { page, filter: filters } = request.query;
+  const { page, filter } = request.query;
+  const { extra: extraFilters = {}, ...filters } = filter;
 
   // TODO Migrate this filters logic in ParticipantActivityFilters model
   if (filters.divisions && !Array.isArray(filters.divisions)) {
@@ -135,6 +138,7 @@ const findParticipantsActivity = async function (
     campaignId,
     page,
     filters,
+    extraFilters,
   });
 
   return dependencies.campaignParticipantsActivitySerializer.serialize(paginatedParticipations);

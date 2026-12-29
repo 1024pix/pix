@@ -124,10 +124,17 @@ describe('Integration | Repository | Campaign Participant activity', function ()
       it('Returns the most recent participation of the RIGHT campaign', async function () {
         // given
         const organizationId = databaseBuilder.factory.buildOrganization().id;
-        const campaign = databaseBuilder.factory.buildCampaign({ organizationId });
-        const otherCampaign = databaseBuilder.factory.buildCampaign({ organizationId });
+        const campaign = databaseBuilder.factory.buildCampaign({
+          organizationId,
+        });
+        const otherCampaign = databaseBuilder.factory.buildCampaign({
+          organizationId,
+        });
         const user = databaseBuilder.factory.buildUser();
-        const learner = databaseBuilder.factory.buildOrganizationLearner({ userId: user.id, organizationId });
+        const learner = databaseBuilder.factory.buildOrganizationLearner({
+          userId: user.id,
+          organizationId,
+        });
 
         const firstParticipation = databaseBuilder.factory.buildCampaignParticipation({
           participantExternalId: 'The bad',
@@ -332,7 +339,11 @@ describe('Integration | Repository | Campaign Participant activity', function ()
 
           databaseBuilder.factory.buildCampaignParticipationWithOrganizationLearner(
             { organizationId: campaign.organizationId, firstName: 'good' },
-            { participantExternalId: 'The good', campaignId: campaign.id, status: STARTED },
+            {
+              participantExternalId: 'The good',
+              campaignId: campaign.id,
+              status: STARTED,
+            },
           );
           databaseBuilder.factory.buildOrganizationLearner({
             firstName: 'nonParticipant',
@@ -362,7 +373,12 @@ describe('Integration | Repository | Campaign Participant activity', function ()
 
           databaseBuilder.factory.buildCampaignParticipationWithOrganizationLearner(
             { organizationId: campaign.organizationId, firstName: 'good' },
-            { participantExternalId: 'The good', campaignId: campaign.id, status: STARTED, deletedAt: new Date() },
+            {
+              participantExternalId: 'The good',
+              campaignId: campaign.id,
+              status: STARTED,
+              deletedAt: new Date(),
+            },
           );
           databaseBuilder.factory.buildOrganizationLearner({
             firstName: 'nonParticipant',
@@ -415,7 +431,9 @@ describe('Integration | Repository | Campaign Participant activity', function ()
       it('should return participants activities ordered by last name then first name asc from organization-learner', async function () {
         // given
         const organizationId = databaseBuilder.factory.buildOrganization().id;
-        const campaign = databaseBuilder.factory.buildCampaign({ organizationId });
+        const campaign = databaseBuilder.factory.buildCampaign({
+          organizationId,
+        });
         const campaignParticipation = { campaignId: campaign.id };
         databaseBuilder.factory.buildCampaignParticipationWithOrganizationLearner(
           { firstName: 'Jaja', lastName: 'Le raplapla', organizationId },
@@ -457,17 +475,26 @@ describe('Integration | Repository | Campaign Participant activity', function ()
         // given
         const campaign = databaseBuilder.factory.buildCampaign();
         databaseBuilder.factory.buildCampaignParticipationWithOrganizationLearner(
-          { organizationId: campaign.organizationId, division: 'Good Guys Team' },
+          {
+            organizationId: campaign.organizationId,
+            division: 'Good Guys Team',
+          },
           { id: 1, campaignId: campaign.id },
         );
 
         databaseBuilder.factory.buildCampaignParticipationWithOrganizationLearner(
-          { organizationId: campaign.organizationId, division: 'Bad Guys Team' },
+          {
+            organizationId: campaign.organizationId,
+            division: 'Bad Guys Team',
+          },
           { id: 2, campaignId: campaign.id },
         );
 
         databaseBuilder.factory.buildCampaignParticipationWithOrganizationLearner(
-          { organizationId: campaign.organizationId, division: 'Ugly Guys Team' },
+          {
+            organizationId: campaign.organizationId,
+            division: 'Ugly Guys Team',
+          },
           { id: 3, campaignId: campaign.id },
         );
 
@@ -533,12 +560,20 @@ describe('Integration | Repository | Campaign Participant activity', function ()
         campaign = databaseBuilder.factory.buildCampaign();
 
         databaseBuilder.factory.buildCampaignParticipationWithOrganizationLearner(
-          { organizationId: campaign.organizationId, firstName: 'Choupette', lastName: 'Eurasier' },
+          {
+            organizationId: campaign.organizationId,
+            firstName: 'Choupette',
+            lastName: 'Eurasier',
+          },
           { campaignId: campaign.id },
         );
 
         databaseBuilder.factory.buildCampaignParticipationWithOrganizationLearner(
-          { organizationId: campaign.organizationId, firstName: 'Salto', lastName: 'Irish terrier' },
+          {
+            organizationId: campaign.organizationId,
+            firstName: 'Salto',
+            lastName: 'Irish terrier',
+          },
           { campaignId: campaign.id },
         );
 
@@ -626,7 +661,11 @@ describe('Integration | Repository | Campaign Participant activity', function ()
         const otherCampaign = databaseBuilder.factory.buildCampaign();
 
         databaseBuilder.factory.buildCampaignParticipationWithOrganizationLearner(
-          { organizationId: campaign.organizationId, firstName: 'Choupette', lastName: 'Wrong' },
+          {
+            organizationId: campaign.organizationId,
+            firstName: 'Choupette',
+            lastName: 'Wrong',
+          },
           { campaignId: otherCampaign.id },
         );
 
@@ -647,7 +686,11 @@ describe('Integration | Repository | Campaign Participant activity', function ()
       it('return all participants when we search similar part of firstname', async function () {
         // given
         databaseBuilder.factory.buildCampaignParticipationWithOrganizationLearner(
-          { organizationId: campaign.organizationId, firstName: 'Saphira', lastName: 'Eurasier' },
+          {
+            organizationId: campaign.organizationId,
+            firstName: 'Saphira',
+            lastName: 'Eurasier',
+          },
           { campaignId: campaign.id },
         );
 
@@ -815,6 +858,75 @@ describe('Integration | Repository | Campaign Participant activity', function ()
       });
     });
 
+    context('when there are extra filters', function () {
+      const extraColumns = [
+        { name: 'COMMON_DIVISION', key: 'Classe' },
+        { name: 'COMMON_CITY', key: 'Ville' },
+      ];
+      let campaign;
+
+      beforeEach(async function () {
+        campaign = databaseBuilder.factory.buildCampaign();
+        [
+          { id: 1, attributes: { Classe: '6eme A', Ville: 'Paris' } },
+          { id: 2, attributes: { Classe: '6eme B', Ville: 'Lyon' } },
+          { id: 3, attributes: { Classe: '5eme A', Ville: 'Paris' } },
+          { id: 4, attributes: null },
+        ].forEach(({ id, attributes }) => {
+          const organizationLearnerId = databaseBuilder.factory.buildOrganizationLearner({
+            organizationId: campaign.organizationId,
+            attributes,
+          }).id;
+          databaseBuilder.factory.buildCampaignParticipation({
+            id,
+            organizationLearnerId,
+            campaignId: campaign.id,
+          });
+        });
+        await databaseBuilder.commit();
+      });
+
+      [
+        {
+          title: 'a partial text value',
+          extraFilters: { COMMON_DIVISION: '6eme' },
+          expectedIds: [1, 2],
+        },
+        {
+          title: 'a list of exact values',
+          extraFilters: { COMMON_DIVISION: ['6eme A', '5eme A', '6eme'] },
+          expectedIds: [1, 3],
+        },
+        {
+          title: 'several attributes',
+          extraFilters: { COMMON_DIVISION: '6eme', COMMON_CITY: ['Paris'] },
+          expectedIds: [1],
+        },
+        { title: 'no value', extraFilters: {}, expectedIds: [1, 2, 3, 4] },
+        {
+          title: 'an unknown column',
+          extraFilters: { UNKNOWN: 'foo' },
+          expectedIds: [1, 2, 3, 4],
+        },
+      ].forEach(({ title, extraFilters, expectedIds }) => {
+        it(`filters participants by ${title}`, async function () {
+          // when
+          const { campaignParticipantsActivities, pagination } =
+            await campaignParticipantActivityRepository.findPaginatedByCampaignId({
+              campaignId: campaign.id,
+              extraFilters,
+              extraColumns,
+            });
+
+          // then
+          expect(
+            campaignParticipantsActivities.map(({ lastCampaignParticipationId }) => lastCampaignParticipationId),
+          ).to.have.members(expectedIds);
+          expect(pagination.rowCount).to.equal(expectedIds.length);
+        });
+      });
+    });
+
     context('pagination', function () {
       let campaign;
 
@@ -827,7 +939,10 @@ describe('Integration | Repository | Campaign Participant activity', function ()
           organizationId: campaign.organizationId,
         }).id;
 
-        databaseBuilder.factory.buildCampaignParticipation({ organizationLearnerId, campaignId: campaign.id });
+        databaseBuilder.factory.buildCampaignParticipation({
+          organizationLearnerId,
+          campaignId: campaign.id,
+        });
         databaseBuilder.factory.buildCampaignParticipation({
           organizationLearnerId: organizationLearnerId2,
           campaignId: campaign.id,
@@ -854,7 +969,12 @@ describe('Integration | Repository | Campaign Participant activity', function ()
 
         // then
         expect(campaignParticipantsActivities).to.have.lengthOf(1);
-        expect(pagination).to.deep.equals({ page: 1, pageCount: 2, pageSize: 1, rowCount: 2 });
+        expect(pagination).to.deep.equals({
+          page: 1,
+          pageCount: 2,
+          pageSize: 1,
+          rowCount: 2,
+        });
       });
 
       context('default pagination', function () {
@@ -883,7 +1003,12 @@ describe('Integration | Repository | Campaign Participant activity', function ()
 
           // then
           expect(campaignParticipantsActivities).to.have.lengthOf(0);
-          expect(pagination).to.deep.equals({ page: 1, pageCount: 0, pageSize: 25, rowCount: 0 });
+          expect(pagination).to.deep.equals({
+            page: 1,
+            pageCount: 0,
+            pageSize: 25,
+            rowCount: 0,
+          });
         });
       });
     });

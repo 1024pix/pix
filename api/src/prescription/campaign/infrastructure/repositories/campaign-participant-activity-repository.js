@@ -50,7 +50,13 @@ class ParticipantActivityFilters {
 }
 
 const campaignParticipantActivityRepository = {
-  async findPaginatedByCampaignId({ page = { size: 25 }, campaignId, filters = {} }) {
+  async findPaginatedByCampaignId({
+    page = { size: 25 },
+    campaignId,
+    filters = {},
+    extraFilters = {},
+    extraColumns = [],
+  }) {
     const knexConn = DomainTransaction.getConnection();
     const activityFilters = new ParticipantActivityFilters(filters);
 
@@ -90,9 +96,13 @@ const campaignParticipantActivityRepository = {
       )
       .where('view-active-organization-learners.isDisabled', false)
       .modify(filterParticipations, activityFilters, knexConn)
+      .modify(filterByAttributes, extraFilters, extraColumns, knexConn)
       .orderByRaw('LOWER(??) ASC, LOWER(??) ASC', ['lastName', 'firstName']);
 
-    const { results, pagination } = await fetchPage({ queryBuilder: query, paginationParams: page });
+    const { results, pagination } = await fetchPage({
+      queryBuilder: query,
+      paginationParams: page,
+    });
 
     const campaignParticipantsActivities = results.map(
       (result) =>
@@ -156,6 +166,21 @@ function filterByParticipantExternalId(queryBuilder, filters) {
       `%${filters.participantExternalId.trim().toLowerCase()}%`,
     ]);
   }
+}
+
+function filterByAttributes(queryBuilder, extraFilters, extraColumns, knexConn) {
+  extraColumns.forEach(({ name, key }) => {
+    const searchValue = extraFilters[name];
+    if (searchValue === undefined) return;
+
+    const attribute = knexConn.raw('"view-active-organization-learners"."attributes" ->> ?', [key]);
+
+    if (Array.isArray(searchValue)) {
+      queryBuilder.whereIn(attribute, searchValue);
+    } else {
+      queryBuilder.whereLike(attribute, `%${searchValue}%`);
+    }
+  });
 }
 
 export { campaignParticipantActivityRepository };

@@ -16,7 +16,9 @@ describe('Integration | UseCase | find-paginated-campaign-participant-activities
     organizationId = databaseBuilder.factory.buildOrganization().id;
     userId = databaseBuilder.factory.buildUser().id;
     campaignId = databaseBuilder.factory.buildCampaign({ organizationId }).id;
-    organizationLearner = databaseBuilder.factory.buildOrganizationLearner({ organizationId });
+    organizationLearner = databaseBuilder.factory.buildOrganizationLearner({
+      organizationId,
+    });
 
     await databaseBuilder.commit();
   });
@@ -107,6 +109,16 @@ describe('Integration | UseCase | find-paginated-campaign-participant-activities
       });
 
       expect(campaignParticipantsActivities).to.have.lengthOf(1);
+    });
+
+    it('ignores extra filters when the organization has no import format', async function () {
+      const { campaignParticipantsActivities } = await usecases.findPaginatedCampaignParticipantActivities({
+        userId,
+        campaignId,
+        extraFilters: { COMMON_DIVISION: ['6eme'] },
+      });
+
+      expect(campaignParticipantsActivities).to.have.lengthOf(2);
     });
   });
 });
