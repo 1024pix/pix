@@ -50,7 +50,7 @@ const CANDIDATES = [
     },
     framework: Frameworks.CORE,
     status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
-    pixScore: 205,
+    pixScore: 305,
   },
   {
     identity: {
@@ -62,7 +62,7 @@ const CANDIDATES = [
     },
     framework: Frameworks.CORE,
     status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
-    pixScore: 150,
+    pixScore: 256,
   },
   {
     identity: { firstName: 'Clément', lastName: 'Clea' },
@@ -93,7 +93,7 @@ const CANDIDATES = [
     identity: { firstName: 'Bertrand', lastName: 'Dupont2.' },
     framework: Frameworks.CORE,
     status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
-    pixScore: 240,
+    pixScore: 340,
   },
   {
     identity: { firstName: 'Jean, Marc', lastName: 'Virgule' },
@@ -114,7 +114,13 @@ const CANDIDATES = [
     identity: { firstName: 'Mathusalem', lastName: 'Ancien', birthdate: '1899-12-31' },
     framework: Frameworks.CORE,
     status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
-    pixScore: 130,
+    pixScore: 330,
+  },
+  {
+    identity: { firstName: 'Sacha', lastName: 'Sous-Seuil' },
+    framework: Frameworks.CORE,
+    status: CERTIFICATION_RESULT_STATUSES.VALIDATED,
+    pixScore: 255,
   },
 ];
 
@@ -125,7 +131,7 @@ const CANDIDATES = [
  *   - The certification center is PRO with CLEA and Pix+ Droit habilitations
  *   - My session is published, with results covering the CPF declaration cases:
  *     - declarable (core, CLEA, birth place by INSEE code, postal code or foreign country)
- *     - out of CPF scope (rejected, cancelled, Pix+)
+ *     - out of CPF scope (rejected, cancelled, Pix+, score below the minimum of the RS code)
  *     - invalid for the CPF XSD (forbidden characters, too long name, birth year before 1900)
  */
 export class PublishedProSessionForCpfSeed {

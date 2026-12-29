@@ -197,6 +197,7 @@ function buildResultInSession(sessionId: number, certificationResultAttributes: 
   const certificationCourse = databaseBuilder.factory.buildCertificationCourse({ sessionId });
   const certificationResultId = databaseBuilder.factory.buildCertificationResult({
     birthINSEECode: '75115',
+    pixScore: 450,
     startedAt: new Date('2026-11-01T09:00:00Z'),
     deliveredAt: new Date('2026-11-15T09:00:00Z'),
     ...certificationResultAttributes,

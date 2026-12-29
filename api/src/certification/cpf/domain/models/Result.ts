@@ -19,7 +19,7 @@ export const RESULT_STATUSES = {
 
 export type ResultStatus = (typeof RESULT_STATUSES)[keyof typeof RESULT_STATUSES];
 
-export type RsCode = { code: string; startDate: string };
+export type RsCode = { code: string; startDate: string; minPixScore: number };
 
 const XSD_DAY_PATTERN = /^(19|20)[0-9]{2}-(0[1-9]|1[0-2])-(0[1-9]|[1-2][0-9]|3[0-1])$/;
 const XSD_NAME_PATTERN = /^[-A-Za-zÀ-ÖØ-öø-ÿ' ]+$/;
@@ -111,8 +111,8 @@ export class Result {
     this.codePaysNaissance = birthPlace.codePaysNaissance;
   }
 
-  get isInCpfScope(): boolean {
-    return this.isValidated && this.certifiesPixCore;
+  isInCpfScope(rsCodes: RsCode[]): boolean {
+    return this.isValidated && this.certifiesPixCore && !this.isBelowMinPixScore(rsCodes);
   }
 
   private get isValidated(): boolean {
@@ -127,13 +127,19 @@ export class Result {
     );
   }
 
-  findRsCode(rsCodes: RsCode[]): string | null {
+  private isBelowMinPixScore(rsCodes: RsCode[]): boolean {
+    const rsCode = this.findRsCode(rsCodes);
+    if (this.scoring === null || rsCode === null) return false;
+    return Number(this.scoring) < rsCode.minPixScore;
+  }
+
+  findRsCode(rsCodes: RsCode[]): RsCode | null {
     const startDay = PARIS_DAY_FORMAT.format(this.startedAt);
     const latestStartedRsCode = rsCodes
       .filter(({ startDate }) => startDate <= startDay)
       .toSorted((a, b) => b.startDate.localeCompare(a.startDate))
       .at(0);
-    return latestStartedRsCode?.code ?? null;
+    return latestStartedRsCode ?? null;
   }
 
   exclude(reasons: string[]): void {

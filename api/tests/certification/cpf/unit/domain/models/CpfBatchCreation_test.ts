@@ -19,8 +19,8 @@ const HEADER = {
   idClient: '00XXX000',
   idContrat: 'XXXXXX000000',
   rsCodes: [
-    { code: 'RS6894', startDate: '2024-11-28' },
-    { code: 'RS5875', startDate: '2022-02-25' },
+    { code: 'RS6894', startDate: '2024-11-28', minPixScore: 256 },
+    { code: 'RS5875', startDate: '2022-02-25', minPixScore: 120 },
   ],
 };
 
@@ -129,8 +129,8 @@ describe('Certification | CPF | Unit | Domain | Models | CpfBatchCreation', func
           idClient: '1234',
           idContrat: '',
           rsCodes: [
-            { code: 'RS6894', startDate: '2024-11-28' },
-            { code: 'RS5875', startDate: '2022-02-30' },
+            { code: 'RS6894', startDate: '2024-11-28', minPixScore: -1 },
+            { code: 'RS5875', startDate: '2022-02-30', minPixScore: 120 },
           ],
           results: [],
         }),
@@ -143,6 +143,7 @@ describe('Certification | CPF | Unit | Domain | Models | CpfBatchCreation', func
           'idFlux: Too big: expected string to have <=50 characters | ' +
           'idClient: Too small: expected string to have exactly 8 characters | ' +
           'idContrat: Too small: expected string to have >=1 characters | ' +
+          'rsCodes.0.minPixScore: Too small: expected number to be >=0 | ' +
           'rsCodes.1.startDate: Invalid ISO date',
       );
     });

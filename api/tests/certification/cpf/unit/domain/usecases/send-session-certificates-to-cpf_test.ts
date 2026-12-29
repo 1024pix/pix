@@ -22,8 +22,8 @@ const cpfConfiguration = {
   idClient: '00XXX000',
   idContrat: 'XXXXXX000000',
   rsCodes: [
-    { code: 'RS6894', startDate: '2024-11-28' },
-    { code: 'RS5875', startDate: '2022-02-25' },
+    { code: 'RS6894', startDate: '2024-11-28', minPixScore: 256 },
+    { code: 'RS5875', startDate: '2022-02-25', minPixScore: 120 },
   ],
 };
 const BATCH_HEADER = { idFlux: ID_FLUX, idClient: cpfConfiguration.idClient, idContrat: cpfConfiguration.idContrat };
@@ -44,9 +44,10 @@ describe('Certification | CPF | Unit | Domain | UseCases | send-session-certific
       algorithmEngineVersion: AlgorithmEngineVersion.V3,
       framework: Frameworks.DROIT,
     });
+    const lowScoreResult = cpfBuilders.buildResult({ idTechnique: id(4), pixScore: 255 });
     resultRepository.findPublishedBySessionId
       .withArgs(SESSION_ID)
-      .resolves([validatedResult, rejectedResult, v3DroitResult]);
+      .resolves([validatedResult, rejectedResult, v3DroitResult, lowScoreResult]);
 
     // when
     const selection = await sendSessionCertificatesToCpf({
@@ -58,8 +59,8 @@ describe('Certification | CPF | Unit | Domain | UseCases | send-session-certific
 
     // then
     expect(selection).to.deep.equal({
-      publishedCount: 3,
-      outOfScopeCount: 2,
+      publishedCount: 4,
+      outOfScopeCount: 3,
       cpfBatchCreation: cpfBuilders.buildCpfBatchCreation({
         ...BATCH_HEADER,
         certifications: [{ rsCode: 'RS6894', results: [validatedResult] }],
