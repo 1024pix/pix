@@ -212,6 +212,8 @@ Router.map(function () {
     this.route('announcements', function () {
       this.route('edit', { path: '/' });
     });
+
+    this.route('not-found', { path: '/*path' });
   });
 
   this.route('authentication', { path: '/connexion' }, function () {
