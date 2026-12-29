@@ -20,9 +20,9 @@ type CombinedCourse = {
 
 type CombinedCourseExploreIaCarouselArgs = {
   shouldDisplayBanner: boolean;
-  combinedCourses?: CombinedCourse[] | [];
-  participations?: OrganizationLearnerParticipation[] | [];
-  exploreIaCombinedCourseIds?: string[] | [];
+  combinedCourses?: CombinedCourse[];
+  participations?: OrganizationLearnerParticipation[];
+  exploreIaCombinedCourseIds?: string[];
 };
 
 type BuildCardArgs = {
@@ -32,7 +32,7 @@ type BuildCardArgs = {
 };
 export class CombinedCourseExploreIaCarousel {
   shouldDisplayBanner: boolean;
-  cards?: CombinedCourseParticipationOverview[] | [];
+  cards?: CombinedCourseParticipationOverview[];
   focusedCardIndex?: number;
 
   constructor({
@@ -51,7 +51,7 @@ export class CombinedCourseExploreIaCarousel {
     combinedCourses,
     participations,
     exploreIaCombinedCourseIds,
-  }: BuildCardArgs): [] | CombinedCourseParticipationOverview[] {
+  }: BuildCardArgs): CombinedCourseParticipationOverview[] {
     if (participations.length === 0 || combinedCourses.length === 0 || exploreIaCombinedCourseIds.length === 0) {
       return [];
     }
