@@ -1,5 +1,15 @@
 import { CompetenceMark } from '../../../../src/certification/shared/domain/models/CompetenceMark.js';
 
+type CompetenceMarkAttributes = {
+  id?: number;
+  level?: number;
+  score?: number;
+  area_code?: string;
+  competence_code?: string;
+  competenceId?: string;
+  assessmentResultId?: number;
+};
+
 const buildCompetenceMark = function ({
   id,
   level = 2,
@@ -8,7 +18,7 @@ const buildCompetenceMark = function ({
   competence_code = '1.1',
   competenceId = 'recSomeCompetence',
   assessmentResultId,
-} = {}) {
+}: CompetenceMarkAttributes = {}) {
   return new CompetenceMark({
     id,
     level,

@@ -1,6 +1,14 @@
 import { databaseBuffer } from '../database-buffer.ts';
 
-const buildCertificationCourseLastAssessmentResult = function ({ certificationCourseId, lastAssessmentResultId } = {}) {
+type CertificationCourseLastAssessmentResultRow = {
+  certificationCourseId: number;
+  lastAssessmentResultId: number;
+};
+
+const buildCertificationCourseLastAssessmentResult = function ({
+  certificationCourseId,
+  lastAssessmentResultId,
+}: CertificationCourseLastAssessmentResultRow) {
   const values = {
     certificationCourseId,
     lastAssessmentResultId,

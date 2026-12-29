@@ -5,7 +5,7 @@ import {
   JuryCommentContexts,
 } from '../../../../../../src/certification/shared/domain/models/JuryComment.js';
 import { buildCertificationIssueReport } from '../../build-certification-issue-report.js';
-import { buildCompetenceMark } from '../../build-competence-mark.js';
+import { buildCompetenceMark } from '../../build-competence-mark.ts';
 
 const buildJuryCertification = function ({
   certificationCourseId = 123,

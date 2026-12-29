@@ -1,7 +1,16 @@
-import _ from 'lodash';
-
 import { databaseBuffer } from '../database-buffer.ts';
-import { buildAssessmentResult } from './build-assessment-result.js';
+import { buildAssessmentResult } from './build-assessment-result.ts';
+
+type CompetenceMarkAttributes = {
+  id?: number;
+  level?: number;
+  score?: number;
+  area_code?: string;
+  competence_code?: string;
+  competenceId?: string;
+  assessmentResultId?: number;
+  createdAt?: Date | string;
+};
 
 const buildCompetenceMark = function ({
   id = databaseBuffer.getNextId(),
@@ -10,11 +19,9 @@ const buildCompetenceMark = function ({
   area_code = '1',
   competence_code = '1.1',
   competenceId = 'recABC123',
-  assessmentResultId,
+  assessmentResultId = buildAssessmentResult().id,
   createdAt = new Date('2020-01-01'),
-} = {}) {
-  assessmentResultId = _.isUndefined(assessmentResultId) ? buildAssessmentResult().id : assessmentResultId;
-
+}: CompetenceMarkAttributes = {}) {
   const values = {
     id,
     level,

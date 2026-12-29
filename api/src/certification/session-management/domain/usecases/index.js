@@ -31,7 +31,7 @@ import * as certificationCompanionAlertRepository from '../../infrastructure/rep
 import * as certificationCourseRepository from '../../infrastructure/repositories/certification-course-repository.ts';
 import * as certificationOfficerRepository from '../../infrastructure/repositories/certification-officer-repository.js';
 import * as certificationRepository from '../../infrastructure/repositories/certification-repository.js';
-import * as competenceMarkRepository from '../../infrastructure/repositories/competence-mark-repository.js';
+import * as competenceMarkRepository from '../../infrastructure/repositories/competence-mark-repository.ts';
 import * as complementaryCertificationCourseRepository from '../../infrastructure/repositories/complementary-certification-course-repository.ts';
 import * as courseAssessmentResultRepository from '../../infrastructure/repositories/course-assessment-result-repository.js';
 import * as finalizedSessionRepository from '../../infrastructure/repositories/finalized-session-repository.js';
@@ -103,7 +103,6 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {import('../../infrastructure/repositories/session-for-invigilator-kit-repository.js').SessionForInvigilatorKitRepository} SessionForInvigilatorKitRepository
  * @typedef {import('../../../../shared/infrastructure/repositories/assessment-repository.js').AssessmentRepository} AssessmentRepository
  * @typedef {import('../../../../shared/infrastructure/repositories/assessment-result-repository.js').AssessmentResultRepository} AssessmentResultRepository
- * @typedef {import('../../infrastructure/repositories/competence-mark-repository.js').CompetenceMarkRepository} CompetenceMarkRepository
  * @typedef {import('../../../../shared/infrastructure/repositories/challenge-repository.js').ChallengeRepository} ChallengeRepository
  * @typedef {import('../../infrastructure/repositories/certification-repository.js').CertificationRepository} CertificationRepository
  * @typedef {import('../../../../shared/infrastructure/repositories/answer-repository.js').AnswerRepository} AnswerRepository
@@ -111,7 +110,6 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {import('../../infrastructure/repositories/session-jury-comment-repository.js').SessionJuryCommentRepository} SessionJuryCommentRepository
  * @typedef {import('../../infrastructure/repositories/session-management-repository.js').SessionManagementRepository} SessionManagementRepository
  * @typedef {import('../../../shared/infrastructure/repositories/certification-report-repository.js').CertificationReportRepository} CertificationReportRepository
- * @typedef {import('../../infrastructure/repositories/competence-mark-repository.js').CompetenceMarkRepository} CompetenceMarkRepository
  * @typedef {import('../../../shared/infrastructure/repositories/complementary-certification-course-result-repository.js').ComplementaryCertificationCourseResultRepository} ComplementaryCertificationCourseResultRepository
  * @typedef {import('../../../shared/infrastructure/repositories/certification-assessment-repository.js').CertificationAssessmentRepository} CertificationAssessmentRepository
  * @typedef {import('../../../enrolment/infrastructure/repositories/certification-cpf-city-repository.js').CertificationCpfCityRepository} CertificationCpfCityRepository

@@ -1,5 +1,5 @@
 import { ResultCompetenceTree } from '../../../../src/certification/results/domain/models/ResultCompetenceTree.js';
-import { buildCompetenceMark } from './build-competence-mark.js';
+import { buildCompetenceMark } from './build-competence-mark.ts';
 import { buildCompetenceTree } from './build-competence-tree.js';
 
 const buildResultCompetenceTree = function ({
