@@ -1,8 +1,14 @@
 import jsonapiSerializer from 'jsonapi-serializer';
 
+import type { JurySession } from '../../domain/models/JurySession.ts';
+
 const { Serializer } = jsonapiSerializer;
 
-export function serialize(jurySessions, meta) {
+type Pagination = { page: number; pageSize: number; rowCount: number; pageCount: number };
+
+type JsonApiDocument = { data: unknown; included?: unknown[]; meta?: Pagination };
+
+export function serialize(jurySessions: JurySession | JurySession[], meta?: Pagination) {
   return new Serializer('sessions', {
     attributes: [
       'certificationCenterName',
@@ -43,7 +49,7 @@ export function serialize(jurySessions, meta) {
       ignoreRelationshipData: true,
       nullIfMissing: true,
       relationshipLinks: {
-        related(record, current, parent) {
+        related(record: unknown, current: unknown, parent: JurySession) {
           return `/api/admin/sessions/${parent.id}/jury-certification-summaries`;
         },
       },
@@ -68,10 +74,15 @@ export function serialize(jurySessions, meta) {
       return attribute;
     },
     meta,
-  }).serialize(jurySessions);
+  }).serialize(jurySessions) as JsonApiDocument;
 }
 
-export function serializeForPaginatedList(jurySessionsForPaginatedList, injectedSerialize = serialize) {
-  const { jurySessions, pagination } = jurySessionsForPaginatedList;
-  return injectedSerialize(jurySessions, pagination);
+export function serializeForPaginatedList({
+  jurySessions,
+  pagination,
+}: {
+  jurySessions: JurySession[];
+  pagination: Pagination;
+}) {
+  return serialize(jurySessions, pagination);
 }

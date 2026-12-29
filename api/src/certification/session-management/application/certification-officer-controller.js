@@ -1,5 +1,5 @@
 import { usecases } from '../domain/usecases/index.js';
-import * as jurySessionSerializer from '../infrastructure/serializers/jury-session-serializer.js';
+import * as jurySessionSerializer from '../infrastructure/serializers/jury-session-serializer.ts';
 
 async function assignCertificationOfficer(request, h, dependencies = { jurySessionSerializer }) {
   const sessionId = request.params.sessionId;

@@ -7,7 +7,7 @@ import { buildCertificationDetails } from './build-certification-details.js';
 import { buildCertificationSessionComplementaryCertification } from './build-certification-session-complementary-certification.js';
 import { buildJuryCertification } from './build-jury-certification.js';
 import { buildJuryCertificationSummary } from './build-jury-certification-summary.js';
-import { buildJurySessionCounters } from './build-jury-session-counters.js';
+import { buildJurySessionCounters } from './build-jury-session-counters.ts';
 import { buildSession } from './build-session.ts';
 import { sessionAuthorizationInfoBuilder } from './build-session-authorization-info.js';
 import { buildSessionForCertificationCenter } from './build-session-for-certification-center.ts';

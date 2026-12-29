@@ -1,14 +1,52 @@
-import { PGSQL_FOREIGN_KEY_VIOLATION_ERROR } from '../../../../../db/pgsql-errors.js';
+import type { Knex } from 'knex';
+
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { NotFoundError } from '../../../../shared/domain/errors.js';
 import { AssessmentResult } from '../../../../shared/domain/models/AssessmentResult.js';
-import { fetchPage } from '../../../../shared/infrastructure/utils/knex-utils.js';
+import { fetchPage, foreignKeyConstraintViolated } from '../../../../shared/infrastructure/utils/knex-utils.js';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import { SESSION_STATUSES, SessionStatus } from '../../../shared/domain/value-objects/SessionStatus.ts';
 import { CertificationAssessment } from '../../domain/models/CertificationAssessment.js';
-import { CertificationOfficer } from '../../domain/models/CertificationOfficer.js';
-import { JurySession } from '../../domain/models/JurySession.js';
-import { JurySessionCounters } from '../../domain/read-models/JurySessionCounters.js';
+import { CertificationOfficer } from '../../domain/models/CertificationOfficer.ts';
+import { JurySession, type JurySessionProps } from '../../domain/models/JurySession.ts';
+import { JurySessionCounters } from '../../domain/read-models/JurySessionCounters.ts';
+
+type JurySessionRow = Omit<
+  JurySessionProps,
+  | 'certificationCenterName'
+  | 'certificationCenterType'
+  | 'certificationCenterExternalId'
+  | 'assignedCertificationOfficer'
+  | 'juryCommentAuthor'
+  | 'counters'
+  | 'sessionStatus'
+> & {
+  certificationCenter: string;
+  type: string | null;
+  externalId: string | null;
+  assignedCertificationOfficerId: number | null;
+  firstName: string | null;
+  lastName: string | null;
+  juryCommentAuthorId: number | null;
+  juryCommentAuthorFirstName: string | null;
+  juryCommentAuthorLastName: string | null;
+  firstCertificationStartedAt: Date | null;
+};
+
+type JurySessionFilters = {
+  ids?: number[];
+  certificationCenterName?: string | null;
+  status?: SessionStatus['status'] | null;
+  certificationCenterExternalId?: string | null;
+  certificationCenterType?: string | null;
+  version?: number;
+  startDate?: Date | string;
+  endDate?: Date | string;
+};
+
+type Page = { number: number; size: number };
+
+type Pagination = { page: number; pageSize: number; rowCount: number; pageCount: number };
 
 const COLUMNS = Object.freeze([
   'sessions.*',
@@ -22,7 +60,7 @@ const ALIASED_COLUMNS = Object.freeze({
   juryCommentAuthorLastName: 'jury-comment-authors.lastName',
 });
 
-export async function get({ id }) {
+export async function get({ id }: { id: number }): Promise<JurySession> {
   const knexConn = DomainTransaction.getConnection();
   const jurySessionDTO = await knexConn
     .select(COLUMNS)
@@ -30,7 +68,7 @@ export async function get({ id }) {
     .select({
       firstCertificationStartedAt: knexConn('certification-courses')
         .select('createdAt')
-        .whereColumn('certification-courses.sessionId', 'sessions.id')
+        .where('certification-courses.sessionId', knexConn.ref('sessions.id'))
         .orderBy('createdAt', 'asc')
         .first(),
     })
@@ -39,17 +77,23 @@ export async function get({ id }) {
     .leftJoin('users', 'users.id', 'sessions.assignedCertificationOfficerId')
     .leftJoin({ 'jury-comment-authors': 'users' }, 'jury-comment-authors.id', 'sessions.juryCommentAuthorId')
     .where('sessions.id', '=', id)
-    .first();
+    .first<JurySessionRow | undefined>();
   if (!jurySessionDTO) {
     throw new NotFoundError("La session n'existe pas ou son accès est restreint");
   }
 
   const sessionCounters = await getCounters({ sessionId: id });
 
-  return _toDomain(jurySessionDTO, sessionCounters);
+  return toDomain(jurySessionDTO, sessionCounters);
 }
 
-export async function findPaginatedFiltered({ filters, page }) {
+export async function findPaginatedFiltered({
+  filters,
+  page,
+}: {
+  filters: JurySessionFilters;
+  page: Page;
+}): Promise<{ jurySessions: JurySession[]; pagination: Pagination }> {
   const knexConn = DomainTransaction.getConnection();
   const query = knexConn
     .with('sessions_data', (qb) => {
@@ -69,22 +113,21 @@ export async function findPaginatedFiltered({ filters, page }) {
     })
     .select('*')
     .from('sessions_data')
-    .modify(_setupFilters, filters)
+    .modify(setupFilters, filters)
     .orderByRaw('?? DESC NULLS FIRST', 'publishedAt')
     .orderByRaw('?? DESC', 'finalizedAt')
     .orderBy('sessions_data.date', 'DESC')
     .orderBy('sessions_data.id', 'DESC');
 
-  const { results, pagination } = await fetchPage({ queryBuilder: query, paginationParams: page });
-  const jurySessions = results.map(_toDomain);
+  const paginatedRows = await fetchPage({ queryBuilder: query, paginationParams: page });
 
   return {
-    jurySessions,
-    pagination,
+    jurySessions: (paginatedRows.results as JurySessionRow[]).map((row) => toDomain(row)),
+    pagination: paginatedRows.pagination,
   };
 }
 
-export async function getCounters({ sessionId }) {
+export async function getCounters({ sessionId }: { sessionId: number }): Promise<JurySessionCounters> {
   const knexConn = DomainTransaction.getConnection();
 
   const { startedCertifications } = await knexConn
@@ -93,7 +136,7 @@ export async function getCounters({ sessionId }) {
     .where('assessments.state', '=', CertificationAssessment.states.STARTED)
     .andWhere('certification-courses.sessionId', '=', sessionId)
     .count('assessments.state as startedCertifications')
-    .first();
+    .first<{ startedCertifications: number }>();
 
   const { certificationsWithScoringError } = await knexConn
     .from('certification-courses')
@@ -110,7 +153,7 @@ export async function getCounters({ sessionId }) {
     .where('certification-courses.sessionId', '=', sessionId)
     .andWhere('assessment-results.status', '=', AssessmentResult.status.ERROR)
     .count('assessment-results.id as certificationsWithScoringError')
-    .first();
+    .first<{ certificationsWithScoringError: number }>();
 
   const issueReports = await knexConn
     .from('certification-courses')
@@ -126,14 +169,16 @@ export async function getCounters({ sessionId }) {
       'certification-issue-reports.resolvedAt',
     );
 
-  return _toJurySessionCountersDomainModel({ startedCertifications, certificationsWithScoringError, issueReports });
-}
-
-function _toJurySessionCountersDomainModel({ startedCertifications, certificationsWithScoringError, issueReports }) {
   return new JurySessionCounters({ startedCertifications, certificationsWithScoringError, issueReports });
 }
 
-export async function assignCertificationOfficer({ id, assignedCertificationOfficerId }) {
+export async function assignCertificationOfficer({
+  id,
+  assignedCertificationOfficerId,
+}: {
+  id: number;
+  assignedCertificationOfficerId: number;
+}): Promise<void> {
   const knexConn = DomainTransaction.getConnection();
   try {
     const updatedLines = await knexConn('sessions').where({ id }).update({ assignedCertificationOfficerId });
@@ -141,7 +186,7 @@ export async function assignCertificationOfficer({ id, assignedCertificationOffi
       throw new NotFoundError(`La session d'id ${id} n'existe pas.`);
     }
   } catch (error) {
-    if (error.code === PGSQL_FOREIGN_KEY_VIOLATION_ERROR) {
+    if (foreignKeyConstraintViolated(error)) {
       throw new NotFoundError(`L'utilisateur d'id ${assignedCertificationOfficerId} n'existe pas`);
     }
     if (error instanceof NotFoundError) {
@@ -151,7 +196,7 @@ export async function assignCertificationOfficer({ id, assignedCertificationOffi
   }
 }
 
-function _toDomain(jurySessionFromDB, counters) {
+function toDomain(jurySessionFromDB: JurySessionRow, counters?: JurySessionCounters): JurySession {
   let assignedCertificationOfficer = null;
   if (jurySessionFromDB.assignedCertificationOfficerId) {
     assignedCertificationOfficer = new CertificationOfficer({
@@ -170,28 +215,19 @@ function _toDomain(jurySessionFromDB, counters) {
     });
   }
 
-  const sessionStatus = SessionStatus.build({
-    finalizedAt: jurySessionFromDB.finalizedAt,
-    publishedAt: jurySessionFromDB.publishedAt,
-    assignedCertificationOfficerId: assignedCertificationOfficer?.id,
-    firstCertificationStartedAt: jurySessionFromDB.firstCertificationStartedAt,
-  });
-
-  const jurySession = new JurySession({
+  return new JurySession({
     ...jurySessionFromDB,
     certificationCenterName: jurySessionFromDB.certificationCenter,
     certificationCenterType: jurySessionFromDB.type,
     certificationCenterExternalId: jurySessionFromDB.externalId,
     assignedCertificationOfficer,
     juryCommentAuthor,
-    sessionStatus,
+    sessionStatus: SessionStatus.build(jurySessionFromDB),
     counters,
   });
-
-  return jurySession;
 }
 
-function _setupFilters(query, filters) {
+function setupFilters(query: Knex.QueryBuilder, filters: JurySessionFilters) {
   const {
     ids,
     certificationCenterName,

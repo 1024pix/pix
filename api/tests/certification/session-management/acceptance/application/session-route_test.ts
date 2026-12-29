@@ -1,14 +1,18 @@
+import type { Server, ServerInjectOptions } from '@hapi/hapi';
 import { expect } from 'chai';
 
 import { databaseBuilder } from '../../../../tooling/databases.js';
 import { getServer } from '../../../../tooling/server/shared-server.js';
 import { generateAuthenticatedUserRequestHeaders } from '../../../../tooling/test-utils/http-server.js';
 
+type SessionListPayload = { data: { id: string; type: string }[] };
+
 describe('Certification | Session Management | Acceptance | Application | Route | Session', function () {
-  let server, options;
+  let server: Pick<Server, 'inject'>;
+  let options: ServerInjectOptions;
 
   beforeEach(async function () {
-    server = await getServer();
+    server = (await getServer()) as Pick<Server, 'inject'>;
   });
 
   describe('GET /api/admin/sessions', function () {
@@ -33,12 +37,12 @@ describe('Certification | Session Management | Acceptance | Application | Route 
 
       it('should return a 200 status code response with JSON API serialized', async function () {
         // when
-        const response = await server.inject(options);
+        const response = await server.inject<SessionListPayload>(options);
 
         // then
         expect(response.statusCode).to.equal(200);
-        expect(response.result.data).to.have.lengthOf(2);
-        expect(response.result.data[0].type).to.equal('sessions');
+        expect(response.result?.data).to.have.lengthOf(2);
+        expect(response.result?.data[0].type).to.equal('sessions');
       });
 
       it('should return a 200 status code with paginated and filtered data by id', async function () {
@@ -46,13 +50,13 @@ describe('Certification | Session Management | Acceptance | Application | Route 
         options.url = '/api/admin/sessions?filter[ids][]=121&filter[ids][]=333&page[number]=1&page[size]=2';
 
         // when
-        const response = await server.inject(options);
+        const response = await server.inject<SessionListPayload>(options);
 
         // then
         expect(response.statusCode).to.equal(200);
-        expect(response.result.data).to.have.lengthOf(2);
-        expect(response.result.data[0].type).to.equal('sessions');
-        expect(response.result.data[1].type).to.equal('sessions');
+        expect(response.result?.data).to.have.lengthOf(2);
+        expect(response.result?.data[0].type).to.equal('sessions');
+        expect(response.result?.data[1].type).to.equal('sessions');
       });
 
       it('should return a 200 status code with paginated and filtered data by date', async function () {
@@ -65,12 +69,12 @@ describe('Certification | Session Management | Acceptance | Application | Route 
           '/api/admin/sessions?filter[startDate]=2026-01-01&filter[endDate]=2026-01-02&page[number]=1&page[size]=2';
 
         // when
-        const response = await server.inject(options);
+        const response = await server.inject<SessionListPayload>(options);
 
         // then
         expect(response.statusCode).to.equal(200);
-        expect(response.result.data).to.have.lengthOf(1);
-        expect(response.result.data[0].id).to.equal('444');
+        expect(response.result?.data).to.have.lengthOf(1);
+        expect(response.result?.data[0].id).to.equal('444');
       });
 
       it('should return a 200 status code with empty result', async function () {
@@ -78,11 +82,11 @@ describe('Certification | Session Management | Acceptance | Application | Route 
         options.url = '/api/admin/sessions?filter[ids][]=4&filter[ids][]=22&page[number]=1&page[size]=1';
 
         // when
-        const response = await server.inject(options);
+        const response = await server.inject<SessionListPayload>(options);
 
         // then
         expect(response.statusCode).to.equal(200);
-        expect(response.result.data).to.have.lengthOf(0);
+        expect(response.result?.data).to.have.lengthOf(0);
       });
 
       it('should signal an entity validation error for an ID that is too large', async function () {
@@ -145,21 +149,18 @@ describe('Certification | Session Management | Acceptance | Application | Route 
   });
 
   describe('GET /api/admin/sessions/{sessionId}', function () {
-    let expectedJurySession;
-    let certificationCenter;
-
     beforeEach(async function () {
       const assignedCertificationOfficerId = databaseBuilder.factory.buildUser({
         id: 90002,
         firstName: 'Pix',
         lastName: 'Doe',
       }).id;
-      certificationCenter = databaseBuilder.factory.buildCertificationCenter({
+      const certificationCenter = databaseBuilder.factory.buildCertificationCenter({
         id: 90003,
         type: 'SCO',
         externalId: 'EXT_ID',
       });
-      expectedJurySession = databaseBuilder.factory.buildSession({
+      const expectedJurySession = databaseBuilder.factory.buildSession({
         id: 90004,
         assignedCertificationOfficerId,
         certificationCenterId: certificationCenter.id,
@@ -265,7 +266,6 @@ describe('Certification | Session Management | Acceptance | Application | Route 
   describe('GET /sessions/{sessionId}/management', function () {
     it('should respond with 200', async function () {
       // given
-      const server = await getServer();
       const userId = databaseBuilder.factory.buildUser().id;
 
       const { id: certificationCenterId, name: certificationCenter } = databaseBuilder.factory.buildCertificationCenter(
