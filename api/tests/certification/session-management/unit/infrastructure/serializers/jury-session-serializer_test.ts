@@ -111,6 +111,7 @@ describe('Unit | Serializer | JSONAPI | jury-session-serializer', function () {
               'number-of-impactfull-issue-reports': 1,
               'number-of-scoring-errors': 3,
               'number-of-started-certifications': 4,
+              'can-download-pdf-certificates': false,
             },
             relationships: {
               'jury-certification-summaries': {
@@ -204,6 +205,7 @@ describe('Unit | Serializer | JSONAPI | jury-session-serializer', function () {
               'number-of-impactfull-issue-reports': 0,
               'number-of-scoring-errors': 0,
               'number-of-started-certifications': 0,
+              'can-download-pdf-certificates': false,
             },
             relationships: {
               'jury-certification-summaries': {
@@ -254,6 +256,7 @@ describe('Unit | Serializer | JSONAPI | jury-session-serializer', function () {
           publishedAt: new Date('2020-02-21T14:23:56Z'),
           version: 3,
           sessionStatus: new SessionStatus({ status: SESSION_STATUSES.PROCESSED }),
+          hasValidatedCertification: true,
         });
 
         // when
@@ -291,6 +294,7 @@ describe('Unit | Serializer | JSONAPI | jury-session-serializer', function () {
               'number-of-impactfull-issue-reports': 0,
               'number-of-scoring-errors': 0,
               'number-of-started-certifications': 0,
+              'can-download-pdf-certificates': true,
             },
             relationships: {
               'jury-certification-summaries': {

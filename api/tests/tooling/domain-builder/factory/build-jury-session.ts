@@ -34,6 +34,7 @@ export function buildJurySession({
   hasJoiningIssue = false,
   version = 2,
   counters = buildJurySessionCounters(),
+  hasValidatedCertification = false,
   sessionStatus = new SessionStatus({ status: SESSION_STATUSES.CREATED }),
 }: Partial<JurySessionProps> = {}): JurySession {
   return new JurySession({
@@ -62,6 +63,7 @@ export function buildJurySession({
     hasJoiningIssue,
     version,
     counters,
+    hasValidatedCertification,
     sessionStatus,
   });
 }

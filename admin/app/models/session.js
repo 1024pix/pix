@@ -42,6 +42,7 @@ export default class Session extends Model {
   @attr() numberOfImpactfullIssueReports;
   @attr('boolean') hasIncident;
   @attr('boolean') hasJoiningIssue;
+  @attr('boolean') canDownloadPdfCertificates;
   @attr() version;
 
   @hasMany('jury-certification-summary', { async: true, inverse: null }) juryCertificationSummaries;

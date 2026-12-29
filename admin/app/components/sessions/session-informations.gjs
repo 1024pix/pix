@@ -2,7 +2,7 @@ import { PixButton, PixTooltip } from '@1024pix/nebulix-ember';
 import { LinkTo } from '@ember/routing';
 import { t } from 'ember-intl';
 import formatDate from 'ember-intl/helpers/format-date';
-import { not } from 'ember-truth-helpers';
+import { not, notEq } from 'ember-truth-helpers';
 import { DescriptionList } from 'pix-admin/components/ui/description-list';
 
 import ConfirmPopup from '../confirm-popup';
@@ -162,15 +162,25 @@ import JuryComment from './jury-comment';
           </div>
 
           <div class="session-info__published-buttons">
-            <PixButton
-              @triggerAction={{@downloadPDFAttestations}}
-              @variant="secondary"
-              class="session-info__download-button"
-              @isDisabled={{not @sessionModel.isPublished}}
-              @iconBefore="download"
+            <PixTooltip
+              @position="top-left"
+              @isWide={{true}}
+              @hide={{notEq @sessionModel.canDownloadPdfCertificates false}}
             >
-              {{t "pages.sessions.informations.actions.download-certificates"}}
-            </PixButton>
+              <:triggerElement>
+                <PixButton
+                  @triggerAction={{@downloadPDFAttestations}}
+                  @variant="secondary"
+                  class="session-info__download-button"
+                  @isDisabled={{not @sessionModel.canDownloadPdfCertificates}}
+                  @iconBefore="download"
+                >
+                  {{t "pages.sessions.informations.actions.download-certificates"}}
+                </PixButton>
+              </:triggerElement>
+
+              <:tooltip>{{t "pages.sessions.informations.tooltips.no-certificates-to-download"}}</:tooltip>
+            </PixTooltip>
           </div>
         </div>
       {{/if}}
