@@ -163,7 +163,7 @@ import JuryComment from './jury-comment';
 
           <div class="session-info__published-buttons">
             <PixTooltip
-              @position="right"
+              @position="top-left"
               @isWide={{true}}
               @hide={{notEq @sessionModel.canDownloadPdfCertificates false}}
             >

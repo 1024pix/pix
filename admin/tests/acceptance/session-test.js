@@ -159,7 +159,7 @@ module('Acceptance | Session pages', function (hooks) {
           });
         });
 
-        module('When the session comes from the list, without its downloadable certificates status', function () {
+        module('When it is not known yet whether the session has certificates to download', function () {
           test('it disables the certificates download button without any explanation', async function (assert) {
             // given
             this.server.create('session', { id: 2 });
