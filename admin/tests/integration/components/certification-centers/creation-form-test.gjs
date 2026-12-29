@@ -231,7 +231,7 @@ module('Integration | Component | certification-centers/creation-form', function
             name: t('components.certification-centers.creation.attached-organization-name', {
               attachedOrganizationName: attachedOrganization.name,
             }),
-            level: 2,
+            level: 3,
           }),
         )
         .doesNotExist();
@@ -290,7 +290,7 @@ module('Integration | Component | certification-centers/creation-form', function
             name: t('components.certification-centers.creation.attached-organization-name', {
               attachedOrganizationName: attachedOrganization.name,
             }),
-            level: 2,
+            level: 3,
           }),
         )
         .exists();

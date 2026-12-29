@@ -7,11 +7,12 @@ import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
 import Joi from 'joi';
 import sortBy from 'lodash/sortBy';
+import { CardGrid, CardGridItem } from 'pix-admin/components/ui/cards-layout/card-grid';
+import { CardsLayout, CardsLayoutItem } from 'pix-admin/components/ui/cards-layout/cards-layout';
 import SelectSearchWrapper from 'pix-admin/components/ui/select-search-wrapper';
 import { FormValidator } from 'pix-admin/utils/form-validator';
 
 import { types } from '../../models/certification-center';
-import Card from '../card';
 
 export default class CreationForm extends Component {
   @service pixToast;
@@ -124,155 +125,168 @@ export default class CreationForm extends Component {
         {{t "common.forms.mandatory-fields" htmlSafe=true}}
       </p>
 
-      <section class="admin-form__content certification-center-creation-form">
-        <Card
-          class="admin-form__card certification-center-creation-form__card"
-          @title={{t "common.cards.titles.general-information"}}
-        >
-          {{#if @attachedOrganization}}
-            <h2 class="admin-form__content title organization-creation-form__attached-organization--full">
-              {{t
-                "components.certification-centers.creation.attached-organization-name"
-                attachedOrganizationName=@attachedOrganization.name
-              }}
-            </h2>
-          {{/if}}
-          <div class="certification-center-creation-form__input--full">
-            <PixInput
-              @id="name"
-              @requiredLabel={{t "common.fields.required-field"}}
-              required={{false}}
-              @value={{this.form.name}}
-              placeholder={{concat
-                (t "common.words.example-abbr")
-                " "
-                (t "components.certification-centers.creation.name.placeholder")
-              }}
-              @validationStatus={{if this.validator.errors.name "error"}}
-              @errorMessage={{if this.validator.errors.name (t this.validator.errors.name)}}
-              {{on "change" (fn this.handleInputChange "name")}}
-              @isFullWidth={{true}}
-            >
-              <:label>{{t "components.certification-centers.creation.name.label"}}</:label>
-            </PixInput>
-          </div>
+      <section class="certification-center-creation-form">
+        <CardsLayout @columnCount={{1}}>
+          <CardsLayoutItem @title={{t "common.cards.titles.general-information"}}>
+            <CardGrid @columnCount={{2}}>
+              {{#if @attachedOrganization}}
+                <CardGridItem @isFull={{true}}>
+                  <h3 class="certification-center-creation-form__sub-title">
+                    {{t
+                      "components.certification-centers.creation.attached-organization-name"
+                      attachedOrganizationName=@attachedOrganization.name
+                    }}
+                  </h3>
+                </CardGridItem>
+              {{/if}}
 
-          <PixSelect
-            @id="type"
-            @onChange={{fn this.handleSelectChange "type"}}
-            @options={{this.certificationCenterTypes}}
-            @texts={{hash
-              placeholder=(t "components.certification-centers.creation.type.placeholder")
-              requiredLabel=(t "common.fields.required-field")
-            }}
-            @hideDefaultOption={{true}}
-            @value={{this.form.type}}
-            @errorMessage={{if this.validator.errors.type (t this.validator.errors.type)}}
-            @isFullWidth={{true}}
+              <CardGridItem @isFull={{true}}>
+                <PixInput
+                  @id="name"
+                  @requiredLabel={{t "common.fields.required-field"}}
+                  required={{false}}
+                  @value={{this.form.name}}
+                  placeholder={{concat
+                    (t "common.words.example-abbr")
+                    " "
+                    (t "components.certification-centers.creation.name.placeholder")
+                  }}
+                  @validationStatus={{if this.validator.errors.name "error"}}
+                  @errorMessage={{if this.validator.errors.name (t this.validator.errors.name)}}
+                  {{on "change" (fn this.handleInputChange "name")}}
+                  @isFullWidth={{true}}
+                >
+                  <:label>{{t "components.certification-centers.creation.name.label"}}</:label>
+                </PixInput>
+              </CardGridItem>
+
+              <PixSelect
+                @id="type"
+                @onChange={{fn this.handleSelectChange "type"}}
+                @options={{this.certificationCenterTypes}}
+                @texts={{hash
+                  placeholder=(t "components.certification-centers.creation.type.placeholder")
+                  requiredLabel=(t "common.fields.required-field")
+                }}
+                @hideDefaultOption={{true}}
+                @value={{this.form.type}}
+                @errorMessage={{if this.validator.errors.type (t this.validator.errors.type)}}
+                @isFullWidth={{true}}
+              >
+                <:label>{{t "components.certification-centers.creation.type.label"}}</:label>
+                <:default as |certificationCenterType|>{{certificationCenterType.label}}</:default>
+              </PixSelect>
+
+              <PixInput
+                @id="externalId"
+                @value={{this.form.externalId}}
+                disabled={{this.isAttachedToOrganization}}
+                {{on "change" (fn this.handleInputChange "externalId")}}
+                placeholder={{t "components.certification-centers.creation.external-id.placeholder"}}
+              >
+                <:label>{{t "components.certification-centers.creation.external-id.label"}}</:label>
+              </PixInput>
+
+              <CardGridItem @isFull={{true}}>
+                <SelectSearchWrapper
+                  @id="categoryId"
+                  required
+                  @isDisabled={{this.isAttachedToOrganization}}
+                  @aria-required={{true}}
+                  @texts={{hash
+                    placeholder=(t "components.certification-centers.creation.category.selector.placeholder")
+                    selectSearchLabel=(t "components.certification-centers.creation.category.selector.search-label")
+                    searchPlaceholder=(t
+                      "components.certification-centers.creation.category.selector.search-placeholder"
+                    )
+                    requiredLabel=(t "common.fields.required-field")
+                  }}
+                  @errorMessage={{if this.validator.errors.categoryId (t this.validator.errors.categoryId)}}
+                  @validationStatus={{if this.validator.errors.categoryId "error"}}
+                  @options={{this.categoriesOptions}}
+                  @value={{this.form.categoryId}}
+                  @onChange={{fn this.handleSelectChange "categoryId"}}
+                  @hideDefaultOption={{true}}
+                  @isFullWidth={{true}}
+                >
+                  <:label>{{t "components.certification-centers.creation.category.selector.label"}}</:label>
+                </SelectSearchWrapper>
+              </CardGridItem>
+            </CardGrid>
+          </CardsLayoutItem>
+
+          <CardsLayoutItem
+            class="habilitations-section"
+            @title={{t "components.certification-centers.creation.configuration"}}
           >
-            <:label>{{t "components.certification-centers.creation.type.label"}}</:label>
-            <:default as |certificationCenterType|>{{certificationCenterType.label}}</:default>
-          </PixSelect>
+            <h3 class="certification-center-creation-form__sub-title">{{t
+                "components.certification-centers.creation.complementary-certifications-habilitations"
+              }}</h3>
+            <CardGrid @columnCount={{2}} @withSeparators={{true}} role="list">
 
-          <PixInput
-            @id="externalId"
-            @value={{this.form.externalId}}
-            disabled={{this.isAttachedToOrganization}}
-            {{on "change" (fn this.handleInputChange "externalId")}}
-            placeholder={{t "components.certification-centers.creation.external-id.placeholder"}}
-          >
-            <:label>{{t "components.certification-centers.creation.external-id.label"}}</:label>
-          </PixInput>
+              {{#each this.sortedHabilitations as |habilitation index|}}
+                <CardGridItem class="habilitations-section__habilitation-item" role="listitem">
+                  <div class="habilitations-section__checkbox-container">
+                    <PixCheckbox
+                      @id={{concat "habilitation_" index}}
+                      onChange={{fn this.onToggleHabilitation habilitation}}
+                    >
+                      <:label>{{habilitation.label}}</:label>
+                    </PixCheckbox>
+                  </div>
 
-          <SelectSearchWrapper
-            class="certification-center-creation-form__input--full"
-            @id="categoryId"
-            required
-            @isDisabled={{this.isAttachedToOrganization}}
-            @aria-required={{true}}
-            @texts={{hash
-              placeholder=(t "components.certification-centers.creation.category.selector.placeholder")
-              selectSearchLabel=(t "components.certification-centers.creation.category.selector.search-label")
-              searchPlaceholder=(t "components.certification-centers.creation.category.selector.search-placeholder")
-              requiredLabel=(t "common.fields.required-field")
-            }}
-            @errorMessage={{if this.validator.errors.categoryId (t this.validator.errors.categoryId)}}
-            @validationStatus={{if this.validator.errors.categoryId "error"}}
-            @options={{this.categoriesOptions}}
-            @value={{this.form.categoryId}}
-            @onChange={{fn this.handleSelectChange "categoryId"}}
-            @hideDefaultOption={{true}}
-            @isFullWidth={{true}}
-          >
-            <:label>{{t "components.certification-centers.creation.category.selector.label"}}</:label>
-          </SelectSearchWrapper>
-        </Card>
+                </CardGridItem>
 
-        <Card class="admin-form__card" @title={{t "components.certification-centers.creation.configuration"}}>
-          <h2 class="admin-form__content title">{{t
-              "components.certification-centers.creation.complementary-certifications-habilitations"
-            }}</h2>
-          <ul class="habilitations-section">
-            {{#each this.sortedHabilitations as |habilitation index|}}
-              <li class="habilitations-section__habilitation-item-container">
-                <div class="habilitations-section__habilitation-item">
-                  <PixCheckbox
-                    @id={{concat "habilitation_" index}}
-                    onChange={{fn this.onToggleHabilitation habilitation}}
-                    class="form-field"
-                  >
-                    <:label>{{habilitation.label}}</:label>
-                  </PixCheckbox>
+              {{/each}}
 
-                </div>
-              </li>
-            {{/each}}
-          </ul>
-        </Card>
+            </CardGrid>
+          </CardsLayoutItem>
 
-        <Card class="admin-form__card certification-center-creation-form__card" @title={{this.dpoSectionTitle}}>
-          <PixInput
-            @id="dataProtectionOfficerLastName"
-            {{on "change" (fn this.handleInputChange "dataProtectionOfficerLastName")}}
-            placeholder={{concat (t "common.words.example-abbr") " Dupont"}}
-          >
-            <:label>{{t "components.certification-centers.creation.dpo.lastname"}}
-              <abbr title={{t "components.certification-centers.creation.dpo.definition"}}>{{t
-                  "components.certification-centers.creation.dpo.acronym"
-                }}</abbr></:label>
-          </PixInput>
+          <CardsLayoutItem @title={{this.dpoSectionTitle}}>
+            <CardGrid @columnCount={{2}}>
+              <PixInput
+                @id="dataProtectionOfficerLastName"
+                {{on "change" (fn this.handleInputChange "dataProtectionOfficerLastName")}}
+                placeholder={{concat (t "common.words.example-abbr") " Dupont"}}
+              >
+                <:label>{{t "components.certification-centers.creation.dpo.lastname"}}
+                  <abbr title={{t "components.certification-centers.creation.dpo.definition"}}>{{t
+                      "components.certification-centers.creation.dpo.acronym"
+                    }}</abbr></:label>
+              </PixInput>
 
-          <PixInput
-            @id="dataProtectionOfficerFirstName"
-            {{on "change" (fn this.handleInputChange "dataProtectionOfficerFirstName")}}
-            placeholder={{concat (t "common.words.example-abbr") " Marie"}}
-          >
-            <:label>{{t "components.certification-centers.creation.dpo.firstname"}}
-              <abbr title={{t "components.certification-centers.creation.dpo.definition"}}>{{t
-                  "components.certification-centers.creation.dpo.acronym"
-                }}</abbr></:label>
-          </PixInput>
+              <PixInput
+                @id="dataProtectionOfficerFirstName"
+                {{on "change" (fn this.handleInputChange "dataProtectionOfficerFirstName")}}
+                placeholder={{concat (t "common.words.example-abbr") " Marie"}}
+              >
+                <:label>{{t "components.certification-centers.creation.dpo.firstname"}}
+                  <abbr title={{t "components.certification-centers.creation.dpo.definition"}}>{{t
+                      "components.certification-centers.creation.dpo.acronym"
+                    }}</abbr></:label>
+              </PixInput>
 
-          <div class="certification-center-creation-form__input--full">
-            <PixInput
-              @id="dataProtectionOfficerEmail"
-              @isFullWidth={{true}}
-              placeholder={{concat (t "common.words.example-abbr") " marie-dupont@example.net"}}
-              {{on "change" (fn this.handleInputChange "dataProtectionOfficerEmail")}}
-              @validationStatus={{if this.validator.errors.dataProtectionOfficerEmail "error"}}
-              @errorMessage={{if
-                this.validator.errors.dataProtectionOfficerEmail
-                (t this.validator.errors.dataProtectionOfficerEmail)
-              }}
-            >
-              <:label>{{t "components.certification-centers.creation.dpo.email"}}
-                <abbr title={{t "components.certification-centers.creation.dpo.definition"}}>{{t
-                    "components.certification-centers.creation.dpo.acronym"
-                  }}</abbr></:label>
-            </PixInput>
-          </div>
-        </Card>
-
+              <CardGridItem @isFull={{true}}>
+                <PixInput
+                  @id="dataProtectionOfficerEmail"
+                  @isFullWidth={{true}}
+                  placeholder={{concat (t "common.words.example-abbr") " marie-dupont@example.net"}}
+                  {{on "change" (fn this.handleInputChange "dataProtectionOfficerEmail")}}
+                  @validationStatus={{if this.validator.errors.dataProtectionOfficerEmail "error"}}
+                  @errorMessage={{if
+                    this.validator.errors.dataProtectionOfficerEmail
+                    (t this.validator.errors.dataProtectionOfficerEmail)
+                  }}
+                >
+                  <:label>{{t "components.certification-centers.creation.dpo.email"}}
+                    <abbr title={{t "components.certification-centers.creation.dpo.definition"}}>{{t
+                        "components.certification-centers.creation.dpo.acronym"
+                      }}</abbr></:label>
+                </PixInput>
+              </CardGridItem>
+            </CardGrid>
+          </CardsLayoutItem>
+        </CardsLayout>
       </section>
 
       <section class="admin-form__actions">
