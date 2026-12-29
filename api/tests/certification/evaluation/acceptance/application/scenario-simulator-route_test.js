@@ -419,4 +419,69 @@ describe('Acceptance | Controller | scenario-simulator-controller', function () 
       });
     });
   });
+
+  describe('#getChallengeBank', function () {
+    function buildBankRequest({ versionId, headers }) {
+      return {
+        method: 'GET',
+        url: `/api/scenario-simulator/versions/${versionId}/challenges?locale=fr-fr`,
+        headers,
+      };
+    }
+
+    it('should return the calibrated challenges of the version with skill, competence, tube and accessibility', async function () {
+      // when
+      const response = await server.inject(
+        buildBankRequest({ versionId: validPayload.versionId, headers: adminAuthorizationHeaders }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 200);
+      expect(response.result.versionId).to.equal(validPayload.versionId);
+      expect(response.result.locale).to.equal('fr-fr');
+      expect(response.result.challenges.map(({ challengeId }) => challengeId)).to.deep.equal([
+        'challenge1',
+        'challenge2',
+        'challenge3',
+        'challenge4',
+        'challenge5',
+        'challenge6',
+      ]);
+      expect(response.result.challenges[0]).to.include({
+        challengeId: 'challenge1',
+        skillId: 'skill1',
+        competenceId: 'rec1',
+        tubeId: 'recTube1',
+        isAccessible: false,
+      });
+      expect(response.result.challenges[0].difficulty).to.be.a('number');
+      expect(response.result.challenges[0].discriminant).to.be.a('number');
+      expect(response.result.challenges[3].isAccessible).to.be.true;
+    });
+
+    it('should return status code 404 when the version does not exist', async function () {
+      // when
+      const response = await server.inject(buildBankRequest({ versionId: 999999, headers: adminAuthorizationHeaders }));
+
+      // then
+      expect(response).to.have.property('statusCode', 404);
+    });
+
+    it('should return status code 403 when the connected user does not have role SUPER_ADMIN', async function () {
+      // given
+      const { id: userId } = databaseBuilder.factory.buildUser();
+      await databaseBuilder.commit();
+
+      // when
+      const response = await server.inject(
+        buildBankRequest({
+          versionId: validPayload.versionId,
+          headers: generateAuthenticatedUserRequestHeaders({ userId }),
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 403);
+    });
+  });
 });

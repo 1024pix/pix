@@ -36,6 +36,7 @@ import { deneutralizeChallenge } from './deneutralize-challenge.js';
 import { evaluateAndSaveAnswer } from './evaluate-and-save-answer.js';
 import { getAssessmentLiveAlerts } from './get-assessment-live-alerts.js';
 import { getNextChallenge } from './get-next-challenge.js';
+import { getSimulatorChallengeBank } from './get-simulator-challenge-bank.js';
 import { neutralizeChallenge } from './neutralize-challenge.js';
 import { rescoreV2Certification } from './rescore-v2-certification.js';
 import { scoreV3Certification } from './score-v3-certification.js';
@@ -118,6 +119,7 @@ const usecasesWithoutInjectedDependencies = {
   evaluateAndSaveAnswer,
   createLiveAlert,
   getAssessmentLiveAlerts,
+  getSimulatorChallengeBank,
 };
 const usecases = injectDependencies(usecasesWithoutInjectedDependencies, dependencies, boundedContext);
 

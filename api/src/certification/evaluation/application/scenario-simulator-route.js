@@ -58,6 +58,35 @@ async function register(server) {
         ],
       },
     },
+    {
+      method: 'GET',
+      path: '/api/scenario-simulator/versions/{versionId}/challenges',
+      config: {
+        pre: [
+          {
+            method: securityPreHandlers.checkAdminMemberHasRoleSuperAdmin,
+            assign: 'hasAuthorizationToAccessAdminScope',
+          },
+        ],
+        validate: {
+          params: Joi.object({
+            versionId: Joi.number().integer().min(0).required(),
+          }),
+          query: Joi.object({
+            locale: Joi.string()
+              .valid(...getChallengeLocales())
+              .lowercase()
+              .required(),
+          }),
+        },
+        handler: scenarioSimulatorController.getChallengeBank,
+        tags: ['api'],
+        notes: [
+          'Cette route est restreinte aux utilisateurs Super Admin',
+          'Elle renvoie la banque de questions calibrées d’une version, telle que le simulateur la tire (avant le filtre d’accessibilité)',
+        ],
+      },
+    },
   ]);
 }
 

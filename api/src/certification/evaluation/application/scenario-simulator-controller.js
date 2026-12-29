@@ -101,4 +101,28 @@ async function simulateFlashAssessmentScenario(
   return h.response(generatedResponse).type('text/event-stream; charset=utf-8');
 }
 
-export const scenarioSimulatorController = { simulateFlashAssessmentScenario };
+/**
+ * Bank entry of a calibrated challenge, with what the simulator needs to draw and report.
+ * @param {CalibratedChallenge} challenge
+ * @returns {object}
+ */
+function toChallengeBankEntry(challenge) {
+  return {
+    challengeId: challenge.id,
+    difficulty: challenge.difficulty,
+    discriminant: challenge.discriminant,
+    skillId: challenge.skill?.id ?? null,
+    competenceId: challenge.skill?.competenceId ?? null,
+    tubeId: challenge.skill?.tubeId ?? null,
+    isAccessible: challenge.isAccessible,
+  };
+}
+
+async function getChallengeBank(request, h) {
+  const { versionId } = request.params;
+  const { locale } = request.query;
+  const challenges = await usecases.getSimulatorChallengeBank({ versionId, locale });
+  return h.response({ versionId, locale, challenges: challenges.map(toChallengeBankEntry) });
+}
+
+export const scenarioSimulatorController = { simulateFlashAssessmentScenario, getChallengeBank };
