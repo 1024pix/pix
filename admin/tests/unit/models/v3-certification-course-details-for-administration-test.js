@@ -118,6 +118,26 @@ module('Unit | Model | v3-certification-course-details-for-administration', func
       });
     });
   });
+
+  module('#hasExceededTimeLimit', function () {
+    [
+      { lastAnswerAt: new Date('2023-01-13T10:15:00Z'), expected: false },
+      { lastAnswerAt: new Date('2023-01-13T10:15:01Z'), expected: true },
+    ].forEach(({ lastAnswerAt, expected }) => {
+      test(`it should return ${expected} when last answer is at ${lastAnswerAt.toISOString()} for a maximum duration of 2h15`, function (assert) {
+        // given
+        const store = this.owner.lookup('service:store');
+        const certificationCourseDetails = store.createRecord('v3-certification-course-details-for-administration', {
+          createdAt: new Date('2023-01-13T08:00:00Z'),
+          lastAnswerAt,
+          maximumDurationInMs: 135 * 60 * 1000,
+        });
+
+        // when / then
+        assert.strictEqual(certificationCourseDetails.hasExceededTimeLimit, expected);
+      });
+    });
+  });
 });
 
 function createChallengesForAdministration(answerStatuses, store) {

@@ -194,6 +194,23 @@ module('Integration | Component | Certifications | certification > details v3', 
           assert.dom(screen.getByLabelText(`${lastAnswerAtLabel} :`)).containsText('1h05');
         });
 
+        [
+          { maximumDuration: '1h05', maximumDurationInMs: 65 * 60 * 1000, expectedClass: 'pix-tag--success' },
+          { maximumDuration: '1h04', maximumDurationInMs: 64 * 60 * 1000, expectedClass: 'pix-tag--error' },
+        ].forEach(({ maximumDuration, maximumDurationInMs, expectedClass }) => {
+          test(`should display a duration of 1h05 with ${expectedClass} when the maximum duration is ${maximumDuration}`, async function (assert) {
+            // given
+            certificationCourseDetailsRecord.params.maximumDurationInMs = maximumDurationInMs;
+            const model = createCertificationCourseDetailsRecord(certificationCourseDetailsRecord);
+
+            // when
+            const screen = await render(<template><DetailsV3 @details={{model}} /></template>);
+
+            // then
+            assert.dom(screen.getByText('01h05')).hasClass(expectedClass);
+          });
+        });
+
         test('should NOT display the ended by info or the abort reason', async function (assert) {
           // given
           const model = createCertificationCourseDetailsRecord(certificationCourseDetailsRecord);
@@ -637,6 +654,7 @@ function createCertificationCourseDetailsRecord({ certificationChallengesForAdmi
   return store.createRecord('v3-certification-course-details-for-administration', {
     assessmentState: 'completed',
     lastAnswerAt: new Date('2023-01-13T09:05:00Z'),
+    maximumDurationInMs: 105 * 60 * 1000,
     assessmentResultStatus: 'validated',
     numberOfChallenges: 15,
     certificationFramework: 'CORE',

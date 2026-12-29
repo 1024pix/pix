@@ -64,6 +64,20 @@ export default class CandidateInList extends Component {
     return this.args.candidate.hasStarted;
   }
 
+  get shouldDisplayExtraTime() {
+    return this.args.candidate.extraTimePercentage && (this.args.candidate.isPlaying || this.candidateCanStart);
+  }
+
+  get shouldDisplayTimeInformation() {
+    return this.args.candidate.isPlaying || this.shouldDisplayExtraTime;
+  }
+
+  get theoricalEndLabel() {
+    return this.args.candidate.extraTimePercentage
+      ? this.intl.t('pages.session-supervising.candidate-in-list.end-date-time-with-extratime')
+      : this.intl.t('pages.session-supervising.candidate-in-list.end-date-time');
+  }
+
   get shouldDisplayEnrolledComplementaryCertification() {
     return this.args.candidate.subscription !== 'CORE';
   }
@@ -120,7 +134,10 @@ export default class CandidateInList extends Component {
     const pixPlusDuration = this._getPixPlusDurationInMinutes(); // todo should be removed ?
 
     if (pixPlusDuration !== null) {
-      return this.intl.formatTime(addMinutes(this.args.candidate.startDateTime, pixPlusDuration), { format: 'hhmm' });
+      const durationWithExtraTime = pixPlusDuration * (1 + (this.args.candidate.extraTimePercentage ?? 0));
+      return this.intl.formatTime(addMinutes(this.args.candidate.startDateTime, durationWithExtraTime), {
+        format: 'hhmm',
+      });
     }
 
     return this.intl.formatTime(this.args.candidate.theoricalEndDateTime, { format: 'hhmm' });
@@ -408,25 +425,27 @@ export default class CandidateInList extends Component {
             {{/if}}
           </div>
 
-          {{#if @candidate.isPlaying}}
+          {{#if this.shouldDisplayTimeInformation}}
             <div class='session-supervising-candidate-in-list__bottom-information'>
               <div class='session-supervising-candidate-in-list-details-time'>
-                <div class='session-supervising-candidate-in-list-details-time__text'>
-                  <PixIcon
-                    @name='time'
-                    @ariaHidden={{true}}
-                    class='session-supervising-candidate-in-list-details-time__clock'
-                  />
-                  <span>
-                    {{t 'pages.session-supervising.candidate-in-list.start-date-time'}}
-                    <time>{{this.candidateStartTime}}</time>
-                  </span>
-                  <span class='session-supervising-candidate-in-list-details-time__text__end-date-time'>
-                    {{t 'pages.session-supervising.candidate-in-list.end-date-time'}}
-                    <time>{{this.candidateTheoricalEndDateTime}}</time>
-                  </span>
-                </div>
-                {{#if @candidate.extraTimePercentage}}
+                {{#if @candidate.isPlaying}}
+                  <div class='session-supervising-candidate-in-list-details-time__text'>
+                    <PixIcon
+                      @name='time'
+                      @ariaHidden={{true}}
+                      class='session-supervising-candidate-in-list-details-time__clock'
+                    />
+                    <span>
+                      {{t 'pages.session-supervising.candidate-in-list.start-date-time'}}
+                      <time>{{this.candidateStartTime}}</time>
+                    </span>
+                    <span class='session-supervising-candidate-in-list-details-time__text__end-date-time'>
+                      {{this.theoricalEndLabel}}
+                      <time>{{this.candidateTheoricalEndDateTime}}</time>
+                    </span>
+                  </div>
+                {{/if}}
+                {{#if this.shouldDisplayExtraTime}}
                   <PixTag @color='grey'>
                     {{t
                       'pages.session-supervising.candidate-in-list.extratime'

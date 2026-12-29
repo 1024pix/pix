@@ -152,7 +152,7 @@ class SessionForSupervisingBuilder {
       if (!versionId && candidate.startDateTime) {
         versionId = databaseBuilder.factory.buildCertificationVersion({
           scope: candidateScope,
-          assessmentDuration: computeAssessmentDuration(candidate.startDateTime, candidate.theoricalEndDateTime),
+          assessmentDuration: computeAssessmentDuration(candidate),
           minimumAnswersRequiredToValidateACertification: 1,
           globalScoringConfiguration: [],
           competencesScoringConfiguration: [],
@@ -250,13 +250,13 @@ export function sessionForSupervisingBuilder() {
   return new SessionForSupervisingBuilder();
 }
 
-function computeAssessmentDuration(startDateTime, theoreticalEndTime) {
+function computeAssessmentDuration({ startDateTime, theoricalEndDateTime, extraTimePercentage }) {
   const start = dayjs(startDateTime);
-  const end = dayjs(theoreticalEndTime);
+  const end = dayjs(theoricalEndDateTime);
 
   if (!start.isValid() || !end.isValid()) {
     return null;
   }
 
-  return end.diff(start, 'minute');
+  return Math.round(end.diff(start, 'minute') / (1 + (extraTimePercentage ?? 0)));
 }
