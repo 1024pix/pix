@@ -86,7 +86,7 @@ module('Integration | Component | Certifications | Certificate information | dow
       this.owner.register('service:fileSaver', FileSaverStub);
 
       const store = this.owner.lookup('service:store');
-      const certification = store.createRecord('certification', { id: 1234, algorithmEngineVersion: 3 });
+      const certification = store.createRecord('certification', { id: '1234', algorithmEngineVersion: 3 });
 
       const screen = await render(<template><DownloadPdf @certificate={{certification}} /></template>);
 
@@ -116,7 +116,7 @@ module('Integration | Component | Certifications | Certificate information | dow
       this.owner.register('service:fileSaver', FileSaverStub);
 
       const store = this.owner.lookup('service:store');
-      const certification = store.createRecord('certification', { id: 1234, algorithmEngineVersion: 3 });
+      const certification = store.createRecord('certification', { id: '1234', algorithmEngineVersion: 3 });
 
       const screen = await render(<template><DownloadPdf @certificate={{certification}} /></template>);
 

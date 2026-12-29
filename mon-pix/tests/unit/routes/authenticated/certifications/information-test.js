@@ -19,14 +19,14 @@ module('Unit | Route | Certifications | Information', function (hooks) {
         id: 'anySub',
       });
       const findRecordStub = sinon.stub();
-      findRecordStub.withArgs('certification-candidate', 1234).resolves(certificationCandidate);
+      findRecordStub.withArgs('certification-candidate', '1234').resolves(certificationCandidate);
       findRecordStub.withArgs('certification-info', 'anySub').resolves(certificationInfo);
       const storeStub = Service.create({ findRecord: findRecordStub });
       const route = this.owner.lookup('route:authenticated/certifications.information');
       route.set('store', storeStub);
 
       // when
-      const model = await route.model({ certification_candidate_id: 1234 });
+      const model = await route.model({ certification_candidate_id: '1234' });
 
       // then
       assert.deepEqual(model, {
@@ -45,7 +45,7 @@ module('Unit | Route | Certifications | Information', function (hooks) {
         route.router = { replaceWith: sinon.stub() };
 
         // when
-        await route.model({ certification_candidate_id: 1234 });
+        await route.model({ certification_candidate_id: '1234' });
 
         // then
         sinon.assert.calledWith(route.router.replaceWith, 'authenticated.certifications');

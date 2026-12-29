@@ -77,7 +77,7 @@ module('Unit | Route | Campaign | Assessment | Results', function (hooks) {
       });
 
       test('should not redirect', async function (assert) {
-        stubCurrentUserService(this.owner, { id: 1234, isAnonymous: false });
+        stubCurrentUserService(this.owner, { id: '1234', isAnonymous: false });
 
         queryRecordStub
           .withArgs('campaign-participation-result', { campaignId: campaign.id, userId: '1234' })
