@@ -27,11 +27,11 @@ export async function findByCertificationCourseId({
       'competence-marks.score',
       'competence-marks.assessmentResultId',
     )
-    .from('certification-courses-last-assessment-results')
+    .from('competence-marks')
     .join(
-      'competence-marks',
-      'competence-marks.assessmentResultId',
+      'certification-courses-last-assessment-results',
       'certification-courses-last-assessment-results.lastAssessmentResultId',
+      'competence-marks.assessmentResultId',
     )
     .where('certification-courses-last-assessment-results.certificationCourseId', certificationCourseId)
     .orderBy('competence-marks.id');
