@@ -1,5 +1,4 @@
 import { PixIcon, PixTooltip } from '@1024pix/nebulix-ember';
-import { isNone } from '@ember/utils';
 import Component from '@glimmer/component';
 import t from 'ember-intl/helpers/t';
 
@@ -45,7 +44,6 @@ export default class HexagonScore extends Component {
     </div>
   </template>
   get score() {
-    const score = this.args.pixScore;
-    return isNone(score) || score === 0 ? '-' : Math.floor(score);
+    return this.args.pixScore ? Math.floor(this.args.pixScore) : '-';
   }
 }
