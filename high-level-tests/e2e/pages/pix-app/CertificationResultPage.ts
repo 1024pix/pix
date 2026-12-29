@@ -11,12 +11,8 @@ export class CertificationResultPage {
   }
 
   async getResultInfo() {
-    await this.page.getByTestId('pw-candidate-certificate-global-level').waitFor();
+    const globalLevelRaw = await this.page.getByTestId('pw-candidate-certificate-global-level').innerText();
     const pixScoreRaw = await getInnerTextOrDefault(this.page.getByTestId('pw-candidate-certificate-pix-score'), null);
-    const globalLevelRaw = await Promise.race([
-      this.page.getByTestId('pw-candidate-certificate-global-level').innerText(),
-      this.page.getByTestId('pw-candidate-certificate-insufficient-global-level').innerText(),
-    ]);
     const isCleaObtained = await this.page.getByText('Certification CléA Numérique by Pix').isVisible();
     let hasBadge, badgeSrc;
     try {
