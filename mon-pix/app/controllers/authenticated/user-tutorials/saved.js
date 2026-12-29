@@ -15,6 +15,6 @@ export default class SavedController extends Controller {
 
   @action
   refresh() {
-    this.send('refreshModel');
+    this.router.refresh('authenticated.user-tutorials.saved');
   }
 }
