@@ -4,6 +4,7 @@ import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmE
 import { CompetenceMark } from '../../../shared/domain/models/CompetenceMark.js';
 import { isEduFramework } from '../../../shared/domain/models/Frameworks.js';
 import { JuryComment, JuryCommentContexts } from '../../../shared/domain/models/JuryComment.js';
+import { computeMaximumDurationInMs } from '../services/maximum-duration-service.ts';
 
 export class JuryCertification {
   /**
@@ -35,6 +36,8 @@ export class JuryCertification {
    * @param {object} props.commonComplementaryCertificationCourseResult
    * @param {string} props.version
    * @param {Date} props.lastAnswerAt
+   * @param {number | null} props.assessmentDuration - in minutes
+   * @param {number | null} props.extraTimePercentage - as a ratio (0.33 for 33%)
    */
   constructor({
     certificationCourseId,
@@ -67,6 +70,8 @@ export class JuryCertification {
     version,
     certificationFramework,
     lastAnswerAt,
+    assessmentDuration = null,
+    extraTimePercentage = null,
   }) {
     this.certificationCourseId = certificationCourseId;
     this.sessionId = sessionId;
@@ -98,6 +103,19 @@ export class JuryCertification {
     this.version = version;
     this.certificationFramework = certificationFramework;
     this.lastAnswerAt = lastAnswerAt;
+    this.assessmentDuration = assessmentDuration;
+    this.extraTimePercentage = extraTimePercentage;
+  }
+
+  get maximumDurationInMs() {
+    if (this.version !== AlgorithmEngineVersion.V3) {
+      return null;
+    }
+
+    return computeMaximumDurationInMs({
+      assessmentDuration: this.assessmentDuration,
+      extraTimePercentage: this.extraTimePercentage,
+    });
   }
 
   get reachedResultKey() {
@@ -177,6 +195,10 @@ export class JuryCertification {
       version: juryCertificationDTO.version,
       certificationFramework: juryCertificationDTO.certificationFramework,
       lastAnswerAt: juryCertificationDTO.lastAnswerAt,
+      assessmentDuration: juryCertificationDTO.assessmentDuration,
+      extraTimePercentage: juryCertificationDTO.extraTimePercentage
+        ? parseFloat(juryCertificationDTO.extraTimePercentage)
+        : null,
     });
   }
 

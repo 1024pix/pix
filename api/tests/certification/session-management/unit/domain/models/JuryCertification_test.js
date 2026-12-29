@@ -370,6 +370,26 @@ describe('Unit | Domain | Models | JuryCertification', function () {
     });
   });
 
+  describe('#get maximumDurationInMs', function () {
+    it('returns the duration planned by the version, increased by the candidate extra time', function () {
+      const juryCertification = domainBuilder.certification.sessionManagement.buildJuryCertification({
+        version: AlgorithmEngineVersion.V3,
+        assessmentDuration: 100,
+        extraTimePercentage: 0.33,
+      });
+
+      expect(juryCertification.maximumDurationInMs).to.equal(133 * 60 * 1000);
+    });
+
+    it('returns null when certification is not v3', function () {
+      const juryCertification = domainBuilder.certification.sessionManagement.buildJuryCertification({
+        version: AlgorithmEngineVersion.V2,
+      });
+
+      expect(juryCertification.maximumDurationInMs).to.be.null;
+    });
+  });
+
   describe('#updateEduV3ExternalJuryResult', function () {
     context('when certification is not published', function () {
       it('throws an error', function () {

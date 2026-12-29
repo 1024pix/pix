@@ -396,6 +396,17 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
         const user = databaseBuilder.factory.buildUser();
         const juryUser = databaseBuilder.factory.buildUser();
         const session = databaseBuilder.factory.buildSession();
+        const version = databaseBuilder.factory.buildCertificationVersion({
+          scope: Frameworks.EDU_1ER_DEGRE,
+          assessmentDuration: 90,
+          challengesConfiguration: {},
+          status: 'active',
+        });
+        const candidate = databaseBuilder.factory.buildCertificationCandidate({
+          sessionId: session.id,
+          userId: user.id,
+          extraTimePercentage: 0.33,
+        });
         const certificationCourse = databaseBuilder.factory.buildCertificationCourse({
           sessionId: session.id,
           userId: user.id,
@@ -412,6 +423,8 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
           isPublished: false,
           framework: Frameworks.EDU_1ER_DEGRE,
           version: 3,
+          versionId: version.id,
+          candidateId: candidate.id,
         });
 
         const assessment = databaseBuilder.factory.buildAssessment({ certificationCourseId: certificationCourse.id });
@@ -452,6 +465,8 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
           status: 'validated',
           createdAt: certificationCourse.createdAt,
           lastAnswerAt: certificationCourse.lastAnswerAt,
+          assessmentDuration: 90,
+          extraTimePercentage: 0.33,
           isPublished: certificationCourse.isPublished,
           isRejectedForFraud: false,
           juryId: juryUser.id,

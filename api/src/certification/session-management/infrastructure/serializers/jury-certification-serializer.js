@@ -12,6 +12,7 @@ export function serialize(juryCertification, { translate }) {
         commentForOrganization: juryCertification.commentForOrganization.getComment(translate),
         commentForCandidate: juryCertification.commentForCandidate.getComment(translate),
         reachedResultKey: juryCertification.reachedResultKey,
+        maximumDurationInMs: juryCertification.maximumDurationInMs,
       };
     },
     attributes: [
@@ -43,6 +44,7 @@ export function serialize(juryCertification, { translate }) {
       'version',
       'certificationFramework',
       'lastAnswerAt',
+      'maximumDurationInMs',
     ],
 
     commonComplementaryCertificationCourseResult: {
