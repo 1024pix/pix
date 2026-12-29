@@ -131,8 +131,20 @@ async function validateConfiguration(request, h) {
   return h.response(validation);
 }
 
+async function recalculateCapacities(request, h) {
+  const { versionId, initialCapacity, variationPercent, passations } = request.payload;
+  const recalculatedPassations = await usecases.recalculateSimulatedCapacities({
+    versionId,
+    initialCapacity,
+    variationPercent,
+    passations,
+  });
+  return h.response({ passations: recalculatedPassations });
+}
+
 export const scenarioSimulatorController = {
   simulateFlashAssessmentScenario,
   getChallengeBank,
   validateConfiguration,
+  recalculateCapacities,
 };

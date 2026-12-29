@@ -5,6 +5,9 @@ import { getChallengeLocales } from '../../../shared/domain/services/locale-serv
 import { FlashAssessmentAlgorithmConfiguration } from '../../shared/domain/models/FlashAssessmentAlgorithmConfiguration.js';
 import { scenarioSimulatorController } from './scenario-simulator-controller.js';
 
+const SIMULATION_BATCH_MAX_BYTES = 20 * 1024 * 1024;
+const ANSWER_STATUSES = ['ok', 'ko'];
+
 async function register(server) {
   server.route([
     {
@@ -114,6 +117,49 @@ async function register(server) {
         notes: [
           'Cette route est restreinte aux utilisateurs Super Admin',
           'Elle valide une configuration de l’algorithme appliquée par-dessus celle de la version : configuration fusionnée si elle est valide, erreurs sinon',
+        ],
+      },
+    },
+    {
+      method: 'POST',
+      path: '/api/scenario-simulator/capacity-recalculation',
+      config: {
+        pre: [
+          {
+            method: securityPreHandlers.checkAdminMemberHasRoleSuperAdmin,
+            assign: 'hasAuthorizationToAccessAdminScope',
+          },
+        ],
+        payload: { maxBytes: SIMULATION_BATCH_MAX_BYTES },
+        validate: {
+          payload: Joi.object({
+            versionId: Joi.number().integer().min(0).required(),
+            initialCapacity: Joi.number(),
+            variationPercent: Joi.number().min(0).max(1),
+            passations: Joi.array()
+              .items(
+                Joi.object({
+                  answers: Joi.array()
+                    .items(
+                      Joi.object({
+                        challengeId: Joi.string().required(),
+                        answerStatus: Joi.string()
+                          .valid(...ANSWER_STATUSES)
+                          .required(),
+                      }),
+                    )
+                    .required(),
+                }),
+              )
+              .min(1)
+              .required(),
+          }).required(),
+        },
+        handler: scenarioSimulatorController.recalculateCapacities,
+        tags: ['api'],
+        notes: [
+          'Cette route est restreinte aux utilisateurs Super Admin',
+          'Elle recalcule, avec l’algorithme flash et les calibrations de la version, la capacité et l’erreur type après chaque réponse de chaque passation du lot',
         ],
       },
     },

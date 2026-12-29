@@ -1,5 +1,6 @@
 import { expect } from 'chai';
 
+import * as simulatorCalibrationRepository from '../../../../../src/certification/evaluation/infrastructure/repositories/simulator-calibration-repository.js';
 import { SCOPES } from '../../../../../src/certification/shared/domain/models/Scopes.js';
 import { PIX_ADMIN } from '../../../../../src/shared/constants.js';
 import { databaseBuilder } from '../../../../tooling/databases.js';
@@ -18,6 +19,7 @@ describe('Acceptance | Controller | scenario-simulator-controller', function () 
   let validPayload;
 
   beforeEach(async function () {
+    simulatorCalibrationRepository.clearCache();
     const { id: adminId } = databaseBuilder.factory.buildUser.withRole({
       role: SUPER_ADMIN,
     });
@@ -552,6 +554,99 @@ describe('Acceptance | Controller | scenario-simulator-controller', function () 
       const response = await server.inject(
         buildValidationRequest({
           payload: { versionId: validPayload.versionId },
+          headers: generateAuthenticatedUserRequestHeaders({ userId }),
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 403);
+    });
+  });
+
+  describe('#recalculateCapacities', function () {
+    function buildRecalculationRequest({ payload, headers = adminAuthorizationHeaders }) {
+      return { method: 'POST', url: '/api/scenario-simulator/capacity-recalculation', payload, headers };
+    }
+
+    it('should return the capacity and error rate after each answer of each passation', async function () {
+      // when
+      const response = await server.inject(
+        buildRecalculationRequest({
+          payload: {
+            versionId: validPayload.versionId,
+            passations: [
+              {
+                answers: [
+                  { challengeId: 'challenge1', answerStatus: 'ok' },
+                  { challengeId: 'challenge2', answerStatus: 'ko' },
+                ],
+              },
+              { answers: [{ challengeId: 'challenge2', answerStatus: 'ok' }] },
+            ],
+          },
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 200);
+      const { passations } = response.result;
+      expect(passations.map(({ steps }) => steps.map(({ challengeId }) => challengeId))).to.deep.equal([
+        ['challenge1', 'challenge2'],
+        ['challenge2'],
+      ]);
+      expect(passations[0].steps[0].capacity).to.be.a('number');
+      expect(passations[0].steps[0].errorRate).to.be.a('number');
+    });
+
+    it('should return status code 422 when an answered challenge is not calibrated in the version', async function () {
+      // when
+      const response = await server.inject(
+        buildRecalculationRequest({
+          payload: {
+            versionId: validPayload.versionId,
+            passations: [{ answers: [{ challengeId: 'unknown', answerStatus: 'ok' }] }],
+          },
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 422);
+    });
+
+    it('should return status code 404 when the version does not exist', async function () {
+      // when
+      const response = await server.inject(
+        buildRecalculationRequest({ payload: { versionId: 999999, passations: [{ answers: [] }] } }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 404);
+    });
+
+    it('should return status code 400 when an answer status is neither ok nor ko', async function () {
+      // when
+      const response = await server.inject(
+        buildRecalculationRequest({
+          payload: {
+            versionId: validPayload.versionId,
+            passations: [{ answers: [{ challengeId: 'challenge1', answerStatus: 'aband' }] }],
+          },
+        }),
+      );
+
+      // then
+      expect(response).to.have.property('statusCode', 400);
+    });
+
+    it('should return status code 403 when the connected user does not have role SUPER_ADMIN', async function () {
+      // given
+      const { id: userId } = databaseBuilder.factory.buildUser();
+      await databaseBuilder.commit();
+
+      // when
+      const response = await server.inject(
+        buildRecalculationRequest({
+          payload: { versionId: validPayload.versionId, passations: [{ answers: [] }] },
           headers: generateAuthenticatedUserRequestHeaders({ userId }),
         }),
       );

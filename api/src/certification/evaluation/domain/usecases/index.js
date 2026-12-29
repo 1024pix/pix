@@ -26,6 +26,7 @@ import * as complementaryCertificationScoringCriteriaRepository from '../../infr
 import { certificationCompletedJobRepository } from '../../infrastructure/repositories/jobs/certification-completed-job-repository.js';
 import * as scoringConfigurationRepository from '../../infrastructure/repositories/scoring-configuration-repository.js';
 import * as sessionRepository from '../../infrastructure/repositories/session-repository.js';
+import * as simulatorCalibrationRepository from '../../infrastructure/repositories/simulator-calibration-repository.js';
 import * as flashAlgorithmService from '../services/algorithm-methods/flash.js';
 import { services } from '../services/index.js';
 import pickChallengeService from '../services/pick-challenge-service.js';
@@ -38,6 +39,7 @@ import { getAssessmentLiveAlerts } from './get-assessment-live-alerts.js';
 import { getNextChallenge } from './get-next-challenge.js';
 import { getSimulatorChallengeBank } from './get-simulator-challenge-bank.js';
 import { neutralizeChallenge } from './neutralize-challenge.js';
+import { recalculateSimulatedCapacities } from './recalculate-simulated-capacities.js';
 import { rescoreV2Certification } from './rescore-v2-certification.js';
 import { scoreV3Certification } from './score-v3-certification.js';
 import { simulateCapacityFromScore } from './simulate-capacity-from-score.js';
@@ -65,6 +67,7 @@ import { validateSimulatorConfiguration } from './validate-simulator-configurati
  * @typedef {answerRepository} AnswerRepository
  * @typedef {sharedChallengeRepository} SharedChallengeRepository
  * @typedef {calibratedChallengeRepository} CalibratedChallengeRepository
+ * @typedef {simulatorCalibrationRepository} SimulatorCalibrationRepository
  * @typedef {sessionManagementCertificationChallengeRepository} SessionManagementCertificationChallengeRepository
  * @typedef {correctionApi} CorrectionApi
  * @typedef {versionApi} VersionApi
@@ -86,6 +89,7 @@ const dependencies = {
   assessmentResultRepository,
   answerRepository,
   calibratedChallengeRepository,
+  simulatorCalibrationRepository,
   sharedCompetenceMarkRepository,
   sharedChallengeRepository,
   flashAlgorithmService,
@@ -122,6 +126,7 @@ const usecasesWithoutInjectedDependencies = {
   getAssessmentLiveAlerts,
   getSimulatorChallengeBank,
   validateSimulatorConfiguration,
+  recalculateSimulatedCapacities,
 };
 const usecases = injectDependencies(usecasesWithoutInjectedDependencies, dependencies, boundedContext);
 
