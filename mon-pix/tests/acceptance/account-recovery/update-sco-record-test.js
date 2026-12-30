@@ -1,5 +1,3 @@
-/* eslint ember/no-classic-classes: 0 */
-
 import { visit } from '@1024pix/ember-testing-library';
 import { click, currentURL, fillIn, settled } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';

@@ -11,8 +11,7 @@ module('Unit | Instance Initializer | session', function () {
     module('when a user finalizes a GAR authentication process', function () {
       test('it removes the current session before the application loads', async function (assert) {
         // given
-        // eslint-disable-next-line ember/no-classic-classes
-        this.TestApplication = Application.extend();
+        this.TestApplication = class extends Application {};
         this.TestApplication.instanceInitializer({
           name: 'initializer under test',
           initialize,
@@ -54,8 +53,7 @@ module('Unit | Instance Initializer | session', function () {
     module('when current URL contains externalUser as query parameter', function () {
       test('it removes the current session before the application loads', async function (assert) {
         // given
-        // eslint-disable-next-line ember/no-classic-classes
-        this.TestApplication = Application.extend();
+        this.TestApplication = class extends Application {};
         this.TestApplication.instanceInitializer({
           name: 'initializer under test',
           initialize,
@@ -99,8 +97,7 @@ module('Unit | Instance Initializer | session', function () {
     module('when current URL is a campaign URL', function () {
       test('it removes the current session before the application loads', async function (assert) {
         // given
-        // eslint-disable-next-line ember/no-classic-classes
-        this.TestApplication = Application.extend();
+        this.TestApplication = class extends Application {};
         this.TestApplication.instanceInitializer({
           name: 'initializer under test',
           initialize,
@@ -138,8 +135,7 @@ module('Unit | Instance Initializer | session', function () {
     module('when current URL is a campaign URL with a code', function () {
       test('it removes the current session before the application loads', async function (assert) {
         // given
-        // eslint-disable-next-line ember/no-classic-classes
-        this.TestApplication = Application.extend();
+        this.TestApplication = class extends Application {};
         this.TestApplication.instanceInitializer({
           name: 'initializer under test',
           initialize,
@@ -177,8 +173,7 @@ module('Unit | Instance Initializer | session', function () {
     module('when current URL is a campaign tutorial URL with a code', function () {
       test('it removes the current session before the application loads', async function (assert) {
         // given
-        // eslint-disable-next-line ember/no-classic-classes
-        this.TestApplication = Application.extend();
+        this.TestApplication = class extends Application {};
         this.TestApplication.instanceInitializer({
           name: 'initializer under test',
           initialize,
