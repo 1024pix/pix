@@ -16,6 +16,7 @@ describe('Unit | UseCase | start-campaign-participation', function () {
   let campaignParticipationRepository;
   let creditsApi;
   let eventJobPublisherService;
+  let learnersApi;
 
   beforeEach(function () {
     sinon.stub(DomainTransaction, 'execute');
@@ -38,6 +39,9 @@ describe('Unit | UseCase | start-campaign-participation', function () {
     };
     eventJobPublisherService = {
       publishEvent: sinon.stub(),
+    };
+    learnersApi = {
+      scheduleCertificabilityComputation: sinon.stub(),
     };
   });
 
@@ -73,6 +77,7 @@ describe('Unit | UseCase | start-campaign-participation', function () {
       campaignParticipationRepository,
       creditsApi,
       eventJobPublisherService,
+      learnersApi,
     });
 
     // then
@@ -120,6 +125,7 @@ describe('Unit | UseCase | start-campaign-participation', function () {
       campaignParticipationRepository,
       creditsApi,
       eventJobPublisherService,
+      learnersApi,
     });
 
     // then
@@ -205,6 +211,7 @@ describe('Unit | UseCase | start-campaign-participation', function () {
           knowledgeElementRepository,
           competenceEvaluationRepository,
           eventJobPublisherService,
+          learnersApi,
         });
 
         // then
@@ -230,12 +237,64 @@ describe('Unit | UseCase | start-campaign-participation', function () {
           knowledgeElementRepository,
           competenceEvaluationRepository,
           eventJobPublisherService,
+          learnersApi,
         });
 
         // then
         expect(knowledgeElementRepository.batchSave).to.have.been.calledOnceWithExactly({
           knowledgeElements: [expectedKe],
         });
+      });
+
+      it('should schedule the computation of the certificability once the reset is committed', async function () {
+        // given
+        DomainTransaction.execute.callsFake(async (callback) => {
+          const result = await callback();
+          expect(knowledgeElementRepository.batchSave).to.have.been.calledOnce;
+          expect(learnersApi.scheduleCertificabilityComputation).to.not.have.been.called;
+          return result;
+        });
+
+        // when
+        await usecases.startCampaignParticipation({
+          campaignParticipation: campaignParticipationAttributes,
+          userId,
+          campaignRepository,
+          campaignParticipantRepository,
+          campaignParticipationRepository,
+          creditsApi,
+          assessmentRepository,
+          knowledgeElementRepository,
+          competenceEvaluationRepository,
+          eventJobPublisherService,
+          learnersApi,
+        });
+
+        // then
+        expect(learnersApi.scheduleCertificabilityComputation).to.have.been.calledOnceWithExactly({ userId });
+      });
+
+      it('should not schedule the computation of the certificability when there is nothing to reset', async function () {
+        // given
+        knowledgeElementRepository.findUniqByUserId.withArgs({ userId }).resolves([knowledgeElement]);
+
+        // when
+        await usecases.startCampaignParticipation({
+          campaignParticipation: campaignParticipationAttributes,
+          userId,
+          campaignRepository,
+          campaignParticipantRepository,
+          campaignParticipationRepository,
+          creditsApi,
+          assessmentRepository,
+          knowledgeElementRepository,
+          competenceEvaluationRepository,
+          eventJobPublisherService,
+          learnersApi,
+        });
+
+        // then
+        expect(learnersApi.scheduleCertificabilityComputation).to.not.have.been.called;
       });
 
       it('should update assessment on competenceIds', async function () {
@@ -261,6 +320,7 @@ describe('Unit | UseCase | start-campaign-participation', function () {
           knowledgeElementRepository,
           competenceEvaluationRepository,
           eventJobPublisherService,
+          learnersApi,
         });
 
         // then
@@ -288,10 +348,12 @@ describe('Unit | UseCase | start-campaign-participation', function () {
           campaignParticipationRepository,
           creditsApi,
           eventJobPublisherService,
+          learnersApi,
         });
 
         // then
         expect(campaignRepository.findAllSkills).not.to.have.been.called;
+        expect(learnersApi.scheduleCertificabilityComputation).not.to.have.been.called;
       });
     });
   });
@@ -355,6 +417,7 @@ describe('Unit | UseCase | start-campaign-participation', function () {
         campaignParticipationRepository,
         creditsApi,
         eventJobPublisherService,
+        learnersApi,
       });
 
       // then
@@ -412,6 +475,7 @@ describe('Unit | UseCase | start-campaign-participation', function () {
           campaignParticipationRepository,
           creditsApi,
           eventJobPublisherService,
+          learnersApi,
         });
 
         // then

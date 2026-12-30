@@ -18,6 +18,7 @@ import { injectDependencies } from '../../../../shared/infrastructure/utils/depe
 import * as emailRepository from '../../../../shared/mail/infrastructure/repositories/email.repository.js';
 import * as campaignRepository from '../../../campaign/infrastructure/repositories/campaign-repository.js';
 import * as knowledgeElementSnapshotRepository from '../../../campaign/infrastructure/repositories/knowledge-element-snapshot-repository.js';
+import * as learnersApi from '../../../learner-management/application/api/learners-api.js';
 import * as organizationLearnerRepository from '../../../organization-learner/infrastructure/repositories/organization-learner-repository.js';
 import knowledgeElementForParticipationService from '../../../shared/domain/services/knowledge-element-for-participation-service.js';
 import * as compareStagesAndAcquiredStages from '../../../stages/domain/services/stage-and-stage-acquisition-comparison-service.js';
@@ -69,6 +70,7 @@ const dependencies = {
   knowledgeElementForParticipationService,
   knowledgeElementRepository,
   knowledgeElementSnapshotRepository,
+  learnersApi,
   learningContentRepository,
   organizationLearnerRepository,
   organizationRepository,
