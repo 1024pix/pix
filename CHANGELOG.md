@@ -1,5 +1,11 @@
 # Pix Changelog
 
+## [5.578.1](https://github.com/1024pix/pix/compare/v5.578.0...v5.578.1) (2026-12-30)
+
+### :building_construction: Tech
+
+- [#19649](https://github.com/1024pix/pix/pull/19649) Supprimer les dépréciations Ember de mon-pix.
+
 # [5.578.0](https://github.com/1024pix/pix/compare/v5.577.0...v5.578.0) (2026-12-30)
 
 ### :rocket: Amélioration
