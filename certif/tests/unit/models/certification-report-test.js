@@ -1,4 +1,3 @@
-import { A } from '@ember/array';
 import { setupTest } from 'ember-qunit';
 import { module, test } from 'qunit';
 
@@ -33,7 +32,7 @@ module('Unit | Model | certification report', function (hooks) {
       });
       const certificationReport = store.createRecord('certification-report', {
         id: '123',
-        certificationIssueReports: A([issueReport]),
+        certificationIssueReports: [issueReport],
       });
       // when / then
       assert.deepEqual(certificationReport.firstIssueReportDescription, description);
@@ -102,7 +101,7 @@ module('Unit | Model | certification report', function (hooks) {
       const store = this.owner.lookup('service:store');
       const certificationReport = store.createRecord('certification-report', {
         id: '123',
-        certificationIssueReports: A([]),
+        certificationIssueReports: [],
         certificationCourseId: 1,
         firstName: 'A',
         lastName: 'B',
