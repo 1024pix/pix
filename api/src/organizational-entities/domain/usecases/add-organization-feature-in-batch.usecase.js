@@ -16,7 +16,7 @@ export const addOrganizationFeatureInBatch = withTransaction(
   /**
    * @param {Object} params - A parameter object.
    * @param {Number} params.userId - user connected performing the action
-   * @param {string} params.filePath - path of csv file wich contains organizations and params.
+   * @param {string} params.filePath - path of csv file which contains organizations and params.
    * @param {OrganizationFeatureRepository} params.organizationFeatureRepository - organizationRepository to use.
    * @param {Object} params.dependencies
    * @returns {Promise<void>}
