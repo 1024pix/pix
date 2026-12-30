@@ -44,6 +44,27 @@ export const keepOneSkillPerLevel = memoizeByReference((skills: Skill[]): Skill[
   return [...skillByLevel.values()];
 });
 
+/**
+ * Keeps one published skill per level of a tube, as keepOneSkillPerLevel
+ * does, except on the levels holding a skill of the campaign: there, the
+ * skills of the campaign are kept, and only them.
+ *
+ * A campaign targets the skills that were active the day it was created. Once
+ * the content team publishes a new version of one of them, keeping the skills
+ * of the campaign gives the knowledge of the level on the version the campaign
+ * targets, not on the new one.
+ */
+export const keepOneSkillPerLevelOnCampaignVersions = (skills: Skill[], campaignSkillIds: string[]): Skill[] => {
+  const campaignIds = new Set(campaignSkillIds);
+  const levelOf = ({ tubeId, difficulty }: Skill): string => `${tubeId}|${difficulty}`;
+
+  const campaignSkills = skills.filter(({ id }) => campaignIds.has(id));
+  const campaignLevels = new Set(campaignSkills.map(levelOf));
+  const skillsOfOtherLevels = keepOneSkillPerLevel(skills).filter((skill) => !campaignLevels.has(levelOf(skill)));
+
+  return [...campaignSkills, ...skillsOfOtherLevels];
+};
+
 export const groupSkillsByTubeId = memoizeByReference((skills: Skill[]): Map<string, Skill[]> =>
   Map.groupBy(skills, ({ tubeId }) => tubeId),
 );

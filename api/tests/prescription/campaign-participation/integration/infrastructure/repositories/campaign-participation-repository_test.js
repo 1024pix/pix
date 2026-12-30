@@ -134,6 +134,61 @@ describe('Integration | Repository | Campaign Participation', function () {
           expect(snapshotInDB).to.be.empty;
         });
       });
+
+      context('when the user is migrated to knowledge states', function () {
+        it('should save the knowledge of a level on the version the campaign targets', async function () {
+          // given: the campaign targets level 2 of web, archived since a new version was published
+          const buildWebSkill = (id, level, status, version = 1) =>
+            databaseBuilder.factory.learningContent.buildSkill({
+              id,
+              status,
+              version,
+              tubeId: 'tube_web',
+              competenceId: 'competence_web',
+              level,
+              pixValue: level,
+            });
+          buildWebSkill('web_1', 1, 'actif');
+          buildWebSkill('web_2_v1', 2, 'archivé');
+          buildWebSkill('web_2_v2', 2, 'actif', 2);
+          const userId = databaseBuilder.factory.buildUser().id;
+          const campaignId = databaseBuilder.factory.buildCampaign({ type: CampaignTypes.ASSESSMENT }).id;
+          ['web_1', 'web_2_v1'].forEach((skillId) =>
+            databaseBuilder.factory.buildCampaignSkill({ campaignId, skillId }),
+          );
+          const migratedUserParticipation = databaseBuilder.factory.buildCampaignParticipation({
+            campaignId,
+            userId,
+            status: STARTED,
+            sharedAt: null,
+          });
+          databaseBuilder.factory.buildKnowledgeState({
+            userId,
+            tubeId: 'tube_web',
+            floor: 2,
+            directLevels: [2],
+            updatedAt: new Date('1986-01-01'),
+          });
+          databaseBuilder.factory.buildKnowledgeStateMigration({ userId });
+          await databaseBuilder.commit();
+          migratedUserParticipation.sharedAt = new Date();
+
+          // when
+          await DomainTransaction.execute(async () => {
+            await campaignParticipationRepository.updateWithSnapshot(migratedUserParticipation);
+          });
+
+          // then
+          const [snapshot] = await knex
+            .pluck('snapshot')
+            .from('knowledge-element-snapshots')
+            .where({ campaignParticipationId: migratedUserParticipation.id });
+          expect(snapshot.map(({ skillId, status }) => ({ skillId, status }))).to.have.deep.members([
+            { skillId: 'web_1', status: 'validated' },
+            { skillId: 'web_2_v1', status: 'validated' },
+          ]);
+        });
+      });
     });
 
     context('when campaign is of type EXAM', function () {

@@ -64,7 +64,12 @@ class KnowledgeElementForParticipationService {
       if (snapshotKnowledgeElements) {
         return snapshotKnowledgeElements;
       }
-      return await this.knowledgeElementRepository.findUniqByUserId({ userId, limitDate });
+      // An assessment campaign targets the skills of the day it was created:
+      // a migrated user gets their knowledge on these versions.
+      const campaignSkillIds = campaign.isAssessment
+        ? await this.campaignRepository.findSkillIdsByCampaignParticipationId({ campaignParticipationId })
+        : [];
+      return await this.knowledgeElementRepository.findUniqByUserId({ userId, limitDate, campaignSkillIds });
     }
 
     if (campaign.isExam) {

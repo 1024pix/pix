@@ -135,6 +135,28 @@ describe('Integration | Shared | Infrastructure | Repository | knowledge-element
       ]);
     });
 
+    it('should give a level on its campaign version rather than on its active one', async function () {
+      // given: a campaign targets the archived version of level 2 of web
+      buildTube('web', 'competence_1', [2], { status: 'archivé', version: 0, suffix: '_old' });
+      buildKnowledgeState({ userId, tubeId: 'tube_web', floor: 3, directLevels: [3] });
+      await databaseBuilder.commit();
+
+      // when
+      const knowledgeElements = await knowledgeElementFromKnowledgeStatesRepository.findUniqByUserId(
+        userId,
+        [],
+        undefined,
+        [`${skillId('web', 2)}_old`],
+      );
+
+      // then
+      expect(comparable(knowledgeElements)).to.deep.equal([
+        { skillId: skillId('web', 1), status: VALIDATED, source: INFERRED, earnedPix: 1 },
+        { skillId: `${skillId('web', 2)}_old`, status: VALIDATED, source: INFERRED, earnedPix: 2 },
+        { skillId: skillId('web', 3), status: VALIDATED, source: DIRECT, earnedPix: 3 },
+      ]);
+    });
+
     it('should only give the tubes that did not move since the limit date', async function () {
       // given
       buildKnowledgeState({

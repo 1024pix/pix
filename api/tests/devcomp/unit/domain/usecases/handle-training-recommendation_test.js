@@ -28,7 +28,7 @@ describe('Unit | Devcomp | Domain | UseCases | handle-training-recommendation', 
         const campaignRepository = { findSkillsByCampaignParticipationId: sinon.stub() };
         const knowledgeElementRepository = { findUniqByUserId: sinon.stub() };
 
-        const campaignSkills = Symbol('campaign-skills');
+        const campaignSkills = [{ id: 'skill_1' }, { id: 'skill_2' }];
         campaignRepository.findSkillsByCampaignParticipationId
           .withArgs({
             campaignParticipationId,
@@ -39,6 +39,7 @@ describe('Unit | Devcomp | Domain | UseCases | handle-training-recommendation', 
         knowledgeElementRepository.findUniqByUserId
           .withArgs({
             userId: assessment.userId,
+            campaignSkillIds: ['skill_1', 'skill_2'],
           })
           .resolves(knowledgeElements);
 
