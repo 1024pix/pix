@@ -17,7 +17,7 @@ module('Integration | Component | Mission | ResultTable', function (hooks) {
   module('headers management', function () {
     test('It should contain default headers', async function (assert) {
       const learner = store.createRecord('mission-learner', {
-        id: 1,
+        id: '1',
         result: {},
       });
 
@@ -48,7 +48,7 @@ module('Integration | Component | Mission | ResultTable', function (hooks) {
 
     test(`it should handle columnHeaders for mission without dare challenge`, async (assert) => {
       const learner = store.createRecord('mission-learner', {
-        id: 1,
+        id: '1',
         result: {},
       });
 
@@ -71,7 +71,7 @@ module('Integration | Component | Mission | ResultTable', function (hooks) {
     });
     test(`it should handle columnHeaders for mission with dare challenge`, async (assert) => {
       const learner = store.createRecord('mission-learner', {
-        id: 1,
+        id: '1',
         result: {},
       });
 
@@ -95,7 +95,7 @@ module('Integration | Component | Mission | ResultTable', function (hooks) {
     });
     test(`it should handle columnHeaders for mission with multiple steps`, async (assert) => {
       const learner = store.createRecord('mission-learner', {
-        id: 1,
+        id: '1',
         result: {},
       });
 
@@ -137,7 +137,7 @@ module('Integration | Component | Mission | ResultTable', function (hooks) {
     });
     test(`it should handle columnHeaders for mission without steps`, async (assert) => {
       const learner = store.createRecord('mission-learner', {
-        id: 1,
+        id: '1',
         result: {},
       });
 
@@ -165,7 +165,7 @@ module('Integration | Component | Mission | ResultTable', function (hooks) {
   module('table content', function () {
     test('should display all leaners information', async (assert) => {
       const learner1 = store.createRecord('mission-learner', {
-        id: 1,
+        id: '1',
         firstName: 'Jeanne',
         lastName: 'Micheline',
         division: 'CM1',
@@ -176,7 +176,7 @@ module('Integration | Component | Mission | ResultTable', function (hooks) {
       });
 
       const learner2 = store.createRecord('mission-learner', {
-        id: 2,
+        id: '2',
         firstName: 'Paul',
         lastName: 'Kebab',
         division: 'CM2',
@@ -213,7 +213,7 @@ module('Integration | Component | Mission | ResultTable', function (hooks) {
 
     test('should display all steps done', async (assert) => {
       const learner1 = store.createRecord('mission-learner', {
-        id: 1,
+        id: '1',
         firstName: 'Jeanne',
         lastName: 'Micheline',
         division: 'CM1',

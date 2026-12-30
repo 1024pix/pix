@@ -17,7 +17,7 @@ module('Unit | Controller | authenticated/campaigns/list/all-campaigns', functio
       controller.router = { transitionTo: sinon.stub() };
 
       // when
-      controller.send('goToCampaignPage', { id: 123 });
+      controller.goToCampaignPage({ id: 123 });
 
       // then
       assert.true(controller.router.transitionTo.calledWith('authenticated.campaigns.campaign', 123));

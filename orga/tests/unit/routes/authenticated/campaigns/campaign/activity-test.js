@@ -79,13 +79,4 @@ module('Unit | Route | authenticated/campaigns/campaign/activity', function (hoo
       assert.ok(controller.resetFiltering.notCalled);
     });
   });
-
-  module('refreshModel', function () {
-    test('it should also call reload on parent model', function (assert) {
-      const reloadStub = sinon.stub();
-      sinon.stub(route, 'modelFor').returns({ reload: reloadStub });
-      route.refreshModel();
-      assert.ok(reloadStub.calledOnce);
-    });
-  });
 });

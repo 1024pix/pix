@@ -9,7 +9,7 @@ module('Unit | Controller | authenticated/sco-organization-participants/list', f
 
   hooks.beforeEach(function () {
     controller = this.owner.lookup('controller:authenticated/sco-organization-participants/list');
-    controller.send = sinon.stub();
+    sinon.stub(controller.router, 'refresh');
     controller.currentUser = currentUser;
   });
 

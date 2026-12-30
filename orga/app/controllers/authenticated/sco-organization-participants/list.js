@@ -94,6 +94,6 @@ export default class ListController extends Controller {
 
   @action
   refresh() {
-    this.send('refreshModel');
+    this.router.refresh('authenticated.sco-organization-participants.list');
   }
 }

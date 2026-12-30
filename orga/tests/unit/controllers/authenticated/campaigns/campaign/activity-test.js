@@ -96,7 +96,7 @@ module('Unit | Controller | authenticated/campaigns/campaign/activity', function
 
   module('#deleteCampaignParticipation', function (hooks) {
     hooks.beforeEach(function () {
-      controller.model = { campaign: { isTypeAssessment: false, id: 7 } };
+      controller.model = { campaign: { isTypeAssessment: false, id: 7, reload: sinon.stub() } };
     });
 
     module('when the deleteCampaignParticipation works', function () {
@@ -108,7 +108,6 @@ module('Unit | Controller | authenticated/campaigns/campaign/activity', function
           destroyRecord: sinon.stub(),
         };
         const campaignId = controller.model.campaign.id;
-        controller.send = sinon.stub();
         // when
         await controller.deleteCampaignParticipation(campaignId, campaignParticipantActivity);
 
@@ -122,7 +121,7 @@ module('Unit | Controller | authenticated/campaigns/campaign/activity', function
           }),
         );
 
-        assert.true(controller.send.calledWith('refreshModel'));
+        assert.true(controller.model.campaign.reload.calledOnce);
       });
     });
   });

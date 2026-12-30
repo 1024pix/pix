@@ -339,8 +339,8 @@ module('Integration | Component | Catalogue::List', function (hooks) {
       test('it preselects areas filter with initials values', async function (assert) {
         // given
         const updateFilter = sinon.stub();
-        const area1 = store.createRecord('area', { id: 1, title: 'area1', code: '1', competences: [] });
-        const area2 = store.createRecord('area', { id: 2, title: 'area2', code: '2', competences: [] });
+        const area1 = store.createRecord('area', { id: '1', title: 'area1', code: '1', competences: [] });
+        const area2 = store.createRecord('area', { id: '2', title: 'area2', code: '2', competences: [] });
         const selectedAreas = [area1.id];
 
         const courses = [
@@ -370,8 +370,8 @@ module('Integration | Component | Catalogue::List', function (hooks) {
       test('it filters items list that match selected areas using a AND', async function (assert) {
         // given
         const updateFilter = sinon.stub();
-        const area1 = store.createRecord('area', { id: 1, title: 'area1', code: '1', competences: [] });
-        const area2 = store.createRecord('area', { id: 2, title: 'area2', code: '2', competences: [] });
+        const area1 = store.createRecord('area', { id: '1', title: 'area1', code: '1', competences: [] });
+        const area2 = store.createRecord('area', { id: '2', title: 'area2', code: '2', competences: [] });
 
         const selectedAreas = [area1.id, area2.id];
 
@@ -402,8 +402,8 @@ module('Integration | Component | Catalogue::List', function (hooks) {
         test('it only display areas of the filtered courses', async function (assert) {
           // given
           const updateFilter = sinon.stub();
-          const area1 = store.createRecord('area', { id: 1, title: 'area1', code: '1', competences: [] });
-          const area2 = store.createRecord('area', { id: 2, title: 'area2', code: '2', competences: [] });
+          const area1 = store.createRecord('area', { id: '1', title: 'area1', code: '1', competences: [] });
+          const area2 = store.createRecord('area', { id: '2', title: 'area2', code: '2', competences: [] });
 
           const courses = [
             { name: 'Mon parcours combiné', type: 'blueprint', nbModules: 2, areas: [area1] },
@@ -428,10 +428,10 @@ module('Integration | Component | Catalogue::List', function (hooks) {
         // given
         const updateFilter = sinon.stub();
         const search = 'combiné';
-        const comp1 = store.createRecord('competence', { id: 1, name: 'comp1', index: '1.1' });
-        const comp2 = store.createRecord('competence', { id: 2, name: 'comp2', index: '2.1' });
-        const area1 = store.createRecord('area', { id: 1, title: 'area1', code: '1', competences: [comp1] });
-        const area2 = store.createRecord('area', { id: 2, title: 'area2', code: '2', competences: [comp2] });
+        const comp1 = store.createRecord('competence', { id: '1', name: 'comp1', index: '1.1' });
+        const comp2 = store.createRecord('competence', { id: '2', name: 'comp2', index: '2.1' });
+        const area1 = store.createRecord('area', { id: '1', title: 'area1', code: '1', competences: [comp1] });
+        const area2 = store.createRecord('area', { id: '2', title: 'area2', code: '2', competences: [comp2] });
 
         const courses = [
           {
@@ -460,10 +460,10 @@ module('Integration | Component | Catalogue::List', function (hooks) {
       test('it preselects competences filter with initials values', async function (assert) {
         // given
         const updateFilter = sinon.stub();
-        const comp1 = store.createRecord('competence', { id: 1, name: 'comp1', index: '1.1' });
-        const comp2 = store.createRecord('competence', { id: 2, name: 'comp2', index: '2.1' });
-        const area1 = store.createRecord('area', { id: 1, title: 'area1', code: '1', competences: [comp1] });
-        const area2 = store.createRecord('area', { id: 2, title: 'area2', code: '2', competences: [comp2] });
+        const comp1 = store.createRecord('competence', { id: '1', name: 'comp1', index: '1.1' });
+        const comp2 = store.createRecord('competence', { id: '2', name: 'comp2', index: '2.1' });
+        const area1 = store.createRecord('area', { id: '1', title: 'area1', code: '1', competences: [comp1] });
+        const area2 = store.createRecord('area', { id: '2', title: 'area2', code: '2', competences: [comp2] });
         const selectedCompetences = [comp1.id];
         const courses = [
           {
@@ -497,10 +497,10 @@ module('Integration | Component | Catalogue::List', function (hooks) {
       test('it filters items list that match selected competences using a AND', async function (assert) {
         // given
         const updateFilter = sinon.stub();
-        const comp1 = store.createRecord('competence', { id: 1, name: 'comp1', index: '1.1' });
-        const comp2 = store.createRecord('competence', { id: 2, name: 'comp2', index: '2.1' });
-        const area1 = store.createRecord('area', { id: 1, title: 'area1', code: '1', competences: [comp1] });
-        const area2 = store.createRecord('area', { id: 2, title: 'area2', code: '2', competences: [comp2] });
+        const comp1 = store.createRecord('competence', { id: '1', name: 'comp1', index: '1.1' });
+        const comp2 = store.createRecord('competence', { id: '2', name: 'comp2', index: '2.1' });
+        const area1 = store.createRecord('area', { id: '1', title: 'area1', code: '1', competences: [comp1] });
+        const area2 = store.createRecord('area', { id: '2', title: 'area2', code: '2', competences: [comp2] });
         const selectedCompetences = [comp2.id];
         const courses = [
           {
@@ -535,10 +535,10 @@ module('Integration | Component | Catalogue::List', function (hooks) {
         test('it only display areas of the filtered courses', async function (assert) {
           // given
           const updateFilter = sinon.stub();
-          const comp1 = store.createRecord('competence', { id: 1, name: 'comp1', index: '1.1' });
-          const comp2 = store.createRecord('competence', { id: 2, name: 'comp2', index: '2.1' });
-          const area1 = store.createRecord('area', { id: 1, title: 'area1', code: '1', competences: [comp1] });
-          const area2 = store.createRecord('area', { id: 2, title: 'area2', code: '2', competences: [comp2] });
+          const comp1 = store.createRecord('competence', { id: '1', name: 'comp1', index: '1.1' });
+          const comp2 = store.createRecord('competence', { id: '2', name: 'comp2', index: '2.1' });
+          const area1 = store.createRecord('area', { id: '1', title: 'area1', code: '1', competences: [comp1] });
+          const area2 = store.createRecord('area', { id: '2', title: 'area2', code: '2', competences: [comp2] });
 
           const courses = [
             { name: 'Mon parcours combiné', type: 'blueprint', nbModules: 2, areas: [area1] },
@@ -567,10 +567,10 @@ module('Integration | Component | Catalogue::List', function (hooks) {
         const category = 'PREDEFINED';
         const areas = [1];
         const competences = [1];
-        const comp1 = store.createRecord('competence', { id: 1, name: 'comp1', index: '1.1' });
-        const comp2 = store.createRecord('competence', { id: 2, name: 'comp2', index: '2.1' });
-        const area1 = store.createRecord('area', { id: 1, title: 'area1', code: '1', competences: [comp1] });
-        const area2 = store.createRecord('area', { id: 2, title: 'area2', code: '2', competences: [comp2] });
+        const comp1 = store.createRecord('competence', { id: '1', name: 'comp1', index: '1.1' });
+        const comp2 = store.createRecord('competence', { id: '2', name: 'comp2', index: '2.1' });
+        const area1 = store.createRecord('area', { id: '1', title: 'area1', code: '1', competences: [comp1] });
+        const area2 = store.createRecord('area', { id: '2', title: 'area2', code: '2', competences: [comp2] });
         const courses = [
           {
             name: 'Ma super formation',

@@ -32,6 +32,6 @@ export default class AuthenticatedCampaignsListMyCampaignsController extends Con
 
   @action
   onDeleteCampaigns() {
-    this.send('refreshModel');
+    this.router.refresh('authenticated.campaigns.list.my-campaigns');
   }
 }

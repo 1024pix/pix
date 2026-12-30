@@ -57,9 +57,4 @@ export default class MissionActivitiesController extends Controller {
     this.name = '';
     this.pageNumber = DEFAULT_PAGE_NUMBER;
   }
-
-  @action
-  refresh() {
-    this.send('refreshModel');
-  }
 }

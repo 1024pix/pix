@@ -149,7 +149,7 @@ module('Integration | Component | Campaign::Results::AssessmentList', function (
 
     test('it should display badge and tooltip', async function (assert) {
       // given
-      const badge = store.createRecord('badge', { id: 1, imageUrl: 'url-badge', title: 'je suis un badge' });
+      const badge = store.createRecord('badge', { id: '1', imageUrl: 'url-badge', title: 'je suis un badge' });
       const campaign = store.createRecord('campaign', {
         targetProfileThematicResultCount: 1,
         badges: [badge],

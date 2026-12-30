@@ -16,7 +16,7 @@ module('Integration | Component | Mission | ActivityTable', function (hooks) {
   test('It should contain all dedicated headers', async function (assert) {
     // given
     const learner = store.createRecord('mission-learner', {
-      id: 1,
+      id: '1',
       firstName: 'Jeanne',
       lastName: 'Micheline',
       division: 'CM1',
@@ -56,7 +56,7 @@ module('Integration | Component | Mission | ActivityTable', function (hooks) {
 
   test('when there is learners it should display all learners', async (assert) => {
     const learner = store.createRecord('mission-learner', {
-      id: 1,
+      id: '1',
       firstName: 'Jeanne',
       lastName: 'Micheline',
       division: 'CM1',
@@ -64,7 +64,7 @@ module('Integration | Component | Mission | ActivityTable', function (hooks) {
       missionStatus: 'completed',
     });
     const learner2 = store.createRecord('mission-learner', {
-      id: 2,
+      id: '2',
       firstName: 'Jean',
       lastName: 'Michel',
       division: 'CM2',

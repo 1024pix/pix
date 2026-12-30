@@ -66,7 +66,7 @@ module('Unit | Controller | authenticated/campaigns/campaign/profile-results', f
       routerService.transitionTo = sinon.stub();
 
       // when
-      controller.send('goToProfilePage', 123, { id: 345 });
+      controller.goToProfilePage(123, { id: 345 });
 
       // then
       assert.true(controller.router.transitionTo.calledWith('authenticated.campaigns.participant-profile', 123, 345));

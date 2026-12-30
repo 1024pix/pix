@@ -77,7 +77,7 @@ module('Unit | Controller | authenticated/campaigns/campaign/assessment-results'
       controller.router.transitionTo = sinon.stub();
 
       // when
-      controller.send('goToAssessmentPage', 123, { id: 345 });
+      controller.goToAssessmentPage(123, { id: 345 });
 
       // then
       assert.true(

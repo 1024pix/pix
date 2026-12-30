@@ -37,13 +37,13 @@ module('Integration | Component | CombinedCourse | Header', function (hooks) {
       // given
       const store = this.owner.lookup('service:store');
       const combinedCourse = store.createRecord('combined-course', {
-        id: 1,
+        id: '1',
         name: 'Parcours MagiPix',
         code: '1234PixTest',
         campaignIds: [123, 234],
         combinedCourseParticipations: [
           store.createRecord('combined-course-participation', {
-            id: 123,
+            id: '123',
             firstName: 'TOTO',
             lastName: 'Cornichon',
             status: 'STARTED',
@@ -68,7 +68,7 @@ module('Integration | Component | CombinedCourse | Header', function (hooks) {
       const router = this.owner.lookup('service:-routing');
       sinon.stub(router, 'transitionTo');
       const combinedCourse = store.createRecord('combined-course', {
-        id: 1,
+        id: '1',
         name: 'Parcours MagiPix',
         code: '1234PixTest',
         campaignIds: [123],
@@ -91,7 +91,7 @@ module('Integration | Component | CombinedCourse | Header', function (hooks) {
       // given
       const store = this.owner.lookup('service:store');
       const combinedCourse = store.createRecord('combined-course', {
-        id: 1,
+        id: '1',
         name: 'Parcours MagiPix',
         code: '1234PixTest',
         campaignIds: [],

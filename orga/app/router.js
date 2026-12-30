@@ -5,15 +5,6 @@ import config from './config/environment';
 export default class Router extends EmberRouter {
   location = config.locationType;
   rootURL = config.rootURL;
-
-  constructor() {
-    super(...arguments);
-    this.on('routeDidChange', (transition) => {
-      if (transition.from && transition.to.name !== transition.from.name) {
-        window.scrollTo(0, 0);
-      }
-    });
-  }
 }
 
 Router.map(function () {

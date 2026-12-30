@@ -114,7 +114,7 @@ export default class ListController extends Controller {
     } else {
       await organizationParticipantAdapter.removeOralizationFeatureForParticipant(participantId, organizationId);
     }
-    this.send('refreshModel');
+    this.router.refresh('authenticated.organization-participants.list');
   }
 
   @action
@@ -124,7 +124,7 @@ export default class ListController extends Controller {
         this.currentUser.organization.id,
         listLearners.map(({ id }) => id),
       );
-      this.send('refreshModel');
+      this.router.refresh('authenticated.organization-participants.list');
       this.notifications.sendSuccess(
         this.intl.t('pages.organization-participants.action-bar.success-message', {
           count: listLearners.length,
