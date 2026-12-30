@@ -4,9 +4,9 @@ import {
   ChallengeToBeDeneutralizedNotFoundError,
   ChallengeToBeNeutralizedNotFoundError,
 } from '../../../../../../src/certification/session-management/domain/errors.js';
-import { CertificationAnswerStatusChangeAttempt } from '../../../../../../src/certification/session-management/domain/models/CertificationAnswerStatusChangeAttempt.js';
 import { CertificationAssessment } from '../../../../../../src/certification/session-management/domain/models/CertificationAssessment.js';
-import { NeutralizationAttempt } from '../../../../../../src/certification/session-management/domain/models/NeutralizationAttempt.js';
+import { CertificationAnswerStatusChangeAttempt } from '../../../../../../src/certification/session-management/domain/models/V2/CertificationAnswerStatusChangeAttempt.js';
+import { NeutralizationAttempt } from '../../../../../../src/certification/session-management/domain/models/V2/NeutralizationAttempt.js';
 import { ObjectValidationError } from '../../../../../../src/shared/domain/errors.js';
 import { AnswerStatus } from '../../../../../../src/shared/domain/models/AnswerStatus.js';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
@@ -386,47 +386,6 @@ describe('Unit | Domain | Models | CertificationAssessment', function () {
 
       // then
       expect(neutralizationAttempt).to.deep.equal(NeutralizationAttempt.failure(66));
-    });
-  });
-
-  describe('#endDueToFinalization', function () {
-    describe('when the assessment is started', function () {
-      it('should change the assessment state to "endedDueToFinalization"', function () {
-        // given
-        const firstChallengeDate = new Date('2020-12-31T10:00:00Z');
-        const lastChallengeDate = new Date('2020-12-31T10:02:00Z');
-        const certificationChallenge = domainBuilder.buildCertificationChallenge({
-          createdAt: firstChallengeDate,
-        });
-        const lastCertificationChallenge = domainBuilder.buildCertificationChallenge({
-          createdAt: lastChallengeDate,
-        });
-        const certificationAssessment = domainBuilder.buildCertificationAssessment({
-          state: Assessment.states.STARTED,
-          certificationChallenges: [lastCertificationChallenge, certificationChallenge],
-        });
-
-        // when
-        certificationAssessment.endDueToFinalization();
-
-        // then
-        expect(certificationAssessment.state).to.equal(Assessment.states.ENDED_DUE_TO_FINALIZATION);
-      });
-    });
-
-    describe('when the assessment is ENDED_BY_INVIGILATOR', function () {
-      it('should NOT change the assessment state"', function () {
-        // given
-        const certificationAssessment = domainBuilder.buildCertificationAssessment({
-          state: Assessment.states.ENDED_BY_INVIGILATOR,
-        });
-
-        // when
-        certificationAssessment.endDueToFinalization();
-
-        // when then
-        expect(certificationAssessment.state).to.equal(Assessment.states.ENDED_BY_INVIGILATOR);
-      });
     });
   });
 
@@ -821,20 +780,6 @@ describe('Unit | Domain | Models | CertificationAssessment', function () {
         // then
         expect(changeAttempt).to.deep.equal(CertificationAnswerStatusChangeAttempt.skipped(1));
       });
-    });
-  });
-
-  describe('#get uncompletedAssessmentStates', function () {
-    it('should return the uncompleted assessment states', function () {
-      //given / when
-      const result = CertificationAssessment.uncompletedAssessmentStates;
-
-      // then
-      expect(result).to.deep.equal([
-        Assessment.states.STARTED,
-        Assessment.states.ENDED_BY_INVIGILATOR,
-        Assessment.states.ENDED_DUE_TO_FINALIZATION,
-      ]);
     });
   });
 });

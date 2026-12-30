@@ -8,11 +8,4 @@ async function saveCertificationIssueReport(request, h) {
   return h.response(certificationIssueReportSerializer.serialize(certificationIssueReportSaved)).created();
 }
 
-async function abort(request, h) {
-  const certificationCourseId = request.params.certificationCourseId;
-  const abortReason = request.payload.data.reason;
-  await usecases.abortCertificationCourse({ certificationCourseId, abortReason });
-  return h.response().code(200);
-}
-
-export const certificationReportController = { saveCertificationIssueReport, abort };
+export const certificationReportController = { saveCertificationIssueReport };

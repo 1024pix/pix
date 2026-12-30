@@ -535,7 +535,7 @@ describe('Certification | Session Management | Acceptance | Application | Route 
 
         it('should score and mark the assessment as ended due to finalization', async function () {
           // given
-          const abortReason = 'candidate';
+          const abortReason = 'technical';
           const userId = databaseBuilder.factory.buildUser().id;
           const session = databaseBuilder.factory.buildSession({ version: AlgorithmEngineVersion.V3 });
           const candidateId = databaseBuilder.factory.buildCertificationCandidate({
@@ -623,6 +623,9 @@ describe('Certification | Session Management | Acceptance | Application | Route 
 
           const assessment = await knex('assessments').where({ certificationCourseId }).first();
           expect(assessment.state).to.equal('endedDueToFinalization');
+
+          const certificationCourse = await knex('certification-courses').where({ id: certificationCourseId }).first();
+          expect(certificationCourse.abortReason).to.equal(abortReason);
 
           const lastAssessmentResult = await knex('assessment-results')
             .where({ assessmentId })
@@ -735,7 +738,7 @@ describe('Certification | Session Management | Acceptance | Application | Route 
                         'certification-course-id': report.certificationCourseId,
                         'examiner-comment': 'What a fine lad this one',
                         'is-completed': true,
-                        'abort-reason': 'candidate',
+                        'abort-reason': 'technical',
                       },
                     },
                   ],

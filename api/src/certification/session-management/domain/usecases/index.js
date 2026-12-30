@@ -48,7 +48,6 @@ import * as sessionRepository from '../../infrastructure/repositories/session-re
 import * as sessionSummaryRepository from '../../infrastructure/repositories/session-summary-repository.js';
 import * as v3CertificationCourseDetailsForAdministrationRepository from '../../infrastructure/repositories/v3-certification-course-details-for-administration-repository.js';
 import { mailService } from '../services/mail-service.js';
-import { abortCertificationCourse } from './abort-certification-course.js';
 import { assignCertificationOfficerToJurySession } from './assign-certification-officer-to-jury-session.js';
 import { cancel } from './cancel.js';
 import { clearCompanionAlert } from './clear-companion-alert.js';
@@ -228,7 +227,6 @@ const dependencies = {
 };
 
 const usecasesWithoutInjectedDependencies = {
-  abortCertificationCourse,
   assignCertificationOfficerToJurySession,
   cancel,
   clearCompanionAlert,

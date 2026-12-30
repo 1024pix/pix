@@ -1,23 +1,20 @@
 /**
  * @typedef {import('./index.js').CertificationEvaluationRepository} CertificationEvaluationRepository
  * @typedef {import('./index.js').CertificationAssessmentRepository} CertificationAssessmentRepository
- * @typedef {import('./index.js').SessionRepository} SessionRepository
  * @typedef {import('../models/Session.ts').Session} Session
  * @typedef {import('../models/CertificationCourse.ts').CertificationCourse} CertificationCourse
  */
-import { Assessment } from '../../../../shared/domain/models/Assessment.js';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import { PromiseUtils } from '../../../../shared/infrastructure/utils/promise-utils.js';
 import { CertificationJuryDone } from '../events/CertificationJuryDone.js';
-import { CertificationIssueReportResolutionAttempt } from '../models/CertificationIssueReportResolutionAttempt.js';
-import { CertificationIssueReportResolutionStrategies } from '../models/CertificationIssueReportResolutionStrategies.js';
+import { CertificationIssueReportResolutionAttempt } from '../models/V2/CertificationIssueReportResolutionAttempt.js';
+import { CertificationIssueReportResolutionStrategies } from '../models/V2/CertificationIssueReportResolutionStrategies.js';
 
 /**
  * @param {object} params
  * @param {Session} params.session
  * @param {CertificationEvaluationRepository} params.certificationEvaluationRepository
  * @param {CertificationAssessmentRepository} params.certificationAssessmentRepository
- * @param {SessionRepository} params.sessionRepository
  */
 export async function processAutoJury({
   session,
@@ -25,13 +22,11 @@ export async function processAutoJury({
   certificationAssessmentRepository,
   challengeRepository,
   certificationEvaluationRepository,
-  sessionRepository,
 }) {
   for (const certificationCourse of session.certificationCourses) {
     if (certificationCourse.isV3) {
       await _handleAutoJuryV3({
         certificationCourse,
-        sessionRepository,
         certificationEvaluationRepository,
       });
     }
@@ -99,10 +94,9 @@ async function _handleAutoJuryV2({
  * @param {object} params
  * @param {CertificationCourse} params.certificationCourse
  * @param {CertificationEvaluationRepository} params.certificationEvaluationRepository
- * @param {SessionRepository} params.sessionRepository
  */
-async function _handleAutoJuryV3({ certificationCourse, sessionRepository, certificationEvaluationRepository }) {
-  if (_v3CertificationShouldBeScored(certificationCourse)) {
+async function _handleAutoJuryV3({ certificationCourse, certificationEvaluationRepository }) {
+  if (!certificationCourse.isCompleted) {
     const certificationJuryDoneEvent = new CertificationJuryDone({
       certificationCourseId: certificationCourse.id,
     });
@@ -110,15 +104,7 @@ async function _handleAutoJuryV3({ certificationCourse, sessionRepository, certi
     await certificationEvaluationRepository.rescoreV3Certification({
       event: certificationJuryDoneEvent,
     });
-
-    certificationCourse.endDueToFinalization();
-
-    await sessionRepository.saveCertification({ certificationCourse });
   }
-}
-
-function _v3CertificationShouldBeScored(certificationCourse) {
-  return certificationCourse.assessmentState !== Assessment.states.COMPLETED;
 }
 
 async function _autoCompleteUnfinishedTest({
@@ -137,8 +123,6 @@ async function _autoCompleteUnfinishedTest({
   if (certificationCourse.isAbortReasonTechnical) {
     certificationAssessment.neutralizeUnansweredChallenges();
   }
-
-  certificationAssessment.endDueToFinalization();
 
   await certificationAssessmentRepository.save(certificationAssessment);
 

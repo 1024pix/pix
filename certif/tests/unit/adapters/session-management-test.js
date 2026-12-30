@@ -73,8 +73,8 @@ module('Unit | Adapter | session', function (hooks) {
           firstName: 'Tom',
           lastName: 'Jedusor',
           id: '2',
-          isCompleted: true,
-          abortReason: null,
+          isCompleted: false,
+          abortReason: 'technical',
         };
 
         const session = await _createSessionWithCertificationReports({

@@ -1,8 +1,6 @@
 import Joi from 'joi';
 
 import { identifiersType } from '../../../shared/domain/types/identifiers-type.js';
-import { authorization } from '../../shared/application/pre-handlers/authorization.js';
-import { ABORT_REASONS } from '../../shared/domain/constants.js';
 import { certificationReportController } from './certification-report-controller.js';
 import { sessionManagementSecurityPreHandlers } from './security-pre-handlers.js';
 
@@ -30,32 +28,6 @@ async function register(server) {
           '- **Cette route est restreinte aux utilisateurs qui sont membres du centre de certification**\n',
           "- Elle permet d'enregistrer un signalement relevé par un surveillant sur la certification d'un candidat",
         ],
-      },
-    },
-    {
-      method: 'POST',
-      path: '/api/certification-reports/{certificationCourseId}/abort',
-      config: {
-        validate: {
-          params: Joi.object({
-            certificationCourseId: identifiersType.certificationCourseId,
-          }),
-          payload: Joi.object({
-            data: {
-              reason: Joi.string()
-                .valid(...Object.values(ABORT_REASONS))
-                .required(),
-            },
-          }),
-        },
-        pre: [
-          {
-            method: authorization.verifyCertificationSessionAuthorization,
-            assign: 'authorizationCheck',
-          },
-        ],
-        handler: certificationReportController.abort,
-        tags: ['api'],
       },
     },
   ]);

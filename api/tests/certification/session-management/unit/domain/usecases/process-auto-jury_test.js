@@ -3,7 +3,10 @@ import sinon from 'sinon';
 
 import { CertificationJuryDone } from '../../../../../../src/certification/session-management/domain/events/CertificationJuryDone.js';
 import { processAutoJury } from '../../../../../../src/certification/session-management/domain/usecases/process-auto-jury.js';
-import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants.js';
+import {
+  ABORT_REASONS,
+  CERTIFICATION_ASSESSMENT_STATES,
+} from '../../../../../../src/certification/shared/domain/constants.js';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import {
   CertificationIssueReportCategory,
@@ -308,6 +311,7 @@ describe('Unit | UseCase | process-auto-jury', function () {
           challengeId: challengeNotToBeConsideredAsSkipped.challengeId,
         });
         const certificationAssessment = domainBuilder.buildCertificationAssessment({
+          state: 'endedDueToFinalization',
           certificationAnswersByDate: [answeredChallenge],
           certificationChallenges: [challengeToBeConsideredAsSkipped, challengeNotToBeConsideredAsSkipped],
         });
@@ -433,6 +437,63 @@ describe('Unit | UseCase | process-auto-jury', function () {
         expect(certificationIssueReport.isResolved()).to.be.false;
         expect(certificationIssueReport2.isResolved()).to.be.true;
       });
+    });
+  });
+
+  describe('when certification is V3', function () {
+    let dependencies;
+
+    beforeEach(function () {
+      dependencies = {
+        certificationIssueReportRepository: { findByCertificationCourseId: sinon.stub(), save: sinon.stub() },
+        certificationAssessmentRepository: { getByCertificationCourseId: sinon.stub(), save: sinon.stub() },
+        certificationEvaluationRepository: { rescoreV3Certification: sinon.stub() },
+        challengeRepository: { get: sinon.stub() },
+      };
+    });
+
+    [
+      CERTIFICATION_ASSESSMENT_STATES.ENDED_DUE_TO_FINALIZATION,
+      CERTIFICATION_ASSESSMENT_STATES.ENDED_BY_INVIGILATOR,
+      CERTIFICATION_ASSESSMENT_STATES.ENDED_DUE_TO_DURATION_EXCEEDED,
+    ].forEach((assessmentState) => {
+      it(`scores the certification when its state is ${assessmentState}`, async function () {
+        // given
+        const certificationCourse = domainBuilder.certification.sessionManagement.buildCertificationCourse({
+          version: AlgorithmEngineVersion.V3,
+          assessmentState,
+        });
+        const session = domainBuilder.certification.sessionManagement.buildSession({
+          certificationCourses: [certificationCourse],
+        });
+
+        // when
+        await processAutoJury({ session, ...dependencies });
+
+        // then
+        expect(
+          dependencies.certificationEvaluationRepository.rescoreV3Certification,
+        ).to.have.been.calledOnceWithExactly({
+          event: new CertificationJuryDone({ certificationCourseId: certificationCourse.id }),
+        });
+      });
+    });
+
+    it('does not score a completed certification', async function () {
+      // given
+      const certificationCourse = domainBuilder.certification.sessionManagement.buildCertificationCourse({
+        version: AlgorithmEngineVersion.V3,
+        assessmentState: CERTIFICATION_ASSESSMENT_STATES.COMPLETED,
+      });
+      const session = domainBuilder.certification.sessionManagement.buildSession({
+        certificationCourses: [certificationCourse],
+      });
+
+      // when
+      await processAutoJury({ session, ...dependencies });
+
+      // then
+      expect(dependencies.certificationEvaluationRepository.rescoreV3Certification).not.to.have.been.called;
     });
   });
 });

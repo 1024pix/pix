@@ -130,68 +130,43 @@ module('Unit | Controller | ' + FINALIZE_PATH, function (hooks) {
   });
 
   module('#finalizeSession', function () {
-    module('when there are no certification reports', function () {
-      test('it finalizes the session', async function (assert) {
-        // given
-        const store = this.owner.lookup('service:store');
-        const session = store.createRecord('session-management', {
-          certificationReports: [],
-        });
-        const controller = this.owner.lookup('controller:' + FINALIZE_PATH);
-        controller.model = session;
-        controller.router = {
-          transitionTo: sinon.stub(),
-        };
-        controller.pixToast = {
-          sendSuccessNotification: sinon.stub(),
-        };
-        session.save = sinon.stub();
-        session.save.resolves();
+    test('it finalizes the session', async function (assert) {
+      // given
+      const store = this.owner.lookup('service:store');
+      const session = store.createRecord('session-management');
+      const controller = this.owner.lookup('controller:' + FINALIZE_PATH);
+      controller.model = session;
+      controller.router = {
+        transitionTo: sinon.stub(),
+      };
+      controller.pixToast = {
+        sendSuccessNotification: sinon.stub(),
+      };
+      session.save = sinon.stub();
+      session.save.resolves();
 
-        // when
-        await controller.finalizeSession();
+      // when
+      await controller.finalizeSession();
 
-        // then
-        sinon.assert.calledWithExactly(session.save, { adapterOptions: { finalization: true } });
-        assert.ok(controller.pixToast.sendSuccessNotification.called);
-        sinon.assert.calledWithExactly(controller.router.transitionTo, 'authenticated.sessions.details', session.id);
-      });
+      // then
+      sinon.assert.calledWithExactly(session.save, { adapterOptions: { finalization: true } });
+      assert.ok(controller.pixToast.sendSuccessNotification.called);
+      sinon.assert.calledWithExactly(controller.router.transitionTo, 'authenticated.sessions.details', session.id);
     });
+  });
 
-    module('when there are certification reports', function () {
-      test('it finalizes the session', async function (assert) {
-        // given
-        const store = this.owner.lookup('service:store');
-        const certificationReport = store.createRecord('certification-report', {
-          certificationCourseId: 123,
-          abortReason: 'technical',
-        });
-        const adapter = this.owner.lookup('adapter:certification-report');
-        adapter.abort = sinon.stub();
-        const session = store.createRecord('session-management', {
-          certificationReports: [certificationReport],
-        });
-        const controller = this.owner.lookup('controller:' + FINALIZE_PATH);
-        controller.model = session;
-        controller.router = {
-          transitionTo: sinon.stub(),
-        };
-        controller.pixToast = {
-          sendSuccessNotification: sinon.stub(),
-        };
-        session.save = sinon.stub();
-        session.save.resolves();
+  module('#action updateAbortReason', function () {
+    test('it should set the abort reason of the certification report', function (assert) {
+      // given
+      const store = this.owner.lookup('service:store');
+      const controller = this.owner.lookup('controller:' + FINALIZE_PATH);
+      const certificationReport = store.createRecord('certification-report', { abortReason: null });
 
-        // when
-        await controller.finalizeSession();
+      // when
+      controller.send('updateAbortReason', certificationReport, 'technical');
 
-        // then
-        sinon.assert.calledOnceWithExactly(adapter.abort, {
-          certificationCourseId: 123,
-          reason: certificationReport.abortReason,
-        });
-        assert.ok(true);
-      });
+      // then
+      assert.strictEqual(certificationReport.abortReason, 'technical');
     });
   });
 });

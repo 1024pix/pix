@@ -108,17 +108,6 @@ function _toDomain({
   });
 }
 
-export async function getSessionId({ id }) {
-  const knexConn = DomainTransaction.getConnection();
-
-  const row = await knexConn('certification-courses').select('sessionId').where({ id }).first();
-  if (!row) {
-    throw new NotFoundError(`Certification course of id ${id} does not exist`);
-  }
-
-  return row.sessionId;
-}
-
 export async function findOneCertificationCourseByUserIdAndSessionId({ userId, sessionId }) {
   const knexConn = DomainTransaction.getConnection();
 

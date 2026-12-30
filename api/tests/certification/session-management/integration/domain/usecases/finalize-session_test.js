@@ -132,7 +132,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
           certificationCourseIdForNotCompletedWithAbortReason = databaseBuilder.factory.buildCertificationCourse({
             sessionId,
             version: 3,
-            abortReason: 'candidate',
+            abortReason: null,
             updatedAt: oldDate,
           }).id;
           databaseBuilder.factory.buildAssessment({
@@ -236,7 +236,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
                     id: certificationCourseIdForNotCompletedWithAbortReason,
                     abortReason: 'candidate',
                     assessmentId: 2,
-                    assessmentState: Assessment.states.STARTED,
+                    assessmentState: Assessment.states.ENDED_DUE_TO_FINALIZATION,
                     version: 3,
                   }),
                   domainBuilder.certification.sessionManagement.buildCertificationCourse({
@@ -268,6 +268,12 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
               null,
             ]);
             certificationCoursesFromDB.forEach(({ updatedAt }) => expect(updatedAt).to.be.above(oldDate));
+            const assessmentStatesFromDB = await knex('assessments').orderBy('id').pluck('state');
+            expect(assessmentStatesFromDB).to.deep.equal([
+              Assessment.states.COMPLETED,
+              Assessment.states.ENDED_DUE_TO_FINALIZATION,
+              Assessment.states.COMPLETED,
+            ]);
           });
         });
       });

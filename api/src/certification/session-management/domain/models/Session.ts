@@ -4,7 +4,6 @@ import { EntityValidationError } from '../../../../shared/domain/errors.js';
 import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
 import { SessionStatus } from '../../../shared/domain/value-objects/SessionStatus.ts';
 import { SessionAlreadyStartedError } from '../errors.js';
-import { CertificationAssessment } from './CertificationAssessment.js';
 import { type CertificationCourse } from './CertificationCourse.ts';
 
 const SessionInformationSchema = z.object({
@@ -189,10 +188,7 @@ export class Session {
   }
 
   get uncompletedCertificationCount(): number {
-    const uncompletedAssessmentStates: string[] = CertificationAssessment.uncompletedAssessmentStates;
-    return this.certificationCourses.filter((certificationCourse) =>
-      uncompletedAssessmentStates.includes(certificationCourse.assessmentState),
-    ).length;
+    return this.certificationCourses.filter((certificationCourse) => !certificationCourse.isCompleted).length;
   }
 
   update({ address, room, date, time, examiner, description }: SessionInformation): void {
@@ -227,9 +223,6 @@ export class Session {
       const certificationReport = certificationReports.find(
         ({ certificationCourseId }) => certificationCourseId === certificationCourse.id,
       );
-      if (!certificationReport) {
-        continue;
-      }
       certificationCourse.finalize({ certificationReport });
     }
   }

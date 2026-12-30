@@ -33,7 +33,7 @@ import SessionFinalizationStepContainer from 'pix-certif/components/session-fina
           @certificationReports={{@controller.session.uncompletedCertificationReports}}
           @issueReportDescriptionMaxLength={{@controller.issueReportDescriptionMaxLength}}
           @onIssueReportDeleteButtonClicked={{@controller.deleteCertificationIssueReport}}
-          @onChangeAbortReason={{@controller.abort}}
+          @onChangeAbortReason={{@controller.updateAbortReason}}
           @session={{@controller.session}}
         />
       {{/if}}

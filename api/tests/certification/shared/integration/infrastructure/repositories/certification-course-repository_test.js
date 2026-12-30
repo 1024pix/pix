@@ -8,7 +8,6 @@ import * as certificationCourseRepository from '../../../../../../src/certificat
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
-import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Shared | Integration | Repository | Certification Course', function () {
   describe('#save', function () {
@@ -78,30 +77,6 @@ describe('Certification | Shared | Integration | Repository | Certification Cour
       // then
       expect(savedCertificationCourse).to.be.an.instanceOf(CertificationCourse);
       expect(savedCertificationCourse.getId()).not.to.be.null;
-    });
-  });
-
-  describe('#getSessionId', function () {
-    it('should get the related session id', async function () {
-      // given
-      databaseBuilder.factory.buildSession({ id: 99 });
-      databaseBuilder.factory.buildCertificationCourse({ id: 77, sessionId: 99 });
-      await databaseBuilder.commit();
-      // when
-
-      const sessionId = await certificationCourseRepository.getSessionId({ id: 77 });
-
-      // then
-      expect(sessionId).to.deep.equal(99);
-    });
-
-    it('should throw an error if not found', async function () {
-      // when
-      const error = await catchErr(certificationCourseRepository.getSessionId)({ id: 77 });
-
-      // then
-      expect(error).to.be.instanceOf(NotFoundError);
-      expect(error.message).to.deep.equals('Certification course of id 77 does not exist');
     });
   });
 
