@@ -1,7 +1,6 @@
 import { render } from '@1024pix/ember-testing-library';
 import EmberObject from '@ember/object';
-// eslint-disable-next-line no-restricted-imports
-import { find, findAll } from '@ember/test-helpers';
+import { findAll } from '@ember/test-helpers';
 import QcmSolutionPanel from 'mon-pix/components/solution-panel/qcm-solution-panel';
 import { pshuffle } from 'mon-pix/utils/pshuffle';
 import { module, test } from 'qunit';
@@ -77,7 +76,7 @@ module('Integration | Component | qcm-solution-panel.js', function (hooks) {
 
           // Then
           assert.dom('.comparison-window-solution').exists();
-          assert.ok(find('.comparison-window-solution__text').textContent.includes(solutionToDisplay));
+          assert.dom('.comparison-window-solution__text').includesText(solutionToDisplay);
         });
       });
 

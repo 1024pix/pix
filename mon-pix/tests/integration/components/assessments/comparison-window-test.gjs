@@ -1,7 +1,5 @@
 import { render } from '@1024pix/ember-testing-library';
 import EmberObject from '@ember/object';
-// eslint-disable-next-line no-restricted-imports
-import { find } from '@ember/test-helpers';
 import ComparisonWindow from 'mon-pix/components/assessments/comparison-window';
 import { module, test } from 'qunit';
 
@@ -48,8 +46,8 @@ module('Integration | Component | comparison-window', function (hooks) {
       );
 
       // then
-      assert.ok(find('.challenge-illustration__loaded-image').src.includes(challenge.illustrationUrl));
-      assert.strictEqual(find('.challenge-illustration__loaded-image').alt, challenge.illustrationAlt);
+      assert.dom('.challenge-illustration__loaded-image').hasAttribute('src', challenge.illustrationUrl);
+      assert.dom('.challenge-illustration__loaded-image').hasAttribute('alt', challenge.illustrationAlt);
     });
 
     test('should render challenge instruction', async function (assert) {

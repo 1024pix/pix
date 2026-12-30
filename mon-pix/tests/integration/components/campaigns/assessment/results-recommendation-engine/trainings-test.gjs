@@ -1,7 +1,6 @@
 import { render, within } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
-// eslint-disable-next-line no-restricted-imports
-import { click, find, waitUntil } from '@ember/test-helpers';
+import { click, waitUntil } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import Trainings from 'mon-pix/components/campaigns/assessment/results-recommendation-engine/trainings';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
@@ -476,7 +475,7 @@ module('Integration | Components | Campaigns | Assessment | ResultsRecommendatio
           name: t('pages.skill-review.recommended-engine.trainings.title'),
         });
         const [cards] = screen.getAllByRole('list');
-        const slideWrapper = find('#results-recommendation-engine-training-list-item-0');
+        const slideWrapper = '#results-recommendation-engine-training-list-item-0';
 
         assert.dom(region).doesNotHaveAttribute('aria-roledescription');
         assert.dom(cards).doesNotHaveAttribute('aria-live', 'polite');

@@ -1,7 +1,6 @@
 import { clickByName, render, within } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
-// eslint-disable-next-line no-restricted-imports
-import { click, find } from '@ember/test-helpers';
+import { click } from '@ember/test-helpers';
 import { waitFor } from '@testing-library/dom';
 import ModulixEmbed from 'mon-pix/components/module/element/embed';
 import ENV from 'mon-pix/config/environment';
@@ -66,7 +65,7 @@ module('Integration | Component | Module | Embed', function (hooks) {
     await render(<template><ModulixEmbed @embed={{embed}} /></template>);
 
     // then
-    assert.dom(find('.element-embed__instruction')).doesNotExist();
+    assert.dom('.element-embed__instruction').doesNotExist();
   });
 
   module('when user clicks on start button', function () {
@@ -645,7 +644,7 @@ module('Integration | Component | Module | Embed', function (hooks) {
       await render(<template><ModulixEmbed @embed={{embed}} /></template>);
 
       // then
-      assert.strictEqual(find('.element-embed-container__iframe').allow, 'clipboard-write');
+      assert.dom('.element-embed-container__iframe').hasAttribute('allow', 'clipboard-write');
     });
     test('it should not allow `clipboard-write` when the embed origin is not allowed', async function (assert) {
       // given
@@ -661,7 +660,7 @@ module('Integration | Component | Module | Embed', function (hooks) {
       await render(<template><ModulixEmbed @embed={{embed}} /></template>);
 
       // then
-      assert.notOk(find('.element-embed-container__iframe').allow);
+      assert.dom('.element-embed-container__iframe').doesNotHaveAttribute('allow');
     });
   });
 

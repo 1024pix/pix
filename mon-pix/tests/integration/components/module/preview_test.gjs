@@ -1,7 +1,6 @@
 import { render, within } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
-// eslint-disable-next-line no-restricted-imports
-import { click, find, settled } from '@ember/test-helpers';
+import { click, settled } from '@ember/test-helpers';
 import ModulixPreview from 'mon-pix/components/module/preview';
 import ENV from 'mon-pix/config/environment';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
@@ -444,26 +443,29 @@ module('Integration | Component | Module | Preview', function (hooks) {
         await click(within(grainsTitleRadioGroup).getByRole('radio', { name: t('common.yes') }));
 
         // then
-        const moduleContent = find('.module-preview-passage__content');
+        const selector = '.module-preview-passage__content *';
 
         assert
           .dom(
-            within(moduleContent).getByText(
+            screen.getByText(
               t('pages.modulix.preview.grain-select.grain-label', { index: 0, title: firstSectionGrain[0].title }),
+              { selector },
             ),
           )
           .exists();
         assert
           .dom(
-            within(moduleContent).getByText(
+            screen.getByText(
               t('pages.modulix.preview.grain-select.grain-label', { index: 1, title: firstSectionGrain[1].title }),
+              { selector },
             ),
           )
           .exists();
         assert
           .dom(
-            within(moduleContent).getByText(
+            screen.getByText(
               t('pages.modulix.preview.grain-select.grain-label', { index: 2, title: lastSectionGrain[0].title }),
+              { selector },
             ),
           )
           .exists();

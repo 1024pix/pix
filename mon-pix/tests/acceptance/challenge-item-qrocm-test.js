@@ -1,6 +1,5 @@
 import { clickByName, getScreen, visit } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { click, currentURL, fillIn, find, findAll, triggerEvent } from '@ember/test-helpers';
+import { click, currentURL, fillIn, findAll, triggerEvent } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 import { setupMirage } from 'mon-pix/tests/test-support/setup-mirage';
 import { module, test } from 'qunit';
@@ -31,10 +30,7 @@ module('Acceptance | Displaying a QROCM challenge', function (hooks) {
 
       test('should render challenge information and question', function (assert) {
         // then
-        assert.strictEqual(
-          find('.challenge-statement-instruction__text').textContent.trim(),
-          qrocmDepChallenge.instruction,
-        );
+        assert.dom('.challenge-statement-instruction__text').hasText(qrocmDepChallenge.instruction);
 
         assert.dom('.challenge-response__proposal').exists({ count: 2 });
         assert.false(findAll('.challenge-response__proposal input')[0].disabled);
@@ -52,10 +48,9 @@ module('Acceptance | Displaying a QROCM challenge', function (hooks) {
         await click(screen.getByLabelText('Je valide et je vais à la prochaine question'));
 
         assert.dom('.challenge-response__alert[role="alert"]').exists();
-        assert.strictEqual(
-          find('.challenge-response__alert').textContent.trim(),
-          'Pour valider, veuillez remplir tous les champs réponse. Sinon, passez.',
-        );
+        assert
+          .dom('.challenge-response__alert')
+          .hasText('Pour valider, veuillez remplir tous les champs réponse. Sinon, passez.');
       });
 
       test('should hide the alert error after the user interact with input text', async function (assert) {
@@ -271,19 +266,15 @@ module('Acceptance | Displaying a QROCM challenge', function (hooks) {
       await click(screen.getAllByRole('button', { name: 'Voir les réponses et les tutos' })[0]);
 
       // then
-      assert.strictEqual(
-        find('.challenge-statement-instruction__text').textContent.trim(),
-        qrocmDepChallenge.instruction,
-      );
+      assert.dom('.challenge-statement-instruction__text').hasText(qrocmDepChallenge.instruction);
 
-      const goodAnswers = find('.correction-qrocm__solution-text');
       const badAnswersFromUserResult = findAll('.correction-qrocm-answer__input');
 
-      assert.strictEqual(goodAnswers.textContent.trim(), 'Versailles-Chantiers');
+      assert.dom('.correction-qrocm__solution-text').hasText('Versailles-Chantiers');
       assert.strictEqual(badAnswersFromUserResult[0].value, 'Republique');
       assert.strictEqual(badAnswersFromUserResult[1].value, 'Chatelet');
 
-      assert.ok(find('.tutorial-panel__hint-container').textContent.includes(correctionDep.hint));
+      assert.dom('.tutorial-panel__hint-container').includesText(correctionDep.hint);
 
       const tutorialToSuccess = findAll('.tutorial-panel__tutorials-container .tutorial-card')[0];
       const tutorialToLearnMore = findAll('.learning-more-panel__list-container .tutorial-card')[0];
@@ -302,10 +293,7 @@ module('Acceptance | Displaying a QROCM challenge', function (hooks) {
       await click(screen.getAllByRole('button', { name: 'Voir les réponses et les tutos' })[1]);
 
       // then
-      assert.strictEqual(
-        find('.challenge-statement-instruction__text').textContent.trim(),
-        qrocmIndChallenge.instruction,
-      );
+      assert.dom('.challenge-statement-instruction__text').hasText(qrocmIndChallenge.instruction);
 
       const goodAnswers = findAll('.correction-qrocm__solution-text');
       const badAnswersFromUserResult = findAll('.correction-qrocm-answer__input');
@@ -315,7 +303,7 @@ module('Acceptance | Displaying a QROCM challenge', function (hooks) {
       assert.strictEqual(badAnswersFromUserResult[0].value, 'Le rouge et le noir');
       assert.strictEqual(badAnswersFromUserResult[1].value, 'Stendhal');
 
-      assert.ok(find('.tutorial-panel__hint-container').textContent.includes(correctionDep.hint));
+      assert.dom('.tutorial-panel__hint-container').includesText(correctionDep.hint);
 
       const tutorialToSuccess = findAll('.tutorial-panel__tutorials-container .tutorial-card')[0];
       const tutorialToLearnMore = findAll('.learning-more-panel__list-container .tutorial-card')[0];
@@ -334,10 +322,7 @@ module('Acceptance | Displaying a QROCM challenge', function (hooks) {
       await click(screen.getAllByRole('button', { name: 'Voir les réponses et les tutos' })[2]);
 
       // then
-      assert.strictEqual(
-        find('.challenge-statement-instruction__text').textContent.trim(),
-        qrocmIndSelectChallenge.instruction,
-      );
+      assert.dom('.challenge-statement-instruction__text').hasText(qrocmIndSelectChallenge.instruction);
 
       const goodAnswers = findAll('.correction-qrocm__solution-text');
       const badAnswersFromUserResult = findAll('.correction-qrocm-answer__input');
@@ -345,7 +330,7 @@ module('Acceptance | Displaying a QROCM challenge', function (hooks) {
       assert.strictEqual(goodAnswers[0].textContent.trim(), 'mango');
       assert.strictEqual(badAnswersFromUserResult[0].value, 'potato');
 
-      assert.ok(find('.tutorial-panel__hint-container').textContent.includes(correctionIndSelect.hint));
+      assert.dom('.tutorial-panel__hint-container').includesText(correctionIndSelect.hint);
 
       const tutorialToSuccess = findAll('.tutorial-panel__tutorials-container .tutorial-card')[0];
       const tutorialToLearnMore = findAll('.learning-more-panel__list-container .tutorial-card')[0];

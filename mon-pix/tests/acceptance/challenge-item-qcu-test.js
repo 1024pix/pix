@@ -1,6 +1,5 @@
 import { clickByName, getScreen, visit } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { click, currentURL, find, findAll } from '@ember/test-helpers';
+import { click, currentURL, findAll } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 import { setupMirage } from 'mon-pix/tests/test-support/setup-mirage';
 import { module, test } from 'qunit';
@@ -51,10 +50,7 @@ module('Acceptance | Displaying a QCU challenge', function (hooks) {
 
       // then
       assert.dom('.challenge-response__alert[role="alert"]').exists();
-      assert.strictEqual(
-        find('.challenge-response__alert').textContent.trim(),
-        'Pour valider, sélectionnez une réponse. Sinon, passez.',
-      );
+      assert.dom('.challenge-response__alert').hasText('Pour valider, sélectionnez une réponse. Sinon, passez.');
     });
 
     test('should hide the alert error after the user interact with radio button', async function (assert) {
@@ -148,7 +144,7 @@ module('Acceptance | Displaying a QCU challenge', function (hooks) {
       await clickByName('Voir les réponses et les tutos');
 
       // then
-      assert.strictEqual(find('.challenge-statement-instruction__text').textContent.trim(), qcuChallenge.instruction);
+      assert.dom('.challenge-statement-instruction__text').hasText(qcuChallenge.instruction);
 
       const goodAnswer = findAll('.qcu-solution-panel__proposition')[0];
       const badAnswerFromUserResult = findAll('.qcu-solution-panel__proposition')[1];
@@ -158,10 +154,10 @@ module('Acceptance | Displaying a QCU challenge', function (hooks) {
       assert.strictEqual(badAnswerFromUserResult.getAttribute('data-goodness'), 'bad');
       assert.strictEqual(badAnswerFromUserResult.getAttribute('data-checked'), 'yes');
 
-      assert.ok(find('.qcu-solution-answer-feedback__expected-answer').textContent.includes(1));
-      assert.ok(find('.qcu-solution-answer-feedback__expected-answer').innerHTML.includes('1ere <em>possibilite</em>'));
+      assert.dom('.qcu-solution-answer-feedback__expected-answer').includesText('1');
+      assert.dom('.qcu-solution-answer-feedback__expected-answer').includesHtml('1ere <em>possibilite</em>');
 
-      assert.ok(find('.tutorial-panel__hint-container').textContent.includes(correction.hint));
+      assert.dom('.tutorial-panel__hint-container').includesText(correction.hint);
 
       const tutorialToSuccess = findAll('.tutorial-panel__tutorials-container .tutorial-card')[0];
       const tutorialToLearnMore = findAll('.learning-more-panel__list-container .tutorial-card')[0];

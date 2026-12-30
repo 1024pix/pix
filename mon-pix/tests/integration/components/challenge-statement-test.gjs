@@ -1,7 +1,6 @@
 import { render } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
-// eslint-disable-next-line no-restricted-imports
-import { click, find, findAll } from '@ember/test-helpers';
+import { click, findAll } from '@ember/test-helpers';
 import ChallengeStatement from 'mon-pix/components/challenge-statement';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
@@ -54,7 +53,7 @@ module('Integration | Component | ChallengeStatement', function (hooks) {
       await renderChallengeStatement(this);
 
       // then
-      assert.strictEqual(find('.challenge-statement-instruction__text').textContent.trim(), 'La consigne de mon test');
+      assert.dom('.challenge-statement-instruction__text').hasText('La consigne de mon test');
     });
 
     test('should not render challenge instruction if it does not exist', async function (assert) {
@@ -104,11 +103,9 @@ module('Integration | Component | ChallengeStatement', function (hooks) {
       await renderChallengeStatement(this);
 
       // then
-      assert.ok(
-        find('.challenge-statement__instructions-and-text-to-speech-container > .sr-only').textContent.includes(
-          'Cette épreuve contient un simulateur.',
-        ),
-      );
+      assert
+        .dom('.challenge-statement__instructions-and-text-to-speech-container > .sr-only')
+        .includesText('Cette épreuve contient un simulateur.');
     });
 
     test('should have a screen reader only warning if challenge has an alternative instruction', async function (assert) {
@@ -124,11 +121,9 @@ module('Integration | Component | ChallengeStatement', function (hooks) {
       await renderChallengeStatement(this);
 
       // then
-      assert.ok(
-        find('.challenge-statement__instruction-section > .sr-only').textContent.includes(
-          'Cette épreuve contient une illustration avec une alternative textuelle.',
-        ),
-      );
+      assert
+        .dom('.challenge-statement__instruction-section > .sr-only')
+        .includesText('Cette épreuve contient une illustration avec une alternative textuelle.');
     });
 
     /*
@@ -559,8 +554,8 @@ module('Integration | Component | ChallengeStatement', function (hooks) {
       await renderChallengeStatement(this);
 
       // then
-      assert.ok(find('.challenge-illustration__loaded-image').src.includes(challenge.illustrationUrl));
-      assert.strictEqual(find('.challenge-illustration__loaded-image').alt, challenge.illustrationAlt);
+      assert.dom('.challenge-illustration__loaded-image').hasAttribute('src', challenge.illustrationUrl);
+      assert.dom('.challenge-illustration__loaded-image').hasAttribute('alt', challenge.illustrationAlt);
     });
 
     test('should not display challenge illustration if it does not exist', async function (assert) {
@@ -752,10 +747,9 @@ module('Integration | Component | ChallengeStatement', function (hooks) {
         await renderChallengeStatement(this);
 
         // then
-        assert.strictEqual(
-          find('span[data-test-id="challenge-statement__text-content"]').textContent.trim(),
-          'Choisissez le type de fichier que vous voulez utiliser',
-        );
+        assert
+          .dom('span[data-test-id="challenge-statement__text-content"]')
+          .hasText('Choisissez le type de fichier que vous voulez utiliser');
       });
 
       test('should display help icon next to attachements paragraph', async function (assert) {
@@ -849,10 +843,9 @@ module('Integration | Component | ChallengeStatement', function (hooks) {
       await renderChallengeStatement(this);
 
       // then
-      const iframe = find('.embed__iframe');
-      assert.strictEqual(iframe.getAttribute('src'), 'https://challenge-embed.url');
-      assert.strictEqual(iframe.getAttribute('title'), 'Challenge embed document title');
-      assert.ok(iframe.getAttribute('style').includes('height: 300px'));
+      assert.dom('.embed__iframe').hasAttribute('src', 'https://challenge-embed.url');
+      assert.dom('.embed__iframe').hasAttribute('title', 'Challenge embed document title');
+      assert.dom('.embed__iframe').hasAttribute('style', /height: 300px/);
     });
 
     test('should not be displayed when the challenge does not have a valid Embed object', async function (assert) {

@@ -1,7 +1,5 @@
 import { render } from '@1024pix/ember-testing-library';
 import EmberObject from '@ember/object';
-// eslint-disable-next-line no-restricted-imports
-import { find } from '@ember/test-helpers';
 import QrocSolutionPanel from 'mon-pix/components/solution-panel/qroc-solution-panel';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
@@ -24,11 +22,8 @@ module('Integration | Component | QROC solution panel', function (hooks) {
       // then
       assert.dom('input').doesNotExist();
       assert.dom('textarea.correction-qroc-box-answer--paragraph').hasAttribute('disabled');
-      assert.strictEqual(find('textarea.correction-qroc-box-answer--paragraph').getAttribute('rows'), '5');
-      assert.strictEqual(
-        find('textarea.correction-qroc-box-answer--paragraph').getAttribute('aria-label'),
-        'Question passée',
-      );
+      assert.dom('textarea.correction-qroc-box-answer--paragraph').hasAttribute('rows', '5');
+      assert.dom('textarea.correction-qroc-box-answer--paragraph').hasAttribute('aria-label', 'Question passée');
     });
   });
 
@@ -61,10 +56,7 @@ module('Integration | Component | QROC solution panel', function (hooks) {
       assert.dom('textarea.correction-qroc-box-answer--paragraph').doesNotExist();
       assert.dom('textarea.correction-qroc-box-answer--sentence').doesNotExist();
       assert.dom('input.correction-qroc-box-answer--input').hasAttribute('disabled');
-      assert.strictEqual(
-        find('input.correction-qroc-box-answer--input').getAttribute('size'),
-        String(answer.value.length + 1),
-      );
+      assert.dom('input.correction-qroc-box-answer--input').hasAttribute('size', String(answer.value.length + 1));
     });
   });
 
@@ -96,10 +88,7 @@ module('Integration | Component | QROC solution panel', function (hooks) {
 
         test('should display the given answer value with a valid aria label', async function (assert) {
           // then
-          const answerBlock = find(data.input);
-
-          assert.ok(answerBlock);
-          assert.strictEqual(answerBlock.value, 'test');
+          assert.dom(data.input).hasValue('test');
         });
 
         test('should not display the solution', async function (assert) {
@@ -128,12 +117,9 @@ module('Integration | Component | QROC solution panel', function (hooks) {
         });
 
         test('should display the solution with an arrow and the solution in bold green', function (assert) {
-          const blockSolution = find('.comparison-window-solution');
-          const solutionText = find('.comparison-window-solution__text');
-
           // then
-          assert.ok(blockSolution);
-          assert.ok(solutionText);
+          assert.dom('.comparison-window-solution').exists();
+          assert.dom('.comparison-window-solution__text').exists();
         });
       });
 
@@ -159,10 +145,7 @@ module('Integration | Component | QROC solution panel', function (hooks) {
 
         test('should display "Pas de réponse" in italic', function (assert) {
           // then
-          const answerBlock = find(data.input);
-
-          assert.ok(answerBlock);
-          assert.strictEqual(answerBlock.value, EMPTY_DEFAULT_MESSAGE);
+          assert.dom(data.input).hasValue(EMPTY_DEFAULT_MESSAGE);
           assert.dom('.correction-qroc-box-answer--aband').exists();
         });
       });
@@ -188,10 +171,7 @@ module('Integration | Component | QROC solution panel', function (hooks) {
 
         test('should display "Temps écoulé" in italic', function (assert) {
           // then
-          const answerBlock = find(data.input);
-
-          assert.ok(answerBlock);
-          assert.strictEqual(answerBlock.value, 'Temps dépassé');
+          assert.dom(data.input).hasValue('Temps dépassé');
           assert.dom('.correction-qroc-box-answer--timeout').exists();
         });
       });
@@ -221,7 +201,7 @@ module('Integration | Component | QROC solution panel', function (hooks) {
 
         // Then
         assert.dom('.comparison-window-solution').exists();
-        assert.ok(find('.comparison-window-solution__text').textContent.includes(solutionToDisplay));
+        assert.dom('.comparison-window-solution__text').includesText(solutionToDisplay);
       });
     });
 
@@ -247,7 +227,7 @@ module('Integration | Component | QROC solution panel', function (hooks) {
 
         // Then
         assert.dom('.comparison-window-solution').exists();
-        assert.ok(find('.comparison-window-solution__text').textContent.includes(solution));
+        assert.dom('.comparison-window-solution__text').includesText(solution);
       });
     });
   });
@@ -293,10 +273,9 @@ module('Integration | Component | QROC solution panel', function (hooks) {
       await render(<template><QrocSolutionPanel @answer={{answer}} @solution={{solution}} /></template>);
 
       // then
-      assert.strictEqual(
-        find('.correction-qroc-box-answer--paragraph').getAttribute('aria-label'),
-        t('pages.comparison-window.results.a11y.good-answer'),
-      );
+      assert
+        .dom('.correction-qroc-box-answer--paragraph')
+        .hasAttribute('aria-label', t('pages.comparison-window.results.a11y.good-answer'));
     });
 
     test('should display a wrong aria label when the answer is wrong', async function (assert) {
@@ -309,10 +288,9 @@ module('Integration | Component | QROC solution panel', function (hooks) {
       await render(<template><QrocSolutionPanel @answer={{answer}} @solution={{solution}} /></template>);
 
       // then
-      assert.strictEqual(
-        find('.correction-qroc-box-answer--paragraph').getAttribute('aria-label'),
-        t('pages.comparison-window.results.a11y.wrong-answer'),
-      );
+      assert
+        .dom('.correction-qroc-box-answer--paragraph')
+        .hasAttribute('aria-label', t('pages.comparison-window.results.a11y.wrong-answer'));
     });
 
     test('should display a timedout aria label when the answer timed out', async function (assert) {
@@ -325,10 +303,9 @@ module('Integration | Component | QROC solution panel', function (hooks) {
       await render(<template><QrocSolutionPanel @answer={{answer}} @solution={{solution}} /></template>);
 
       // then
-      assert.strictEqual(
-        find('.correction-qroc-box-answer--paragraph').getAttribute('aria-label'),
-        t('pages.comparison-window.results.a11y.timedout'),
-      );
+      assert
+        .dom('.correction-qroc-box-answer--paragraph')
+        .hasAttribute('aria-label', t('pages.comparison-window.results.a11y.timedout'));
     });
   });
 
@@ -342,9 +319,8 @@ module('Integration | Component | QROC solution panel', function (hooks) {
       await render(<template><QrocSolutionPanel @answer={{answer}} @solution={{solution}} /></template>);
 
       // then
-      const solutionText = find('.comparison-window-solution__text').textContent;
-      assert.ok(solutionText.includes('Reponse'));
-      assert.notOk(solutionText.includes('réponse'));
+      assert.dom('.comparison-window-solution__text').includesText('Reponse');
+      assert.dom('.comparison-window-solution__text').doesNotIncludeText('réponse');
     });
   });
 
@@ -400,7 +376,7 @@ module('Integration | Component | QROC solution panel', function (hooks) {
       // Then
       assert.dom('.correction-qroc-box').exists();
       assert.dom('.comparison-window-solution').exists();
-      assert.ok(find('.comparison-window-solution__text').textContent.includes(solutionToDisplay));
+      assert.dom('.comparison-window-solution__text').includesText(solutionToDisplay);
     });
   });
 });

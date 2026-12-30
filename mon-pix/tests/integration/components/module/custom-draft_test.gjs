@@ -1,6 +1,5 @@
 import { clickByName, render, within } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { click, find } from '@ember/test-helpers';
+import { click } from '@ember/test-helpers';
 import ModulixCustomDraft from 'mon-pix/components/module/element/custom-draft';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
@@ -50,7 +49,7 @@ module('Integration | Component | Module | CustomDraft', function (hooks) {
     await render(<template><ModulixCustomDraft @customDraft={{customDraft}} /></template>);
 
     // then
-    assert.dom(find('.element-customDraft__instruction')).doesNotExist();
+    assert.dom('.element-customDraft__instruction').doesNotExist();
   });
 
   module('when user clicks on reset button', function () {

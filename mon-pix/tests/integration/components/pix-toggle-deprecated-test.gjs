@@ -1,6 +1,5 @@
 import { render } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { click, find } from '@ember/test-helpers';
+import { click } from '@ember/test-helpers';
 import PixToggleDeprecated from 'mon-pix/components/pix-toggle-deprecated';
 import { module, test } from 'qunit';
 
@@ -35,21 +34,21 @@ module('Integration | Component | pix-toggle-deprecated', function (hooks) {
   });
 
   test('should display the toggle with on/off span with the correct values', function (assert) {
-    assert.strictEqual(find('.pix-toggle-deprecated__on').nodeName, 'SPAN');
-    assert.strictEqual(find('.pix-toggle-deprecated__off').nodeName, 'SPAN');
-    assert.strictEqual(find('.pix-toggle-deprecated__on').textContent, 'valueFirstLabel');
-    assert.strictEqual(find('.pix-toggle-deprecated__off').textContent, 'valueSecondLabel');
+    assert.dom('.pix-toggle-deprecated__on').hasTagName('span');
+    assert.dom('.pix-toggle-deprecated__off').hasTagName('span');
+    assert.dom('.pix-toggle-deprecated__on').hasText('valueFirstLabel');
+    assert.dom('.pix-toggle-deprecated__off').hasText('valueSecondLabel');
   });
 
   test('should change the value of toggleOn when toggle off', async function (assert) {
     await click('.pix-toggle-deprecated__off');
 
-    assert.strictEqual(find('.pix-toggle-deprecated__on').textContent, 'valueSecondLabel');
-    assert.strictEqual(find('.pix-toggle-deprecated__off').textContent, 'valueFirstLabel');
+    assert.dom('.pix-toggle-deprecated__on').hasText('valueSecondLabel');
+    assert.dom('.pix-toggle-deprecated__off').hasText('valueFirstLabel');
 
     await click('.pix-toggle-deprecated__off');
 
-    assert.strictEqual(find('.pix-toggle-deprecated__on').textContent, 'valueFirstLabel');
-    assert.strictEqual(find('.pix-toggle-deprecated__off').textContent, 'valueSecondLabel');
+    assert.dom('.pix-toggle-deprecated__on').hasText('valueFirstLabel');
+    assert.dom('.pix-toggle-deprecated__off').hasText('valueSecondLabel');
   });
 });

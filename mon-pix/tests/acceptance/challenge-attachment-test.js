@@ -1,6 +1,5 @@
 import { visit } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { click, find } from '@ember/test-helpers';
+import { click } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 import { setupMirage } from 'mon-pix/tests/test-support/setup-mirage';
 import { module, test } from 'qunit';
@@ -27,12 +26,9 @@ module('Acceptance | Download an attachment from a challenge', function (hooks) 
     });
 
     test('should expose the correct attachment link', function (assert) {
-      assert.ok(find('.challenge-statement__action-link').textContent.includes('Télécharger'));
+      assert.dom('.challenge-statement__action-link').includesText('Télécharger');
       assert.strictEqual(challengeWithAttachment.attachments.length, 1);
-      assert.strictEqual(
-        find('.challenge-statement__action-link').getAttribute('href'),
-        challengeWithAttachment.attachments[0],
-      );
+      assert.dom('.challenge-statement__action-link').hasAttribute('href', challengeWithAttachment.attachments[0]);
     });
 
     test('should only have one file downloadable', function (assert) {

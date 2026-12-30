@@ -1,5 +1,4 @@
-// eslint-disable-next-line no-restricted-imports
-import { fillIn, find, findAll } from '@ember/test-helpers';
+import { fillIn, findAll } from '@ember/test-helpers';
 
 export function fillInByLabel(labelText, value) {
   const control = _findControlForLabel(labelText);
@@ -33,5 +32,5 @@ function _findControl(labelText) {
     }
   }
 
-  return find(selectors.join(','));
+  return findAll(selectors.join(','))[0];
 }

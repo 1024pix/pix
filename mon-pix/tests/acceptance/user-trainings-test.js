@@ -1,6 +1,5 @@
 import { visit, within } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { currentURL, find } from '@ember/test-helpers';
+import { currentURL } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 import { setupMirage } from 'mon-pix/tests/test-support/setup-mirage';
 import { module, test } from 'qunit';
@@ -19,11 +18,10 @@ module('Acceptance | mes-formations', function (hooks) {
 
       // when
       await authenticate(user);
-      await visit('/');
+      const screen = await visit('/');
 
       // then
-      const menuItem = find('[href="/mes-formations"]');
-      assert.ok(menuItem.textContent.includes('Mes formations'));
+      assert.dom(screen.getByRole('link', { name: 'Mes formations' })).hasAttribute('href', '/mes-formations');
     });
   });
 
@@ -47,7 +45,7 @@ module('Acceptance | mes-formations', function (hooks) {
         )
         .exists();
 
-      const mainContent = find('main');
+      const mainContent = screen.getByRole('main');
       const trainings = within(mainContent).getAllByRole('listitem');
       assert.ok(trainings.length, 2);
       assert.dom(screen.getByText('Devenir tailleur de citrouille')).exists();

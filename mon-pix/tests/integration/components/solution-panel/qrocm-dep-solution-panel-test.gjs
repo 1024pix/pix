@@ -1,7 +1,6 @@
 import { render } from '@1024pix/ember-testing-library';
 import EmberObject from '@ember/object';
-// eslint-disable-next-line no-restricted-imports
-import { find, findAll } from '@ember/test-helpers';
+import { findAll } from '@ember/test-helpers';
 import QrocmDepSolutionPanel from 'mon-pix/components/solution-panel/qrocm-dep-solution-panel';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
@@ -108,7 +107,7 @@ module('Integration | Component | QROCm dep solution panel', function (hooks) {
           await renderComponent();
           // Then
           assert.dom(SOLUTION_BLOCK).exists();
-          assert.ok(find(SOLUTION_TEXT).textContent.includes(SOLUTION_TO_DISPLAY));
+          assert.dom(SOLUTION_TEXT).includesText(SOLUTION_TO_DISPLAY);
         });
         module('When there are more solution than proposals', function (hooks) {
           hooks.beforeEach(async function () {
@@ -124,7 +123,7 @@ module('Integration | Component | QROCm dep solution panel', function (hooks) {
           });
           test('should display the formatted examples of good answers at the bottom', async function (assert) {
             // Then
-            assert.ok(find(SOLUTION_TEXT).textContent.includes('solution1 ou solution2 ou...'));
+            assert.dom(SOLUTION_TEXT).includesText('solution1 ou solution2 ou...');
           });
           test('should display the empty answer with the default message "Pas de réponse" in italic', async function (assert) {
             // Then
@@ -170,7 +169,7 @@ module('Integration | Component | QROCm dep solution panel', function (hooks) {
           await renderComponent();
           // Then
           assert.dom(SOLUTION_BLOCK).exists();
-          assert.ok(find(SOLUTION_TEXT).textContent.includes(SOLUTION_TO_DISPLAY));
+          assert.dom(SOLUTION_TEXT).includesText(SOLUTION_TO_DISPLAY);
         });
         module('When there are more solution than proposals', function (hooks) {
           hooks.beforeEach(async function () {
@@ -240,9 +239,9 @@ module('Integration | Component | QROCm dep solution panel', function (hooks) {
       // Then
       assert.dom(INPUT).doesNotExist();
       assert.dom(SENTENCE).doesNotExist();
-      assert.strictEqual(find(PARAGRAPH).tagName, 'TEXTAREA');
-      assert.strictEqual(find(PARAGRAPH).getAttribute('aria-label'), 'La réponse donnée est valide');
-      assert.true(find(PARAGRAPH).hasAttribute('disabled'));
+      assert.dom(PARAGRAPH).hasTagName('textarea');
+      assert.dom(PARAGRAPH).hasAttribute('aria-label', 'La réponse donnée est valide');
+      assert.dom(PARAGRAPH).isDisabled();
     });
   });
 
@@ -255,9 +254,9 @@ module('Integration | Component | QROCm dep solution panel', function (hooks) {
       // Then
       assert.dom(INPUT).doesNotExist();
       assert.dom(PARAGRAPH).doesNotExist();
-      assert.strictEqual(find(SENTENCE).tagName, 'INPUT');
-      assert.strictEqual(find(SENTENCE).getAttribute('aria-label'), 'La réponse donnée est valide');
-      assert.true(find(SENTENCE).hasAttribute('disabled'));
+      assert.dom(SENTENCE).hasTagName('input');
+      assert.dom(SENTENCE).hasAttribute('aria-label', 'La réponse donnée est valide');
+      assert.dom(SENTENCE).isDisabled();
     });
   });
 
@@ -270,10 +269,10 @@ module('Integration | Component | QROCm dep solution panel', function (hooks) {
       // Then
       assert.dom(PARAGRAPH).doesNotExist();
       assert.dom(SENTENCE).doesNotExist();
-      assert.strictEqual(find(INPUT).tagName, 'INPUT');
-      assert.strictEqual(find(INPUT).getAttribute('size'), '13');
-      assert.strictEqual(find(INPUT).getAttribute('aria-label'), 'La réponse donnée est valide');
-      assert.true(find(INPUT).hasAttribute('disabled'));
+      assert.dom(INPUT).hasTagName('input');
+      assert.dom(INPUT).hasAttribute('size', '13');
+      assert.dom(INPUT).hasAttribute('aria-label', 'La réponse donnée est valide');
+      assert.dom(INPUT).isDisabled();
     });
   });
 

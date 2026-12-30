@@ -1,6 +1,5 @@
 import { render } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { click, find } from '@ember/test-helpers';
+import { click } from '@ember/test-helpers';
 import ModulixStep from 'mon-pix/components/module/component/step';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
@@ -81,7 +80,7 @@ module('Integration | Component | Module | Step', function (hooks) {
         await render(<template><ModulixStep @isHidden={{true}} @step={{step}} /></template>);
 
         // then
-        assert.dom(find('.stepper__step[inert]')).exists();
+        assert.dom('.stepper__step[inert]').exists();
       });
 
       test('should set aria-hidden="true" in the step', async function (assert) {
@@ -100,9 +99,7 @@ module('Integration | Component | Module | Step', function (hooks) {
         await render(<template><ModulixStep @isHidden={{true}} @step={{step}} /></template>);
 
         // then
-        const stepElement = find('.stepper__step');
-        assert.dom(stepElement).exists();
-        assert.dom(stepElement).hasAttribute('aria-hidden', 'true');
+        assert.dom('.stepper__step').hasAttribute('aria-hidden', 'true');
       });
     });
 

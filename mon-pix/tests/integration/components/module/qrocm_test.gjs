@@ -1,7 +1,6 @@
 import { clickByName, render } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
-// eslint-disable-next-line no-restricted-imports
-import { click, fillIn, find } from '@ember/test-helpers';
+import { click, fillIn } from '@ember/test-helpers';
 import ModuleQrocm from 'mon-pix/components/module/element/qrocm';
 import ENV from 'mon-pix/config/environment';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
@@ -71,10 +70,8 @@ module('Integration | Component | Module | QROCM', function (hooks) {
     assert.ok(screen);
     assert.ok(screen.getByRole('group', { legend: direction }));
 
-    const form = find('form');
-    assert.dom(form).exists();
-    const formDescription = find(`#${form.getAttribute('aria-describedby')}`);
-    assert.dom(formDescription).hasText('Mon instruction');
+    assert.dom('form').hasAria('describedby', `instruction-${qrocm.id}`);
+    assert.dom(`#instruction-${qrocm.id}`).hasText('Mon instruction');
 
     assert.dom(screen.getByText('Ma première proposition')).exists({ count: 1 });
     assert.ok(screen.getByRole('textbox', { name: 'input-aria' }));

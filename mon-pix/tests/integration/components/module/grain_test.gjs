@@ -1,6 +1,5 @@
 import { clickByName, render } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { click, find, findAll } from '@ember/test-helpers';
+import { click, findAll } from '@ember/test-helpers';
 import { VERIFY_RESPONSE_DELAY } from 'mon-pix/components/module/component/element';
 import { NEXT_STEP_BUTTON_DELAY } from 'mon-pix/components/module/component/stepper';
 import ModuleGrain from 'mon-pix/components/module/grain/grain';
@@ -671,7 +670,7 @@ module('Integration | Component | Module | Grain', function (hooks) {
         await render(<template><ModuleGrain @grain={{grain}} /></template>);
 
         // then
-        assert.dom(find('.grain-card-content__element')).doesNotExist();
+        assert.dom('.grain-card-content__element').doesNotExist();
       });
     });
   });
@@ -819,7 +818,7 @@ module('Integration | Component | Module | Grain', function (hooks) {
         await render(<template><ModuleGrain @grain={{grain}} /></template>);
 
         // then
-        assert.dom(find('.stepper--horizontal')).exists();
+        assert.dom('.stepper--horizontal').exists();
       });
     });
 
@@ -841,7 +840,7 @@ module('Integration | Component | Module | Grain', function (hooks) {
         await render(<template><ModuleGrain @grain={{grain}} /></template>);
 
         // then
-        assert.dom(find('.stepper--horizontal')).exists();
+        assert.dom('.stepper--horizontal').exists();
       });
     });
 
@@ -863,7 +862,7 @@ module('Integration | Component | Module | Grain', function (hooks) {
         await render(<template><ModuleGrain @grain={{grain}} /></template>);
 
         // then
-        assert.dom(find('.stepper--horizontal')).exists();
+        assert.dom('.stepper--horizontal').exists();
       });
     });
 
@@ -885,7 +884,7 @@ module('Integration | Component | Module | Grain', function (hooks) {
         await render(<template><ModuleGrain @grain={{grain}} /></template>);
 
         // then
-        assert.dom(find('.stepper--vertical')).exists();
+        assert.dom('.stepper--vertical').exists();
       });
     });
 
@@ -907,7 +906,7 @@ module('Integration | Component | Module | Grain', function (hooks) {
         await render(<template><ModuleGrain @grain={{grain}} /></template>);
 
         // then
-        assert.dom(find('.stepper--vertical')).exists();
+        assert.dom('.stepper--vertical').exists();
       });
     });
 
@@ -929,7 +928,7 @@ module('Integration | Component | Module | Grain', function (hooks) {
         await render(<template><ModuleGrain @grain={{grain}} /></template>);
 
         // then
-        assert.dom(find('.stepper--vertical')).exists();
+        assert.dom('.stepper--vertical').exists();
       });
     });
 

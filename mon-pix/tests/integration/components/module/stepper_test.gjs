@@ -1,7 +1,6 @@
 import { clickByName, render } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
-// eslint-disable-next-line no-restricted-imports
-import { click, find } from '@ember/test-helpers';
+import { click } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import { VERIFY_RESPONSE_DELAY } from 'mon-pix/components/module/component/element';
 import ModulixStepper, { NEXT_STEP_BUTTON_DELAY } from 'mon-pix/components/module/component/stepper';
@@ -54,7 +53,7 @@ module('Integration | Component | Module | Stepper', function (hooks) {
         await render(<template><ModulixStepper @steps={{steps}} @direction="vertical" /></template>);
 
         // then
-        assert.dom(find('.stepper--vertical')).exists();
+        assert.dom('.stepper--vertical').exists();
       });
 
       test('should display the first step with the button Next', async function (assert) {
@@ -957,16 +956,14 @@ module('Integration | Component | Module | Stepper', function (hooks) {
         );
 
         // then
-        assert.dom(find('#stepper-container-id-1')).exists();
+        assert.dom('#stepper-container-id-1').exists();
         assert
           .dom(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.controls.previous.ariaLabel') }))
           .hasAria('controls', 'stepper-container-id-1');
         assert
           .dom(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.controls.next.ariaLabel') }))
           .hasAria('controls', 'stepper-container-id-1');
-        assert
-          .dom(find('.stepper--horizontal'))
-          .hasAria('roleDescription', t('pages.modulix.stepper.aria-role-description'));
+        assert.dom('.stepper--horizontal').hasAria('roleDescription', t('pages.modulix.stepper.aria-role-description'));
         assert
           .dom(screen.getByRole('group'))
           .hasAria('roleDescription', t('pages.modulix.stepper.step.aria-role-description'));
@@ -2511,7 +2508,7 @@ module('Integration | Component | Module | Stepper', function (hooks) {
         assert.dom(screen.getByText("Voici l'instruction de mon stepper horizontal")).exists();
         assert.dom(screen.getByText('Text 1')).exists();
         assert.dom(screen.getByText('Text 2')).exists();
-        assert.dom(find('.stepper--vertical')).exists();
+        assert.dom('.stepper--vertical').exists();
       });
 
       test('should not display controls buttons', async function (assert) {

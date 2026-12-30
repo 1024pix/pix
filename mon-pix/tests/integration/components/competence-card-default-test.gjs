@@ -1,8 +1,7 @@
 import { render } from '@1024pix/ember-testing-library';
 import EmberObject from '@ember/object';
 import Service from '@ember/service';
-// eslint-disable-next-line no-restricted-imports
-import { click, find } from '@ember/test-helpers';
+import { click } from '@ember/test-helpers';
 import CompetenceCardDefault from 'mon-pix/components/competence-card-default';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
@@ -41,7 +40,7 @@ module('Integration | Component | competence-card-default', function (hooks) {
       await render(<template><CompetenceCardDefault @scorecard={{scorecard}} /></template>);
 
       // then
-      assert.ok(find('.competence-card__wrapper').getAttribute('class').includes('competence-card__wrapper--jaffa'));
+      assert.dom('.competence-card__wrapper').hasClass('competence-card__wrapper--jaffa');
     });
 
     test('should display the area name', async function (assert) {
@@ -52,7 +51,7 @@ module('Integration | Component | competence-card-default', function (hooks) {
       await render(<template><CompetenceCardDefault @scorecard={{scorecard}} /></template>);
 
       // then
-      assert.strictEqual(find('.competence-card__area-name').textContent, scorecard.area.title);
+      assert.dom('.competence-card__area-name').hasText(scorecard.area.title);
     });
 
     test('should display the competence name', async function (assert) {
@@ -63,7 +62,7 @@ module('Integration | Component | competence-card-default', function (hooks) {
       await render(<template><CompetenceCardDefault @scorecard={{scorecard}} /></template>);
 
       // then
-      assert.strictEqual(find('.competence-card__competence-name').textContent, scorecard.name);
+      assert.dom('.competence-card__competence-name').hasText(scorecard.name);
     });
 
     test('should display the level', async function (assert) {
@@ -74,8 +73,8 @@ module('Integration | Component | competence-card-default', function (hooks) {
       await render(<template><CompetenceCardDefault @scorecard={{scorecard}} /></template>);
 
       // then
-      assert.strictEqual(find('.score-label').textContent, 'niveau');
-      assert.strictEqual(find('.score-value').textContent, scorecard.level.toString());
+      assert.dom('.score-label').hasText('niveau');
+      assert.dom('.score-value').hasText(scorecard.level.toString());
     });
 
     test('should display a dash for the level when it is zero', async function (assert) {
@@ -86,7 +85,7 @@ module('Integration | Component | competence-card-default', function (hooks) {
       await render(<template><CompetenceCardDefault @scorecard={{scorecard}} /></template>);
 
       // then
-      assert.strictEqual(find('.score-value').textContent, '-');
+      assert.dom('.score-value').hasText('-');
     });
 
     test('should display a dash for the level when the competence is not started', async function (assert) {
@@ -97,7 +96,7 @@ module('Integration | Component | competence-card-default', function (hooks) {
       await render(<template><CompetenceCardDefault @scorecard={{scorecard}} /></template>);
 
       // then
-      assert.strictEqual(find('.score-value').textContent, '-');
+      assert.dom('.score-value').hasText('-');
     });
 
     module('when user can start the competence', function () {
@@ -109,7 +108,7 @@ module('Integration | Component | competence-card-default', function (hooks) {
         await render(<template><CompetenceCardDefault @scorecard={{scorecard}} /></template>);
 
         // then
-        assert.ok(find('.competence-card__button').textContent.includes('Commencer'));
+        assert.dom('.competence-card__button').includesText('Commencer');
       });
     });
 
@@ -122,7 +121,7 @@ module('Integration | Component | competence-card-default', function (hooks) {
         await render(<template><CompetenceCardDefault @scorecard={{scorecard}} /></template>);
 
         // then
-        assert.ok(find('.competence-card__button').textContent.includes('Reprendre'));
+        assert.dom('.competence-card__button').includesText('Reprendre');
       });
 
       module('and the user has reached the maximum level', function (hooks) {
@@ -156,7 +155,7 @@ module('Integration | Component | competence-card-default', function (hooks) {
 
         // then
         assert.dom('.competence-card__button').exists();
-        assert.ok(find('.competence-card__button').textContent.includes('Retenter'));
+        assert.dom('.competence-card__button').includesText('Retenter');
       });
 
       test('should call competenceEvaluation service for improving when clicking the improving button', async function (assert) {
@@ -203,7 +202,7 @@ module('Integration | Component | competence-card-default', function (hooks) {
 
         // then
         assert.dom('.competence-card-interactions__improvement-countdown').exists();
-        assert.ok(find('.competence-card-interactions__improvement-countdown').textContent.includes('3 jours'));
+        assert.dom('.competence-card-interactions__improvement-countdown').includesText('3 jours');
       });
 
       module('and the user has reached the maximum level', function (hooks) {

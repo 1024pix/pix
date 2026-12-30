@@ -1,6 +1,5 @@
 import { visit } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { click, find, triggerEvent } from '@ember/test-helpers';
+import { click, triggerEvent } from '@ember/test-helpers';
 import { getPageTitle } from 'ember-page-title/test-support';
 import { setupApplicationTest } from 'ember-qunit';
 import { setupMirage } from 'mon-pix/tests/test-support/setup-mirage';
@@ -69,7 +68,7 @@ module('Acceptance | Displaying a challenge of any type', function (hooks) {
             assert
               .dom(screen.getByLabelText('Je valide et je vais à la prochaine question'))
               .doesNotHaveAttribute('aria-disabled');
-            assert.dom(find('[data-test="challenge-response-proposal-selector"]')).doesNotHaveAttribute('disabled');
+            assert.dom('[data-test="challenge-response-proposal-selector"]').doesNotHaveAttribute('disabled');
           });
 
           test('should display a warning alert', async function (assert) {
@@ -88,9 +87,8 @@ module('Acceptance | Displaying a challenge of any type', function (hooks) {
 
           test('should display an info alert when user leaves the focus zone', async function (assert) {
             // when
-            const focusZone = find('[data-test="focus-zone"]');
             const quitButton = screen.getByRole('button', { name: 'Quitter' });
-            await triggerEvent(focusZone, 'mouseleave', { relatedTarget: quitButton });
+            await triggerEvent('[data-test="focus-zone"]', 'mouseleave', { relatedTarget: quitButton });
 
             // then
             assert.dom(screen.getByText(FOCUS_INFO_ALERT)).exists();
@@ -98,9 +96,8 @@ module('Acceptance | Displaying a challenge of any type', function (hooks) {
 
           test('should hide the info alert when the warning alert is triggered', async function (assert) {
             // given
-            const focusZone = find('[data-test="focus-zone"]');
             const quitButton = screen.getByRole('button', { name: 'Quitter' });
-            await triggerEvent(focusZone, 'mouseleave', { relatedTarget: quitButton });
+            await triggerEvent('[data-test="focus-zone"]', 'mouseleave', { relatedTarget: quitButton });
 
             assert.dom(screen.getByText(FOCUS_INFO_ALERT)).exists();
 
@@ -132,8 +129,7 @@ module('Acceptance | Displaying a challenge of any type', function (hooks) {
 
             // when
             screen = await visit(`/assessments/${assessment.id}/challenges/0`);
-            const challengeItem = find('.challenge-item');
-            await triggerEvent(challengeItem, 'mouseleave');
+            await triggerEvent('.challenge-item', 'mouseleave');
 
             // then
             assert.dom(screen.queryByText(FOCUS_INFO_ALERT)).doesNotExist();
@@ -265,7 +261,7 @@ module('Acceptance | Displaying a challenge of any type', function (hooks) {
             assert
               .dom(screen.getByLabelText('Je valide et je vais à la prochaine question'))
               .doesNotHaveAttribute('aria-disabled');
-            assert.notOk(find('[data-test="challenge-response-proposal-selector"]').getAttribute('disabled'));
+            assert.dom('[data-test="challenge-response-proposal-selector"]').doesNotHaveAttribute('disabled');
           });
 
           test('should display the warning alert to say it has been focusedouted', async function (assert) {
@@ -398,7 +394,7 @@ module('Acceptance | Displaying a challenge of any type', function (hooks) {
               .dom(screen.getByLabelText('Je valide et je vais à la prochaine question'))
               .doesNotHaveAttribute('aria-disabled');
 
-            assert.notOk(find('[data-test="challenge-response-proposal-selector"]').getAttribute('disabled'));
+            assert.dom('[data-test="challenge-response-proposal-selector"]').doesNotHaveAttribute('disabled');
           });
         });
 
@@ -416,8 +412,7 @@ module('Acceptance | Displaying a challenge of any type', function (hooks) {
 
             // when
             const screen = await visit(`/assessments/${assessment.id}/challenges/0`);
-            const challengeItem = find('.challenge-item');
-            await triggerEvent(challengeItem, 'mouseleave');
+            await triggerEvent('.challenge-item', 'mouseleave');
 
             // then
             assert.dom(screen.queryByText(FOCUS_INFO_ALERT)).doesNotExist();
@@ -652,7 +647,7 @@ module('Acceptance | Displaying a challenge of any type', function (hooks) {
                 .dom(screen.getByLabelText('Je valide et je vais à la prochaine question'))
                 .doesNotHaveAttribute('aria-disabled');
 
-              assert.notOk(find('[data-test="challenge-response-proposal-selector"]').getAttribute('disabled'));
+              assert.dom('[data-test="challenge-response-proposal-selector"]').doesNotHaveAttribute('disabled');
             });
 
             test('should display a warning alert', async function (assert) {
@@ -671,8 +666,7 @@ module('Acceptance | Displaying a challenge of any type', function (hooks) {
 
             test('should display an info alert when user leaves the focus zone', async function (assert) {
               // when
-              const focusZone = find('[data-test="focus-zone"]');
-              await triggerEvent(focusZone, 'mouseleave', { relatedTarget: document.body });
+              await triggerEvent('[data-test="focus-zone"]', 'mouseleave', { relatedTarget: document.body });
 
               // then
               assert.dom(screen.getByText(FOCUS_INFO_ALERT)).exists();
@@ -680,8 +674,7 @@ module('Acceptance | Displaying a challenge of any type', function (hooks) {
 
             test('should hide the info alert when the warning alert is triggered', async function (assert) {
               // given
-              const focusZone = find('[data-test="focus-zone"]');
-              await triggerEvent(focusZone, 'mouseleave', { relatedTarget: document.body });
+              await triggerEvent('[data-test="focus-zone"]', 'mouseleave', { relatedTarget: document.body });
 
               assert.dom(screen.getByText(FOCUS_INFO_ALERT)).exists();
 
@@ -792,8 +785,7 @@ module('Acceptance | Displaying a challenge of any type', function (hooks) {
 
             test('should display an info alert when user leaves the focus zone', async function (assert) {
               // when
-              const focusZone = find('[data-test="focus-zone"]');
-              await triggerEvent(focusZone, 'mouseleave', { relatedTarget: document.body });
+              await triggerEvent('[data-test="focus-zone"]', 'mouseleave', { relatedTarget: document.body });
 
               // then
               assert.dom(screen.getByText(FOCUS_INFO_ALERT)).exists();
@@ -801,8 +793,7 @@ module('Acceptance | Displaying a challenge of any type', function (hooks) {
 
             test('should hide the info alert when the warning alert is triggered', async function (assert) {
               // given
-              const focusZone = find('[data-test="focus-zone"]');
-              await triggerEvent(focusZone, 'mouseleave', { relatedTarget: document.body });
+              await triggerEvent('[data-test="focus-zone"]', 'mouseleave', { relatedTarget: document.body });
 
               // when
               await triggerEvent(document, 'focusedout');
@@ -882,8 +873,7 @@ module('Acceptance | Displaying a challenge of any type', function (hooks) {
 
             test('should display an info alert when user leaves the focus zone', async function (assert) {
               // when
-              const focusZone = find('[data-test="focus-zone"]');
-              await triggerEvent(focusZone, 'mouseleave', { relatedTarget: document.body });
+              await triggerEvent('[data-test="focus-zone"]', 'mouseleave', { relatedTarget: document.body });
 
               // then
               assert.dom(screen.getByText(FOCUS_INFO_ALERT)).exists();
@@ -891,8 +881,7 @@ module('Acceptance | Displaying a challenge of any type', function (hooks) {
 
             test('should hide the info alert when the warning alert is triggered', async function (assert) {
               // given
-              const focusZone = find('[data-test="focus-zone"]');
-              await triggerEvent(focusZone, 'mouseleave', { relatedTarget: document.body });
+              await triggerEvent('[data-test="focus-zone"]', 'mouseleave', { relatedTarget: document.body });
 
               // when
               await triggerEvent(document, 'focusedout');

@@ -1,6 +1,4 @@
 import { visit } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { find } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 import { setupMirage } from 'mon-pix/tests/test-support/setup-mirage';
 import { module, test } from 'qunit';
@@ -116,7 +114,7 @@ module('Acceptance | competences results', function (hooks) {
 
         // then
         assert.dom('.competence-results-panel-header__banner--not-bad').exists();
-        assert.strictEqual(find('.competence-results-banner-text-results__value').innerText, '5 Pix');
+        assert.dom('.competence-results-banner-text-results__value').hasText('5 pix');
       });
     });
 
@@ -142,16 +140,12 @@ module('Acceptance | competences results', function (hooks) {
 
         // then
         assert.dom('.competence-results-panel-header__banner--congrats').exists();
-        assert.strictEqual(
-          find('.competence-results-banner-text__results:first-child .competence-results-banner-text-results__value')
-            .innerText,
-          'Niveau 2',
-        );
-        assert.strictEqual(
-          find('.competence-results-banner-text__results:last-child .competence-results-banner-text-results__value')
-            .innerText,
-          '17 Pix',
-        );
+        assert
+          .dom('.competence-results-banner-text__results:first-child .competence-results-banner-text-results__value')
+          .hasText('niveau 2');
+        assert
+          .dom('.competence-results-banner-text__results:last-child .competence-results-banner-text-results__value')
+          .hasText('17 pix');
       });
     });
   });

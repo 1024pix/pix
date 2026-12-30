@@ -1,7 +1,6 @@
 import { render } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
-// eslint-disable-next-line no-restricted-imports
-import { click, find } from '@ember/test-helpers';
+import { click } from '@ember/test-helpers';
 import { VERIFY_RESPONSE_DELAY } from 'mon-pix/components/module/component/element';
 import ModulixQcm from 'mon-pix/components/module/element/qcm';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
@@ -31,6 +30,7 @@ module('Integration | Component | Module | QCM', function (hooks) {
   test('should display a QCM', async function (assert) {
     // given
     const qcmElement = {
+      id: 'qcm-id',
       instruction: 'Instruction',
       proposals: [
         { id: '1', content: 'checkbox1' },
@@ -46,10 +46,8 @@ module('Integration | Component | Module | QCM', function (hooks) {
     assert.ok(screen.getByRole('group', { legend: t('pages.modulix.qcm.direction') }));
 
     // Pas possible de faire un `getByRole('form')`. Voir https://github.com/1024pix/pix/pull/8835#discussion_r1596407648
-    const form = find('form');
-    assert.dom(form).exists();
-    const formDescription = find(`#${form.getAttribute('aria-describedby')}`);
-    assert.dom(formDescription).hasText('Instruction');
+    assert.dom('form').hasAria('describedby', `instruction-${qcmElement.id}`);
+    assert.dom(`#instruction-${qcmElement.id}`).hasText('Instruction');
 
     assert.strictEqual(screen.getAllByRole('checkbox').length, qcmElement.proposals.length);
     assert.ok(screen.getByLabelText('checkbox1'));

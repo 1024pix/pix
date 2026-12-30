@@ -1,6 +1,4 @@
 import { render } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { find } from '@ember/test-helpers';
 import RecoveryErrors from 'mon-pix/components/account-recovery/recovery-errors';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
@@ -52,6 +50,6 @@ module('Integration | Component | recovery-errors', function (hooks) {
     await render(<template><RecoveryErrors /></template>);
 
     // then
-    assert.ok(find('a').href.includes(t('pages.account-recovery.support.url')));
+    assert.dom('a').hasAttribute('href', t('pages.account-recovery.support.url'));
   });
 });
