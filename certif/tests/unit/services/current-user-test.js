@@ -11,7 +11,7 @@ module('Unit | Service | current-user', function (hooks) {
       // given
       const store = this.owner.lookup('service:store');
       const allowedCertificationCenterAccesseA = store.createRecord('allowed-certification-center-access', {
-        id: 789,
+        id: '789',
       });
 
       const allowedCertificationCenterAccesseB = store.createRecord('allowed-certification-center-access', {

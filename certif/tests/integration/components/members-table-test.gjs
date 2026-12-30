@@ -20,13 +20,13 @@ module('Integration | Component | Members Table', function (hooks) {
   test('it displays members firstName, lastName and role', async function (assert) {
     // given
     const memberWithMemberRole = store.createRecord('member', {
-      id: 111,
+      id: '111',
       firstName: 'John',
       lastName: 'Williams',
       role: 'MEMBER',
     });
     const memberWithAdminRole = store.createRecord('member', {
-      id: 222,
+      id: '222',
       firstName: 'Maria',
       lastName: 'Carré',
       role: 'ADMIN',
@@ -52,13 +52,13 @@ module('Integration | Component | Members Table', function (hooks) {
         // given
         sinon.stub(currentUser, 'isAdminOfCurrentCertificationCenter').value(false);
         const memberWithMemberRole = store.createRecord('member', {
-          id: 111,
+          id: '111',
           firstName: 'John',
           lastName: 'Williams',
           role: 'MEMBER',
         });
         const memberWithAdminRole = store.createRecord('member', {
-          id: 222,
+          id: '222',
           firstName: 'Maria',
           lastName: 'Carré',
           role: 'ADMIN',
@@ -96,7 +96,7 @@ module('Integration | Component | Members Table', function (hooks) {
         test('it not display manage buttons', async function (assert) {
           // given
           const memberWithAdminRole = store.createRecord('member', {
-            id: 222,
+            id: '222',
             firstName: 'Maria',
             lastName: 'Carré',
             role: 'ADMIN',
@@ -132,13 +132,13 @@ module('Integration | Component | Members Table', function (hooks) {
             test('it displays buttons for all except current user', async function (assert) {
               // given
               const memberWithAdminRole = store.createRecord('member', {
-                id: 222,
+                id: '222',
                 firstName: 'Maria',
                 lastName: 'Carré',
                 role: 'ADMIN',
               });
               const otherMemberWithAdminRole = store.createRecord('member', {
-                id: 111,
+                id: '111',
                 firstName: 'John',
                 lastName: 'Williams',
                 role: 'ADMIN',
@@ -173,13 +173,13 @@ module('Integration | Component | Members Table', function (hooks) {
             test('it displays buttons for all except current user', async function (assert) {
               // given
               const memberWithMemberRole = store.createRecord('member', {
-                id: 111,
+                id: '111',
                 firstName: 'John',
                 lastName: 'Williams',
                 role: 'MEMBER',
               });
               const memberWithAdminRole = store.createRecord('member', {
-                id: 222,
+                id: '222',
                 firstName: 'Maria',
                 lastName: 'Carré',
                 role: 'ADMIN',
@@ -213,13 +213,13 @@ module('Integration | Component | Members Table', function (hooks) {
           test('it displays buttons for all except current user', async function (assert) {
             // given
             const memberWithMemberRole = store.createRecord('member', {
-              id: 111,
+              id: '111',
               firstName: 'John',
               lastName: 'Williams',
               role: 'MEMBER',
             });
             const memberWithAdminRole = store.createRecord('member', {
-              id: 222,
+              id: '222',
               firstName: 'Maria',
               lastName: 'Carré',
               role: 'ADMIN',
@@ -250,19 +250,19 @@ module('Integration | Component | Members Table', function (hooks) {
             test('it displays buttons only for current user', async function (assert) {
               // given
               const memberWithMemberRole = store.createRecord('member', {
-                id: 111,
+                id: '111',
                 firstName: 'John',
                 lastName: 'Williams',
                 role: 'MEMBER',
               });
               const memberWithAdminRole = store.createRecord('member', {
-                id: 222,
+                id: '222',
                 firstName: 'Maria',
                 lastName: 'Carré',
                 role: 'ADMIN',
               });
               const otherMemberWithAdminRole = store.createRecord('member', {
-                id: 333,
+                id: '333',
                 firstName: 'Alain',
                 lastName: 'Verse',
                 role: 'ADMIN',
@@ -305,13 +305,13 @@ module('Integration | Component | Members Table', function (hooks) {
             test('it not displays button', async function (assert) {
               // given
               const memberWithMemberRole = store.createRecord('member', {
-                id: 111,
+                id: '111',
                 firstName: 'John',
                 lastName: 'Williams',
                 role: 'MEMBER',
               });
               const memberWithAdminRole = store.createRecord('member', {
-                id: 222,
+                id: '222',
                 firstName: 'Maria',
                 lastName: 'Carré',
                 role: 'ADMIN',
@@ -346,7 +346,7 @@ module('Integration | Component | Members Table', function (hooks) {
       test('it shows the referer column', async function (assert) {
         // given
         const memberWithAdminRole = store.createRecord('member', {
-          id: 222,
+          id: '222',
           firstName: 'Maria',
           lastName: 'Carré',
           role: 'ADMIN',
@@ -367,7 +367,7 @@ module('Integration | Component | Members Table', function (hooks) {
         test('it shows the referer tag', async function (assert) {
           // given
           const memberWithAdminRole = store.createRecord('member', {
-            id: 222,
+            id: '222',
             firstName: 'Maria',
             lastName: 'Carré',
             role: 'ADMIN',
@@ -390,7 +390,7 @@ module('Integration | Component | Members Table', function (hooks) {
         test('it does not show the referer tag', async function (assert) {
           // given
           const memberWithAdminRole = store.createRecord('member', {
-            id: 222,
+            id: '222',
             firstName: 'Maria',
             lastName: 'Carré',
             role: 'ADMIN',
@@ -414,7 +414,7 @@ module('Integration | Component | Members Table', function (hooks) {
       test('it not displays the referer column', async function (assert) {
         // given
         const memberWithAdminRole = store.createRecord('member', {
-          id: 222,
+          id: '222',
           firstName: 'Maria',
           lastName: 'Carré',
           role: 'ADMIN',
