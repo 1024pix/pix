@@ -9,7 +9,7 @@ module('Unit | Controller | authenticated/team/list/members', function (hooks) {
 
   hooks.beforeEach(function () {
     controller = this.owner.lookup('controller:authenticated/team/list/members');
-    controller.send = sinon.stub();
+    sinon.stub(controller.router, 'refresh');
     controller.currentUser = currentUser;
   });
 
@@ -55,7 +55,7 @@ module('Unit | Controller | authenticated/team/list/members', function (hooks) {
       await controller.removeMembership(membership);
 
       // then
-      sinon.assert.calledWith(controller.send, 'refreshModel');
+      sinon.assert.calledWith(controller.router.refresh, 'authenticated.team.list');
       assert.ok(true);
     });
   });

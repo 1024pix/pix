@@ -58,7 +58,7 @@ export default class ActivityController extends Controller {
           campaignParticipationId: campaignParticipantActivity.lastCampaignParticipationId,
         },
       });
-      this.send('refreshModel');
+      this.model.campaign.reload();
       this.notifications.sendSuccess(this.intl.t('pages.campaign-activity.delete-participation-modal.success'));
     } catch {
       this.notifications.sendError(this.intl.t('pages.campaign-activity.delete-participation-modal.error'));

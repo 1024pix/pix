@@ -65,9 +65,4 @@ export default class ActivityRoute extends Route {
       controller.resetFiltering();
     }
   }
-
-  @action
-  refreshModel() {
-    this.modelFor('authenticated.campaigns.campaign').reload();
-  }
 }

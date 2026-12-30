@@ -64,30 +64,4 @@ module('Unit | Route | authenticated/import-organization-participants', function
       assert.true(controller.set.calledWithExactly('warningBanner', null));
     });
   });
-  module('refreshDivisions', function () {
-    test('should reload division relation on organization', function (assert) {
-      const reloadDivisionStub = sinon.stub();
-      route.currentUser.organization = {
-        hasMany: sinon.stub(),
-      };
-
-      route.currentUser.organization.hasMany.withArgs('divisions').returns({ reload: reloadDivisionStub });
-
-      route.refreshDivisions();
-      assert.true(reloadDivisionStub.calledOnce);
-    });
-  });
-  module('refreshGroups', function () {
-    test('should reload group relation on organization', function (assert) {
-      const reloadGroupStub = sinon.stub();
-      route.currentUser.organization = {
-        hasMany: sinon.stub(),
-      };
-
-      route.currentUser.organization.hasMany.withArgs('groups').returns({ reload: reloadGroupStub });
-
-      route.refreshGroups();
-      assert.true(reloadGroupStub.calledOnce);
-    });
-  });
 });

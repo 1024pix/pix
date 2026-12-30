@@ -72,7 +72,7 @@ module('Unit | Controller | authenticated/sup-organization-participants/list', f
       const currentUser = this.owner.lookup('service:currentUser');
       const adapter = store.adapterFor('sup-organization-participant');
       sinon.stub(adapter, 'deleteParticipants');
-      controller.send = sinon.stub();
+      sinon.stub(controller.router, 'refresh');
       controller.notifications = { sendSuccess: sinon.stub(), sendError: sinon.stub() };
 
       const learner1 = { id: 1 };
@@ -88,7 +88,7 @@ module('Unit | Controller | authenticated/sup-organization-participants/list', f
 
       // then
       assert.ok(adapter.deleteParticipants.calledWith(organizationId, [learner1.id, learner2.id]));
-      assert.ok(controller.send.calledWith('refreshModel'));
+      assert.ok(controller.router.refresh.calledWith('authenticated.sup-organization-participants.list'));
       assert.true(
         controller.notifications.sendSuccess.calledWith(
           t('pages.sup-organization-participants.action-bar.success-message', {
@@ -108,7 +108,7 @@ module('Unit | Controller | authenticated/sup-organization-participants/list', f
       const adapter = store.adapterFor('sup-organization-participant');
       sinon.stub(adapter, 'deleteParticipants');
       adapter.deleteParticipants.rejects();
-      controller.send = sinon.stub();
+      sinon.stub(controller.router, 'refresh');
       controller.notifications = { sendSuccess: sinon.stub(), sendError: sinon.stub() };
 
       const learner1 = { id: 1 };
@@ -124,7 +124,7 @@ module('Unit | Controller | authenticated/sup-organization-participants/list', f
 
       // then
       assert.ok(adapter.deleteParticipants.calledWith(organizationId, [learner1.id, learner2.id]));
-      assert.notOk(controller.send.calledWith('refreshModel'));
+      assert.notOk(controller.router.refresh.calledWith('authenticated.sup-organization-participants.list'));
       assert.true(controller.notifications.sendSuccess.notCalled);
       assert.true(
         controller.notifications.sendError.calledWith(

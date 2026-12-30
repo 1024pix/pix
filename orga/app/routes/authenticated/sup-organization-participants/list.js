@@ -1,4 +1,3 @@
-import { action } from '@ember/object';
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
 
@@ -66,10 +65,5 @@ export default class ListRoute extends Route {
       controller.latestParticipationSort = null;
       controller.lastnameSort = 'asc';
     }
-  }
-
-  @action
-  refreshModel() {
-    this.refresh();
   }
 }

@@ -11,11 +11,13 @@ module('Unit | Controller | authenticated/import-organization-participant', func
   let importScoStudentStub;
   let importLearnersStub;
   let currentUser;
+  let reloadStubs;
 
   hooks.beforeEach(function () {
     controller = this.owner.lookup('controller:authenticated/import-organization-participants');
-    controller.send = sinon.stub();
-    currentUser = { organization: { id: 1 } };
+    sinon.stub(controller.router, 'refresh');
+    reloadStubs = { groups: sinon.stub(), divisions: sinon.stub() };
+    currentUser = { organization: { id: 1, hasMany: (relation) => ({ reload: reloadStubs[relation] }) } };
     controller.currentUser = currentUser;
     const store = this.owner.lookup('service:store');
     const adapter = store.adapterFor('organization-learners-import');
@@ -33,12 +35,12 @@ module('Unit | Controller | authenticated/import-organization-participant', func
     });
     test('should refresh the model', async (assert) => {
       await controller.importSupStudents(files);
-      assert.ok(controller.send.calledWithExactly('refreshModel'));
+      assert.ok(controller.router.refresh.calledWithExactly('authenticated.import-organization-participants'));
     });
     module('refresh groups', () => {
       test('should refresh current groups', async (assert) => {
         await controller.importSupStudents(files);
-        assert.ok(controller.send.calledWithExactly('refreshGroups'));
+        assert.ok(reloadStubs.groups.calledOnce);
       });
     });
   });
@@ -46,12 +48,12 @@ module('Unit | Controller | authenticated/import-organization-participant', func
   module('#importScoStudents', function () {
     test('should refresh the model', async (assert) => {
       await controller.importScoStudents(files);
-      assert.ok(controller.send.calledWithExactly('refreshModel'));
+      assert.ok(controller.router.refresh.calledWithExactly('authenticated.import-organization-participants'));
     });
     module('refresh divisions', () => {
       test('should refresh current divisions', async (assert) => {
         await controller.importScoStudents(files);
-        assert.ok(controller.send.calledWithExactly('refreshDivisions'));
+        assert.ok(reloadStubs.divisions.calledOnce);
       });
     });
 
@@ -84,12 +86,12 @@ module('Unit | Controller | authenticated/import-organization-participant', func
     });
     test('should refresh the model', async (assert) => {
       await controller.replaceStudents(files);
-      assert.ok(controller.send.calledWithExactly('refreshModel'));
+      assert.ok(controller.router.refresh.calledWithExactly('authenticated.import-organization-participants'));
     });
     module('refresh groups', () => {
       test('should refresh current groups', async (assert) => {
         await controller.replaceStudents(files);
-        assert.ok(controller.send.calledWithExactly('refreshGroups'));
+        assert.ok(reloadStubs.groups.calledOnce);
       });
     });
   });
@@ -102,7 +104,7 @@ module('Unit | Controller | authenticated/import-organization-participant', func
 
     test('should refresh the model', async (assert) => {
       await controller.importOrganizationLearners(files);
-      assert.ok(controller.send.calledWithExactly('refreshModel'));
+      assert.ok(controller.router.refresh.calledWithExactly('authenticated.import-organization-participants'));
     });
   });
 

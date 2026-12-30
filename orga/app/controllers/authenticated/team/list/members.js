@@ -5,12 +5,13 @@ import { service } from '@ember/service';
 export default class MembersController extends Controller {
   @service currentUser;
   @service store;
+  @service router;
 
   @action
   async removeMembership(membership) {
     membership.organization = this.currentUser.organization;
     await membership.save({ adapterOptions: { disable: true } });
-    this.send('refreshModel');
+    this.router.refresh('authenticated.team.list');
   }
 
   @action

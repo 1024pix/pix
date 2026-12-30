@@ -112,7 +112,7 @@ module('Unit | Controller | authenticated/organization-participants', function (
       deleteParticipants = sinon.stub(adapter, 'deleteParticipants');
       controller = this.owner.lookup('controller:authenticated/organization-participants/list');
       controller.notifications = { sendSuccess: sinon.stub(), sendError: sinon.stub() };
-      controller.send = sinon.stub();
+      sinon.stub(controller.router, 'refresh');
       controller.currentUser = { organization: { id: 1 } };
     });
 
@@ -126,7 +126,7 @@ module('Unit | Controller | authenticated/organization-participants', function (
 
       //then
       assert.true(deleteParticipants.calledWith(1, [1]));
-      assert.true(controller.send.calledWith('refreshModel'));
+      assert.true(controller.router.refresh.calledWith('authenticated.organization-participants.list'));
       assert.true(
         controller.notifications.sendSuccess.calledWith(
           t('pages.organization-participants.action-bar.success-message', {
@@ -149,7 +149,7 @@ module('Unit | Controller | authenticated/organization-participants', function (
 
       //then
       assert.true(deleteParticipants.calledWith(1, [1]));
-      assert.true(controller.send.notCalled);
+      assert.true(controller.router.refresh.notCalled);
       assert.true(controller.notifications.sendSuccess.notCalled);
       assert.true(
         controller.notifications.sendError.calledWith(

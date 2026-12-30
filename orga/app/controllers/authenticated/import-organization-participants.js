@@ -10,6 +10,7 @@ export default class ImportController extends Controller {
   @service notifications;
   @service errorMessages;
   @service store;
+  @service router;
 
   @tracked isLoading = false;
   @tracked errors = null;
@@ -20,7 +21,7 @@ export default class ImportController extends Controller {
   async importSupStudents(files) {
     await this._makeOnImport(async (adapter, organizationId) => {
       await adapter.addStudentsCsv(organizationId, files);
-      this.send('refreshGroups');
+      this.currentUser.organization.hasMany('groups').reload();
     });
   }
 
@@ -28,7 +29,7 @@ export default class ImportController extends Controller {
   async replaceStudents(files) {
     await this._makeOnImport(async (adapter, organizationId) => {
       await adapter.replaceStudentsCsv(organizationId, files);
-      this.send('refreshGroups');
+      this.currentUser.organization.hasMany('groups').reload();
     });
   }
 
@@ -37,7 +38,7 @@ export default class ImportController extends Controller {
     await this._makeOnImport(async (adapter, organizationId) => {
       const format = this.currentUser.isAgriculture ? 'csv' : 'xml';
       await adapter.importStudentsSiecle(organizationId, files, format);
-      this.send('refreshDivisions');
+      this.currentUser.organization.hasMany('divisions').reload();
     });
   }
 
@@ -83,7 +84,7 @@ export default class ImportController extends Controller {
       // We add a minimal import time to avoid flashing loader to users
       await Promise.all([await func(adapter, organizationId), await this._wait(750)]);
     } finally {
-      this.send('refreshModel');
+      this.router.refresh('authenticated.import-organization-participants');
       this.isLoading = false;
       window.removeEventListener('beforeunload', confirmBeforeClose);
     }

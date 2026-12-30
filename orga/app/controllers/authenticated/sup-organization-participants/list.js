@@ -89,7 +89,7 @@ export default class ListController extends Controller {
         }),
       );
 
-      this.send('refreshModel');
+      this.router.refresh('authenticated.sup-organization-participants.list');
     } catch {
       this.notifications.sendError(
         this.intl.t('pages.sup-organization-participants.action-bar.error-message', {
