@@ -83,11 +83,6 @@ export class CertificationCourse {
     return this.abortReason === ABORT_REASONS.TECHNICAL;
   }
 
-  abort(reason: string): void {
-    this.abortReason = reason;
-    this.validate();
-  }
-
   rejectForFraud(): void {
     this.isRejectedForFraud = true;
     this.validate();

@@ -43,31 +43,6 @@ describe('Certification | Session-management | Unit | Domain | Models | Certific
     });
   });
 
-  describe('#abort', function () {
-    it('should set the abort reason', function () {
-      // given
-      const certificationCourse = buildCertificationCourse({ abortReason: null });
-
-      // when
-      certificationCourse.abort(ABORT_REASONS.TECHNICAL);
-
-      // then
-      expect(certificationCourse.abortReason).to.equal(ABORT_REASONS.TECHNICAL);
-    });
-
-    it('should throw if the abort reason is unknown', function () {
-      // given
-      const certificationCourse = buildCertificationCourse({ abortReason: null });
-
-      // when
-      const error = catchErrSync(() => certificationCourse.abort('some random stuff'))() as EntityValidationError;
-
-      // then
-      expect(error).to.be.instanceOf(EntityValidationError);
-      expect(invalidAttributeNames(error)).to.deep.equal(['abortReason']);
-    });
-  });
-
   describe('#rejectForFraud', function () {
     it('should reject the certification course for fraud', function () {
       // given
@@ -140,6 +115,20 @@ describe('Certification | Session-management | Unit | Domain | Models | Certific
         expect(certificationCourse.abortReason).to.equal(ABORT_REASONS.TECHNICAL);
         expect(certificationCourse.assessmentState).to.equal(assessmentState);
       });
+    });
+
+    it('should throw if the abort reason of the report is unknown', function () {
+      // given
+      const certificationCourse = buildCertificationCourse({ abortReason: null });
+
+      // when
+      const error = catchErrSync(() =>
+        certificationCourse.finalize({ certificationReport: { abortReason: 'some random stuff' } }),
+      )() as EntityValidationError;
+
+      // then
+      expect(error).to.be.instanceOf(EntityValidationError);
+      expect(invalidAttributeNames(error)).to.deep.equal(['abortReason']);
     });
 
     it('should end a started certification course without report and keep its abort reason', function () {

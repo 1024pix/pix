@@ -60,22 +60,4 @@ describe('Certification | Session Management | Acceptance | Application | Routes
       expect(response.result.data.attributes.description).to.equal('Houston nous avons un problème');
     });
   });
-
-  describe('POST /api/certification-reports/${certificationCourseId}/abort', function () {
-    it('should return 200 HTTP status code if certification course is updated', async function () {
-      // given
-      const options = {
-        method: 'POST',
-        url: `/api/certification-reports/${certificationCourseId}/abort`,
-        payload: { data: { reason: 'technical' } },
-        headers: generateAuthenticatedUserRequestHeaders({ userId }),
-      };
-
-      // when
-      const response = await server.inject(options);
-
-      // then
-      expect(response.statusCode).to.equal(200);
-    });
-  });
 });
