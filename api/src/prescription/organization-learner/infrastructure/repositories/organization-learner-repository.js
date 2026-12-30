@@ -496,8 +496,27 @@ function findIdsToComputeCertificabilityByUserId({ userId }) {
     .pluck('view-active-organization-learners.id');
 }
 
-function findByOrganizationsWhichNeedToComputeCertificability({ fromUserActivityDate, toUserActivityDate }) {
-  return _queryLearnersWithComputedCertificability()
+/**
+ * Finds the active learners whose user logged in during the given period, in the organizations which compute the
+ * certificability of their learners.
+ *
+ * @param {Object} params
+ * @param {Date} params.fromUserActivityDate
+ * @param {Date} params.toUserActivityDate
+ * @param {boolean} [params.onlyNonCertifiable] leaves out the learners already certifiable, not those never computed
+ * @returns {Promise<number[]>} organization learner ids
+ */
+function findByOrganizationsWhichNeedToComputeCertificability({
+  fromUserActivityDate,
+  toUserActivityDate,
+  onlyNonCertifiable = false,
+}) {
+  return _queryLearnersToComputeCertificability()
+    .modify((queryBuilder) => {
+      if (onlyNonCertifiable) {
+        queryBuilder.whereRaw('"view-active-organization-learners"."isCertifiable" IS NOT TRUE');
+      }
+    })
     .join('user-logins', function () {
       this.on('view-active-organization-learners.userId', 'user-logins.userId')
         .andOnVal('user-logins.lastLoggedAt', '>', fromUserActivityDate)
