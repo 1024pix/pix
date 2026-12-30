@@ -1,4 +1,3 @@
-import { action } from '@ember/object';
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
 
@@ -18,10 +17,5 @@ export default class AuthenticatedCertificationCentersGetTeamRoute extends Route
       isCertificationCenterArchived: certificationCenter.isArchived,
       certificationCenterId: certificationCenter.id,
     };
-  }
-
-  @action
-  refreshModel() {
-    this.refresh();
   }
 }

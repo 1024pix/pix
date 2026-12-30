@@ -40,7 +40,7 @@ module('Unit | Route | authenticated/sessions/list', function (hooks) {
       store.query = queryStub;
 
       // when
-      const { refreshModel, ...result } = await route.model();
+      const result = await route.model();
 
       // then
       assert.deepEqual(result, {
@@ -49,8 +49,6 @@ module('Unit | Route | authenticated/sessions/list', function (hooks) {
         v3SessionsToBePublished: v3SessionToBePublished,
         v3SessionsWithRequiredAction: v3SessionsWithRequiredAction,
       });
-
-      assert.strictEqual(typeof refreshModel, 'function');
     });
   });
 });

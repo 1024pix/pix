@@ -1,4 +1,3 @@
-import { action } from '@ember/object';
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
 
@@ -30,19 +29,11 @@ export default class AuthenticatedSessionsListRoute extends Route {
       },
     });
 
-    const refreshModel = this.refreshModel;
-
     return {
       v3SessionsWithRequiredAction,
       v3SessionsToBePublished,
       v2SessionsWithRequiredAction,
       v2SessionsToBePublished,
-      refreshModel,
     };
-  }
-
-  @action
-  refreshModel() {
-    this.refresh();
   }
 }

@@ -8,6 +8,7 @@ export default class SessionToBePublishedController extends Controller {
   @service pixToast;
   @service store;
   @service accessControl;
+  @service router;
   @tracked shouldShowModal = false;
 
   get hasSessionsToPublish() {
@@ -20,7 +21,7 @@ export default class SessionToBePublishedController extends Controller {
     const adapter = this.store.adapterFor('to-be-published-session');
     try {
       await adapter.publishSession(toBePublishedSession.id);
-      this.send('refreshModel');
+      this.router.refresh('authenticated.sessions.list');
     } catch (error) {
       const errorMessage = get(error, 'errors[0].detail', error);
       this.pixToast.sendErrorNotification({ message: errorMessage });
@@ -35,7 +36,7 @@ export default class SessionToBePublishedController extends Controller {
       const result = await adapter.publishSessionInBatch(sessionIdsToBePublished);
       if (this._batchPublicationFailed(result)) {
         this._notifyPublicationFailure(result);
-        this.send('refreshModel');
+        this.router.refresh('authenticated.sessions.list');
       } else {
         this._removePublishedSessionsFromStore(this.model);
         this.pixToast.sendSuccessNotification({ message: 'Les sessions ont été publiées avec succès' });

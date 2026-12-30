@@ -17,7 +17,7 @@ module('Unit | Controller | authenticated/sessions/session', function (hooks) {
     controller.inputId = '5';
 
     // when
-    controller.send('loadSession', eventStub);
+    controller.loadSession(eventStub);
 
     // then
     sinon.assert.called(routerStub.transitionTo);

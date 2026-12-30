@@ -77,7 +77,7 @@ module('Unit | Controller | authenticated/organizations/get/team', function (hoo
             hasMember: sinon.stub().resolves(false),
           },
         };
-        controller.send = sinon.stub();
+        sinon.stub(controller.router, 'refresh');
         controller.userEmailToAdd = email;
 
         // when
@@ -85,7 +85,7 @@ module('Unit | Controller | authenticated/organizations/get/team', function (hoo
 
         // then
         assert.deepEqual(controller.userEmailToAdd, null);
-        sinon.assert.calledWith(controller.send, 'refreshModel');
+        sinon.assert.calledWith(controller.router.refresh, 'authenticated.organizations.get.team');
         sinon.assert.calledWith(controller.pixToast.sendSuccessNotification, {
           message: 'Accès attribué avec succès.',
         });

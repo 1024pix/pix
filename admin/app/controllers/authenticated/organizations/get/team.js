@@ -23,6 +23,7 @@ export default class GetTeamController extends Controller {
   @service accessControl;
   @service pixToast;
   @service store;
+  @service router;
 
   updateFilters(filters) {
     for (const filterKey of Object.keys(filters)) {
@@ -64,7 +65,7 @@ export default class GetTeamController extends Controller {
     try {
       await this.store.createRecord('organization-membership', { organization, user }).save();
       this.userEmailToAdd = null;
-      this.send('refreshModel');
+      this.router.refresh('authenticated.organizations.get.team');
       this.pixToast.sendSuccessNotification({ message: 'Accès attribué avec succès.' });
     } catch {
       this.pixToast.sendErrorNotification({ message: 'Une erreur est survenue.' });

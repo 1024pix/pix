@@ -1,4 +1,3 @@
-import { action } from '@ember/object';
 import Route from '@ember/routing/route';
 
 export default class UserProfileRoute extends Route {
@@ -7,10 +6,5 @@ export default class UserProfileRoute extends Route {
     await user.hasMany('participations').reload();
     const campaignParticipations = await user.participations;
     return campaignParticipations;
-  }
-
-  @action
-  refreshModel() {
-    this.refresh();
   }
 }

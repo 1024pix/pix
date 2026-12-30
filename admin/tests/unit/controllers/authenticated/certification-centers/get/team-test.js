@@ -15,7 +15,7 @@ module('Unit | Controller | authenticated/certification-centers/get/team', funct
       controller.userEmailToAdd = 'an invalid email';
 
       // when
-      controller.send('updateEmailErrorMessage');
+      controller.updateEmailErrorMessage();
 
       // then
       assert.strictEqual(controller.errorMessage, controller.EMAIL_INVALID_ERROR_MESSAGE);
@@ -28,7 +28,7 @@ module('Unit | Controller | authenticated/certification-centers/get/team', funct
       controller.userEmailToAdd = '';
 
       // when
-      controller.send('updateEmailErrorMessage');
+      controller.updateEmailErrorMessage();
 
       // then
       assert.strictEqual(controller.errorMessage, null);
@@ -53,7 +53,7 @@ module('Unit | Controller | authenticated/certification-centers/get/team', funct
         const controller = this.owner.lookup('controller:authenticated/certification-centers/get/team');
         const emailWithSpaces = ' test@example.net ';
         controller.userEmailToAdd = emailWithSpaces;
-        controller.send = sinon.stub();
+        sinon.stub(controller.router, 'refresh');
         controller.pixToast = {
           sendSuccessNotification: sinon.stub(),
         };
@@ -80,7 +80,7 @@ module('Unit | Controller | authenticated/certification-centers/get/team', funct
             email: emailWithSpaces.trim(),
           },
         });
-        sinon.assert.calledWith(controller.send, 'refreshModel');
+        sinon.assert.calledWith(controller.router.refresh, 'authenticated.certification-centers.get.team');
         assert.ok(true);
       });
 
@@ -88,7 +88,7 @@ module('Unit | Controller | authenticated/certification-centers/get/team', funct
         // given
         const controller = this.owner.lookup('controller:authenticated/certification-centers/get/team');
         const emailWithSpaces = ' test@example.net ';
-        controller.send = sinon.stub();
+        sinon.stub(controller.router, 'refresh');
         controller.userEmailToAdd = emailWithSpaces;
 
         const store = this.owner.lookup('service:store');
@@ -109,7 +109,7 @@ module('Unit | Controller | authenticated/certification-centers/get/team', funct
         const controller = this.owner.lookup('controller:authenticated/certification-centers/get/team');
         const emailWithSpaces = ' test@example.net ';
         controller.userEmailToAdd = emailWithSpaces;
-        controller.send = sinon.stub();
+        sinon.stub(controller.router, 'refresh');
         controller.model = {
           certificationCenterId: 666,
         };
