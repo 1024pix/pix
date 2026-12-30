@@ -37,7 +37,7 @@ describe('Certification | Configuration | Integration | Domain | UseCase | updat
         { values: { bounds: { max: 8, min: -8 }, competenceLevel: 0 }, competenceId: 'updatedCompetenceId' },
       ];
 
-      const oldCalibrationVersion = databaseBuilder.factory.buildCalibrationVersion({
+      databaseBuilder.factory.buildCalibrationVersion({
         id: calibrationVersionId,
         globalMeshes: oldGlobalMeshes,
         competencesMeshes: oldCompetencesMeshes,
@@ -59,7 +59,7 @@ describe('Certification | Configuration | Integration | Domain | UseCase | updat
       });
 
       // then
-      const updatedCalibrationVersion = await knexConn('calibration_versions')
+      const updatedCalibrationVersion = await knexConn<{ globalMeshes: unknown; competencesMeshes: unknown }>('calibration_versions')
         .where({ id: calibrationVersionId })
         .first();
       expect(updatedCalibrationVersion.globalMeshes).to.deep.equal(globalMeshes);
