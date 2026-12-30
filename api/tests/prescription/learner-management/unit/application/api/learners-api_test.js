@@ -4,6 +4,7 @@ import sinon from 'sinon';
 import {
   deleteOrganizationLearnerBeforeImportFeature,
   hasBeenLearner,
+  scheduleCertificabilityComputation,
 } from '../../../../../../src/prescription/learner-management/application/api/learners-api.js';
 import { usecases } from '../../../../../../src/prescription/learner-management/domain/usecases/index.js';
 import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
@@ -34,6 +35,31 @@ describe('Unit | Prescription | learner management | Api | learners', function (
       // then
       expect(result).to.be.true;
       expect(hasBeenLearnerStub).to.have.been.calledOnceWith({ userId });
+    });
+  });
+
+  describe('#scheduleCertificabilityComputation', function () {
+    it('should throw a "TypeError" when "userId" is not defined', async function () {
+      // given
+      const scheduleStub = sinon.stub(usecases, 'scheduleCertificabilityComputationForUser');
+
+      // when
+      const error = await catchErr(scheduleCertificabilityComputation)({ userId: undefined });
+
+      // then
+      expect(error).to.be.instanceOf(TypeError);
+      expect(scheduleStub).to.not.have.been.called;
+    });
+
+    it('should call the usecase with the given user', async function () {
+      // given
+      const scheduleStub = sinon.stub(usecases, 'scheduleCertificabilityComputationForUser').resolves();
+
+      // when
+      await scheduleCertificabilityComputation({ userId: 1 });
+
+      // then
+      expect(scheduleStub).to.have.been.calledOnceWithExactly({ userId: 1 });
     });
   });
 

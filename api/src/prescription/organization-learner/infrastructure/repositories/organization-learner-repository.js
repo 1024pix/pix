@@ -468,7 +468,7 @@ const isActive = async function ({ userId, campaignId }) {
   return !learner?.isDisabled;
 };
 
-function findByOrganizationsWhichNeedToComputeCertificability({ fromUserActivityDate, toUserActivityDate }) {
+function _queryLearnersToComputeCertificability() {
   const knexConn = DomainTransaction.getConnection();
   return knexConn('view-active-organization-learners')
     .join(
@@ -478,14 +478,31 @@ function findByOrganizationsWhichNeedToComputeCertificability({ fromUserActivity
       'organization-features.organizationId',
     )
     .join('features', 'organization-features.featureId', '=', 'features.id')
+    .where('features.key', '=', ORGANIZATION_FEATURE.COMPUTE_ORGANIZATION_LEARNER_CERTIFICABILITY.key)
+    .where('view-active-organization-learners.isDisabled', false)
+    .orderBy('view-active-organization-learners.id', 'ASC');
+}
+
+/**
+ * Finds the active learners of a user, in the organizations which compute the certificability of their learners.
+ *
+ * @param {Object} params
+ * @param {number} params.userId
+ * @returns {Promise<number[]>} organization learner ids
+ */
+function findIdsToComputeCertificabilityByUserId({ userId }) {
+  return _queryLearnersToComputeCertificability()
+    .where('view-active-organization-learners.userId', userId)
+    .pluck('view-active-organization-learners.id');
+}
+
+function findByOrganizationsWhichNeedToComputeCertificability({ fromUserActivityDate, toUserActivityDate }) {
+  return _queryLearnersWithComputedCertificability()
     .join('user-logins', function () {
       this.on('view-active-organization-learners.userId', 'user-logins.userId')
         .andOnVal('user-logins.lastLoggedAt', '>', fromUserActivityDate)
         .andOnVal('user-logins.lastLoggedAt', '<=', toUserActivityDate);
     })
-    .where('features.key', '=', ORGANIZATION_FEATURE.COMPUTE_ORGANIZATION_LEARNER_CERTIFICABILITY.key)
-    .where('view-active-organization-learners.isDisabled', false)
-    .orderBy('view-active-organization-learners.id', 'ASC')
     .pluck('view-active-organization-learners.id');
 }
 
@@ -556,6 +573,7 @@ export {
   findByOrganizationUAI,
   findByUserId,
   findIdByUserIdAndOrganizationId,
+  findIdsToComputeCertificabilityByUserId,
   findPaginatedAttestationStatusForOrganizationLearnersAndKey,
   findPaginatedLearnersByOrganizationId,
   findPaginatedLearnersForAdmin,
