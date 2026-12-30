@@ -14,6 +14,7 @@ export default class ApplicationRoute extends Route {
   @service store;
   @service intl;
   @service metrics;
+  @service router;
   @service bannerPolling;
 
   constructor() {
@@ -30,6 +31,10 @@ export default class ApplicationRoute extends Route {
         },
       },
     ]);
+
+    this.router.on('routeDidChange', () => {
+      window.scrollTo(0, 0);
+    });
   }
 
   async beforeModel(transition) {
