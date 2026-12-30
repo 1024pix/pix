@@ -18,6 +18,67 @@ module('Integration | Component | Campaign::Filter::ParticipationFilters', funct
     store = this.owner.lookup('service:store');
   });
 
+  module('Custom filters', function (hooks) {
+    const customFilters = ['COMMON_DIVISION', 'ville'];
+    const customFiltersOptions = [{ attributeName: 'COMMON_DIVISION', values: ['CM1', 'CM2'] }];
+
+    hooks.beforeEach(function () {
+      class CurrentUserStub extends Service {
+        hasImportFeature = true;
+      }
+      this.owner.register('service:current-user', CurrentUserStub);
+    });
+
+    test('it triggers filtering from a select or a text input', async function (assert) {
+      // given
+      const campaign = store.createRecord('campaign', { type: 'ASSESSMENT' });
+      const onFilter = sinon.stub();
+      const customFiltersValues = {};
+      const screen = await render(
+        <template>
+          <ParticipationFilters
+            @campaign={{campaign}}
+            @customFilters={{customFilters}}
+            @customFiltersOptions={{customFiltersOptions}}
+            @customFiltersValues={{customFiltersValues}}
+            @onFilter={{onFilter}}
+          />
+        </template>,
+      );
+
+      // when
+      await click(screen.getByLabelText(t('common.import.field.division')));
+      await click(await screen.findByRole('checkbox', { name: 'CM1' }));
+      await fillByLabel('ville', 'Paris');
+
+      // then
+      assert.ok(onFilter.calledWith('extraFilters.COMMON_DIVISION', ['CM1']));
+      assert.ok(onFilter.calledWith('extraFilters.ville', 'Paris'));
+    });
+
+    test('it enables the clear button when a custom filter has a value', async function (assert) {
+      // given
+      const campaign = store.createRecord('campaign', { type: 'ASSESSMENT' });
+      const customFiltersValues = { ville: 'Paris' };
+
+      // when
+      const screen = await render(
+        <template>
+          <ParticipationFilters
+            @campaign={{campaign}}
+            @customFilters={{customFilters}}
+            @customFiltersOptions={{customFiltersOptions}}
+            @customFiltersValues={{customFiltersValues}}
+            @onFilter={{noop}}
+          />
+        </template>,
+      );
+
+      // then
+      assert.dom(screen.getByRole('button', { name: t('common.filters.actions.clear') })).isEnabled();
+    });
+  });
+
   module('Basic Filter State', function (hooks) {
     hooks.beforeEach(function () {
       class CurrentUserStub extends Service {

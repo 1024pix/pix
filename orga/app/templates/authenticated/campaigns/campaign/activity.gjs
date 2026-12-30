@@ -26,6 +26,8 @@ import EmptyState from 'pix-orga/components/campaign/empty-state';
       @rowCount={{@model.participations.meta.rowCount}}
       @searchFilter={{@controller.search}}
       @participantExternalIdFilter={{@controller.participantExternalId}}
+      @customFiltersOptions={{@model.customFiltersOptions}}
+      @customFiltersValues={{@controller.decodedExtraFilters}}
       @onFilter={{@controller.triggerFiltering}}
       @onResetFilter={{@controller.resetFiltering}}
       @deleteCampaignParticipation={{@controller.deleteCampaignParticipation}}

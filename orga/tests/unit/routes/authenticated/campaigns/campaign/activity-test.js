@@ -1,4 +1,5 @@
 import { setupTest } from 'ember-qunit';
+import { encodeExtraFilters } from 'pix-orga/utils/extra-filter-serializer';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
 
@@ -31,6 +32,12 @@ module('Unit | Route | authenticated/campaigns/campaign/activity', function (hoo
         groups,
         search,
         participantExternalId,
+        extraFilters: encodeExtraFilters({ COMMON_DIVISION: ['CM1'] }),
+      };
+      const customFiltersOptions = Symbol('customFiltersOptions');
+      route.currentUser = {
+        hasLearnerImportFeature: true,
+        organization: { learnerFiltersOptions: Promise.resolve(customFiltersOptions) },
       };
 
       const campaign = { id: campaignId };
@@ -48,6 +55,7 @@ module('Unit | Route | authenticated/campaigns/campaign/activity', function (hoo
             groups,
             search,
             participantExternalId,
+            extra: { COMMON_DIVISION: ['CM1'] },
           },
         })
         .resolves(participationsSymbol);
@@ -55,7 +63,7 @@ module('Unit | Route | authenticated/campaigns/campaign/activity', function (hoo
       const result = await route.model(params);
 
       //then
-      assert.deepEqual(result, { campaign: campaign, participations: participationsSymbol });
+      assert.deepEqual(result, { campaign: campaign, participations: participationsSymbol, customFiltersOptions });
     });
   });
 

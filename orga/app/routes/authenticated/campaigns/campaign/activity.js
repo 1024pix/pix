@@ -2,7 +2,10 @@ import { action } from '@ember/object';
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
 
+import extraFilters from '../../../../utils/extra-filter-serializer';
+
 export default class ActivityRoute extends Route {
+  @service currentUser;
   @service store;
 
   queryParams = {
@@ -27,10 +30,16 @@ export default class ActivityRoute extends Route {
     participantExternalId: {
       refreshModel: true,
     },
+    extraFilters: {
+      refreshModel: true,
+    },
   };
 
   async model(params) {
     const campaign = this.modelFor('authenticated.campaigns.campaign');
+    const customFiltersOptions = this.currentUser.hasLearnerImportFeature
+      ? await this.currentUser.organization.learnerFiltersOptions
+      : [];
     const participations = await this.store.query('campaign-participant-activity', {
       campaignId: campaign.id,
       page: {
@@ -43,12 +52,14 @@ export default class ActivityRoute extends Route {
         groups: params.groups,
         search: params.search,
         participantExternalId: params.participantExternalId,
+        extra: extraFilters.decodeExtraFilters(params.extraFilters),
       },
     });
 
     return {
       campaign,
       participations,
+      customFiltersOptions,
     };
   }
 

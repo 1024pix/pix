@@ -30,6 +30,12 @@ export default class ParticipantsList extends Component {
     return !isCampaignFromCombinedCourse && hasDeletionPermission;
   }
 
+  get customFilters() {
+    if (!this.currentUser.hasLearnerImportFeature) return [];
+
+    return this.args.participations?.meta?.customFilters ?? [];
+  }
+
   @action
   openModal(participation, event) {
     event.stopPropagation();
@@ -58,6 +64,9 @@ export default class ParticipantsList extends Component {
       @selectedGroups={{@selectedGroups}}
       @searchFilter={{@searchFilter}}
       @participantExternalIdFilter={{@participantExternalIdFilter}}
+      @customFilters={{this.customFilters}}
+      @customFiltersOptions={{@customFiltersOptions}}
+      @customFiltersValues={{@customFiltersValues}}
       @rowCount={{@rowCount}}
       @isHiddenStages={{true}}
       @isHiddenBadges={{true}}
