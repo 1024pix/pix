@@ -41,7 +41,7 @@ export default defineConfig([
   // Loads plugins only (rules not applied yet)
   { plugins: { unicorn, knex, 'pix-api': pixApiPlugin } },
   // Setup global language options
-  { languageOptions: { ecmaVersion: 2025, sourceType: 'module' } },
+  { languageOptions: { ecmaVersion: 2025, sourceType: 'module', globals: { Temporal: 'readonly' } } },
   // Rules for "js" files
   {
     files: ['**/*.{js,mjs}'],

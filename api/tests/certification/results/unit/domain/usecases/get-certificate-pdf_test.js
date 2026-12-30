@@ -11,7 +11,9 @@ describe('Unit | UseCase | get-certificate-pdf', function () {
   it('should return PDF and filename (v3)', async function () {
     // given
     const locale = 'fr';
-    const certificate = domainBuilder.certification.results.buildCertificate({ deliveredAt: new Date('2026-10-30') });
+    const certificate = domainBuilder.certification.results.buildCertificate({
+      deliveredAt: new Date('2026-10-30T12:00:00Z'),
+    });
     const generatedPDF = Symbol('pdf');
 
     const certificateForPdfRepository = { getByCertificationCourseId: sinon.stub() };
@@ -38,6 +40,9 @@ describe('Unit | UseCase | get-certificate-pdf', function () {
       i18n: i18nStub,
       isFrenchDomainExtension: true,
       algorithmEngineVersion: AlgorithmEngineVersion.V3,
+    });
+    expect(i18nStub.__).to.have.been.calledOnceWithExactly('certification.certificate.file-name', {
+      deliveredAt: '2026-10-30',
     });
     expect(content).to.equal(generatedPDF);
     expect(filename).to.equal('filename');

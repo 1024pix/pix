@@ -1,10 +1,9 @@
-import dayjs from 'dayjs';
-
 import { config } from '../../../../config/config.js';
 import { JobTeam } from '../../../shared/application/jobs/job-controller.js';
 import { addCorrelationInfo, setInContext } from '../../../shared/infrastructure/execution-context-manager.js';
 import { getI18nFromRequest } from '../../../shared/infrastructure/i18n/i18n.js';
 import { generateHash } from '../../../shared/infrastructure/utils/crypto.js';
+import { toIsoDate } from '../../../shared/infrastructure/utils/date-utils.ts';
 import { getChallengeLocale } from '../../../shared/infrastructure/utils/request-response-utils.js';
 import { normalizeAndRemoveAccents } from '../../../shared/infrastructure/utils/string-utils.js';
 import { createZipStream } from '../../../shared/infrastructure/utils/zip/create-zip-stream.ts';
@@ -123,7 +122,7 @@ async function downloadDivisionCertificates(
     const normalizedDivision = normalizeAndRemoveAccents(division);
 
     const translatedFileName = i18n.__('certification.certificate.file-name', {
-      deliveredAt: dayjs(certificates[0].deliveredAt).format('YYYYMMDD'),
+      deliveredAt: toIsoDate(certificates[0].deliveredAt, Temporal.Now.timeZoneId()),
     });
 
     return h
@@ -138,8 +137,7 @@ async function downloadDivisionCertificates(
       .header('Content-Type', 'application/pdf');
   }
 
-  const now = dayjs();
-  const fileName = `${now.format('YYYYMMDD')}_attestations_${division}.pdf`;
+  const fileName = `${toIsoDate(new Date(), Temporal.Now.timeZoneId())}_attestations_${division}.pdf`;
 
   return h
     .response(

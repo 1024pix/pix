@@ -20,7 +20,7 @@
  */
 import { DomainTransaction } from '../../../shared/domain/DomainTransaction.js';
 import type * as MigratedUserKnowledgeElementRepository from '../../../shared/infrastructure/repositories/migrated-user-knowledge-element-repository.ts';
-import { dayBounds, toDay } from '../../../shared/infrastructure/utils/date-utils.ts';
+import { dayBounds, toIsoDate } from '../../../shared/infrastructure/utils/date-utils.ts';
 import { logger as defaultLogger } from '../../../shared/infrastructure/utils/logger.js';
 import type * as MigratedUserKnowledgeElementExportFileRepository from '../../infrastructure/repositories/migrated-user-knowledge-element-export-file-repository.ts';
 import type * as MigratedUserKnowledgeElementExportRepository from '../../infrastructure/repositories/migrated-user-knowledge-element-export-repository.ts';
@@ -73,7 +73,7 @@ export const exportMigratedUserKnowledgeElements = async ({
     const lastRowOfPage = page.at(-1);
     if (!lastRowOfPage) return;
 
-    for (const [day, rows] of Map.groupBy(page, ({ createdAt }) => toDay(createdAt, DATA_LAKE_TIMEZONE))) {
+    for (const [day, rows] of Map.groupBy(page, ({ createdAt }) => toIsoDate(createdAt, DATA_LAKE_TIMEZONE))) {
       const [firstRow] = rows;
       const lastRow = rows.at(-1);
 

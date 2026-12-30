@@ -3,9 +3,8 @@
  * @typedef {import('i18n').I18n} I18n
  */
 
-import dayjs from 'dayjs';
-
 import { NotFoundError } from '../../../../shared/domain/errors.js';
+import { toIsoDate } from '../../../../shared/infrastructure/utils/date-utils.ts';
 import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
 import { Certificate } from '../models/v3/Certificate.js';
 import { getCertificatesPDF } from '../services/get-certificates-pdf.js';
@@ -47,7 +46,7 @@ export async function getCertificatePDF({
 
   return {
     filename: i18n.__('certification.certificate.file-name', {
-      deliveredAt: dayjs(certificate.deliveredAt).format('YYYYMMDD'),
+      deliveredAt: toIsoDate(certificate.deliveredAt, Temporal.Now.timeZoneId()),
     }),
     content: pdfContent,
   };

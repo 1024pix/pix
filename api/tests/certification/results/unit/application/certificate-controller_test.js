@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import dayjs from 'dayjs';
 import sinon from 'sinon';
 
 import { certificateController } from '../../../../../src/certification/results/application/certificate-controller.js';
@@ -211,7 +210,9 @@ describe('Certification | Results | Unit | Application | certificate-controller'
         // given
         const userId = 1;
 
-        const v3Certificate = domainBuilder.certification.results.buildCertificate();
+        const v3Certificate = domainBuilder.certification.results.buildCertificate({
+          deliveredAt: new Date('2026-10-30T12:00:00Z'),
+        });
         const v2Certificate = domainBuilder.buildCertificationAttestation({
           version: AlgorithmEngineVersion.V2,
         });
@@ -251,7 +252,7 @@ describe('Certification | Results | Unit | Application | certificate-controller'
         });
         expect(response.source).to.deep.equal(generatedPdf);
         expect(response.headers['Content-Disposition']).to.contains(
-          `attachment; filename=3eme-b-certification-pix-${dayjs(v3Certificate.deliveredAt).format('YYYYMMDD')}.pdf`,
+          'attachment; filename=3eme-b-certification-pix-2026-10-30.pdf',
         );
       });
     });
@@ -301,7 +302,7 @@ describe('Certification | Results | Unit | Application | certificate-controller'
         });
         expect(response.source).to.deep.equal(generatedPdf);
         expect(response.headers['Content-Disposition']).to.contains(
-          'attachment; filename=20190101_attestations_3b.pdf',
+          'attachment; filename=2019-01-01_attestations_3b.pdf',
         );
       });
     });

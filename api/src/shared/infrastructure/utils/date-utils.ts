@@ -120,7 +120,8 @@ export const getDatesOneYearEarlier = (date: Date): Date[] => {
  * The day of the date in the time zone, as YYYY-MM-DD. The time zone is a name
  * of the IANA database, such as Europe/Paris, not an offset.
  */
-export const toDay = (date: Date, timezone: string): string => dayjs(date).tz(timezone).format('YYYY-MM-DD');
+export const toIsoDate = (date: Date, timezone: string): string =>
+  date.toTemporalInstant().toZonedDateTimeISO(timezone).toPlainDate().toString();
 
 /**
  * The bounds of a day in the time zone, given as YYYY-MM-DD: its first instant,

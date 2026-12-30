@@ -6,7 +6,7 @@ import {
   dayBounds,
   getDatesOneYearEarlier,
   isValidDate,
-  toDay,
+  toIsoDate,
 } from '../../../../../src/shared/infrastructure/utils/date-utils.ts';
 
 describe('Unit | Utils | date-utils', function () {
@@ -229,25 +229,25 @@ describe('Unit | Utils | date-utils', function () {
     });
   });
 
-  describe('#toDay', function () {
+  describe('#toIsoDate', function () {
     it('should give the day of the date in the timezone', function () {
-      expect(toDay(new Date('2026-03-01T22:59:59Z'), 'Europe/Paris')).to.equal('2026-03-01');
-      expect(toDay(new Date('2026-03-01T23:00:00Z'), 'UTC')).to.equal('2026-03-01');
+      expect(toIsoDate(new Date('2026-03-01T22:59:59Z'), 'Europe/Paris')).to.equal('2026-03-01');
+      expect(toIsoDate(new Date('2026-03-01T23:00:00Z'), 'UTC')).to.equal('2026-03-01');
     });
 
     it('should change day at midnight in the timezone', function () {
       // midnight in Paris with the winter offset, then with the summer offset
-      expect(toDay(new Date('2026-03-01T23:00:00Z'), 'Europe/Paris')).to.equal('2026-03-02');
-      expect(toDay(new Date('2026-07-01T22:00:00Z'), 'Europe/Paris')).to.equal('2026-07-02');
+      expect(toIsoDate(new Date('2026-03-01T23:00:00Z'), 'Europe/Paris')).to.equal('2026-03-02');
+      expect(toIsoDate(new Date('2026-07-01T22:00:00Z'), 'Europe/Paris')).to.equal('2026-07-02');
     });
 
     it('should follow the offset of the day on the days the clocks change', function () {
       // 00:30 in Paris with the winter offset, then 00:30 with the summer offset
-      expect(toDay(new Date('2026-03-28T23:30:00Z'), 'Europe/Paris')).to.equal('2026-03-29');
-      expect(toDay(new Date('2026-03-29T22:30:00Z'), 'Europe/Paris')).to.equal('2026-03-30');
+      expect(toIsoDate(new Date('2026-03-28T23:30:00Z'), 'Europe/Paris')).to.equal('2026-03-29');
+      expect(toIsoDate(new Date('2026-03-29T22:30:00Z'), 'Europe/Paris')).to.equal('2026-03-30');
       // 00:30 in Paris with the summer offset, then 23:30 with the winter offset
-      expect(toDay(new Date('2026-10-24T22:30:00Z'), 'Europe/Paris')).to.equal('2026-10-25');
-      expect(toDay(new Date('2026-10-25T22:30:00Z'), 'Europe/Paris')).to.equal('2026-10-25');
+      expect(toIsoDate(new Date('2026-10-24T22:30:00Z'), 'Europe/Paris')).to.equal('2026-10-25');
+      expect(toIsoDate(new Date('2026-10-25T22:30:00Z'), 'Europe/Paris')).to.equal('2026-10-25');
     });
   });
 

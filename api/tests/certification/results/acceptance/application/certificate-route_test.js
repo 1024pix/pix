@@ -731,7 +731,7 @@ describe('Certification | Results | Acceptance | Application | Certification', f
           expect(response.rawPayload).to.be.instanceOf(Buffer);
           expect(response.headers['content-type']).to.equal('application/pdf');
 
-          const filename = `filename=certification-pix-20181201.pdf`;
+          const filename = `filename=certification-pix-2018-12-01.pdf`;
           expect(response.headers['content-disposition']).to.include(filename);
 
           const fileFormat = response.result.substring(1, 4);
@@ -906,7 +906,7 @@ describe('Certification | Results | Acceptance | Application | Certification', f
         expect(response.rawPayload).to.be.instanceOf(Buffer);
         expect(response.headers['content-type']).to.equal('application/pdf');
         expect(response.headers['content-disposition']).to.equal(
-          `attachment; filename=${organizationLearner.division.toLowerCase()}-certification-pix-20260304.pdf`,
+          `attachment; filename=${organizationLearner.division.toLowerCase()}-certification-pix-2026-03-04.pdf`,
         );
       });
     });
