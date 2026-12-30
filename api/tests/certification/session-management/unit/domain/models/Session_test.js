@@ -3,7 +3,10 @@ import sinon from 'sinon';
 
 import { SessionAlreadyStartedError } from '../../../../../../src/certification/session-management/domain/errors.js';
 import { Session } from '../../../../../../src/certification/session-management/domain/models/Session.ts';
-import { ABORT_REASONS } from '../../../../../../src/certification/shared/domain/constants.js';
+import {
+  ABORT_REASONS,
+  CERTIFICATION_ASSESSMENT_STATES,
+} from '../../../../../../src/certification/shared/domain/constants.js';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { SESSION_STATUSES } from '../../../../../../src/certification/shared/domain/value-objects/SessionStatus.ts';
 import { EntityValidationError } from '../../../../../../src/shared/domain/errors.js';
@@ -63,17 +66,18 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
   });
 
   context('#get uncompletedCertificationCount', function () {
-    it('returns the count of uncompleted certification (looking at their assessment state)', function () {
-      const certificationCourses = [];
-      for (const assessmentState of Object.values(Assessment.states)) {
-        certificationCourses.push(
-          domainBuilder.certification.sessionManagement.buildCertificationCourse({
-            assessmentState,
-          }),
-        );
-      }
+    it('counts the certifications in every assessment state but completed', function () {
+      const certificationCourses = [
+        CERTIFICATION_ASSESSMENT_STATES.COMPLETED,
+        CERTIFICATION_ASSESSMENT_STATES.STARTED,
+        CERTIFICATION_ASSESSMENT_STATES.ENDED_BY_INVIGILATOR,
+        CERTIFICATION_ASSESSMENT_STATES.ENDED_DUE_TO_FINALIZATION,
+        CERTIFICATION_ASSESSMENT_STATES.ENDED_DUE_TO_DURATION_EXCEEDED,
+      ].map((assessmentState) =>
+        domainBuilder.certification.sessionManagement.buildCertificationCourse({ assessmentState }),
+      );
       const session = domainBuilder.certification.sessionManagement.buildSession({ certificationCourses });
-      expect(session.uncompletedCertificationCount).to.equal(3);
+      expect(session.uncompletedCertificationCount).to.equal(4);
     });
   });
 

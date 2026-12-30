@@ -823,18 +823,4 @@ describe('Unit | Domain | Models | CertificationAssessment', function () {
       });
     });
   });
-
-  describe('#get uncompletedAssessmentStates', function () {
-    it('should return the uncompleted assessment states', function () {
-      //given / when
-      const result = CertificationAssessment.uncompletedAssessmentStates;
-
-      // then
-      expect(result).to.deep.equal([
-        Assessment.states.STARTED,
-        Assessment.states.ENDED_BY_INVIGILATOR,
-        Assessment.states.ENDED_DUE_TO_FINALIZATION,
-      ]);
-    });
-  });
 });

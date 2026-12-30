@@ -174,14 +174,6 @@ export class CertificationAssessment {
       }
     });
   }
-
-  static get uncompletedAssessmentStates() {
-    return [
-      Assessment.states.STARTED,
-      Assessment.states.ENDED_BY_INVIGILATOR,
-      Assessment.states.ENDED_DUE_TO_FINALIZATION,
-    ];
-  }
 }
 
 function _isAnswerKoOrSkipped(answerStatus) {
