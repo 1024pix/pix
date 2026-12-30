@@ -1,11 +1,10 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 
 import * as calibratedChallengesRepository from '../../../../../../src/certification/configuration/infrastructure/repositories/calibration-challenges-repository.ts';
 import { SCOPES } from '../../../../../../src/certification/shared/domain/models/Scopes.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 
-const knexConn = knex as Knex;
+const knexConn = knex;
 
 describe('Certification | Configuration | Integration | Repository | CalibratedChallengesRepository', function () {
   describe('#saveMany', function () {

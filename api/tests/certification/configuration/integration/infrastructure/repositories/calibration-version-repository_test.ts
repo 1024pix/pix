@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 
 import {
   CalibrationVersion,
@@ -9,7 +8,7 @@ import * as calibrationVersionRepository from '../../../../../../src/certificati
 import { SCOPES } from '../../../../../../src/certification/shared/domain/models/Scopes.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 
-const knexConn = knex as Knex;
+const knexConn = knex;
 
 describe('Certification | Configuration | Integration | Repository | calibration version repository', function () {
   describe('#getById', function () {

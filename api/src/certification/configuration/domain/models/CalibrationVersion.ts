@@ -1,7 +1,7 @@
 import type { SCOPES } from '../../../shared/domain/models/Scopes.js';
 
 export type Scope = (typeof SCOPES)[keyof typeof SCOPES];
-export type Bounds = {
+type Bounds = {
   max: number;
   min: number;
 };

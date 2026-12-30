@@ -1,12 +1,11 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 
 import { usecases } from '../../../../../../src/certification/configuration/domain/usecases/index.js';
 import { SCOPES } from '../../../../../../src/certification/shared/domain/models/Scopes.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, datamartBuilder, knex } from '../../../../../tooling/databases.js';
 
-const knexConn = knex as Knex;
+const knexConn = knex;
 
 describe('Certification | Configuration | Integration | Domain | UseCase | create calibrated challenges', function () {
   describe('when certification version has a calibration version ID', function () {

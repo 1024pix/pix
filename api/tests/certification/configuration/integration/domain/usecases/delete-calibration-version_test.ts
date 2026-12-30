@@ -1,10 +1,9 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 
 import { usecases } from '../../../../../../src/certification/configuration/domain/usecases/index.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 
-const knexConn = knex as Knex;
+const knexConn = knex;
 
 describe('Certification | Configuration | Integration | Domain | UseCase | delete calibration version', function () {
   describe('when certification version have a calibration version ID', function () {

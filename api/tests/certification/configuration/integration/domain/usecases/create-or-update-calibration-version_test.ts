@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 
 import { CALIBRATION_SCOPES } from '../../../../../../src/certification/configuration/domain/models/Calibration.js';
 import { CalibrationVersion } from '../../../../../../src/certification/configuration/domain/models/CalibrationVersion.ts';
@@ -7,7 +6,7 @@ import { usecases } from '../../../../../../src/certification/configuration/doma
 import { SCOPES } from '../../../../../../src/certification/shared/domain/models/Scopes.js';
 import { databaseBuilder, datamartBuilder, knex } from '../../../../../tooling/databases.js';
 
-const knexConn = knex as Knex;
+const knexConn = knex;
 type CertificationVersionRow = {
   id: number;
   calibrationVersionId: number;

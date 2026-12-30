@@ -1,11 +1,10 @@
 import { expect } from 'chai';
-import type { Knex } from 'knex';
 
 import { CalibrationVersion } from '../../../../../../src/certification/configuration/domain/models/CalibrationVersion.ts';
 import { usecases } from '../../../../../../src/certification/configuration/domain/usecases/index.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 
-const knexConn = knex as Knex;
+const knexConn = knex;
 
 describe('Certification | Configuration | Integration | Domain | UseCase | update calibration version scoring', function () {
   describe('when certification have a calibration version ID', function () {

@@ -137,7 +137,12 @@ describe('Certification | Configuration | Unit | UseCase | activate-version', fu
       certificationFrameworksChallengesRepository.saveMany.resolves();
 
       // when
-      await activateVersion({ id: 42, versionRepository, calibrationRepository, certificationFrameworksChallengesRepository });
+      await activateVersion({
+        id: 42,
+        versionRepository,
+        calibrationRepository,
+        certificationFrameworksChallengesRepository,
+      });
 
       // then
       sinon.assert.calledWithExactly(calibrationRepository.find, 7);
@@ -165,7 +170,12 @@ describe('Certification | Configuration | Unit | UseCase | activate-version', fu
       certificationFrameworksChallengesRepository.saveMany.resolves();
 
       // when
-      await activateVersion({ id: 42, versionRepository, calibrationRepository, certificationFrameworksChallengesRepository });
+      await activateVersion({
+        id: 42,
+        versionRepository,
+        calibrationRepository,
+        certificationFrameworksChallengesRepository,
+      });
 
       // then
       sinon.assert.calledWithExactly(certificationFrameworksChallengesRepository.saveMany, {
@@ -192,7 +202,12 @@ describe('Certification | Configuration | Unit | UseCase | activate-version', fu
       certificationFrameworksChallengesRepository.saveMany.resolves();
 
       // when
-      await activateVersion({ id: 42, versionRepository, calibrationRepository, certificationFrameworksChallengesRepository });
+      await activateVersion({
+        id: 42,
+        versionRepository,
+        calibrationRepository,
+        certificationFrameworksChallengesRepository,
+      });
 
       // then
       expect(draftVersion.status).to.equal(VERSION_STATUSES.ACTIVE);
@@ -224,7 +239,12 @@ describe('Certification | Configuration | Unit | UseCase | activate-version', fu
         certificationFrameworksChallengesRepository.saveMany.resolves();
 
         // when
-        await activateVersion({ id: 42, versionRepository, calibrationRepository, certificationFrameworksChallengesRepository });
+        await activateVersion({
+          id: 42,
+          versionRepository,
+          calibrationRepository,
+          certificationFrameworksChallengesRepository,
+        });
 
         // then
         expect(currentActiveVersion.status).to.equal(VERSION_STATUSES.ARCHIVED);
