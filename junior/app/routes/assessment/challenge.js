@@ -1,4 +1,3 @@
-import { action } from '@ember/object';
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
 
@@ -27,13 +26,5 @@ export default class ChallengeRoute extends Route {
       oralization = organizationLearner.hasOralizationFeature;
     }
     return { assessment, challenge, activity, oralization };
-  }
-
-  @action
-  loading(_transition, _originRoute) {
-    // eslint-disable-next-line ember/no-controller-access-in-routes
-    const controller = this.controllerFor('assessment.challenge');
-    controller.set('currentlyLoading', true);
-    return true;
   }
 }

@@ -1,6 +1,3 @@
-/* eslint ember/no-computed-properties-in-native-classes: 0 */
-
-import { computed } from '@ember/object';
 import Model, { attr, hasMany } from '@warp-drive/legacy/model';
 
 export default class Challenge extends Model {
@@ -35,7 +32,6 @@ export default class Challenge extends Model {
 
   @hasMany('activity-answer', { async: true, inverse: 'challenge' }) activityAnswers;
 
-  @computed('embedHeight', 'embedTitle', 'embedUrl', 'hasWebComponent')
   get hasEmbed() {
     const embedUrl = this.embedUrl;
     return !!embedUrl && !!this.embedTitle && !this.hasWebComponent && embedUrl.toLowerCase().indexOf('https://') === 0; // fixes bug on IE: startsWith in not supported (PR #242)
