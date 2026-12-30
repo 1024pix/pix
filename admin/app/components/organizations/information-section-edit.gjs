@@ -9,10 +9,10 @@ import { t } from 'ember-intl';
 import Joi from 'joi';
 import lodashGet from 'lodash/get';
 import lodashSet from 'lodash/set';
+import { CardGrid, CardGridItem } from 'pix-admin/components/ui/cards-layout/card-grid';
+import { CardsLayout, CardsLayoutItem } from 'pix-admin/components/ui/cards-layout/cards-layout';
 import SelectSearchWrapper from 'pix-admin/components/ui/select-search-wrapper';
 import { FormValidator } from 'pix-admin/utils/form-validator';
-
-import Card from '../card';
 
 export default class OrganizationInformationSectionEditionMode extends Component {
   @service store;
@@ -218,189 +218,195 @@ export default class OrganizationInformationSectionEditionMode extends Component
   }
 
   <template>
-    <form class="admin-form" {{on "submit" this.updateOrganization}}>
+    <form {{on "submit" this.updateOrganization}}>
       <p class="admin-form__mandatory-text">
         {{t "common.forms.mandatory-fields" htmlSafe=true}}
       </p>
-      <section class="admin-form__content organization-creation-form">
-        <Card
-          class="admin-form__card organization-creation-form__card"
-          @title={{t "common.cards.titles.general-information"}}
-        >
-          <div class="organization-creation-form__input--full">
-            <PixInput
-              required={{true}}
-              @requiredLabel={{t "common.forms.mandatory"}}
-              @errorMessage={{this.validator.errors.name}}
-              @validationStatus={{if this.validator.errors.name "error"}}
-              @value={{this.form.name}}
-              @isFullWidth={{true}}
-              {{on "input" (fn this.updateFormValue "name")}}
-            ><:label>
-                {{t "components.organizations.editing.name.label"}}
-              </:label></PixInput>
-          </div>
+      <section class="organization-creation-form">
+        <CardsLayout @columnCount={{1}}>
+          <CardsLayoutItem @title={{t "common.cards.titles.general-information"}}>
+            <CardGrid @columnCount={{2}}>
+              <CardGridItem @isFull={{true}}>
+                <PixInput
+                  required={{true}}
+                  @requiredLabel={{t "common.forms.mandatory"}}
+                  @errorMessage={{this.validator.errors.name}}
+                  @validationStatus={{if this.validator.errors.name "error"}}
+                  @value={{this.form.name}}
+                  @isFullWidth={{true}}
+                  {{on "input" (fn this.updateFormValue "name")}}
+                ><:label>
+                    {{t "components.organizations.editing.name.label"}}
+                  </:label></PixInput>
+              </CardGridItem>
 
-          <PixSelect
-            required
-            @aria-required={{true}}
-            @texts={{hash
-              placeholder=(t "components.organizations.editing.administration-team.selector.placeholder")
-              requiredLabel=(t "common.forms.mandatory")
-            }}
-            @errorMessage={{if
-              this.validator.errors.administrationTeamId
-              (t this.validator.errors.administrationTeamId)
-            }}
-            @validationStatus={{if this.validator.errors.administrationTeamId "error"}}
-            @options={{this.administrationTeamsOptions}}
-            @value={{this.form.administrationTeamId}}
-            @onChange={{fn this.updateValue "administrationTeamId"}}
-            @hideDefaultOption={{true}}
-            @isFullWidth={{true}}
-          >
-            <:label>{{t "components.organizations.editing.administration-team.selector.label"}}</:label>
-          </PixSelect>
+              <PixSelect
+                required
+                @aria-required={{true}}
+                @texts={{hash
+                  placeholder=(t "components.organizations.editing.administration-team.selector.placeholder")
+                  requiredLabel=(t "common.forms.mandatory")
+                }}
+                @errorMessage={{if
+                  this.validator.errors.administrationTeamId
+                  (t this.validator.errors.administrationTeamId)
+                }}
+                @validationStatus={{if this.validator.errors.administrationTeamId "error"}}
+                @options={{this.administrationTeamsOptions}}
+                @value={{this.form.administrationTeamId}}
+                @onChange={{fn this.updateValue "administrationTeamId"}}
+                @hideDefaultOption={{true}}
+                @isFullWidth={{true}}
+              >
+                <:label>{{t "components.organizations.editing.administration-team.selector.label"}}</:label>
+              </PixSelect>
 
-          <PixSelect
-            required
-            @aria-required={{true}}
-            @texts={{hash
-              placeholder=(t "components.organizations.editing.organization-learner-type.selector.placeholder")
-              requiredLabel=(t "common.forms.mandatory")
-            }}
-            @errorMessage={{if
-              this.validator.errors.organizationLearnerTypeId
-              (t this.validator.errors.organizationLearnerTypeId)
-            }}
-            @validationStatus={{if this.validator.errors.organizationLearnerTypeId "error"}}
-            @options={{this.organizationLearnerTypeOptions}}
-            @value={{this.form.organizationLearnerTypeId}}
-            @onChange={{fn this.updateValue "organizationLearnerTypeId"}}
-            @hideDefaultOption={{true}}
-            @isFullWidth={{true}}
-          >
-            <:label>{{t "components.organizations.editing.organization-learner-type.selector.label"}}</:label>
-          </PixSelect>
+              <PixSelect
+                required
+                @aria-required={{true}}
+                @texts={{hash
+                  placeholder=(t "components.organizations.editing.organization-learner-type.selector.placeholder")
+                  requiredLabel=(t "common.forms.mandatory")
+                }}
+                @errorMessage={{if
+                  this.validator.errors.organizationLearnerTypeId
+                  (t this.validator.errors.organizationLearnerTypeId)
+                }}
+                @validationStatus={{if this.validator.errors.organizationLearnerTypeId "error"}}
+                @options={{this.organizationLearnerTypeOptions}}
+                @value={{this.form.organizationLearnerTypeId}}
+                @onChange={{fn this.updateValue "organizationLearnerTypeId"}}
+                @hideDefaultOption={{true}}
+                @isFullWidth={{true}}
+              >
+                <:label>{{t "components.organizations.editing.organization-learner-type.selector.label"}}</:label>
+              </PixSelect>
 
-          <PixSelect
-            required
-            @aria-required={{true}}
-            @texts={{hash
-              placeholder=(t "components.organizations.editing.country.selector.placeholder")
-              requiredLabel=(t "common.forms.mandatory")
-              selectSearchLabel="Rechercher"
-              searchPlaceholder="AC48"
-            }}
-            @errorMessage={{if this.validator.errors.countryCode (t this.validator.errors.countryCode)}}
-            @validationStatus={{if this.validator.errors.countryCode "error"}}
-            @options={{this.countriesOptions}}
-            @value={{this.form.countryCode}}
-            @onChange={{fn this.updateValue "countryCode"}}
-            @hideDefaultOption={{true}}
-            @isSearchable={{true}}
-            @isFullWidth={{true}}
-          >
-            <:label>{{t "components.organizations.editing.country.selector.label"}}</:label>
-          </PixSelect>
+              <PixSelect
+                required
+                @aria-required={{true}}
+                @texts={{hash
+                  placeholder=(t "components.organizations.editing.country.selector.placeholder")
+                  requiredLabel=(t "common.forms.mandatory")
+                  selectSearchLabel="Rechercher"
+                  searchPlaceholder="AC48"
+                }}
+                @errorMessage={{if this.validator.errors.countryCode (t this.validator.errors.countryCode)}}
+                @validationStatus={{if this.validator.errors.countryCode "error"}}
+                @options={{this.countriesOptions}}
+                @value={{this.form.countryCode}}
+                @onChange={{fn this.updateValue "countryCode"}}
+                @hideDefaultOption={{true}}
+                @isSearchable={{true}}
+                @isFullWidth={{true}}
+              >
+                <:label>{{t "components.organizations.editing.country.selector.label"}}</:label>
+              </PixSelect>
 
-          <PixInput
-            @errorMessage={{this.validator.errors.provinceCode}}
-            @validationStatus={{if this.validator.errors.provinceCode "error"}}
-            @value={{this.form.provinceCode}}
-            {{on "input" (fn this.updateFormValue "provinceCode")}}
-          ><:label>{{t "components.organizations.editing.province-code.label"}}</:label></PixInput>
+              <PixInput
+                @errorMessage={{this.validator.errors.provinceCode}}
+                @validationStatus={{if this.validator.errors.provinceCode "error"}}
+                @value={{this.form.provinceCode}}
+                {{on "input" (fn this.updateFormValue "provinceCode")}}
+              ><:label>{{t "components.organizations.editing.province-code.label"}}</:label></PixInput>
 
-          <div class="organization-creation-form__input--full">
-            <PixInput
-              @errorMessage={{this.validator.errors.externalId}}
-              @validationStatus={{if this.validator.errors.externalId "error"}}
-              @value={{this.form.externalId}}
-              @isFullWidth={{true}}
-              {{on "input" (fn this.updateFormValue "externalId")}}
-            ><:label>{{t "components.organizations.information-section-view.external-id"}}</:label></PixInput>
-          </div>
+              <CardGridItem @isFull={{true}}>
+                <PixInput
+                  @errorMessage={{this.validator.errors.externalId}}
+                  @validationStatus={{if this.validator.errors.externalId "error"}}
+                  @value={{this.form.externalId}}
+                  @isFullWidth={{true}}
+                  {{on "input" (fn this.updateFormValue "externalId")}}
+                ><:label>{{t "components.organizations.information-section-view.external-id"}}</:label></PixInput>
+              </CardGridItem>
 
-          <SelectSearchWrapper
-            class="organization-creation-form__input--full"
-            required
-            @aria-required={{true}}
-            @texts={{hash
-              placeholder=(t "components.organizations.editing.category.selector.placeholder")
-              selectSearchLabel=(t "components.organizations.editing.category.selector.search-label")
-              searchPlaceholder=(t "components.organizations.editing.category.selector.search-placeholder")
-              requiredLabel=(t "common.forms.mandatory")
-            }}
-            @errorMessage={{if this.validator.errors.categoryId (t this.validator.errors.categoryId)}}
-            @validationStatus={{if this.validator.errors.categoryId "error"}}
-            @options={{this.categoriesOptions}}
-            @value={{this.form.categoryId}}
-            @onChange={{fn this.updateValue "categoryId"}}
-            @hideDefaultOption={{true}}
-            @isFullWidth={{true}}
-          >
-            <:label>{{t "components.organizations.editing.category.selector.label"}}</:label>
-          </SelectSearchWrapper>
+              <CardGridItem @isFull={{true}}>
+                <SelectSearchWrapper
+                  required
+                  @aria-required={{true}}
+                  @texts={{hash
+                    placeholder=(t "components.organizations.editing.category.selector.placeholder")
+                    selectSearchLabel=(t "components.organizations.editing.category.selector.search-label")
+                    searchPlaceholder=(t "components.organizations.editing.category.selector.search-placeholder")
+                    requiredLabel=(t "common.forms.mandatory")
+                  }}
+                  @errorMessage={{if this.validator.errors.categoryId (t this.validator.errors.categoryId)}}
+                  @validationStatus={{if this.validator.errors.categoryId "error"}}
+                  @options={{this.categoriesOptions}}
+                  @value={{this.form.categoryId}}
+                  @onChange={{fn this.updateValue "categoryId"}}
+                  @hideDefaultOption={{true}}
+                  @isFullWidth={{true}}
+                >
+                  <:label>{{t "components.organizations.editing.category.selector.label"}}</:label>
+                </SelectSearchWrapper>
+              </CardGridItem>
+            </CardGrid>
+          </CardsLayoutItem>
 
-        </Card>
+          <CardsLayoutItem @title={{t "components.organizations.creation.configuration"}}>
+            <CardGrid @columnCount={{2}}>
+              <CardGridItem @isFull={{true}}>
+                <PixInput
+                  @errorMessage={{this.validator.errors.documentationUrl}}
+                  @validationStatus={{if this.validator.errors.documentationUrl "error"}}
+                  @value={{this.form.documentationUrl}}
+                  @isFullWidth={{true}}
+                  {{on "input" (fn this.updateFormValue "documentationUrl")}}
+                ><:label>{{t
+                      "components.organizations.information-section-view.documentation-link"
+                    }}</:label></PixInput>
+              </CardGridItem>
 
-        <Card
-          class="admin-form__card organization-creation-form__card"
-          @title={{t "components.organizations.creation.configuration"}}
-        >
-          <div class="organization-creation-form__input--full">
-            <PixInput
-              @errorMessage={{this.validator.errors.documentationUrl}}
-              @validationStatus={{if this.validator.errors.documentationUrl "error"}}
-              @value={{this.form.documentationUrl}}
-              @isFullWidth={{true}}
-              {{on "input" (fn this.updateFormValue "documentationUrl")}}
-            ><:label>{{t "components.organizations.information-section-view.documentation-link"}}</:label></PixInput>
-          </div>
+              <PixSelect
+                @options={{this.identityProviderOptions}}
+                @value={{this.form.identityProviderForCampaigns}}
+                @onChange={{fn this.updateValue "identityProviderForCampaigns"}}
+                @hideDefaultOption={{true}}
+                @isFullWidth={{true}}
+              >
+                <:label>{{t "components.organizations.information-section-view.sso"}}</:label>
+              </PixSelect>
 
-          <PixSelect
-            @options={{this.identityProviderOptions}}
-            @value={{this.form.identityProviderForCampaigns}}
-            @onChange={{fn this.updateValue "identityProviderForCampaigns"}}
-            @hideDefaultOption={{true}}
-            @isFullWidth={{true}}
-          >
-            <:label>{{t "components.organizations.information-section-view.sso"}}</:label>
-          </PixSelect>
+              <PixInput
+                @errorMessage={{this.validator.errors.email}}
+                @validationStatus={{if this.validator.errors.email "error"}}
+                @value={{this.form.email}}
+                {{on "input" (fn this.updateFormValue "email")}}
+              ><:label>{{t
+                    "components.organizations.information-section-view.sco-activation-email"
+                  }}</:label></PixInput>
+            </CardGrid>
+          </CardsLayoutItem>
 
-          <PixInput
-            @errorMessage={{this.validator.errors.email}}
-            @validationStatus={{if this.validator.errors.email "error"}}
-            @value={{this.form.email}}
-            {{on "input" (fn this.updateFormValue "email")}}
-          ><:label>{{t "components.organizations.information-section-view.sco-activation-email"}}</:label></PixInput>
-        </Card>
+          <CardsLayoutItem @title={{this.dpoSectionTitle}}>
+            <CardGrid @columnCount={{2}}>
+              <PixInput
+                @errorMessage={{this.validator.errors.dataProtectionOfficerLastName}}
+                @validationStatus={{if this.validator.errors.dataProtectionOfficerLastName "error"}}
+                @value={{this.form.dataProtectionOfficerLastName}}
+                {{on "input" (fn this.updateFormValue "dataProtectionOfficerLastName")}}
+              ><:label>{{t "components.organizations.information-section-view.dpo-lastname"}}</:label></PixInput>
 
-        <Card class="admin-form__card organization-creation-form__card" @title={{this.dpoSectionTitle}}>
-          <PixInput
-            @errorMessage={{this.validator.errors.dataProtectionOfficerLastName}}
-            @validationStatus={{if this.validator.errors.dataProtectionOfficerLastName "error"}}
-            @value={{this.form.dataProtectionOfficerLastName}}
-            {{on "input" (fn this.updateFormValue "dataProtectionOfficerLastName")}}
-          ><:label>{{t "components.organizations.information-section-view.dpo-lastname"}}</:label></PixInput>
+              <PixInput
+                @errorMessage={{this.validator.errors.dataProtectionOfficerFirstName}}
+                @validationStatus={{if this.validator.errors.dataProtectionOfficerFirstName "error"}}
+                @value={{this.form.dataProtectionOfficerFirstName}}
+                {{on "input" (fn this.updateFormValue "dataProtectionOfficerFirstName")}}
+              ><:label>{{t "components.organizations.information-section-view.dpo-firstname"}}</:label></PixInput>
 
-          <PixInput
-            @errorMessage={{this.validator.errors.dataProtectionOfficerFirstName}}
-            @validationStatus={{if this.validator.errors.dataProtectionOfficerFirstName "error"}}
-            @value={{this.form.dataProtectionOfficerFirstName}}
-            {{on "input" (fn this.updateFormValue "dataProtectionOfficerFirstName")}}
-          ><:label>{{t "components.organizations.information-section-view.dpo-firstname"}}</:label></PixInput>
-
-          <div class="organization-creation-form__input--full">
-            <PixInput
-              @errorMessage={{this.validator.errors.dataProtectionOfficerEmail}}
-              @validationStatus={{if this.validator.errors.dataProtectionOfficerEmail "error"}}
-              @value={{this.form.dataProtectionOfficerEmail}}
-              @isFullWidth={{true}}
-              {{on "input" (fn this.updateFormValue "dataProtectionOfficerEmail")}}
-            ><:label>{{t "components.organizations.information-section-view.dpo-email"}}</:label></PixInput>
-          </div>
-        </Card>
+              <CardGridItem @isFull={{true}}>
+                <PixInput
+                  @errorMessage={{this.validator.errors.dataProtectionOfficerEmail}}
+                  @validationStatus={{if this.validator.errors.dataProtectionOfficerEmail "error"}}
+                  @value={{this.form.dataProtectionOfficerEmail}}
+                  @isFullWidth={{true}}
+                  {{on "input" (fn this.updateFormValue "dataProtectionOfficerEmail")}}
+                ><:label>{{t "components.organizations.information-section-view.dpo-email"}}</:label></PixInput>
+              </CardGridItem>
+            </CardGrid>
+          </CardsLayoutItem>
+        </CardsLayout>
       </section>
 
       <section class="admin-form__actions">

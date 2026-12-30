@@ -6,10 +6,10 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
 import Joi from 'joi';
+import { CardGrid, CardGridItem } from 'pix-admin/components/ui/cards-layout/card-grid';
+import { CardsLayout, CardsLayoutItem } from 'pix-admin/components/ui/cards-layout/cards-layout';
 import SelectSearchWrapper from 'pix-admin/components/ui/select-search-wrapper';
 import { FormValidator } from 'pix-admin/utils/form-validator';
-
-import Card from '../card';
 
 export default class OrganizationCreationForm extends Component {
   @service store;
@@ -137,216 +137,221 @@ export default class OrganizationCreationForm extends Component {
       <p class="admin-form__mandatory-text">
         {{t "common.forms.mandatory-fields" htmlSafe=true}}
       </p>
-      <section class="admin-form__content organization-creation-form">
-        <Card
-          class="admin-form__card organization-creation-form__card"
-          @title={{t "common.cards.titles.general-information"}}
-        >
-          {{#if @parentOrganization}}
-            <h2 class="admin-form__content title organization-creation-form__parent-name--full">
-              {{t
-                "components.organizations.creation.parent-organization-name"
-                parentOrganizationName=@parentOrganization.name
-              }}
-            </h2>
-          {{/if}}
+      <section class="organization-creation-form">
+        <CardsLayout @columnCount={{1}}>
+          <CardsLayoutItem @title={{t "common.cards.titles.general-information"}}>
+            <CardGrid @columnCount={{2}}>
+              {{#if @parentOrganization}}
+                <CardGridItem @isFull={{true}}>
+                  <h3 class="organization-creation-form__sub-title">
+                    {{t
+                      "components.organizations.creation.parent-organization-name"
+                      parentOrganizationName=@parentOrganization.name
+                    }}
+                  </h3>
+                </CardGridItem>
+              {{/if}}
 
-          <div class="organization-creation-form__input--full">
-            <PixInput
-              @id="name"
-              {{on "change" (fn this.handleInputChange "name")}}
-              @requiredLabel={{t "common.fields.required-field"}}
-              placeholder={{concat
-                (t "common.words.example-abbr")
-                " "
-                (t "components.organizations.creation.name.placeholder")
-              }}
-              required={{false}}
-              @validationStatus={{if this.validator.errors.name "error"}}
-              @errorMessage={{if this.validator.errors.name (t this.validator.errors.name)}}
-              @isFullWidth={{true}}
-            >
-              <:label>{{t "components.organizations.creation.name.label"}}</:label>
-            </PixInput>
-          </div>
+              <CardGridItem @isFull={{true}}>
+                <PixInput
+                  @id="name"
+                  {{on "change" (fn this.handleInputChange "name")}}
+                  @requiredLabel={{t "common.fields.required-field"}}
+                  placeholder={{concat
+                    (t "common.words.example-abbr")
+                    " "
+                    (t "components.organizations.creation.name.placeholder")
+                  }}
+                  required={{false}}
+                  @validationStatus={{if this.validator.errors.name "error"}}
+                  @errorMessage={{if this.validator.errors.name (t this.validator.errors.name)}}
+                  @isFullWidth={{true}}
+                >
+                  <:label>{{t "components.organizations.creation.name.label"}}</:label>
+                </PixInput>
+              </CardGridItem>
 
-          <PixSelect
-            @id="type"
-            @onChange={{fn this.handleSelectChange "type"}}
-            @options={{this.organizationTypes}}
-            @texts={{hash
-              placeholder=(t "components.organizations.creation.type.placeholder")
-              requiredLabel=(t "common.fields.required-field")
-            }}
-            @hideDefaultOption={{true}}
-            @value={{this.form.type}}
-            @errorMessage={{if this.validator.errors.type (t this.validator.errors.type)}}
-            @isFullWidth={{true}}
-          >
-            <:label>{{t "components.organizations.creation.type.label"}}</:label>
-            <:default as |organizationType|>{{organizationType.label}}</:default>
-          </PixSelect>
+              <PixSelect
+                @id="type"
+                @onChange={{fn this.handleSelectChange "type"}}
+                @options={{this.organizationTypes}}
+                @texts={{hash
+                  placeholder=(t "components.organizations.creation.type.placeholder")
+                  requiredLabel=(t "common.fields.required-field")
+                }}
+                @hideDefaultOption={{true}}
+                @value={{this.form.type}}
+                @errorMessage={{if this.validator.errors.type (t this.validator.errors.type)}}
+                @isFullWidth={{true}}
+              >
+                <:label>{{t "components.organizations.creation.type.label"}}</:label>
+                <:default as |organizationType|>{{organizationType.label}}</:default>
+              </PixSelect>
 
-          <PixSelect
-            @id="administrationTeamId"
-            @onChange={{fn this.handleSelectChange "administrationTeamId"}}
-            @options={{this.administrationTeamsOptions}}
-            @texts={{hash
-              placeholder=(t "components.organizations.creation.administration-team.selector.placeholder")
-              requiredLabel=(t "common.fields.required-field")
-            }}
-            @hideDefaultOption={{true}}
-            @value={{this.form.administrationTeamId}}
-            @errorMessage={{if
-              this.validator.errors.administrationTeamId
-              (t this.validator.errors.administrationTeamId)
-            }}
-            @isFullWidth={{true}}
-          >
-            <:label>{{t "components.organizations.creation.administration-team.selector.label"}}</:label>
-          </PixSelect>
+              <PixSelect
+                @id="administrationTeamId"
+                @onChange={{fn this.handleSelectChange "administrationTeamId"}}
+                @options={{this.administrationTeamsOptions}}
+                @texts={{hash
+                  placeholder=(t "components.organizations.creation.administration-team.selector.placeholder")
+                  requiredLabel=(t "common.fields.required-field")
+                }}
+                @hideDefaultOption={{true}}
+                @value={{this.form.administrationTeamId}}
+                @errorMessage={{if
+                  this.validator.errors.administrationTeamId
+                  (t this.validator.errors.administrationTeamId)
+                }}
+                @isFullWidth={{true}}
+              >
+                <:label>{{t "components.organizations.creation.administration-team.selector.label"}}</:label>
+              </PixSelect>
 
-          <PixSelect
-            @id="organizationLearnerTypeId"
-            @onChange={{fn this.handleSelectChange "organizationLearnerTypeId"}}
-            @options={{this.organizationLearnerTypesOptions}}
-            @texts={{hash
-              placeholder=(t "components.organizations.creation.organization-learner-type.selector.placeholder")
-              requiredLabel=(t "common.fields.required-field")
-            }}
-            @hideDefaultOption={{true}}
-            @value={{this.form.organizationLearnerTypeId}}
-            @errorMessage={{if
-              this.validator.errors.organizationLearnerTypeId
-              (t this.validator.errors.organizationLearnerTypeId)
-            }}
-            @isFullWidth={{true}}
-          >
-            <:label>{{t "components.organizations.creation.organization-learner-type.selector.label"}}</:label>
-          </PixSelect>
-          <PixSelect
-            @id="countryCode"
-            class="organization-creation-form__field--force-grid-start"
-            @onChange={{fn this.handleSelectChange "countryCode"}}
-            @options={{this.countriesOptions}}
-            @texts={{hash
-              placeholder=(t "components.organizations.creation.country.selector.placeholder")
-              requiredLabel=(t "common.fields.required-field")
-              selectSearchLabel="Rechercher"
-              searchPlaceholder="Guinée"
-            }}
-            @hideDefaultOption={{true}}
-            @value={{this.form.countryCode}}
-            @isSearchable={{true}}
-            @errorMessage={{if this.validator.errors.countryCode (t this.validator.errors.countryCode)}}
-            @isFullWidth={{true}}
-          >
-            <:label>{{t "components.organizations.creation.country.selector.label"}}</:label>
-          </PixSelect>
+              <PixSelect
+                @id="organizationLearnerTypeId"
+                @onChange={{fn this.handleSelectChange "organizationLearnerTypeId"}}
+                @options={{this.organizationLearnerTypesOptions}}
+                @texts={{hash
+                  placeholder=(t "components.organizations.creation.organization-learner-type.selector.placeholder")
+                  requiredLabel=(t "common.fields.required-field")
+                }}
+                @hideDefaultOption={{true}}
+                @value={{this.form.organizationLearnerTypeId}}
+                @errorMessage={{if
+                  this.validator.errors.organizationLearnerTypeId
+                  (t this.validator.errors.organizationLearnerTypeId)
+                }}
+                @isFullWidth={{true}}
+              >
+                <:label>{{t "components.organizations.creation.organization-learner-type.selector.label"}}</:label>
+              </PixSelect>
 
-          <PixInput
-            @id="provinceCode"
-            {{on "change" (fn this.handleInputChange "provinceCode")}}
-            placeholder={{concat (t "common.words.example-abbr") " 078"}}
-          >
-            <:label>{{t "components.organizations.creation.province-code"}}</:label>
-          </PixInput>
+              <CardGridItem @forceStart={{true}}>
+                <PixSelect
+                  @id="countryCode"
+                  @onChange={{fn this.handleSelectChange "countryCode"}}
+                  @options={{this.countriesOptions}}
+                  @texts={{hash
+                    placeholder=(t "components.organizations.creation.country.selector.placeholder")
+                    requiredLabel=(t "common.fields.required-field")
+                    selectSearchLabel="Rechercher"
+                    searchPlaceholder="Guinée"
+                  }}
+                  @hideDefaultOption={{true}}
+                  @value={{this.form.countryCode}}
+                  @isSearchable={{true}}
+                  @errorMessage={{if this.validator.errors.countryCode (t this.validator.errors.countryCode)}}
+                  @isFullWidth={{true}}
+                >
+                  <:label>{{t "components.organizations.creation.country.selector.label"}}</:label>
+                </PixSelect>
+              </CardGridItem>
 
-          <div class="organization-creation-form__input--full">
-            <PixInput
-              @id="externalId"
-              {{on "change" (fn this.handleInputChange "externalId")}}
-              placeholder={{t "components.organizations.creation.external-id.placeholder"}}
-              @isFullWidth={{true}}
-            >
-              <:label>{{t "components.organizations.creation.external-id.label"}}</:label>
-            </PixInput>
-          </div>
+              <PixInput
+                @id="provinceCode"
+                {{on "change" (fn this.handleInputChange "provinceCode")}}
+                placeholder={{concat (t "common.words.example-abbr") " 078"}}
+              >
+                <:label>{{t "components.organizations.creation.province-code"}}</:label>
+              </PixInput>
 
-          <SelectSearchWrapper
-            class="organization-creation-form__input--full"
-            @id="categoryId"
-            required
-            @aria-required={{true}}
-            @texts={{hash
-              placeholder=(t "components.organizations.creation.category.selector.placeholder")
-              selectSearchLabel=(t "components.organizations.creation.category.selector.search-label")
-              searchPlaceholder=(t "components.organizations.creation.category.selector.search-placeholder")
-              requiredLabel=(t "common.fields.required-field")
-            }}
-            @errorMessage={{if this.validator.errors.categoryId (t this.validator.errors.categoryId)}}
-            @validationStatus={{if this.validator.errors.categoryId "error"}}
-            @options={{this.categoriesOptions}}
-            @value={{this.form.categoryId}}
-            @onChange={{fn this.handleSelectChange "categoryId"}}
-            @hideDefaultOption={{true}}
-            @isFullWidth={{true}}
-          >
-            <:label>{{t "components.organizations.creation.category.selector.label"}}</:label>
-          </SelectSearchWrapper>
-        </Card>
+              <CardGridItem @isFull={{true}}>
+                <PixInput
+                  @id="externalId"
+                  {{on "change" (fn this.handleInputChange "externalId")}}
+                  placeholder={{t "components.organizations.creation.external-id.placeholder"}}
+                  @isFullWidth={{true}}
+                >
+                  <:label>{{t "components.organizations.creation.external-id.label"}}</:label>
+                </PixInput>
+              </CardGridItem>
 
-        <Card
-          class="admin-form__card organization-creation-form__card"
-          @title={{t "components.organizations.creation.configuration"}}
-        >
-          <div class="organization-creation-form__input--full">
-            <PixInput
-              @id="documentationUrl"
-              {{on "change" (fn this.handleInputChange "documentationUrl")}}
-              placeholder={{concat (t "common.words.example-abbr") " https://www.documentation.org"}}
-              @value="{{this.form.documentationUrl}}"
-              @validationStatus={{if this.validator.errors.documentationUrl "error"}}
-              @errorMessage={{if this.validator.errors.documentationUrl (t this.validator.errors.documentationUrl)}}
-              @isFullWidth={{true}}
-            >
-              <:label>{{t "components.organizations.creation.documentation-link"}}</:label>
-            </PixInput>
-          </div>
-        </Card>
+              <CardGridItem @isFull={{true}}>
+                <SelectSearchWrapper
+                  @id="categoryId"
+                  required
+                  @aria-required={{true}}
+                  @texts={{hash
+                    placeholder=(t "components.organizations.creation.category.selector.placeholder")
+                    selectSearchLabel=(t "components.organizations.creation.category.selector.search-label")
+                    searchPlaceholder=(t "components.organizations.creation.category.selector.search-placeholder")
+                    requiredLabel=(t "common.fields.required-field")
+                  }}
+                  @errorMessage={{if this.validator.errors.categoryId (t this.validator.errors.categoryId)}}
+                  @validationStatus={{if this.validator.errors.categoryId "error"}}
+                  @options={{this.categoriesOptions}}
+                  @value={{this.form.categoryId}}
+                  @onChange={{fn this.handleSelectChange "categoryId"}}
+                  @hideDefaultOption={{true}}
+                  @isFullWidth={{true}}
+                >
+                  <:label>{{t "components.organizations.creation.category.selector.label"}}</:label>
+                </SelectSearchWrapper>
+              </CardGridItem>
+            </CardGrid>
+          </CardsLayoutItem>
 
-        <Card class="admin-form__card organization-creation-form__card" @title={{this.dpoSectionTitle}}>
-          <PixInput
-            @id="dataProtectionOfficerLastName"
-            {{on "change" (fn this.handleInputChange "dataProtectionOfficerLastName")}}
-            placeholder={{concat (t "common.words.example-abbr") " Dupont"}}
-          >
-            <:label>{{t "components.organizations.creation.dpo.lastname"}}
-              <abbr title={{t "components.organizations.creation.dpo.definition"}}>{{t
-                  "components.organizations.creation.dpo.acronym"
-                }}</abbr></:label>
-          </PixInput>
+          <CardsLayoutItem @title={{t "components.organizations.creation.configuration"}}>
+            <CardGrid @columnCount={{1}}>
+              <PixInput
+                @id="documentationUrl"
+                {{on "change" (fn this.handleInputChange "documentationUrl")}}
+                placeholder={{concat (t "common.words.example-abbr") " https://www.documentation.org"}}
+                @value="{{this.form.documentationUrl}}"
+                @validationStatus={{if this.validator.errors.documentationUrl "error"}}
+                @errorMessage={{if this.validator.errors.documentationUrl (t this.validator.errors.documentationUrl)}}
+                @isFullWidth={{true}}
+              >
+                <:label>{{t "components.organizations.creation.documentation-link"}}</:label>
+              </PixInput>
+            </CardGrid>
+          </CardsLayoutItem>
 
-          <PixInput
-            @id="dataProtectionOfficerFirstName"
-            {{on "change" (fn this.handleInputChange "dataProtectionOfficerFirstName")}}
-            placeholder={{concat (t "common.words.example-abbr") " Jean"}}
-          >
-            <:label>{{t "components.organizations.creation.dpo.firstname"}}
-              <abbr title={{t "components.organizations.creation.dpo.definition"}}>{{t
-                  "components.organizations.creation.dpo.acronym"
-                }}</abbr></:label>
-          </PixInput>
+          <CardsLayoutItem @title={{this.dpoSectionTitle}}>
+            <CardGrid @columnCount={{2}}>
+              <PixInput
+                @id="dataProtectionOfficerLastName"
+                {{on "change" (fn this.handleInputChange "dataProtectionOfficerLastName")}}
+                placeholder={{concat (t "common.words.example-abbr") " Dupont"}}
+              >
+                <:label>{{t "components.organizations.creation.dpo.lastname"}}
+                  <abbr title={{t "components.organizations.creation.dpo.definition"}}>{{t
+                      "components.organizations.creation.dpo.acronym"
+                    }}</abbr></:label>
+              </PixInput>
 
-          <div class="organization-creation-form__input--full">
-            <PixInput
-              @id="dataProtectionOfficerEmail"
-              {{on "change" (fn this.handleInputChange "dataProtectionOfficerEmail")}}
-              placeholder={{concat (t "common.words.example-abbr") " jean-dupont@example.net"}}
-              @validationStatus={{if this.validator.errors.dataProtectionOfficerEmail "error"}}
-              @errorMessage={{if
-                this.validator.errors.dataProtectionOfficerEmail
-                (t this.validator.errors.dataProtectionOfficerEmail)
-              }}
-              @isFullWidth={{true}}
-            >
-              <:label>{{t "components.organizations.creation.dpo.email"}}
-                <abbr title={{t "components.organizations.creation.dpo.definition"}}>{{t
-                    "components.organizations.creation.dpo.acronym"
-                  }}</abbr></:label>
-            </PixInput>
-          </div>
-        </Card>
+              <PixInput
+                @id="dataProtectionOfficerFirstName"
+                {{on "change" (fn this.handleInputChange "dataProtectionOfficerFirstName")}}
+                placeholder={{concat (t "common.words.example-abbr") " Jean"}}
+              >
+                <:label>{{t "components.organizations.creation.dpo.firstname"}}
+                  <abbr title={{t "components.organizations.creation.dpo.definition"}}>{{t
+                      "components.organizations.creation.dpo.acronym"
+                    }}</abbr></:label>
+              </PixInput>
+
+              <CardGridItem @isFull={{true}}>
+                <PixInput
+                  @id="dataProtectionOfficerEmail"
+                  {{on "change" (fn this.handleInputChange "dataProtectionOfficerEmail")}}
+                  placeholder={{concat (t "common.words.example-abbr") " jean-dupont@example.net"}}
+                  @validationStatus={{if this.validator.errors.dataProtectionOfficerEmail "error"}}
+                  @errorMessage={{if
+                    this.validator.errors.dataProtectionOfficerEmail
+                    (t this.validator.errors.dataProtectionOfficerEmail)
+                  }}
+                  @isFullWidth={{true}}
+                >
+                  <:label>{{t "components.organizations.creation.dpo.email"}}
+                    <abbr title={{t "components.organizations.creation.dpo.definition"}}>{{t
+                        "components.organizations.creation.dpo.acronym"
+                      }}</abbr></:label>
+                </PixInput>
+              </CardGridItem>
+            </CardGrid>
+          </CardsLayoutItem>
+        </CardsLayout>
       </section>
 
       <section class="admin-form__actions">

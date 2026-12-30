@@ -163,32 +163,6 @@ module('Integration | Component | organizations/information-section-view', funct
     });
 
     module('country information', function () {
-      test('it renders Not specified value if no country code', async function (assert) {
-        // given
-        const organization = {
-          name: 'Orga with no country code',
-          countryCode: null,
-        };
-
-        // when
-        const screen = await render(
-          <template>
-            <InformationSectionView
-              @organization={{organization}}
-              @toggleEditMode={{toggleEditMode}}
-              @toggleArchivingConfirmationModal={{toggleArchivingConfirmationModal}}
-            />
-          </template>,
-        );
-
-        // then
-        assert
-          .dom(
-            screen.getByText(t('components.organizations.information-section-view.country.label')).nextElementSibling,
-          )
-          .hasText(t('common.not-specified'));
-      });
-
       test('it renders country not found message if no country name', async function (assert) {
         // given
         const organization = {

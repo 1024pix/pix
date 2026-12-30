@@ -1,33 +1,13 @@
 @use 'pix-design-tokens/typography';
 
 .organization-creation-form {
-  &__card {
-    .card__content {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: var(--pix-spacing-6x) var(--pix-spacing-6x);
-    }
-
-    .card__content > * + * {
-      margin-top: 0;
-    }
-
-    .pix-input__input {
-      height: 42px;
-    }
+  .pix-input__input {
+    height: 42px;
   }
 
-  &__input {
-    &--full {
-      grid-column: 1 / span 2;
-    }
-  }
+  &__sub-title {
+    @extend %pix-title-xs;
 
-  &__parent-name--full {
-    grid-column: 1 / span 2;
-  }
-
-  &__field--force-grid-start {
-    grid-column-start: 1;
+    color: var(--pix-neutral-900);
   }
 }
