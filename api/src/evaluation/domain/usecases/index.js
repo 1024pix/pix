@@ -2,6 +2,7 @@ import * as complementaryCertificationBadgeRepository from '../../../evaluation/
 import * as llmApi from '../../../llm/application/api/llm-api.js';
 import * as campaignRepository from '../../../prescription/campaign/infrastructure/repositories/campaign-repository.js';
 import * as campaignParticipationRepository from '../../../prescription/campaign-participation/infrastructure/repositories/campaign-participation-repository.js';
+import * as learnersApi from '../../../prescription/learner-management/application/api/learners-api.js';
 import knowledgeElementForParticipationService from '../../../prescription/shared/domain/services/knowledge-element-for-participation-service.js';
 import * as targetProfileAdministrationRepository from '../../../prescription/target-profile/infrastructure/repositories/target-profile-administration-repository.js';
 import * as targetProfileRepository from '../../../prescription/target-profile/infrastructure/repositories/target-profile-repository.js';
@@ -94,6 +95,7 @@ const dependencies = {
   getNextChallengeForDemo: evaluationServices.getNextChallengeForDemo,
   improvementService,
   knowledgeElementRepository,
+  learnersApi,
   llmApi,
   pickChallengeService,
   scorecardService,

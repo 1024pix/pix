@@ -14,6 +14,7 @@ const resetScorecard = async function ({
   assessmentRepository,
   campaignParticipationRepository,
   campaignRepository,
+  learnersApi,
   locale,
 }) {
   const knowledgeElements = await knowledgeElementRepository.findUniqByUserIdAndCompetenceId({
@@ -47,6 +48,8 @@ const resetScorecard = async function ({
     knowledgeElementRepository,
     campaignRepository,
   });
+
+  await learnersApi.scheduleCertificabilityComputation({ userId });
 
   return scorecardService.computeScorecard({
     userId,
