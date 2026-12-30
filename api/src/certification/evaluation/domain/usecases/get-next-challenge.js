@@ -5,12 +5,12 @@
  * @typedef {import('../../../evaluation/domain/usecases/index.js').SessionManagementCertificationChallengeRepository} SessionManagementCertificationChallengeRepository
  * @typedef {import('../../../evaluation/domain/usecases/index.js').VersionApi} VersionApi
  * @typedef {import('../../../evaluation/domain/usecases/index.js').FlashAlgorithmService} FlashAlgorithmService
- * @typedef {typeof import('../../../../irt-engine/domain/services/pick-challenge-service.js').default} PickChallengeService
+ * @typedef {typeof import('../../../../cat-irt/domain/services/pick-challenge-service.js').default} PickChallengeService
  * @typedef {import('../models/CalibratedChallenge.js').CalibratedChallenge} CalibratedChallenge
  * @typedef {import('../../../../shared/domain/models/Assessment.js').Assessment} Assessment
  */
 
-import { FlashAssessmentAlgorithm } from '../../../../irt-engine/domain/models/FlashAssessmentAlgorithm.ts';
+import { FlashAssessmentAlgorithm } from '../../../../cat-irt/domain/models/FlashAssessmentAlgorithm.ts';
 import { AssessmentEndedError, NotFoundError } from '../../../../shared/domain/errors.js';
 import { CertificationChallenge } from '../../../shared/domain/models/CertificationChallenge.js';
 

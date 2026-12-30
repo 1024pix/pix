@@ -1,6 +1,6 @@
-# IRT engine context
+# CAT IRT context
 
-`irt-engine` contains the IRT (Item Response Theory) engine used for IRT-based assessments.
+`cat-irt` contains the IRT (Item Response Theory) engine used for IRT-based assessments.
 
 ## Core entities
 

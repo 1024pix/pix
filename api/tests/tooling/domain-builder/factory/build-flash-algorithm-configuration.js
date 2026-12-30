@@ -1,4 +1,4 @@
-import { FlashAssessmentAlgorithmConfiguration } from '../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithmConfiguration.ts';
+import { FlashAssessmentAlgorithmConfiguration } from '../../../../src/cat-irt/domain/models/FlashAssessmentAlgorithmConfiguration.ts';
 
 export const buildFlashAlgorithmConfiguration = ({
   maximumAssessmentLength = 32,

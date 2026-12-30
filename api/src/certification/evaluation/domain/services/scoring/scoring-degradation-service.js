@@ -1,12 +1,12 @@
 /**
  * @typedef {import('../../models/AssessmentSimulator.js').AssessmentSimulator} AssessmentSimulator
  * @typedef {import('../../../../../shared/domain/models/Challenge.js').Challenge} Challenge
- * @typedef {import('../../../../../irt-engine/domain/models/FlashAssessmentAlgorithm.ts').FlashAssessmentAlgorithm} FlashAssessmentAlgorithm
+ * @typedef {import('../../../../../cat-irt/domain/models/FlashAssessmentAlgorithm.ts').FlashAssessmentAlgorithm} FlashAssessmentAlgorithm
  * @typedef {import('../../../../../evaluation/domain/models/Answer.js').Answer} Answer
- * @typedef {import('../../../../../irt-engine/domain/models/FlashAssessmentAlgorithmConfiguration.ts').FlashAssessmentAlgorithmConfiguration} FlashAssessmentAlgorithmConfiguration
+ * @typedef {import('../../../../../cat-irt/domain/models/FlashAssessmentAlgorithmConfiguration.ts').FlashAssessmentAlgorithmConfiguration} FlashAssessmentAlgorithmConfiguration
  */
 
-import pickChallengeService from '../../../../../irt-engine/domain/services/pick-challenge-service.ts';
+import pickChallengeService from '../../../../../cat-irt/domain/services/pick-challenge-service.ts';
 import { AnswerStatus } from '../../../../../shared/domain/models/AnswerStatus.js';
 import { pickAnswerStatusService } from '../../../../shared/domain/services/pick-answer-status-service.js';
 import { AssessmentSimulator } from '../../models/AssessmentSimulator.js';
