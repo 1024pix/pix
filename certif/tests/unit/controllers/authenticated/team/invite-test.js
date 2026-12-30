@@ -19,7 +19,7 @@ module('Unit | Controller | authenticated/team/invite', function (hooks) {
       sinon.stub(controller.router, 'transitionTo');
 
       // when
-      await controller.send('cancel');
+      await controller.cancel();
 
       // then
       assert.ok(controller.router.transitionTo.calledWith('authenticated.team.list.invitations'));

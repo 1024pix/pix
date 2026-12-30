@@ -16,7 +16,7 @@ module('Unit | Controller | terms-of-service', function (hooks) {
 
     test('it should save acceptance of terms of service', async function (assert) {
       // when
-      await controller.send('submit');
+      await controller.submit();
 
       // then
       sinon.assert.calledWith(controller.currentUser.certificationPointOfContact.save, {
@@ -27,7 +27,7 @@ module('Unit | Controller | terms-of-service', function (hooks) {
 
     test('it should transition to authenticated.sessions', async function (assert) {
       // when
-      await controller.send('submit');
+      await controller.submit();
 
       // then
       sinon.assert.calledWith(controller.router.transitionTo, 'authenticated.sessions');
@@ -42,7 +42,7 @@ module('Unit | Controller | terms-of-service', function (hooks) {
         controller.currentUser = { certificationPointOfContact: { save: sinon.stub().rejects() } };
 
         // when
-        await controller.send('submit');
+        await controller.submit();
 
         // then
         sinon.assert.calledOnce(controller.pixToast.sendErrorNotification);

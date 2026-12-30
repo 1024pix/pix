@@ -292,7 +292,6 @@ module('Unit | Controller | authenticated/team/list', function (hooks) {
     module('when a referer is selected', function () {
       test('should call updateReferer adapter method', function (assert) {
         // given
-        const sendStub = sinon.stub();
         const adapter = this.owner.lookup('adapter:member');
         adapter.updateReferer = sinon.stub();
         const member = store.createRecord('member', {
@@ -302,7 +301,7 @@ module('Unit | Controller | authenticated/team/list', function (hooks) {
         });
         controller.selectedReferer = '102';
         controller.model = { members: [member], hasCleaHabilitation: true };
-        controller.send = sendStub;
+        sinon.stub(controller.router, 'refresh');
 
         // when
         controller.onValidateReferer();
@@ -317,7 +316,6 @@ module('Unit | Controller | authenticated/team/list', function (hooks) {
       test('should not call updateReferer model method', function (assert) {
         // given
         const updateRefererStub = sinon.stub();
-        const sendStub = sinon.stub();
         const member = store.createRecord('member', {
           id: '102',
           firstName: 'Abe',
@@ -326,7 +324,7 @@ module('Unit | Controller | authenticated/team/list', function (hooks) {
         });
         controller.selectedReferer = '';
         controller.model = { members: [member], hasCleaHabilitation: true };
-        controller.send = sendStub;
+        sinon.stub(controller.router, 'refresh');
 
         // when
         controller.onValidateReferer();

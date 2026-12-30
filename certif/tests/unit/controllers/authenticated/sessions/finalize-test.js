@@ -21,7 +21,7 @@ module('Unit | Controller | ' + FINALIZE_PATH, function (hooks) {
       controller.examinerGlobalCommentMaxLength = 5;
 
       // when
-      controller.send('updateExaminerGlobalComment', { target: { value: 'MoreThan5Characters' } });
+      controller.updateExaminerGlobalComment({ target: { value: 'MoreThan5Characters' } });
 
       // then
       assert.strictEqual(session.examinerGlobalComment, initialValue);
@@ -37,7 +37,7 @@ module('Unit | Controller | ' + FINALIZE_PATH, function (hooks) {
       controller.model = session;
 
       // when
-      controller.send('updateExaminerGlobalComment', { target: { value: newValue } });
+      controller.updateExaminerGlobalComment({ target: { value: newValue } });
 
       // then
       assert.strictEqual(session.examinerGlobalComment, newValue);
@@ -53,7 +53,7 @@ module('Unit | Controller | ' + FINALIZE_PATH, function (hooks) {
       controller.model = session;
 
       // when
-      controller.send('updateExaminerGlobalComment', { target: { value: newValue } });
+      controller.updateExaminerGlobalComment({ target: { value: newValue } });
 
       // then
       assert.strictEqual(session.examinerGlobalComment, null);
@@ -72,7 +72,7 @@ module('Unit | Controller | ' + FINALIZE_PATH, function (hooks) {
       controller.model = session;
 
       // when
-      controller.send('openModal');
+      controller.openModal();
 
       // then
       assert.true(controller.showConfirmModal);
@@ -85,7 +85,7 @@ module('Unit | Controller | ' + FINALIZE_PATH, function (hooks) {
       const controller = this.owner.lookup('controller:' + FINALIZE_PATH);
 
       // when
-      controller.send('closeModal');
+      controller.closeModal();
 
       // then
       assert.false(controller.showConfirmModal);
@@ -103,7 +103,7 @@ module('Unit | Controller | ' + FINALIZE_PATH, function (hooks) {
       const displayIncidentDuringCertificationSession = true;
       controller.model = session;
       // when
-      controller.send('toggleIncidentDuringCertificationSession', displayIncidentDuringCertificationSession);
+      controller.toggleIncidentDuringCertificationSession(displayIncidentDuringCertificationSession);
 
       // then
       assert.true(session.hasIncident);
@@ -122,7 +122,7 @@ module('Unit | Controller | ' + FINALIZE_PATH, function (hooks) {
       const displayJoiningIssue = true;
 
       // when
-      controller.send('toggleSessionJoiningIssue', displayJoiningIssue);
+      controller.toggleSessionJoiningIssue(displayJoiningIssue);
 
       // then
       assert.true(session.hasJoiningIssue);
