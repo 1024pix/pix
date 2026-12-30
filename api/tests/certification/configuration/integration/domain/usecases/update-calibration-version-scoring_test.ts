@@ -59,11 +59,11 @@ describe('Certification | Configuration | Integration | Domain | UseCase | updat
       });
 
       // then
-      const updatedCalibrationVersion = await knexConn<{ globalMeshes: unknown; competencesMeshes: unknown }>('calibration_versions')
+      const updatedCalibrationVersion = await knexConn('calibration_versions')
         .where({ id: calibrationVersionId })
-        .first();
-      expect(updatedCalibrationVersion.globalMeshes).to.deep.equal(globalMeshes);
-      expect(updatedCalibrationVersion.competencesMeshes).to.deep.equal(competencesMeshes);
+        .first<{ globalMeshes: unknown; competencesMeshes: unknown }>();
+      expect(updatedCalibrationVersion?.globalMeshes).to.deep.equal(globalMeshes);
+      expect(updatedCalibrationVersion?.competencesMeshes).to.deep.equal(competencesMeshes);
     });
   });
 });
