@@ -69,6 +69,25 @@ module('Integration | Component | update-expired-password-form', function (hooks
       assert.dom(screen.getByText('Votre mot de passe a été mis à jour.')).exists();
     });
 
+    test('should send the new password with the password reset token', async function (assert) {
+      // given
+      const service = this.owner.lookup('service:reset-expired-password-demand');
+      service.updateExpiredPassword = sinon.stub().resolves('toto');
+
+      const screen = await render(<template><UpdateExpiredPasswordForm @passwordResetToken="reset-token" /></template>);
+
+      // when
+      await fillIn(screen.getByLabelText(PASSWORD_INPUT_LABEL, { exact: false }), NEW_VALID_PASSWORD);
+      await click(screen.getByRole('button', { name: 'Réinitialiser' }));
+
+      // then
+      sinon.assert.calledOnceWithExactly(service.updateExpiredPassword, {
+        newPassword: NEW_VALID_PASSWORD,
+        passwordResetToken: 'reset-token',
+      });
+      assert.ok(true);
+    });
+
     test('should authenticate the user with the returned login and the new password', async function (assert) {
       // given
       const login = 'beth.rave1203';
