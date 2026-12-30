@@ -5,12 +5,6 @@
     margin: var(--pix-spacing-2x);
   }
 
-  &__checker {
-    .pix-checkbox__label {
-      font-size: 0.8125rem;
-    }
-  }
-
   .finalization-report-examiner-comment {
     display: flex;
     flex-direction: column;

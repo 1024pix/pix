@@ -104,20 +104,6 @@
 
     @extend %pix-title-s;
   }
-
-  &__action {
-    display: flex;
-    align-items: center;
-    cursor: pointer;
-  }
-
-  &__mandatory-warning {
-    margin-left: 16px;
-    padding-top: 4px;
-    color: var(--pix-neutral-500);
-    font-weight: normal;
-    font-size: 0.82rem;
-  }
 }
 
 .certification-candidates-table__selected-subscriptions {

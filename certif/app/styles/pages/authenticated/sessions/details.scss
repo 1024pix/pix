@@ -126,10 +126,6 @@
     align-items: center;
   }
 
-  &__return-button {
-    margin-right: 6px;
-  }
-
   &__clipboard-button {
     margin-left: 4px;
   }
@@ -204,13 +200,6 @@
     @include breakpoints.device-is('desktop') {
       flex-direction: row;
     }
-  }
-
-  &__controls-title {
-    margin-right: 8px;
-    color: var(--pix-neutral-900);
-    font-weight: 500;
-    font-size: 0.875rem;
   }
 
   &__controls-links {
