@@ -77,4 +77,38 @@ describe('Certification | Configuration | Integration | Domain | UseCase | creat
       await expect(usecases.createCalibratedChallenges({ certificationVersionId })).to.be.rejectedWith(NotFoundError);
     });
   });
+
+  describe('when certification version does not have an external calibration ID', function () {
+    it('should throw a NotFoundError', async function () {
+      // given
+      const certificationVersionId = databaseBuilder.factory.buildCertificationVersion().id;
+      const calibrationVersion = databaseBuilder.factory.buildCalibrationVersion();
+      await databaseBuilder.commit();
+      await knexConn('certification_versions')
+        .update({ calibrationVersionId: calibrationVersion.id })
+        .where({ id: certificationVersionId });
+
+      // when / then
+      await expect(usecases.createCalibratedChallenges({ certificationVersionId })).to.be.rejectedWith(NotFoundError);
+    });
+  });
+
+  describe('when calibration is not found in datamart', function () {
+    it('should throw a NotFoundError', async function () {
+      // given
+      const externalCalibrationId = 987;
+      const certificationVersionId = databaseBuilder.factory.buildCertificationVersion({
+        externalCalibrationId,
+      }).id;
+      const calibrationVersion = databaseBuilder.factory.buildCalibrationVersion({ externalCalibrationId });
+      await databaseBuilder.commit();
+      await knexConn('certification_versions')
+        .update({ calibrationVersionId: calibrationVersion.id })
+        .where({ id: certificationVersionId });
+      await datamartBuilder.commit();
+
+      // when / then
+      await expect(usecases.createCalibratedChallenges({ certificationVersionId })).to.be.rejectedWith(NotFoundError);
+    });
+  });
 });

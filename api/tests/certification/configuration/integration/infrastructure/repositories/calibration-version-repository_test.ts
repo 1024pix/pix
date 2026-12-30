@@ -79,6 +79,7 @@ describe('Certification | Configuration | Integration | Repository | calibration
         competencesMeshes: null,
         scope: SCOPES.CORE,
       });
+      await databaseBuilder.commit();
 
       const calibrationVersionToUpdate = new CalibrationVersion({
         ...calibratedVersionDTO,

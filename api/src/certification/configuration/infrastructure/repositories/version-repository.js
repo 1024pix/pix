@@ -37,7 +37,7 @@ export async function getById({ id }) {
  */
 export async function getCalibrationVersionById(id) {
   const knexConn = DomainTransaction.getConnection();
-  const version = await knexConn('certification_versions').where({ id }).first();
+  const version = await knexConn('certification_versions').select('calibrationVersionId').where({ id }).first();
   return version?.calibrationVersionId ?? null;
 }
 

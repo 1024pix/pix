@@ -21,7 +21,7 @@ export async function updateCalibrationVersionScoring({
   competencesMeshes?: CompetenceMesh[] | null;
   versionRepository: VersionRepository;
   calibrationVersionRepository: CalibrationVersionRepository;
-}): Promise<CalibrationVersion> {
+}): Promise<void> {
   const calibrationVersionId = await versionRepository.getCalibrationVersionById(certificationVersionId);
   if (!calibrationVersionId) {
     throw new NotFoundError(`No calibration version found for certification version id: ${certificationVersionId}`);
@@ -32,5 +32,4 @@ export async function updateCalibrationVersionScoring({
   }
   calibrationVersion.updateMeshes({ globalMeshes, competencesMeshes });
   await calibrationVersionRepository.createOrUpdate(calibrationVersion);
-  return calibrationVersion;
 }

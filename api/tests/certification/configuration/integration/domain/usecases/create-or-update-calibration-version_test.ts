@@ -4,6 +4,7 @@ import { CALIBRATION_SCOPES } from '../../../../../../src/certification/configur
 import { CalibrationVersion } from '../../../../../../src/certification/configuration/domain/models/CalibrationVersion.ts';
 import { usecases } from '../../../../../../src/certification/configuration/domain/usecases/index.js';
 import { SCOPES } from '../../../../../../src/certification/shared/domain/models/Scopes.js';
+import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder, datamartBuilder, knex } from '../../../../../tooling/databases.js';
 
 const knexConn = knex;
@@ -125,6 +126,23 @@ describe('Certification | Configuration | Integration | Domain | UseCase | creat
         .first();
 
       expect(certificationVersion?.calibrationVersionId).equals(result.id);
+    });
+  });
+
+  describe('when external calibration is not found in datamart', function () {
+    it('should throw a NotFoundError', async function () {
+      // given
+      const certificationVersionId = databaseBuilder.factory.buildCertificationVersion().id;
+      await databaseBuilder.commit();
+      await datamartBuilder.commit();
+
+      // when / then
+      await expect(
+        usecases.createOrUpdateCalibrationVersion({
+          certificationVersionId,
+          externalCalibrationId: 999,
+        }),
+      ).to.be.rejectedWith(NotFoundError);
     });
   });
 });
