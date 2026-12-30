@@ -40,6 +40,11 @@ export default class ApplicationRoute extends Route {
       this.pixMetrics.trackPage();
     };
     this.router.on('routeDidChange', trackRouteChange);
+    this.router.on('routeDidChange', (transition) => {
+      if (transition.from && transition.to.name !== transition.from.name) {
+        window.scrollTo(0, 0);
+      }
+    });
   }
 
   async beforeModel(transition) {
