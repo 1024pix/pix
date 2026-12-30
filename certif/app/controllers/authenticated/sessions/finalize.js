@@ -8,7 +8,6 @@ export default class SessionsFinalizeController extends Controller {
   @service pixToast;
   @service router;
   @service intl;
-  @service store;
 
   examinerGlobalCommentMaxLength = 500;
   issueReportDescriptionMaxLength = 500;
@@ -23,20 +22,13 @@ export default class SessionsFinalizeController extends Controller {
   }
 
   @action
-  async abort(certificationReport, abortReason) {
+  updateAbortReason(certificationReport, abortReason) {
     certificationReport.abortReason = abortReason;
   }
 
   @action
   async finalizeSession() {
     try {
-      const adapter = this.store.adapterFor('certification-report');
-      for (const certificationReport of this.session.uncompletedCertificationReports) {
-        await adapter.abort({
-          certificationCourseId: certificationReport.certificationCourseId,
-          reason: certificationReport.abortReason,
-        });
-      }
       await this.session.save({ adapterOptions: { finalization: true } });
       this.pixToast.sendSuccessNotification({
         message: this.intl.t('pages.session-finalization.notification.success'),

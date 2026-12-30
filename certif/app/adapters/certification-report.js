@@ -13,11 +13,4 @@ export default class CertificationReportAdapter extends ApplicationAdapter {
 
     return url;
   }
-
-  abort({ certificationCourseId, reason }) {
-    const payload = { data: { reason } };
-    const url = `${this.host}/${this.namespace}/certification-reports/${certificationCourseId}/abort`;
-
-    return this.ajax(url, 'POST', { data: payload });
-  }
 }
