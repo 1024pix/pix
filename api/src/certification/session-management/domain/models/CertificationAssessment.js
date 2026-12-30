@@ -85,12 +85,6 @@ export class CertificationAssessment {
     }
   }
 
-  endDueToFinalization() {
-    if (this.state === Assessment.states.STARTED) {
-      this.state = Assessment.states.ENDED_DUE_TO_FINALIZATION;
-    }
-  }
-
   neutralizeChallengeByNumberIfKoOrSkipped(questionNumber) {
     const toBeNeutralizedChallengeAnswer = this.getAnswerByQuestionNumber(questionNumber);
     if (!toBeNeutralizedChallengeAnswer) {

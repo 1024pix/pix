@@ -223,9 +223,6 @@ export class Session {
       const certificationReport = certificationReports.find(
         ({ certificationCourseId }) => certificationCourseId === certificationCourse.id,
       );
-      if (!certificationReport) {
-        continue;
-      }
       certificationCourse.finalize({ certificationReport });
     }
   }

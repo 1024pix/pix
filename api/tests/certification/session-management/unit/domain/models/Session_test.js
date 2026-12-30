@@ -216,7 +216,7 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
         domainBuilder.certification.sessionManagement.buildCertificationCourse({
           id: 1,
           assessmentState: Assessment.states.STARTED,
-          abortReason: ABORT_REASONS.CANDIDATE,
+          abortReason: null,
         });
       const certificationCourseWithAbortReasonToIgnore =
         domainBuilder.certification.sessionManagement.buildCertificationCourse({
@@ -257,7 +257,7 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
           certificationCourses: [
             domainBuilder.certification.sessionManagement.buildCertificationCourse({
               id: 1,
-              assessmentState: Assessment.states.STARTED,
+              assessmentState: Assessment.states.ENDED_DUE_TO_FINALIZATION,
               abortReason: ABORT_REASONS.CANDIDATE,
             }),
             domainBuilder.certification.sessionManagement.buildCertificationCourse({

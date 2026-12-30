@@ -51,9 +51,14 @@ export class CertificationCourse {
     this.assessmentState = assessmentState;
   }
 
-  finalize({ certificationReport }: { certificationReport: CertificationReport }): void {
-    if (certificationReport.abortReason && this.assessmentState === CERTIFICATION_ASSESSMENT_STATES.COMPLETED) {
+  finalize({ certificationReport }: { certificationReport?: CertificationReport }): void {
+    if (this.isCompleted) {
       this.abortReason = null;
+    } else if (certificationReport) {
+      this.abortReason = certificationReport.abortReason;
+    }
+    if (this.assessmentState === CERTIFICATION_ASSESSMENT_STATES.STARTED) {
+      this.assessmentState = CERTIFICATION_ASSESSMENT_STATES.ENDED_DUE_TO_FINALIZATION;
     }
     this.validate();
   }
@@ -90,13 +95,6 @@ export class CertificationCourse {
 
   unrejectForFraud(): void {
     this.isRejectedForFraud = false;
-    this.validate();
-  }
-
-  endDueToFinalization(): void {
-    if (this.assessmentState === CERTIFICATION_ASSESSMENT_STATES.STARTED) {
-      this.assessmentState = CERTIFICATION_ASSESSMENT_STATES.ENDED_DUE_TO_FINALIZATION;
-    }
     this.validate();
   }
 

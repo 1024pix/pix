@@ -389,47 +389,6 @@ describe('Unit | Domain | Models | CertificationAssessment', function () {
     });
   });
 
-  describe('#endDueToFinalization', function () {
-    describe('when the assessment is started', function () {
-      it('should change the assessment state to "endedDueToFinalization"', function () {
-        // given
-        const firstChallengeDate = new Date('2020-12-31T10:00:00Z');
-        const lastChallengeDate = new Date('2020-12-31T10:02:00Z');
-        const certificationChallenge = domainBuilder.buildCertificationChallenge({
-          createdAt: firstChallengeDate,
-        });
-        const lastCertificationChallenge = domainBuilder.buildCertificationChallenge({
-          createdAt: lastChallengeDate,
-        });
-        const certificationAssessment = domainBuilder.buildCertificationAssessment({
-          state: Assessment.states.STARTED,
-          certificationChallenges: [lastCertificationChallenge, certificationChallenge],
-        });
-
-        // when
-        certificationAssessment.endDueToFinalization();
-
-        // then
-        expect(certificationAssessment.state).to.equal(Assessment.states.ENDED_DUE_TO_FINALIZATION);
-      });
-    });
-
-    describe('when the assessment is ENDED_BY_INVIGILATOR', function () {
-      it('should NOT change the assessment state"', function () {
-        // given
-        const certificationAssessment = domainBuilder.buildCertificationAssessment({
-          state: Assessment.states.ENDED_BY_INVIGILATOR,
-        });
-
-        // when
-        certificationAssessment.endDueToFinalization();
-
-        // when then
-        expect(certificationAssessment.state).to.equal(Assessment.states.ENDED_BY_INVIGILATOR);
-      });
-    });
-  });
-
   describe('#findAnswersAndChallengesForCertifiableBadgeKey', function () {
     it('returns the answers and challenges for a certifiableBadgeKey', function () {
       // given
