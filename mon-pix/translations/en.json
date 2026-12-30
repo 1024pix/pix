@@ -914,8 +914,7 @@
           "advanced": "Advanced",
           "beginner": "Beginner",
           "expert": "Expert",
-          "independent": "Independent",
-          "level": "Your level"
+          "independent": "Independent"
         },
         "progress-bar-explanation": {
           "default": "Progress bar indicating the level you have reached ( {level}, i.e. level {globalLevelLabel} ) out of a maximum attainable level of 7 ( Expert 1 level )",

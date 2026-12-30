@@ -78,6 +78,10 @@
     }
   }
 
+  &__candidate-name {
+    text-transform: capitalize;
+  }
+
   &__score {
     display: flex;
     flex-direction: column;

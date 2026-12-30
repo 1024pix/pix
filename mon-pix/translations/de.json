@@ -914,8 +914,7 @@
           "advanced": "Fortgeschritten",
           "beginner": "Anfänger:in",
           "expert": "Experte/Expertin",
-          "independent": "Selbstständig",
-          "level": "Deine Stufe"
+          "independent": "Selbstständig"
         },
         "progress-bar-explanation": {
           "default": "Fortschrittsbalken, der deine erreichte Stufe ( {level}, oder Stufe {globalLevelLabel} ) auf einer maximal erreichbaren Stufe von 7 ( Stufe Expert 1 ) anzeigt.",

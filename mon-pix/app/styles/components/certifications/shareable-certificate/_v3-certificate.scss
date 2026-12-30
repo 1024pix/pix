@@ -1,15 +1,5 @@
-.v3-shareable-certificate {
+.v3-certificate {
   display: flex;
   flex-direction: column;
   gap: var(--pix-spacing-10x);
-
-  &__global-level {
-    h2 {
-      margin-bottom: var(--pix-spacing-1x);
-    }
-
-    .result-level-gauge {
-      margin-top: var(--pix-spacing-4x);
-    }
-  }
 }

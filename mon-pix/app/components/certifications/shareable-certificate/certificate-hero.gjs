@@ -10,7 +10,9 @@ import DownloadPdf from '../certificate-information/download-pdf';
       <div>
         {{#if @isUserCertificate}}
           <h2 class="certificate-hero__title" data-testid="pw-candidate-certificate-global-level">
-            <strong>{{t "pages.certificate.congratulations"}}</strong>
+            {{#unless @hideCongratulations}}
+              <strong>{{t "pages.certificate.congratulations"}}</strong>
+            {{/unless}}
             {{@subTitle}}
           </h2>
         {{else}}
@@ -31,8 +33,7 @@ import DownloadPdf from '../certificate-information/download-pdf';
           <p>
             <strong>
               {{t "pages.certificate.candidate"}}
-              {{@certificate.firstName}}
-              {{@certificate.lastName}}
+              <span class="certificate-hero__candidate-name">{{@certificate.firstName}} {{@certificate.lastName}}</span>
             </strong><br />
             {{t
               "pages.certificate.candidate-birth-complete"

@@ -9,7 +9,7 @@ module('Integration | Component | Certifications | Certificate information | can
   setupIntlRenderingTest(hooks);
 
   module('when the global level label is pre-beginner', function () {
-    test('it does not display global level information', async function (assert) {
+    test('it displays the gauge without reached level', async function (assert) {
       // given
       const store = this.owner.lookup('service:store');
       const certification = store.createRecord('certification', {
@@ -29,9 +29,6 @@ module('Integration | Component | Certifications | Certificate information | can
 
       // then
       assert
-        .dom(screen.queryByRole('heading', { name: t('pages.certificate.global.labels.level'), level: 2 }))
-        .doesNotExist();
-      assert
         .dom(
           screen.getByRole('progressbar', {
             name: t('pages.certificate.global.progress-bar-explanation.pre-beginner-level'),
@@ -42,7 +39,7 @@ module('Integration | Component | Certifications | Certificate information | can
   });
 
   module('when the global level label is not pre-beginner', function () {
-    test('it displays global level information', async function (assert) {
+    test('it displays the gauge with the reached level', async function (assert) {
       // given
       const store = this.owner.lookup('service:store');
       const certification = store.createRecord('certification', {
@@ -66,10 +63,6 @@ module('Integration | Component | Certifications | Certificate information | can
       const screen = await render(<template><CandidateGlobalLevel @certificate={{certification}} /></template>);
 
       // then
-      assert.dom(screen.getByRole('heading', { name: t('pages.certificate.global.labels.level'), level: 2 })).exists();
-      assert.dom(screen.getByText(certification.globalLevelLabel)).exists();
-      assert.dom(screen.getByText(certification.globalDescriptionLabel)).exists();
-      assert.dom(screen.getByText(certification.globalSummaryLabel)).exists();
       assert
         .dom(
           screen.getByRole('progressbar', {

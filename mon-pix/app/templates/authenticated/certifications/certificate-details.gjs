@@ -2,8 +2,7 @@ import { PixBreadcrumb } from '@1024pix/nebulix-ember';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import V2Certificate from 'mon-pix/components/certifications/candidate-certificate/v2-certificate';
-import V3CoreCertificate from 'mon-pix/components/certifications/candidate-certificate/v3-certificate';
-import V3PixPlusCertificate from 'mon-pix/components/certifications/shareable-certificate/v3-pix-plus-certificate';
+import V3Certificate from 'mon-pix/components/certifications/shareable-certificate/v3-certificate';
 
 export default class UserCertificationPage extends Component {
   @service intl;
@@ -34,11 +33,7 @@ export default class UserCertificationPage extends Component {
             {{this.certificate.title}}
           </h1>
         </section>
-        {{#if this.certificate.hasPixPlusFramework}}
-          <V3PixPlusCertificate @certificate={{this.certificate}} @context="user" />
-        {{else}}
-          <V3CoreCertificate @certificate={{this.certificate}} />
-        {{/if}}
+        <V3Certificate @certificate={{this.certificate}} @context="user" />
       {{else}}
         <V2Certificate @model={{this.certificate}} />
       {{/if}}

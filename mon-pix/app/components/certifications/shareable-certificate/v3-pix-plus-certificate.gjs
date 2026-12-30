@@ -68,7 +68,7 @@ export default class PixPlusCertificate extends Component {
   }
 
   <template>
-    <section class="v3-shareable-certificate">
+    <section class="v3-certificate">
       <CertificateHero
         @certificate={{@certificate}}
         @subTitle={{this.certificationSubTitle}}

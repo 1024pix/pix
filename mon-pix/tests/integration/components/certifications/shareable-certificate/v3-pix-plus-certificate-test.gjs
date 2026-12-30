@@ -29,7 +29,7 @@ module('Integration | Component | Certifications | Shareable certificate | v3-pi
 
       // then
       assert.dom(screen.getAllByText(t('pages.certificate.valid-status'))[0]).exists();
-      assert.dom(screen.getByText(`${t('pages.certificate.candidate')} Jean Doe`)).exists();
+      assert.dom(screen.getByText('Jean Doe')).exists();
       assert.dom(screen.getByText('Université de Lyon')).exists();
       assert.dom(screen.getByText('15/02/2026')).exists();
       assert.dom(screen.getByText('20/02/2026')).exists();

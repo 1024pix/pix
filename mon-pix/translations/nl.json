@@ -914,8 +914,7 @@
           "advanced": "Gevorderd",
           "beginner": "Beginner",
           "expert": "Deskundige",
-          "independent": "Zelfstandig",
-          "level": "Je Niveau"
+          "independent": "Zelfstandig"
         },
         "progress-bar-explanation": {
           "default": "Voortgangsbalk die aangeeft welk niveau je hebt bereikt ({level} of niveau {globalLevelLabel}) op een maximaal haalbaar niveau van 7 (niveau Deskundige 1)",
