@@ -4,6 +4,18 @@ import translationsForFr from 'virtual:ember-intl/translations/fr';
 
 export default class ApplicationRoute extends Route {
   @service intl;
+  @service router;
+
+  constructor() {
+    super(...arguments);
+
+    this.router.on('routeDidChange', () => {
+      if (window.speechSynthesis?.speaking) {
+        window.speechSynthesis.cancel();
+      }
+      window.scrollTo(0, 0);
+    });
+  }
 
   async beforeModel() {
     this.intl.addTranslations('fr', translationsForFr);
