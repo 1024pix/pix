@@ -28,7 +28,7 @@ async function update(request, h) {
       id: certificationVersionId,
     });
     if (updateCommand.externalCalibrationId) {
-      await usecases.createOrUpdateCalibrationVersion({
+      await usecases.upsertCalibrationVersion({
         certificationVersionId,
         externalCalibrationId: updateCommand.externalCalibrationId,
       });

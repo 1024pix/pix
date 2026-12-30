@@ -22,7 +22,6 @@ import { activateVersion } from './activate-version.js';
 import { attachBadges } from './attach-badges.js';
 import { createCalibratedChallenges } from './create-calibrated-challenges.ts';
 import { createDraft } from './create-draft.js';
-import { createOrUpdateCalibrationVersion } from './create-or-update-calibration-version.ts';
 import { deleteCalibrationVersion } from './delete-calibration-version.ts';
 import { deleteVersion } from './delete-version.js';
 import { exportScoWhitelist } from './export-sco-whitelist.js';
@@ -42,6 +41,7 @@ import { updateCalibrationVersionScoring } from './update-calibration-version-sc
 import { updateScoBlockedAccessDate } from './update-sco-blocked-access-date.js';
 import { updateVersion } from './update-version.js';
 import { updateVersionComment } from './update-version-comment.js';
+import { upsertCalibrationVersion } from './upsert-calibration-version.ts';
 
 /**
  *
@@ -103,7 +103,7 @@ const usecasesWithoutInjectedDependencies = {
   sendTargetProfileNotifications,
   updateScoBlockedAccessDate,
   saveScoringConfiguration,
-  createOrUpdateCalibrationVersion,
+  upsertCalibrationVersion,
   updateCalibrationVersionScoring,
   updateVersion,
   updateVersionComment,

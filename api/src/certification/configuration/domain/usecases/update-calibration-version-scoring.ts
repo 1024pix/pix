@@ -6,7 +6,7 @@ type VersionRepository = {
 };
 type CalibrationVersionRepository = {
   getById: (calibrationVersionId: number) => Promise<CalibrationVersion | null>;
-  createOrUpdate: (calibrationVersion: CalibrationVersion) => Promise<CalibrationVersion>;
+  upsert: (calibrationVersion: CalibrationVersion) => Promise<CalibrationVersion>;
 };
 
 export async function updateCalibrationVersionScoring({
@@ -31,5 +31,5 @@ export async function updateCalibrationVersionScoring({
     throw new NotFoundError(`Calibration version ${calibrationVersionId} not found`);
   }
   calibrationVersion.updateMeshes({ globalMeshes, competencesMeshes });
-  await calibrationVersionRepository.createOrUpdate(calibrationVersion);
+  await calibrationVersionRepository.upsert(calibrationVersion);
 }

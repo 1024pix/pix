@@ -41,7 +41,7 @@ describe('Certification | Configuration | Integration | Repository | calibration
     });
   });
 
-  describe('#createOrUpdate', function () {
+  describe('#upsert', function () {
     it('should create a new calibration version', async function () {
       // given
       const calibrationVersionToCreate = new CalibrationVersion({
@@ -53,7 +53,7 @@ describe('Certification | Configuration | Integration | Repository | calibration
       });
 
       // when
-      await calibrationVersionRepository.createOrUpdate(calibrationVersionToCreate);
+      await calibrationVersionRepository.upsert(calibrationVersionToCreate);
 
       // then
       const calibrationVersions = await knexConn<CalibrationVersionDTO>('calibration_versions');
@@ -89,7 +89,7 @@ describe('Certification | Configuration | Integration | Repository | calibration
       });
       // when
 
-      await calibrationVersionRepository.createOrUpdate(calibrationVersionToUpdate);
+      await calibrationVersionRepository.upsert(calibrationVersionToUpdate);
 
       // then
       const calibrationVersions = await knexConn<CalibrationVersionDTO>('calibration_versions');

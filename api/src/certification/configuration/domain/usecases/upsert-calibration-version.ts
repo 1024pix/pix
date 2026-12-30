@@ -7,13 +7,13 @@ type VersionRepository = {
 };
 type CalibrationVersionRepository = {
   getById: (calibrationVersionId: number) => Promise<CalibrationVersion | null>;
-  createOrUpdate: (calibrationVersion: CalibrationVersion) => Promise<CalibrationVersion>;
+  upsert: (calibrationVersion: CalibrationVersion) => Promise<CalibrationVersion>;
 };
 type CalibrationRepository = {
   getCalibrationInfoById: (externalCalibrationId: number) => Promise<{ calibratedAt: Date; scope: Scope } | undefined>;
 };
 
-export async function createOrUpdateCalibrationVersion({
+export async function upsertCalibrationVersion({
   certificationVersionId,
   externalCalibrationId,
   versionRepository,
@@ -50,7 +50,7 @@ export async function createOrUpdateCalibrationVersion({
     });
   }
 
-  calibrationVersion = await calibrationVersionRepository.createOrUpdate(calibrationVersion);
+  calibrationVersion = await calibrationVersionRepository.upsert(calibrationVersion);
   await versionRepository.setCalibrationVersionById(certificationVersionId, calibrationVersion.id!);
   return calibrationVersion;
 }

@@ -13,7 +13,7 @@ type CertificationVersionRow = {
   calibrationVersionId: number;
 };
 
-describe('Certification | Configuration | Integration | Domain | UseCase | create or update calibration version', function () {
+describe('Certification | Configuration | Integration | Domain | UseCase | upsert calibration version', function () {
   describe('when certification version does not have a calibration version ID', function () {
     const externalCalibrationId = 987;
     const calibratedAt = new Date('2020-01-01');
@@ -33,7 +33,7 @@ describe('Certification | Configuration | Integration | Domain | UseCase | creat
     });
     it('should create calibration version with information from datamart', async function () {
       // when
-      const result = await usecases.createOrUpdateCalibrationVersion({
+      const result = await usecases.upsertCalibrationVersion({
         certificationVersionId,
         externalCalibrationId,
       });
@@ -52,7 +52,7 @@ describe('Certification | Configuration | Integration | Domain | UseCase | creat
     });
     it('should update certification version with new calibration version', async function () {
       // when
-      const result = await usecases.createOrUpdateCalibrationVersion({
+      const result = await usecases.upsertCalibrationVersion({
         certificationVersionId,
         externalCalibrationId,
       });
@@ -96,7 +96,7 @@ describe('Certification | Configuration | Integration | Domain | UseCase | creat
 
     it('should update calibration version with information from datamart', async function () {
       // when
-      const result = await usecases.createOrUpdateCalibrationVersion({
+      const result = await usecases.upsertCalibrationVersion({
         certificationVersionId,
         externalCalibrationId: newExternalCalibrationId,
       });
@@ -115,7 +115,7 @@ describe('Certification | Configuration | Integration | Domain | UseCase | creat
     });
     it('should update certification version with new calibration version', async function () {
       // when
-      const result = await usecases.createOrUpdateCalibrationVersion({
+      const result = await usecases.upsertCalibrationVersion({
         certificationVersionId,
         externalCalibrationId: newExternalCalibrationId,
       });
@@ -138,7 +138,7 @@ describe('Certification | Configuration | Integration | Domain | UseCase | creat
 
       // when / then
       await expect(
-        usecases.createOrUpdateCalibrationVersion({
+        usecases.upsertCalibrationVersion({
           certificationVersionId,
           externalCalibrationId: 999,
         }),

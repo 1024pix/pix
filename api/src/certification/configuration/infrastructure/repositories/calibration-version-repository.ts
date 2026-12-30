@@ -12,7 +12,7 @@ export async function getById(id: number): Promise<CalibrationVersion | null> {
   return _toDomain(calibrationVersionDTO);
 }
 
-export async function createOrUpdate(calibrationVersion: CalibrationVersion): Promise<CalibrationVersion> {
+export async function upsert(calibrationVersion: CalibrationVersion): Promise<CalibrationVersion> {
   const adaptedCalibrationVersion = _adaptModelToDb(calibrationVersion);
   const knexConn = DomainTransaction.getConnection();
 
