@@ -43,7 +43,6 @@ export default class ResultsRoute extends Route {
         campaign,
         campaignParticipationResult,
         campaignParticipation,
-        showTrainings: false,
         trainings,
         questResults,
         hasAnsweredSurvey,
