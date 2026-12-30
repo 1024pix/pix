@@ -70,6 +70,15 @@ module('Unit | Service | competence-evaluation', function (hooks) {
         sinon.assert.notCalled(router.transitionTo);
         assert.ok(true);
       });
+
+      test('reloads the scorecard', async function (assert) {
+        // then
+        sinon.assert.calledWith(store.findRecord, 'scorecard', scorecardId, {
+          include: 'competence-evaluation',
+          reload: true,
+        });
+        assert.ok(true);
+      });
     });
 
     module('when improving fails with another error', function (hooks) {
@@ -87,27 +96,16 @@ module('Unit | Service | competence-evaluation', function (hooks) {
       });
 
       test('throws error', async function (assert) {
-        // when
-        try {
-          await competenceEvaluationService.improve({ userId, competenceId });
-        } catch (err) {
-          // then
-          assert.strictEqual(err, err);
-          // eslint-disable-next-line qunit/no-early-return
-          return;
-        }
-        sinon.assert.fail('Improve Competence Evaluation should have thrown an error.');
-        assert.ok(true);
+        // when / then
+        await assert.rejects(competenceEvaluationService.improve({ userId, competenceId }), (err) => err === error);
       });
 
       test('does not redirect to competence.resume route', async function (assert) {
         // when
-        try {
-          await competenceEvaluationService.improve({ userId, competenceId });
-          // eslint-disable-next-line no-empty
-        } catch {}
+        await assert.rejects(competenceEvaluationService.improve({ userId, competenceId }));
+
+        // then
         sinon.assert.notCalled(router.transitionTo);
-        assert.ok(true);
       });
     });
   });
