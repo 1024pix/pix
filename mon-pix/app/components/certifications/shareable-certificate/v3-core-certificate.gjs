@@ -41,7 +41,7 @@ export default class CoreCertificate extends Component {
         <:score>
           <PixScoreHexagon @pixScore={{@certificate.pixScore}} />
           {{#if @certificate.globalLevelLabel}}
-            <PixTag @color="green">{{@certificate.globalLevelLabel}}</PixTag>
+            <PixTag>{{@certificate.globalLevelLabel}}</PixTag>
           {{/if}}
         </:score>
       </CertificateHero>
