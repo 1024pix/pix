@@ -3,7 +3,6 @@
  * @typedef {import ('./TimelineEvent.js').TimelineEvent} TimelineEvent
  */
 
-import dayjs from 'dayjs';
 import Joi from 'joi';
 
 import { EntityValidationError } from '../../../../../shared/domain/errors.js';
@@ -37,15 +36,7 @@ export class CandidateTimeline {
    * @param {TimelineEvent} eventB
    */
   #compareEventDates(eventA, eventB) {
-    const dateA = dayjs(eventA.when);
-    const dateB = dayjs(eventB.when);
-
-    if (dateA.isBefore(dateB)) {
-      return -1;
-    } else if (dateB.isBefore(dateA)) {
-      return 1;
-    }
-    return 0;
+    return Temporal.Instant.compare(eventA.when.toTemporalInstant(), eventB.when.toTemporalInstant());
   }
 
   #validate() {

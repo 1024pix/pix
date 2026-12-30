@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import dayjs from 'dayjs';
 
 import { CandidateTimeline } from '../../../../../../../src/certification/enrolment/domain/models/timeline/CandidateTimeline.js';
 import { TimelineEvent } from '../../../../../../../src/certification/enrolment/domain/models/timeline/TimelineEvent.js';
@@ -46,10 +45,9 @@ describe('Unit | Certification | Enrolment | Domain | Models | CandidateTimeline
     it('should order events by date asc', function () {
       // given
       const timeline = new CandidateTimeline({ certificationCandidateId: 15 });
-      const now = dayjs();
-      const eventFirst = new TimelineEvent({ code: 'first', when: now.add(1, 'hour').toDate() });
-      const eventMiddle = new TimelineEvent({ code: 'middle', when: now.toDate() });
-      const eventLast = new TimelineEvent({ code: 'last', when: now.subtract(1, 'hour').toDate() });
+      const eventFirst = new TimelineEvent({ code: 'first', when: new Date('2026-01-01T11:00:00Z') });
+      const eventMiddle = new TimelineEvent({ code: 'middle', when: new Date('2026-01-01T10:00:00Z') });
+      const eventLast = new TimelineEvent({ code: 'last', when: new Date('2026-01-01T09:00:00Z') });
 
       // when
       timeline.addEvent(eventLast);
