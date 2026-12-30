@@ -69,7 +69,6 @@ describe('Certification | Session Management | Acceptance | Application | Routes
       const finalizedCertificationCourseId = databaseBuilder.factory.buildCertificationCourse({
         sessionId: finalizedSessionId,
       }).id;
-      databaseBuilder.factory.buildAssessment({ certificationCourseId: finalizedCertificationCourseId });
       await databaseBuilder.commit();
 
       // when

@@ -17,7 +17,7 @@ type CertificationCourseRepository = {
 };
 
 type SessionRepository = {
-  get: (params: { id: number }) => Promise<Session>;
+  get: (params: { id: number }) => Promise<Session | null>;
 };
 
 type CertificationIssueReportRepository = {
@@ -48,6 +48,9 @@ export async function saveCertificationIssueReport({
   }
 
   const session = await sessionRepository.get({ id: certificationCourse.sessionId });
+  if (!session) {
+    throw new NotFoundError(`Session of id ${certificationCourse.sessionId} does not exist.`);
+  }
   if (session.isFinalized) {
     throw new SessionAlreadyFinalizedError('Cannot add an issue report to a finalized session.');
   }
