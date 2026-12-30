@@ -1,5 +1,5 @@
 import { visit } from '@1024pix/ember-testing-library';
-import { click, fillIn, settled, triggerEvent } from '@ember/test-helpers';
+import { click, fillIn, triggerEvent } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 import { setupMirage } from 'mon-pix/tests/test-support/setup-mirage';
 import Location from 'mon-pix/utils/location';
@@ -213,9 +213,7 @@ module('Acceptance | user-account | connection-methods', function (hooks) {
       await fillIn(screen.getByRole('textbox', { name: 'Nouvelle adresse e-mail' }), newEmail);
       await fillIn(screen.getByLabelText('Mot de passe'), user.password);
       await click(screen.getByRole('button', { name: 'Recevoir un code de vérification' }));
-      // eslint-disable-next-line ember/no-settled-after-test-helper
-      await settled();
-      await triggerEvent(screen.getByRole('spinbutton', { name: 'Champ 1' }), 'paste', {
+      await triggerEvent(await screen.findByRole('spinbutton', { name: 'Champ 1' }), 'paste', {
         clipboardData: { getData: () => '123456' },
       });
       await click(
@@ -223,13 +221,11 @@ module('Acceptance | user-account | connection-methods', function (hooks) {
           name: t('pages.user-account.email-verification.validate-new-email'),
         }),
       );
-      // eslint-disable-next-line ember/no-settled-after-test-helper
-      await settled();
 
       // then
-      assert.ok(screen.getByText(t('pages.user-account.connexion-methods.email')));
-      assert.ok(screen.getByText(t('pages.user-account.email-verification.update-successful')));
-      assert.ok(screen.getByText(newEmail));
+      assert.ok(await screen.findByText(t('pages.user-account.connexion-methods.email')));
+      assert.ok(await screen.findByText(t('pages.user-account.email-verification.update-successful')));
+      assert.ok(await screen.findByText(newEmail));
     });
   });
 
@@ -255,10 +251,8 @@ module('Acceptance | user-account | connection-methods', function (hooks) {
           name: t('pages.user-account.account-add-or-update-email-with-validation.save-button'),
         }),
       );
-      // eslint-disable-next-line ember/no-settled-after-test-helper
-      await settled();
 
-      await triggerEvent(screen.getByRole('spinbutton', { name: 'Champ 1' }), 'paste', {
+      await triggerEvent(await screen.findByRole('spinbutton', { name: 'Champ 1' }), 'paste', {
         clipboardData: { getData: () => '123456' },
       });
       await click(
@@ -266,13 +260,11 @@ module('Acceptance | user-account | connection-methods', function (hooks) {
           name: t('pages.user-account.email-verification.validate-new-email'),
         }),
       );
-      // eslint-disable-next-line ember/no-settled-after-test-helper
-      await settled();
 
       // then
-      assert.ok(screen.getByText(t('pages.user-account.connexion-methods.email')));
-      assert.ok(screen.getByText(t('pages.user-account.email-verification.add-successful')));
-      assert.ok(screen.getByText(newEmail));
+      assert.ok(await screen.findByText(t('pages.user-account.connexion-methods.email')));
+      assert.ok(await screen.findByText(t('pages.user-account.email-verification.add-successful')));
+      assert.ok(await screen.findByText(newEmail));
     });
   });
 });
