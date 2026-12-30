@@ -46,7 +46,6 @@ import loadSupOrganizationLearnersRoutes from './routes/sup-organization-learner
 import updateCertificationCandidates from './routes/update-certification-candidates';
 import loadUserRoutes from './routes/users/index';
 
-/* eslint ember/no-get: off */
 export default function routes() {
   this.namespace = 'api';
   this.timing = 0; // response delay
@@ -103,8 +102,6 @@ export default function routes() {
   this.post('/shared-certifications', postSharedCertifications);
 
   this.get('/certification-candidates/:id', getCertificationCandidate);
-
-  this.get('/certification-courses/:id');
 
   this.post('/feedbacks');
 
