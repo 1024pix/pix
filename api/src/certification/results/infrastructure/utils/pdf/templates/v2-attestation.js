@@ -1,8 +1,7 @@
 import path from 'node:path';
 import * as url from 'node:url';
 
-import dayjs from 'dayjs';
-
+import { toFrenchDate } from '../../../../../../shared/infrastructure/utils/date-utils.ts';
 import { FRANCE_COMPETENCES_PROFESSIONAL_START_DATE, MAX_LEVEL } from '../../../../domain/constants.ts';
 
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
@@ -31,8 +30,8 @@ export default function generateV2AttestationTemplate({ pdf, data, translate, is
       align: 'center',
     });
 
-  const birthdate = dayjs(data.birthdate).format('DD/MM/YYYY');
-  const deliveredAt = dayjs(data.deliveredAt).format('DD/MM/YYYY');
+  const birthdate = data.birthdate ? toFrenchDate(data.birthdate) : '';
+  const deliveredAt = toFrenchDate(data.deliveredAt, Temporal.Now.timeZoneId());
 
   pdf
     .font('Roboto-Regular')

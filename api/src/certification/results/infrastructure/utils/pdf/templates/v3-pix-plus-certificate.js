@@ -4,9 +4,8 @@
 import path from 'node:path';
 import * as url from 'node:url';
 
-import dayjs from 'dayjs';
-
 import { config } from '../../../../../../../config/config.js';
+import { toFrenchDate } from '../../../../../../shared/infrastructure/utils/date-utils.ts';
 import { CERTIFICATE_LABEL_CONTEXTS } from '../../../../domain/models/v3/CertificateMeshLevel.js';
 
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
@@ -80,8 +79,8 @@ export default async function generateV3PixPlusCertificateTemplate({ pdf, data, 
     .text(`${data.firstName} ${data.lastName.toUpperCase()}`, { width: 380, lineGap: -7 })
     .moveDown(0.25);
 
-  const birthdate = dayjs(data.birthdate).format('DD/MM/YYYY');
-  const deliveredAt = dayjs(data.deliveredAt).format('DD/MM/YYYY');
+  const birthdate = data.birthdate ? toFrenchDate(data.birthdate) : '';
+  const deliveredAt = toFrenchDate(data.deliveredAt, Temporal.Now.timeZoneId());
 
   pdf
     .font('Roboto-Regular')

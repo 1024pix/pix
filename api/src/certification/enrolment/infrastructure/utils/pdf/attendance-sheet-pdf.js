@@ -9,6 +9,7 @@ dayjs.extend(localizedFormat);
 
 import { ENGLISH_SPOKEN, FRENCH_SPOKEN } from '../../../../../shared/domain/services/locale-service.js';
 import chunk from '../../../../../shared/infrastructure/utils/chunk.ts';
+import { toFrenchDate } from '../../../../../shared/infrastructure/utils/date-utils.ts';
 
 const __dirname = url.fileURLToPath(new URL('.', import.meta.url));
 
@@ -93,7 +94,7 @@ export async function getAttendanceSheetPdfBuffer({
       const parameters = [
         [30, y, lastName],
         [133, y, firstName],
-        [238, y, _formatDate(candidate.birthdate)],
+        [238, y, toFrenchDate(candidate.birthdate)],
         [305, y, divisionOrExternalIdValue],
       ];
 
@@ -375,10 +376,6 @@ function _drawCandidate({ page, sessionLabelsAndCandidatesInformationFont, param
       color: SESSION_DETAIL_DEFAULT_COLOR,
     });
   });
-}
-
-function _formatDate(date) {
-  return dayjs(date).format('DD/MM/YYYY');
 }
 
 function _getXPositionByLang({ lang, xEnPosition, xFrPosition }) {

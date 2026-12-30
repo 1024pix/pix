@@ -6,6 +6,7 @@ import {
   dayBounds,
   getDatesOneYearEarlier,
   isValidDate,
+  toFrenchDate,
   toIsoDate,
 } from '../../../../../src/shared/infrastructure/utils/date-utils.ts';
 
@@ -248,6 +249,21 @@ describe('Unit | Utils | date-utils', function () {
       // 00:30 in Paris with the summer offset, then 23:30 with the winter offset
       expect(toIsoDate(new Date('2026-10-24T22:30:00Z'), 'Europe/Paris')).to.equal('2026-10-25');
       expect(toIsoDate(new Date('2026-10-25T22:30:00Z'), 'Europe/Paris')).to.equal('2026-10-25');
+    });
+  });
+
+  describe('#toFrenchDate', function () {
+    it('should write a day given as YYYY-MM-DD as DD/MM/YYYY', function () {
+      expect(toFrenchDate('1990-05-02')).to.equal('02/05/1990');
+    });
+
+    it('should write the day of an instant in the timezone as DD/MM/YYYY', function () {
+      expect(toFrenchDate(new Date('2026-03-01T23:00:00Z'), 'Europe/Paris')).to.equal('02/03/2026');
+      expect(toFrenchDate(new Date('2026-03-01T23:00:00Z'), 'UTC')).to.equal('01/03/2026');
+    });
+
+    it('should throw when the day is not given as YYYY-MM-DD', function () {
+      expect(() => toFrenchDate('02/05/1990')).to.throw(RangeError);
     });
   });
 

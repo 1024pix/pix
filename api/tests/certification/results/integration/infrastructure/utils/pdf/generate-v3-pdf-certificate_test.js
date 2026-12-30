@@ -124,6 +124,24 @@ describe('Integration | Infrastructure | Utils | Pdf | V3 Certificate Pdf', func
       });
     });
 
+    it('should display no birthdate when it is unknown', async function () {
+      // given
+      const certificates = [
+        domainBuilder.certification.results.buildCertificate({ birthdate: null, birthplace: 'Saint-Ouen' }),
+      ];
+
+      // when
+      const pdfBytes = await _generatePdfBytes({ certificates, i18n });
+
+      // then
+      const parsedPdf = await getDocument({ data: pdfBytes }).promise;
+      const page = await parsedPdf.getPage(1);
+      const text = await page.getTextContent();
+      const content = text.items.map((item) => item.str).join(' ');
+
+      expect(content).to.include('né(e) le : à Saint-Ouen');
+    });
+
     it('snapshot', async function () {
       // given
       const certificates = [
@@ -382,6 +400,31 @@ describe('Integration | Infrastructure | Utils | Pdf | V3 Certificate Pdf', func
       });
     });
   }
+
+  describe('for a Pix+ certification', function () {
+    it('should display no birthdate when it is unknown', async function () {
+      // given
+      const certificates = [
+        domainBuilder.certification.results.buildCertificate({
+          birthdate: null,
+          birthplace: 'Lyon',
+          reachedMeshIndex: 1,
+          certificationFramework: Frameworks.DROIT,
+        }),
+      ];
+
+      // when
+      const pdfBytes = await _generatePdfBytes({ certificates, i18n });
+
+      // then
+      const parsedPdf = await getDocument({ data: pdfBytes }).promise;
+      const page = await parsedPdf.getPage(1);
+      const text = await page.getTextContent();
+      const content = text.items.map((item) => item.str).join(' ');
+
+      expect(content).to.include('né(e) le : à Lyon');
+    });
+  });
 
   describe('for a Pix+ EDU certification', function () {
     for (const { framework, eduV3ExternalJuryResult, expectedLevel } of [

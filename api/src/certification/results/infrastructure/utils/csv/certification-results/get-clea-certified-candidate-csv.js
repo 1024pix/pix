@@ -1,6 +1,5 @@
-import dayjs from 'dayjs';
-
 import { getCsvContent } from '../../../../../../shared/infrastructure/utils/csv/write-csv-utils.js';
+import { toFrenchDate } from '../../../../../../shared/infrastructure/utils/date-utils.ts';
 
 export async function getCleaCertifiedCandidateCsv({ cleaCertifiedCandidates }) {
   const fileHeaders = _buildFileHeadersForCleaCandidates(cleaCertifiedCandidates);
@@ -59,27 +58,18 @@ function _buildFileDataForCleaCandidates(cleaCertifiedCandidates) {
       [_headers.ADDITIONAL_ADDRESS]: null,
       [_headers.CITY]: null,
       [_headers.POSTAL_CODE]: null,
-      [_headers.BIRTHDATE]: formatBirthdate(candidate.birthdate),
+      [_headers.BIRTHDATE]: toFrenchDate(candidate.birthdate),
       [_headers.FOREIGN_BORN]: _getValueForBoolean(candidate.isBornInAForeignCountry),
       [_headers.GEOGRAPHIC_AREA]: candidate.geographicAreaOfBirthCode,
       [_headers.OUTERMOST_BORN]: _getValueForBoolean(candidate.isBornInFrenchOutermostRegion),
       [_headers.BIRTH_CITY]: candidate.birthplace,
       [_headers.BIRTH_POSTAL_CODE]: candidate.birthPostalCode,
-      [_headers.PASSING_DATE]: _formatDate(candidate.startedAt),
+      [_headers.PASSING_DATE]: toFrenchDate(candidate.startedAt, Temporal.Now.timeZoneId()),
       [_headers.CCPI]: 'CléA Numérique by Pix',
       [_headers.STATUS]: 'CERTIFIE',
       [_headers.FIRST_SHOT]: null,
     };
   });
-}
-
-function _formatDate(date) {
-  return dayjs(date).format('DD/MM/YYYY');
-}
-
-function formatBirthdate(birthdate) {
-  const [year, month, day] = birthdate.split('-');
-  return `${day}/${month}/${year}`;
 }
 
 function _getGenderCandidate(sex) {

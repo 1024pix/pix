@@ -124,6 +124,19 @@ export const toIsoDate = (date: Date, timezone: string): string =>
   date.toTemporalInstant().toZonedDateTimeISO(timezone).toPlainDate().toString();
 
 /**
+ * The day as DD/MM/YYYY: a day given as YYYY-MM-DD as is, an instant as its
+ * day in the time zone. The time zone is a name of the IANA database, such as
+ * Europe/Paris, not an offset.
+ */
+export function toFrenchDate(day: string): string;
+export function toFrenchDate(instant: Date, timezone: string): string;
+export function toFrenchDate(value: string | Date, timezone?: string): string {
+  const isoDate = typeof value === 'string' ? value : toIsoDate(value, timezone as string);
+  const { day, month, year } = Temporal.PlainDate.from(isoDate);
+  return `${String(day).padStart(2, '0')}/${String(month).padStart(2, '0')}/${year}`;
+}
+
+/**
  * The bounds of a day in the time zone, given as YYYY-MM-DD: its first instant,
  * included, and the first instant of the next day, excluded. A day is 23 or
  * 25 hours long when the clocks change. The time zone is a name of the IANA

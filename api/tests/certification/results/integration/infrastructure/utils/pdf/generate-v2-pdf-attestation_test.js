@@ -155,6 +155,28 @@ describe('Integration | Infrastructure | Utils | Pdf | V2 Attestation Pdf', func
     expect(content).to.include(`${certificates[0].maxReachableScore}`);
   });
 
+  it('should display no birthdate when it is unknown', async function () {
+    // given
+    const certificate = domainBuilder.buildCertificationAttestation({
+      version: AlgorithmEngineVersion.V2,
+      birthdate: null,
+      birthplace: 'Saint-Ouen',
+      resultCompetenceTree: _buildResultCompetenceTree(),
+    });
+
+    // when
+    const pdfBytes = await _generatePdfBytes({
+      certificates: [certificate],
+      i18n,
+      options: { isFrenchDomainExtension: true },
+    });
+
+    // then
+    const content = await _getPDFContent(pdfBytes);
+    expect(content).to.include(' à Saint-Ouen');
+    expect(content).to.not.include('Invalid Date');
+  });
+
   describe('_isDeliveredAfterProfessionalizingStartDate', function () {
     describe('when the certification was issued before France Compétences validity date', function () {
       it('should not display the professionalizing certification message in certificate', async function () {

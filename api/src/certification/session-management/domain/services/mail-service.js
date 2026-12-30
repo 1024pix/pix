@@ -1,14 +1,13 @@
-import dayjs from 'dayjs';
-
 import { getPixAppUrl, getPixWebsiteDomain, getPixWebsiteUrl } from '../../../../shared/domain/services/url-service.js';
 import { getI18n } from '../../../../shared/infrastructure/i18n/i18n.js';
+import { toFrenchDate } from '../../../../shared/infrastructure/utils/date-utils.ts';
 import { mailer } from '../../../../shared/mail/infrastructure/services/mailer.js';
 import { CertificationResultsLinkByEmailToken } from '../../../results/domain/models/tokens/CertificationResultsLinkByEmailToken.js';
 
 const EMAIL_ADDRESS_NO_RESPONSE = 'ne-pas-repondre@pix.fr';
 
 export function sendNotificationToCertificationCenterRefererForCleaResults({ email, sessionId, sessionDate }) {
-  const formattedSessionDate = dayjs(sessionDate).locale('fr').format('DD/MM/YYYY');
+  const formattedSessionDate = toFrenchDate(sessionDate);
 
   const i18nFr = getI18n('fr');
 
@@ -36,7 +35,7 @@ export function sendCertificationResultEmail({
     resultRecipientEmail,
     daysBeforeExpiration,
   });
-  const formattedSessionDate = dayjs(sessionDate).locale('fr').format('DD/MM/YYYY');
+  const formattedSessionDate = toFrenchDate(sessionDate);
 
   const i18nFr = getI18n('fr');
   const i18nEn = getI18n('en');

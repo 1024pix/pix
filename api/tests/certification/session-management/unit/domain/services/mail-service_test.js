@@ -17,7 +17,7 @@ describe('Unit | Certification | Session-Management | Domain | Services | MailSe
       // given
       const email = 'user@example.net';
       const sessionId = 123;
-      const sessionDate = new Date('2022-01-01');
+      const sessionDate = '2022-01-01';
 
       // when
       await mailService.sendNotificationToCertificationCenterRefererForCleaResults({

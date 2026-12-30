@@ -4,9 +4,8 @@
 import path from 'node:path';
 import * as url from 'node:url';
 
-import dayjs from 'dayjs';
-
 import { FRENCH_SPOKEN } from '../../../../../../shared/domain/services/locale-service.js';
+import { toFrenchDate } from '../../../../../../shared/infrastructure/utils/date-utils.ts';
 import { ComplementaryCertificationKeys } from '../../../../../shared/domain/models/ComplementaryCertificationKeys.js';
 import { CERTIFICATE_LABEL_CONTEXTS } from '../../../../domain/models/v3/CertificateMeshLevel.js';
 import generateV3CompetencesTemplate from './v3-certificate-competences.js';
@@ -57,8 +56,8 @@ export default function generateV3CertificateTemplate({ pdf, data, translate, lo
     .text(`${data.firstName} ${data.lastName.toUpperCase()}`, { width: 380, lineGap: -7 })
     .moveDown(0.25);
 
-  const birthdate = dayjs(data.birthdate).format('DD/MM/YYYY');
-  const deliveredAt = dayjs(data.deliveredAt).format('DD/MM/YYYY');
+  const birthdate = data.birthdate ? toFrenchDate(data.birthdate) : '';
+  const deliveredAt = toFrenchDate(data.deliveredAt, Temporal.Now.timeZoneId());
 
   pdf
     .font('Roboto-Regular')
