@@ -28,7 +28,6 @@ export default class Certification extends Model {
   @attr('number') pixScore;
   @attr('string') status;
   @attr('string') verificationCode;
-  // eslint-disable-next-line ember/no-empty-attrs
   @attr() certifiedBadgeImages;
   @attr('number') maxReachableLevelOnCertificationDate;
   @attr('number') version;

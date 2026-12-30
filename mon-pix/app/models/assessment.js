@@ -27,7 +27,6 @@ export default class Assessment extends Model {
   @attr('boolean') showLevelup;
   @attr('boolean') showQuestionCounter;
   @attr('number') globalProgression;
-  // eslint-disable-next-line ember/no-empty-attrs
   @attr orderedChallengeIdsAnswered;
 
   // references

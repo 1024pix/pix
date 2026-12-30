@@ -20,7 +20,6 @@ export default class User extends Model {
   @attr('boolean') emailConfirmed;
   @attr('string') pixAppTermsOfServiceStatus;
   @attr('string') pixAppTermsOfServiceDocumentPath;
-  // eslint-disable-next-line ember/no-empty-attrs
   @attr() lastDataProtectionPolicySeenAt;
 
   // includes
