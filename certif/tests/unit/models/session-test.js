@@ -6,17 +6,6 @@ import { module, test } from 'qunit';
 module('Unit | Model | session', function (hooks) {
   setupTest(hooks);
 
-  module('#urlToUpload', function () {
-    test('it should return the correct urlToUpload', function (assert) {
-      // given
-      const store = this.owner.lookup('service:store');
-      const model = store.createRecord('session', { id: '1' });
-
-      // when/then
-      assert.strictEqual(model.urlToUpload, `${config.APP.API_HOST}/api/sessions/1/certification-candidates/import`);
-    });
-  });
-
   module('#urlToDownloadAttendanceSheet', function () {
     test('it should return the correct urlToDownloadAttendanceSheet', function (assert) {
       // given

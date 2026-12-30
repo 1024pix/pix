@@ -12,8 +12,3 @@
     justify-content: center;
   }
 }
-
-/* Necessary to override Pix UI's per component css reset */
-.pix-modal li.certification-candidate-details-modal__row {
-  padding: var(--pix-spacing-2x) var(--pix-spacing-8x);
-}

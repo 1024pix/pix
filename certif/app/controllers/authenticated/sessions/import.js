@@ -17,7 +17,6 @@ export default class ImportController extends Controller {
   @tracked file = null;
   @tracked isImportDisabled = true;
   @tracked isImportStepOne = true;
-  @tracked sessionsReport;
 
   @tracked sessionsCount;
   @tracked sessionsWithoutCandidatesCount;
@@ -25,7 +24,6 @@ export default class ImportController extends Controller {
 
   @tracked errorReports;
   @tracked importErrorMessage = null;
-  @tracked isImportInError = false;
   @tracked isLoading = false;
 
   get filename() {

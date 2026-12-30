@@ -15,10 +15,6 @@ export default class UncompletedReportsInformationStep extends Component {
   @tracked showIssueReportsModal = false;
   @service intl;
 
-  get certificationReportsAreNotEmpty() {
-    return this.args.certificationReports.length !== 0;
-  }
-
   get abortOptions() {
     return [
       {

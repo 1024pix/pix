@@ -32,8 +32,6 @@ export default class CandidateForm extends Component {
 
   @tracked selectedBirthGeoCodeOption = this.args.candidate?.birthPostalCode ? POSTAL_CODE_OPTION : INSEE_CODE_OPTION;
   @tracked isLoading = false;
-  @tracked selectedSubscriptionType = 'CORE';
-  @tracked isAccessibilityCheked = false;
   @tracked hasAttemptedSubmit = false;
   @tracked candidateData = {
     firstName: this.args.candidate?.firstName || null,
@@ -57,11 +55,6 @@ export default class CandidateForm extends Component {
 
   get complementaryCertificationsHabilitations() {
     return this.currentUser.currentAllowedCertificationCenterAccess?.habilitations;
-  }
-
-  get billingMenuPlaceholder() {
-    const labelTranslation = this.intl.t('common.actions.choose');
-    return `-- ${labelTranslation} --`;
   }
 
   get isBirthGeoCodeRequired() {
@@ -176,7 +169,6 @@ export default class CandidateForm extends Component {
 
   @action
   subscritionTypeChange(event) {
-    this.selectedSubscriptionType = event.target.value;
     this.updateField('subscription', event.target.value);
 
     if (!this.isAccessibilityAdjustmentAvailable) {

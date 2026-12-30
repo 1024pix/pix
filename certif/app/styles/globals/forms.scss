@@ -43,7 +43,6 @@
       width: 500px;
     }
 
-    &--wide input,
     select,
     textarea {
       width: 100%;
@@ -74,20 +73,6 @@ input[type='number'] {
   appearance: textfield;
 }
 
-.textarea {
-  padding: 8px;
-  color: var(--pix-neutral-800);
-  font-size: 1rem;
-  border: 1px solid var(--pix-neutral-500);
-  border-radius: 4px;
-  outline: none;
-  resize: none;
-
-  &:focus {
-    border: 2px solid var(--pix-primary-500);
-  }
-}
-
 .error-message {
   color: var(--pix-error-700);
 
@@ -99,11 +84,6 @@ input[type='number'] {
 }
 
 .button {
-  &--disabled {
-    opacity: 0.7;
-    pointer-events: none;
-  }
-
   &--showed-as-link {
     color: var(--pix-neutral-500);
 

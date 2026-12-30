@@ -406,7 +406,7 @@ module('Acceptance | Session Finalization', function (hooks) {
     });
 
     module(
-      'When certificationPointOfContact tries to finalize a session with abort reason on completed certification',
+      'When certificationPointOfContact tries to finalize a session with an unterminated certification without abort reason',
       function () {
         test('it should close confirmation modal and show an error', async function (assert) {
           // given
@@ -415,7 +415,7 @@ module('Acceptance | Session Finalization', function (hooks) {
             () => ({
               errors: [
                 {
-                  code: 'SESSION_WITH_ABORT_REASON_ON_COMPLETED_CERTIFICATION_COURSE',
+                  code: 'UNTERMINATED_CERTIFICATION_WITHOUT_ABORT_REASON',
                   status: '409',
                 },
               ],
@@ -432,11 +432,7 @@ module('Acceptance | Session Finalization', function (hooks) {
 
           // then
           assert
-            .dom(
-              screen.getByText(
-                t('common.api-error-messages.SESSION_WITH_ABORT_REASON_ON_COMPLETED_CERTIFICATION_COURSE'),
-              ),
-            )
+            .dom(screen.getByText(t('common.api-error-messages.UNTERMINATED_CERTIFICATION_WITHOUT_ABORT_REASON')))
             .exists();
           assert.dom(screen.queryByRole('heading', { name: 'Finalisation de la session' })).doesNotExist();
         });

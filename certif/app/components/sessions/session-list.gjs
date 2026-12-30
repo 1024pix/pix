@@ -15,7 +15,6 @@ import SessionDeleteConfirmModal from './session-delete-confirm-modal';
 
 export default class SessionList extends Component {
   @service intl;
-  @service locale;
   @service pixToast;
   @service router;
   @service store;

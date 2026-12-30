@@ -5,7 +5,6 @@ import ENV from 'pix-certif/config/environment';
 export default class ApplicationAdapter extends JSONAPIAdapter {
   @service ajaxQueue;
   @service session;
-  @service locale;
 
   host = ENV.APP.API_HOST;
   namespace = 'api';

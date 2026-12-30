@@ -40,8 +40,6 @@ export default class ToggableLoginForm extends Component {
   @tracked isLoading = false;
   @tracked password = null;
   @tracked email = null;
-  @tracked passwordValidationMessage = null;
-  @tracked emailValidationMessage = null;
   @tracked validation = new SignupFormValidation();
 
   ERROR_MESSAGES = {

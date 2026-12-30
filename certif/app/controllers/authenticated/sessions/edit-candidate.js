@@ -8,7 +8,6 @@ export default class EditCandidateController extends Controller {
   @service intl;
   @service pixMetrics;
   @service pixToast;
-  @service store;
 
   get pageTitle() {
     return `${this.intl.t(`${TRANSLATE_PREFIX}.edit-form.page-title`)} | Session ${this.model.sessionId} | Pix Certif`;

@@ -9,7 +9,6 @@ import SessionStore from 'pix-certif/session-stores/application';
 
 export default class CurrentSessionService extends SessionService {
   @service currentUser;
-  @service featureToggles;
 
   createConfiguration() {
     return Configuration.load({
@@ -48,9 +47,5 @@ export default class CurrentSessionService extends SessionService {
     return new Promise((resolve) => {
       runTask(this, resolve, millisecondsToWait);
     });
-  }
-
-  updateDataAttribute(attribute, value) {
-    this.data[attribute] = value;
   }
 }

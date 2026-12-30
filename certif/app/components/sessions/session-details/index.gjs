@@ -11,7 +11,6 @@ import SessionDetailsHeader from './header';
 import SessionDetailsNav from './nav';
 
 export default class SessionDetails extends Component {
-  @service currentUser;
   @service intl;
   @service url;
   @service session;
@@ -66,10 +65,6 @@ export default class SessionDetails extends Component {
 
   get shouldDisplayDownloadButton() {
     return this.hasOneOrMoreCandidates;
-  }
-
-  get shouldDisplayScoStudentRegistration() {
-    return this.currentUser.currentAllowedCertificationCenterAccess.isScoManagingStudents;
   }
 
   get urlToDownloadSessionIssueReportSheet() {

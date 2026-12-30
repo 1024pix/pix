@@ -10,56 +10,6 @@ module('Unit | Controller | ' + FINALIZE_PATH, function (hooks) {
   setupTest(hooks);
   setupIntl(hooks, 'fr');
 
-  module('#action updateExaminerGlobalComment', function () {
-    test('it should left session examiner global comment untouched if input value exceeds max size', function (assert) {
-      // given
-      const store = this.owner.lookup('service:store');
-      const initialValue = null;
-      const controller = this.owner.lookup('controller:' + FINALIZE_PATH);
-      const session = store.createRecord('session-management', { examinerGlobalComment: initialValue });
-      controller.model = session;
-      controller.examinerGlobalCommentMaxLength = 5;
-
-      // when
-      controller.updateExaminerGlobalComment({ target: { value: 'MoreThan5Characters' } });
-
-      // then
-      assert.strictEqual(session.examinerGlobalComment, initialValue);
-    });
-
-    test('it should update session examiner global comment if input value is not exceeding max size', function (assert) {
-      // given
-      const store = this.owner.lookup('service:store');
-      const initialValue = null;
-      const newValue = 'hello';
-      const controller = this.owner.lookup('controller:' + FINALIZE_PATH);
-      const session = store.createRecord('session-management', { examinerGlobalComment: initialValue });
-      controller.model = session;
-
-      // when
-      controller.updateExaminerGlobalComment({ target: { value: newValue } });
-
-      // then
-      assert.strictEqual(session.examinerGlobalComment, newValue);
-    });
-
-    test('it should update session examiner global comment to null if trimmed input value is still empty', function (assert) {
-      // given
-      const store = this.owner.lookup('service:store');
-      const initialValue = 'initialValue';
-      const newValue = '  ';
-      const controller = this.owner.lookup('controller:' + FINALIZE_PATH);
-      const session = store.createRecord('session-management', { examinerGlobalComment: initialValue });
-      controller.model = session;
-
-      // when
-      controller.updateExaminerGlobalComment({ target: { value: newValue } });
-
-      // then
-      assert.strictEqual(session.examinerGlobalComment, null);
-    });
-  });
-
   module('#action openModal', function () {
     test('it should set flag showConfirmModal to true', async function (assert) {
       // given

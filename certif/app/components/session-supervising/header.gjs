@@ -12,7 +12,6 @@ export default class Header extends Component {
   @service router;
   @service intl;
   @service url;
-  @service featureToggles;
 
   @tracked modalDescriptionText;
   @tracked modalCancelText;
@@ -133,7 +132,6 @@ export default class Header extends Component {
         @showModal={{this.isConfirmationModalDisplayed}}
         @closeConfirmationModal={{this.closeConfirmationModal}}
         @actionOnConfirmation={{this.actionConfirmation}}
-        @candidate={{this.candidate}}
         @modalCancelText={{this.modalCancelText}}
         @modalConfirmationButtonText={{this.modalConfirmationText}}
         @title='{{this.modalInstructionText}}'

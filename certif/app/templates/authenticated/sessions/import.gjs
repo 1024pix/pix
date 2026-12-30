@@ -42,7 +42,6 @@ import StepTwoSection from 'pix-certif/components/import/step-two-section';
         @filename={{@controller.filename}}
         @removeImport={{@controller.removeImport}}
         @validateSessions={{@controller.validateSessions}}
-        @downloadSessionImportTemplate={{@controller.downloadSessionImportTemplate}}
         @isImportDisabled={{@controller.isImportDisabled}}
         @isLoading={{@controller.isLoading}}
         @importErrorMessage={{@controller.importErrorMessage}}

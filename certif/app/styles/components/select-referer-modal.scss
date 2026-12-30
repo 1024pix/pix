@@ -1,19 +1,4 @@
-@use 'pix-design-tokens/typography';
-
 .select-referer-modal {
-  &__title {
-    color: var(--pix-neutral-900);
-
-    @extend %pix-title-xs;
-
-    font-weight: 600;
-  }
-
-  &__label {
-    padding-bottom: 4px;
-    font-weight: 500;
-  }
-
   &__referer-selector {
     display: flex;
     flex-direction: column;

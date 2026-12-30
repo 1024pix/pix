@@ -30,15 +30,4 @@
       }
     }
   }
-
-  &__managing-role {
-    display: flex;
-    gap: var(--pix-spacing-4x);
-  }
-}
-
-.managing-member {
-  &__dropdown-content {
-    width: 150px;
-  }
 }

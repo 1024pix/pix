@@ -2,8 +2,6 @@ import Model, { attr } from '@warp-drive/legacy/model';
 
 const assessmentStates = {
   COMPLETED: 'completed',
-  STARTED: 'started',
-  ABORTED: 'aborted',
   ENDED_BY_INVIGILATOR: 'endedByInvigilator',
 };
 
