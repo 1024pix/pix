@@ -1,5 +1,37 @@
 # Pix Changelog
 
+# [5.578.0](https://github.com/1024pix/pix/compare/v5.577.0...v5.578.0) (2026-12-30)
+
+### :rocket: Amélioration
+
+- [#19608](https://github.com/1024pix/pix/pull/19608) Désactiver le téléchargement des certificats d'une session sans certification validée dans PixAdmin (PIX-25072).
+- [#19641](https://github.com/1024pix/pix/pull/19641) Exclure de l'envoi au CPF les certifications dont le score est inférieur au minimum requis (PIX-25725).
+- [#19605](https://github.com/1024pix/pix/pull/19605) Fusionner les composants de certificats v3 cœur (PIX-25396).
+- [#19581](https://github.com/1024pix/pix/pull/19581) Prendre en compte le temps majoré dans les durées de certification sur Pix Admin et l'espace surveillant (PIX-25706)
+
+### :building_construction: Tech
+
+- [#19658](https://github.com/1024pix/pix/pull/19658) Corriger une faute de frappe dans la JSDoc de l'API.
+- [#19588](https://github.com/1024pix/pix/pull/19588) Créer la migration de la suppression de la table pole-emploi-sendings (PIX-25653).
+
+### :arrow_up: Montée de version
+
+- [#19630](https://github.com/1024pix/pix/pull/19630) Update aws-sdk-js-v3 monorepo to v3.1195.0 (api)
+- [#19647](https://github.com/1024pix/pix/pull/19647) Update aws-sdk-js-v3 monorepo to v3.1196.0 (api)
+- [#19643](https://github.com/1024pix/pix/pull/19643) Update dependency @1024pix/nebulix-ember to v1.7.0 (orga,mon-pix,junior,certif,admin)
+- [#19632](https://github.com/1024pix/pix/pull/19632) Update dependency @getbrevo/brevo to v6.5.0 (api)
+- [#19633](https://github.com/1024pix/pix/pull/19633) Update dependency @glint/ember-tsc to v1.15.0 (orga)
+- [#19634](https://github.com/1024pix/pix/pull/19634) Update dependency @glint/tsserver-plugin to v2.8.0 (orga)
+- [#19635](https://github.com/1024pix/pix/pull/19635) Update dependency cron-parser to v5.11.0 (api)
+- [#19648](https://github.com/1024pix/pix/pull/19648) Update dependency ember-exam to v10.3.1 (orga,mon-pix,junior,certif,admin)
+- [#19636](https://github.com/1024pix/pix/pull/19636) Update dependency file-type to v22.4.0 (api)
+- [#19637](https://github.com/1024pix/pix/pull/19637) Update dependency knip to v6.57.0 (api)
+- [#19631](https://github.com/1024pix/pix/pull/19631) Update dependency nodemailer to v10.6.11 (api)
+- [#19638](https://github.com/1024pix/pix/pull/19638) Update dependency pg-boss to v12.43.0 (api)
+- [#19627](https://github.com/1024pix/pix/pull/19627) Update dependency playwright-slack-report to v1.1.119 (high-level-tests/e2e)
+- [#19628](https://github.com/1024pix/pix/pull/19628) Update dependency vite to v8.4.5 (orga,mon-pix,junior,certif,admin)
+- [#19629](https://github.com/1024pix/pix/pull/19629) Update dependency xmlbuilder2 to v5.1.4 (api)
+
 # [5.577.0](https://github.com/1024pix/pix/compare/v5.576.0...v5.577.0) (2026-12-29)
 
 ### :rocket: Amélioration
