@@ -43,8 +43,16 @@ export class SessionStatus {
     return this.#status;
   }
 
+  isAtLeastStarted() {
+    return this.#isAtLeast(SESSION_STATUSES.STARTED);
+  }
+
   isAtLeastToFinalize() {
     return this.#isAtLeast(SESSION_STATUSES.TO_FINALIZE);
+  }
+
+  isAtLeastFinalized() {
+    return this.#isAtLeast(SESSION_STATUSES.FINALIZED);
   }
 
   isAtMostStarted() {

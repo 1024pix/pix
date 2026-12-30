@@ -52,14 +52,13 @@ describe('Certification | SessionManagement | Unit | Domain | Models | Session',
 
   context('#get hasStarted', function () {
     it('returns false when session has not started', function () {
-      const session = domainBuilder.certification.sessionManagement.buildSession({ certificationCourses: [] });
+      const session = domainBuilder.certification.sessionManagement.buildSession({ firstCertificationStartedAt: null });
       expect(session.hasStarted).to.be.false;
     });
 
     it('returns true when session has started', function () {
-      const certificationCourse = domainBuilder.certification.sessionManagement.buildCertificationCourse();
       const session = domainBuilder.certification.sessionManagement.buildSession({
-        certificationCourses: [certificationCourse],
+        firstCertificationStartedAt: new Date(),
       });
       expect(session.hasStarted).to.be.true;
     });
