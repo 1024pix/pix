@@ -198,10 +198,6 @@ export class Candidate {
     return this.subscription === Frameworks.CORE;
   }
 
-  hasCoreScopeSubscription() {
-    return this.subscription === Frameworks.CORE || this.subscription === Frameworks.CLEA;
-  }
-
   isRegisteredToDoubleCertification() {
     return this.subscription === Frameworks.CLEA;
   }

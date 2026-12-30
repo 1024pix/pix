@@ -42,14 +42,6 @@ class ComplementaryCertificationCourseResult {
     });
   }
 
-  isFromPixSource() {
-    return this.source === ChallengesReferential.PIX;
-  }
-
-  isFromExternalSource() {
-    return this.source === ChallengesReferential.EXTERNAL;
-  }
-
   isAcquired() {
     return this.acquired;
   }

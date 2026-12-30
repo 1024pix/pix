@@ -222,88 +222,6 @@ class OdsUtilsBuilder {
   }
 }
 
-async function makeUpdatedOdsByContentXml({ stringifiedXml, odsFilePath }) {
-  const zip = await loadOdsZip(odsFilePath);
-  await zip.file(CONTENT_XML_IN_ODS, stringifiedXml);
-  const odsBuffer = await zip.generateAsync({ type: 'nodebuffer' });
-  return odsBuffer;
-}
-
-function updateXmlRows({ stringifiedXml, rowMarkerPlaceholder, rowTemplateValues, dataToInject }) {
-  const parsedXmlDom = _buildXmlDomFromXmlString(stringifiedXml);
-
-  const { referenceRowElement, rowsContainerElement } = _getRefRowAndContainerDomElements(
-    parsedXmlDom,
-    rowMarkerPlaceholder,
-  );
-
-  const cloneRowElement = _deepCloneDomElement(referenceRowElement);
-  rowsContainerElement.removeChild(referenceRowElement);
-  dataToInject.forEach(function (data) {
-    const currentCloneRowElement = _deepCloneDomElement(cloneRowElement);
-    _updateXmlElementWithData(currentCloneRowElement, data, rowTemplateValues);
-    rowsContainerElement.appendChild(currentCloneRowElement);
-  });
-
-  return _buildStringifiedXmlFromXmlDom(parsedXmlDom);
-}
-
-function incrementRowsColumnSpan({ stringifiedXml, startLine, endLine, increment }) {
-  const parsedXmlDom = _buildXmlDomFromXmlString(stringifiedXml);
-  const rows = Array.from(parsedXmlDom.getElementsByTagName('table:table-row'));
-
-  for (let i = startLine; i <= endLine; i++) {
-    const element = Array.from(rows[i].getElementsByTagName('table:table-cell'))
-      .reverse()
-      .find((element) => element.hasAttribute('table:number-columns-spanned'));
-    if (element) {
-      element.setAttribute(
-        'table:number-columns-spanned',
-        parseInt(element.getAttribute('table:number-columns-spanned')) + increment,
-      );
-    }
-  }
-
-  return _buildStringifiedXmlFromXmlDom(parsedXmlDom);
-}
-
-function addCellToEndOfLineWithStyleOfCellLabelled({ stringifiedXml, lineNumber, cellToCopyLabel, addedCellOption }) {
-  const parsedXmlDom = _buildXmlDomFromXmlString(stringifiedXml);
-  const cellToCopy = _findXmlDomElementByText(parsedXmlDom, cellToCopyLabel).parentNode;
-  const clonedCell = _deepCloneDomElement(cellToCopy);
-
-  _updateCellTextContent({ clonedCell, textContent: addedCellOption.labels });
-
-  if (addedCellOption.rowspan) {
-    clonedCell.setAttribute('table:number-rows-spanned', addedCellOption.rowspan);
-  }
-  if (addedCellOption.colspan) {
-    clonedCell.setAttribute('table:number-columns-spanned', addedCellOption.colspan);
-  }
-
-  const addedCellPositionOffset = addedCellOption.positionOffset ? addedCellOption.positionOffset : 1;
-  _addCellToEndOfLine({
-    parsedXmlDom,
-    lineNumber,
-    cell: clonedCell,
-    positionOffset: addedCellPositionOffset,
-  });
-
-  if (addedCellOption.colspan && addedCellOption.colspan > 0) {
-    const coveredTableCell = parsedXmlDom.createElement('table:covered-table-cell');
-    coveredTableCell.setAttribute('table:number-columns-repeated', addedCellOption.colspan - 1);
-    const coveredTableCellPositionOffset = addedCellOption.positionOffset ? addedCellOption.positionOffset : 1;
-    _addCellToEndOfLine({
-      parsedXmlDom,
-      lineNumber,
-      cell: coveredTableCell,
-      positionOffset: coveredTableCellPositionOffset,
-    });
-  }
-
-  return _buildStringifiedXmlFromXmlDom(parsedXmlDom);
-}
-
 function _updateCellTextContent({ clonedCell, textContent }) {
   const textNode = clonedCell.getElementsByTagName('text:p').item(0);
   _updateStringXmlElement(textNode.childNodes.item(0), textContent[0]);
@@ -312,65 +230,6 @@ function _updateCellTextContent({ clonedCell, textContent }) {
     _updateStringXmlElement(clonedTextNode.childNodes.item(0), textContent[i]);
     clonedCell.appendChild(clonedTextNode);
   }
-}
-
-function _addCellToEndOfLine({ parsedXmlDom, lineNumber, cell, positionOffset }) {
-  const line = Array.from(parsedXmlDom.getElementsByTagName('table:table-row'))[lineNumber];
-  const lineChildNodes = Array.from(line.childNodes);
-  line.insertBefore(cell, lineChildNodes[lineChildNodes.length - positionOffset]);
-}
-
-function addValidatorRestrictedList({
-  stringifiedXml,
-  validatorName,
-  restrictedList,
-  allowEmptyCell = true,
-  tooltipTitle,
-  tooltipContentLines,
-}) {
-  const parsedXmlDom = _buildXmlDomFromXmlString(stringifiedXml);
-  const contentValidations = parsedXmlDom.getElementsByTagName('table:content-validations').item(0);
-  const validator = parsedXmlDom.createElement('table:content-validation');
-  validator.setAttribute('table:name', validatorName);
-  if (restrictedList?.length) {
-    validator.setAttribute(
-      'table:condition',
-      `of:cell-content-is-in-list(${restrictedList.map((val) => `"${val}"`).join(';')})`,
-    );
-    validator.setAttribute('table:allow-empty-cell', allowEmptyCell);
-  }
-
-  const helpMessage = parsedXmlDom.createElement('table:help-message');
-  helpMessage.setAttribute('table:title', tooltipTitle);
-  helpMessage.setAttribute('table:display', 'true');
-
-  const helpMessageWithContent = tooltipContentLines.reduce((helpMessageAccumulator, line) => {
-    const paragraph = parsedXmlDom.createElement('text:p');
-    paragraph.textContent = line;
-    helpMessageAccumulator.appendChild(paragraph);
-    return helpMessageAccumulator;
-  }, helpMessage);
-
-  validator.appendChild(helpMessageWithContent);
-
-  const errorMessage = parsedXmlDom.createElement('table:error-message');
-  errorMessage.setAttribute('table:display', 'true');
-  errorMessage.setAttribute('table:message-type', 'stop');
-
-  validator.appendChild(errorMessage);
-  contentValidations.appendChild(validator);
-
-  return _buildStringifiedXmlFromXmlDom(parsedXmlDom);
-}
-
-function addTooltipOnCell({ stringifiedXml, tooltipName, tooltipTitle, tooltipContentLines }) {
-  return addValidatorRestrictedList({
-    stringifiedXml,
-    validatorName: tooltipName,
-    allowEmptyCell: true,
-    tooltipTitle,
-    tooltipContentLines,
-  });
 }
 
 function _getRefRowAndContainerDomElements(parsedXmlDom, rowMarkerPlaceholder) {
@@ -461,10 +320,6 @@ function _findXmlDomElementByText(parsedXmlDom, text) {
   }
 }
 
-function _buildStringifiedXmlFromXmlDom(parsedXmlDom) {
-  return new XMLSerializer().serializeToString(parsedXmlDom);
-}
-
 function _translateNoteBackgroundTitle(targetXmlDomElement, translate) {
   if (targetXmlDomElement.parentNode.nodeName === 'table:help-message') {
     const title = targetXmlDomElement.parentNode.getAttribute('table:title');
@@ -474,12 +329,4 @@ function _translateNoteBackgroundTitle(targetXmlDomElement, translate) {
   }
 }
 
-export {
-  addCellToEndOfLineWithStyleOfCellLabelled,
-  addTooltipOnCell,
-  addValidatorRestrictedList,
-  incrementRowsColumnSpan,
-  makeUpdatedOdsByContentXml,
-  OdsUtilsBuilder,
-  updateXmlRows,
-};
+export { OdsUtilsBuilder };

@@ -9,11 +9,9 @@ import {
   CannotEnrollScoCandidateError,
   CertificationCandidateForbiddenDeletionError,
   ForbidenUpdateCandidateError,
-  InvalidCertificationCandidate,
   SessionExpiredError,
   SessionStartedDeletionError,
   UnknownCountryForStudentEnrolmentError,
-  WrongDomainExtensionForPixPlusError,
 } from '../domain/errors.js';
 
 const enrolmentDomainErrorMappingConfiguration = [
@@ -33,14 +31,6 @@ const enrolmentDomainErrorMappingConfiguration = [
   {
     name: SessionExpiredError.name,
     httpErrorFn: (error) => new ConflictError(error.message, error.code),
-  },
-  {
-    name: InvalidCertificationCandidate.name,
-    httpErrorFn: (error) => new UnprocessableEntityError(error.message),
-  },
-  {
-    name: WrongDomainExtensionForPixPlusError.name,
-    httpErrorFn: (error) => new ForbiddenError(error.message, error.code),
   },
   {
     name: CannotEnrollCandidateIndividuallyError.name,

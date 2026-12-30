@@ -15,7 +15,6 @@ import { sessionDomainErrorMappingConfiguration } from '../../session-management
 import {
   CenterHabilitationError,
   CertificationCandidateNotFoundError,
-  CertificationCourseUpdateError,
   CsvWithNoSessionDataError,
   InvalidCertificationReportForFinalization,
 } from '../domain/errors.js';
@@ -23,10 +22,6 @@ import {
 const certificationDomainErrorMappingConfiguration = [
   {
     name: InvalidCertificationReportForFinalization.name,
-    httpErrorFn: (error) => new BadRequestError(error.message, error.code, error.meta),
-  },
-  {
-    name: CertificationCourseUpdateError.name,
     httpErrorFn: (error) => new BadRequestError(error.message, error.code, error.meta),
   },
   {

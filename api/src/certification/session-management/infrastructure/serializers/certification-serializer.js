@@ -4,8 +4,6 @@ const { Serializer, Deserializer } = jsonapiSerializer;
 
 import { WrongDateFormatError } from '../../../../shared/domain/errors.js';
 import { isValidDate } from '../../../../shared/infrastructure/utils/date-utils.ts';
-import { CertificationCourse } from '../../../shared/domain/models/CertificationCourse.js';
-import { NO_EXAMINER_COMMENT } from '../../../shared/domain/models/CertificationReport.js';
 
 /**
  * @param {import('../../domain/models/CandidateIdentity.ts').CandidateIdentity} candidateIdentity
@@ -46,31 +44,4 @@ export async function deserializeCertificationCandidateModificationCommand(json,
     userId,
     certificationCourseId,
   };
-}
-
-export function deserialize(json) {
-  const birthdate = json.data.attributes.birthdate;
-
-  return new Deserializer({ keyForAttribute: 'camelCase' }).deserialize(json).then((certification) => {
-    if (birthdate) {
-      if (!isValidDate(birthdate, 'YYYY-MM-DD')) {
-        return Promise.reject(new WrongDateFormatError());
-      }
-    }
-
-    const certificationDomainModel = new CertificationCourse(certification);
-
-    if (!_isOmitted(certification.examinerComment) && _hasNoExaminerComment(certification.examinerComment)) {
-      certificationDomainModel.examinerComment = NO_EXAMINER_COMMENT;
-    }
-    return certificationDomainModel;
-  });
-}
-
-function _isOmitted(aString) {
-  return aString === undefined;
-}
-
-function _hasNoExaminerComment(aString) {
-  return aString == null || aString.trim() === '';
 }

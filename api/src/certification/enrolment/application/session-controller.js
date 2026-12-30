@@ -17,16 +17,12 @@ async function createCandidateParticipation(request, h) {
   const lastName = request.payload.data.attributes['last-name'].trim();
   const birthdate = request.payload.data.attributes['birthdate'];
 
-  const origin = request.headers.origin || request.headers.referer;
-  const isFrenchDomainExtension = origin ? new URL(origin).hostname.endsWith('.fr') : false;
-
   const candidate = await usecases.registerCandidateParticipation({
     userId,
     sessionId,
     firstName,
     lastName,
     birthdate,
-    isFrenchDomainExtension,
     normalizeStringFnc: normalize,
   });
 

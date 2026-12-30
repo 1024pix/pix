@@ -1,12 +1,7 @@
 import { JoiDate } from '@joi/date';
 import BaseJoi from 'joi';
 
-import { EntityValidationError } from '../../../../shared/domain/errors.js';
-import { types } from '../../../../shared/domain/models/CertificationCenter.js';
-import { identifiersType } from '../../../../shared/domain/types/identifiers-type.js';
-import { SESSION_STATUSES } from '../../../shared/domain/constants.js';
 import { CERTIFICATION_SESSIONS_ERRORS } from '../../../shared/domain/constants/sessions-errors.js';
-import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
 
 const Joi = BaseJoi.extend(JoiDate);
 
@@ -43,36 +38,9 @@ const sessionValidationForMassImportJoiSchema = Joi.object({
   }),
 });
 
-const sessionFiltersValidationSchema = Joi.object({
-  ids: Joi.array().items(identifiersType.sessionId.optional()).single().optional(),
-  status: Joi.string()
-    .trim()
-    .valid(
-      SESSION_STATUSES.CREATED,
-      SESSION_STATUSES.FINALIZED,
-      SESSION_STATUSES.IN_PROCESS,
-      SESSION_STATUSES.PROCESSED,
-    )
-    .optional(),
-  certificationCenterName: Joi.string().trim().optional(),
-  certificationCenterExternalId: Joi.string().trim().optional(),
-  certificationCenterType: Joi.string().trim().valid(types.SUP, types.SCO, types.PRO).optional(),
-  version: Joi.number().valid(AlgorithmEngineVersion.V2, AlgorithmEngineVersion.V3).optional(),
-});
-
 export function validateForMassSessionImport(session) {
   const { error } = sessionValidationForMassImportJoiSchema.validate(session, validationConfiguration);
   if (error) {
     return error.details.map(({ message }) => message);
   }
-}
-
-export function validateAndNormalizeFilters(filters) {
-  const { value, error } = sessionFiltersValidationSchema.validate(filters, { abortEarly: true });
-
-  if (error) {
-    throw EntityValidationError.fromJoiErrors(error.details);
-  }
-
-  return value;
 }

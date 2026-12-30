@@ -15,14 +15,6 @@ export class Intervals {
     return this.intervals[intervalIndex].bounds.max;
   }
 
-  intervalWidth(intervalIndex) {
-    return this.intervals[intervalIndex].bounds.max - this.intervals[intervalIndex].bounds.min;
-  }
-
-  toIntervalMax(intervalIndex, capacity) {
-    return capacity - this.intervals[intervalIndex].bounds.max;
-  }
-
   findIntervalIndexFromCapacity(capacity) {
     if (capacity < this.intervals[0].bounds.min) {
       return null;

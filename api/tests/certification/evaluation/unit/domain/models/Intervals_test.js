@@ -27,22 +27,6 @@ describe('Certification | Evaluation | Unit | Domain | Models | Intervals ', fun
     });
   });
 
-  describe('intervalWidth', function () {
-    it('returns the maximum value of the given interval index', async function () {
-      const intervals = new Intervals({ intervals: [{ bounds: { min: 1, max: 3 } }, { bounds: { min: 4, max: 7 } }] });
-
-      expect(intervals.intervalWidth(0)).to.equal(2);
-    });
-  });
-
-  describe('toIntervalMax', function () {
-    it('returns the value from the maximum to the given capacity at a given interval index', async function () {
-      const intervals = new Intervals({ intervals: [{ bounds: { min: 1, max: 3 } }, { bounds: { min: 4, max: 7 } }] });
-
-      expect(intervals.toIntervalMax(0, 1)).to.equal(-2);
-    });
-  });
-
   describe('findIntervalIndexFromCapacity', function () {
     describe('when the given capacity is strictly inferior to the first interval minimum value', function () {
       it('returns null', async function () {
