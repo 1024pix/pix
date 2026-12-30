@@ -130,32 +130,28 @@ module('Unit | Controller | ' + FINALIZE_PATH, function (hooks) {
   });
 
   module('#finalizeSession', function () {
-    module('when there are no certification reports', function () {
-      test('it finalizes the session', async function (assert) {
-        // given
-        const store = this.owner.lookup('service:store');
-        const session = store.createRecord('session-management', {
-          certificationReports: [],
-        });
-        const controller = this.owner.lookup('controller:' + FINALIZE_PATH);
-        controller.model = session;
-        controller.router = {
-          transitionTo: sinon.stub(),
-        };
-        controller.pixToast = {
-          sendSuccessNotification: sinon.stub(),
-        };
-        session.save = sinon.stub();
-        session.save.resolves();
+    test('it finalizes the session', async function (assert) {
+      // given
+      const store = this.owner.lookup('service:store');
+      const session = store.createRecord('session-management');
+      const controller = this.owner.lookup('controller:' + FINALIZE_PATH);
+      controller.model = session;
+      controller.router = {
+        transitionTo: sinon.stub(),
+      };
+      controller.pixToast = {
+        sendSuccessNotification: sinon.stub(),
+      };
+      session.save = sinon.stub();
+      session.save.resolves();
 
-        // when
-        await controller.finalizeSession();
+      // when
+      await controller.finalizeSession();
 
-        // then
-        sinon.assert.calledWithExactly(session.save, { adapterOptions: { finalization: true } });
-        assert.ok(controller.pixToast.sendSuccessNotification.called);
-        sinon.assert.calledWithExactly(controller.router.transitionTo, 'authenticated.sessions.details', session.id);
-      });
+      // then
+      sinon.assert.calledWithExactly(session.save, { adapterOptions: { finalization: true } });
+      assert.ok(controller.pixToast.sendSuccessNotification.called);
+      sinon.assert.calledWithExactly(controller.router.transitionTo, 'authenticated.sessions.details', session.id);
     });
   });
 

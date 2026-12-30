@@ -4,7 +4,6 @@
  * @typedef {import('../models/Session.ts').Session} Session
  * @typedef {import('../models/CertificationCourse.ts').CertificationCourse} CertificationCourse
  */
-import { Assessment } from '../../../../shared/domain/models/Assessment.js';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import { PromiseUtils } from '../../../../shared/infrastructure/utils/promise-utils.js';
 import { CertificationJuryDone } from '../events/CertificationJuryDone.js';
@@ -97,7 +96,7 @@ async function _handleAutoJuryV2({
  * @param {CertificationEvaluationRepository} params.certificationEvaluationRepository
  */
 async function _handleAutoJuryV3({ certificationCourse, certificationEvaluationRepository }) {
-  if (_v3CertificationShouldBeScored(certificationCourse)) {
+  if (!certificationCourse.isCompleted) {
     const certificationJuryDoneEvent = new CertificationJuryDone({
       certificationCourseId: certificationCourse.id,
     });
@@ -106,10 +105,6 @@ async function _handleAutoJuryV3({ certificationCourse, certificationEvaluationR
       event: certificationJuryDoneEvent,
     });
   }
-}
-
-function _v3CertificationShouldBeScored(certificationCourse) {
-  return certificationCourse.assessmentState !== Assessment.states.COMPLETED;
 }
 
 async function _autoCompleteUnfinishedTest({
