@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { databaseBuilder } from '../../../../tooling/databases.js';
+import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 import { getServer } from '../../../../tooling/server/shared-server.js';
 import { generateAuthenticatedUserRequestHeaders } from '../../../../tooling/test-utils/http-server.js';
 
@@ -58,6 +58,35 @@ describe('Certification | Session Management | Acceptance | Application | Routes
       expect(response.result.data.type).to.equal('certification-issue-reports');
       expect(response.result.data.attributes.category).to.equal('FRAUD');
       expect(response.result.data.attributes.description).to.equal('Houston nous avons un problème');
+    });
+
+    it('should return 409 HTTP status code and save nothing when the session is finalized', async function () {
+      // given
+      const finalizedSessionId = databaseBuilder.factory.buildSession({
+        certificationCenterId,
+        finalizedAt: new Date('2026-01-01'),
+      }).id;
+      const finalizedCertificationCourseId = databaseBuilder.factory.buildCertificationCourse({
+        sessionId: finalizedSessionId,
+      }).id;
+      databaseBuilder.factory.buildAssessment({ certificationCourseId: finalizedCertificationCourseId });
+      await databaseBuilder.commit();
+
+      // when
+      const response = await server.inject({
+        method: 'POST',
+        url: `/api/certification-reports/${finalizedCertificationCourseId}/certification-issue-reports`,
+        payload: { data: { attributes: { category: 'FRAUD' }, type: 'certification-issue-reports' } },
+        headers: generateAuthenticatedUserRequestHeaders({ userId }),
+      });
+
+      // then
+      expect(response.statusCode).to.equal(409);
+      expect(response.result.errors[0].code).to.equal('SESSION_ALREADY_FINALIZED');
+      const issueReports = await knex('certification-issue-reports').where({
+        certificationCourseId: finalizedCertificationCourseId,
+      });
+      expect(issueReports).to.be.empty;
     });
   });
 });
