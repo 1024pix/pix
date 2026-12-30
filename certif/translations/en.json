@@ -8,7 +8,6 @@
     },
     "actions": {
       "add": "Add",
-      "back": "Back",
       "cancel": "Cancel",
       "choose": "Choose",
       "close": "Close",
@@ -17,7 +16,6 @@
       "copied": "Copied!",
       "delete": "Delete",
       "exit": "Exit",
-      "quit": "Quit",
       "update": "Edit",
       "validate": "Validate"
     },
@@ -28,13 +26,11 @@
       "INDIVIDUAL_ENROL_NOT_ALLOWED": "This session is either finalized or expired and no new candidates may be added.",
       "INVALID_DOCUMENT": "This version of the document is unknown.<br />Please download and import the candidate list template again",
       "SCO_ENROL_NOT_ALLOWED": "This session is either finalized or expired and no new candidates may be added.",
-      "SESSION_ALREADY_EXISTS": "A session with the same information (date, time, address and room) already exists.",
       "SESSION_ALREADY_FINALIZED": "Cannot finalise session more than once.",
       "SESSION_CANNOT_BE_FINALIZED": "Error during the finalisation of the session.",
       "SESSION_DOES_NOT_EXIST_OR_ACCESS_RESTRICTED": "The session doesn't exist or it's access is restricted.",
       "SESSION_STARTED_CANDIDATE_ALREADY_LINKED_TO_USER": "The session has begun, you can’t upload a candidates' list anymore.<br />If you want to edit the list, you can enrol a candidate directly in the table below.",
       "SESSION_WITHOUT_STARTED_CERTIFICATION": "This session hasn't started, you can't finalise it. However, you may delete it.",
-      "SESSION_WITH_ABORT_REASON_ON_COMPLETED_CERTIFICATION_COURSE": "The field \"Reason for interruption\" has been filled in for a candidate who has finished their certification exam in between. The session therefore can't be finalised. Please refresh the page before finalising.",
       "UNTERMINATED_CERTIFICATION_WITHOUT_ABORT_REASON": "One or more unterminated certifications have missing \"Reason for interruption\". The session cannot be finalised",
       "authorize-resume-error": "An error has occurred, {firstName} {lastName} couldn't be allowed to resume his/her Pix certification exam.",
       "bad-request-error": "The data entered was not in the correct format.",
@@ -85,7 +81,6 @@
         "format": "Your email address is invalid.",
         "invalid-or-already-used-email": "Invalid or already used e-mail address"
       },
-      "fill-mandatory-fields": "Please fill in all the required fields before confirming.",
       "firstname": {
         "mandatory": "Please enter a first name."
       },
@@ -102,7 +97,6 @@
       "certification-labels": {
         "accessibility": "Accessibility",
         "accessibility-adjustment-needed": "The candidate needs an accommodation",
-        "additional-certification": "Certification selection",
         "candidate-status": {
           "certification-overtime": "Time limit reached",
           "finished": "Finished",
@@ -115,8 +109,7 @@
             }
           },
           "on-hold": "On hold",
-          "ongoing": "In progress",
-          "start": "Start"
+          "ongoing": "In progress"
         },
         "email-results": "Email of the prescriber (teacher, instructor), for the reception of the results",
         "extratime": "Extra time",
@@ -254,7 +247,6 @@
       "invigilator": "Invigilator’s Portal",
       "logout": "Log out",
       "menu-labels": {
-        "close": "Close menu",
         "open": "Open menu"
       },
       "sessions": {
@@ -377,7 +369,6 @@
       "add-issue-modal": {
         "actions": {
           "add-reporting": "Add the reporting",
-          "cancel": "Cancel",
           "describe": "Describe the incident encountered",
           "enter-question-number": "Question number :",
           "select-category": "Please select a category",
@@ -559,7 +550,6 @@
           "allow-test-resume": "Allow to resume the test",
           "cancel-label": "Cancel and close the confirmation window",
           "description": "If the candidate has closed their Pix Certification exam window (by mistake, or because of a technical problem) and is still present in the exam room, you can allow them to resume their test where they left it.",
-          "error": " An error has occurred, {firstName} {lastName} couldn't be allowed to resume his/her Pix certification exam.",
           "instruction-with-name": "Allow {firstName} {lastName} to resume their test ?",
           "live-alerts": {
             "handle-challenge": "Managing the report",
@@ -703,8 +693,7 @@
                 "tooltip": "This candidate has already joined the session, you can’t delete them."
               },
               "details": {
-                "extra-information": "See the candidate’s details",
-                "label": "See details"
+                "extra-information": "See the candidate’s details"
               },
               "edit": {
                 "extra-information": "Edit the candidate",
@@ -813,8 +802,7 @@
         "candidates-list": {
           "import-fail-prefix": "No candidate has been uploaded.<br/>",
           "import-success": "The candidate list has been successfully uploaded.",
-          "try-again-or-contact": "Please try again or contact us through the help centre’s form.",
-          "unknown-document-version": "This version of the document is unknown."
+          "try-again-or-contact": "Please try again or contact us through the help centre’s form."
         },
         "step-one": {
           "actions": {
@@ -843,8 +831,7 @@
             "creation": {
               "list": "You can create sessions:",
               "list-with-candidates": "'<'span class=\"content-text--bold\"'>'With candidates'</span>', complete the template in its entirety,",
-              "list-without-candidates": "'<'span class=\"content-text--bold\"'>'Without candidates'</span>', complete only the session information.",
-              "title": "To create sessions?"
+              "list-without-candidates": "'<'span class=\"content-text--bold\"'>'Without candidates'</span>', complete only the session information."
             },
             "edition": {
               "replace": "'<'span class=\"content-text--bold\"'>'To replace'</span>' a pre-existing list in the template file,",
@@ -1015,20 +1002,7 @@
           "cancel-extra-information": "Cancel the session creation and return to the previous page",
           "create-session": "Create the session"
         },
-        "address": "Location name",
-        "date": "Starting date",
-        "description": "Observations",
-        "errors": {
-          "SESSION_ADDRESS_REQUIRED": "Please indicate a location name.",
-          "SESSION_DATE_REQUIRED": "Please indicate a starting date.",
-          "SESSION_EXAMINER_REQUIRED": "Please indicate the last name and first name of the invigilator(s).",
-          "SESSION_ROOM_REQUIRED": "Please indicate a room name.",
-          "SESSION_TIME_REQUIRED": "Please indicate a starting time in local time."
-        },
-        "examiner": "Invigilator(s)",
         "extra-information": "Session scheduling | Pix Certif",
-        "room": "Room name",
-        "time": "Starting time (local time)",
         "title": "Creation of a certification session"
       },
       "update": {
@@ -1041,7 +1015,6 @@
     },
     "team": {
       "invite-button": "Invite a member",
-      "invite-member-button": "Invite a member",
       "members": {
         "actions": {
           "edit-role": "Change role",
@@ -1166,7 +1139,6 @@
       "actions": {
         "accept": "I accept the terms and conditions of use"
       },
-      "page-title": "Terms and conditions",
       "title": "Terms and conditions of use of the Pix Certif platform"
     }
   },

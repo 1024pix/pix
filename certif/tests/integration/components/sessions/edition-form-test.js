@@ -286,7 +286,7 @@ module('Integration | Component | sessions/edition-form', function (hooks) {
     test('it displays error message when error has a specific code', async function (assert) {
       // given
       session.save.rejects({
-        errors: [{ code: 'SESSION_ALREADY_EXISTS' }],
+        errors: [{ code: 'SESSION_DOES_NOT_EXIST_OR_ACCESS_RESTRICTED' }],
       });
       const screen = await render(hbs`<Sessions::EditionForm @session={{this.session}} />`);
 

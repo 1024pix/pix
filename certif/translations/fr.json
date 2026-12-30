@@ -8,7 +8,6 @@
     },
     "actions": {
       "add": "Ajouter",
-      "back": "Retour",
       "cancel": "Annuler",
       "choose": "Choisissez",
       "close": "Fermer",
@@ -17,7 +16,6 @@
       "copied": "Copié !",
       "delete": "Supprimer",
       "exit": "Quitter",
-      "quit": "Quitter",
       "update": "Modifier",
       "validate": "Valider"
     },
@@ -28,13 +26,11 @@
       "INDIVIDUAL_ENROL_NOT_ALLOWED": "Cette session est finalisée ou expirée, l'ajout de candidat n'est pas autorisé.",
       "INVALID_DOCUMENT": "La version du document est inconnue.<br />Veuillez télécharger à nouveau le modèle de liste des candidats et l'importer à nouveau.",
       "SCO_ENROL_NOT_ALLOWED": "Cette session est finalisée ou expirée, l'ajout de candidat n'est pas autorisé.",
-      "SESSION_ALREADY_EXISTS": "Une session avec les mêmes informations (date, horaire, adresse et salle) existe déjà.",
       "SESSION_ALREADY_FINALIZED": "La session a déjà été finalisée.",
       "SESSION_CANNOT_BE_FINALIZED": "Erreur lors de la finalisation de session.",
       "SESSION_DOES_NOT_EXIST_OR_ACCESS_RESTRICTED": "La session n'existe pas ou son accès est restreint.",
       "SESSION_STARTED_CANDIDATE_ALREADY_LINKED_TO_USER": "La session a débuté, vous ne pouvez plus importer une liste de candidats.<br />Si vous souhaitez modifier la liste, vous pouvez inscrire un candidat directement dans le tableau ci-dessous.",
       "SESSION_WITHOUT_STARTED_CERTIFICATION": "Cette session n'a pas débuté, vous ne pouvez pas la finaliser. Vous pouvez néanmoins la supprimer.",
-      "SESSION_WITH_ABORT_REASON_ON_COMPLETED_CERTIFICATION_COURSE": "Le champ “Motif d’interruption” a été renseigné pour un candidat qui a terminé son test de certification entre temps. La session ne peut donc pas être finalisée. Merci de rafraîchir la page avant de finaliser.",
       "UNTERMINATED_CERTIFICATION_WITHOUT_ABORT_REASON": "Une ou plusieurs certifications non terminées n'ont pas de \"Motif d’interruption\" renseigné. La session ne peut donc pas être finalisée.",
       "authorize-resume-error": "Une erreur est survenue, {firstName} {lastName} n'a pas pu être autorisé à reprendre son test.",
       "bad-request-error": "Les données que vous avez soumises ne sont pas au bon format.",
@@ -85,7 +81,6 @@
         "format": "Le champ adresse e-mail n’est pas valide.",
         "invalid-or-already-used-email": "Adresse e-mail invalide ou déjà utilisée"
       },
-      "fill-mandatory-fields": "Veuillez remplir tous les champs obligatoires avant de valider.",
       "firstname": {
         "mandatory": "Le champ prénom est obligatoire."
       },
@@ -102,7 +97,6 @@
       "certification-labels": {
         "accessibility": "Accessibilité",
         "accessibility-adjustment-needed": "Le candidat a besoin d’un aménagement",
-        "additional-certification": "Choix de la certification",
         "candidate-status": {
           "certification-overtime": "Délai dépassé",
           "finished": "Terminé",
@@ -115,8 +109,7 @@
             }
           },
           "on-hold": "En attente",
-          "ongoing": "En cours",
-          "start": "Début"
+          "ongoing": "En cours"
         },
         "email-results": "E-mail du prescripteur (enseignant, formateur), pour la réception des résultats",
         "extratime": "Temps majoré",
@@ -254,7 +247,6 @@
       "invigilator": "Espace surveillant",
       "logout": "Se déconnecter",
       "menu-labels": {
-        "close": "Fermer le menu",
         "open": "Ouvrir le menu"
       },
       "sessions": {
@@ -377,7 +369,6 @@
       "add-issue-modal": {
         "actions": {
           "add-reporting": "Ajouter le signalement",
-          "cancel": "Annuler",
           "describe": "Décrivez l'incident rencontré",
           "enter-question-number": "Numéro de question :",
           "select-category": "Veuillez selectionner une catégorie",
@@ -559,7 +550,6 @@
           "allow-test-resume": "Autoriser la reprise du test",
           "cancel-label": "Annuler et fermer la fenêtre de confirmation",
           "description": "Si le candidat a fermé la fenêtre de son test de certification (par erreur, ou à cause d'un problème technique) et est toujours présent dans la salle de test, vous pouvez lui permettre de reprendre son test à l'endroit où il l'avait quitté.",
-          "error": "Une erreur est survenue, {firstName} {lastName} n'a a pu être autorisé à reprendre son test.",
           "instruction-with-name": "Autoriser {firstName} {lastName} à reprendre son test ?",
           "live-alerts": {
             "handle-challenge": "Gérer le signalement",
@@ -703,8 +693,7 @@
                 "tooltip": "Ce candidat a déjà rejoint la session. Vous ne pouvez pas le supprimer."
               },
               "details": {
-                "extra-information": "Voir le détail du candidat",
-                "label": "Voir le détail"
+                "extra-information": "Voir le détail du candidat"
               },
               "edit": {
                 "extra-information": "Editer le candidat",
@@ -813,8 +802,7 @@
         "candidates-list": {
           "import-fail-prefix": "Aucun candidat n’a été importé. <br/>",
           "import-success": "La liste des candidats a été importée avec succès.",
-          "try-again-or-contact": "Veuillez réessayer ou nous contacter via le formulaire du centre d'aide.",
-          "unknown-document-version": "La version du document est inconnue."
+          "try-again-or-contact": "Veuillez réessayer ou nous contacter via le formulaire du centre d'aide."
         },
         "step-one": {
           "actions": {
@@ -843,8 +831,7 @@
             "creation": {
               "list": "Vous pouvez créer des sessions :",
               "list-with-candidates": "'<'span class=\"content-text--bold\"'>'Avec candidats'</span>', complétez le modèle dans son intégralité,",
-              "list-without-candidates": "'<'span class=\"content-text--bold\"'>'Sans candidat'</span>', complétez uniquement les informations des sessions.",
-              "title": "Pour créer des sessions ?"
+              "list-without-candidates": "'<'span class=\"content-text--bold\"'>'Sans candidat'</span>', complétez uniquement les informations des sessions."
             },
             "edition": {
               "replace": "'<'span class=\"content-text--bold\"'>'Pour remplacer'</span>' une liste pré-existante dans le fichier modèle,",
@@ -1015,20 +1002,7 @@
           "cancel-extra-information": "Annuler la création de session et retourner vers la page précédente",
           "create-session": "Créer la session"
         },
-        "address": "Nom du site",
-        "date": "Date de début",
-        "description": "Observations",
-        "errors": {
-          "SESSION_ADDRESS_REQUIRED": "Veuillez indiquer un nom de site.",
-          "SESSION_DATE_REQUIRED": "Veuillez indiquer une date de début.",
-          "SESSION_EXAMINER_REQUIRED": "Veuillez indiquer le nom et prénom du ou des surveillants.",
-          "SESSION_ROOM_REQUIRED": "Veuillez indiquer un nom de salle.",
-          "SESSION_TIME_REQUIRED": "Veuillez indiquer une heure de début en heure locale."
-        },
-        "examiner": "Surveillant(s)",
         "extra-information": "Planification d’une session | Pix Certif",
-        "room": "Nom de la salle",
-        "time": "Heure de début (heure locale)",
         "title": "Création d’une session de certification"
       },
       "update": {
@@ -1041,7 +1015,6 @@
     },
     "team": {
       "invite-button": "Inviter un membre",
-      "invite-member-button": "Inviter un membre",
       "members": {
         "actions": {
           "edit-role": "Modifier le rôle",
@@ -1166,7 +1139,6 @@
       "actions": {
         "accept": "J’accepte les conditions d’utilisation"
       },
-      "page-title": "Conditions générales",
       "title": "Conditions générales d'utilisation de la plateforme Pix Certif"
     }
   },
