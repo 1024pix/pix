@@ -18,7 +18,6 @@ import {
   certificationIssueReportCategories,
   certificationIssueReportSubcategories,
   subcategoryToCode,
-  subcategoryToLabel,
 } from 'pix-certif/models/certification-issue-report';
 
 export class RadioButtonCategory {
@@ -67,10 +66,6 @@ export class RadioButtonCategoryWithSubcategory extends RadioButtonCategory {
     super({ name, isChecked, intl });
     this.subcategory = subcategory;
     this.subcategoryCode = subcategoryToCode[name];
-  }
-
-  get subcategoryLabel() {
-    return subcategoryToLabel[this.subcategory];
   }
 
   issueReport(certificationReport) {
@@ -262,7 +257,6 @@ export default class AddIssueReportModal extends Component {
                 @changeQuestionNumber={{this.changeQuestionNumber}}
                 @inChallengeCategory={{this.inChallengeCategory}}
                 @toggleOnCategory={{this.toggleOnCategory}}
-                @maxlength={{@maxlength}}
               />
             {{/if}}
           </div>

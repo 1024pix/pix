@@ -4,7 +4,6 @@ import { service } from '@ember/service';
 
 export default class AuthenticatedTeamListMembersController extends Controller {
   @service currentUser;
-  @service store;
 
   @action
   async leaveCertificationCenter() {

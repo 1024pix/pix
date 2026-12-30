@@ -9,7 +9,6 @@ import { debounceTask } from 'ember-lifeline';
 import ENV from 'pix-certif/config/environment';
 
 import { CREATED, FINALIZED, PROCESSED, TO_FINALIZE } from '../../models/session';
-import { SESSION_PAGE_SIZE } from '../../utils/pagination';
 import NoSessionPanel from './no-session-panel';
 import SessionList from './session-list';
 import SessionListHeader from './session-list-header';
@@ -19,12 +18,10 @@ const SESSION_STATUSES = [CREATED, TO_FINALIZE, FINALIZED, PROCESSED];
 const DEFAULT_PAGE_NUMBER = 1;
 
 export default class Sessions extends Component {
-  @service currentUser;
   @service intl;
   @service router;
 
   @tracked pageNumber = DEFAULT_PAGE_NUMBER;
-  @tracked pageSize = SESSION_PAGE_SIZE;
   @tracked sessionIdFilter = this.args.sessionId ?? null;
   @tracked selectedStatusFilter = this.args.status ?? this.statusFilterOptions[0].value;
   @tracked startDateFilter = this.args.startDate ?? null;

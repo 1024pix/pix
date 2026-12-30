@@ -6,7 +6,6 @@ import Component from '@glimmer/component';
 import t from 'ember-intl/helpers/t';
 
 export default class ImportCandidates extends Component {
-  @service session;
   @service pixToast;
   @service store;
   @service intl;

@@ -9,11 +9,6 @@ export default class CertificationReport extends Model {
 
   @hasMany('certification-issue-report', { async: false, inverse: 'certificationReport' }) certificationIssueReports;
 
-  get firstIssueReportDescription() {
-    const firstIssueReport = this.certificationIssueReports[0];
-    return firstIssueReport ? firstIssueReport.description : '';
-  }
-
   get isInvalid() {
     return !this.isCompleted && this.abortReason === null;
   }

@@ -37,10 +37,6 @@ export default class Session extends Model {
     return `${ENV.APP.API_HOST}/api/sessions/${this.id}/candidates-import-sheet`;
   }
 
-  get urlToUpload() {
-    return `${ENV.APP.API_HOST}/api/sessions/${this.id}/certification-candidates/import`;
-  }
-
   get urlToDownloadInvigilatorKitPdf() {
     return `${ENV.APP.API_HOST}/api/sessions/${this.id}/invigilator-kit`;
   }

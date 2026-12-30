@@ -14,10 +14,6 @@ export default class CompletedReportsInformationStep extends Component {
   @tracked showAddIssueReportModal = false;
   @tracked showIssueReportsModal = false;
 
-  get certificationReportsAreNotEmpty() {
-    return this.args.certificationReports.length !== 0;
-  }
-
   @action
   openAddIssueReportModal(report) {
     this.showIssueReportsModal = false;

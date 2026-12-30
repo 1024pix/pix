@@ -4,12 +4,10 @@ import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 
 export default class SessionsFinalizeController extends Controller {
-  @service currentUser;
   @service pixToast;
   @service router;
   @service intl;
 
-  examinerGlobalCommentMaxLength = 500;
   issueReportDescriptionMaxLength = 500;
   @tracked showConfirmModal = false;
 
@@ -56,14 +54,6 @@ export default class SessionsFinalizeController extends Controller {
   }
 
   @action
-  updateExaminerGlobalComment(event) {
-    const inputText = event.target.value;
-    if (inputText.length <= this.examinerGlobalCommentMaxLength) {
-      this.session.examinerGlobalComment = this._convertStringToNullIfEmpty(inputText);
-    }
-  }
-
-  @action
   openModal() {
     if (this.isValid()) {
       this.showConfirmModal = true;
@@ -83,10 +73,6 @@ export default class SessionsFinalizeController extends Controller {
   @action
   toggleSessionJoiningIssue(hasJoiningIssue) {
     this.session.hasJoiningIssue = hasJoiningIssue;
-  }
-
-  _convertStringToNullIfEmpty(str) {
-    return str?.trim() ? str : null;
   }
 
   isValid() {

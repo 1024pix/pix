@@ -1,10 +1,6 @@
-import { service } from '@ember/service';
-
 import ApplicationAdapter from './application';
 
 export default class SessionManagementAdapter extends ApplicationAdapter {
-  @service currentUser;
-
   pathForType(_) {
     return 'sessions';
   }

@@ -1,9 +1,6 @@
 import Service from '@ember/service';
-import { service } from '@ember/service';
 
 export default class FileSaverService extends Service {
-  @service locale;
-
   async save({
     url,
     token,

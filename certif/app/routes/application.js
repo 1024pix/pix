@@ -11,7 +11,6 @@ export default class ApplicationRoute extends Route {
   @service currentUser;
   @service locale;
   @service session;
-  @service store;
   @service intl;
   @service metrics;
   @service router;

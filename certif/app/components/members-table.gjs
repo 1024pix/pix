@@ -7,8 +7,6 @@ import { and, eq, notEq } from 'ember-truth-helpers';
 
 export default class MembersTable extends Component {
   @service currentUser;
-  @service pixToast;
-  @service intl;
 
   get isMultipleAdminsAvailable() {
     const adminMembers = this.args.members.filter((member) => member.isAdmin);

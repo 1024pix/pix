@@ -15,7 +15,6 @@ import CandidateDetails from './candidate-details';
 const TRANSLATE_PREFIX = 'pages.sessions.detail.candidates';
 
 export default class EnrolledCandidates extends Component {
-  @service store;
   @service intl;
   @service router;
   @tracked shouldDisplayCertificationCandidateDetails = false;

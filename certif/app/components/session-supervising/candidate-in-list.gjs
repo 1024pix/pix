@@ -517,7 +517,6 @@ export default class CandidateInList extends Component {
         @showModal={{this.isConfirmationModalDisplayed}}
         @closeConfirmationModal={{this.closeConfirmationModal}}
         @actionOnConfirmation={{this.actionMethod}}
-        @candidate={{@candidate}}
         @modalCancelText={{this.modalCancelText}}
         @modalConfirmationButtonText={{this.modalConfirmationText}}
         @title={{this.modalInstructionText}}
@@ -534,7 +533,6 @@ export default class CandidateInList extends Component {
           @title={{this.candidateFullName}}
           @rejectLiveAlert={{this.rejectLiveAlert}}
           @validateLiveAlert={{this.validateLiveAlert}}
-          @candidateId={{@candidate.id}}
           @liveAlert={{@candidate.challengeLiveAlert}}
         />
       {{/if}}

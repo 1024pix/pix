@@ -7,7 +7,6 @@ export default class SessionParametersController extends Controller {
   @tracked sessionNumberTooltipText = '';
   @tracked accessCodeTooltipText = '';
   @tracked invigilatorPasswordTooltipText = '';
-  @service currentUser;
   @service intl;
 
   get session() {

@@ -16,9 +16,6 @@ export default class AddStudentList extends Component {
   @service store;
   @service router;
   @service intl;
-  @service locale;
-
-  emptyMessage = 'Aucune classe trouvée';
 
   @tracked selectedDivisions = [];
 

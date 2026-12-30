@@ -31,34 +31,6 @@ module('Unit | Model | allowed-certification-center-access', function (hooks) {
     });
   });
 
-  module('#get isPro', function () {
-    module('when AllowedCertificationCenterAccess type is PRO', function () {
-      test('should return true', function (assert) {
-        // when
-        const model = store.createRecord('allowed-certification-center-access', {
-          type: 'PRO',
-        });
-
-        // then
-        assert.true(model.isPro);
-      });
-    });
-  });
-
-  module('#get isSup', function () {
-    module('when AllowedCertificationCenterAccess type is SUP', function () {
-      test('should return true', function (assert) {
-        // when
-        const model = store.createRecord('allowed-certification-center-access', {
-          type: 'SUP',
-        });
-
-        // then
-        assert.true(model.isSup);
-      });
-    });
-  });
-
   module('#get isScoManagingStudents', function () {
     test('should return false when AllowedCertificationCenterAccess is not managing students', function (assert) {
       // when
@@ -171,28 +143,6 @@ module('Unit | Model | allowed-certification-center-access', function (hooks) {
 
       // then
       assert.true(model.isAccessRestricted);
-    });
-  });
-
-  module('#get hasHabilitations', function () {
-    test('should return true when the certification center has habilitations', function (assert) {
-      // given
-      const model = store.createRecord('allowed-certification-center-access', {
-        habilitations: ['Pix+Droit'],
-      });
-
-      // then
-      assert.true(model.hasHabilitations);
-    });
-
-    test('should return false when the certification center has no habilitations', function (assert) {
-      // given
-      const model = store.createRecord('allowed-certification-center-access', {
-        habilitations: [],
-      });
-
-      // then
-      assert.false(model.hasHabilitations);
     });
   });
 

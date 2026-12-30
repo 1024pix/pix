@@ -10,7 +10,6 @@ import LoginOrRegister from 'pix-certif/components/auth/login-or-register';
       @certificationCenterInvitationId={{@controller.invitationId}}
       @certificationCenterInvitationCode={{@controller.code}}
       @certificationCenterName={{@model.certificationCenterName}}
-      @certificationCenterInvitation={{@model}}
     />
   </div>
 </template>
