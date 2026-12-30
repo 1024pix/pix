@@ -57,7 +57,7 @@ export default class AuthenticatedTeamListController extends Controller {
       try {
         await adapter.updateReferer({ userId: this.selectedReferer, isReferer: true });
         this.shouldShowRefererSelectionModal = !this.shouldShowRefererSelectionModal;
-        this.send('refreshModel');
+        this.router.refresh('authenticated.team.list');
         this.pixToast.sendSuccessNotification({ message: this.intl.t('pages.team.notifications.success') });
       } catch {
         this.pixToast.sendErrorNotification({

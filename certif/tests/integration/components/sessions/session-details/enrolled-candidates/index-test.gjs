@@ -547,19 +547,19 @@ module('Integration | Component | Sessions | SessionDetails | EnrolledCandidates
       const otherComplementarySubscription = 'EDU';
 
       const coreCandidate = _buildCertificationCandidate({
-        id: 1,
+        id: '1',
         subscription: coreSubscription,
         isLinked: false,
         firstName: 'Bob',
       });
       const droitCandidate = _buildCertificationCandidate({
-        id: 2,
+        id: '2',
         subscription: complementarySubscription,
         isLinked: false,
         firstName: 'Lana',
       });
       const eduCandidate = _buildCertificationCandidate({
-        id: 3,
+        id: '3',
         subscription: otherComplementarySubscription,
         isLinked: false,
         firstName: 'Dummy',

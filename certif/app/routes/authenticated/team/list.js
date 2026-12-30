@@ -1,4 +1,3 @@
-import { action } from '@ember/object';
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
 
@@ -26,10 +25,5 @@ export default class AuthenticatedTeamListRoute extends Route {
       members,
       hasCleaHabilitation,
     };
-  }
-
-  @action
-  refreshModel() {
-    this.refresh();
   }
 }

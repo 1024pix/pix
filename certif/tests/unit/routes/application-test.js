@@ -1,3 +1,4 @@
+import Service from '@ember/service';
 import { setupTest } from 'ember-qunit';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
@@ -50,5 +51,35 @@ module('Unit | Route | application', function (hooks) {
       // then
       assert.ok(this.route.currentUser.load.called);
     });
+  });
+});
+
+module('Unit | Route | application | when the route changes', function (hooks) {
+  setupTest(hooks);
+
+  let triggerRouteDidChange;
+
+  hooks.beforeEach(function () {
+    const listeners = [];
+    class RouterStub extends Service {
+      on(eventName, listener) {
+        if (eventName === 'routeDidChange') listeners.push(listener);
+      }
+    }
+    this.owner.unregister('service:router');
+    this.owner.register('service:router', RouterStub);
+    sinon.stub(window, 'scrollTo');
+
+    this.owner.lookup('route:application');
+    triggerRouteDidChange = (transition) => listeners.forEach((listener) => listener(transition));
+  });
+
+  test('scrolls to top', function (assert) {
+    // when
+    triggerRouteDidChange();
+
+    // then
+    sinon.assert.calledOnceWithExactly(window.scrollTo, 0, 0);
+    assert.ok(true);
   });
 });
