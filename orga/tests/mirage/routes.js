@@ -24,7 +24,6 @@ function parseQueryString(queryString) {
   return result;
 }
 
-/* eslint ember/no-get: off */
 export default function routes() {
   this.namespace = 'api';
   this.timing = 0;
@@ -338,7 +337,7 @@ export default function routes() {
     return student.update({ studentNumber });
   });
 
-  this.get('/campaigns/:id');
+  this.get('/campaigns/:id', 'campaign');
 
   this.patch('/campaigns/:id');
 

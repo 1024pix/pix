@@ -1,4 +1,3 @@
-/* eslint-disable ember/template-no-let-reference */
 import { clickByName, fillByLabel, render } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
 import { click } from '@ember/test-helpers';
@@ -10,7 +9,9 @@ import sinon from 'sinon';
 import setupIntlRenderingTest from '../../../helpers/setup-intl-rendering';
 
 module('Integration | Component | OrganizationParticipant | List', function (hooks) {
-  let noop, certificabilityFilter, fullNameFilter;
+  const noop = () => {};
+  const certificabilityFilter = [];
+  const fullNameFilter = null;
   setupIntlRenderingTest(hooks);
 
   hooks.beforeEach(function () {
@@ -22,9 +23,6 @@ module('Integration | Component | OrganizationParticipant | List', function (hoo
     }
 
     this.owner.register('service:current-user', CurrentUserStub);
-    noop = sinon.stub();
-    certificabilityFilter = [];
-    fullNameFilter = null;
   });
 
   test('it should have a caption to describe the table ', async function (assert) {
@@ -1394,4 +1392,3 @@ module('Integration | Component | OrganizationParticipant | List', function (hoo
     });
   });
 });
-/* eslint-enable ember/template-no-let-reference */

@@ -173,11 +173,9 @@ module('Acceptance | OIDC | login flow', function (hooks) {
             await fillIn(screen.getByLabelText(t('pages.login-form.password')), 'incorrect-password');
 
             await click(screen.getByRole('button', { name: t('pages.login-form.associate-account') }));
-            // eslint-disable-next-line ember/no-settled-after-test-helper
-            await settled();
 
             // then
-            assert.ok(screen.getByText(t('common.api-error-messages.login-unauthorized-error')));
+            assert.ok(await screen.findByText(t('common.api-error-messages.login-unauthorized-error')));
           });
         });
 
@@ -197,12 +195,10 @@ module('Acceptance | OIDC | login flow', function (hooks) {
             await fillIn(screen.getByLabelText(t('pages.login-form.password')), 'incorrect-password');
 
             await click(screen.getByRole('button', { name: t('pages.login-form.associate-account') }));
-            // eslint-disable-next-line ember/no-settled-after-test-helper
-            await settled();
 
             // Translation common.api-error-messages.login-unexpected-error contains HTML
             // assert.ok(screen.getByText(t('common.api-error-messages.login-unexpected-error')));
-            assert.ok(screen.getByText(new RegExp('Impossible de se connecter.')));
+            assert.ok(await screen.findByText(new RegExp('Impossible de se connecter.')));
           });
         });
       });
@@ -307,11 +303,9 @@ module('Acceptance | OIDC | login flow', function (hooks) {
 
             // when
             await click(await screen.findByText(t('components.authentication.oidc-association-confirmation.confirm')));
-            // eslint-disable-next-line ember/no-settled-after-test-helper
-            await settled();
 
             // then
-            assert.ok(screen.getByText(t('common.api-error-messages.account-conflict')));
+            assert.ok(await screen.findByText(t('common.api-error-messages.account-conflict')));
           });
         });
       });
@@ -324,10 +318,8 @@ module('Acceptance | OIDC | login flow', function (hooks) {
     //       const screen = await visit('/connexion/oidc-partner?code=code&state=state');
     //       await click(screen.getByLabelText(t('common.legal-documents.label')));
     //       await click(screen.getByRole('button', { name: 'Je crée mon compte' }));
-    //       // eslint-disable-next-line ember/no-settled-after-test-helper
-    //       await settled();
     //
-    //       await click(screen.getByRole('button', { name: 'Lloyd Consulter mes informations' }));
+    //       await click(await screen.findByRole('button', { name: 'Lloyd Consulter mes informations' }));
     //
     //       // when
     //       await click(screen.getByRole('link', { name: 'Se déconnecter' }));

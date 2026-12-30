@@ -1,4 +1,3 @@
-/* eslint-disable ember/template-no-let-reference */
 import { render } from '@1024pix/ember-testing-library';
 import EmberObject from '@ember/object';
 import Service from '@ember/service';
@@ -11,11 +10,11 @@ import sinon from 'sinon';
 import setupIntlRenderingTest from '../../../../helpers/setup-intl-rendering';
 
 module('Integration | Component | Campaign::Activity::ParticipantsList', function (hooks) {
-  let noop, clickSpy;
+  const noop = () => {};
+  const state = {};
   setupIntlRenderingTest(hooks);
   hooks.beforeEach(function () {
-    clickSpy = sinon.stub();
-    noop = sinon.stub();
+    state.clickSpy = sinon.stub();
 
     this.owner.lookup('service:store');
     this.owner.setupRouter();
@@ -79,14 +78,14 @@ module('Integration | Component | Campaign::Activity::ParticipantsList', functio
         <ParticipantsList
           @campaign={{campaign}}
           @participations={{participations}}
-          @onClickParticipant={{clickSpy}}
+          @onClickParticipant={{state.clickSpy}}
           @onFilter={{noop}}
         />
       </template>,
     );
     const row = screen.getByText('La frite').closest('tr');
     await click(row);
-    sinon.assert.calledOnceWithMatch(clickSpy, {
+    sinon.assert.calledOnceWithMatch(state.clickSpy, {
       id: '123',
       firstName: 'Joe',
       lastName: 'La frite',
@@ -120,7 +119,7 @@ module('Integration | Component | Campaign::Activity::ParticipantsList', functio
         <ParticipantsList
           @campaign={{campaign}}
           @participations={{participations}}
-          @onClickParticipant={{clickSpy}}
+          @onClickParticipant={{state.clickSpy}}
           @onFilter={{noop}}
           @showParticipationCount={{true}}
         />
@@ -155,7 +154,7 @@ module('Integration | Component | Campaign::Activity::ParticipantsList', functio
         <ParticipantsList
           @campaign={{campaign}}
           @participations={{participations}}
-          @onClickParticipant={{clickSpy}}
+          @onClickParticipant={{state.clickSpy}}
           @onFilter={{noop}}
         />
       </template>,
@@ -393,4 +392,3 @@ module('Integration | Component | Campaign::Activity::ParticipantsList', functio
     });
   });
 });
-/* eslint-enable ember/template-no-let-reference */
