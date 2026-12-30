@@ -1,4 +1,3 @@
-/* eslint-disable ember/template-no-let-reference */
 import { render as renderScreen } from '@1024pix/ember-testing-library';
 import CertificationEnder from 'mon-pix/components/certifications/certification-ender';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
@@ -8,12 +7,12 @@ import { stubCurrentUserService } from '../../../helpers/service-stubs';
 import setupIntlRenderingTest from '../../../helpers/setup-intl-rendering';
 
 module('Integration | Component | Certifications | CertificationEnder', function (hooks) {
-  let model;
+  const state = {};
   setupIntlRenderingTest(hooks);
 
   hooks.beforeEach(function () {
     this.store = this.owner.lookup('service:store');
-    model = {
+    state.model = {
       assessment: {
         isCertification: true,
         certificationNumber: 1234,
@@ -28,7 +27,7 @@ module('Integration | Component | Certifications | CertificationEnder', function
 
   test('should display the translated labels', async function (assert) {
     // when
-    const screen = await renderScreen(<template><CertificationEnder @model={{model}} /></template>);
+    const screen = await renderScreen(<template><CertificationEnder @model={{state.model}} /></template>);
 
     // then
     assert.ok(screen.getByText(t('pages.certification-ender.candidate.title')));
@@ -36,7 +35,7 @@ module('Integration | Component | Certifications | CertificationEnder', function
 
   test('should display the certification number', async function (assert) {
     // when
-    const screen = await renderScreen(<template><CertificationEnder @model={{model}} /></template>);
+    const screen = await renderScreen(<template><CertificationEnder @model={{state.model}} /></template>);
 
     // then
     assert.ok(screen.getByText('1 234'));
@@ -48,7 +47,9 @@ module('Integration | Component | Certifications | CertificationEnder', function
 
     // when
     const screen = await renderScreen(
-      <template><CertificationEnder @model={{model}} @certificationNumber={{this.certificationNumber}} /></template>,
+      <template>
+        <CertificationEnder @model={{state.model}} @certificationNumber={{this.certificationNumber}} />
+      </template>,
     );
 
     // then
@@ -58,7 +59,9 @@ module('Integration | Component | Certifications | CertificationEnder', function
   test('should display the remote certification logout message', async function (assert) {
     // when
     const screen = await renderScreen(
-      <template><CertificationEnder @model={{model}} @certificationNumber={{this.certificationNumber}} /></template>,
+      <template>
+        <CertificationEnder @model={{state.model}} @certificationNumber={{this.certificationNumber}} />
+      </template>,
     );
 
     // then
@@ -74,7 +77,7 @@ module('Integration | Component | Certifications | CertificationEnder', function
       const screen = await renderScreen(
         <template>
           <CertificationEnder
-            @model={{model}}
+            @model={{state.model}}
             @certificationNumber={{this.certificationNumber}}
             @isEndedByInvigilator={{false}}
           />
@@ -95,7 +98,7 @@ module('Integration | Component | Certifications | CertificationEnder', function
       const screen = await renderScreen(
         <template>
           <CertificationEnder
-            @model={{model}}
+            @model={{state.model}}
             @certificationNumber={{this.certificationNumber}}
             @isEndedByInvigilator={{true}}
           />
@@ -116,7 +119,7 @@ module('Integration | Component | Certifications | CertificationEnder', function
       const screen = await renderScreen(
         <template>
           <CertificationEnder
-            @model={{model}}
+            @model={{state.model}}
             @certificationNumber={{this.certificationNumber}}
             @hasBeenEndedDueToFinalization={{true}}
           />
@@ -137,7 +140,7 @@ module('Integration | Component | Certifications | CertificationEnder', function
       const screen = await renderScreen(
         <template>
           <CertificationEnder
-            @model={{model}}
+            @model={{state.model}}
             @certificationNumber={{this.certificationNumber}}
             @hasBeenEndedDueToDurationExceeded={{true}}
           />
@@ -149,4 +152,3 @@ module('Integration | Component | Certifications | CertificationEnder', function
     });
   });
 });
-/* eslint-enable ember/template-no-let-reference */
