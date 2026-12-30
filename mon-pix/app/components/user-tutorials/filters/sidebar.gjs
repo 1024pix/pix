@@ -1,7 +1,7 @@
 import { PixAccordions, PixButton, PixSidePanel } from '@1024pix/nebulix-ember';
-import { A } from '@ember/array';
 import { fn } from '@ember/helper';
 import { action } from '@ember/object';
+import { trackedArray } from '@ember/reactive/collections';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import t from 'ember-intl/helpers/t';
@@ -9,7 +9,7 @@ import sortBy from 'lodash/sortBy';
 import ItemCheckbox from 'mon-pix/components/user-tutorials/filters/item-checkbox';
 
 class Filters {
-  @tracked competences = A([]);
+  @tracked competences = trackedArray([]);
 }
 
 export default class Sidebar extends Component {
@@ -71,10 +71,13 @@ export default class Sidebar extends Component {
 
   @action
   handleFilterChange(type, id) {
-    if (!this.filters[type].includes(id)) {
-      this.filters[type].pushObject(id);
+    const selectedIds = this.filters[type];
+    const index = selectedIds.indexOf(id);
+
+    if (index === -1) {
+      selectedIds.push(id);
     } else {
-      this.filters[type].removeObject(id);
+      selectedIds.splice(index, 1);
     }
   }
 

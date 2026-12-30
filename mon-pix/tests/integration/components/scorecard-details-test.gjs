@@ -1,5 +1,4 @@
 import { render, within } from '@1024pix/ember-testing-library';
-import { A } from '@ember/array';
 import Service from '@ember/service';
 import { click } from '@ember/test-helpers';
 import ScorecardDetails from 'mon-pix/components/scorecard-details';
@@ -329,7 +328,7 @@ module('Integration | Component | scorecard-details', function (hooks) {
             format: 'page',
           });
 
-          const tutorials = A([tuto1, tuto2, tuto3]);
+          const tutorials = [tuto1, tuto2, tuto3];
 
           const scorecard = store.createRecord('scorecard', {
             competenceId: 1,

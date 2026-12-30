@@ -1,6 +1,5 @@
 import { PixButton, PixButtonLink, PixModal } from '@1024pix/nebulix-ember';
-import { A as EmberArray } from '@ember/array';
-import EmberObject, { action } from '@ember/object';
+import { action } from '@ember/object';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
@@ -303,20 +302,19 @@ export default class ScorecardDetails extends Component {
   }
 
   get tutorialsGroupedByTubeName() {
-    const tutorialsGroupedByTubeName = EmberArray();
+    const tutorialsGroupedByTubeName = [];
     const tutorials = this.args.scorecard.tutorials;
 
     if (tutorials) {
       tutorials.forEach((tutorial) => {
-        const foundTube = tutorialsGroupedByTubeName.findBy('name', tutorial.tubeName);
+        const foundTube = tutorialsGroupedByTubeName.find((element) => tutorial.tubeName === element.name);
 
         if (!foundTube) {
-          const tube = EmberObject.create({
+          tutorialsGroupedByTubeName.push({
             name: tutorial.tubeName,
             practicalTitle: tutorial.tubePracticalTitle,
             tutorials: [tutorial],
           });
-          tutorialsGroupedByTubeName.pushObject(tube);
         } else {
           foundTube.tutorials.push(tutorial);
         }
