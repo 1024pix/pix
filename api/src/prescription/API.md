@@ -708,7 +708,7 @@ delete organization learner before adding import feature
 | Param                 | Type                | Description                                            |
 | --------------------- | ------------------- | ------------------------------------------------------ |
 | params                | <code>object</code> |                                                        |
-| params.userId         | <code>number</code> | The ID of the user wich request the action             |
+| params.userId         | <code>number</code> | The ID of the user which request the action            |
 | params.organizationId | <code>number</code> | The ID of the organizationId to find learner to delete |
 
 <a name="anonymizeByUserId"></a>

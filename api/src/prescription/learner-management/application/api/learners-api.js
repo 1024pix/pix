@@ -23,7 +23,7 @@ export const hasBeenLearner = async ({ userId }) => {
  * delete organization learner before adding import feature
  *
  * @param {object} params
- * @param {number} params.userId - The ID of the user wich request the action
+ * @param {number} params.userId - The ID of the user which request the action
  * @param {number} params.organizationId - The ID of the organizationId to find learner to delete
  * @returns {Promise<void>}
  * @throws TypeError - Throw when params.userId or params.organizationId is not defined
