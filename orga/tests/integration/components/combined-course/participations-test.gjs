@@ -10,7 +10,7 @@ import setupIntlRenderingTest from '../../../helpers/setup-intl-rendering';
 module('Integration | Component | combined-course/participations', function (hooks) {
   const participations = [
     {
-      id: 123,
+      id: '123',
       firstName: 'Marcelle',
       lastName: 'Labe',
       status: 'COMPLETED',
@@ -23,7 +23,7 @@ module('Integration | Component | combined-course/participations', function (hoo
       rewardStatus: 'OBTAINED',
     },
     {
-      id: 234,
+      id: '234',
       firstName: 'Vincent',
       lastName: 'Deli',
       status: 'STARTED',

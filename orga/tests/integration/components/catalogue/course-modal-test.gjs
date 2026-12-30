@@ -366,7 +366,7 @@ module('Integration | Component | Catalogue::CourseModal', function (hooks) {
   module('campaign creation page link', function () {
     test('it shows enabled campaign creation route button if enough "places"', async function (assert) {
       //given
-      const currentCourse = store.createRecord('target-profile-overview', { id: 123, name: 'Ma super formation' });
+      const currentCourse = store.createRecord('target-profile-overview', { id: '123', name: 'Ma super formation' });
       sinon.stub(currentUser, 'placeStatistics').value({ hasReachedMaximumPlacesLimit: false });
 
       //when
@@ -406,7 +406,7 @@ module('Integration | Component | Catalogue::CourseModal', function (hooks) {
       const pixMetrics = this.owner.lookup('service:pix-metrics');
       sinon.stub(pixMetrics, 'trackEvent');
 
-      const currentCourse = store.createRecord('target-profile-overview', { id: 123, name: 'Ma super formation' });
+      const currentCourse = store.createRecord('target-profile-overview', { id: '123', name: 'Ma super formation' });
       sinon.stub(currentUser, 'placeStatistics').value({ hasReachedMaximumPlacesLimit: false });
 
       //when
