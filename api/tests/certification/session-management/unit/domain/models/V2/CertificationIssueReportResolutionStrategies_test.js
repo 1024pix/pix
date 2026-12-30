@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { CertificationIssueReportResolutionAttempt } from '../../../../../../src/certification/session-management/domain/models/CertificationIssueReportResolutionAttempt.js';
+import { CertificationIssueReportResolutionAttempt } from '../../../../../../../src/certification/session-management/domain/models/V2/CertificationIssueReportResolutionAttempt.js';
 import {
   CertificationIssueReportResolutionStrategies,
   doNotResolveStrategy,
@@ -10,12 +10,12 @@ import {
   neutralizeIfTimedChallengeStrategy,
   neutralizeOrValidateIfFocusedChallengeStrategy,
   neutralizeWithoutCheckingStrategy,
-} from '../../../../../../src/certification/session-management/domain/models/CertificationIssueReportResolutionStrategies.js';
+} from '../../../../../../../src/certification/session-management/domain/models/V2/CertificationIssueReportResolutionStrategies.js';
 import {
   CertificationIssueReportCategory,
   CertificationIssueReportSubcategories,
-} from '../../../../../../src/certification/shared/domain/models/CertificationIssueReportCategory.js';
-import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
+} from '../../../../../../../src/certification/shared/domain/models/CertificationIssueReportCategory.js';
+import { domainBuilder } from '../../../../../../tooling/domain-builder/domain-builder.js';
 
 const ISSUE_REPORT_SUBCATEGORY_NAME_OR_BIRTHDATE = CertificationIssueReportSubcategories.NAME_OR_BIRTHDATE;
 const ISSUE_REPORT_SUBCATEGORY_LEFT_EXAM_ROOM = CertificationIssueReportSubcategories.LEFT_EXAM_ROOM;

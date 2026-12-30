@@ -11,8 +11,8 @@ import { Assessment } from '../../../../shared/domain/models/Assessment.js';
 import { validateEntity } from '../../../../shared/domain/validators/entity-validator.js';
 import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
 import { ChallengeToBeDeneutralizedNotFoundError, ChallengeToBeNeutralizedNotFoundError } from '../errors.js';
-import { CertificationAnswerStatusChangeAttempt } from './CertificationAnswerStatusChangeAttempt.js';
-import { NeutralizationAttempt } from './NeutralizationAttempt.js';
+import { CertificationAnswerStatusChangeAttempt } from './V2/CertificationAnswerStatusChangeAttempt.js';
+import { NeutralizationAttempt } from './V2/NeutralizationAttempt.js';
 
 const certificationAssessmentSchema = Joi.object({
   id: Joi.number().integer().required(),

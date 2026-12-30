@@ -9,8 +9,8 @@ import { Assessment } from '../../../../shared/domain/models/Assessment.js';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import { PromiseUtils } from '../../../../shared/infrastructure/utils/promise-utils.js';
 import { CertificationJuryDone } from '../events/CertificationJuryDone.js';
-import { CertificationIssueReportResolutionAttempt } from '../models/CertificationIssueReportResolutionAttempt.js';
-import { CertificationIssueReportResolutionStrategies } from '../models/CertificationIssueReportResolutionStrategies.js';
+import { CertificationIssueReportResolutionAttempt } from '../models/V2/CertificationIssueReportResolutionAttempt.js';
+import { CertificationIssueReportResolutionStrategies } from '../models/V2/CertificationIssueReportResolutionStrategies.js';
 
 /**
  * @param {object} params
