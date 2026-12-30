@@ -1079,8 +1079,7 @@
         "wrong-account-sco-link": {
           "label": "Hoe vind ik de account die aan de instelling is gekoppeld?",
           "url": "https://pix.fr/support/enseignement-scolaire/enseignant-ou-personnel-de-direction/que-faire-si-une-eleve-ne-parvient-pas-rejoindre-sa-session-de-certification"
-        },
-        "wrong-domain-for-pix-plus": "Aangezien de Pix+-certificaten momenteel alleen in het Frans beschikbaar zijn, zijn ze niet te vinden op https://pix.org.<br/>Log alstublieft uit en log vervolgens opnieuw in via '<a href=\"https://app.pix.org/connexion\">deze link.</a>'"
+        }
       },
       "form": {
         "actions": {
