@@ -71,8 +71,7 @@ export default class AuthenticatedSessionsDetailsAddStudentRoute extends Route {
   setupController(controller, model) {
     super.setupController(controller, model);
 
-    // eslint-disable-next-line ember/no-controller-access-in-routes
-    this.controllerFor('authenticated.sessions.add-student').set('returnToSessionCandidates', (sessionId) =>
+    controller.set('returnToSessionCandidates', (sessionId) =>
       this.router.transitionTo('authenticated.sessions.details.certification-candidates', sessionId),
     );
   }

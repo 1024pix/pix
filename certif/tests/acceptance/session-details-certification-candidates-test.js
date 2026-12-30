@@ -1,5 +1,5 @@
 import { visit, within } from '@1024pix/ember-testing-library';
-import { click, currentURL, fillIn, find, settled, triggerEvent } from '@ember/test-helpers';
+import { click, currentURL, fillIn, find, triggerEvent, waitUntil } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 import setupIntl from 'pix-certif/tests/helpers/setup-intl';
 import { setupMirage } from 'pix-certif/tests/test-support/setup-mirage';
@@ -7,7 +7,6 @@ import { module, test } from 'qunit';
 
 import { authenticateSession } from '../helpers/test-init';
 
-/* eslint-disable ember/no-settled-after-test-helper */
 module('Acceptance | Session Details Certification Candidates', function (hooks) {
   setupApplicationTest(hooks);
   setupMirage(hooks);
@@ -254,11 +253,10 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
           // when
           const input = await screen.findByLabelText('Importer (.ods)');
           await triggerEvent(input, 'change', { files: [file] });
-          await settled();
 
           // then
+          assert.dom(await screen.findByRole('heading', { name: 'Liste des candidats (3)' })).exists();
           assert.dom('table tbody tr').exists({ count: 3 });
-          assert.dom(screen.getByRole('heading', { name: 'Liste des candidats (3)' })).exists();
           assert.dom(screen.getByRole('link', { name: 'Candidats (3)' })).exists();
         });
 
@@ -270,10 +268,9 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
           // when
           const input = find('#upload-attendance-sheet');
           await triggerEvent(input, 'change', { files: [file] });
-          await settled();
 
           // then
-          assert.dom(screen.getByText('La liste des candidats a été importée avec succès.')).exists();
+          assert.dom(await screen.findByText('La liste des candidats a été importée avec succès.')).exists();
         });
 
         module('error cases', function () {
@@ -286,12 +283,11 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
               // when
               const input = find('#upload-attendance-sheet');
               await triggerEvent(input, 'change', { files: [file] });
-              await settled();
 
               // then
               assert
                 .dom(
-                  screen.getByText(
+                  await screen.findByText(
                     "Veuillez télécharger à nouveau le modèle de liste des candidats et l'importer à nouveau.",
                     { exact: false },
                   ),
@@ -309,12 +305,11 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
               // when
               const input = find('#upload-attendance-sheet');
               await triggerEvent(input, 'change', { files: [file] });
-              await settled();
 
               // then
               assert
                 .dom(
-                  screen.getByText(
+                  await screen.findByText(
                     'Le modèle importé est incomplet, colonne(s) manquante(s) : Identifiant local, Temps majoré ?.',
                     { exact: false },
                   ),
@@ -332,12 +327,11 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
               // when
               const input = find('#upload-attendance-sheet');
               await triggerEvent(input, 'change', { files: [file] });
-              await settled();
 
               // then
               assert
                 .dom(
-                  screen.getByText(
+                  await screen.findByText(
                     'Aucun candidat n’a été importé. Ligne 2 : Le code postal "88000" ne correspond pas à la ville "Gotham City"',
                   ),
                 )
@@ -354,12 +348,11 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
               // when
               const input = find('#upload-attendance-sheet');
               await triggerEvent(input, 'change', { files: [file] });
-              await settled();
 
               // then
               assert
                 .dom(
-                  screen.getByText(
+                  await screen.findByText(
                     "Aucun candidat n’a été importé. Veuillez réessayer ou nous contacter via le formulaire du centre d'aide.",
                   ),
                 )
@@ -376,12 +369,11 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
               // when
               const input = find('#upload-attendance-sheet');
               await triggerEvent(input, 'change', { files: [file] });
-              await settled();
 
               // then
               assert
                 .dom(
-                  screen.getByText(
+                  await screen.findByText(
                     (errorMessage) =>
                       errorMessage.startsWith('Aucun candidat n’a été importé.') &&
                       errorMessage.endsWith(
@@ -439,7 +431,7 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
         // when
         const screen = await visit(`/sessions/${sessionWithoutCandidates.id}/candidats`);
         await click(screen.getByRole('link', { name: 'Inscrire un candidat' }));
-        await settled();
+        await waitUntil(() => currentURL() === `/sessions/${sessionWithoutCandidates.id}/inscription-candidat`);
 
         // then
         assert.strictEqual(currentURL(), `/sessions/${sessionWithoutCandidates.id}/inscription-candidat`);
@@ -525,12 +517,11 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
             await click(screen.getByRole('link', { name: 'Inscrire un candidat' }));
             await _fillFormWithCorrectData(screen);
             await click(screen.getByRole('button', { name: 'Inscrire le candidat' }));
-            await settled();
 
             // then
             assert
               .dom(
-                screen.getByText(
+                await screen.findByText(
                   'Une erreur interne est survenue, nos équipes sont en train de résoudre le problème. Veuillez réessayer ultérieurement.',
                 ),
               )
@@ -591,10 +582,9 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
             await click(screen.getByRole('link', { name: 'Inscrire un candidat' }));
             await _fillFormWithCorrectData(screen);
             await click(screen.getByRole('button', { name: 'Inscrire le candidat' }));
-            await settled();
 
             // then
-            assert.dom(screen.getByText('Le candidat a été inscrit avec succès.')).exists();
+            assert.dom(await screen.findByText('Le candidat a été inscrit avec succès.')).exists();
           });
 
           test('it should add a new candidate', async function (assert) {
@@ -603,10 +593,9 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
             await click(screen.getByRole('link', { name: 'Inscrire un candidat' }));
             await _fillFormWithCorrectData(screen);
             await click(screen.getByRole('button', { name: 'Inscrire le candidat' }));
-            await settled();
 
             // then
-            const table = screen.getByRole('table', {
+            const table = await screen.findByRole('table', {
               name: 'Liste des candidats inscrits à la session, triée par nom de naissance, avec un lien pour voir les détails du candidat et la possibilité de supprimer un candidat dans la dernière colonne.',
             });
             const rows = await within(table).findAllByRole('row');
@@ -681,4 +670,3 @@ module('Acceptance | Session Details Certification Candidates', function (hooks)
     );
   }
 });
-/* eslint-enable ember/no-settled-after-test-helper */

@@ -1,5 +1,5 @@
 import { visit, within } from '@1024pix/ember-testing-library';
-import { click, fillIn, settled, waitUntil } from '@ember/test-helpers';
+import { click, fillIn, waitUntil } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 import { Response } from 'miragejs';
 import ENV from 'pix-certif/config/environment';
@@ -18,7 +18,9 @@ const waitUntilElementIsVisible = (element) => {
   return waitUntil(() => isVisible(element));
 };
 
-/* eslint-disable ember/no-settled-after-test-helper */
+const isAuthorizedToStart = (candidateId) =>
+  server.schema.certificationCandidateForSupervisings.find(candidateId).authorizedToStart;
+
 module('Acceptance | Session supervising', function (hooks) {
   setupApplicationTest(hooks);
   setupIntl(hooks);
@@ -171,7 +173,7 @@ module('Acceptance | Session supervising', function (hooks) {
 
     // when
     await click(firstVisit.getByRole('button', { name: "Confirmer la présence de l'élève John Doe" }));
-    await settled();
+    await waitUntil(() => isAuthorizedToStart(123));
 
     // then
     const secondVisit = await visit('/connexion-espace-surveillant');
@@ -184,10 +186,9 @@ module('Acceptance | Session supervising', function (hooks) {
       '6789',
     );
     await click(secondVisit.getByRole('button', { name: 'Surveiller la session' }));
-    await settled();
 
     assert
-      .dom(secondVisit.getByRole('button', { name: "Annuler la confirmation de présence de l'élève John Doe" }))
+      .dom(await secondVisit.findByRole('button', { name: "Annuler la confirmation de présence de l'élève John Doe" }))
       .exists();
     assert.dom(secondVisit.queryByRole('button', { name: "Confirmer la présence de l'élève John Doe" })).doesNotExist();
   });
@@ -222,11 +223,12 @@ module('Acceptance | Session supervising', function (hooks) {
 
     // when
     await click(firstVisit.getByRole('button', { name: "Confirmer la présence de l'élève John Doe" }));
-    await settled();
+    await waitUntil(() => isAuthorizedToStart(123));
     await click(firstVisit.getByRole('button', { name: "Annuler la confirmation de présence de l'élève John Doe" }));
+    await waitUntil(() => !isAuthorizedToStart(123));
 
     // then
-    assert.false(server.schema.certificationCandidateForSupervisings.find(123).authorizedToStart);
+    assert.false(isAuthorizedToStart(123));
   });
 
   test('when invigilator allow to resume test, it should display a success notification', async function (assert) {
@@ -263,10 +265,9 @@ module('Acceptance | Session supervising', function (hooks) {
     await click(screen.getByRole('button', { name: 'Autoriser la reprise du test' }));
     await screen.findByRole('dialog');
     await click(screen.getByRole('button', { name: "Je confirme l'autorisation" }));
-    await settled();
 
     // then
-    assert.dom(screen.getByText('Succès ! John Doe peut reprendre son test de certification.')).exists();
+    assert.dom(await screen.findByText('Succès ! John Doe peut reprendre son test de certification.')).exists();
   });
 
   module('when there is no current alert', function () {
@@ -402,10 +403,9 @@ module('Acceptance | Session supervising', function (hooks) {
             // when
             await click(screen.getByRole('button', { name: 'Gérer le signalement' }));
             await click(screen.getByText('Refuser le signalement'));
-            await settled();
 
             // then
-            assert.dom(screen.getByText('Une erreur a eu lieu. Merci de réessayer ultérieurement.')).exists();
+            assert.dom(await screen.findByText('Une erreur a eu lieu. Merci de réessayer ultérieurement.')).exists();
           });
         });
       });
@@ -469,10 +469,9 @@ module('Acceptance | Session supervising', function (hooks) {
             );
 
             await click(screen.getByText('Valider le signalement'));
-            await settled();
 
             // then
-            const successMessage = screen.getByText('Le signalement a bien été validé.');
+            const successMessage = await screen.findByText('Le signalement a bien été validé.');
 
             await waitUntilElementIsVisible(successMessage);
 
@@ -532,10 +531,9 @@ module('Acceptance | Session supervising', function (hooks) {
             );
 
             await click(screen.getByText('Valider le signalement'));
-            await settled();
 
             // then
-            assert.dom(screen.getByText('Une erreur a eu lieu. Merci de réessayer ultérieurement.')).exists();
+            assert.dom(await screen.findByText('Une erreur a eu lieu. Merci de réessayer ultérieurement.')).exists();
           });
         });
       });
@@ -693,12 +691,11 @@ module('Acceptance | Session supervising', function (hooks) {
             await click(
               screen.getByRole('button', { name: 'Confirmer la présence de l’extension et traiter le signalement' }),
             );
-            await settled();
 
             // then
             assert
               .dom(
-                screen.getByText(
+                await screen.findByText(
                   'Le signalement a bien été traité. Veuillez indiquer au candidat de rafraîchir sa page',
                   { exact: false },
                 ),
@@ -756,14 +753,12 @@ module('Acceptance | Session supervising', function (hooks) {
             await click(
               screen.getByRole('button', { name: 'Confirmer la présence de l’extension et traiter le signalement' }),
             );
-            await settled();
 
             // then
-            assert.dom(screen.getByText('Une erreur a eu lieu. Merci de réessayer ultérieurement.')).exists();
+            assert.dom(await screen.findByText('Une erreur a eu lieu. Merci de réessayer ultérieurement.')).exists();
           });
         });
       });
     });
   });
 });
-/* eslint-enable ember/no-settled-after-test-helper */

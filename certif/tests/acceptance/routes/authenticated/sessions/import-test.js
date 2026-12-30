@@ -1,5 +1,5 @@
 import { visit } from '@1024pix/ember-testing-library';
-import { click, currentURL, settled, triggerEvent } from '@ember/test-helpers';
+import { click, currentURL, triggerEvent, waitUntil } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 import { Response } from 'miragejs';
 import setupIntl, { t } from 'pix-certif/tests/helpers/setup-intl';
@@ -12,7 +12,6 @@ import {
   createCertificationPointOfContactWithCustomCenters,
 } from '../../../../helpers/test-init';
 
-/* eslint-disable ember/no-settled-after-test-helper */
 module('Acceptance | Routes | Authenticated | Sessions | import', function (hooks) {
   setupApplicationTest(hooks);
   setupIntl(hooks);
@@ -106,10 +105,9 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
 
             // when
             await click(importButton);
-            await settled();
 
             // then
-            assert.dom(screen.getByText(t('pages.sessions.import.step-one.errors.download'))).exists();
+            assert.dom(await screen.findByText(t('pages.sessions.import.step-one.errors.download'))).exists();
           });
         });
       });
@@ -197,12 +195,11 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
                 t('pages.sessions.import.step-one.actions.session-import-upload.extra-information'),
               );
               await triggerEvent(input, 'change', { files: [file] });
-              await settled();
-              const cancelButton = await screen.getByRole('button', {
+              const cancelButton = await screen.findByRole('button', {
                 name: t('pages.sessions.import.step-one.actions.cancel.label'),
               });
               await click(cancelButton);
-              await settled();
+              await waitUntil(() => !screen.queryByLabelText('fichier.csv'));
 
               // then
               assert.dom(await screen.queryByLabelText('fichier.csv')).doesNotExist();
@@ -228,19 +225,19 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
               });
 
               // when
-              const { getByLabelText, getByRole, getByText, queryByLabelText } = await visit('/sessions/import');
+              const { findByText, getByLabelText, getByRole, getByText, queryByLabelText } =
+                await visit('/sessions/import');
               const input = getByLabelText(
                 t('pages.sessions.import.step-one.actions.session-import-upload.extra-information'),
               );
               await triggerEvent(input, 'change', { files: [file] });
               const importButton = getByRole('button', { name: t('common.actions.continue') });
               await click(importButton);
-              await settled();
 
               // then
               assert
                 .dom(
-                  getByText(
+                  await findByText(
                     t('pages.sessions.import.step-two.sessions-and-empty-sessions-count', {
                       sessionsCount: 2,
                       sessionsWithoutCandidatesCount: 1,
@@ -280,12 +277,11 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
                 await triggerEvent(input, 'change', { files: [file] });
                 const importButton = screen.getByRole('button', { name: t('common.actions.continue') });
                 await click(importButton);
-                await settled();
 
                 // then
                 assert
                   .dom(
-                    screen.getByRole('button', {
+                    await screen.findByRole('button', {
                       name: t('pages.sessions.import.step-two.actions.confirm-with-warning.label'),
                     }),
                   )
@@ -319,12 +315,11 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
 
                 // when
                 await click(importInStepOne);
-                await settled();
 
                 // then
                 assert
                   .dom(
-                    screen.getByRole('button', {
+                    await screen.findByRole('button', {
                       name: `${t('pages.sessions.import.step-two.non-blocking-errors.title', { nonBlockingErrorReportsCount: 1 })} ${t('pages.sessions.import.step-two.non-blocking-errors.tag-information', { nonBlockingErrorReportsCount: 1 })}`,
                     }),
                   )
@@ -361,15 +356,19 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
 
                 //when
                 await click(importInStepTwo);
-                await settled();
 
                 // then
                 await screen.findByRole('heading', { name: t('pages.sessions.import.step-two.title') });
                 assert
                   .dom(
-                    screen.getByRole('button', {
-                      name: `${t('pages.sessions.import.step-two.non-blocking-errors.title', { nonBlockingErrorReportsCount: 2 })} ${t('pages.sessions.import.step-two.non-blocking-errors.tag-information', { nonBlockingErrorReportsCount: 2 })}`,
-                    }),
+                    await screen.findByRole(
+                      'button',
+                      {
+                        name: `${t('pages.sessions.import.step-two.non-blocking-errors.title', { nonBlockingErrorReportsCount: 2 })} ${t('pages.sessions.import.step-two.non-blocking-errors.tag-information', { nonBlockingErrorReportsCount: 2 })}`,
+                      },
+                      // the page shows a loader for one second after a re-import
+                      { timeout: 3000 },
+                    ),
                   )
                   .exists();
               });
@@ -402,12 +401,11 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
                 await triggerEvent(input, 'change', { files: [file] });
                 const importButton = screen.getByRole('button', { name: t('common.actions.continue') });
                 await click(importButton);
-                await settled();
-                const confirmButton = screen.getByRole('button', {
+                const confirmButton = await screen.findByRole('button', {
                   name: t('pages.sessions.import.step-two.actions.confirm.label'),
                 });
                 await click(confirmButton);
-                await settled();
+                await waitUntil(() => currentURL() === '/sessions');
 
                 // then
                 assert.strictEqual(currentURL(), '/sessions');
@@ -440,17 +438,15 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
                   await triggerEvent(input, 'change', { files: [file] });
                   const importButton = screen.getByRole('button', { name: t('common.actions.continue') });
                   await click(importButton);
-                  await settled();
-                  const confirmButton = screen.getByRole('button', {
+                  const confirmButton = await screen.findByRole('button', {
                     name: t('pages.sessions.import.step-two.actions.confirm.label'),
                   });
                   await click(confirmButton);
-                  await settled();
 
                   // then
                   assert
                     .dom(
-                      screen.getByText(
+                      await screen.findByText(
                         t('pages.sessions.import.success', {
                           sessionsCount: 1,
                           sessionsWithoutCandidatesCount: 0,
@@ -489,17 +485,15 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
                   await triggerEvent(input, 'change', { files: [file] });
                   const importButton = screen.getByRole('button', { name: t('common.actions.continue') });
                   await click(importButton);
-                  await settled();
-                  const confirmButton = screen.getByRole('button', {
+                  const confirmButton = await screen.findByRole('button', {
                     name: t('pages.sessions.import.step-two.actions.confirm.label'),
                   });
                   await click(confirmButton);
-                  await settled();
 
                   // then
                   assert
                     .dom(
-                      screen.getByText(
+                      await screen.findByText(
                         t('pages.sessions.import.success', {
                           sessionsCount: 2,
                           sessionsWithoutCandidatesCount: 0,
@@ -544,10 +538,11 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
                 await triggerEvent(input, 'change', { files: [file] });
                 const importButton = screen.getByRole('button', { name: t('common.actions.continue') });
                 await click(importButton);
-                await settled();
 
                 // then
-                assert.dom(screen.getByText(t('pages.sessions.import.step-one.errors.CSV_HEADERS_NOT_VALID'))).exists();
+                assert
+                  .dom(await screen.findByText(t('pages.sessions.import.step-one.errors.CSV_HEADERS_NOT_VALID')))
+                  .exists();
               });
 
               test('it should not go to step two', async function (assert) {
@@ -621,10 +616,11 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
                 await triggerEvent(input, 'change', { files: [file] });
                 const importButton = screen.getByRole('button', { name: t('common.actions.continue') });
                 await click(importButton);
-                await settled();
 
                 // then
-                assert.dom(screen.getByText(t('pages.sessions.import.step-one.errors.CSV_HEADERS_NOT_VALID'))).exists();
+                assert
+                  .dom(await screen.findByText(t('pages.sessions.import.step-one.errors.CSV_HEADERS_NOT_VALID')))
+                  .exists();
               });
             });
 
@@ -657,10 +653,11 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
                 await triggerEvent(input, 'change', { files: [file] });
                 const importButton = screen.getByRole('button', { name: t('common.actions.continue') });
                 await click(importButton);
-                await settled();
 
                 // then
-                assert.dom(screen.getByText(t('pages.sessions.import.step-one.errors.CSV_DATA_REQUIRED'))).exists();
+                assert
+                  .dom(await screen.findByText(t('pages.sessions.import.step-one.errors.CSV_DATA_REQUIRED')))
+                  .exists();
               });
             });
 
@@ -694,12 +691,11 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
                 await triggerEvent(input, 'change', { files: [file] });
                 const importButton = screen.getByRole('button', { name: t('common.actions.continue') });
                 await click(importButton);
-                await settled();
 
                 // then
                 assert
                   .dom(
-                    screen.getByText(
+                    await screen.findByText(
                       t('pages.sessions.import.step-one.errors.CSV_HEADERS_MISSING', {
                         missingHeaders: '* Pays de naissance, * Sexe (M ou F)',
                       }),
@@ -739,16 +735,19 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
 
                   // when
                   await click(screen.getByRole('button', { name: t('common.actions.continue') }));
-                  await settled();
 
                   // then
-                  assert.dom(screen.getByText(t('pages.sessions.import.step-one.errors.CSV_DATA_REQUIRED'))).exists();
+                  assert
+                    .dom(await screen.findByText(t('pages.sessions.import.step-one.errors.CSV_DATA_REQUIRED')))
+                    .exists();
 
                   // when
                   await click(
                     screen.getByRole('button', { name: t('pages.sessions.import.step-one.actions.cancel.label') }),
                   );
-                  await settled();
+                  await waitUntil(
+                    () => !screen.queryByText(t('pages.sessions.import.step-one.errors.CSV_DATA_REQUIRED')),
+                  );
 
                   // then
                   assert
@@ -786,10 +785,11 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
 
                   // when
                   await click(screen.getByRole('button', { name: t('common.actions.continue') }));
-                  await settled();
 
                   // then
-                  assert.dom(screen.getByText(t('pages.sessions.import.step-one.errors.CSV_DATA_REQUIRED'))).exists();
+                  assert
+                    .dom(await screen.findByText(t('pages.sessions.import.step-one.errors.CSV_DATA_REQUIRED')))
+                    .exists();
 
                   // when
                   await triggerEvent(input, 'change', { files: [file] });
@@ -819,10 +819,9 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
                   await triggerEvent(input, 'change', { files: [file] });
                   const importButton = screen.getByRole('button', { name: t('common.actions.continue') });
                   await click(importButton);
-                  await settled();
 
                   // then
-                  assert.dom(screen.getByText(t('common.api-error-messages.internal-server-error'))).exists();
+                  assert.dom(await screen.findByText(t('common.api-error-messages.internal-server-error'))).exists();
                 });
               });
             });
@@ -832,4 +831,3 @@ module('Acceptance | Routes | Authenticated | Sessions | import', function (hook
     });
   });
 });
-/* eslint-enable ember/no-settled-after-test-helper */
