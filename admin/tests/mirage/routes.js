@@ -72,7 +72,6 @@ import {
 import { updateEduV3ExternalJuryResult } from './handlers/update-edu-v3-external-jury-result';
 import { findPaginatedFilteredUsers } from './handlers/users';
 
-/* eslint-disable ember/no-get */
 export default function routes() {
   this.namespace = 'api';
 
@@ -88,7 +87,7 @@ export default function routes() {
 
   this.patch('/admin/badge-criteria/:id', updateBadgeCriterion);
 
-  this.get('/admin/campaigns/:id');
+  this.get('/admin/campaigns/:id', 'campaign');
   this.get('/admin/campaigns/:id/participations', findPaginatedFilteredCampaignParticipations);
 
   this.get('/admin/admin-members', (schema) => {
@@ -160,7 +159,7 @@ export default function routes() {
     session.update({ publishedAt: null });
     return new Response(204);
   });
-  this.get('/admin/sessions/:id');
+  this.get('/admin/sessions/:id', 'session');
   this.get('/admin/sessions/:id/certification-candidates', function (schema, request) {
     const sessionId = request.params.id;
 
@@ -201,7 +200,7 @@ export default function routes() {
   this.get('/admin/organization-learners', findPaginatedFilteredLearners);
 
   this.get('/admin/users', findPaginatedFilteredUsers);
-  this.get('/admin/users/:id');
+  this.get('/admin/users/:id', 'user');
   this.get('/admin/users/:id/participations', (schema) => {
     return schema.userParticipations.all();
   });
@@ -299,7 +298,7 @@ export default function routes() {
   });
 
   this.get('/admin/certification-centers', findPaginatedFilteredCertificationCenters);
-  this.get('/admin/certification-centers/:id');
+  this.get('/admin/certification-centers/:id', 'certificationCenter');
   this.patch('/admin/certification-centers/:id');
   this.get('/admin/certification-centers/:id/certification-center-memberships', (schema, request) => {
     const certificationCenterId = request.params.id;
@@ -390,7 +389,7 @@ export default function routes() {
   });
 
   this.get('/admin/networks', findAllFilteredNetworks);
-  this.get('/admin/networks/:id');
+  this.get('/admin/networks/:id', 'network');
   this.post('/admin/networks', createNetwork);
   this.patch('/admin/networks/:id', updateNetwork);
 
@@ -413,7 +412,7 @@ export default function routes() {
     return schema.create('organization', organization);
   });
   this.post('/admin/organizations/import-csv', async () => new Response(204));
-  this.get('/admin/organizations/:id');
+  this.get('/admin/organizations/:id', 'organization');
   this.get('/admin/organizations/:id/campaigns', findOrganizationCampaigns);
   this.get('/admin/organizations/:id/memberships', findPaginatedOrganizationMemberships);
   this.get('/admin/organizations/:id/target-profile-summaries', findOrganizationTargetProfileSummaries);
@@ -430,11 +429,11 @@ export default function routes() {
   this.post('/admin/organizations/:id/detach-certification-center', () => new Response(204));
   this.post('/admin/organizations/:id/attach-certification-centers', attachCertificationCenterToOrganization);
 
-  this.get('/admin/frameworks');
+  this.get('/admin/frameworks', 'framework');
   this.get('/admin/frameworks/:id/areas', findFrameworkAreas);
 
   this.post('/admin/target-profiles', createTargetProfile);
-  this.get('/admin/target-profiles/:id');
+  this.get('/admin/target-profiles/:id', 'targetProfile');
   this.get('/admin/target-profiles/:id/organizations', findPaginatedTargetProfileOrganizations);
   this.post('/admin/target-profiles/:id/attach-organizations', attachTargetProfileToOrganizations);
   this.post('/admin/target-profiles/:id/copy-organizations', attachOrganizationsFromExistingTargetProfile);
@@ -464,7 +463,7 @@ export default function routes() {
   this.put('/admin/trainings/:id/triggers', createOrUpdateTrainingTrigger);
   this.post('/admin/trainings/:id/duplicate', duplicateTraining);
 
-  this.get('/admin/certifications/:id');
+  this.get('/admin/certifications/:id', 'certification');
   this.post('/admin/certifications/:id/rescore', () => {
     return new Response(201);
   });
@@ -673,7 +672,7 @@ export default function routes() {
 
   this.post('/admin/certification-courses/:id/edu-v3-external-jury-result', updateEduV3ExternalJuryResult);
 
-  this.get('/admin/tags');
+  this.get('/admin/tags', 'tag');
   this.post('/admin/tags', (schema, request) => {
     const params = JSON.parse(request.requestBody);
     const tagName = params.data.attributes.name;
@@ -783,8 +782,8 @@ export default function routes() {
       ],
     };
   });
-  this.get('/admin/organization-learner-import-formats');
-  this.get('/admin/combined-course-blueprints');
+  this.get('/admin/organization-learner-import-formats', 'organizationLearnerImportFormat');
+  this.get('/admin/combined-course-blueprints', 'combinedCourseBlueprint');
   this.post('/admin/combined-course-blueprints');
   this.post(
     '/admin/combined-course-blueprints/:combinedCourseBlueprintId/organizations',
@@ -812,8 +811,8 @@ export default function routes() {
     };
   });
 
-  this.get('/admin/combined-course-blueprints/:id');
-  this.get('/admin/attestations');
+  this.get('/admin/combined-course-blueprints/:id', 'combinedCourseBlueprint');
+  this.get('/admin/attestations', 'attestation');
   _configureOrganizationsRoutes(this);
 }
 
@@ -845,7 +844,6 @@ function _configureOrganizationsRoutes(context) {
     return new Response(204);
   });
 }
-/* eslint-enable ember/no-get */
 
 function _parseUserIdFromJWT(request) {
   const userToken = request.requestHeaders.Authorization.replace('Bearer ', '');
