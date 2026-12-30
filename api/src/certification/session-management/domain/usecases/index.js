@@ -1,4 +1,3 @@
-import * as userRepository from '../../../../identity-access-management/infrastructure/repositories/user.repository.js';
 import * as placementProfileService from '../../../../shared/domain/services/placement-profile-service.js';
 import * as eventJobPublisherService from '../../../../shared/infrastructure/jobs/event-job-publisher-service.js';
 import * as answerRepository from '../../../../shared/infrastructure/repositories/answer-repository.js';
@@ -11,7 +10,6 @@ import { certificationCenterMembershipRepository } from '../../../../team/infras
 import * as versionApi from '../../../configuration/application/api/version-api.js';
 import * as certificationCpfCityRepository from '../../../enrolment/infrastructure/repositories/certification-cpf-city-repository.js';
 import * as certificationCpfCountryRepository from '../../../enrolment/infrastructure/repositories/certification-cpf-country-repository.js';
-import { createLiveAlert } from '../../../evaluation/domain/usecases/create-live-alert.js';
 import * as certificationEvaluationRepository from '../../../session-management/infrastructure/adapters/certification-evaluation-adapter.ts';
 import * as certificationCpfService from '../../../shared/domain/services/certification-cpf-service.js';
 import * as sessionCodeService from '../../../shared/domain/services/session-code-service.ts';
@@ -117,7 +115,6 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {import('../../../../shared/domain/services/placement-profile-service.js')} PlacementProfileService
  * @typedef {import('../../../shared/domain/services/certification-cpf-service.js')} CertificationCpfService
  * @typedef {import('../../infrastructure/repositories/certification-companion-alert-repository.js').CertificationCompanionAlertRepository} CertificationCompanionAlertRepository
- * @typedef {import('../../../../identity-access-management/infrastructure/repositories/user.repository.js')} UserRepository
  * @typedef {import('../../../../team/infrastructure/repositories/certification-center-membership.repository.js')} CertificationCenterMembershipRepository
  * @typedef {import('../../infrastructure/repositories/certification-center-access-repository.js').CertificationCenterAccessRepository} CertificationCenterAccessRepository
  **/
@@ -152,7 +149,6 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {certificationCpfService} CertificationCpfService
  * @typedef {certificationCandidateRepository} CertificationCandidateRepository
  * @typedef {certificationCompanionAlertRepository} CertificationCompanionAlertRepository
- * @typedef {userRepository} UserRepository
  * @typedef {CertificationCenterMembershipRepository} CertificationCenterMembershipRepository
  * @typedef {certificationEvaluationRepository} CertificationEvaluationRepository
  * @typedef {courseAssessmentResultRepository} CourseAssessmentResultRepository
@@ -220,7 +216,6 @@ const dependencies = {
   certificationCompanionAlertRepository,
   sessionManagementRepository,
   versionApi,
-  userRepository,
   sessionRepository,
   sessionCodeService,
   certificationResultAdapter,
@@ -232,7 +227,6 @@ const usecasesWithoutInjectedDependencies = {
   clearCompanionAlert,
   commentSessionAsJury,
   correctCandidateIdentityInCertificationCourse,
-  createCertificationChallengeLiveAlert: createLiveAlert,
   createSession,
   deleteCertificationIssueReport,
   deleteSessionJuryComment,

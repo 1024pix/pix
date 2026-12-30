@@ -23,10 +23,6 @@ export class CertificationAssessmentScore {
     return status.VALIDATED;
   }
 
-  getCompetenceMarks() {
-    return this.competenceMarks;
-  }
-
   getPercentageCorrectAnswers() {
     return this.percentageCorrectAnswers;
   }

@@ -7,12 +7,6 @@ export class CertificationCandidateNotFoundError extends DomainError {
   }
 }
 
-export class CertificationCourseUpdateError extends DomainError {
-  constructor(message = 'Échec lors la création ou de la mise à jour du test de certification.') {
-    super(message);
-  }
-}
-
 export class InvalidCertificationReportForFinalization extends DomainError {
   constructor(message = 'Échec lors de la validation du certification course') {
     super(message);

@@ -381,12 +381,4 @@ const ERROR_HANDLERS = [
       );
     },
   },
-  {
-    match: (error) => error.code === 'WRONG_PIX_PLUS_CANDIDATE_DOMAIN',
-    handle(component) {
-      component.errorMessage = component.intl.t('pages.certification-joiner.error-messages.wrong-domain-for-pix-plus', {
-        htmlSafe: true,
-      });
-    },
-  },
 ];

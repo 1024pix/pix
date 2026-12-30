@@ -17,7 +17,3 @@ export function sendNotificationToOrganizationMembersForTargetProfileDetached({
 
   return mailer.sendEmail(options);
 }
-
-export const mailService = {
-  sendNotificationToOrganizationMembersForTargetProfileDetached,
-};

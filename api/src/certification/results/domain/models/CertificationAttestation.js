@@ -42,10 +42,6 @@ class CertificationAttestation {
   setResultCompetenceTree(resultCompetenceTree) {
     this.resultCompetenceTree = resultCompetenceTree;
   }
-
-  hasAcquiredAnyComplementaryCertifications() {
-    return this.certifiedBadges.length > 0;
-  }
 }
 
 export { CertificationAttestation };

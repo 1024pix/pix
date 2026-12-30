@@ -1079,8 +1079,7 @@
         "wrong-account-sco-link": {
           "label": "Wie finde ich das mit der Einrichtung verknüpfte Konto?",
           "url": "https://pix.fr/support/enseignement-scolaire/enseignant-ou-personnel-de-direction/que-faire-si-une-eleve-ne-parvient-pas-rejoindre-sa-session-de-certification"
-        },
-        "wrong-domain-for-pix-plus": "Da die Pix+ Zertifizierungen derzeit nur auf Französisch verfügbar sind, sind sie nicht auf https://pix.org verfügbar.<br/>Bitte logge dich aus und dann wieder ein über '<a href=\"https://app.pix.fr/connexion\">diesen Link.</a>'."
+        }
       },
       "form": {
         "actions": {

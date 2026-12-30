@@ -50,36 +50,4 @@ describe('Unit | Domain | Models | CertificationAttestation', function () {
       expect(certificationAttestation.resultCompetenceTree).to.deep.equal(resultCompetenceTree);
     });
   });
-
-  context('#hasAcquiredAnyComplementaryCertifications', function () {
-    it('should return true if certified badge for attestation is not empty', function () {
-      // given
-      const certificationAttestation = domainBuilder.buildCertificationAttestation({
-        version: AlgorithmEngineVersion.V2,
-        certifiedBadges: [{ stickerUrl: 'https://images.pix.fr/stickers/test.pdf', message: null }],
-      });
-
-      // when
-      const hasAcquiredAnyComplementaryCertifications =
-        certificationAttestation.hasAcquiredAnyComplementaryCertifications();
-
-      // expect
-      expect(hasAcquiredAnyComplementaryCertifications).to.be.true;
-    });
-
-    it('should return false if certified badge images for attestation is empty', function () {
-      // given
-      const certificationAttestation = domainBuilder.buildCertificationAttestation({
-        version: AlgorithmEngineVersion.V2,
-        certifiedBadges: [],
-      });
-
-      // when
-      const hasAcquiredAnyComplementaryCertifications =
-        certificationAttestation.hasAcquiredAnyComplementaryCertifications();
-
-      // expect
-      expect(hasAcquiredAnyComplementaryCertifications).to.be.false;
-    });
-  });
 });

@@ -167,24 +167,12 @@ export class CertificationCourse {
     return this._userId;
   }
 
-  getCreatedAt() {
-    return this._createdAt;
-  }
-
   getVersion() {
     return this._version;
   }
 
-  getLanguage() {
-    return this._lang;
-  }
-
   getStartDate() {
     return this._createdAt;
-  }
-
-  getNumberOfChallenges() {
-    return this._numberOfChallenges ?? this._challenges?.length ?? 0;
   }
 
   /**

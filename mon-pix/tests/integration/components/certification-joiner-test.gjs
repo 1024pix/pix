@@ -348,30 +348,6 @@ module('Integration | Component | certification-joiner', function (hooks) {
       // then
       assert.strictEqual(saveStub.callCount, 1);
     });
-
-    module('when candidate has a complementary subscription and is on wrong domain', function () {
-      test('should display an error message', async function (assert) {
-        // given
-        const screen = await render(<template><CertificationJoiner @showModal={{true}} /></template>);
-
-        await _fillInputsToJoinSession({ screen, t });
-
-        const store = this.owner.lookup('service:store');
-        const saveStub = sinon.stub();
-        saveStub
-          .withArgs({ adapterOptions: { joinSession: true, sessionId: '123456' } })
-          .throws({ errors: [{ status: '403', code: 'WRONG_PIX_PLUS_CANDIDATE_DOMAIN' }] });
-        const createRecordMock = sinon.mock();
-        createRecordMock.returns({ save: saveStub, deleteRecord: function () {} });
-        store.createRecord = createRecordMock;
-
-        // when
-        await click(screen.getByRole('button', { name: t('pages.certification-joiner.form.actions.submit') }));
-
-        // then
-        assert.ok(screen.getByText("Les certifications Pix+ n'étant disponibles qu'en français", { exact: false }));
-      });
-    });
   });
 
   test('should display hint on session number input', async function (assert) {

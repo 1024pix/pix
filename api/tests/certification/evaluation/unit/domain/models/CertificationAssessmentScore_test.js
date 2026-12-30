@@ -77,27 +77,6 @@ describe('Certification | Evaluation | Unit | Domain | Models | CertificationAss
     });
   });
 
-  describe('#getCompetenceMarks', function () {
-    it('should return the competence marks collection', function () {
-      // given
-      const competenceMark1 = domainBuilder.buildCompetenceMark({
-        score: 13,
-      });
-      const competenceMark2 = domainBuilder.buildCompetenceMark({
-        score: 12,
-      });
-      const certificationAssessmentScore = domainBuilder.buildCertificationAssessmentScore({
-        competenceMarks: [competenceMark1, competenceMark2],
-      });
-
-      // when
-      const competenceMarks = certificationAssessmentScore.getCompetenceMarks();
-
-      // then
-      expect(competenceMarks).to.deep.equal([competenceMark1, competenceMark2]);
-    });
-  });
-
   describe('#getPercentageCorrectAnswers', function () {
     it('should return the percentageCorrectAnswers', function () {
       // given

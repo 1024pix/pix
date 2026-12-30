@@ -4,7 +4,6 @@ import { certificationDomainErrorMappingConfiguration } from '../../../../../src
 import {
   CenterHabilitationError,
   CertificationCandidateNotFoundError,
-  CertificationCourseUpdateError,
   CsvWithNoSessionDataError,
   InvalidCertificationReportForFinalization,
 } from '../../../../../src/certification/shared/domain/errors.js';
@@ -16,23 +15,6 @@ import {
 } from '../../../../../src/shared/application/errors/http-errors.js';
 
 describe('Unit | Certification | Shared | Application | HttpErrorMapperConfiguration', function () {
-  context('when mapping "CertificationCourseUpdateError"', function () {
-    it('returns an BadRequestError Http Error', function () {
-      //given
-      const httpErrorMapper = certificationDomainErrorMappingConfiguration.find(
-        (httpErrorMapper) => httpErrorMapper.name === CertificationCourseUpdateError.name,
-      );
-      const message = 'Test message error';
-
-      //when
-      const error = httpErrorMapper.httpErrorFn(new CertificationCourseUpdateError(message));
-
-      //then
-      expect(error).to.be.instanceOf(BadRequestError);
-      expect(error.message).to.equal(message);
-    });
-  });
-
   context('when mapping "InvalidCertificationReportForFinalization"', function () {
     it('returns an BadRequestError Http Error', function () {
       //given

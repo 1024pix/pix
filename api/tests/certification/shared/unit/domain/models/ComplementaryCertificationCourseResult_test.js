@@ -1,7 +1,6 @@
 import { expect } from 'chai';
 
 import { ComplementaryCertificationCourseResult } from '../../../../../../src/certification/shared/domain/models/ComplementaryCertificationCourseResult.js';
-import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Unit | Domain | Models | ComplementaryCertificationCourseResult', function () {
   describe('#isAcquired', function () {
@@ -76,66 +75,6 @@ describe('Unit | Domain | Models | ComplementaryCertificationCourseResult', func
             complementaryCertificationCourseId: 12,
           }),
         );
-      });
-    });
-  });
-
-  describe('#isFromPixSource', function () {
-    describe('when source is PIX', function () {
-      it('should return true', function () {
-        // given
-        const complementaryCertificationCourseResult = domainBuilder.buildComplementaryCertificationCourseResult({
-          source: ComplementaryCertificationCourseResult.sources.PIX,
-          acquired: true,
-          complementaryCertificationCourseId: 12,
-        });
-
-        // when then
-        expect(complementaryCertificationCourseResult.isFromPixSource()).to.be.true;
-      });
-    });
-
-    describe('when source is not PIX', function () {
-      it('should return false', function () {
-        // given
-        const complementaryCertificationCourseResult = domainBuilder.buildComplementaryCertificationCourseResult({
-          source: ComplementaryCertificationCourseResult.sources.EXTERNAL,
-          acquired: true,
-          complementaryCertificationCourseId: 12,
-        });
-
-        // when then
-        expect(complementaryCertificationCourseResult.isFromPixSource()).to.be.false;
-      });
-    });
-  });
-
-  describe('#isFromExternalSource', function () {
-    describe('when source is EXTERNAL', function () {
-      it('should return true', function () {
-        // given
-        const complementaryCertificationCourseResult = domainBuilder.buildComplementaryCertificationCourseResult({
-          source: ComplementaryCertificationCourseResult.sources.EXTERNAL,
-          acquired: true,
-          complementaryCertificationCourseId: 12,
-        });
-
-        // when then
-        expect(complementaryCertificationCourseResult.isFromExternalSource()).to.be.true;
-      });
-    });
-
-    describe('when source is not EXTERNAL', function () {
-      it('should return false', function () {
-        // given
-        const complementaryCertificationCourseResult = domainBuilder.buildComplementaryCertificationCourseResult({
-          source: ComplementaryCertificationCourseResult.sources.PIX,
-          acquired: true,
-          complementaryCertificationCourseId: 12,
-        });
-
-        // when then
-        expect(complementaryCertificationCourseResult.isFromExternalSource()).to.be.false;
       });
     });
   });

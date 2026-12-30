@@ -1042,22 +1042,6 @@ describe('Certification | Enrolment | Unit | Domain | Models | Candidate', funct
     });
   });
 
-  describe('hasCoreScopeSubscription', function () {
-    it('should return false when subscription is not CORE or CLEA', function () {
-      const candidate = new Candidate({ subscription: Frameworks.DROIT });
-      expect(candidate.hasCoreScopeSubscription()).to.be.false;
-    });
-
-    it('should return true when subscription is CORE', function () {
-      const candidate = new Candidate({ subscription: Frameworks.CORE });
-      expect(candidate.hasCoreScopeSubscription()).to.be.true;
-    });
-    it('should return true when subscription is CLEA', function () {
-      const candidate = new Candidate({ subscription: Frameworks.CLEA });
-      expect(candidate.hasCoreScopeSubscription()).to.be.true;
-    });
-  });
-
   describe('#isRegisteredToDoubleCertification', function () {
     it('returns true when candidate subscription is CLEA', function () {
       const candidate = new Candidate({ subscription: Frameworks.CLEA });
