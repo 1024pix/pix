@@ -17,7 +17,7 @@ module('Unit | Model | certification-framework', function (hooks) {
         scope: 'CORE',
         versionSummaries: [
           store.createRecord('certification-version-summary', {
-            id: 1,
+            id: '1',
             status: 'draft',
             startDate: new Date('2024-01-01'),
           }),
@@ -33,7 +33,7 @@ module('Unit | Model | certification-framework', function (hooks) {
         scope: 'CORE',
         versionSummaries: [
           store.createRecord('certification-version-summary', {
-            id: 1,
+            id: '1',
             status: 'active',
             startDate: new Date('2024-01-01'),
           }),
@@ -50,7 +50,7 @@ module('Unit | Model | certification-framework', function (hooks) {
         scope: 'CORE',
         versionSummaries: [
           store.createRecord('certification-version-summary', {
-            id: 1,
+            id: '1',
             status: 'draft',
           }),
         ],
@@ -65,11 +65,11 @@ module('Unit | Model | certification-framework', function (hooks) {
         scope: 'CORE',
         versionSummaries: [
           store.createRecord('certification-version-summary', {
-            id: 1,
+            id: '1',
             status: 'active',
           }),
           store.createRecord('certification-version-summary', {
-            id: 2,
+            id: '2',
             status: 'draft',
           }),
         ],
@@ -85,11 +85,11 @@ module('Unit | Model | certification-framework', function (hooks) {
         scope: 'CORE',
         versionSummaries: [
           store.createRecord('certification-version-summary', {
-            id: 1,
+            id: '1',
             status: 'draft',
           }),
           store.createRecord('certification-version-summary', {
-            id: 2,
+            id: '2',
             status: 'archived',
           }),
         ],
@@ -104,11 +104,11 @@ module('Unit | Model | certification-framework', function (hooks) {
         scope: 'CORE',
         versionSummaries: [
           store.createRecord('certification-version-summary', {
-            id: 1,
+            id: '1',
             status: 'active',
           }),
           store.createRecord('certification-version-summary', {
-            id: 2,
+            id: '2',
             status: 'archived',
           }),
         ],
@@ -124,7 +124,7 @@ module('Unit | Model | certification-framework', function (hooks) {
         scope: 'DROIT',
         versionSummaries: [
           store.createRecord('certification-version-summary', {
-            id: 1,
+            id: '1',
             status: 'active',
             hasGlobalScoring: false,
           }),
@@ -139,7 +139,7 @@ module('Unit | Model | certification-framework', function (hooks) {
         scope: 'CORE',
         versionSummaries: [
           store.createRecord('certification-version-summary', {
-            id: 1,
+            id: '1',
             status: 'active',
             hasGlobalScoring: false,
           }),
@@ -154,7 +154,7 @@ module('Unit | Model | certification-framework', function (hooks) {
         scope: 'DROIT',
         versionSummaries: [
           store.createRecord('certification-version-summary', {
-            id: 1,
+            id: '1',
             status: 'active',
             hasGlobalScoring: true,
           }),

@@ -18,7 +18,7 @@ module('Unit | Controller | authenticated/sessions/list/to-be-published', functi
       });
 
       // when
-      await controller.send('publishSession', { id: 1 });
+      await controller.publishSession({ id: 1 });
       // then
       sinon.assert.called(publishSessionStub);
       assert.ok(true);
@@ -42,7 +42,7 @@ module('Unit | Controller | authenticated/sessions/list/to-be-published', functi
       });
 
       // when
-      await controller.send('publishSession', { id: 1 });
+      await controller.publishSession({ id: 1 });
 
       // then
       sinon.assert.calledWith(errorMock, { message: publishError });
@@ -127,16 +127,14 @@ module('Unit | Controller | authenticated/sessions/list/to-be-published', functi
         publishSessionInBatch: sinon.stub().resolves(response),
       });
 
-      const send = sinon.stub().resolves();
-
-      controller.set('send', send);
+      sinon.stub(controller.router, 'refresh');
       controller.set('model', sessions);
 
       // when
       await controller.batchPublishSessions();
 
       // then
-      sinon.assert.calledWith(send, 'refreshModel');
+      sinon.assert.calledWith(controller.router.refresh, 'authenticated.sessions.list');
       sinon.assert.calledWith(errorMock, {
         message: `Une ou plusieurs erreurs se sont produites, veuillez conserver la référence suivante pour investigation auprès de l'équipe technique : ${response.errors[0].detail}`,
       });

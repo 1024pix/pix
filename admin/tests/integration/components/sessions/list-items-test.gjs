@@ -118,9 +118,9 @@ module('Integration | Component | sessions | list-items', function (hooks) {
   module('Rows selection', function () {
     function buildSessions() {
       const sessions = [
-        store.createRecord('session', { id: 1, certificationCenterName: 'Centre A', status: PROCESSED }),
-        store.createRecord('session', { id: 2, certificationCenterName: 'Centre B', status: CREATED }),
-        store.createRecord('session', { id: 3, certificationCenterName: 'Centre C', status: STARTED }),
+        store.createRecord('session', { id: '1', certificationCenterName: 'Centre A', status: PROCESSED }),
+        store.createRecord('session', { id: '2', certificationCenterName: 'Centre B', status: CREATED }),
+        store.createRecord('session', { id: '3', certificationCenterName: 'Centre C', status: STARTED }),
       ];
       sessions.meta = { rowCount: 2 };
       return sessions;

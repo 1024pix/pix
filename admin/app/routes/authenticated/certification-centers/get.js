@@ -1,4 +1,3 @@
-import { action } from '@ember/object';
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
 
@@ -13,10 +12,5 @@ export default class CertificationCentersGetRoute extends Route {
       certificationCenter,
       habilitations,
     };
-  }
-
-  @action
-  refreshModel() {
-    this.refresh();
   }
 }

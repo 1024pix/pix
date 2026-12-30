@@ -1,4 +1,3 @@
-import { action } from '@ember/object';
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
 
@@ -23,10 +22,5 @@ export default class Places extends Route {
     if (!model.organization.isPlacesManagementEnabled) {
       this.router.replaceWith('authenticated.organizations.get.team');
     }
-  }
-
-  @action
-  refreshModel() {
-    this.refresh();
   }
 }

@@ -50,7 +50,7 @@ module('Integration | Component | certification-frameworks/certification-framewo
       scope: 'DROIT',
       versionSummaries: [
         store.createRecord('certification-version-summary', {
-          id: 456,
+          id: '456',
           startDate: new Date('2023-10-10'),
           expirationDate: null,
           assessmentDuration: 90,
@@ -58,7 +58,7 @@ module('Integration | Component | certification-frameworks/certification-framewo
           status: 'active',
         }),
         store.createRecord('certification-version-summary', {
-          id: 123,
+          id: '123',
           startDate: new Date('2020-01-01'),
           expirationDate: new Date('2021-06-15'),
           assessmentDuration: 105,
@@ -66,7 +66,7 @@ module('Integration | Component | certification-frameworks/certification-framewo
           status: 'archived',
         }),
         store.createRecord('certification-version-summary', {
-          id: 999,
+          id: '999',
           startDate: null,
           expirationDate: null,
           assessmentDuration: 90,

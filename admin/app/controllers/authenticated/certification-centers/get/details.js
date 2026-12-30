@@ -11,6 +11,7 @@ export default class DetailsController extends Controller {
   @service pixToast;
   @service store;
   @service intl;
+  @service router;
 
   @tracked isEditMode = false;
   @tracked selectedCertificationCenterType;
@@ -34,6 +35,6 @@ export default class DetailsController extends Controller {
 
   @action
   refresh() {
-    this.send('refreshModel');
+    this.router.refresh('authenticated.certification-centers.get');
   }
 }

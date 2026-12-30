@@ -74,7 +74,7 @@ module('Integration | Component | certification-frameworks/certification-framewo
         scope: 'DROIT',
         versionSummaries: [],
         complementaryCertification: store.createRecord('complementary-certification', {
-          id: 123,
+          id: '123',
           targetProfilesHistory: [{ id: 1, name: 'Profil A', attachedAt: new Date('2024-01-01'), detachedAt: null }],
         }),
       });

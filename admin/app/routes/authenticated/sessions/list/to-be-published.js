@@ -1,4 +1,3 @@
-import { action } from '@ember/object';
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
 
@@ -14,10 +13,5 @@ export default class AuthenticatedSessionsListToBePublishedRoute extends Route {
       return this.modelFor('authenticated.sessions.list').v3SessionsToBePublished;
     }
     return this.modelFor('authenticated.sessions.list').v2SessionsToBePublished;
-  }
-
-  @action
-  refreshModel() {
-    this.modelFor('authenticated.sessions.list').refreshModel();
   }
 }

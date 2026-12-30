@@ -4,6 +4,7 @@ import { service } from '@ember/service';
 
 export default class UserCampaignParticipationsController extends Controller {
   @service pixToast;
+  @service router;
 
   @action
   async removeParticipation(campaignParticipation) {
@@ -12,7 +13,7 @@ export default class UserCampaignParticipationsController extends Controller {
       await campaignParticipation.save();
       await campaignParticipation.unloadRecord();
       await this.model.reload();
-      this.send('refreshModel');
+      this.router.refresh('authenticated.users.get.campaign-participations');
       this.pixToast.sendSuccessNotification({ message: 'La participation du prescrit a été supprimée avec succès.' });
     } catch {
       this.pixToast.sendErrorNotification({

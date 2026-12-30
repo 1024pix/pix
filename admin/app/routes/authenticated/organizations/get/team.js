@@ -1,4 +1,3 @@
-import { action } from '@ember/object';
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
 
@@ -47,11 +46,6 @@ export default class OrganizationTeamRoute extends Route {
     }
 
     return { organization, organizationMemberships };
-  }
-
-  @action
-  refreshModel() {
-    this.refresh();
   }
 
   resetController(controller, isExiting) {

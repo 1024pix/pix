@@ -5,6 +5,7 @@ import { service } from '@ember/service';
 export default class UserAuthenticationMethodsController extends Controller {
   @service pixToast;
   @service oidcIdentityProviders;
+  @service router;
 
   ERROR_MESSAGES = {
     DEFAULT: 'Une erreur est survenue.',
@@ -15,13 +16,13 @@ export default class UserAuthenticationMethodsController extends Controller {
   @action
   async removeAuthenticationMethod(type) {
     await this.model.userProfile.save({ adapterOptions: { removeAuthenticationMethod: true, type } });
-    this.send('refreshModel');
+    this.router.refresh('authenticated.users.get');
   }
 
   @action
   async addPixAuthenticationMethod(newEmail) {
     await this.model.userProfile.save({ adapterOptions: { addPixAuthenticationMethod: true, newEmail } });
-    this.send('refreshModel');
+    this.router.refresh('authenticated.users.get');
   }
 
   @action

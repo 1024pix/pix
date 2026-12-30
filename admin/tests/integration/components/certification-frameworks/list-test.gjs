@@ -16,7 +16,7 @@ module('Integration | Component | certification-frameworks/list', function (hook
         scope: 'CORE',
         versionSummaries: [
           store.createRecord('certification-version-summary', {
-            id: 1,
+            id: '1',
             startDate: new Date('2024-01-01'),
           }),
         ],
@@ -26,7 +26,7 @@ module('Integration | Component | certification-frameworks/list', function (hook
         scope: 'DROIT',
         versionSummaries: [
           store.createRecord('certification-version-summary', {
-            id: 2,
+            id: '2',
             startDate: new Date('2024-01-01'),
             expirationDate: new Date('2024-02-02'),
           }),
@@ -63,7 +63,7 @@ module('Integration | Component | certification-frameworks/list', function (hook
         scope: 'DROIT',
         versionSummaries: [
           store.createRecord('certification-version-summary', {
-            id: 2,
+            id: '2',
             startDate: new Date('2024-01-01'),
             expirationDate: new Date('2024-02-02'),
           }),

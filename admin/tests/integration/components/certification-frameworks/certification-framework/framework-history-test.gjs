@@ -19,7 +19,7 @@ module(
       pixToast = this.owner.lookup('service:pixToast');
 
       draftFrameworkItem = {
-        id: 999,
+        id: '999',
         startDate: null,
         expirationDate: null,
         assessmentDuration: 90,
@@ -27,7 +27,7 @@ module(
         status: 'draft',
       };
       activeFrameworkItem = {
-        id: 456,
+        id: '456',
         startDate: new Date('2023-10-10'),
         expirationDate: null,
         assessmentDuration: 90,
@@ -35,7 +35,7 @@ module(
         status: 'active',
       };
       archivedFrameworkItem = {
-        id: 123,
+        id: '123',
         startDate: new Date('2020-01-01'),
         expirationDate: new Date('2021-06-15'),
         assessmentDuration: 105,
@@ -93,7 +93,9 @@ module(
 
     test('it opens the detail modal when clicking the view button', async function (assert) {
       // given
-      sinon.stub(store, 'findRecord').resolves(store.createRecord('certification-version', { id: 999, scope: 'CORE' }));
+      sinon
+        .stub(store, 'findRecord')
+        .resolves(store.createRecord('certification-version', { id: '999', scope: 'CORE' }));
       const certificationVersionSummaries = [draftFrameworkItem, activeFrameworkItem, archivedFrameworkItem].map(
         (item) => store.createRecord('certification-version-summary', item),
       );

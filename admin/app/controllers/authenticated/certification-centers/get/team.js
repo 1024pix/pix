@@ -10,6 +10,7 @@ export default class AuthenticatedCertificationCentersGetTeamController extends 
   @service errorResponseHandler;
   @service store;
   @service intl;
+  @service router;
 
   @tracked userEmailToAdd;
   @tracked errorMessage;
@@ -56,7 +57,7 @@ export default class AuthenticatedCertificationCentersGetTeamController extends 
         });
 
         this.userEmailToAdd = null;
-        this.send('refreshModel');
+        this.router.refresh('authenticated.certification-centers.get.team');
         this.pixToast.sendSuccessNotification({ message: 'Membre ajouté avec succès.' });
       } catch (responseError) {
         this.errorResponseHandler.notify(responseError, this.ERROR_MESSAGES);
