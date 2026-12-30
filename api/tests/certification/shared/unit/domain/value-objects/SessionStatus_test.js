@@ -18,6 +18,41 @@ describe('Certification | SessionManagement | Unit | Domain | ValueObjects | Ses
     });
   });
 
+  describe('#isAtLeastStarted', function () {
+    [
+      SESSION_STATUSES.STARTED,
+      SESSION_STATUSES.TO_FINALIZE,
+      SESSION_STATUSES.FINALIZED,
+      SESSION_STATUSES.IN_PROCESS,
+      SESSION_STATUSES.PROCESSED,
+    ].forEach((status) => {
+      it(`returns true when status is ${status}`, function () {
+        // given
+        const sessionStatus = domainBuilder.certification.shared
+          .sessionStatusBuilder()
+          .withParameters({ status })
+          .build();
+
+        // when
+        const result = sessionStatus.isAtLeastStarted();
+
+        // then
+        expect(result).to.be.true;
+      });
+    });
+
+    it('returns false when status is created', function () {
+      // given
+      const sessionStatus = domainBuilder.certification.shared.sessionStatusBuilder().created().build();
+
+      // when
+      const result = sessionStatus.isAtLeastStarted();
+
+      // then
+      expect(result).to.be.false;
+    });
+  });
+
   describe('#isAtLeastToFinalize', function () {
     [
       SESSION_STATUSES.TO_FINALIZE,
@@ -50,6 +85,40 @@ describe('Certification | SessionManagement | Unit | Domain | ValueObjects | Ses
 
         // when
         const result = sessionStatus.isAtLeastToFinalize();
+
+        // then
+        expect(result).to.be.false;
+      });
+    });
+  });
+
+  describe('#isAtLeastFinalized', function () {
+    [SESSION_STATUSES.FINALIZED, SESSION_STATUSES.IN_PROCESS, SESSION_STATUSES.PROCESSED].forEach((status) => {
+      it(`returns true when status is ${status}`, function () {
+        // given
+        const sessionStatus = domainBuilder.certification.shared
+          .sessionStatusBuilder()
+          .withParameters({ status })
+          .build();
+
+        // when
+        const result = sessionStatus.isAtLeastFinalized();
+
+        // then
+        expect(result).to.be.true;
+      });
+    });
+
+    [SESSION_STATUSES.CREATED, SESSION_STATUSES.STARTED, SESSION_STATUSES.TO_FINALIZE].forEach((status) => {
+      it(`returns false when status is ${status}`, function () {
+        // given
+        const sessionStatus = domainBuilder.certification.shared
+          .sessionStatusBuilder()
+          .withParameters({ status })
+          .build();
+
+        // when
+        const result = sessionStatus.isAtLeastFinalized();
 
         // then
         expect(result).to.be.false;

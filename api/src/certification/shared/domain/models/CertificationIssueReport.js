@@ -129,6 +129,17 @@ class CertificationIssueReport {
     }
   }
 
+  /**
+   * @param {object} params
+   * @param {number} [params.id]
+   * @param {number} params.certificationCourseId
+   * @param {string} params.category
+   * @param {number} params.categoryId
+   * @param {string} [params.description]
+   * @param {string} [params.subcategory]
+   * @param {number} [params.questionNumber]
+   * @param {number} [params.liveAlertId]
+   */
   static create({
     id,
     certificationCourseId,

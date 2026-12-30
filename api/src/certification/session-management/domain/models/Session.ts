@@ -176,7 +176,7 @@ export class Session {
   }
 
   get isFinalized(): boolean {
-    return !!this.finalizedAt;
+    return this.status.isAtLeastFinalized();
   }
 
   get hasExaminerGlobalComment(): boolean {
@@ -184,7 +184,7 @@ export class Session {
   }
 
   get hasStarted(): boolean {
-    return this.certificationCourses.length > 0;
+    return this.status.isAtLeastStarted();
   }
 
   get uncompletedCertificationCount(): number {

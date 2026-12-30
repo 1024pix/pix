@@ -75,7 +75,7 @@ import { registerPublishableSession } from './register-publishable-session.js';
 import { rejectCertificationCourse } from './reject-certification-course.js';
 import { requestMultipleSessionPublication } from './request-multiple-session-publication.js';
 import { requestSessionPublication } from './request-session-publication.js';
-import { saveCertificationIssueReport } from './save-certification-issue-report.js';
+import { saveCertificationIssueReport } from './save-certification-issue-report.ts';
 import { saveJuryComplementaryCertificationCourseResult } from './save-jury-complementary-certification-course-result.js';
 import {
   sendCleaSessionResultsToReferers,
