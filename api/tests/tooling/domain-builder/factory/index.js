@@ -182,7 +182,6 @@ import { candidateBuilder } from './certification/enrolment/build-candidate.js';
 import { buildComplementaryCertificationBadgeWithOffsetVersion as buildComplementaryCertificationBadgeForEnrolment } from './certification/enrolment/build-complementary-certification-badge.js';
 import { buildComplementaryCertificationCourseWithResultsEnrolment } from './certification/enrolment/build-complementary-certification-course-with-results.js';
 import { buildDoubleCertificationEligibility } from './certification/enrolment/build-double-certification-eligibility.js';
-import { buildPixCertification } from './certification/enrolment/build-pix-certification.js';
 import { sessionEnrolmentBuilder } from './certification/enrolment/build-session.js';
 import { sessionAuthorizationBuilder as sessionAuthorizationBuilderForEnrolment } from './certification/enrolment/build-session-authorization.js';
 import { buildUserEnrolment } from './certification/enrolment/build-user.js';
@@ -201,7 +200,6 @@ import { buildComplementaryCertificationScoringCriteria } from './certification/
 import { buildComplementaryCertificationScoringWithoutComplementaryReferential } from './certification/evaluation/build-complementary-certification-scoring-without-complementary-referential.js';
 import { buildDoubleCertificationScoring } from './certification/evaluation/build-double-certification-scoring.js';
 import { buildFlashAssessmentAlgorithm } from './certification/evaluation/build-flash-assessment-algorithm.js';
-import { buildPixPlusCertificationCourse } from './certification/evaluation/build-pix-plus-certification-course.js';
 import { buildComplementaryCertificationScoringWithComplementaryReferential } from './certification/evaluation/build-pix-plus-certification-scoring.js';
 import { buildSession } from './certification/evaluation/build-session.js';
 import { buildCertificate as buildLsuCertificate } from './certification/lsu/build-certificate.ts';
@@ -300,7 +298,6 @@ const certification = {
     buildComplementaryCertificationCourseWithResults: buildComplementaryCertificationCourseWithResultsEnrolment,
     buildUserCertificationEligibility,
     buildDoubleCertificationEligibility,
-    buildPixCertification,
     buildComplementaryCertificationBadge: buildComplementaryCertificationBadgeForEnrolment,
     sessionAuthorizationBuilder: sessionAuthorizationBuilderForEnrolment,
     sessionEnrolmentBuilder,
@@ -314,7 +311,6 @@ const certification = {
     buildComplementaryCertificationScoringWithoutComplementaryReferential,
     buildComplementaryCertificationScoringWithComplementaryReferential,
     buildDoubleCertificationScoring,
-    buildPixPlusCertificationCourse,
     buildAssessmentSheet,
     buildAssessmentResult: buildCertificationScoringAssessmentResult,
     buildChallengeCalibration,
@@ -523,7 +519,6 @@ export {
   buildOrganizationsToAttachToTargetProfile,
   buildOrganizationTag,
   buildParticipationForCampaignManagement,
-  buildPixPlusCertificationCourse,
   buildPlacementProfile,
   buildPrescriber,
   buildPrivateCertificate,
