@@ -1,4 +1,3 @@
-import { action } from '@ember/object';
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
 
@@ -38,10 +37,5 @@ export default class UserTutorialsSavedRoute extends Route {
     if (isExiting) {
       controller.set('pageNumber', null);
     }
-  }
-
-  @action
-  refreshModel() {
-    this.refresh();
   }
 }

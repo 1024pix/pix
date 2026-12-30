@@ -17,7 +17,7 @@ module('Unit | Controller | terms-of-service', function (hooks) {
       // when
       controller.isTermsOfServiceValidated = true;
 
-      await controller.send('submit');
+      await controller.submit();
 
       // then
       sinon.assert.calledWith(controller.currentUser.user.save, { adapterOptions: { acceptPixTermsOfService: true } });

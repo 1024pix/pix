@@ -1,5 +1,4 @@
 import { render } from '@1024pix/ember-testing-library';
-import { A } from '@ember/array';
 import EmberObject from '@ember/object';
 // eslint-disable-next-line no-restricted-imports
 import { find } from '@ember/test-helpers';
@@ -45,7 +44,7 @@ module('Integration | Component | learning-more-panel', function (hooks) {
           format: 'page',
         });
 
-        const learningMoreTutorials = A([tuto1]);
+        const learningMoreTutorials = [tuto1];
 
         // when
         await render(<template><LearningMorePanel @learningMoreTutorials={{learningMoreTutorials}} /></template>);

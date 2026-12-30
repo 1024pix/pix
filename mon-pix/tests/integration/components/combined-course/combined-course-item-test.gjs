@@ -18,7 +18,7 @@ module('Integration | Component | combined course item', function (hooks) {
       const onClickStub = sinon.stub();
       const store = this.owner.lookup('service:store');
       const combinedCourseItem = store.createRecord('combined-course-item', {
-        id: 1,
+        id: '1',
         title: 'mon module',
         reference: 'mon-module',
         type: CombinedCourseItemTypes.MODULE,
@@ -46,7 +46,7 @@ module('Integration | Component | combined course item', function (hooks) {
       // given
       const store = this.owner.lookup('service:store');
       const combinedCourseItem = store.createRecord('combined-course-item', {
-        id: 1,
+        id: '1',
         title: 'mon module',
         reference: 'mon-module',
         type: 'MODULE',
@@ -76,7 +76,7 @@ module('Integration | Component | combined course item', function (hooks) {
       const onClickStub = sinon.stub();
       const store = this.owner.lookup('service:store');
       const combinedCourseItem = store.createRecord('combined-course-item', {
-        id: 1,
+        id: '1',
         title: 'ma campagne',
         reference: 'ma-campagne',
         type: 'campaign',
@@ -104,7 +104,7 @@ module('Integration | Component | combined course item', function (hooks) {
       const onClickStub = sinon.stub();
       const store = this.owner.lookup('service:store');
       const combinedCourseItem = store.createRecord('combined-course-item', {
-        id: 1,
+        id: '1',
         title: 'ma campagne',
         reference: 'ma-campagne',
         type: 'MODULE',
@@ -133,7 +133,7 @@ module('Integration | Component | combined course item', function (hooks) {
       const onClickStub = sinon.stub();
       const store = this.owner.lookup('service:store');
       const combinedCourseItem = store.createRecord('combined-course-item', {
-        id: 1,
+        id: '1',
         title: 'ma campagne',
         reference: 'ma-campagne',
         type: 'formation',
@@ -163,7 +163,7 @@ module('Integration | Component | combined course item', function (hooks) {
       const onClickStub = sinon.stub();
       const store = this.owner.lookup('service:store');
       const combinedCourseItem = store.createRecord('combined-course-item', {
-        id: 1,
+        id: '1',
         title: 'ma campagne',
         reference: 'ma-campagne',
         type: CombinedCourseItemTypes.CAMPAIGN,
@@ -205,7 +205,7 @@ module('Integration | Component | combined course item', function (hooks) {
       // given
       const onClickStub = sinon.stub();
       const store = this.owner.lookup('service:store');
-      const combinedCourseItem = store.createRecord('combined-course-item', { id: 1 });
+      const combinedCourseItem = store.createRecord('combined-course-item', { id: '1' });
 
       // when
       const screen = await render(
@@ -222,7 +222,7 @@ module('Integration | Component | combined course item', function (hooks) {
       // given
       const onClickStub = sinon.stub();
       const store = this.owner.lookup('service:store');
-      const combinedCourseItem = store.createRecord('combined-course-item', { id: 1 });
+      const combinedCourseItem = store.createRecord('combined-course-item', { id: '1' });
 
       // when
       const screen = await render(
@@ -239,7 +239,7 @@ module('Integration | Component | combined course item', function (hooks) {
       // given
       const onClickStub = sinon.stub();
       const store = this.owner.lookup('service:store');
-      const combinedCourseItem = store.createRecord('combined-course-item', { id: 1 });
+      const combinedCourseItem = store.createRecord('combined-course-item', { id: '1' });
 
       // when
       const screen = await render(
@@ -262,7 +262,7 @@ module('Integration | Component | combined course item', function (hooks) {
       // given
       const onClickStub = sinon.stub();
       const store = this.owner.lookup('service:store');
-      const combinedCourseItem = store.createRecord('combined-course-item', { id: 1 });
+      const combinedCourseItem = store.createRecord('combined-course-item', { id: '1' });
 
       // when
       const screen = await render(
@@ -294,7 +294,7 @@ module('Integration | Component | combined course item', function (hooks) {
       });
 
       const store = this.owner.lookup('service:store');
-      const combinedCourseItem = store.createRecord('combined-course-item', { id: 1 });
+      const combinedCourseItem = store.createRecord('combined-course-item', { id: '1' });
 
       // when
       const screen = await render(
@@ -321,7 +321,7 @@ module('Integration | Component | combined course item', function (hooks) {
       // given
       const onClickStub = sinon.stub();
       const store = this.owner.lookup('service:store');
-      const combinedCourseItem = store.createRecord('combined-course-item', { id: 1 });
+      const combinedCourseItem = store.createRecord('combined-course-item', { id: '1' });
 
       // when
       const screen = await render(
@@ -345,7 +345,7 @@ module('Integration | Component | combined course item', function (hooks) {
       // given
       const onClickStub = sinon.stub();
       const store = this.owner.lookup('service:store');
-      const combinedCourseItem = store.createRecord('combined-course-item', { id: 1 });
+      const combinedCourseItem = store.createRecord('combined-course-item', { id: '1' });
 
       // when
       const screen = await render(
@@ -370,7 +370,7 @@ module('Integration | Component | combined course item', function (hooks) {
       const onClickStub = sinon.stub();
       const store = this.owner.lookup('service:store');
       const combinedCourseItem = store.createRecord('combined-course-item', {
-        id: 1,
+        id: '1',
         title: 'Nom de la campagne',
         type: CombinedCourseItemTypes.CAMPAIGN,
         isDiagnostic: true,
@@ -398,7 +398,7 @@ module('Integration | Component | combined course item', function (hooks) {
       const onClickStub = sinon.stub();
       const store = this.owner.lookup('service:store');
       const combinedCourseItem = store.createRecord('combined-course-item', {
-        id: 1,
+        id: '1',
         title: 'Nom de la campagne',
         type: CombinedCourseItemTypes.CAMPAIGN,
         isDiagnostic: true,
@@ -429,7 +429,7 @@ module('Integration | Component | combined course item', function (hooks) {
         const onClickStub = sinon.stub();
         const store = this.owner.lookup('service:store');
         const combinedCourseItem = store.createRecord('combined-course-item', {
-          id: 1,
+          id: '1',
           title: 'mon module',
           type: CombinedCourseItemTypes.MODULE,
           isCompleted: true,
@@ -455,7 +455,7 @@ module('Integration | Component | combined course item', function (hooks) {
         const onClickStub = sinon.stub();
         const store = this.owner.lookup('service:store');
         const combinedCourseItem = store.createRecord('combined-course-item', {
-          id: 1,
+          id: '1',
           title: 'mon module',
           type: CombinedCourseItemTypes.MODULE,
           isCompleted: true,
@@ -483,7 +483,7 @@ module('Integration | Component | combined course item', function (hooks) {
         const onClickStub = sinon.stub();
         const store = this.owner.lookup('service:store');
         const combinedCourseItem = store.createRecord('combined-course-item', {
-          id: 1,
+          id: '1',
           title: 'mon module',
           type: CombinedCourseItemTypes.MODULE,
           isCompleted: true,
@@ -509,7 +509,7 @@ module('Integration | Component | combined course item', function (hooks) {
         const onClickStub = sinon.stub();
         const store = this.owner.lookup('service:store');
         const combinedCourseItem = store.createRecord('combined-course-item', {
-          id: 1,
+          id: '1',
           title: 'mon module',
           type: CombinedCourseItemTypes.MODULE,
           isCompleted: true,
@@ -540,7 +540,7 @@ module('Integration | Component | combined course item', function (hooks) {
         const onClickStub = sinon.stub();
         const store = this.owner.lookup('service:store');
         const combinedCourseItem = store.createRecord('combined-course-item', {
-          id: 1,
+          id: '1',
           title: 'mon module',
           type: CombinedCourseItemTypes.MODULE,
           isCompleted: true,
@@ -574,7 +574,7 @@ module('Integration | Component | combined course item', function (hooks) {
         const onClickStub = sinon.stub();
         const store = this.owner.lookup('service:store');
         const combinedCourseItem = store.createRecord('combined-course-item', {
-          id: 1,
+          id: '1',
           title: 'ma campagne',
           type: CombinedCourseItemTypes.CAMPAIGN,
           isCompleted: true,
@@ -604,7 +604,7 @@ module('Integration | Component | combined course item', function (hooks) {
       const onClickStub = sinon.stub();
       const store = this.owner.lookup('service:store');
       const combinedCourseItem = store.createRecord('combined-course-item', {
-        id: 1,
+        id: '1',
         title: 'mon module',
         type: CombinedCourseItemTypes.MODULE,
         isCompleted: true,

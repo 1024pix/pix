@@ -19,6 +19,7 @@ export default class ApplicationRoute extends Route {
   @service locale;
   @service metrics;
   @service bannerPolling;
+  @service pixToast;
 
   constructor() {
     super(...arguments);
@@ -40,6 +41,9 @@ export default class ApplicationRoute extends Route {
     this.splash.hide();
 
     const trackRouteChange = (transition) => {
+      window.scrollTo(0, 0);
+      this.pixToast.removeAllNotifications();
+
       if (!transition.to || transition.to.metadata?.doNotTrackPage) {
         return;
       }

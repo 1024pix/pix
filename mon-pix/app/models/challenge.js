@@ -1,7 +1,3 @@
-/* eslint ember/no-computed-properties-in-native-classes: 0 */
-
-import { computed } from '@ember/object';
-import { equal, gt, notEmpty } from '@ember/object/computed';
 import Model, { attr, belongsTo } from '@warp-drive/legacy/model';
 
 export default class Challenge extends Model {
@@ -27,16 +23,21 @@ export default class Challenge extends Model {
   @belongsTo('answer', { async: false, inverse: 'challenge' }) answer;
 
   // methods
-  @computed('embedUrl', 'embedTitle', 'embedHeight')
   get hasValidEmbedDocument() {
     const embedUrl = this.embedUrl;
     return !!embedUrl && !!this.embedTitle && !!this.embedHeight && embedUrl.toLowerCase().indexOf('https://') === 0; // fixes bug on IE: startsWith in not supported (PR #242)
   }
 
-  @equal('attachments.length', 1) hasSingleAttachment;
-
-  @gt('attachments.length', 1) hasMultipleAttachments;
-
-  @notEmpty('attachments') hasAttachment;
-  @notEmpty('timer') hasTimer;
+  get hasSingleAttachment() {
+    return this.attachments?.length === 1;
+  }
+  get hasMultipleAttachments() {
+    return this.attachments?.length > 1;
+  }
+  get hasAttachment() {
+    return this.attachments?.length > 0;
+  }
+  get hasTimer() {
+    return this.timer !== null && this.timer !== undefined;
+  }
 }

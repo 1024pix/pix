@@ -1,5 +1,4 @@
 import { service } from '@ember/service';
-import { isEmpty } from '@ember/utils';
 import BaseAuthenticator from 'ember-simple-auth/authenticators/base';
 import ENV from 'mon-pix/config/environment';
 import { decodeToken } from 'mon-pix/helpers/jwt';
@@ -44,7 +43,7 @@ export default class AnonymousAuthenticator extends BaseAuthenticator {
 
   restore(data) {
     return new Promise((resolve, reject) => {
-      if (isEmpty(data['access_token'])) {
+      if (!data.access_token) {
         reject();
       }
       if (data.expiresAt <= new Date().getTime()) {

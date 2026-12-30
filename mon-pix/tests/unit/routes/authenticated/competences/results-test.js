@@ -1,4 +1,3 @@
-import { A } from '@ember/array';
 import Service from '@ember/service';
 import { setupTest } from 'ember-qunit';
 import { module, test } from 'qunit';
@@ -43,7 +42,7 @@ module('Unit | Route | Competences | Results', function (hooks) {
       scorecard.hasMany.returns({ reload: sinon.stub().resolves([tutorial]) });
       belongsToStub = sinon.stub().returns({ reload: sinon.stub().resolves(scorecard) });
 
-      const competenceEvaluationsInStore = A([
+      const competenceEvaluationsInStore = [
         {
           id: '1',
           createdAt: new Date('2020-01-01'),
@@ -57,7 +56,7 @@ module('Unit | Route | Competences | Results', function (hooks) {
           belongsTo: belongsToStub,
         },
         { id: '3', createdAt: new Date('2020-03-01'), assessment: { get: () => 456 }, belongsTo: belongsToStub },
-      ]);
+      ];
 
       findAllStub
         .withArgs('competence-evaluation', { reload: true, adapterOptions: { assessmentId } })

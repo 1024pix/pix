@@ -1,6 +1,3 @@
-/* eslint ember/no-computed-properties-in-native-classes: 0 */
-
-import { and, empty } from '@ember/object/computed';
 import Model, { attr, hasMany } from '@warp-drive/legacy/model';
 
 export default class Correction extends Model {
@@ -16,9 +13,16 @@ export default class Correction extends Model {
   @hasMany('tutorial', { async: false, inverse: null }) learningMoreTutorials; // Traduction: TutoSavoirPlus
 
   // methods
-  @empty('hint') hasNoHints;
-  @empty('tutorials') hasNoTutorials;
-  @empty('learningMoreTutorials') hasNoLearningMoreTutorials;
-
-  @and('{hasNoHints,hasNoTutorials,hasNoLearningMoreTutorials}') noHintsNorTutorialsAtAll;
+  get hasNoHints() {
+    return !this.hint;
+  }
+  get hasNoTutorials() {
+    return !(this.tutorials?.length > 0);
+  }
+  get hasNoLearningMoreTutorials() {
+    return !(this.learningMoreTutorials?.length > 0);
+  }
+  get noHintsNorTutorialsAtAll() {
+    return this.hasNoHints && this.hasNoTutorials && this.hasNoLearningMoreTutorials;
+  }
 }

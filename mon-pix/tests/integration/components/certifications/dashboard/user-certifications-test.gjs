@@ -94,7 +94,7 @@ module('Integration | Component | Certifications | Dashboard | User certificatio
       const store = this.owner.lookup('service:store');
       const certificationsSummaries = [
         store.createRecord('certificate-summary', {
-          id: 2,
+          id: '2',
           certificationStartedAt: new Date('2024-01-15T10:00:00Z'),
           certificationCenterName: 'Université de Lyon',
           certificationFramework: 'CORE',
@@ -106,7 +106,7 @@ module('Integration | Component | Certifications | Dashboard | User certificatio
           certificateType: null,
         }),
         store.createRecord('certificate-summary', {
-          id: 32,
+          id: '32',
           certificationStartedAt: new Date('2024-01-15T10:00:00Z'),
           certificationCenterName: 'Université de Lyon',
           certificationFramework: 'CORE',

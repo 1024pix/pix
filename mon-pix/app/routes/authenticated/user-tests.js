@@ -1,7 +1,6 @@
 import { action } from '@ember/object';
 import Route from '@ember/routing/route';
 import { service } from '@ember/service';
-import { isEmpty } from '@ember/utils';
 
 export default class UserTestsRoute extends Route {
   @service currentUser;
@@ -24,7 +23,7 @@ export default class UserTestsRoute extends Route {
   }
 
   redirect(model) {
-    if (isEmpty(model)) {
+    if (!model?.length) {
       this.router.replaceWith('');
     }
   }
