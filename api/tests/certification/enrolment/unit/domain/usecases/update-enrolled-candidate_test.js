@@ -24,6 +24,7 @@ describe('Unit | UseCase | update-enrolled-candidate', function () {
     };
     candidate = domainBuilder.certification.enrolment.buildCertificationSessionCandidate({
       id: 123,
+      sessionId: 456,
       accessibilityAdjustmentNeeded: true,
     });
     sinon.stub(DomainTransaction, 'execute');
@@ -38,6 +39,7 @@ describe('Unit | UseCase | update-enrolled-candidate', function () {
       const foundCandidate = domainBuilder.certification.enrolment
         .candidateBuilder()
         .withParameters({
+          sessionId: candidate.sessionId,
           reconciledAt: null,
           userId: null,
         })
@@ -76,12 +78,35 @@ describe('Unit | UseCase | update-enrolled-candidate', function () {
     });
   });
 
+  context('when the candidate is enrolled in another session', function () {
+    it('should throw a CertificationCandidateNotFoundError and not update the candidate', async function () {
+      // given
+      const foundCandidate = domainBuilder.certification.enrolment
+        .candidateBuilder()
+        .withParameters({ id: candidate.id, sessionId: 789 })
+        .build();
+      candidateRepository.get.withArgs({ certificationCandidateId: candidate.id }).resolves(foundCandidate);
+
+      // when
+      const error = await catchErr(updateEnrolledCandidate)({
+        candidate,
+        candidateRepository,
+        sessionAuthorizationAdapter,
+      });
+
+      // then
+      expect(error).to.be.instanceOf(CertificationCandidateNotFoundError);
+      expect(candidateRepository.update).to.not.have.been.called;
+    });
+  });
+
   context('when the session is not Started or Created', function () {
     it('should throw a ForbidenUpdateCandidateError', async function () {
       // given
       const foundCandidate = domainBuilder.certification.enrolment
         .candidateBuilder()
         .withParameters({
+          sessionId: candidate.sessionId,
           reconciledAt: null,
           userId: null,
         })
@@ -114,6 +139,7 @@ describe('Unit | UseCase | update-enrolled-candidate', function () {
         })
         .withParameters({
           id: candidate.id,
+          sessionId: candidate.sessionId,
           accessibilityAdjustmentNeeded: false,
         })
         .build();

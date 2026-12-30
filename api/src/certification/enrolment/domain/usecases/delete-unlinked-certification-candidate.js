@@ -8,17 +8,20 @@ import { CertificationCandidateForbiddenDeletionError } from '../errors.js';
 
 /**
  * @param {object} params
+ * @param {number} params.sessionId - the session the user has access to
+ * @param {number} params.candidateId
  * @param {CandidateRepository} params.candidateRepository
  * @param {SessionAuthorizationAdapter} params.sessionAuthorizationAdapter
  */
 export async function deleteUnlinkedCertificationCandidate({
+  sessionId,
   candidateId,
   candidateRepository,
   sessionAuthorizationAdapter,
 }) {
   const candidate = await candidateRepository.get({ certificationCandidateId: candidateId });
 
-  if (!candidate) {
+  if (!candidate || candidate.sessionId !== sessionId) {
     throw new NotFoundError();
   }
 
@@ -26,7 +29,7 @@ export async function deleteUnlinkedCertificationCandidate({
     throw new CertificationCandidateForbiddenDeletionError();
   }
 
-  const sessionAuthorization = await sessionAuthorizationAdapter.find({ sessionId: candidate.sessionId });
+  const sessionAuthorization = await sessionAuthorizationAdapter.find({ sessionId });
 
   if (!sessionAuthorization) {
     throw new NotFoundError("La session n'existe pas ou son accès est restreint");

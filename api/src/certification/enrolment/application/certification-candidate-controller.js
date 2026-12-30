@@ -23,8 +23,8 @@ async function getEnrolledCandidates(request, h, dependencies = { candidateSeria
 }
 
 async function getEnrolledCandidate(request, h, dependencies = { candidateSerializer }) {
-  const certificationCandidateId = request.params.certificationCandidateId;
-  const enrolledCandidate = await usecases.getCandidate({ certificationCandidateId });
+  const { sessionId, certificationCandidateId } = request.params;
+  const enrolledCandidate = await usecases.getEnrolledCandidate({ sessionId, certificationCandidateId });
   return dependencies.candidateSerializer.serialize(enrolledCandidate);
 }
 
@@ -35,9 +35,9 @@ async function getSessionCandidates(request, h, dependencies = { candidateSerial
 }
 
 async function deleteCandidate(request, h) {
-  const candidateId = request.params.certificationCandidateId;
+  const { sessionId, certificationCandidateId: candidateId } = request.params;
 
-  await usecases.deleteUnlinkedCertificationCandidate({ candidateId });
+  await usecases.deleteUnlinkedCertificationCandidate({ sessionId, candidateId });
 
   return h.response().code(204);
 }

@@ -40,6 +40,7 @@ import { getCandidate } from './get-candidate.js';
 import { getCandidateImportSheetData } from './get-candidate-import-sheet-data.js';
 import { getCandidateTimeline } from './get-candidate-timeline.js';
 import { getCenter } from './get-center.js';
+import { getEnrolledCandidate } from './get-enrolled-candidate.ts';
 import { getEnrolledCandidatesInSession } from './get-enrolled-candidates-in-session.js';
 import { getMassImportTemplateInformation } from './get-mass-import-template-information.js';
 import { getUserCertificationEligibility } from './get-user-certification-eligibility.js';
@@ -155,6 +156,7 @@ const usecasesWithoutInjectedDependencies = {
   getCandidateTimeline,
   getCandidate,
   getCenter,
+  getEnrolledCandidate,
   getEnrolledCandidatesInSession,
   getMassImportTemplateInformation,
   getUserCertificationEligibility,

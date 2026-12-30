@@ -58,14 +58,14 @@ describe('Unit | Controller | certification-candidate-controller', function () {
   describe('#deleteCandidate ', function () {
     let request;
     const sessionId = 1;
-    const certificationCandidateId = 1;
+    const certificationCandidateId = 2;
 
     beforeEach(function () {
       // given
       request = {
-        params: { id: sessionId, certificationCandidateId },
+        params: { sessionId, certificationCandidateId },
       };
-      sinon.stub(usecases, 'deleteUnlinkedCertificationCandidate').withArgs({ certificationCandidateId }).resolves();
+      sinon.stub(usecases, 'deleteUnlinkedCertificationCandidate').resolves();
     });
 
     it('should return 204 when deleting successfully the candidate', async function () {
@@ -73,6 +73,10 @@ describe('Unit | Controller | certification-candidate-controller', function () {
       const response = await certificationCandidateController.deleteCandidate(request, hFake);
 
       // then
+      expect(usecases.deleteUnlinkedCertificationCandidate).to.have.been.calledOnceWithExactly({
+        sessionId,
+        candidateId: certificationCandidateId,
+      });
       expect(response.statusCode).to.equal(204);
     });
   });
@@ -111,15 +115,16 @@ describe('Unit | Controller | certification-candidate-controller', function () {
     it('should return single enrolled candidate', async function () {
       // given
       const sessionId = 1;
-      const certificationCandidateId = 1;
+      const certificationCandidateId = 2;
       const enrolledCandidate = 'enrolledCandidate';
       const enrolledCandidateJsonAPI = 'enrolledCandidateJsonAPI';
       const request = {
         params: { sessionId, certificationCandidateId },
       };
-      sinon.stub(usecases, 'getCandidate');
-      usecases.getCandidate
+      sinon.stub(usecases, 'getEnrolledCandidate');
+      usecases.getEnrolledCandidate
         .withArgs({
+          sessionId,
           certificationCandidateId,
         })
         .resolves(enrolledCandidate);

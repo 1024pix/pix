@@ -40,6 +40,7 @@ describe('Unit | UseCase | delete-unlinked-certification-candidate', function ()
 
         // when
         const res = await deleteUnlinkedCertificationCandidate({
+          sessionId,
           candidateId,
           candidateRepository,
           sessionAuthorizationAdapter,
@@ -57,6 +58,7 @@ describe('Unit | UseCase | delete-unlinked-certification-candidate', function ()
 
         // when
         const res = await deleteUnlinkedCertificationCandidate({
+          sessionId,
           candidateId,
           candidateRepository,
           sessionAuthorizationAdapter,
@@ -74,6 +76,7 @@ describe('Unit | UseCase | delete-unlinked-certification-candidate', function ()
 
         // when
         const err = await catchErr(deleteUnlinkedCertificationCandidate)({
+          sessionId,
           candidateId,
           candidateRepository,
           sessionAuthorizationAdapter,
@@ -93,6 +96,7 @@ describe('Unit | UseCase | delete-unlinked-certification-candidate', function ()
 
         // when
         const err = await catchErr(deleteUnlinkedCertificationCandidate)({
+          sessionId,
           candidateId,
           candidateRepository,
           sessionAuthorizationAdapter,
@@ -112,6 +116,7 @@ describe('Unit | UseCase | delete-unlinked-certification-candidate', function ()
 
       // when
       const error = await catchErr(deleteUnlinkedCertificationCandidate)({
+        sessionId,
         candidateId,
         candidateRepository,
         sessionAuthorizationAdapter,
@@ -122,14 +127,42 @@ describe('Unit | UseCase | delete-unlinked-certification-candidate', function ()
     });
   });
 
+  context('When the certification candidate is enrolled in another session', function () {
+    it('should throw a not found error and not delete the candidate', async function () {
+      // given
+      candidateRepository.get
+        .withArgs({ certificationCandidateId: candidateId })
+        .resolves(domainBuilder.certification.enrolment.candidateBuilder().withParameters({ sessionId: 789 }).build());
+
+      // when
+      const error = await catchErr(deleteUnlinkedCertificationCandidate)({
+        sessionId,
+        candidateId,
+        candidateRepository,
+        sessionAuthorizationAdapter,
+      });
+
+      // then
+      expect(error).to.be.instanceOf(NotFoundError);
+      expect(candidateRepository.remove).to.not.have.been.called;
+    });
+  });
+
   context('When the certification candidate is reconciled', function () {
     it('should throw a forbidden deletion error', async function () {
       candidateRepository.get
         .withArgs({ certificationCandidateId: candidateId })
-        .resolves(domainBuilder.certification.enrolment.candidateBuilder().asReconciled({ userId: 123 }).build());
+        .resolves(
+          domainBuilder.certification.enrolment
+            .candidateBuilder()
+            .withParameters({ sessionId })
+            .asReconciled({ userId: 123 })
+            .build(),
+        );
 
       // when
       const err = await catchErr(deleteUnlinkedCertificationCandidate)({
+        sessionId,
         candidateId,
         candidateRepository,
         sessionAuthorizationAdapter,

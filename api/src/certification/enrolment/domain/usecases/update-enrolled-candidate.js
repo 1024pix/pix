@@ -8,13 +8,13 @@ import { ForbidenUpdateCandidateError } from '../errors.js';
 
 /**
  * @param {object} params
- * @param {Candidate} params.candidate
+ * @param {Candidate} params.candidate - its sessionId must be the session the user has access to
  * @param {CandidateRepository} params.candidateRepository
  */
 export async function updateEnrolledCandidate({ candidate, candidateRepository, sessionAuthorizationAdapter }) {
   const existingCandidate = await candidateRepository.get({ certificationCandidateId: candidate.id });
 
-  if (!existingCandidate) {
+  if (!existingCandidate || existingCandidate.sessionId !== candidate.sessionId) {
     throw new CertificationCandidateNotFoundError();
   }
 

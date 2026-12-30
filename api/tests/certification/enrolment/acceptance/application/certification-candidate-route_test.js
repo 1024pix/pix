@@ -499,6 +499,121 @@ describe('Certification | Enrolment | Acceptance | Application | Routes | certif
     });
   });
 
+  describe('GET /api/sessions/{sessionId}/certification-candidates/{certificationCandidateId}', function () {
+    it('should respond with a 200 and the enrolled candidate', async function () {
+      // given
+      const certificationCenterId = databaseBuilder.factory.buildCertificationCenter().id;
+      const userId = databaseBuilder.factory.buildUser().id;
+      databaseBuilder.factory.buildCertificationCenterMembership({ userId, certificationCenterId });
+      const sessionId = databaseBuilder.factory.buildSession({ certificationCenterId }).id;
+      const candidateId = databaseBuilder.factory.buildCertificationCandidate({
+        sessionId,
+        userId: null,
+        firstName: 'Lemmy',
+      }).id;
+      await databaseBuilder.commit();
+
+      // when
+      const response = await server.inject({
+        method: 'GET',
+        url: `/api/sessions/${sessionId}/certification-candidates/${candidateId}`,
+        headers: generateAuthenticatedUserRequestHeaders({ userId, source: 'pix-certif' }),
+      });
+
+      // then
+      expect(response.statusCode).to.equal(200);
+      expect(response.result.data.id).to.equal(`${candidateId}`);
+      expect(response.result.data.attributes['first-name']).to.equal('Lemmy');
+    });
+  });
+
+  context('when the candidate is enrolled in a session of another certification center', function () {
+    let userId, url, otherCandidateId;
+
+    beforeEach(async function () {
+      const certificationCenterId = databaseBuilder.factory.buildCertificationCenter().id;
+      userId = databaseBuilder.factory.buildUser().id;
+      databaseBuilder.factory.buildCertificationCenterMembership({ userId, certificationCenterId });
+      const sessionId = databaseBuilder.factory.buildSession({ certificationCenterId }).id;
+
+      const otherCertificationCenterId = databaseBuilder.factory.buildCertificationCenter().id;
+      const otherSessionId = databaseBuilder.factory.buildSession({
+        certificationCenterId: otherCertificationCenterId,
+      }).id;
+      otherCandidateId = databaseBuilder.factory.buildCertificationCandidate({
+        sessionId: otherSessionId,
+        userId: null,
+        firstName: 'avant',
+      }).id;
+      await databaseBuilder.commit();
+
+      url = `/api/sessions/${sessionId}/certification-candidates/${otherCandidateId}`;
+    });
+
+    it('should respond with a 404 on GET', async function () {
+      // when
+      const response = await server.inject({
+        method: 'GET',
+        url,
+        headers: generateAuthenticatedUserRequestHeaders({ userId, source: 'pix-certif' }),
+      });
+
+      // then
+      expect(response.statusCode).to.equal(404);
+    });
+
+    it('should respond with a 404 on PATCH and leave the candidate unchanged', async function () {
+      // when
+      const response = await server.inject({
+        method: 'PATCH',
+        url,
+        payload: {
+          data: {
+            type: 'certification-candidates',
+            attributes: {
+              'accessibility-adjustment-needed': true,
+              'first-name': 'apres',
+              'last-name': 'nom',
+              birthdate: '2000-01-01',
+              'birth-city': null,
+              'birth-province-code': null,
+              'birth-country': 'FRANCE',
+              'birth-postal-code': null,
+              'birth-insee-code': '75115',
+              'result-recipient-email': null,
+              'external-id': null,
+              'extra-time-percentage': null,
+              sex: 'F',
+              'billing-mode': 'FREE',
+              'prepayment-code': null,
+              subscription: Frameworks.CORE,
+            },
+          },
+        },
+        headers: generateAuthenticatedUserRequestHeaders({ userId, source: 'pix-certif' }),
+      });
+
+      // then
+      const candidate = await knex('certification-candidates').where({ id: otherCandidateId }).first();
+      expect(response.statusCode).to.equal(404);
+      expect(candidate.firstName).to.equal('avant');
+    });
+
+    it('should respond with a 404 on DELETE and keep the candidate', async function () {
+      // when
+      const response = await server.inject({
+        method: 'DELETE',
+        url,
+        headers: generateAuthenticatedUserRequestHeaders({ userId, source: 'pix-certif' }),
+      });
+
+      // then
+      const candidate = await knex('certification-candidates').where({ id: otherCandidateId }).first();
+      expect(response.statusCode).to.equal(404);
+      expect(candidate).to.exist;
+    });
+  });
+
   describe('GET /api/admin/certification-candidates/{certificationCandidateId}/timeline', function () {
     it('should respond with a 200 and timeline', async function () {
       // given
