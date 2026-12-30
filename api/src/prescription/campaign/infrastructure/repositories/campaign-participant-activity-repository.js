@@ -99,10 +99,7 @@ const campaignParticipantActivityRepository = {
       .modify(filterByAttributes, extraFilters, extraColumns, knexConn)
       .orderByRaw('LOWER(??) ASC, LOWER(??) ASC', ['lastName', 'firstName']);
 
-    const { results, pagination } = await fetchPage({
-      queryBuilder: query,
-      paginationParams: page,
-    });
+    const { results, pagination } = await fetchPage({ queryBuilder: query, paginationParams: page });
 
     const campaignParticipantsActivities = results.map(
       (result) =>

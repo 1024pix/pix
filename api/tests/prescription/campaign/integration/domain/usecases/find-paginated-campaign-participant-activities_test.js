@@ -16,9 +16,7 @@ describe('Integration | UseCase | find-paginated-campaign-participant-activities
     organizationId = databaseBuilder.factory.buildOrganization().id;
     userId = databaseBuilder.factory.buildUser().id;
     campaignId = databaseBuilder.factory.buildCampaign({ organizationId }).id;
-    organizationLearner = databaseBuilder.factory.buildOrganizationLearner({
-      organizationId,
-    });
+    organizationLearner = databaseBuilder.factory.buildOrganizationLearner({ organizationId });
 
     await databaseBuilder.commit();
   });

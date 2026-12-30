@@ -40,6 +40,7 @@ describe('Unit | Serializer | JSONAPI | campaign-participant-activity-serializer
       const resultsSerialized = campaignParticipantActivitySerializer.serialize({
         campaignParticipantsActivities,
         pagination,
+        customFilters: ['COMMON_DIVISION'],
       });
 
       expect(resultsSerialized).to.deep.equal({
@@ -74,6 +75,7 @@ describe('Unit | Serializer | JSONAPI | campaign-participant-activity-serializer
             number: 1,
             pageSize: 2,
           },
+          customFilters: ['COMMON_DIVISION'],
         },
       });
     });

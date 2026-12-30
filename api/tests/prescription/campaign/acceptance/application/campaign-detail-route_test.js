@@ -64,10 +64,7 @@ describe('Acceptance | API | campaign-detail-route', function () {
     beforeEach(async function () {
       const skillId = 'recSkillId1';
       campaign = databaseBuilder.factory.buildCampaign();
-      databaseBuilder.factory.buildCampaignSkill({
-        campaignId: campaign.id,
-        skillId: skillId,
-      });
+      databaseBuilder.factory.buildCampaignSkill({ campaignId: campaign.id, skillId: skillId });
       userId = databaseBuilder.factory.buildUser().id;
       databaseBuilder.factory.buildMembership({
         organizationId: campaign.organizationId,
@@ -121,9 +118,7 @@ describe('Acceptance | API | campaign-detail-route', function () {
 
     beforeEach(async function () {
       targetProfile = databaseBuilder.factory.buildTargetProfile();
-      campaign = databaseBuilder.factory.buildCampaign({
-        targetProfileId: targetProfile.id,
-      });
+      campaign = databaseBuilder.factory.buildCampaign({ targetProfileId: targetProfile.id });
       userId = databaseBuilder.factory.buildUser().id;
       databaseBuilder.factory.buildMembership({
         organizationId: campaign.organizationId,
@@ -244,10 +239,7 @@ describe('Acceptance | API | campaign-detail-route', function () {
       campaign = databaseBuilder.factory.buildCampaign({
         organizationId: organization.id,
       });
-      databaseBuilder.factory.buildCampaignSkill({
-        campaignId: campaign.id,
-        skillId: skillId,
-      });
+      databaseBuilder.factory.buildCampaignSkill({ campaignId: campaign.id, skillId: skillId });
 
       databaseBuilder.factory.buildMembership({
         userId,
@@ -325,9 +317,7 @@ describe('Acceptance | API | campaign-detail-route', function () {
 
     beforeEach(async function () {
       const organizationId = databaseBuilder.factory.buildOrganization().id;
-      campaign = databaseBuilder.factory.buildCampaign({
-        organizationId: organizationId,
-      });
+      campaign = databaseBuilder.factory.buildCampaign({ organizationId: organizationId });
 
       const featureId = databaseBuilder.factory.buildFeature({
         key: CAMPAIGN_FEATURES.EXTERNAL_ID.key,
@@ -340,10 +330,7 @@ describe('Acceptance | API | campaign-detail-route', function () {
       });
 
       userId = databaseBuilder.factory.buildUser().id;
-      databaseBuilder.factory.buildMembership({
-        userId,
-        organizationId: organizationId,
-      });
+      databaseBuilder.factory.buildMembership({ userId, organizationId: organizationId });
 
       organizationLearner1 = databaseBuilder.factory.buildOrganizationLearner({
         firstName: 'John',
@@ -530,6 +517,7 @@ describe('Acceptance | API | campaign-detail-route', function () {
       expect(response.statusCode).to.equal(200);
       expect(response.result.data).to.have.lengthOf(1);
       expect(response.result.data[0].attributes['first-name']).to.equal(learner.firstName);
+      expect(response.result.meta.customFilters).to.deep.equal(['COMMON_DIVISION']);
     });
 
     it('should return 400 when status is not valid', async function () {
@@ -571,18 +559,12 @@ describe('Acceptance | API | campaign-detail-route', function () {
           organizationId,
           archivedAt: new Date('2000-02-01T10:00:00Z'),
         },
-        {
-          name: 'Quand Peigne otha orga',
-          code: 'CPFTQX735',
-          organizationId: otherOrganizationId,
-        },
+        { name: 'Quand Peigne otha orga', code: 'CPFTQX735', organizationId: otherOrganizationId },
       ].map((camp) => {
         const builtCampaign = databaseBuilder.factory.buildCampaign(camp);
         return { name: camp.name, code: camp.code, id: builtCampaign.id };
       });
-      databaseBuilder.factory.buildCampaignParticipation({
-        campaignId: campaignsData[4].id,
-      });
+      databaseBuilder.factory.buildCampaignParticipation({ campaignId: campaignsData[4].id });
       await databaseBuilder.commit();
 
       options = {
@@ -647,10 +629,7 @@ describe('Acceptance | API | campaign-detail-route', function () {
       it('should return campaigns with its owner', async function () {
         // given
         organizationId = databaseBuilder.factory.buildOrganization({}).id;
-        const ownerId = databaseBuilder.factory.buildUser({
-          firstName: 'Daenerys',
-          lastName: 'Targaryen',
-        }).id;
+        const ownerId = databaseBuilder.factory.buildUser({ firstName: 'Daenerys', lastName: 'Targaryen' }).id;
         databaseBuilder.factory.buildMembership({ organizationId, userId });
         databaseBuilder.factory.buildCampaign({ organizationId, ownerId });
         await databaseBuilder.commit();
@@ -668,13 +647,7 @@ describe('Acceptance | API | campaign-detail-route', function () {
       it('should return archived campaigns', async function () {
         // given
         options.url = `/api/organizations/${organizationId}/campaigns?page[number]=1&page[size]=2&filter[status]=archived`;
-        const expectedMetaData = {
-          page: 1,
-          pageSize: 2,
-          rowCount: 2,
-          pageCount: 1,
-          hasCampaigns: true,
-        };
+        const expectedMetaData = { page: 1, pageSize: 2, rowCount: 2, pageCount: 1, hasCampaigns: true };
 
         // when
         const response = await server.inject(options);
@@ -688,10 +661,7 @@ describe('Acceptance | API | campaign-detail-route', function () {
 
       it('should return report with the campaigns', async function () {
         // given
-        databaseBuilder.factory.buildMembership({
-          organizationId: otherOrganizationId,
-          userId,
-        });
+        databaseBuilder.factory.buildMembership({ organizationId: otherOrganizationId, userId });
         await databaseBuilder.commit();
         options.url = `/api/organizations/${otherOrganizationId}/campaigns`;
 
@@ -708,13 +678,7 @@ describe('Acceptance | API | campaign-detail-route', function () {
 
       it('should return default pagination meta data', async function () {
         // given
-        const expectedMetaData = {
-          page: 1,
-          pageSize: 10,
-          rowCount: 2,
-          pageCount: 1,
-          hasCampaigns: true,
-        };
+        const expectedMetaData = { page: 1, pageSize: 10, rowCount: 2, pageCount: 1, hasCampaigns: true };
 
         // when
         const response = await server.inject(options);
@@ -726,13 +690,7 @@ describe('Acceptance | API | campaign-detail-route', function () {
       it('should return a 200 status code with paginated data', async function () {
         // given
         options.url = `/api/organizations/${organizationId}/campaigns?&page[number]=2&page[size]=1`;
-        const expectedMetaData = {
-          page: 2,
-          pageSize: 1,
-          rowCount: 2,
-          pageCount: 2,
-          hasCampaigns: true,
-        };
+        const expectedMetaData = { page: 2, pageSize: 1, rowCount: 2, pageCount: 2, hasCampaigns: true };
 
         // when
         const response = await server.inject(options);
@@ -747,13 +705,7 @@ describe('Acceptance | API | campaign-detail-route', function () {
       it('should return a 200 status code with paginated and filtered data', async function () {
         // given
         options.url = `/api/organizations/${organizationId}/campaigns?filter[name]=Two&page[number]=1&page[size]=1`;
-        const expectedMetaData = {
-          page: 1,
-          pageSize: 1,
-          rowCount: 1,
-          pageCount: 1,
-          hasCampaigns: true,
-        };
+        const expectedMetaData = { page: 1, pageSize: 1, rowCount: 1, pageCount: 1, hasCampaigns: true };
 
         // when
         const response = await server.inject(options);
@@ -768,13 +720,7 @@ describe('Acceptance | API | campaign-detail-route', function () {
       it('should return a 200 status code with empty result', async function () {
         // given
         options.url = `/api/organizations/${organizationId}/campaigns?&page[number]=3&page[size]=1`;
-        const expectedMetaData = {
-          page: 3,
-          pageSize: 1,
-          rowCount: 2,
-          pageCount: 2,
-          hasCampaigns: true,
-        };
+        const expectedMetaData = { page: 3, pageSize: 1, rowCount: 2, pageCount: 2, hasCampaigns: true };
 
         // when
         const response = await server.inject(options);

@@ -171,20 +171,12 @@ describe('Unit | Application | Controller | Campaign detail', function () {
       };
       const expectedPage = 2;
       const expectedResults = [campaign];
-      const expectedPagination = {
-        page: expectedPage,
-        pageSize: 25,
-        itemsCount: 100,
-        pagesCount: 4,
-      };
+      const expectedPagination = { page: expectedPage, pageSize: 25, itemsCount: 100, pagesCount: 4 };
       usecases.findPaginatedFilteredOrganizationCampaigns.resolves({
         models: expectedResults,
         pagination: expectedPagination,
       });
-      dependencies.campaignReportSerializer.serialize.returns({
-        data: serializedCampaigns,
-        meta: {},
-      });
+      dependencies.campaignReportSerializer.serialize.returns({ data: serializedCampaigns, meta: {} });
 
       // when
       await campaignDetailController.findPaginatedFilteredCampaigns(request, hFake, dependencies);
@@ -202,10 +194,7 @@ describe('Unit | Application | Controller | Campaign detail', function () {
       // given
       request.query = { filter: {} };
       const expectedResponse = { data: serializedCampaigns, meta: {} };
-      usecases.findPaginatedFilteredOrganizationCampaigns.resolves({
-        models: {},
-        pagination: {},
-      });
+      usecases.findPaginatedFilteredOrganizationCampaigns.resolves({ models: {}, pagination: {} });
       dependencies.campaignReportSerializer.serialize.returns(expectedResponse);
 
       // when
@@ -219,13 +208,7 @@ describe('Unit | Application | Controller | Campaign detail', function () {
       // given
       request.query = { filter: {} };
       const expectedResults = [campaign];
-      const expectedPagination = {
-        page: 2,
-        pageSize: 25,
-        itemsCount: 100,
-        pagesCount: 4,
-        hasCampaigns: true,
-      };
+      const expectedPagination = { page: 2, pageSize: 25, itemsCount: 100, pagesCount: 4, hasCampaigns: true };
       usecases.findPaginatedFilteredOrganizationCampaigns.resolves({
         models: expectedResults,
         meta: expectedPagination,
@@ -264,10 +247,9 @@ describe('Unit | Application | Controller | Campaign detail', function () {
     it('should reply with a stream of the csv chunks returned by the use case', async function () {
       // given
       const request = _getRequestForCampaignId(2);
-      sinon.stub(usecases, 'exportCampaignProfilesCollectionResults').resolves({
-        fileName: 'file.csv',
-        csvChunks: ['header\n', 'line1\n', 'line2\n'],
-      });
+      sinon
+        .stub(usecases, 'exportCampaignProfilesCollectionResults')
+        .resolves({ fileName: 'file.csv', csvChunks: ['header\n', 'line1\n', 'line2\n'] });
 
       // when
       const response = await campaignDetailController.getCsvProfilesCollectionResults(request, hFake);
@@ -300,10 +282,9 @@ describe('Unit | Application | Controller | Campaign detail', function () {
       const campaignId = 2;
       const request = _getRequestForCampaignId(campaignId);
 
-      sinon.stub(usecases, 'exportCampaignProfilesCollectionResults').resolves({
-        fileName: 'file-name with invalid_chars •’<>:"/\\|?*"\n.csv',
-        csvChunks: [],
-      });
+      sinon
+        .stub(usecases, 'exportCampaignProfilesCollectionResults')
+        .resolves({ fileName: 'file-name with invalid_chars •’<>:"/\\|?*"\n.csv', csvChunks: [] });
 
       // when
       const response = await campaignDetailController.getCsvProfilesCollectionResults(request, hFake);
@@ -335,10 +316,9 @@ describe('Unit | Application | Controller | Campaign detail', function () {
     it('should reply with a stream of the csv chunks returned by the use case', async function () {
       // given
       const request = _getRequestForCampaignId(2);
-      sinon.stub(usecases, 'exportCampaignAssessmentResults').resolves({
-        fileName: 'file.csv',
-        csvChunks: ['header\n', 'line1\n', 'line2\n'],
-      });
+      sinon
+        .stub(usecases, 'exportCampaignAssessmentResults')
+        .resolves({ fileName: 'file.csv', csvChunks: ['header\n', 'line1\n', 'line2\n'] });
 
       // when
       const response = await campaignDetailController.getCsvAssessmentResults(request, hFake);
@@ -371,10 +351,9 @@ describe('Unit | Application | Controller | Campaign detail', function () {
       const campaignId = 2;
       const request = _getRequestForCampaignId(campaignId);
 
-      sinon.stub(usecases, 'exportCampaignAssessmentResults').resolves({
-        fileName: 'file-name_with_invalid_chars •’<>:"/\\|?*"\n.csv',
-        csvChunks: [],
-      });
+      sinon
+        .stub(usecases, 'exportCampaignAssessmentResults')
+        .resolves({ fileName: 'file-name_with_invalid_chars •’<>:"/\\|?*"\n.csv', csvChunks: [] });
 
       // when
       const response = await campaignDetailController.getCsvAssessmentResults(request, hFake);
@@ -437,9 +416,7 @@ describe('Unit | Application | Controller | Campaign detail', function () {
           },
         },
         hFake,
-        {
-          campaignParticipantsActivitySerializer: campaignParticipantsActivitySerializerStub,
-        },
+        { campaignParticipantsActivitySerializer: campaignParticipantsActivitySerializerStub },
       );
 
       // then
