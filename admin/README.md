@@ -1,15 +1,15 @@
 # Pix Admin
 
-Interface d'administration pour les membres de Pix.   
+Interface d'administration pour les membres de Pix.
 
 ## Prérequis
 
 Vous devez avoir correctement installé les programmes suivants :
 
-* [Git](https://git-scm.com/)
-* [Node.js](https://nodejs.org/) (with npm)
-* [Ember CLI](https://ember-cli.com/)
-* [Google Chrome](https://google.com/chrome/)
+- [Git](https://git-scm.com/)
+- [Node.js](https://nodejs.org/) (with npm)
+- [Ember CLI](https://ember-cli.com/)
+- [Google Chrome](https://google.com/chrome/)
 
 ## Installation
 
@@ -34,7 +34,6 @@ Accédez à l'application locale via l'URL : [http://localhost:4202](http://loca
 L'application est automatiquement déployée sur l'environnement d'intégration dès qu'un commit est poussé sur la branche `dev`.
 
 Accédez à l'application d'intégration via l'URL : [https://integration.admin.pix.fr](https://integration.admin.pix.fr).
-
 
 ## Production
 
