@@ -13,6 +13,7 @@ export default class ApplicationRoute extends Route {
   @service pixMetrics;
   @service router;
   @service metrics;
+  @service pixToast;
 
   constructor() {
     super(...arguments);
@@ -36,6 +37,7 @@ export default class ApplicationRoute extends Route {
       this.pixMetrics.trackPage();
     };
     this.router.on('routeDidChange', trackRouteChange);
+    this.router.on('routeDidChange', (transition) => this.#resetPageOnRouteChange(transition));
   }
 
   async beforeModel(transition) {
@@ -46,5 +48,19 @@ export default class ApplicationRoute extends Route {
     await this.locale.setBestLocale({ queryParams });
     await this.session.setup();
     await this.currentUser.load();
+  }
+
+  #resetPageOnRouteChange(transition) {
+    if (transition.from && transition.to.name !== transition.from.name) {
+      const isTransitionFromCreateOrUpdate = ['.edit', '.new', '.update'].every((route) =>
+        transition.from.name.includes(route),
+      );
+      const isFromSameParent = transition.to.parent.name.includes(transition.from.parent.name);
+
+      if (!isFromSameParent && isTransitionFromCreateOrUpdate) {
+        this.pixToast.removeAllNotifications();
+      }
+      window.scrollTo(0, 0);
+    }
   }
 }
