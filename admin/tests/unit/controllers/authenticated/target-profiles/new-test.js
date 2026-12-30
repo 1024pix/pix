@@ -1,4 +1,3 @@
-import { A as EmberArray } from '@ember/array';
 import { setupTest } from 'ember-qunit';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
@@ -82,7 +81,7 @@ module('Unit | Controller | authenticated/target-profiles/new', function (hooks)
         },
       ];
 
-      controller.selectedTubeIds = EmberArray(['tubeId2', 'tubeId3']);
+      controller.selectedTubeIds = ['tubeId2', 'tubeId3'];
 
       controller.tubeLevels = {
         tubeId2: 2,
