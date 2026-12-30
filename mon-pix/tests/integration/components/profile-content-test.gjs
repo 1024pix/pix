@@ -1,5 +1,3 @@
-/* eslint ember/require-tagless-components: 0 */
-
 import { render } from '@1024pix/ember-testing-library';
 import ProfileContent from 'mon-pix/components/profile-content';
 import { module, test } from 'qunit';
