@@ -17,7 +17,7 @@ module('Integration | Component | certification-centers/get', function (hooks) {
   test('it should display certification center name and id', async function (assert) {
     // given
     const certificationCenter = store.createRecord('certification-center', {
-      id: 42,
+      id: '42',
       name: 'Centre SCO',
       type: 'SCO',
       habilitations: [],
@@ -35,7 +35,7 @@ module('Integration | Component | certification-centers/get', function (hooks) {
   test('it should show button to direct user to metabase dashboard', async function (assert) {
     // given
     const certificationCenter = store.createRecord('certification-center', {
-      id: 1,
+      id: '1',
       name: 'Centre SCO',
       type: 'SCO',
       externalId: 'AX129',
