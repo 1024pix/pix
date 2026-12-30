@@ -1,4 +1,3 @@
-/* eslint-disable ember/template-no-let-reference */
 import { render } from '@1024pix/ember-testing-library';
 import { click } from '@ember/test-helpers';
 import DeleteTrainingTrigger from 'pix-admin/components/trainings/delete-training-trigger';
@@ -9,12 +8,12 @@ import sinon from 'sinon';
 import setupIntlRenderingTest from '../../../helpers/setup-intl-rendering';
 
 module('Integration | Component | Trainings | Delete training trigger', function (hooks) {
-  let deleteTrainingTrigger, model;
+  const state = {};
   setupIntlRenderingTest(hooks);
 
   hooks.beforeEach(function () {
-    deleteTrainingTrigger = sinon.stub().resolves(true);
-    model = {
+    state.deleteTrainingTrigger = sinon.stub().resolves(true);
+    state.model = {
       goalTrigger: { id: Symbol('goal_id') },
       prerequisiteTrigger: { id: Symbol('prerequisite_id') },
     };
@@ -24,7 +23,9 @@ module('Integration | Component | Trainings | Delete training trigger', function
     test('should render the delete on click delete prerequisite button', async function (assert) {
       // when
       const screen = await render(
-        <template><DeleteTrainingTrigger @training={{model}} @onSubmit={{deleteTrainingTrigger}} /></template>,
+        <template>
+          <DeleteTrainingTrigger @training={{state.model}} @onSubmit={{state.deleteTrainingTrigger}} />
+        </template>,
       );
       const deletePrerequisiteButton = screen.getByRole('button', {
         name: t('pages.trainings.training.delete.button.prerequisite-label'),
@@ -44,7 +45,9 @@ module('Integration | Component | Trainings | Delete training trigger', function
     test('should call deleteTrainingTrigger with right parameter', async function (assert) {
       // when
       const screen = await render(
-        <template><DeleteTrainingTrigger @training={{model}} @onSubmit={{deleteTrainingTrigger}} /></template>,
+        <template>
+          <DeleteTrainingTrigger @training={{state.model}} @onSubmit={{state.deleteTrainingTrigger}} />
+        </template>,
       );
       const deletePrerequisiteButton = screen.getByRole('button', {
         name: t('pages.trainings.training.delete.button.prerequisite-label'),
@@ -55,7 +58,7 @@ module('Integration | Component | Trainings | Delete training trigger', function
 
       await click(screen.getByRole('button', { name: t('common.actions.validate') }));
 
-      sinon.assert.calledOnceWithExactly(deleteTrainingTrigger, model.prerequisiteTrigger.id);
+      sinon.assert.calledOnceWithExactly(state.deleteTrainingTrigger, state.model.prerequisiteTrigger.id);
       assert.ok(true);
       // then
     });
@@ -65,7 +68,9 @@ module('Integration | Component | Trainings | Delete training trigger', function
     test('it should render the delete on click delete goal button', async function (assert) {
       // when
       const screen = await render(
-        <template><DeleteTrainingTrigger @training={{model}} @onSubmit={{deleteTrainingTrigger}} /></template>,
+        <template>
+          <DeleteTrainingTrigger @training={{state.model}} @onSubmit={{state.deleteTrainingTrigger}} />
+        </template>,
       );
       const deletePrerequisiteButton = screen.getByRole('button', {
         name: t('pages.trainings.training.delete.button.goal-label'),
@@ -85,7 +90,9 @@ module('Integration | Component | Trainings | Delete training trigger', function
     test('should call deleteTrainingTrigger with right parameter', async function (assert) {
       // when
       const screen = await render(
-        <template><DeleteTrainingTrigger @training={{model}} @onSubmit={{deleteTrainingTrigger}} /></template>,
+        <template>
+          <DeleteTrainingTrigger @training={{state.model}} @onSubmit={{state.deleteTrainingTrigger}} />
+        </template>,
       );
       const deletePrerequisiteButton = screen.getByRole('button', {
         name: t('pages.trainings.training.delete.button.goal-label'),
@@ -96,10 +103,9 @@ module('Integration | Component | Trainings | Delete training trigger', function
 
       await click(screen.getByRole('button', { name: t('common.actions.validate') }));
 
-      sinon.assert.calledOnceWithExactly(deleteTrainingTrigger, model.goalTrigger.id);
+      sinon.assert.calledOnceWithExactly(state.deleteTrainingTrigger, state.model.goalTrigger.id);
       assert.ok(true);
       // then
     });
   });
 });
-/* eslint-enable ember/template-no-let-reference */
