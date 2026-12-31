@@ -1,7 +1,7 @@
 import Joi from 'joi';
 
 import { identifiersType } from '../../../shared/domain/types/identifiers-type.js';
-import { identifiersType as prescriptionIdentifiersType } from '../../shared/domain/types/identifiers-type.js';
+import { identifiersType as prescriptionIdentifiersType } from '../../shared/domain/types/identifiers-type.ts';
 import { campaignController } from './campaign-controller.js';
 import { campaignSecurityPreHandlers } from './security-pre-handlers.js';
 
