@@ -2,6 +2,7 @@ import { knex as datamartKnex } from '../../../datamart/knex-database-connection
 import { Script } from '../../shared/application/scripts/script.js';
 import { ScriptRunner } from '../../shared/application/scripts/script-runner.js';
 import { DomainTransaction } from '../../shared/domain/DomainTransaction.js';
+import { executeInTransaction } from './tooling/transaction.ts';
 
 const CERTIFICATION_VERSIONS_TABLE = 'certification_versions';
 const CERTIFICATION_FRAMEWORKS_CHALLENGES_TABLE = 'certification-frameworks-challenges';
@@ -63,7 +64,7 @@ export class BackfillCalibrationVersionsAndChallenges extends Script {
         `  Processing version ${version.id} (${version.scope}) — ${challenges.length} challenges, calibratedAt=${calibratedAt ?? 'null'}`,
       );
 
-      if (!dryRun) {
+      await executeInTransaction({ dryRun }, async () => {
         const [calibrationVersion] = await knexConn(CALIBRATION_VERSIONS_TABLE)
           .insert({
             scope: version.scope,
@@ -91,7 +92,7 @@ export class BackfillCalibrationVersionsAndChallenges extends Script {
         await knexConn(CERTIFICATION_VERSIONS_TABLE)
           .where('id', version.id)
           .update({ calibrationVersionId: calibrationVersion.id });
-      }
+      });
 
       processedCount++;
       totalChallengesCount += challenges.length;
