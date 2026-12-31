@@ -87,7 +87,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
 
         // then
         assert.strictEqual(screen.getAllByLabelText('1 sur 2').length, 1);
-        assert.dom(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') })).exists();
+        assert
+          .dom(screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
+          .exists();
       });
 
       module('When step contains answerable elements', function () {
@@ -142,7 +144,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
 
             // then
             assert
-              .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(
+                screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+              )
               .doesNotExist();
           });
         });
@@ -345,7 +349,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
 
             // then
             assert
-              .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(
+                screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+              )
               .doesNotExist();
           });
         });
@@ -406,7 +412,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
 
             // then
             assert
-              .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(
+                screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+              )
               .exists();
           });
         });
@@ -469,7 +477,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
 
             // then
             assert
-              .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(
+                screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+              )
               .doesNotExist();
           });
         });
@@ -542,7 +552,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
 
             // then
             assert
-              .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(
+                screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+              )
               .doesNotExist();
 
             // when
@@ -551,11 +563,13 @@ module('Integration | Component | Module | Stepper', function (hooks) {
 
             // then
             assert
-              .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(
+                screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+              )
               .doesNotExist();
             await clock.tickAsync(NEXT_STEP_BUTTON_DELAY + 100);
             assert
-              .dom(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
               .exists();
           });
         });
@@ -609,7 +623,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
             assert.strictEqual(screen.getAllByLabelText('1 sur 1').length, 1);
 
             assert
-              .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(
+                screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+              )
               .doesNotExist();
           });
         });
@@ -703,7 +719,7 @@ module('Integration | Component | Module | Stepper', function (hooks) {
           );
 
           // when
-          await clickByName(t('pages.modulix.buttons.stepper.next.ariaLabel'));
+          await clickByName(new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')));
 
           // then
           assert.strictEqual(screen.getAllByLabelText('1 sur 2').length, 1);
@@ -751,9 +767,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
           );
 
           // when
-          await clickByName(t('pages.modulix.buttons.stepper.next.ariaLabel'));
+          await clickByName(new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')));
           assert
-            .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+            .dom(screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
             .doesNotExist();
         });
       });
@@ -1147,11 +1163,11 @@ module('Integration | Component | Module | Stepper', function (hooks) {
           );
 
           // when
-          await clickByName(t('pages.modulix.buttons.stepper.next.ariaLabel'));
+          await clickByName(new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')));
 
           //then
           assert
-            .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+            .dom(screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
             .doesNotExist();
         });
       });
@@ -1208,7 +1224,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
 
             // then
             assert
-              .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(
+                screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+              )
               .doesNotExist();
           });
         });
@@ -1411,7 +1429,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
 
             // then
             assert
-              .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(
+                screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+              )
               .doesNotExist();
           });
         });
@@ -1475,7 +1495,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
 
             // then
             assert
-              .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(
+                screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+              )
               .doesNotExist();
 
             // when
@@ -1485,11 +1507,13 @@ module('Integration | Component | Module | Stepper', function (hooks) {
 
             // then
             assert
-              .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(
+                screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+              )
               .doesNotExist();
             await clock.tickAsync(NEXT_STEP_BUTTON_DELAY + 100);
             assert
-              .dom(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
               .exists();
           });
         });
@@ -1552,7 +1576,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
 
             // then
             assert
-              .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(
+                screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+              )
               .doesNotExist();
           });
         });
@@ -1625,7 +1651,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
 
             // then
             assert
-              .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(
+                screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+              )
               .doesNotExist();
 
             // when
@@ -1634,11 +1662,13 @@ module('Integration | Component | Module | Stepper', function (hooks) {
 
             // then
             assert
-              .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(
+                screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+              )
               .doesNotExist();
             await clock.tickAsync(NEXT_STEP_BUTTON_DELAY + 100);
             assert
-              .dom(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
               .exists();
           });
         });
@@ -1694,7 +1724,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
           );
 
           // then
-          assert.dom(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') })).exists();
+          assert
+            .dom(screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
+            .exists();
         });
       });
 
@@ -1754,7 +1786,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
               )
               .exists();
             assert
-              .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(
+                screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+              )
               .doesNotExist();
           });
         });
@@ -1845,7 +1879,7 @@ module('Integration | Component | Module | Stepper', function (hooks) {
           );
 
           // when
-          await clickByName(t('pages.modulix.buttons.stepper.next.ariaLabel'));
+          await clickByName(new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')));
 
           // then
           assert.strictEqual(screen.getAllByLabelText('1 sur 2', { disabled: true }).length, 1);
@@ -1893,7 +1927,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
           );
 
           // when
-          await click(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }));
+          await click(
+            screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+          );
           // then
           assert
             .dom(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.controls.previous.ariaLabel') }))
@@ -1941,7 +1977,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
             );
 
             // when
-            await click(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }));
+            await click(
+              screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+            );
             await click(
               screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.controls.previous.ariaLabel') }),
             );
@@ -1993,7 +2031,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
             );
 
             // when
-            await click(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }));
+            await click(
+              screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+            );
             await click(
               screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.controls.previous.ariaLabel') }),
             );
@@ -2045,7 +2085,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
               );
 
               // when
-              await click(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }));
+              await click(
+                screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+              );
               await click(
                 screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.controls.previous.ariaLabel') }),
               );
@@ -2146,7 +2188,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
             await click(screen.getByRole('button', { name: t('pages.modulix.buttons.activity.verify') }));
             passage.getLastCorrectionForElement = getLastCorrectionForElementStub;
             await clock.tickAsync(NEXT_STEP_BUTTON_DELAY + 100);
-            await click(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }));
+            await click(
+              screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+            );
 
             await clickByName('radio3');
             await click(screen.getByRole('button', { name: t('pages.modulix.buttons.activity.verify') }));
@@ -2154,7 +2198,7 @@ module('Integration | Component | Module | Stepper', function (hooks) {
 
             // then
             assert
-              .dom(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
               .exists();
 
             // when
@@ -2162,7 +2206,9 @@ module('Integration | Component | Module | Stepper', function (hooks) {
               screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.controls.previous.ariaLabel') }),
             );
             assert
-              .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+              .dom(
+                screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+              )
               .doesNotExist();
           });
         });
@@ -2231,20 +2277,28 @@ module('Integration | Component | Module | Stepper', function (hooks) {
           );
 
           // then
-          assert.dom(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') })).exists();
+          assert
+            .dom(screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
+            .exists();
 
           // when
-          await click(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }));
-
-          // then
-          assert.dom(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') })).exists();
-
-          // when
-          await click(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }));
+          await click(
+            screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+          );
 
           // then
           assert
-            .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+            .dom(screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
+            .exists();
+
+          // when
+          await click(
+            screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+          );
+
+          // then
+          assert
+            .dom(screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
             .doesNotExist();
         });
       });
@@ -2390,36 +2444,52 @@ module('Integration | Component | Module | Stepper', function (hooks) {
           await clickByName('select1');
           await clickByName('select3');
           await click(screen.getByRole('button', { name: t('pages.modulix.buttons.activity.verify') }));
-          assert.dom(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') })).exists();
+          assert
+            .dom(screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
+            .exists();
 
           passage.getLastCorrectionForElement = () => {};
-          await click(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }));
+          await click(
+            screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+          );
           await clickByName('radio1');
           passage.getLastCorrectionForElement = getLastCorrectionForElementStub;
           await click(screen.getByRole('button', { name: t('pages.modulix.buttons.activity.verify') }));
           assert
-            .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+            .dom(screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
             .doesNotExist();
           await clock.tickAsync(NEXT_STEP_BUTTON_DELAY + 100);
-          assert.dom(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') })).exists();
+          assert
+            .dom(screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
+            .exists();
 
           passage.getLastCorrectionForElement = () => {};
-          await click(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }));
-          assert.dom(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') })).exists();
+          await click(
+            screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+          );
+          assert
+            .dom(screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
+            .exists();
 
-          await click(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }));
+          await click(
+            screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+          );
           await clickByName('Des mini-éclairs au chocolat');
           passage.getLastCorrectionForElement = getLastCorrectionForElementStub;
           assert
-            .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+            .dom(screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
             .doesNotExist();
           await clock.tickAsync(NEXT_STEP_BUTTON_DELAY + 100);
-          assert.dom(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') })).exists();
+          assert
+            .dom(screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
+            .exists();
 
-          await click(screen.getByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }));
+          await click(
+            screen.getByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }),
+          );
           await clickByName('prop1');
           assert
-            .dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.stepper.next.ariaLabel') }))
+            .dom(screen.queryByRole('button', { name: new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')) }))
             .doesNotExist();
         });
       });

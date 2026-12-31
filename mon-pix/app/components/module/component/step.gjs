@@ -72,7 +72,7 @@ export default class ModulixStep extends Component {
         {{/each}}
         {{#if this.shouldDisplayNextButton}}
           <PixButton
-            aria-label="{{t 'pages.modulix.buttons.stepper.next.ariaLabel'}}"
+            aria-label="{{@nextButtonName}} - {{t 'pages.modulix.buttons.stepper.next.ariaLabel'}}"
             @variant="primary"
             @triggerAction={{@onNextButtonClick}}
             class="stepper__next-button"

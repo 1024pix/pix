@@ -1947,7 +1947,7 @@
         "label": "Interactive element"
       },
       "issue-report": {
-        "aria-label": "Send a problem or suggestion",
+        "aria-label": "Report a problem or suggestion",
         "button": "Report",
         "error-messages": {
           "missing-comment": "Please enter a comment."

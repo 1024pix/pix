@@ -1813,7 +1813,7 @@
         },
         "embed": {
           "start": {
-            "ariaLabel": "Avviare il simulatore",
+            "ariaLabel": "Inizia il simulatore",
             "name": "Inizia"
           }
         },
@@ -1837,7 +1837,7 @@
         },
         "interactive-element": {
           "reset": {
-            "ariaLabel": "Reimpostare il simulatore",
+            "ariaLabel": "Reimposta il simulatore",
             "name": "Reimposta"
           }
         },

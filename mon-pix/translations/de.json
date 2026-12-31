@@ -1813,7 +1813,7 @@
         },
         "embed": {
           "start": {
-            "ariaLabel": "Anwendung starten",
+            "ariaLabel": "Start der Anwendung",
             "name": "Start"
           }
         },
@@ -1947,7 +1947,7 @@
         "label": "Interaktives Element"
       },
       "issue-report": {
-        "aria-label": "Ein Problem oder einen Vorschlag senden",
+        "aria-label": "Melden: ein Problem oder einen Vorschlag senden",
         "button": "Melden",
         "error-messages": {
           "missing-comment": "Bitte gib einen Kommentar ein."

@@ -1837,7 +1837,7 @@
         },
         "interactive-element": {
           "reset": {
-            "ariaLabel": "Reiniciar simulación",
+            "ariaLabel": "Restablecer simulación",
             "name": "Restablecer"
           }
         },
@@ -1947,7 +1947,7 @@
         "label": "Elemento interactivo"
       },
       "issue-report": {
-        "aria-label": "Enviar un problema o una sugerencia",
+        "aria-label": "Señalar un problema o una sugerencia",
         "button": "Señalar",
         "error-messages": {
           "missing-comment": "Por favor, introduce un comentario."

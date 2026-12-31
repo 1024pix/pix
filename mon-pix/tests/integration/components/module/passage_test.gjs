@@ -877,7 +877,7 @@ module('Integration | Component | Module | Passage', function (hooks) {
         sections: [section],
       });
       const passage = store.createRecord('passage');
-      const onStepperNextStepButtonName = t('pages.modulix.buttons.stepper.next.ariaLabel');
+      const onStepperNextStepButtonName = new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel'));
 
       await render(<template><ModulePassage @module={{module}} @passage={{passage}} /></template>);
 
@@ -923,7 +923,7 @@ module('Integration | Component | Module | Passage', function (hooks) {
         sections: [section],
       });
       const passage = store.createRecord('passage');
-      const onStepperNextStepButtonName = t('pages.modulix.buttons.stepper.next.ariaLabel');
+      const onStepperNextStepButtonName = new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel'));
 
       await render(<template><ModulePassage @module={{module}} @passage={{passage}} /></template>);
 
@@ -1102,7 +1102,7 @@ module('Integration | Component | Module | Passage', function (hooks) {
 
           // when
           const screen = await render(<template><ModulePassage @module={{module}} @passage={{passage}} /></template>);
-          await clickByName(t('pages.modulix.buttons.stepper.next.ariaLabel'));
+          await clickByName(new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')));
 
           // then
           assert.dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.grain.terminate') })).exists();

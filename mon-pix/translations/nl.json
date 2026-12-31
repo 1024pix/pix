@@ -1947,7 +1947,7 @@
         "label": "Interactief element"
       },
       "issue-report": {
-        "aria-label": "Een probleem of suggestie melden",
+        "aria-label": "Melden: een probleem of suggestie",
         "button": "Melden",
         "error-messages": {
           "missing-comment": "Voer een opmerking in."
