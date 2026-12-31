@@ -13,6 +13,7 @@ import ChallengeIllustration from 'mon-pix/components/challenge-illustration';
 import MarkdownToHtml from 'mon-pix/components/markdown-to-html';
 import MarkdownToHtmlUnsafe from 'mon-pix/components/markdown-to-html-unsafe';
 import extractExtension from 'mon-pix/helpers/extract-extension';
+import autofocus from 'mon-pix/modifiers/autofocus';
 import { SessionStorageEntry } from 'mon-pix/utils/session-storage-entry';
 
 const certifCandidateStorage = new SessionStorageEntry('certifCandidateStorage');
@@ -22,7 +23,7 @@ const PREFERRED_ATTACHMENT_FORMATS = ['docx', 'xlsx', 'pptx'];
 export default class ChallengeStatement extends Component {
   <template>
     <div class="challenge-statement">
-      <h2 class="sr-only">{{t "pages.challenge.parts.instruction"}}</h2>
+      <h2 class="sr-only" tabindex="-1" {{autofocus}}>{{t "pages.challenge.parts.instruction"}}</h2>
       {{#if this.challengeInstruction}}
         <div class="challenge-statement__instruction-section">
           <div class="challenge-statement__instructions-and-text-to-speech-container">

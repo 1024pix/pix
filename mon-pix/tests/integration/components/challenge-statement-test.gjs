@@ -57,6 +57,18 @@ module('Integration | Component | ChallengeStatement', function (hooks) {
       assert.strictEqual(find('.challenge-statement-instruction__text').textContent.trim(), 'La consigne de mon test');
     });
 
+    test('should focus the instruction title', async function (assert) {
+      // given
+      addAssessmentToContext(this, this.store.createRecord('assessment', { id: '267845' }));
+      addChallengeToContext(this, { instruction: 'La consigne de mon test', id: 'rec_challenge' });
+
+      // when
+      const screen = await renderChallengeStatement(this);
+
+      // then
+      assert.dom(screen.getByRole('heading', { level: 2, name: "Consigne de l'épreuve" })).isFocused();
+    });
+
     test('should not render challenge instruction if it does not exist', async function (assert) {
       // given
       addAssessmentToContext(this, this.store.createRecord('assessment', { id: '267845' }));

@@ -3,6 +3,8 @@ import Component from '@glimmer/component';
 import t from 'ember-intl/helpers/t';
 import CheckpointContinue from 'mon-pix/components/assessments/answer-button-continue';
 import ResultItem from 'mon-pix/components/assessments/result-item';
+import autofocus from 'mon-pix/modifiers/autofocus';
+
 export default class AnswerStatuses extends Component {
   get title() {
     return this.args.shouldDisplayAnswers
@@ -12,7 +14,7 @@ export default class AnswerStatuses extends Component {
 
   <template>
     <div class="answer-statuses">
-      <h2 class="pix-title-xxs">{{t this.title}}</h2>
+      <h2 class="pix-title-xxs" tabindex="-1" {{autofocus}}>{{t this.title}}</h2>
 
       {{#if @shouldDisplayAnswers}}
         {{#each @answers as |answer index|}}

@@ -30,7 +30,7 @@ module('Integration | Component | Assessments | answer-statuses', function (hook
       );
 
       // then
-      assert.dom(screen.getByRole('heading', { name: 'Vos réponses aux dernières questions', level: 2 })).exists();
+      assert.dom(screen.getByRole('heading', { name: 'Vos réponses aux dernières questions', level: 2 })).isFocused();
       assert
         .dom(
           screen.queryByText(

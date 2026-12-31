@@ -21,7 +21,7 @@ module('Integration | Component | timed-challenge-instructions', function (hooks
           name: 'Vous disposerez de 1 minute et 30\u00a0secondes pour réussir la question suivante.',
         }),
       )
-      .exists();
+      .isFocused();
     assert
       .dom(
         screen.getByText(
