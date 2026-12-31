@@ -2,6 +2,7 @@
  * @typedef {import('./index.js').CertificationCourseRepository} CertificationCourseRepository
  * @typedef {import('./index.js').CertificationEvaluationRepository} CertificationEvaluationRepository
  * @typedef {import('./index.js').SessionManagementRepository} SessionManagementRepository
+ * @typedef {import('./index.js').EventAdapter} EventAdapter
  */
 
 import { NotFinalizedSessionError, NotFoundError } from '../../../../shared/domain/errors.js';
@@ -14,6 +15,7 @@ import CertificationUncancelled from '../../../../shared/domain/events/deprecate
  * @param {CertificationCourseRepository} params.certificationCourseRepository
  * @param {CertificationEvaluationRepository} params.certificationEvaluationRepository
  * @param {SessionManagementRepository} params.sessionManagementRepository
+ * @param {EventAdapter} params.eventAdapter
  */
 export async function uncancel({
   certificationCourseId,
@@ -21,6 +23,7 @@ export async function uncancel({
   certificationCourseRepository,
   certificationEvaluationRepository,
   sessionManagementRepository,
+  eventAdapter,
 }) {
   const certificationCourse = await certificationCourseRepository.get({ id: certificationCourseId });
   if (!certificationCourse) {
@@ -38,10 +41,12 @@ export async function uncancel({
   });
 
   if (certificationCourse.isV3) {
-    return certificationEvaluationRepository.rescoreV3Certification({ event });
+    await certificationEvaluationRepository.rescoreV3Certification({ event });
   }
 
   if (certificationCourse.isV2) {
-    return certificationEvaluationRepository.rescoreV2Certification({ event });
+    await certificationEvaluationRepository.rescoreV2Certification({ event });
   }
+
+  await eventAdapter.onCertificationUncancelled({ candidateId: certificationCourse.candidateId, juryId });
 }

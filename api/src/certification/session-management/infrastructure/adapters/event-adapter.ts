@@ -52,16 +52,54 @@ export async function onCandidateUnauthorizedToStart({
   });
 }
 
+export async function onCertificationCancelled({
+  candidateId,
+  juryId,
+  dependencies = { eventApi },
+}: {
+  candidateId: number;
+  juryId: number;
+  dependencies?: Dependencies;
+}): Promise<void> {
+  await pushEvent({
+    candidateId,
+    createdAt: new Date(),
+    name: EVENT_NAMES.CERTIFICATION_CANCELLED,
+    metadata: { juryId },
+    dependencies,
+  });
+}
+
+export async function onCertificationUncancelled({
+  candidateId,
+  juryId,
+  dependencies = { eventApi },
+}: {
+  candidateId: number;
+  juryId: number;
+  dependencies?: Dependencies;
+}): Promise<void> {
+  await pushEvent({
+    candidateId,
+    createdAt: new Date(),
+    name: EVENT_NAMES.CERTIFICATION_UNCANCELLED,
+    metadata: { juryId },
+    dependencies,
+  });
+}
+
 async function pushEvent({
   candidateId,
   createdAt,
   name,
+  metadata = null,
   dependencies,
 }: {
   candidateId: number;
   createdAt: Date;
   name: EventName;
+  metadata?: object | null;
   dependencies: Dependencies;
 }): Promise<void> {
-  await dependencies.eventApi.pushEvents({ events: [{ name, candidateId, createdAt, metadata: null }] });
+  await dependencies.eventApi.pushEvents({ events: [{ name, candidateId, createdAt, metadata }] });
 }

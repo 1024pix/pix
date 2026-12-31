@@ -66,6 +66,48 @@ describe('Certification | Session Management | Integration | Infrastructure | Ad
       ]);
     });
   });
+
+  describe('#onCertificationCancelled', function () {
+    it('should log the event at the current date with the jury', async function () {
+      // given
+      const now = new Date('2023-02-02');
+      sinon.useFakeTimers({ now, toFake: ['Date'] });
+
+      // when
+      await eventAdapter.onCertificationCancelled({ candidateId: 123, juryId: 456 });
+
+      // then
+      expect(await findEvents()).to.deep.equal([
+        {
+          eventName: EVENT_NAMES.CERTIFICATION_CANCELLED,
+          candidateId: 123,
+          createdAt: now,
+          metadata: { juryId: 456 },
+        },
+      ]);
+    });
+  });
+
+  describe('#onCertificationUncancelled', function () {
+    it('should log the event at the current date with the jury', async function () {
+      // given
+      const now = new Date('2023-02-02');
+      sinon.useFakeTimers({ now, toFake: ['Date'] });
+
+      // when
+      await eventAdapter.onCertificationUncancelled({ candidateId: 123, juryId: 456 });
+
+      // then
+      expect(await findEvents()).to.deep.equal([
+        {
+          eventName: EVENT_NAMES.CERTIFICATION_UNCANCELLED,
+          candidateId: 123,
+          createdAt: now,
+          metadata: { juryId: 456 },
+        },
+      ]);
+    });
+  });
 });
 
 async function findEvents(): Promise<object[]> {
