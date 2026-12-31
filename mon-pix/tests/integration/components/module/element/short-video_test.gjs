@@ -180,4 +180,16 @@ module('Integration | Component | Module | ShortVideo', function (hooks) {
       assert.dom(screen.queryByRole('button', { name: 'Afficher la transcription' })).doesNotExist();
     });
   });
+
+  test('it should name the video with its visible title', async function (assert) {
+    // given
+    const element = { id: 'video-id', title: 'Ma vidéo', url: 'https://assets.pix.org/modules/placeholder-video.mp4' };
+
+    // when
+    const screen = await render(<template><ModulixShortVideo @element={{element}} /></template>);
+
+    // then
+    assert.dom(screen.getByText('Ma vidéo')).hasAttribute('id', 'video-title-video-id');
+    assert.dom('video').hasAttribute('aria-labelledby', 'video-title-video-id');
+  });
 });

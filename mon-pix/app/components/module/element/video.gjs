@@ -1,4 +1,5 @@
 import { PixButton, PixModal } from '@1024pix/nebulix-ember';
+import { concat } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
@@ -49,10 +50,14 @@ export default class ModulixVideoElement extends Component {
 
   <template>
     <div class="element-video">
+      {{#if @video.title}}
+        <p id="video-title-{{@video.id}}" class="element-video__title">{{@video.title}}</p>
+      {{/if}}
       <div class="element-video__container">
         {{! template-lint-disable require-media-caption }}
         <video
           id={{@video.id}}
+          aria-labelledby={{if @video.title (concat "video-title-" @video.id)}}
           ref="video"
           class="pix-video-player"
           playsinline

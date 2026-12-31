@@ -1,4 +1,5 @@
 import { PixButton, PixModal } from '@1024pix/nebulix-ember';
+import { concat } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
@@ -76,6 +77,9 @@ export default class ModulixShortVideoElement extends ModuleElement {
 
   <template>
     <div class="element-short-video">
+      {{#if @element.title}}
+        <p id="video-title-{{@element.id}}" class="element-short-video__title">{{@element.title}}</p>
+      {{/if}}
       {{#if this.shouldShowFallback}}
         <div class="element-short-video__missing-content" role="status">
           <p>{{t "pages.modulix.elements.short-video.missing-content"}}</p>
@@ -84,6 +88,7 @@ export default class ModulixShortVideoElement extends ModuleElement {
       {{else}}
         <video
           class="element-short-video__video"
+          aria-labelledby={{if @element.title (concat "video-title-" @element.id)}}
           autoplay={{this.shouldAutoplay}}
           loop
           muted={{true}}
