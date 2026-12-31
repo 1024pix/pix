@@ -1725,4 +1725,36 @@ module('Integration | Component | Module | Passage', function (hooks) {
     // then
     assert.dom(screen.getByText('Étape 1 sur 1')).exists();
   });
+
+  module('when module has several sections', function () {
+    test('should number each section', async function (assert) {
+      // given
+      const store = this.owner.lookup('service:store');
+      const text = { content: 'content', type: 'text', tag: ' ' };
+      const grain1 = { id: 'grain1', components: [{ type: 'element', element: text }] };
+      const grain2 = {
+        id: 'grain2',
+        type: 'discovery',
+        components: [{ type: 'stepper', steps: [{ elements: [text] }, { elements: [text] }] }],
+      };
+      const module = store.createRecord('module', {
+        slug: 'module-slug',
+        title: 'Module title',
+        sections: [
+          store.createRecord('section', { id: 'section1', type: 'question-yourself', grains: [grain1] }),
+          store.createRecord('section', { id: 'section2', type: 'practise', grains: [grain2] }),
+        ],
+      });
+      const passage = store.createRecord('passage');
+      await render(<template><ModulePassage @module={{module}} @passage={{passage}} /></template>);
+
+      // when
+      await clickByName(t('pages.modulix.buttons.grain.continue'));
+
+      // then
+      assert.dom('.module-passage__content').doesNotHaveAttribute('aria-live');
+      const sectionNumbers = findAll('.module-passage__content > h3').map((title) => title.textContent.trim());
+      assert.deepEqual(sectionNumbers, ['Étape 1 sur 2', 'Étape 2 sur 2']);
+    });
+  });
 });

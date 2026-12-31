@@ -60,6 +60,11 @@ export default class ModulePassage extends Component {
   }
 
   @action
+  getSectionNumberForGrain(grain) {
+    return this.enrichedSections.find((section) => section.firstGrainId === grain.id).sectionIndex + 1;
+  }
+
+  @action
   shouldFocusAndScrollToGrain(grain) {
     return !this.shouldDisplaySectionTitle(grain);
   }
@@ -283,10 +288,6 @@ export default class ModulePassage extends Component {
     return this.args.module.sections.length;
   }
 
-  get currentStep() {
-    return this.modulixNavigationProgress.currentSectionIndex + 1;
-  }
-
   <template>
     {{pageTitle @module.title}}
     <div class="module-passage {{if this.isNewPattern 'module-passage--new-pattern'}}">
@@ -305,7 +306,7 @@ export default class ModulePassage extends Component {
             <h3 class="screen-reader-only">
               {{t
                 "pages.modulix.flashcards.navigation.longCurrentStep"
-                current=this.currentStep
+                current=(this.getSectionNumberForGrain grain)
                 total=this.sectionsLength
               }}
             </h3>
