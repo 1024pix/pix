@@ -15,7 +15,7 @@ import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 describe('Certification | Configuration | Unit | UseCase | activate-version', function () {
   let versionRepository;
   let calibrationRepository;
-  let calibratedChallengesRepository;
+  let certificationFrameworksChallengesRepository;
 
   beforeEach(function () {
     versionRepository = {
@@ -26,7 +26,7 @@ describe('Certification | Configuration | Unit | UseCase | activate-version', fu
     calibrationRepository = {
       find: sinon.stub(),
     };
-    calibratedChallengesRepository = {
+    certificationFrameworksChallengesRepository = {
       saveMany: sinon.stub(),
     };
   });
@@ -41,7 +41,7 @@ describe('Certification | Configuration | Unit | UseCase | activate-version', fu
         id: 1,
         versionRepository,
         calibrationRepository,
-        calibratedChallengesRepository,
+        certificationFrameworksChallengesRepository,
       });
 
       // then
@@ -64,7 +64,7 @@ describe('Certification | Configuration | Unit | UseCase | activate-version', fu
         id: activeVersion.id,
         versionRepository,
         calibrationRepository,
-        calibratedChallengesRepository,
+        certificationFrameworksChallengesRepository,
       });
 
       // then
@@ -93,7 +93,7 @@ describe('Certification | Configuration | Unit | UseCase | activate-version', fu
           id: 42,
           versionRepository,
           calibrationRepository,
-          calibratedChallengesRepository,
+          certificationFrameworksChallengesRepository,
         });
 
         expect(err).to.be.instanceOf(CoreVersionRequiresScoringError);
@@ -114,7 +114,7 @@ describe('Certification | Configuration | Unit | UseCase | activate-version', fu
           id: 42,
           versionRepository,
           calibrationRepository,
-          calibratedChallengesRepository,
+          certificationFrameworksChallengesRepository,
         });
 
         expect(err).to.be.instanceOf(NotFoundError);
@@ -134,14 +134,19 @@ describe('Certification | Configuration | Unit | UseCase | activate-version', fu
       versionRepository.findActiveByScope.resolves(null);
       versionRepository.update.resolves(draftVersion.id);
       calibrationRepository.find.resolves(calibration);
-      calibratedChallengesRepository.saveMany.resolves();
+      certificationFrameworksChallengesRepository.saveMany.resolves();
 
       // when
-      await activateVersion({ id: 42, versionRepository, calibrationRepository, calibratedChallengesRepository });
+      await activateVersion({
+        id: 42,
+        versionRepository,
+        calibrationRepository,
+        certificationFrameworksChallengesRepository,
+      });
 
       // then
       sinon.assert.calledWithExactly(calibrationRepository.find, 7);
-      sinon.assert.calledWithExactly(calibratedChallengesRepository.saveMany, {
+      sinon.assert.calledWithExactly(certificationFrameworksChallengesRepository.saveMany, {
         calibratedChallenges,
         versionId: 42,
       });
@@ -162,13 +167,18 @@ describe('Certification | Configuration | Unit | UseCase | activate-version', fu
       versionRepository.findActiveByScope.resolves(null);
       versionRepository.update.resolves(draftVersion.id);
       calibrationRepository.find.resolves(calibration);
-      calibratedChallengesRepository.saveMany.resolves();
+      certificationFrameworksChallengesRepository.saveMany.resolves();
 
       // when
-      await activateVersion({ id: 42, versionRepository, calibrationRepository, calibratedChallengesRepository });
+      await activateVersion({
+        id: 42,
+        versionRepository,
+        calibrationRepository,
+        certificationFrameworksChallengesRepository,
+      });
 
       // then
-      sinon.assert.calledWithExactly(calibratedChallengesRepository.saveMany, {
+      sinon.assert.calledWithExactly(certificationFrameworksChallengesRepository.saveMany, {
         calibratedChallenges: [challengeInVersion],
         versionId: 42,
       });
@@ -189,10 +199,15 @@ describe('Certification | Configuration | Unit | UseCase | activate-version', fu
       versionRepository.findActiveByScope.resolves(null);
       versionRepository.update.resolves();
       calibrationRepository.find.resolves({ calibratedChallenges: [] });
-      calibratedChallengesRepository.saveMany.resolves();
+      certificationFrameworksChallengesRepository.saveMany.resolves();
 
       // when
-      await activateVersion({ id: 42, versionRepository, calibrationRepository, calibratedChallengesRepository });
+      await activateVersion({
+        id: 42,
+        versionRepository,
+        calibrationRepository,
+        certificationFrameworksChallengesRepository,
+      });
 
       // then
       expect(draftVersion.status).to.equal(VERSION_STATUSES.ACTIVE);
@@ -221,10 +236,15 @@ describe('Certification | Configuration | Unit | UseCase | activate-version', fu
         versionRepository.findActiveByScope.resolves(currentActiveVersion);
         versionRepository.update.resolves();
         calibrationRepository.find.resolves({ calibratedChallenges: [] });
-        calibratedChallengesRepository.saveMany.resolves();
+        certificationFrameworksChallengesRepository.saveMany.resolves();
 
         // when
-        await activateVersion({ id: 42, versionRepository, calibrationRepository, calibratedChallengesRepository });
+        await activateVersion({
+          id: 42,
+          versionRepository,
+          calibrationRepository,
+          certificationFrameworksChallengesRepository,
+        });
 
         // then
         expect(currentActiveVersion.status).to.equal(VERSION_STATUSES.ARCHIVED);

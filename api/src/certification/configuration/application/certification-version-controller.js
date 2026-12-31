@@ -2,6 +2,7 @@ import jsonapiSerializer from 'jsonapi-serializer';
 
 const { Deserializer } = jsonapiSerializer;
 
+import { DomainTransaction } from '../../../shared/domain/DomainTransaction.js';
 import { usecases } from '../domain/usecases/index.js';
 import * as calibrationReportSerializer from '../infrastructure/serializers/calibration-report-serializer.js';
 import * as calibrationScoringConfigurationSerializer from '../infrastructure/serializers/calibration-scoring-configuration-serializer.js';
@@ -21,11 +22,18 @@ async function getVersionById(request) {
 async function update(request, h) {
   const certificationVersionId = request.params.certificationVersionId;
   const updateCommand = await deserialize(request.payload);
-  await usecases.updateVersion({
-    ...updateCommand,
-    id: certificationVersionId,
+  await DomainTransaction.execute(async () => {
+    await usecases.updateVersion({
+      ...updateCommand,
+      id: certificationVersionId,
+    });
+    if (updateCommand.externalCalibrationId) {
+      await usecases.upsertCalibrationVersion({
+        certificationVersionId,
+        externalCalibrationId: updateCommand.externalCalibrationId,
+      });
+    }
   });
-
   return h.response().code(204);
 }
 
@@ -39,8 +47,10 @@ async function updateComments(request, h) {
 async function deleteCertificationVersion(request, h) {
   const id = request.params.certificationVersionId;
 
-  await usecases.deleteVersion({ id });
-
+  await DomainTransaction.execute(async () => {
+    await usecases.deleteCalibrationVersion({ certificationVersionId: id });
+    await usecases.deleteVersion({ id });
+  });
   return h.response().code(204);
 }
 
@@ -70,14 +80,24 @@ async function getCalibrationScoringConfiguration(request, h) {
 
 async function activateVersion(request, h) {
   const id = request.params.certificationVersionId;
-  await usecases.activateVersion({ id });
+  await DomainTransaction.execute(async () => {
+    await usecases.activateVersion({ id });
+    await usecases.createCalibratedChallenges({ certificationVersionId: id });
+  });
   return h.response().code(204);
 }
 
 async function saveScoringConfiguration(request, h) {
   const id = request.params.certificationVersionId;
   const { globalScoringConfiguration, competencesScoringConfiguration } = await deserialize(request.payload);
-  await usecases.saveScoringConfiguration({ id, globalScoringConfiguration, competencesScoringConfiguration });
+  await DomainTransaction.execute(async () => {
+    await usecases.saveScoringConfiguration({ id, globalScoringConfiguration, competencesScoringConfiguration });
+    await usecases.updateCalibrationVersionScoring({
+      certificationVersionId: id,
+      globalMeshes: globalScoringConfiguration,
+      competencesMeshes: competencesScoringConfiguration,
+    });
+  });
   return h.response().code(204);
 }
 

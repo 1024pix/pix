@@ -341,4 +341,22 @@ describe('Certification | Configuration | Integration | Repository | calibration
       });
     });
   });
+
+  describe('#getCalibrationInfoById', function () {
+    it('return calibration informations', async function () {
+      await domainBuilder.certification.configuration
+        .calibrationBuilder()
+        .asValidated({ startedAt: new Date('2026-03-04') })
+        .onScope({ scope: CALIBRATION_SCOPES.CORE })
+        .withParameters({ id: 222 })
+        .insertToDB({ datamartBuilder });
+      await datamartBuilder.commit();
+
+      // when
+      const calibration = await calibrationRepository.getCalibrationInfoById(222);
+
+      // then
+      expect(calibration).to.deep.equal({ calibratedAt: new Date('2026-03-04'), scope: SCOPES.CORE });
+    });
+  });
 });

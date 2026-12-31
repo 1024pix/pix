@@ -8,6 +8,7 @@ import {
   CalibrationForReport,
   CalibrationScoringMesh,
   CalibrationScoringThreshold,
+  fromCalibrationScope,
   toCalibrationScope,
 } from '../../domain/models/Calibration.js';
 
@@ -153,6 +154,18 @@ export async function find(calibrationId) {
     );
     throw err;
   }
+}
+
+export async function getCalibrationInfoById(id) {
+  const infos = await datamartKnex
+    .select({ calibratedAt: 'calibration_date', scope: 'scope' })
+    .from('data_calibrations')
+    .where({ id })
+    .first();
+  if (infos) {
+    infos.scope = fromCalibrationScope(infos.scope);
+  }
+  return infos;
 }
 
 /**

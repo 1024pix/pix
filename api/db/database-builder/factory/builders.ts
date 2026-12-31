@@ -14,6 +14,7 @@ export * from './build-authentication-method.js';
 export * from './build-badge.js';
 export * from './build-badge-acquisition.js';
 export * from './build-badge-criterion.js';
+export * from './build-calibration-version.ts';
 export * from './build-campaign.js';
 export * from './build-campaign-feature.js';
 export * from './build-campaign-participation.js';

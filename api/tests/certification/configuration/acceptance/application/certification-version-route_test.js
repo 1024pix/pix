@@ -344,6 +344,84 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
       // then
       expect(response.statusCode).to.equal(204);
     });
+    it('updates the externalCalibrationId of a version and create or update the corresponding calibration version', async function () {
+      // given
+      const externalCalibrationId = 987;
+      const calibratedAt = new Date('2020-01-01');
+      const versionId = 123;
+      domainBuilder.certification.configuration
+        .versionBuilder()
+        .asDraft({ startDate: new Date('2025-01-11') })
+        .withParameters({
+          scope: SCOPES.CORE,
+          tubeIds: ['tubeA'],
+          id: versionId,
+          assessmentDuration: 100,
+          externalCalibrationId: null,
+          minimumAnswersRequiredToValidateACertification: 20,
+          challengesConfiguration: {
+            maximumAssessmentLength: 32,
+            challengesBetweenSameCompetence: 2,
+            limitToOneQuestionPerTube: true,
+            enablePassageByAllCompetences: true,
+            variationPercent: 0.5,
+            defaultCandidateCapacity: -3,
+            defaultProbabilityToPickChallenge: 51,
+          },
+          comments: 'Old comments',
+        })
+        .insertToDB({ databaseBuilder });
+
+      await databaseBuilder.commit();
+
+      datamartBuilder.factory.buildCalibration({
+        id: externalCalibrationId,
+        calibration_date: calibratedAt,
+        scope: CALIBRATION_SCOPES.CORE,
+      });
+      await datamartBuilder.commit();
+
+      const options = {
+        method: 'PATCH',
+        url: `/api/admin/certification-versions/${versionId}`,
+        headers: generateAuthenticatedUserRequestHeaders({
+          userId: superAdmin.id,
+        }),
+        payload: {
+          data: {
+            id: versionId,
+            attributes: {
+              'start-date': new Date('2025-01-11'),
+              'assessment-duration': 100,
+              'external-calibration-id': externalCalibrationId,
+              'minimum-answers-required-for-validation': 20,
+              'maximum-assessment-length': 32,
+              'challenges-between-same-competence': 2,
+              'default-probability-to-pick-challenge': 51,
+              'variation-percent': 0.5,
+              'default-candidate-capacity': -3,
+              'limit-to-one-question-per-tube': true,
+              'enable-passage-by-all-competences': true,
+              'global-scoring-configuration': null,
+            },
+            type: 'certification-versions',
+          },
+        },
+      };
+
+      // when
+      const response = await server.inject(options);
+
+      // then
+      expect(response.statusCode).to.equal(204);
+      const updatedVersion = await knex('certification_versions').where({ id: versionId }).first();
+      expect(updatedVersion.externalCalibrationId).to.deep.equal(externalCalibrationId);
+      const calibrationVersion = await knex('calibration_versions')
+        .where({ id: updatedVersion.calibrationVersionId })
+        .first();
+      expect(calibrationVersion.externalCalibrationId).to.deep.equal(externalCalibrationId);
+      expect(calibrationVersion.calibratedAt).to.deep.equal(calibratedAt);
+    });
   });
 
   describe('PATCH /api/admin/certification-versions/{certificationVersionId}/comments', function () {
@@ -389,14 +467,18 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
   describe('DELETE /api/admin/certification-versions/{id}', function () {
     it('should return 204 HTTP status code', async function () {
       // given
-      domainBuilder.certification.configuration
+      const versionId = domainBuilder.certification.configuration
         .versionBuilder()
         .asDraft({ startDate: new Date('2021-01-01') })
         .withParameters({
           id: 13,
         })
-        .insertToDB({ databaseBuilder });
+        .insertToDB({ databaseBuilder }).id;
+      const calibrationVersionId = databaseBuilder.factory.buildCalibrationVersion().id;
+
       await databaseBuilder.commit();
+
+      await knex('certification_versions').update({ calibrationVersionId }).where({ id: versionId });
 
       const options = {
         method: 'DELETE',
@@ -407,16 +489,20 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
       // when
       const hasVersionBefore = !!(await knex('certification_versions').first());
       const hasVersionTubeBefore = !!(await knex('certification_versions_tubes').first());
+      const hasCalibrationVersionBefore = !!(await knex('calibration_versions').first());
       const response = await server.inject(options);
 
       // then
       const hasVersionAfter = !!(await knex('certification_versions').first());
       const hasVersionTubeAfter = !!(await knex('certification_versions_tubes').first());
+      const hasCalibrationVersionAfter = !!(await knex('calibration_versions').first());
       expect(response.statusCode).to.equal(204);
       expect(hasVersionBefore).to.be.true;
       expect(hasVersionTubeBefore).to.be.true;
+      expect(hasCalibrationVersionBefore).to.be.true;
       expect(hasVersionAfter).to.be.false;
       expect(hasVersionTubeAfter).to.be.false;
+      expect(hasCalibrationVersionAfter).to.be.false;
     });
   });
 
@@ -862,26 +948,45 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
   });
 
   describe('PATCH /api/admin/certification-versions/{certificationVersionId}/scoring', function () {
-    it('updates the scoring configuration of a version and enqueues scoring jobs for existing certifications', async function () {
+    it('updates the scoring configuration of a version and its calibration version and enqueues scoring jobs for existing certifications', async function () {
       // given
+      const versionId = 42;
+      const externalCalibrationId = 987;
+      const calibratedAt = new Date('2020-01-01');
       domainBuilder.certification.configuration
         .versionBuilder()
         .asActive()
         .withParameters({
-          id: 42,
+          id: versionId,
           scope: SCOPES.PIX_PLUS_DROIT,
           globalScoringConfiguration: [],
           competencesScoringConfiguration: null,
+          externalCalibrationId,
         })
         .insertToDB({ databaseBuilder });
 
       const finalizedSession = databaseBuilder.factory.buildSession({ finalizedAt: new Date('2025-01-01') });
       const course = databaseBuilder.factory.buildCertificationCourse({
         sessionId: finalizedSession.id,
-        versionId: 42,
+        versionId,
       });
 
+      const calibrationVersionId = databaseBuilder.factory.buildCalibrationVersion({
+        scope: SCOPES.PIX_PLUS_DROIT,
+        calibratedAt,
+        externalCalibrationId,
+      }).id;
+
       await databaseBuilder.commit();
+
+      await knex('certification_versions').update({ calibrationVersionId }).where({ id: versionId });
+
+      datamartBuilder.factory.buildCalibration({
+        id: externalCalibrationId,
+        calibration_date: calibratedAt,
+        scope: CALIBRATION_SCOPES.DROIT,
+      });
+      await datamartBuilder.commit();
 
       const globalScoringConfiguration = [{ meshLevel: 1, bounds: { min: -2, max: 3 } }];
 
@@ -891,7 +996,7 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
         headers: generateAuthenticatedUserRequestHeaders({ userId: superAdmin.id }),
         payload: {
           data: {
-            id: 42,
+            id: versionId,
             attributes: {
               'global-scoring-configuration': globalScoringConfiguration,
             },
@@ -907,6 +1012,8 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
       expect(response.statusCode).to.equal(204);
       const updatedVersion = await knex('certification_versions').where({ id: 42 }).first();
       expect(updatedVersion.globalScoringConfiguration).to.deep.equal(globalScoringConfiguration);
+      const updatedCalibrationVersion = await knex('calibration_versions').where({ id: calibrationVersionId }).first();
+      expect(updatedCalibrationVersion.globalMeshes).to.deep.equal(globalScoringConfiguration);
       await expect('ScoreCertificationJob').to.have.been.performed.withJobPayload({
         certificationCourseId: course.id,
       });
@@ -939,7 +1046,7 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
   });
 
   describe('PATCH /api/admin/certification-versions/{certificationVersionId}/activation', function () {
-    it('activates the draft version, archives the active one, and persists calibrated challenges', async function () {
+    it('activates the draft version, archives the active one, and persists calibrated challenges in both tables', async function () {
       // given
       const activeVersion = domainBuilder.certification.configuration
         .versionBuilder()
@@ -959,10 +1066,16 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
         })
         .insertToDB({ databaseBuilder });
 
+      const calibrationVersionId = databaseBuilder.factory.buildCalibrationVersion({
+        externalCalibrationId: 2,
+        scope: SCOPES.CORE,
+        calibratedAt: new Date('2024-06-01'),
+      }).id;
+
       await domainBuilder.certification.configuration
         .calibrationBuilder()
         .onScope({ scope: CALIBRATION_SCOPES.COEUR })
-        .withCalibratredChallenges([{ challengeId: 'challengeA', tubeId: 'tubeA' }])
+        .withCalibratredChallenges([{ challengeId: 'challengeA', tubeId: 'tubeA', alpha: 1.5, delta: -0.5 }])
         .asValidated({ startedAt: new Date('2024-06-01') })
         .withParameters({ id: 2 })
         .insertToDB({ datamartBuilder });
@@ -973,6 +1086,7 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
       });
 
       await databaseBuilder.commit();
+      await knex('certification_versions').update({ calibrationVersionId }).where({ id: draftVersion.id });
       await datamartBuilder.commit();
 
       const options = {
@@ -996,6 +1110,10 @@ describe('Acceptance | Certification | Configuration | API | certification-versi
       const savedChallenges = await knex('certification-frameworks-challenges').where({ versionId: draftVersion.id });
       expect(savedChallenges).to.have.lengthOf(1);
       expect(savedChallenges[0].challengeId).to.equal('challengeA');
+
+      const savedCalibratedChallenges = await knex('calibration_challenges').where({ calibrationVersionId });
+      expect(savedCalibratedChallenges).to.have.lengthOf(1);
+      expect(savedCalibratedChallenges[0].challengeId).to.equal('challengeA');
     });
   });
 });

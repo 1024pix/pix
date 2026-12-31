@@ -3,10 +3,12 @@ import { injectDependencies } from '../../../../shared/infrastructure/utils/depe
 import * as targetProfileHistoryRepository from '../../../shared/infrastructure/repositories/target-profile-history-repository.js';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
 import * as attachableTargetProfileRepository from '../../infrastructure/repositories/attachable-target-profiles-repository.js';
-import * as calibratedChallengesRepository from '../../infrastructure/repositories/calibrated-challenges-repository.js';
+import * as calibratedChallengesRepository from '../../infrastructure/repositories/calibration-challenges-repository.ts';
 import * as calibrationRepository from '../../infrastructure/repositories/calibration-repository.js';
+import * as calibrationVersionRepository from '../../infrastructure/repositories/calibration-version-repository.ts';
 import * as centerRepository from '../../infrastructure/repositories/center-repository.js';
 import * as certificationCoursesToScoreRepository from '../../infrastructure/repositories/certification-courses-to-score-repository.js';
+import * as certificationFrameworksChallengesRepository from '../../infrastructure/repositories/certification-frameworks-challenges-repository.js';
 import * as certificationInfoRepository from '../../infrastructure/repositories/certification-info-repository.js';
 import * as complementaryCertificationBadgesRepository from '../../infrastructure/repositories/complementary-certification-badge-repository.js';
 import * as complementaryCertificationForTargetProfileAttachmentRepository from '../../infrastructure/repositories/complementary-certification-for-target-profile-attachment-repository.js';
@@ -18,7 +20,9 @@ import * as versionDetailsRepository from '../../infrastructure/repositories/ver
 import * as versionRepository from '../../infrastructure/repositories/version-repository.js';
 import { activateVersion } from './activate-version.js';
 import { attachBadges } from './attach-badges.js';
+import { createCalibratedChallenges } from './create-calibrated-challenges.ts';
 import { createDraft } from './create-draft.js';
+import { deleteCalibrationVersion } from './delete-calibration-version.ts';
 import { deleteVersion } from './delete-version.js';
 import { exportScoWhitelist } from './export-sco-whitelist.js';
 import { findComplementaryCertifications } from './find-complementary-certifications.js';
@@ -33,9 +37,11 @@ import { importScoWhitelist } from './import-sco-whitelist.js';
 import { saveScoringConfiguration } from './save-scoring-configuration.js';
 import { searchAttachableTargetProfiles } from './search-attachable-target-profiles.js';
 import { sendTargetProfileNotifications } from './send-target-profile-notifications.js';
+import { updateCalibrationVersionScoring } from './update-calibration-version-scoring.ts';
 import { updateScoBlockedAccessDate } from './update-sco-blocked-access-date.js';
 import { updateVersion } from './update-version.js';
 import { updateVersionComment } from './update-version-comment.js';
+import { upsertCalibrationVersion } from './upsert-calibration-version.ts';
 
 /**
  *
@@ -53,10 +59,12 @@ import { updateVersionComment } from './update-version-comment.js';
  * @typedef {versionRepository} VersionRepository
  * @typedef {versionDetailsRepository} VersionDetailsRepository
  * @typedef {calibrationRepository} CalibrationRepository
+ * @typedef {calibrationVersionRepository} CalibrationVersionRepository
  * @typedef {calibratedChallengesRepository} CalibratedChallengesRepository
  **/
 const dependencies = {
   calibratedChallengesRepository,
+  certificationFrameworksChallengesRepository,
   attachableTargetProfileRepository,
   certificationCoursesToScoreRepository,
   scoreCertificationJobRepository,
@@ -72,12 +80,15 @@ const dependencies = {
   versionRepository,
   versionDetailsRepository,
   calibrationRepository,
+  calibrationVersionRepository,
 };
 
 const usecasesWithoutInjectedDependencies = {
   activateVersion,
   attachBadges,
+  createCalibratedChallenges,
   createDraft,
+  deleteCalibrationVersion,
   deleteVersion,
   exportScoWhitelist,
   findComplementaryCertifications,
@@ -92,6 +103,8 @@ const usecasesWithoutInjectedDependencies = {
   sendTargetProfileNotifications,
   updateScoBlockedAccessDate,
   saveScoringConfiguration,
+  upsertCalibrationVersion,
+  updateCalibrationVersionScoring,
   updateVersion,
   updateVersionComment,
   generateCalibrationReportCheck,

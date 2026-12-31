@@ -32,6 +32,35 @@ export async function getById({ id }) {
 }
 
 /**
+ * @param {number} id
+ * @returns {Promise<number|null>}
+ */
+export async function getCalibrationVersionById(id) {
+  const knexConn = DomainTransaction.getConnection();
+  const version = await knexConn('certification_versions').select('calibrationVersionId').where({ id }).first();
+  return version?.calibrationVersionId ?? null;
+}
+
+/**
+ * @param {number} id
+ * @param {number} calibrationVersionId
+ * @returns {Promise<void>}
+ */
+export async function setCalibrationVersionById(id, calibrationVersionId) {
+  const knexConn = DomainTransaction.getConnection();
+  await knexConn('certification_versions').update({ calibrationVersionId }).where({ id });
+}
+
+/**
+ * @param {number} id
+ * @returns {Promise<void>}
+ */
+export async function unsetCalibrationVersionById(id) {
+  const knexConn = DomainTransaction.getConnection();
+  await knexConn('certification_versions').update({ calibrationVersionId: null }).where({ id });
+}
+
+/**
  * @param {object} params
  * @param {SCOPES} params.scope
  * @returns {Promise<Version[]>}
