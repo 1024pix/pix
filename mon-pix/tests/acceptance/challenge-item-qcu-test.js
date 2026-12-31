@@ -1,4 +1,4 @@
-import { clickByName, getScreen, visit } from '@1024pix/ember-testing-library';
+import { clickByName, getScreen, visit, within } from '@1024pix/ember-testing-library';
 // eslint-disable-next-line no-restricted-imports
 import { click, currentURL, find, findAll } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
@@ -27,6 +27,14 @@ module('Acceptance | Displaying a QCU challenge', function (hooks) {
     hooks.beforeEach(async function () {
       // when
       screen = await visit(`/assessments/${assessment.id}/challenges/0`);
+    });
+
+    test('should focus the instruction and name the group of answers with it', async function (assert) {
+      // then
+      assert.dom(screen.getByRole('heading', { level: 2, name: "Consigne de l'épreuve" })).isFocused();
+
+      const group = screen.getByRole('group', { name: (name) => name.includes('utilisateur peut') });
+      assert.strictEqual(within(group).getAllByRole('radio').length, 4);
     });
 
     test('should render challenge information and question', async function (assert) {

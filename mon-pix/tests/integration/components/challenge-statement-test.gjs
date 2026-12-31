@@ -1,4 +1,4 @@
-import { render } from '@1024pix/ember-testing-library';
+import { render, within } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
 // eslint-disable-next-line no-restricted-imports
 import { click, find, findAll } from '@ember/test-helpers';
@@ -667,6 +667,19 @@ module('Integration | Component | ChallengeStatement', function (hooks) {
 
         // then
         assert.dom('.challenge-statement__file-option_input').exists({ count: challenge.attachments.length });
+      });
+
+      test('should group the radio buttons under the visible question', async function (assert) {
+        // given
+        addChallengeToContext(this, challenge);
+        addAssessmentToContext(this, this.store.createRecord('assessment', { id: '267845' }));
+
+        // when
+        const screen = await renderChallengeStatement(this);
+
+        // then
+        const group = screen.getByRole('radiogroup', { name: /^Choisissez le type de fichier/ });
+        assert.strictEqual(within(group).getAllByRole('radio').length, 2);
       });
 
       test('should display radio buttons with right label', async function (assert) {

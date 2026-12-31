@@ -37,6 +37,7 @@ export default class ChallengeStatement extends Component {
               </PixButton>
             {{/if}}
             <MarkdownToHtmlUnsafe
+              id="challenge-instruction"
               @class="challenge-statement-instruction__text"
               @markdown={{this.challengeInstruction}}
             />
@@ -76,7 +77,7 @@ export default class ChallengeStatement extends Component {
 
           {{#if @challenge.hasMultipleAttachments}}
             <p class="challenge-statement__text">
-              <span data-test-id="challenge-statement__text-content">{{t
+              <span id="challenge-attachment-choice" data-test-id="challenge-statement__text-content">{{t
                   "pages.challenge.statement.file-download.actions.choose-type"
                 }}</span>
               <div class="challenge-statement__help-icon">
@@ -88,31 +89,33 @@ export default class ChallengeStatement extends Component {
                 </div>
               </div>
             </p>
-            <ul class="challenge-statement__file-options">
-              {{#each this.orderedAttachments as |attachmentUrl index|}}
-                <li class="challenge-statement__file-option">
+            <div role="radiogroup" aria-labelledby="challenge-attachment-choice">
+              <ul class="challenge-statement__file-options">
+                {{#each this.orderedAttachments as |attachmentUrl index|}}
+                  <li class="challenge-statement__file-option">
 
-                  {{! This radiobutton is hidden  - SVG displayed instead - but needed to handle behaviour. }}
-                  <input
-                    type="radio"
-                    id="attachment{{index}}"
-                    class="challenge-statement__file-option_input"
-                    name="attachment_selector"
-                    value="{{attachmentUrl}}"
-                    {{on "click" (fn this.chooseAttachmentUrl attachmentUrl)}}
-                    checked="{{if (eq attachmentUrl this.selectedAttachmentUrl) 'checked'}}"
-                  />
+                    {{! This radiobutton is hidden  - SVG displayed instead - but needed to handle behaviour. }}
+                    <input
+                      type="radio"
+                      id="attachment{{index}}"
+                      class="challenge-statement__file-option_input"
+                      name="attachment_selector"
+                      value="{{attachmentUrl}}"
+                      {{on "click" (fn this.chooseAttachmentUrl attachmentUrl)}}
+                      checked="{{if (eq attachmentUrl this.selectedAttachmentUrl) 'checked'}}"
+                    />
 
-                  <label class="label-checkbox-downloadable" for="attachment{{index}}">
-                    <span class="challenge-statement__file-option-label">{{t
-                        "pages.challenge.statement.file-download.file-type"
-                        fileExtension=(extractExtension attachmentUrl)
-                      }}</span>
-                  </label>
+                    <label class="label-checkbox-downloadable" for="attachment{{index}}">
+                      <span class="challenge-statement__file-option-label">{{t
+                          "pages.challenge.statement.file-download.file-type"
+                          fileExtension=(extractExtension attachmentUrl)
+                        }}</span>
+                    </label>
 
-                </li>
-              {{/each}}
-            </ul>
+                  </li>
+                {{/each}}
+              </ul>
+            </div>
             <div class="challenge-statement__action">
               <a class="challenge-statement__action-link" href="{{this.selectedAttachmentUrl}}" download>
                 <span class="challenge-statement__action-label">{{t
