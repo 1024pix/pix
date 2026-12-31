@@ -1,0 +1,89 @@
+name: Update browserslist
+
+on:
+  schedule:
+    # Runs on the 1st of every month at 6:00 AM UTC
+    - cron: '0 6 1 * *'
+  # Allow manual execution
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-browserslist
+
+env:
+  # renovate: datasource=npm depName=update-browserslist-db
+  UPDATE_BROWSERSLIST_DB_VERSION: 1.4.1
+
+jobs:
+  update-browserslist:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: dev
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: '.nvmrc'
+
+      - name: Update browserslist database of front applications
+        run: |
+          for app in orga mon-pix junior certif admin; do
+            echo "::group::$app"
+            (cd "$app" && npx --yes "update-browserslist-db@$UPDATE_BROWSERSLIST_DB_VERSION")
+            echo "::endgroup::"
+          done
+
+      - name: Create or update pull request
+        env:
+          # GITHUB_TOKEN would not trigger the CI on the created pull request
+          GH_TOKEN: ${{ secrets.PIX_SERVICE_RELEASE_ACTION_TOKEN }}
+          BRANCH: browserslist-update
+          TITLE: '[BUMP] Mettre à jour browserslist (orga,mon-pix,junior,certif,admin)'
+        run: |
+          if git diff --quiet; then
+            echo "browserslist is already up to date."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch --create "$BRANCH"
+          git commit --all --message "chore: update browserslist database"
+
+          gh auth setup-git
+          git push --force origin "$BRANCH"
+
+          OPENED_PRS=$(gh pr list --head "$BRANCH" --base dev --state open --json number --jq 'length')
+          if [[ "$OPENED_PRS" -gt 0 ]]; then
+            echo "The pull request already exists, its branch has been updated."
+            exit 0
+          fi
+
+          gh pr create \
+            --base dev \
+            --head "$BRANCH" \
+            --title "$TITLE" \
+            --label dependencies \
+            --label cross-team \
+            --body-file - <<'EOF'
+          ## Problème
+
+          La liste des navigateurs ciblés par les applications front dépend de données qui vieillissent dans les `package-lock.json`.
+
+          ## Proposition
+
+          Mettre à jour `caniuse-lite` et `baseline-browser-mapping` avec `update-browserslist-db`.
+
+          ## Remarques
+
+          PR générée par le workflow `update-browserslist.yml`. Ne pas ajouter de commit sur cette branche : elle est écrasée à chaque exécution.
+
+          ## Pour tester
+
+          CI verte.
+          EOF
