@@ -1,5 +1,38 @@
 # Pix Changelog
 
+## [5.578.2](https://github.com/1024pix/pix/compare/v5.578.1...v5.578.2) (2026-12-31)
+
+### :bug: Correction
+
+- [#19663](https://github.com/1024pix/pix/pull/19663) Empêcher l'ajout d'un signalement sur une session déjà finalisée (PIX-25754).
+- [#19659](https://github.com/1024pix/pix/pull/19659) Enregistrer le motif d'interruption d'une certification seulement à la finalisation de la session (PIX-25753).
+- [#19584](https://github.com/1024pix/pix/pull/19584) Exporter les résultats des participations d'un utilisateur anonymisé dans le CSV d'une campagne d'évaluation (PIX-25708)
+
+### :building_construction: Tech
+
+- [#19642](https://github.com/1024pix/pix/pull/19642) Ajouter un script pour anonymiser les participations supprimées (PIX-25632)
+- [#19667](https://github.com/1024pix/pix/pull/19667) Supprimer le code mort de la partie certification de l'API et de Pix App (PIX-25758)
+- [#19676](https://github.com/1024pix/pix/pull/19676) Supprimer le code mort de Pix Certif (PIX-25760)
+- [#19651](https://github.com/1024pix/pix/pull/19651) Supprimer les dépréciations Ember de admin.
+- [#19653](https://github.com/1024pix/pix/pull/19653) Supprimer les dépréciations Ember de certif.
+- [#19654](https://github.com/1024pix/pix/pull/19654) Supprimer les dépréciations Ember de junior.
+- [#19652](https://github.com/1024pix/pix/pull/19652) Supprimer les dépréciations Ember de orga.
+- [#19669](https://github.com/1024pix/pix/pull/19669) Supprimer les exceptions ESLint de Pix Admin.
+- [#19670](https://github.com/1024pix/pix/pull/19670) Supprimer les exceptions ESLint de Pix Certif.
+- [#19671](https://github.com/1024pix/pix/pull/19671) Supprimer les exceptions ESLint de Pix Junior.
+- [#19672](https://github.com/1024pix/pix/pull/19672) Supprimer les exceptions ESLint de Pix Orga.
+
+### :arrow_up: Montée de version
+
+- [#19680](https://github.com/1024pix/pix/pull/19680) Update aws-sdk-js-v3 monorepo to v3.1197.0 (api)
+- [#19673](https://github.com/1024pix/pix/pull/19673) Update dependency eslint-plugin-ember to v13.11.14 (orga,mon-pix,junior,certif,admin)
+- [#19677](https://github.com/1024pix/pix/pull/19677) Update dependency eslint-plugin-ember to v13.11.15 (orga,mon-pix,junior,certif,admin)
+- [#19681](https://github.com/1024pix/pix/pull/19681) Update dependency eslint-plugin-ember to v13.12.0 (orga,mon-pix,junior,certif,admin)
+- [#19679](https://github.com/1024pix/pix/pull/19679) Update dependency knip to v6.58.0 (api)
+- [#19639](https://github.com/1024pix/pix/pull/19639) Update dependency nodemailer to v11 (api)
+- [#19662](https://github.com/1024pix/pix/pull/19662) Update dependency stylelint to v18.3.0 (orga,mon-pix,junior,certif,admin)
+- [#19682](https://github.com/1024pix/pix/pull/19682) Update dependency vite to v8.4.6 (orga,mon-pix,junior,certif,admin)
+
 ## [5.578.1](https://github.com/1024pix/pix/compare/v5.578.0...v5.578.1) (2026-12-30)
 
 ### :building_construction: Tech
