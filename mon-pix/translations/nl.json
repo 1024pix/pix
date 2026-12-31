@@ -981,10 +981,10 @@
     "certification-instructions": {
       "buttons": {
         "continuous": {
-          "aria-label": "Ga verder naar het volgende scherm",
+          "aria-label": "Doorgaan naar het volgende scherm",
           "label": "Doorgaan",
           "last-page": {
-            "aria-label": "Ga verder naar de startpagina van de certificering"
+            "aria-label": "Doorgaan naar de startpagina van de certificering"
           }
         },
         "previous": {

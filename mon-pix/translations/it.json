@@ -463,7 +463,7 @@
     "challenge-actions": {
       "actions": {
         "continue": "Continua",
-        "continue-go-to-next": "Passo alla domanda successiva",
+        "continue-go-to-next": "Continua e passa alla domanda successiva",
         "skip": "Passo",
         "skip-go-to-next": "Passo alla domanda successiva",
         "validate": "Confermo",
@@ -984,11 +984,11 @@
           "aria-label": "Continua alla schermata successiva",
           "label": "Continua",
           "last-page": {
-            "aria-label": "Proseguire con la pagina di inserimento della certificazione"
+            "aria-label": "Continua alla pagina iniziale della certificazione"
           }
         },
         "previous": {
-          "aria-label": "Torna alla schermata precedente",
+          "aria-label": "Indietro alla schermata precedente",
           "label": "Indietro"
         }
       },

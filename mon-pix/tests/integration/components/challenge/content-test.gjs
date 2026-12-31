@@ -394,7 +394,7 @@ module('Integration | Component | Challenge | Content', function (hooks) {
 
           // when
           const screen = await renderContent();
-          await click(screen.getByRole('button', { name: 'Je continue et je vais à la prochaine question' }));
+          await click(screen.getByRole('button', { name: 'Poursuivre et aller à la prochaine question' }));
 
           // then
           sinon.assert.calledWithMatch(answer.setProperties, { timeout: -1 });

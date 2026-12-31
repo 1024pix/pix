@@ -463,7 +463,7 @@
     "challenge-actions": {
       "actions": {
         "continue": "Weiter",
-        "continue-go-to-next": "Fortsetzen und zur nächsten Frage",
+        "continue-go-to-next": "Weiter zur nächsten Frage",
         "skip": "Überspringen",
         "skip-go-to-next": "Überspringen und zur nächsten Frage",
         "validate": "Bestätigen",

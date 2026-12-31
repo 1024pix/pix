@@ -981,7 +981,7 @@
     "certification-instructions": {
       "buttons": {
         "continuous": {
-          "aria-label": "Pasar a la pantalla siguiente",
+          "aria-label": "Continuar a la pantalla siguiente",
           "label": "Continuar",
           "last-page": {
             "aria-label": "Continuar a la página de inicio de la certificación"

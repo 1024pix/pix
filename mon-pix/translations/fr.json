@@ -463,7 +463,7 @@
     "challenge-actions": {
       "actions": {
         "continue": "Poursuivre",
-        "continue-go-to-next": "Je continue et je vais à la prochaine question",
+        "continue-go-to-next": "Poursuivre et aller à la prochaine question",
         "skip": "Je passe",
         "skip-go-to-next": "Je passe et je vais à la prochaine question",
         "validate": "Je valide",
