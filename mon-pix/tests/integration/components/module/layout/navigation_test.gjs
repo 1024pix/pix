@@ -42,10 +42,12 @@ module('Integration | Component | Module | Navigation', function (hooks) {
         assert
           .dom(
             screen.getByRole('button', {
-              name: `${t('pages.modulix.navigation.buttons.aria-label.steps', {
-                indexSection: 2,
-                totalSections: 3,
-              })} ${t('pages.modulix.navigation.buttons.aria-label.disabled')}`,
+              name: new RegExp(
+                `^${t('pages.modulix.navigation.buttons.aria-label.steps', {
+                  indexSection: 2,
+                  totalSections: 3,
+                })} À suivre : .+ - ${t('pages.modulix.navigation.buttons.aria-label.disabled')}`,
+              ),
             }),
           )
           .isFocused();
@@ -70,10 +72,12 @@ module('Integration | Component | Module | Navigation', function (hooks) {
         // when
         const screen = await render(<template><ModulixNavigation @sections={{sections}} /></template>);
         const button = screen.getByRole('button', {
-          name: `${t('pages.modulix.navigation.buttons.aria-label.steps', {
-            indexSection: 2,
-            totalSections: 3,
-          })} ${t('pages.modulix.navigation.buttons.aria-label.disabled')}`,
+          name: new RegExp(
+            `^${t('pages.modulix.navigation.buttons.aria-label.steps', {
+              indexSection: 2,
+              totalSections: 3,
+            })} À suivre : .+ - ${t('pages.modulix.navigation.buttons.aria-label.disabled')}`,
+          ),
         });
         button.focus();
         await triggerKeyEvent(button, 'keydown', 38);

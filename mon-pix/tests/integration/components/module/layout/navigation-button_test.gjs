@@ -776,10 +776,12 @@ module('Integration | Component | Module | NavigationButton', function (hooks) {
       );
       await click(
         screen.getByRole('button', {
-          name: `${t('pages.modulix.navigation.buttons.aria-label.steps', {
-            indexSection: currentSectionIndex,
-            totalSections: sectionsLength,
-          })} ${t('pages.modulix.navigation.buttons.aria-label.disabled')}`,
+          name: new RegExp(
+            `^${t('pages.modulix.navigation.buttons.aria-label.steps', {
+              indexSection: currentSectionIndex,
+              totalSections: sectionsLength,
+            })} À suivre : .+ - ${t('pages.modulix.navigation.buttons.aria-label.disabled')}`,
+          ),
         }),
       );
 

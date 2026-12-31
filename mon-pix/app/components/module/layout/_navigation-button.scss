@@ -88,9 +88,14 @@
     }
   }
 
+  &:focus-visible {
+    outline: 2px solid var(--pix-neutral-900);
+    outline-offset: 2px;
+  }
+
   &__text {
-    overflow: hidden;
-    text-overflow: ellipsis;
+    white-space: normal;
+    text-align: start;
   }
 
   .pix-button__icon {
