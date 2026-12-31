@@ -13,7 +13,7 @@ import * as competenceRepository from '../../../../shared/infrastructure/reposit
 import * as skillRepository from '../../../../shared/infrastructure/repositories/skill-repository.js';
 import * as thematicRepository from '../../../../shared/infrastructure/repositories/thematic-repository.js';
 import * as tubeRepository from '../../../../shared/infrastructure/repositories/tube-repository.js';
-import * as learningContentConversionService from '../../domain/services/learning-content-conversion-service.js';
+import * as learningContentConversionService from '../../domain/services/learning-content-conversion-service.ts';
 
 export const findBySkillIds = async (skillIds, locale) => {
   const skills = await skillRepository.findByRecordIds(skillIds);
