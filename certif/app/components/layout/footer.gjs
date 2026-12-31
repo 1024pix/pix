@@ -24,7 +24,7 @@ export default class Footer extends Component {
   }
 
   <template>
-    <footer class='footer'>
+    <div class='footer'>
       <nav class='footer__navigation' aria-label={{t 'navigation.footer.aria-label'}}>
         <ul class='footer__navigation-list'>
           <li>
@@ -53,6 +53,6 @@ export default class Footer extends Component {
       <div class='footer__copyright'>
         <span>{{this.currentYear}}</span>
       </div>
-    </footer>
+    </div>
   </template>
 }

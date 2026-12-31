@@ -214,6 +214,10 @@
       },
       "candidates": "Candidates",
       "invigilator": "Invigilator"
+    },
+    "skip-links": {
+      "skip-to-content": "Skip to main content",
+      "skip-to-footer": "Skip to footer"
     }
   },
   "components": {

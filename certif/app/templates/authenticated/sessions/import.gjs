@@ -7,7 +7,7 @@ import StepTwoSection from 'pix-certif/components/import/step-two-section';
 <template>
   {{! template-lint-disable link-href-attributes }}
   {{pageTitle (t 'pages.sessions.import.title')}}
-  <main class='import-page'>
+  <div class='import-page'>
     <PixButtonLink
       @route='authenticated.sessions'
       @variant='tertiary'
@@ -48,5 +48,5 @@ import StepTwoSection from 'pix-certif/components/import/step-two-section';
         @importErrorMessage={{@controller.importErrorMessage}}
       />
     {{/if}}
-  </main>
+  </div>
 </template>
