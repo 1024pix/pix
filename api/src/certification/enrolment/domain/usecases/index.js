@@ -11,7 +11,7 @@ import * as sessionCodeService from '../../../shared/domain/services/session-cod
 import * as certificationCenterRepository from '../../../shared/infrastructure/repositories/certification-center-repository.js';
 import * as certificationCourseRepository from '../../../shared/infrastructure/repositories/certification-course-repository.js';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
-import * as eventAdapter from '../../infrastructure/adapters/event-adapter.js';
+import * as eventAdapter from '../../infrastructure/adapters/event-adapter.ts';
 import * as sessionAuthorizationAdapter from '../../infrastructure/adapters/session-authorization-adapter.js';
 import * as candidateRepository from '../../infrastructure/repositories/candidate-repository.js';
 import * as certificationCpfCityRepository from '../../infrastructure/repositories/certification-cpf-city-repository.js';
@@ -68,7 +68,7 @@ import { validateSessions } from './validate-sessions.js';
  * @typedef {import('../services/eligibility-service.js')} EligibilityService
  * @typedef {import('../../../../shared/domain/services/placement-profile-service.js')} PlacementProfileService
  * @typedef {import('../../../shared/infrastructure/repositories/certification-center-repository.js')} CertificationCenterRepository
- * @typedef {import('../../infrastructure/adapters/event-adapter.js')} EventAdapter
+ * @typedef {import('../../infrastructure/adapters/event-adapter.ts')} EventAdapter
  * @typedef {import('../../infrastructure/adapters/session-authorization-adapter.js')} SessionAuthorizationAdapter
  **/
 

@@ -90,9 +90,9 @@ export default {
     devDefaultValues: { test: false, reviewApp: true },
     tags: ['team-acces', 'frontend', 'backend', 'pix-api', 'mon-pix', 'pix-orga', 'pix-certif', 'pix-admin'],
   },
-  isEventSourcingCertificationEnabled: {
+  isCertificationEventLoggingEnabled: {
     type: 'boolean',
-    description: 'Enable event sourcing for certification related events',
+    description: 'Enable event logging for certification related events',
     defaultValue: false,
     devDefaultValues: { test: true, reviewApp: true },
     tags: ['team-certif', 'pix-api', 'backend'],

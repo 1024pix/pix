@@ -103,7 +103,9 @@ describe('Unit | UseCase | sessions-mass-import | create-sessions', function () 
             invigilatorPassword: 'Y722GA',
           });
           expect(candidateRepository.save).not.to.have.been.called;
-          expect(eventAdapter.onCandidatesEnrolledWithMassSessionsImport).not.to.have.been.called;
+          expect(eventAdapter.onCandidatesEnrolledWithMassSessionsImport).to.have.been.calledOnceWithExactly({
+            candidates: [],
+          });
         });
       });
 
@@ -220,6 +222,33 @@ describe('Unit | UseCase | sessions-mass-import | create-sessions', function () 
         expect(eventAdapter.onCandidatesEnrolledWithMassSessionsImport).to.to.have.been.calledWithExactly({
           candidates: [savedCandidate],
         });
+      });
+    });
+
+    it('should log the enrolments of all the sessions at once', async function () {
+      // given
+      const candidate1 = domainBuilder.certification.enrolment
+        .candidateBuilder()
+        .withParameters({ id: 1, sessionId: 1234 })
+        .build();
+      const candidate2 = domainBuilder.certification.enrolment
+        .candidateBuilder()
+        .withParameters({ id: 2, sessionId: 5678 })
+        .build();
+      temporarySessionsStorageForMassImportService.getByKeyAndUserId.resolves([
+        { id: 1234, certificationCandidates: [{ ...candidate1 }] },
+        { id: 5678, certificationCandidates: [{ ...candidate2 }] },
+      ]);
+      sinon.stub(DomainTransaction, 'execute').callsFake((lambda) => lambda());
+      candidateRepository.save.withArgs({ candidates: [candidate1] }).resolves([candidate1]);
+      candidateRepository.save.withArgs({ candidates: [candidate2] }).resolves([candidate2]);
+
+      // when
+      await createSessions({ cachedValidatedSessionsKey: 'uuid', userId: 1234, ...dependencies });
+
+      // then
+      expect(eventAdapter.onCandidatesEnrolledWithMassSessionsImport).to.have.been.calledOnceWithExactly({
+        candidates: [candidate1, candidate2],
       });
     });
 
