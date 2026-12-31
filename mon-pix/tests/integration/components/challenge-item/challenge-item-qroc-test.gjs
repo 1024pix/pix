@@ -254,4 +254,36 @@ module('Integration | Component | Challenge item QROC', function (hooks) {
       assert.strictEqual(screen.getByRole('spinbutton', { name: 'mon label:' }).value, '42');
     });
   });
+
+  module('accessible name of the field', function () {
+    [
+      { format: 'paragraphe', role: 'textbox' },
+      { format: 'phrase', role: 'textbox' },
+      { format: 'nombre', role: 'spinbutton' },
+      { format: 'mots', role: 'textbox' },
+    ].forEach(({ format, role }) => {
+      [
+        { proposals: '${myInput}', expectedName: 'Réponse 1' },
+        { proposals: '\n${myInput} €', expectedName: 'Réponse 1' },
+        { proposals: '${myInput§Année de construction}', expectedName: 'Année de construction' },
+        { proposals: 'Nom : ${myInput}', expectedName: 'Nom :' },
+      ].forEach(({ proposals, expectedName }) => {
+        test(`should be "${expectedName}" when format is ${format} and proposals are ${JSON.stringify(proposals)}`, async function (assert) {
+          // given
+          const challenge = { timer: false, format, proposals };
+          const answer = {};
+
+          // when
+          const screen = await render(
+            <template>
+              <ChallengeItemQroc @challenge={{challenge}} @answer={{answer}} @assessment={{state.assessment}} />
+            </template>,
+          );
+
+          // then
+          assert.dom(screen.getByRole(role, { name: expectedName })).exists();
+        });
+      });
+    });
+  });
 });

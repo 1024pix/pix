@@ -11,6 +11,7 @@ import MarkdownToHtml from 'mon-pix/components/markdown-to-html';
 import getQrocInputSize from 'mon-pix/helpers/get-qroc-input-size';
 import generateRandomString from 'mon-pix/utils/generate-random-string';
 import proposalsAsBlocks from 'mon-pix/utils/proposals-as-blocks';
+import hasReadableText from 'mon-pix/utils/proposals-parser/has-readable-text';
 
 export default class ChallengeItemQroc extends Component {
   @service intl;
@@ -65,11 +66,16 @@ export default class ChallengeItemQroc extends Component {
   }
 
   get _blocks() {
-    return proposalsAsBlocks(this.args.challenge.proposals).map((block) => {
+    const blocks = proposalsAsBlocks(this.args.challenge.proposals);
+    const hasVisibleLabel = blocks.some(({ text }) => hasReadableText(text));
+
+    return blocks.map((block) => {
       block.randomName = generateRandomString(block.input);
       block.ariaLabel = block.autoAriaLabel
         ? this.intl.t('pages.challenge.answer-input.numbered-label', { number: block.ariaLabel })
         : block.ariaLabel;
+      // An automatic label must not override the visible text, which already names the field
+      block.fieldAriaLabel = block.autoAriaLabel && hasVisibleLabel ? null : block.ariaLabel;
       return block;
     });
   }
@@ -118,6 +124,7 @@ export default class ChallengeItemQroc extends Component {
                 <div class="challenge-response__proposal challenge-response__proposal--paragraph">
                   <PixTextarea
                     @id="qroc_input"
+                    aria-label={{block.fieldAriaLabel}}
                     rows="5"
                     placeholder={{block.placeholder}}
                     name={{block.randomName}}
@@ -133,6 +140,7 @@ export default class ChallengeItemQroc extends Component {
                 <div class="challenge-response__proposal challenge-response__proposal--sentence">
                   <PixInput
                     @id="qroc_input"
+                    aria-label={{block.fieldAriaLabel}}
                     name={{block.randomName}}
                     type="text"
                     placeholder={{block.placeholder}}
@@ -147,6 +155,7 @@ export default class ChallengeItemQroc extends Component {
               {{else if (eq @challenge.format "nombre")}}
                 <PixInput
                   @id="qroc_input"
+                  aria-label={{block.fieldAriaLabel}}
                   name={{block.randomName}}
                   type="number"
                   step="any"
@@ -163,6 +172,7 @@ export default class ChallengeItemQroc extends Component {
                 <PixInput
                   class="challenge-response__proposal"
                   @id="qroc_input"
+                  aria-label={{block.fieldAriaLabel}}
                   name={{block.randomName}}
                   size="{{getQrocInputSize @challenge.format}}"
                   type="text"
