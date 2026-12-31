@@ -25,7 +25,7 @@ export async function upsertCalibrationVersion({
   versionRepository: VersionRepository;
   calibrationVersionRepository: CalibrationVersionRepository;
   calibrationRepository: CalibrationRepository;
-}): Promise<CalibrationVersion> {
+}): Promise<void> {
   const calibrationVersionId = await versionRepository.getCalibrationVersionById(certificationVersionId);
   const calibrationInfo = await calibrationRepository.getCalibrationInfoById(externalCalibrationId);
   if (!calibrationInfo) {
@@ -52,5 +52,4 @@ export async function upsertCalibrationVersion({
 
   calibrationVersion = await calibrationVersionRepository.upsert(calibrationVersion);
   await versionRepository.setCalibrationVersionById(certificationVersionId, calibrationVersion.id!);
-  return calibrationVersion;
 }

@@ -1,7 +1,6 @@
 import { expect } from 'chai';
 
 import { CALIBRATION_SCOPES } from '../../../../../../src/certification/configuration/domain/models/Calibration.js';
-import { CalibrationVersion } from '../../../../../../src/certification/configuration/domain/models/CalibrationVersion.ts';
 import { usecases } from '../../../../../../src/certification/configuration/domain/usecases/index.js';
 import { SCOPES } from '../../../../../../src/certification/shared/domain/models/Scopes.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
@@ -11,6 +10,14 @@ const knexConn = knex;
 type CertificationVersionRow = {
   id: number;
   calibrationVersionId: number;
+};
+type CalibrationVersionRow = {
+  id: number;
+  externalCalibrationId: number;
+  calibratedAt: Date;
+  scope: string;
+  globalMeshes: unknown;
+  competencesMeshes: unknown;
 };
 
 describe('Certification | Configuration | Integration | Domain | UseCase | upsert calibration version', function () {
@@ -33,36 +40,32 @@ describe('Certification | Configuration | Integration | Domain | UseCase | upser
     });
     it('should create calibration version with information from datamart', async function () {
       // when
-      const result = await usecases.upsertCalibrationVersion({
-        certificationVersionId,
-        externalCalibrationId,
-      });
+      await usecases.upsertCalibrationVersion({ certificationVersionId, externalCalibrationId });
 
-      const expectedCalibrationVersion = new CalibrationVersion({
-        id: result.id,
+      // then
+      const certVersion = await knexConn<CertificationVersionRow>('certification_versions')
+        .where({ id: certificationVersionId })
+        .first();
+      const calibrationVersion = await knexConn('calibration_versions')
+        .where({ id: certVersion!.calibrationVersionId })
+        .first<CalibrationVersionRow>();
+      expect(calibrationVersion).to.include({
         externalCalibrationId,
-        calibratedAt,
         scope: SCOPES.CORE,
         globalMeshes: null,
         competencesMeshes: null,
       });
-
-      // then
-      expect(result).to.deep.equal(expectedCalibrationVersion);
+      expect(calibrationVersion?.calibratedAt).to.deep.equal(calibratedAt);
     });
     it('should update certification version with new calibration version', async function () {
       // when
-      const result = await usecases.upsertCalibrationVersion({
-        certificationVersionId,
-        externalCalibrationId,
-      });
+      await usecases.upsertCalibrationVersion({ certificationVersionId, externalCalibrationId });
 
+      // then
       const certificationVersion = await knexConn<CertificationVersionRow>('certification_versions')
-        .select('id', 'calibrationVersionId')
         .where({ id: certificationVersionId })
         .first();
-
-      expect(certificationVersion?.calibrationVersionId).equals(result.id);
+      expect(certificationVersion?.calibrationVersionId).to.be.a('number');
     });
   });
   describe('when certification version have a calibration version ID', function () {
@@ -96,36 +99,36 @@ describe('Certification | Configuration | Integration | Domain | UseCase | upser
 
     it('should update calibration version with information from datamart', async function () {
       // when
-      const result = await usecases.upsertCalibrationVersion({
+      await usecases.upsertCalibrationVersion({
         certificationVersionId,
         externalCalibrationId: newExternalCalibrationId,
       });
 
-      const expectedCalibrationVersion = new CalibrationVersion({
+      // then
+      const calibrationVersion = await knexConn('calibration_versions')
+        .where({ id: calibrationVersionId })
+        .first<CalibrationVersionRow>();
+      expect(calibrationVersion).to.include({
         id: calibrationVersionId,
         externalCalibrationId: newExternalCalibrationId,
-        calibratedAt: newCalibratedAt,
         scope: SCOPES.CORE,
         globalMeshes: null,
         competencesMeshes: null,
       });
-
-      // then
-      expect(result).to.deep.equal(expectedCalibrationVersion);
+      expect(calibrationVersion?.calibratedAt).to.deep.equal(newCalibratedAt);
     });
     it('should update certification version with new calibration version', async function () {
       // when
-      const result = await usecases.upsertCalibrationVersion({
+      await usecases.upsertCalibrationVersion({
         certificationVersionId,
         externalCalibrationId: newExternalCalibrationId,
       });
 
+      // then
       const certificationVersion = await knexConn<CertificationVersionRow>('certification_versions')
-        .select('id', 'calibrationVersionId')
         .where({ id: certificationVersionId })
         .first();
-
-      expect(certificationVersion?.calibrationVersionId).equals(result.id);
+      expect(certificationVersion?.calibrationVersionId).equals(calibrationVersionId);
     });
   });
 
