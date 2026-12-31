@@ -14,7 +14,6 @@ module('Integration | Component | authentication-layout/index', function (hooks)
 
     // then
     assert.dom('.authentication-layout__image').exists();
-    assert.dom(screen.getByRole('main')).exists();
     assert.dom(screen.getByRole('banner')).exists();
     assert.dom(screen.getByRole('contentinfo')).exists();
     assert.dom(screen.queryByRole('button', { name: t('components.locale-switcher.label') })).exists();

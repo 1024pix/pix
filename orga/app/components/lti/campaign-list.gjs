@@ -21,7 +21,7 @@ export default class CampaignList extends Component {
   }
 
   <template>
-    <main class="lti-page">
+    <div class="lti-page">
       <PageTitle>
         <:title>{{t "pages.lti-campaigns.title"}}</:title>
       </PageTitle>
@@ -91,7 +91,7 @@ export default class CampaignList extends Component {
           </form>
         </:footer>
       </PixModal>
-    </main>
+    </div>
   </template>
 }
 

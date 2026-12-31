@@ -69,7 +69,6 @@
 @use 'pages/join-request' as *;
 @use 'pages/authentication/login' as *;
 @use 'pages/authentication/sso-selection' as *;
-@use 'pages/authenticated' as *;
 @use 'pages/authenticated/index' as *;
 @use 'pages/authenticated/attestations' as *;
 @use 'pages/authenticated/campaigns/campaign' as *;

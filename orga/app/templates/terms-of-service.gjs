@@ -4,11 +4,11 @@ import Acceptance from 'pix-orga/components/terms-of-service/acceptance';
 <template>
   {{pageTitle (t "pages.terms-of-service.title")}}
 
-  <main class="terms-of-service-page">
+  <div class="terms-of-service-page">
     <Acceptance
       @legalDocumentStatus={{@model.legalDocumentStatus}}
       @legalDocumentPath={{@model.legalDocumentPath}}
       @onSubmit={{@controller.submit}}
     />
-  </main>
+  </div>
 </template>

@@ -274,6 +274,10 @@
       "percentage": "{value, number, ::percent}",
       "stages": "{count, plural, =0 {0 Sterne} =1 {1 Stern} other {{count, number} Sterne}} von {total}."
     },
+    "skip-links": {
+      "skip-to-content": "Zum Inhalt springen",
+      "skip-to-footer": "Zum Seitenende gehen"
+    },
     "target-profile-details": {
       "results": {
         "common": "Ergebnisse angezeigt in",
