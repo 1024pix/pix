@@ -42,7 +42,9 @@ export class BackfillCalibrationVersionsAndChallenges extends Script {
     for (const version of versions) {
       const challenges = await knexConn(CERTIFICATION_FRAMEWORKS_CHALLENGES_TABLE)
         .select('challengeId', 'discriminant', 'difficulty')
-        .where('versionId', version.id);
+        .where('versionId', version.id)
+        .whereNotNull('discriminant')
+        .whereNotNull('difficulty');
 
       if (challenges.length === 0) {
         logger.info(`  Skipping version ${version.id} (${version.scope}) — no challenges`);

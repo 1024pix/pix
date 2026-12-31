@@ -84,7 +84,25 @@ describe('Certification | Scripts | Integration | BackfillCalibrationVersionsAnd
     expect(calibrationVersion.calibratedAt).to.be.null;
   });
 
-  it('skips certification_versions without challenges', async function () {
+  it('skips certification_versions without challenges (all null discriminant/difficulty)', async function () {
+    // given
+    const { id: versionIdNoChallenge } = databaseBuilder.factory.buildCertificationVersion({ scope: 'CORE' });
+    databaseBuilder.factory.buildCertificationFrameworksChallenge({
+      challengeId: 'challenge-null',
+      discriminant: null,
+      difficulty: null,
+      versionId: versionIdNoChallenge,
+    });
+    await databaseBuilder.commit();
+
+    // when
+    await handle();
+
+    // then
+    expect(await knex('calibration_versions').select('*')).to.have.length(0);
+  });
+
+  it('skips certification_versions without any challenges', async function () {
     // given
     databaseBuilder.factory.buildCertificationVersion({ scope: 'CORE' });
     await databaseBuilder.commit();
