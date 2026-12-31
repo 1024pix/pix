@@ -232,5 +232,29 @@ describe('Integration | Certification | Enrolment | Repository | Candidate', fun
       const candidatesInSession = await candidateRepository.findBySessionId({ sessionId });
       expect(savedCandidates).to.deepEqualArray(candidatesInSession);
     });
+
+    it('should return each inserted candidate when some have the same identity', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      const learnerIds = [
+        databaseBuilder.factory.buildOrganizationLearner().id,
+        databaseBuilder.factory.buildOrganizationLearner().id,
+      ];
+      await databaseBuilder.commit();
+      const homonyms = learnerIds.map((organizationLearnerId) =>
+        domainBuilder.certification.enrolment
+          .candidateBuilder()
+          .withIdentity({ firstName: 'Lolo', lastName: 'Lapraline', birthdate: '2010-01-01' })
+          .asScoCandidate({ organizationLearnerId })
+          .withParameters({ sessionId })
+          .build(),
+      );
+
+      // when
+      const savedCandidates = await candidateRepository.save({ candidates: homonyms });
+
+      // then
+      expect(savedCandidates.map(({ organizationLearnerId }) => organizationLearnerId)).to.deep.equal(learnerIds);
+    });
   });
 });

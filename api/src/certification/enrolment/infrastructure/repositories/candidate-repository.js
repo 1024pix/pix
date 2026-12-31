@@ -81,19 +81,8 @@ export async function save({ candidates }) {
   const candidatesData = candidates.map(adaptModelToDb);
 
   const insertedCandidatesData = await knexConn('certification-candidates').insert(candidatesData).returning(['*']);
-  const insertedCandidates = [];
 
-  for (const candidate of candidates) {
-    const insertedCandidateData = insertedCandidatesData.find(
-      (insertedCandidateData) =>
-        insertedCandidateData.firstName === candidate.firstName &&
-        insertedCandidateData.lastName === candidate.lastName &&
-        insertedCandidateData.birthdate === candidate.birthdate,
-    );
-    insertedCandidates.push(toDomain(insertedCandidateData));
-  }
-
-  return insertedCandidates;
+  return insertedCandidatesData.map(toDomain);
 }
 
 /**
