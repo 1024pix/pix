@@ -119,7 +119,27 @@ module('Integration | Component | Module | QAB', function (hooks) {
       assert.dom(screen.getByRole('status')).hasText('Bonne réponse !');
       assert.dom(screen.getByRole('button', { name: 'Option A: Vrai' })).hasAttribute('aria-pressed', 'true');
       assert.dom(screen.getByRole('button', { name: 'Option B: Faux' })).hasAttribute('aria-pressed', 'false');
-      assert.dom(screen.getByRole('button', { name: 'Carte suivante' })).exists();
+      const nextButton = screen.getByRole('button', { name: 'Carte suivante' });
+      assert.dom(nextButton).isFocused();
+      assert.dom(nextButton).hasAttribute('aria-describedby', screen.getByRole('status').id);
+    });
+
+    test('it should not skip the result when user holds the Enter key', async function (assert) {
+      // given
+      const qabElement = _getQabElement();
+      const screen = await render(<template><ModuleQabElement @element={{qabElement}} /></template>);
+      await click(screen.getByRole('button', { name: 'Option A: Vrai' }));
+      const nextButton = screen.getByRole('button', { name: 'Carte suivante' });
+
+      // when
+      const firstPress = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+      const heldKey = new KeyboardEvent('keydown', { key: 'Enter', repeat: true, bubbles: true, cancelable: true });
+      nextButton.dispatchEvent(firstPress);
+      nextButton.dispatchEvent(heldKey);
+
+      // then
+      assert.false(firstPress.defaultPrevented);
+      assert.true(heldKey.defaultPrevented);
     });
 
     test('it should go to the next card only once when user clicks twice', async function (assert) {

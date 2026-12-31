@@ -1,9 +1,11 @@
 import { PixButton } from '@1024pix/nebulix-ember';
+import { on } from '@ember/modifier';
 import { action } from '@ember/object';
 import { trackedArray, trackedMap } from '@ember/reactive/collections';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
+import { modifier } from 'ember-modifier';
 import QabProposalButton from 'mon-pix/components/module/element/qab/proposal-button';
 import QabCard from 'mon-pix/components/module/element/qab/qab-card';
 import QabScoreCard from 'mon-pix/components/module/element/qab/qab-score-card';
@@ -60,6 +62,17 @@ export default class ModuleQab extends ModuleElement {
     return this.selectedOption !== null;
   }
 
+  // The focus stays visible for keyboard users, who can go on with the Enter key
+  focusNextButton = modifier((element) => element.focus());
+
+  // The key pressed to answer may still be down when the button takes the focus
+  @action
+  ignoreHeldEnterKey(event) {
+    if (event.key === 'Enter' && event.repeat) {
+      event.preventDefault();
+    }
+  }
+
   @action
   goToNextCard() {
     if (this.isCardRemoved(this.currentCard)) {
@@ -85,6 +98,13 @@ export default class ModuleQab extends ModuleElement {
     return this.displayedCards.length === 1;
   }
 
+  get proposalsLabel() {
+    if (!this.shouldDisplayCards) {
+      return null;
+    }
+    return this.intl.t('pages.modulix.qab.proposals-label', { cardText: this.currentCard.text });
+  }
+
   get resultMessage() {
     if (!this.isAnswered) {
       return '';
@@ -98,13 +118,6 @@ export default class ModuleQab extends ModuleElement {
   shouldFocusCard(card) {
     return this.hasLeftFirstCard && card === this.currentCard;
   }
-  get proposalsLabel() {
-    if (!this.shouldDisplayCards) {
-      return null;
-    }
-    return this.intl.t('pages.modulix.qab.proposals-label', { cardText: this.currentCard.text });
-  }
-
 
   @action
   async onAnswer() {
@@ -219,10 +232,16 @@ export default class ModuleQab extends ModuleElement {
           {{/if}}
         </div>
         {{#if this.shouldDisplayCards}}
-          <p role="status" class="sr-only">{{this.resultMessage}}</p>
+          <p id="qab-result-{{this.element.id}}" role="status" class="sr-only">{{this.resultMessage}}</p>
           <div class="element-qab__next">
             {{#if this.isAnswered}}
-              <PixButton @triggerAction={{this.goToNextCard}}>
+              <PixButton
+                @variant="secondary"
+                @triggerAction={{this.goToNextCard}}
+                aria-describedby="qab-result-{{this.element.id}}"
+                {{on "keydown" this.ignoreHeldEnterKey}}
+                {{this.focusNextButton}}
+              >
                 {{if this.isLastCard (t "pages.modulix.qab.see-score") (t "pages.modulix.qab.next-card")}}
               </PixButton>
             {{/if}}
