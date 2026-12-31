@@ -92,6 +92,39 @@ describe('Quest | Acceptance | Application | Attestation Route ', function () {
           expect(response.statusCode).to.equal(400);
         });
       });
+
+      context('when file is declared as a pdf but is not one', function () {
+        it('should return a 400 error code and not create the attestation', async function () {
+          // given
+          const formData = new FormData();
+          formData.append('templateKey', 'key');
+          formData.append('templateName', 'name');
+          formData.append('label', 'label');
+          formData.append(
+            'templateFile',
+            new Blob(['<html></html>'], { type: 'application/pdf' }),
+            'attestation-template.pdf',
+          );
+
+          const { payload, contentType } = await convertFormDataToPayload(formData);
+
+          // when
+          const response = await server.inject({
+            method: 'POST',
+            url: '/api/admin/attestations',
+            headers: {
+              'Content-Type': contentType,
+              ...generateAuthenticatedUserRequestHeaders({ userId }),
+            },
+            payload,
+          });
+
+          // then
+          expect(response.statusCode).to.equal(400);
+          expect(response.result.errors[0].code).to.equal('WRONG_FILE_FORMAT');
+          expect(await knex('attestations').where('key', 'key').first()).to.be.undefined;
+        });
+      });
     });
   });
 
