@@ -714,6 +714,98 @@ describe('Shared | Unit | Application | SecurityPreHandlers', function () {
         expect(response.isTakeOver).to.be.true;
       });
     });
+
+    context('when several admin roles are allowed', function () {
+      let checkAdminMemberHasOneOfRolesUseCase;
+      let adminRoleChecks;
+
+      beforeEach(function () {
+        hasRoleSuperAdminStub.restore();
+        checkAdminMemberHasOneOfRolesUseCase = { execute: sinon.stub() };
+        adminRoleChecks = [
+          securityPreHandlers.checkAdminMemberHasRoleSuperAdmin,
+          securityPreHandlers.checkAdminMemberHasRoleCertif,
+          securityPreHandlers.checkAdminMemberHasRoleSupport,
+          securityPreHandlers.checkAdminMemberHasRoleMetier,
+        ];
+      });
+
+      it('should check all the admin roles at once', async function () {
+        // given
+        checkAdminMemberHasOneOfRolesUseCase.execute.resolves(true);
+
+        // when
+        const response = await securityPreHandlers.hasAtLeastOneAccessOf(adminRoleChecks, {
+          checkAdminMemberHasOneOfRolesUseCase,
+        })(request, hFake);
+
+        // then
+        expect(response).to.be.true;
+        expect(checkAdminMemberHasOneOfRolesUseCase.execute).to.have.been.calledOnceWithExactly(1234, [
+          'SUPER_ADMIN',
+          'CERTIF',
+          'SUPPORT',
+          'METIER',
+        ]);
+      });
+
+      it('should still authorize access through another check', async function () {
+        // given
+        checkAdminMemberHasOneOfRolesUseCase.execute.resolves(false);
+        belongsToOrganizationStub.callsFake((request, h) => h.response(true));
+
+        // when
+        const response = await securityPreHandlers.hasAtLeastOneAccessOf(
+          [...adminRoleChecks, belongsToOrganizationStub],
+          { checkAdminMemberHasOneOfRolesUseCase },
+        )(request, hFake);
+
+        // then
+        expect(response).to.be.true;
+      });
+
+      it('should forbid access when the user has none of the roles', async function () {
+        // given
+        checkAdminMemberHasOneOfRolesUseCase.execute.resolves(false);
+
+        // when
+        const response = await securityPreHandlers.hasAtLeastOneAccessOf(adminRoleChecks, {
+          checkAdminMemberHasOneOfRolesUseCase,
+        })(request, hFake);
+
+        // then
+        expect(response.statusCode).to.equal(403);
+        expect(response.isTakeOver).to.be.true;
+      });
+
+      it('should forbid access when the roles cannot be checked', async function () {
+        // given
+        checkAdminMemberHasOneOfRolesUseCase.execute.rejects(new Error('database unavailable'));
+
+        // when
+        const response = await securityPreHandlers.hasAtLeastOneAccessOf(adminRoleChecks, {
+          checkAdminMemberHasOneOfRolesUseCase,
+        })(request, hFake);
+
+        // then
+        expect(response.statusCode).to.equal(403);
+        expect(response.isTakeOver).to.be.true;
+      });
+
+      it('should forbid access without checking the roles when the user is not authenticated', async function () {
+        // given
+        request.auth.credentials = null;
+
+        // when
+        const response = await securityPreHandlers.hasAtLeastOneAccessOf(adminRoleChecks, {
+          checkAdminMemberHasOneOfRolesUseCase,
+        })(request, hFake);
+
+        // then
+        expect(response.statusCode).to.equal(403);
+        expect(checkAdminMemberHasOneOfRolesUseCase.execute).to.not.have.been.called;
+      });
+    });
   });
 
   describe('#validateAllAccess', function () {
