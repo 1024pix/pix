@@ -1,3 +1,5 @@
+import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
+
 type VersionRepository = {
   getCalibrationVersionById: (certificationVersionId: number) => Promise<number | null>;
   unsetCalibrationVersionById: (certificationVersionId: number) => Promise<void>;
@@ -18,7 +20,9 @@ export async function deleteCalibrationVersion({
 }) {
   const calibrationVersionId = await versionRepository.getCalibrationVersionById(certificationVersionId);
   if (calibrationVersionId) {
-    await versionRepository.unsetCalibrationVersionById(certificationVersionId);
-    await calibrationVersionRepository.deleteCalibrationVersion(calibrationVersionId);
+    await DomainTransaction.execute(async () => {
+      await versionRepository.unsetCalibrationVersionById(certificationVersionId);
+      await calibrationVersionRepository.deleteCalibrationVersion(calibrationVersionId);
+    });
   }
 }
