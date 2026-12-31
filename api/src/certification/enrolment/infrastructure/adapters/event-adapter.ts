@@ -73,7 +73,7 @@ export async function onCandidateReconciled({
   candidate,
   dependencies = { eventApi },
 }: {
-  candidate: Candidate;
+  candidate: Candidate & { reconciledAt: Date };
   dependencies?: Dependencies;
 }): Promise<void> {
   await dependencies.eventApi.pushEvents({
@@ -81,7 +81,7 @@ export async function onCandidateReconciled({
       {
         name: EVENT_NAMES.CANDIDATE_RECONCILED,
         candidateId: candidate.id,
-        createdAt: candidate.createdAt,
+        createdAt: candidate.reconciledAt,
         metadata: { reconciledAt: candidate.reconciledAt, userId: candidate.userId },
       },
     ],

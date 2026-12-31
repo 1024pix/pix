@@ -127,7 +127,7 @@ describe('Certification | Enrolment | Integration | Infrastructure | Adapters | 
   });
 
   describe('#onCandidateReconciled', function () {
-    it('should log the event', async function () {
+    it('should log the event at the reconciliation date', async function () {
       // when
       await eventAdapter.onCandidateReconciled({ candidate: candidateA });
 
@@ -136,7 +136,7 @@ describe('Certification | Enrolment | Integration | Infrastructure | Adapters | 
         {
           eventName: EVENT_NAMES.CANDIDATE_RECONCILED,
           candidateId: 123,
-          createdAt: new Date('2021-01-01'),
+          createdAt: new Date('2021-02-01'),
           metadata: { reconciledAt: '2021-02-01T00:00:00.000Z', userId: 1 },
         },
       ]);
