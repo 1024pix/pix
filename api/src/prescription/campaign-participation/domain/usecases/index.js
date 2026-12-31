@@ -18,7 +18,7 @@ import * as emailRepository from '../../../../shared/mail/infrastructure/reposit
 import * as campaignRepository from '../../../campaign/infrastructure/repositories/campaign-repository.js';
 import * as knowledgeElementSnapshotRepository from '../../../campaign/infrastructure/repositories/knowledge-element-snapshot-repository.js';
 import * as organizationLearnerRepository from '../../../organization-learner/infrastructure/repositories/organization-learner-repository.js';
-import knowledgeElementForParticipationService from '../../../shared/domain/services/knowledge-element-for-participation-service.js';
+import knowledgeElementForParticipationService from '../../../shared/domain/services/knowledge-element-for-participation-service.ts';
 import * as learningContentRepository from '../../../shared/infrastructure/repositories/learning-content-repository.ts';
 import * as compareStagesAndAcquiredStages from '../../../stages/domain/services/stage-and-stage-acquisition-comparison-service.js';
 import * as stageAcquisitionRepository from '../../../stages/infrastructure/repositories/stage-acquisition-repository.js';
