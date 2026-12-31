@@ -1,4 +1,5 @@
 import { PixInput, PixTextarea } from '@1024pix/nebulix-ember';
+import { concat } from '@ember/helper';
 import { service } from '@ember/service';
 import { htmlSafe } from '@ember/template';
 import Component from '@glimmer/component';
@@ -10,6 +11,7 @@ import FormattedSolution from 'mon-pix/components/solution-panel/formatted-solut
 import inc from 'mon-pix/helpers/inc';
 import answersAsObject from 'mon-pix/utils/answers-as-object';
 import labelsAsObject from 'mon-pix/utils/labels-as-object';
+import nameProposalFields from 'mon-pix/utils/name-proposal-fields';
 import proposalsAsBlocks from 'mon-pix/utils/proposals-as-blocks';
 
 const SKIPPED_FLAG = '#ABAND#';
@@ -22,6 +24,7 @@ export default class QrocmDepSolutionPanel extends Component {
         {{#each this.blocks as |block|}}
           {{#if block.text}}
             <MarkdownToHtml
+              id={{block.textId}}
               @markdown={{block.text}}
               @extensions="remove-paragraph-tags"
               class="correction-qrocm-text__label"
@@ -29,6 +32,9 @@ export default class QrocmDepSolutionPanel extends Component {
           {{/if}}
 
           {{#if block.input}}
+            {{#if block.resultLabel}}
+              <span id="{{block.input}}-result" class="sr-only">{{block.resultLabel}}</span>
+            {{/if}}
             {{#if (eq @challenge.format "paragraphe")}}
               <div class="correction-qrocm__answer {{block.inputClass}}">
                 <PixTextarea
@@ -37,6 +43,8 @@ export default class QrocmDepSolutionPanel extends Component {
                   @value="{{block.answer}}"
                   @id="{{block.input}}"
                   aria-label={{block.ariaLabel}}
+                  aria-labelledby={{block.labelledBy}}
+                  aria-describedby={{if block.resultLabel (concat block.input "-result")}}
                   disabled
                 />
                 {{#if block.solution}}
@@ -53,6 +61,8 @@ export default class QrocmDepSolutionPanel extends Component {
                   @value="{{block.answer}}"
                   @id="{{block.input}}"
                   aria-label={{block.ariaLabel}}
+                  aria-labelledby={{block.labelledBy}}
+                  aria-describedby={{if block.resultLabel (concat block.input "-result")}}
                   disabled
                 />
                 {{#if block.solution}}
@@ -71,6 +81,8 @@ export default class QrocmDepSolutionPanel extends Component {
                     size={{inc block.answer.length}}
                     @id="{{block.input}}"
                     aria-label={{block.ariaLabel}}
+                    aria-labelledby={{block.labelledBy}}
+                    aria-describedby={{if block.resultLabel (concat block.input "-result")}}
                     disabled
                   />
                 {{/if}}
@@ -108,14 +120,18 @@ export default class QrocmDepSolutionPanel extends Component {
     const answersEvaluations = this.args.answersEvaluation ? [...this.args.answersEvaluation] : null;
     const expectedAnswers = [...this.expectedAnswers];
 
-    return proposalsAsBlocks(this.args.challenge.get('proposals')).map((block) => {
+    return nameProposalFields(proposalsAsBlocks(this.args.challenge.get('proposals')), this.intl).map((block) => {
+      if (block.input && block.text) {
+        block.textId = `${block.input}-text`;
+        block.labelledBy = block.textId;
+      }
       if (!block.input || !answersEvaluations) {
         return block;
       }
       const answerEvaluation = answersEvaluations.shift();
       block.answer = this.isSkipped ? this.intl.t('common.answer-state.aband') : this.answersAsObject[block.input];
       block.inputClass = this.getInputClass(this.isSkipped, answerEvaluation);
-      block.ariaLabel = this.getAriaLabel(this.isSkipped, answerEvaluation);
+      block.resultLabel = this.getResultLabel(this.isSkipped, answerEvaluation);
       if (this.shouldDisplayAnswersUnderInputs && !answerEvaluation) {
         block.solution = expectedAnswers.shift();
       }
@@ -196,7 +212,7 @@ export default class QrocmDepSolutionPanel extends Component {
     }
   }
 
-  getAriaLabel(isEmptyAnswer, isCorrectAnswer) {
+  getResultLabel(isEmptyAnswer, isCorrectAnswer) {
     switch (true) {
       case isEmptyAnswer:
         return this.intl.t('pages.comparison-window.results.a11y.skipped-answer');

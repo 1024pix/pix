@@ -29,7 +29,7 @@ export default class QrocSolutionPanel extends Component {
     return this.args.answer.result !== 'ok';
   }
 
-  get inputAriaLabel() {
+  get resultLabel() {
     if (this.args.answer.timeout === -1) {
       return this.intl.t('pages.comparison-window.results.a11y.timedout');
     }
@@ -77,6 +77,7 @@ export default class QrocSolutionPanel extends Component {
       <div class="rounded-panel__row correction-qroc-box">
         {{#if @solution}}
           <div class="correction-qroc-box__answer">
+            <span id="correction-qroc-result" class="sr-only">{{this.resultLabel}}</span>
             {{#if (eq @answer.challenge.format "paragraphe")}}
               <div class="correction-qroc-box-answer {{this.inputClass}}">
                 <PixTextarea
@@ -84,7 +85,8 @@ export default class QrocSolutionPanel extends Component {
                   @id="correction-qroc-box-answer__paragraphe"
                   rows="5"
                   @value={{this.answerToDisplay}}
-                  aria-label={{this.inputAriaLabel}}
+                  aria-label={{t "pages.comparison-window.results.tips.your-answer"}}
+                  aria-describedby="correction-qroc-result"
                   disabled
                 />
               </div>
@@ -94,7 +96,8 @@ export default class QrocSolutionPanel extends Component {
                   class="correction-qroc-box-answer--sentence"
                   @id="correction-qroc-box-answer--sentence"
                   @value="{{this.answerToDisplay}}"
-                  @ariaLabel={{this.inputAriaLabel}}
+                  aria-label={{t "pages.comparison-window.results.tips.your-answer"}}
+                  aria-describedby="correction-qroc-result"
                   disabled
                 />
               </div>
@@ -106,7 +109,8 @@ export default class QrocSolutionPanel extends Component {
                     @id="correction-qroc-box-answer"
                     size="{{inc this.answerToDisplay.length}}"
                     @value="{{this.answerToDisplay}}"
-                    @ariaLabel={{this.inputAriaLabel}}
+                    aria-label={{t "pages.comparison-window.results.tips.your-answer"}}
+                    aria-describedby="correction-qroc-result"
                     disabled
                   />
                 {{/if}}

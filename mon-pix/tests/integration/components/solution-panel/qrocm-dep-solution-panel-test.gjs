@@ -3,6 +3,7 @@ import EmberObject from '@ember/object';
 // eslint-disable-next-line no-restricted-imports
 import { find, findAll } from '@ember/test-helpers';
 import QrocmDepSolutionPanel from 'mon-pix/components/solution-panel/qrocm-dep-solution-panel';
+import { getDescription } from 'mon-pix/tests/helpers/get-description';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
 
@@ -134,11 +135,11 @@ module('Integration | Component | QROCm dep solution panel', function (hooks) {
             assert.strictEqual(firstAnswerInput.value, EMPTY_DEFAULT_MESSAGE);
             assert.true(firstAnswerInputContainer.classList.contains('correction-qroc-box-answer--aband'));
           });
-          test('should set the "skipped" aria-label on the empty answer input', async function (assert) {
+          test('should set the "skipped" description on the empty answer input', async function (assert) {
             // Then
             const firstAnswerInput = findAll(input)[0];
             assert.strictEqual(
-              firstAnswerInput.getAttribute('aria-label'),
+              getDescription(firstAnswerInput),
               t('pages.comparison-window.results.a11y.skipped-answer'),
             );
           });
@@ -191,17 +192,11 @@ module('Integration | Component | QROCm dep solution panel', function (hooks) {
             assert.ok(secondAnswerInput);
             assert.true(secondAnswerInput.classList.contains('correction-qroc-box-answer--wrong'));
           });
-          test('should set the "good-answer" and "wrong-answer" aria-labels on the inputs', async function (assert) {
+          test('should set the "good-answer" and "wrong-answer" descriptions on the inputs', async function (assert) {
             // Then
             const inputs = findAll(input);
-            assert.strictEqual(
-              inputs[0].getAttribute('aria-label'),
-              t('pages.comparison-window.results.a11y.good-answer'),
-            );
-            assert.strictEqual(
-              inputs[1].getAttribute('aria-label'),
-              t('pages.comparison-window.results.a11y.wrong-answer'),
-            );
+            assert.strictEqual(getDescription(inputs[0]), t('pages.comparison-window.results.a11y.good-answer'));
+            assert.strictEqual(getDescription(inputs[1]), t('pages.comparison-window.results.a11y.wrong-answer'));
           });
           test('should display correction at the bottom', async function (assert) {
             // Then
@@ -241,7 +236,7 @@ module('Integration | Component | QROCm dep solution panel', function (hooks) {
       assert.dom(INPUT).doesNotExist();
       assert.dom(SENTENCE).doesNotExist();
       assert.strictEqual(find(PARAGRAPH).tagName, 'TEXTAREA');
-      assert.strictEqual(find(PARAGRAPH).getAttribute('aria-label'), 'La réponse donnée est valide');
+      assert.strictEqual(getDescription(find(PARAGRAPH)), 'La réponse donnée est valide');
       assert.true(find(PARAGRAPH).hasAttribute('disabled'));
     });
   });
@@ -256,7 +251,7 @@ module('Integration | Component | QROCm dep solution panel', function (hooks) {
       assert.dom(INPUT).doesNotExist();
       assert.dom(PARAGRAPH).doesNotExist();
       assert.strictEqual(find(SENTENCE).tagName, 'INPUT');
-      assert.strictEqual(find(SENTENCE).getAttribute('aria-label'), 'La réponse donnée est valide');
+      assert.strictEqual(getDescription(find(SENTENCE)), 'La réponse donnée est valide');
       assert.true(find(SENTENCE).hasAttribute('disabled'));
     });
   });
@@ -272,7 +267,7 @@ module('Integration | Component | QROCm dep solution panel', function (hooks) {
       assert.dom(SENTENCE).doesNotExist();
       assert.strictEqual(find(INPUT).tagName, 'INPUT');
       assert.strictEqual(find(INPUT).getAttribute('size'), '13');
-      assert.strictEqual(find(INPUT).getAttribute('aria-label'), 'La réponse donnée est valide');
+      assert.strictEqual(getDescription(find(INPUT)), 'La réponse donnée est valide');
       assert.true(find(INPUT).hasAttribute('disabled'));
     });
   });
@@ -301,6 +296,25 @@ module('Integration | Component | QROCm dep solution panel', function (hooks) {
       const screen = await renderComponent();
       // then
       assert.dom(screen.getByText('Numéros des éléments :')).exists();
+    });
+  });
+
+  ['petit', 'phrase', 'paragraphe'].forEach((format) => {
+    test(`should name each field with its text and describe it with its result when format is ${format}`, async function (assert) {
+      // given
+      Object.assign(state, buildComponentArguments(format, CHALLENGE_KO_FLAG));
+      state.challenge.set('proposals', 'Le premier mot : ${key1}\nNom : ${key2}');
+
+      // when
+      const screen = await renderComponent();
+
+      // then
+      const firstField = screen.getByRole('textbox', { name: /^Le premier mot :/ });
+      const secondField = screen.getByRole('textbox', { name: /^Nom :/ });
+      assert.strictEqual(firstField.value, 'rightAnswer1');
+      assert.strictEqual(getDescription(firstField), t('pages.comparison-window.results.a11y.good-answer'));
+      assert.strictEqual(secondField.value, 'rightAnswer2');
+      assert.strictEqual(getDescription(secondField), t('pages.comparison-window.results.a11y.wrong-answer'));
     });
   });
 });
