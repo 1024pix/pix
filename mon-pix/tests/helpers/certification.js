@@ -55,6 +55,9 @@ export async function fillCertificationJoiner({
 }
 
 export async function fillCertificationStarter({ accessCode, t }) {
+  const screen = await getScreen();
+
+  await click(screen.getByRole('checkbox'));
   await fillIn('#certificationStarterSessionCode', accessCode);
   await clickByLabel(t('pages.certification-start.actions.submit'));
 }

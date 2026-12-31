@@ -1142,7 +1142,6 @@
         "candidate-not-authorized-to-start": "Votre surveillant n’a pas confirmé votre présence dans la salle de test. Vous ne pouvez donc pas encore commencer votre test de certification. Merci de prévenir votre surveillant.",
         "duration-exceeded": "La durée maximale de votre test de certification a été dépassée. Vous ne pouvez plus le reprendre.",
         "generic": "Une erreur serveur inattendue vient de se produire.",
-        "missing-code": "Votre code d'accès n'est pas renseigné.",
         "session-not-joinable": "La session de certification n'est plus accessible.",
         "unknown": {
           "summary-label": "Afficher plus de détails :"

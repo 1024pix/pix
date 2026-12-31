@@ -39,7 +39,6 @@ export default class CertificationStarter extends Component {
   @tracked technicalErrorInformation = null;
   @tracked classNames = [];
   @tracked certificationCourse = null;
-  @tracked validationStatus = 'default';
   @tracked isFormLoading = false;
   @tracked selectedLanguage = this._isOrgDomain
     ? VALID_CERTIFICATION_LOCALES.FRENCH
@@ -120,7 +119,6 @@ export default class CertificationStarter extends Component {
   @action
   clearErrorMessage() {
     this.apiErrorMessage = null;
-    this.validationStatus = 'default';
     this.validationErrorMessage = null;
     this.technicalErrorInformation = null;
   }
@@ -130,16 +128,11 @@ export default class CertificationStarter extends Component {
     e.preventDefault();
 
     if (this.isFormLoading) return;
+    if (this.isSubmitButtonDisabled) return;
 
-    this.isFormLoading = true;
     this.clearErrorMessage();
 
-    if (!this.accessCode) {
-      this.validationStatus = 'error';
-      this.validationErrorMessage = this.intl.t('pages.certification-start.error-messages.missing-code');
-      this.isFormLoading = false;
-      return;
-    }
+    this.isFormLoading = true;
 
     const newCertificationCourse = this.store.createRecord('certification-course', {
       accessCode: this.accessCode,
@@ -263,8 +256,6 @@ export default class CertificationStarter extends Component {
             @id="certificationStarterSessionCode"
             @length={{CODE_LENGTH}}
             @value={{this.inputAccessCode}}
-            @validationStatus={{this.validationStatus}}
-            @errorMessage={{this.validationErrorMessage}}
             {{on "input" this.handleAccessCodeInput}}
           />
         </div>

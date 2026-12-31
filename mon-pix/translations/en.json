@@ -1142,7 +1142,6 @@
         "candidate-not-authorized-to-start": "Your invigilator has not confirmed your presence in the test room. Therefore, you cannot start your certification test yet. Please inform your invigilator.",
         "duration-exceeded": "The maximum duration of your certification test has been exceeded. You can no longer resume it.",
         "generic": "An unexpected server error has occurred.",
-        "missing-code": "You have not entered your access code.",
         "session-not-joinable": "The certification session is no longer available.",
         "unknown": {
           "summary-label": "Show more details:"

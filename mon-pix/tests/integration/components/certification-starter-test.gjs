@@ -230,20 +230,25 @@ module('Integration | Component | certification-starter', function (hooks) {
   });
 
   module('form submission', function () {
-    module('when access code is not provided', function () {
-      test('should display an error message', async function (assert) {
+    [
+      { condition: 'language checkbox is not confirmed', accessCode: 'ABC123', isLanguageConfirmed: false },
+      { condition: 'code input is incomplete', accessCode: 'ABC', isLanguageConfirmed: true },
+    ].forEach(({ condition, accessCode, isLanguageConfirmed }) => {
+      test(`should not create a certification course when ${condition}`, async function (assert) {
         // given
         stubFranceDomain(this.owner, false);
-        setCertificationCandidate(this, { hasStarted: false });
+        setCertificationCandidate(this, { hasStartedTest: false });
+        const createRecordStub = sinon.stub(this.owner.lookup('service:store'), 'createRecord');
 
         const screen = await renderComponent();
-        await fillAccessCode(screen, '');
+        await fillAccessCode(screen, accessCode);
+        if (isLanguageConfirmed) await confirmLanguageSelection(screen);
 
         // when
         await triggerEvent('.certification-start__form', 'submit');
 
         // then
-        assert.dom(screen.getByText(t('pages.certification-start.error-messages.missing-code'))).exists();
+        assert.ok(createRecordStub.notCalled);
       });
     });
 

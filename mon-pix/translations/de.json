@@ -1142,7 +1142,6 @@
         "candidate-not-authorized-to-start": "Deine Aufsichtsperson hat deine Anwesenheit im Testraum nicht bestätigt. Du kannst daher noch nicht mit deinem Zertifizierungstest beginnen. Bitte informiere deine Aufsichtsperson.",
         "duration-exceeded": "Die maximale Dauer deines Zertifizierungstests wurde überschritten. Du kannst ihn nicht mehr fortsetzen.",
         "generic": "Ein unerwarteter Serverfehler ist aufgetreten.",
-        "missing-code": "Dein Zugangscode ist nicht ausgefüllt.",
         "session-not-joinable": "Die Zertifizierungssitzung ist nicht mehr zugänglich.",
         "unknown": {
           "summary-label": "Weitere Details anzeigen :"
