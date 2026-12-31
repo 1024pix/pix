@@ -1,7 +1,7 @@
 import { array } from '@ember/helper';
 import pageTitle from 'ember-page-title/helpers/page-title';
 import Content from 'mon-pix/components/challenge/content';
-import FocusOutAlertBanner from 'mon-pix/components/challenge/focus-out-alert-banner';
+import FocusAlertBanner from 'mon-pix/components/challenge/focus-alert-banner';
 import TimedChallengeInstructions from 'mon-pix/components/challenge/timed-challenge-instructions';
 import FocusedCertificationChallengeInstructions from 'mon-pix/components/focused-certification-challenge-instructions';
 import LevelupNotif from 'mon-pix/components/levelup-notif';
@@ -57,11 +57,17 @@ import AssessmentBanner from 'mon-pix/components/ui/assessment/banner';
           />
         {{/each}}
 
-        {{#if @controller.displayInfoAlertForFocusOut}}
-          <FocusOutAlertBanner />
-        {{/if}}
       {{/if}}
     </div>
+    {{#if @model.challenge.focused}}
+      <FocusAlertBanner
+        @isAboutToFocusOut={{@controller.displayInfoAlertForFocusOut}}
+        @hasFocusedOutOfWindow={{@controller.hasFocusedOutOfWindow}}
+        @isCertification={{@model.assessment.isCertification}}
+        @certificationVersion={{@model.assessment.certificationCourse.version}}
+        @isAdjustedCourseForAccessibility={{@model.assessment.certificationCourse.isAdjustedForAccessibility}}
+      />
+    {{/if}}
   </main>
 
   {{#if @controller.showLevelup}}

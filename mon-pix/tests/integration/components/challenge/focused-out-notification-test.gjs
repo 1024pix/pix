@@ -1,10 +1,11 @@
 import { render } from '@1024pix/ember-testing-library';
-import FocusedOutNotification from 'mon-pix/components/challenge/focusedOutNotification';
+import FocusAlertBanner from 'mon-pix/components/challenge/focus-alert-banner';
 import { module, test } from 'qunit';
 
 import setupIntlRenderingTest from '../../../helpers/setup-intl-rendering';
 
 const MESSAGES = {
+  aboutToFocusOut: 'Attention, vous devez rester sur cette page pour répondre !',
   default: 'Nous avons détecté un changement de page. En certification, votre réponse ne serait pas validée.',
   v2: 'Nous avons détecté un changement de page. Votre réponse sera comptée comme fausse. Si vous avez été contraint de changer de page, prévenez votre surveillant et répondez à la question en sa présence.',
   v3: "Nous avons détecté un changement de page. Votre réponse sera comptée comme fausse. Si vous avez été contraint de changer de page, prévenez votre surveillant afin qu'il puisse le constater et le signaler en direct de son « Espace Surveillant ».",
@@ -12,7 +13,7 @@ const MESSAGES = {
     "Nous avons détecté un changement de page. Si vous avez été contraint de changer de page pour utiliser un outil d’accessibilité numérique (tel qu'un lecteur d'écran ou un clavier virtuel), répondez tout de même à la question.",
 };
 
-module('Integration | Component | Challenge | FocusedOutNotification', function (hooks) {
+module('Integration | Component | Challenge | FocusAlertBanner', function (hooks) {
   setupIntlRenderingTest(hooks);
 
   function assertOnlyMessage(assert, screen, expectedMessage) {
@@ -28,11 +29,19 @@ module('Integration | Component | Challenge | FocusedOutNotification', function 
   test('should not display anything when user has not focused out of window', async function (assert) {
     // when
     const screen = await render(
-      <template><FocusedOutNotification @hasFocusedOutOfWindow={{false}} @isCertification={{false}} /></template>,
+      <template><FocusAlertBanner @hasFocusedOutOfWindow={{false}} @isCertification={{false}} /></template>,
     );
 
     // then
     assertOnlyMessage(assert, screen, null);
+  });
+
+  test('should display warning when user is about to focus out of window', async function (assert) {
+    // when
+    const screen = await render(<template><FocusAlertBanner @isAboutToFocusOut={{true}} /></template>);
+
+    // then
+    assertOnlyMessage(assert, screen, MESSAGES.aboutToFocusOut);
   });
 
   module('when user has focused out of window', function () {
@@ -40,7 +49,7 @@ module('Integration | Component | Challenge | FocusedOutNotification', function 
       test("should show default focus out's error message", async function (assert) {
         // when
         const screen = await render(
-          <template><FocusedOutNotification @hasFocusedOutOfWindow={{true}} @isCertification={{false}} /></template>,
+          <template><FocusAlertBanner @hasFocusedOutOfWindow={{true}} @isCertification={{false}} /></template>,
         );
 
         // then
@@ -54,11 +63,7 @@ module('Integration | Component | Challenge | FocusedOutNotification', function 
           // when
           const screen = await render(
             <template>
-              <FocusedOutNotification
-                @hasFocusedOutOfWindow={{true}}
-                @isCertification={{true}}
-                @certificationVersion={{2}}
-              />
+              <FocusAlertBanner @hasFocusedOutOfWindow={{true}} @isCertification={{true}} @certificationVersion={{2}} />
             </template>,
           );
 
@@ -73,7 +78,7 @@ module('Integration | Component | Challenge | FocusedOutNotification', function 
             // when
             const screen = await render(
               <template>
-                <FocusedOutNotification
+                <FocusAlertBanner
                   @hasFocusedOutOfWindow={{true}}
                   @isCertification={{true}}
                   @certificationVersion={{3}}
@@ -92,7 +97,7 @@ module('Integration | Component | Challenge | FocusedOutNotification', function 
             // when
             const screen = await render(
               <template>
-                <FocusedOutNotification
+                <FocusAlertBanner
                   @hasFocusedOutOfWindow={{true}}
                   @isCertification={{true}}
                   @certificationVersion={{3}}
