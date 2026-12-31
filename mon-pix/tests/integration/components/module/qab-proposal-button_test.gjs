@@ -33,7 +33,7 @@ module('Integration | Component | Module | QabProposalButton', function (hooks) 
       );
 
       // then
-      assert.dom(screen.getByRole('button', { name: 'Option A: Vrai' })).hasAttribute('aria-disabled');
+      assert.dom(screen.getByRole('button', { name: 'Option A: Vrai' })).hasAttribute('aria-disabled', 'true');
     });
 
     test('it should not send a click event when clicking on the proposal button', async function (assert) {
