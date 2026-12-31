@@ -1,5 +1,5 @@
 import { CampaignCodeError, UserNotAuthorizedToAccessEntityError } from '../../../../shared/domain/errors.js';
-import { ArchivedCampaignError } from '../../../shared/domain/errors.js';
+import { ArchivedCampaignError } from '../../../shared/domain/errors.ts';
 import { DeletedCampaignError } from '../errors.js';
 
 const getPresentationSteps = async function ({

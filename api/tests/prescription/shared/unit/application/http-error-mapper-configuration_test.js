@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 
-import { prescriptionDomainErrorMappingConfiguration } from '../../../../../src/prescription/shared/application/http-error-mapper-configuration.js';
-import { ArchivedCampaignError } from '../../../../../src/prescription/shared/domain/errors.js';
+import { prescriptionDomainErrorMappingConfiguration } from '../../../../../src/prescription/shared/application/http-error-mapper-configuration.ts';
+import { ArchivedCampaignError } from '../../../../../src/prescription/shared/domain/errors.ts';
 import { PreconditionFailedError } from '../../../../../src/shared/application/errors/http-errors.js';
 
 describe('Unit | Prescription | Shared | Application | HttpErrorMapperConfiguration', function () {

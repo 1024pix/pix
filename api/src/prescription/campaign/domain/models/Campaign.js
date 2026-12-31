@@ -1,6 +1,6 @@
 import { ObjectValidationError } from '../../../../shared/domain/errors.js';
 import { CampaignTypes } from '../../../shared/domain/constants.ts';
-import { ArchivedCampaignError } from '../../../shared/domain/errors.js';
+import { ArchivedCampaignError } from '../../../shared/domain/errors.ts';
 import {
   CampaignCodeFormatError,
   DeletedCampaignError,

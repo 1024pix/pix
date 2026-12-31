@@ -3,7 +3,7 @@ import sinon from 'sinon';
 
 import { DeletedCampaignError } from '../../../../../../src/prescription/campaign/domain/errors.js';
 import { getPresentationSteps } from '../../../../../../src/prescription/campaign/domain/usecases/get-presentation-steps.js';
-import { ArchivedCampaignError } from '../../../../../../src/prescription/shared/domain/errors.js';
+import { ArchivedCampaignError } from '../../../../../../src/prescription/shared/domain/errors.ts';
 import { CampaignCodeError, UserNotAuthorizedToAccessEntityError } from '../../../../../../src/shared/domain/errors.js';
 import { FRENCH_SPOKEN } from '../../../../../../src/shared/domain/services/locale-service.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
