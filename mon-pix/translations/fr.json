@@ -1464,7 +1464,9 @@
     "comparison-window": {
       "results": {
         "a11y": {
+          "bad-proposal": "Mauvaise réponse",
           "good-answer": "La réponse donnée est valide",
+          "good-proposal": "Bonne réponse",
           "skipped-answer": "Question passée",
           "the-answer-was": "La bonne réponse est",
           "timedout": "Vous avez dépassé le temps imparti",

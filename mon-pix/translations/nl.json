@@ -1464,7 +1464,9 @@
     "comparison-window": {
       "results": {
         "a11y": {
+          "bad-proposal": "Onjuist antwoord",
           "good-answer": "Het antwoord is geldig",
+          "good-proposal": "Juiste antwoord",
           "skipped-answer": "Overgeslagen vraag",
           "the-answer-was": "Het goede antwoord is",
           "timedout": "De toegewezen tijd is verstreken.",
