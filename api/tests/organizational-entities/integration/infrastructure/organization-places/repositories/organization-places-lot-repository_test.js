@@ -190,6 +190,33 @@ describe('Integration | Repository | Organization Places Lot', function () {
       });
     });
 
+    describe('When a lot expires today', function () {
+      it('should return it before pending lots', async function () {
+        // given
+        sinon.useFakeTimers({ now: new Date('2021-05-01T14:00:00Z'), toFake: ['Date'] });
+        const organizationId = databaseBuilder.factory.buildOrganization().id;
+
+        const pendingLot = databaseBuilder.factory.buildOrganizationPlace({
+          organizationId,
+          activationDate: new Date('2021-05-02'),
+          expirationDate: new Date('2022-05-01'),
+        });
+        const lotExpiringToday = databaseBuilder.factory.buildOrganizationPlace({
+          organizationId,
+          activationDate: new Date('2020-05-01'),
+          expirationDate: new Date('2021-05-01'),
+        });
+        await databaseBuilder.commit();
+
+        // when
+        const foundOrganizationPlace =
+          await organizationPlacesLotRepository.findByOrganizationIdWithJoinedUsers(organizationId);
+
+        // then
+        expect(foundOrganizationPlace.map(({ id }) => id)).to.deep.equal([lotExpiringToday.id, pendingLot.id]);
+      });
+    });
+
     describe('When activationDate and expirationDate are identical', function () {
       it('should return organization places in descending order for createdAt', async function () {
         // given

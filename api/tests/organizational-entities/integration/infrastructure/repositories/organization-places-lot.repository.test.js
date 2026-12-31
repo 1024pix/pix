@@ -1,4 +1,5 @@
 import { expect } from 'chai';
+import sinon from 'sinon';
 
 import { PlacesLot } from '../../../../../src/organizational-entities/domain/read-models/PlacesLot.js';
 import * as organizationPlacesLotRepository from '../../../../../src/organizational-entities/infrastructure/repositories/organization-places-lot.repository.js';
@@ -53,6 +54,28 @@ describe('Integration | Organizational-Entities | Infrastructure |Repositories |
       expect(places).to.have.lengthOf(2);
       expect(places[0].count).to.equal(7);
       expect(places[1].count).to.equal(3);
+    });
+
+    it('should return a lot expiring today before pending lots', async function () {
+      sinon.useFakeTimers({ now: new Date('2021-05-01T14:00:00Z'), toFake: ['Date'] });
+      const pendingLot = databaseBuilder.factory.buildOrganizationPlace({
+        organizationId,
+        activationDate: new Date('2021-05-02'),
+        expirationDate: new Date('2022-05-01'),
+      });
+      const lotExpiringToday = databaseBuilder.factory.buildOrganizationPlace({
+        organizationId,
+        activationDate: new Date('2020-05-01'),
+        expirationDate: new Date('2021-05-01'),
+      });
+      await databaseBuilder.commit();
+
+      const places = await organizationPlacesLotRepository.findAllByOrganizationIds({
+        organizationIds: [organizationId],
+        callOrderByAndRemoveDeleted: true,
+      });
+
+      expect(places.map(({ id }) => id)).to.deep.equal([lotExpiringToday.id, pendingLot.id]);
     });
 
     it('should not return places from another organizationId', async function () {
