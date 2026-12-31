@@ -32,6 +32,8 @@ export async function createSessions({
     throw new NotFoundError();
   }
 
+  const enrolledCandidates = [];
+
   await DomainTransaction.execute(async () => {
     for (const sessionDTO of temporaryCachedSessions) {
       let { id: sessionId } = sessionDTO;
@@ -49,10 +51,12 @@ export async function createSessions({
           sessionId,
           candidateRepository,
         });
-        await eventAdapter.onCandidatesEnrolledWithMassSessionsImport({ candidates: savedCandidates });
+        enrolledCandidates.push(...savedCandidates);
       }
     }
   });
+
+  await eventAdapter.onCandidatesEnrolledWithMassSessionsImport({ candidates: enrolledCandidates });
 
   await temporarySessionsStorageForMassImportService.remove({
     cachedValidatedSessionsKey,
