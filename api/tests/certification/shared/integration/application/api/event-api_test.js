@@ -1,6 +1,6 @@
 import sinon from 'sinon';
 
-import { pushEvents } from '../../../../../../src/certification/shared/application/api/event-api.js';
+import { pushEvents } from '../../../../../../src/certification/shared/application/api/event-api.ts';
 import { logger } from '../../../../../../src/shared/infrastructure/utils/logger.js';
 import { knex } from '../../../../../tooling/databases.js';
 

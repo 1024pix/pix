@@ -1,5 +1,5 @@
 import { usecases } from '../domain/usecases/index.js';
-import * as eventAdapter from '../infrastructure/adapters/event-adapter.js';
+import * as eventAdapter from '../infrastructure/adapters/event-adapter.ts';
 import * as supervisedCandidateRepository from '../infrastructure/repositories/supervised-candidate-repository.js';
 
 async function authorizeToStart(request, h, dependencies = { supervisedCandidateRepository, eventAdapter }) {

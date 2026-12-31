@@ -1,7 +1,7 @@
 import sinon from 'sinon';
 
-import * as eventAdapter from '../../../../../../src/certification/session-management/infrastructure/adapters/event-adapter.js';
-import { EVENT_NAMES } from '../../../../../../src/certification/shared/domain/constants/event-names.js';
+import * as eventAdapter from '../../../../../../src/certification/session-management/infrastructure/adapters/event-adapter.ts';
+import { EVENT_NAMES } from '../../../../../../src/certification/shared/domain/constants/event-names.ts';
 
 describe('Certification | SessionManagement | Unit | Adapter | event', function () {
   let eventApi, dependencies;
