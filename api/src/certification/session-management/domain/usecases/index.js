@@ -22,6 +22,7 @@ import * as complementaryCertificationCourseResultRepository from '../../../shar
 import * as issueReportCategoryRepository from '../../../shared/infrastructure/repositories/issue-report-category-repository.js';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
 import * as certificationResultAdapter from '../../infrastructure/adapters/certification-result-adapter.ts';
+import * as eventAdapter from '../../infrastructure/adapters/event-adapter.ts';
 import * as candidateIdentityRepository from '../../infrastructure/repositories/candidate-identity-repository.ts';
 import * as certificationCandidateRepository from '../../infrastructure/repositories/certification-candidate-repository.js';
 import * as certificationCenterAccessRepository from '../../infrastructure/repositories/certification-center-access-repository.js';
@@ -44,9 +45,12 @@ import * as sessionJuryCommentRepository from '../../infrastructure/repositories
 import * as sessionManagementRepository from '../../infrastructure/repositories/session-management-repository.js';
 import * as sessionRepository from '../../infrastructure/repositories/session-repository.js';
 import * as sessionSummaryRepository from '../../infrastructure/repositories/session-summary-repository.js';
+import * as supervisedCandidateRepository from '../../infrastructure/repositories/supervised-candidate-repository.js';
 import * as v3CertificationCourseDetailsForAdministrationRepository from '../../infrastructure/repositories/v3-certification-course-details-for-administration-repository.js';
 import { mailService } from '../services/mail-service.js';
 import { assignCertificationOfficerToJurySession } from './assign-certification-officer-to-jury-session.js';
+import { authorizeCandidateToResume } from './authorize-candidate-to-resume.ts';
+import { authorizeCandidateToStart } from './authorize-candidate-to-start.ts';
 import { cancel } from './cancel.js';
 import { clearCompanionAlert } from './clear-companion-alert.js';
 import { commentSessionAsJury } from './comment-session-as-jury.js';
@@ -80,6 +84,7 @@ import {
   sendSessionResultsToPrescribers,
 } from './send-session-results-to-referers.usecase.js';
 import { superviseSession } from './supervise-session.js';
+import { unauthorizeCandidateToStart } from './unauthorize-candidate-to-start.ts';
 import { uncancel } from './uncancel.js';
 import { unfinalizeSession } from './unfinalize-session.js';
 import { unpublishSession } from './unpublish-session.js';
@@ -219,10 +224,14 @@ const dependencies = {
   sessionRepository,
   sessionCodeService,
   certificationResultAdapter,
+  supervisedCandidateRepository,
+  eventAdapter,
 };
 
 const usecasesWithoutInjectedDependencies = {
   assignCertificationOfficerToJurySession,
+  authorizeCandidateToResume,
+  authorizeCandidateToStart,
   cancel,
   clearCompanionAlert,
   commentSessionAsJury,
@@ -254,6 +263,7 @@ const usecasesWithoutInjectedDependencies = {
   sendCleaSessionResultsToReferers,
   sendSessionResultsToPrescribers,
   superviseSession,
+  unauthorizeCandidateToStart,
   uncancel,
   unfinalizeSession,
   unpublishSession,
