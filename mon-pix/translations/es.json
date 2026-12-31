@@ -2030,11 +2030,13 @@
       "qab": {
         "correct-answer": "Respuesta correcta",
         "incorrect-answer": "Respuesta incorrecta",
+        "next-card": "Tarjeta siguiente",
         "retry": "Volver a intentarlo",
         "score": {
           "title": "Serie terminada",
           "yourScore": "Tu puntuación : {score}/{total}"
-        }
+        },
+        "see-score": "Ver mi puntuación"
       },
       "qcm": {
         "direction": "Selecciona varias respuestas."

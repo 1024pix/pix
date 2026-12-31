@@ -12,9 +12,7 @@ import ModulixFeedback from 'mon-pix/components/module/feedback';
 import { htmlUnsafe } from '../../../../helpers/html-unsafe';
 import ModuleElement from '../module-element';
 
-const NEXT_CARD_REMOVE_DELAY = 400;
-const NEXT_CARD_TRANSITION_DELAY = 400;
-export const NEXT_CARD_DELAY = NEXT_CARD_TRANSITION_DELAY + NEXT_CARD_REMOVE_DELAY;
+export const NEXT_CARD_DELAY = 400;
 
 export default class ModuleQab extends ModuleElement {
   @tracked selectedOption = null;
@@ -26,7 +24,9 @@ export default class ModuleQab extends ModuleElement {
   @tracked cardStatuses = trackedMap();
   @tracked removedCards = trackedMap();
   @tracked reportInfo = {};
+  @tracked hasLeftFirstCard = false;
 
+  @service intl;
   @service passageEvents;
 
   constructor() {
@@ -61,20 +61,42 @@ export default class ModuleQab extends ModuleElement {
   }
 
   @action
-  async goToNextCard() {
+  goToNextCard() {
+    if (this.isCardRemoved(this.currentCard)) {
+      return;
+    }
+
     this.removedCards.set(this.currentCard.id, true);
 
     window.setTimeout(async () => {
       this.displayedCards.shift();
       this.currentCardStatus = '';
       this.selectedOption = null;
-      document.activeElement.blur();
+      this.hasLeftFirstCard = true;
 
       if (this.displayedCards.length === 0) {
         this.currentStep = 'score';
         await this.onAnswer();
       }
-    }, NEXT_CARD_REMOVE_DELAY);
+    }, NEXT_CARD_DELAY);
+  }
+
+  get isLastCard() {
+    return this.displayedCards.length === 1;
+  }
+
+  get resultMessage() {
+    if (!this.isAnswered) {
+      return '';
+    }
+    return this.currentCardStatus === 'success'
+      ? this.intl.t('pages.modulix.qab.correct-answer')
+      : this.intl.t('pages.modulix.qab.incorrect-answer');
+  }
+
+  @action
+  shouldFocusCard(card) {
+    return this.hasLeftFirstCard && card === this.currentCard;
   }
 
   @action
@@ -93,7 +115,6 @@ export default class ModuleQab extends ModuleElement {
     }
 
     this.cardStatuses.set(this.currentCard.id, this.currentCardStatus);
-    window.setTimeout(async () => await this.goToNextCard(), NEXT_CARD_TRANSITION_DELAY);
     const status = this.currentCardStatus === 'success' ? 'ok' : 'ko';
 
     this.reportInfo = {
@@ -156,7 +177,12 @@ export default class ModuleQab extends ModuleElement {
         <div class="element-qab__cards">
           {{#if this.shouldDisplayCards}}
             {{#each this.displayedCards as |card|}}
-              <QabCard @card={{card}} @isRemoved={{this.isCardRemoved card}} @status={{this.getCardStatus card}} />
+              <QabCard
+                @card={{card}}
+                @isRemoved={{this.isCardRemoved card}}
+                @status={{this.getCardStatus card}}
+                @shouldFocus={{this.shouldFocusCard card}}
+              />
             {{/each}}
           {{/if}}
           {{#if this.shouldDisplayScore}}
@@ -181,6 +207,16 @@ export default class ModuleQab extends ModuleElement {
             />
           {{/if}}
         </div>
+        {{#if this.shouldDisplayCards}}
+          <p role="status" class="sr-only">{{this.resultMessage}}</p>
+          <div class="element-qab__next">
+            {{#if this.isAnswered}}
+              <PixButton @triggerAction={{this.goToNextCard}}>
+                {{if this.isLastCard (t "pages.modulix.qab.see-score") (t "pages.modulix.qab.next-card")}}
+              </PixButton>
+            {{/if}}
+          </div>
+        {{/if}}
       </fieldset>
     </form>
 
@@ -190,6 +226,7 @@ export default class ModuleQab extends ModuleElement {
         @reportInfo={{this.reportInfo}}
         @shouldDisplayRetryButton={{this.shouldDisplayScore}}
         @retry={{this.onRetry}}
+        @preventFocus={{true}}
       />
     {{else}}
       {{#if this.shouldDisplayScore}}
@@ -202,4 +239,3 @@ export default class ModuleQab extends ModuleElement {
     {{/if}}
   </template>
 }
-        @preventFocus={{true}}

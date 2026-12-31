@@ -2030,11 +2030,13 @@
       "qab": {
         "correct-answer": "Goed antwoord",
         "incorrect-answer": "Fout antwoord",
+        "next-card": "Volgende kaart",
         "retry": "Opnieuw proberen",
         "score": {
           "title": "Serie voltooid!",
           "yourScore": "Je score: {score}/{total}"
-        }
+        },
+        "see-score": "Mijn score bekijken"
       },
       "qcm": {
         "direction": "Meerdere antwoorden selecteren."

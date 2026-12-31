@@ -24,6 +24,11 @@ module('Integration | Component | Module | QAB', function (hooks) {
     passageEventRecordStub.restore();
   });
 
+  async function goToNextCard(screen) {
+    await click(screen.getByRole('button', { name: /^(Carte suivante|Voir mon score)$/ }));
+    await clock.tickAsync(NEXT_CARD_DELAY);
+  }
+
   test('it should display a QAB with a single card with two proposal', async function (assert) {
     // given
     const qabElement = _getQabElement();
@@ -69,6 +74,40 @@ module('Integration | Component | Module | QAB', function (hooks) {
   });
 
   module('when user answers a card', function () {
+    test('it should keep the card and its result until user asks for the next one', async function (assert) {
+      // given
+      const qabElement = _getQabElement();
+      const screen = await render(<template><ModuleQabElement @element={{qabElement}} /></template>);
+      assert.dom(screen.queryByRole('button', { name: 'Carte suivante' })).doesNotExist();
+
+      // when
+      await click(screen.getByRole('button', { name: 'Option A: Vrai' }));
+      await clock.tickAsync(10000);
+
+      // then
+      assert.dom(screen.getByRole('status')).hasText('Bonne réponse !');
+      assert.dom(screen.getByRole('button', { name: 'Option A: Vrai' })).hasAttribute('aria-pressed', 'true');
+      assert.dom(screen.getByRole('button', { name: 'Option B: Faux' })).hasAttribute('aria-pressed', 'false');
+      assert.dom(screen.getByRole('button', { name: 'Carte suivante' })).exists();
+    });
+
+    test('it should go to the next card only once when user clicks twice', async function (assert) {
+      // given
+      const qabElement = _getQabElement();
+      const screen = await render(<template><ModuleQabElement @element={{qabElement}} /></template>);
+      await click(screen.getByRole('button', { name: 'Option A: Vrai' }));
+
+      // when
+      const nextButton = screen.getByRole('button', { name: 'Carte suivante' });
+      await click(nextButton);
+      await click(nextButton);
+      await clock.tickAsync(NEXT_CARD_DELAY);
+
+      // then
+      assert.dom(screen.getByText('Les chiens ne transpirent pas.')).exists();
+      assert.dom(screen.queryByText('Série terminée')).doesNotExist();
+    });
+
     test('it should display the next card and send an event', async function (assert) {
       // given
       const qabElement = _getQabElement();
@@ -76,7 +115,7 @@ module('Integration | Component | Module | QAB', function (hooks) {
       // when
       const screen = await render(<template><ModuleQabElement @element={{qabElement}} /></template>);
       await click(screen.getByRole('button', { name: 'Option A: Vrai' }));
-      await clock.tickAsync(NEXT_CARD_DELAY);
+      await goToNextCard(screen);
 
       // then
       sinon.assert.calledWithExactly(passageEventRecordStub, {
@@ -103,14 +142,15 @@ module('Integration | Component | Module | QAB', function (hooks) {
 
         // then
         assert.dom(screen.getByRole('button', { name: 'Option A: Vrai' })).hasClass('qab-proposal-button--selected');
-        assert.dom(screen.getByRole('button', { name: 'Option A: Vrai' })).hasAttribute('aria-disabled');
+        assert.dom(screen.getByRole('button', { name: 'Option A: Vrai' })).hasAttribute('aria-disabled', 'true');
         assert
           .dom(screen.getByRole('button', { name: 'Option B: Faux' }))
           .doesNotHaveClass('qab-proposal-button--selected');
-        assert.dom(screen.getByRole('button', { name: 'Option B: Faux' })).hasAttribute('aria-disabled');
+        assert.dom(screen.getByRole('button', { name: 'Option B: Faux' })).hasAttribute('aria-disabled', 'true');
         assert.dom(screen.getByRole('status')).hasText('Bonne réponse !');
-        await clock.tickAsync(NEXT_CARD_DELAY);
-        assert.notEqual(document.activeElement, screen.getByRole('button', { name: 'Option A: Vrai' }));
+        await goToNextCard(screen);
+        assert.dom(screen.getByRole('group', { name: 'Les chiens ne transpirent pas.' })).isFocused();
+        assert.dom(screen.getByRole('status')).hasText('');
       });
     });
 
@@ -136,12 +176,12 @@ module('Integration | Component | Module | QAB', function (hooks) {
         assert
           .dom(screen.getByRole('button', { name: 'Option A: Vrai' }))
           .doesNotHaveClass('qab-proposal-button--selected');
-        assert.dom(screen.getByRole('button', { name: 'Option A: Vrai' })).hasAttribute('aria-disabled');
+        assert.dom(screen.getByRole('button', { name: 'Option A: Vrai' })).hasAttribute('aria-disabled', 'true');
         assert.dom(screen.getByRole('button', { name: 'Option B: Faux' })).hasClass('qab-proposal-button--selected');
-        assert.dom(screen.getByRole('button', { name: 'Option B: Faux' })).hasAttribute('aria-disabled');
+        assert.dom(screen.getByRole('button', { name: 'Option B: Faux' })).hasAttribute('aria-disabled', 'true');
         assert.dom(screen.getByRole('status')).hasText('Mauvaise réponse.');
-        await clock.tickAsync(NEXT_CARD_DELAY);
-        assert.notEqual(document.activeElement, screen.getByRole('button', { name: 'Option B: Faux' }));
+        await goToNextCard(screen);
+        assert.dom(screen.getByRole('group', { name: 'Les chiens ne transpirent pas.' })).isFocused();
       });
     });
 
@@ -156,9 +196,9 @@ module('Integration | Component | Module | QAB', function (hooks) {
           <template><ModuleQabElement @element={{qabElement}} @onAnswer={{onAnswerStub}} /></template>,
         );
         await click(screen.getByRole('button', { name: 'Option A: Vrai' }));
-        await clock.tickAsync(NEXT_CARD_DELAY);
+        await goToNextCard(screen);
         await click(screen.getByRole('button', { name: 'Option A: Vrai' }));
-        await clock.tickAsync(NEXT_CARD_DELAY);
+        await goToNextCard(screen);
 
         // then
         sinon.assert.calledWithExactly(onAnswerStub, {
@@ -166,6 +206,7 @@ module('Integration | Component | Module | QAB', function (hooks) {
         });
 
         assert.dom(screen.getByText('Votre score : 1/2')).exists();
+        assert.dom('.qab-score-card').isFocused();
         assert.dom(screen.getByText('Continuez comme ça !')).exists();
         assert.dom(screen.getByRole('button', { name: 'Réessayer' })).exists();
       });
@@ -181,9 +222,9 @@ module('Integration | Component | Module | QAB', function (hooks) {
             <template><ModuleQabElement @element={{qabElement}} @onAnswer={{onAnswerStub}} /></template>,
           );
           await click(screen.getByRole('button', { name: 'Option A: Vrai' }));
-          await clock.tickAsync(NEXT_CARD_DELAY);
+          await goToNextCard(screen);
           await click(screen.getByRole('button', { name: 'Option A: Vrai' }));
-          await clock.tickAsync(NEXT_CARD_DELAY);
+          await goToNextCard(screen);
 
           // then
           assert.dom(screen.getByRole('button', { name: 'Réessayer' })).exists();
@@ -204,9 +245,9 @@ module('Integration | Component | Module | QAB', function (hooks) {
             </template>,
           );
           await click(screen.getByRole('button', { name: 'Option A: Vrai' }));
-          await clock.tickAsync(NEXT_CARD_DELAY);
+          await goToNextCard(screen);
           await click(screen.getByRole('button', { name: 'Option A: Vrai' }));
-          await clock.tickAsync(NEXT_CARD_DELAY);
+          await goToNextCard(screen);
           await click(screen.getByRole('button', { name: 'Réessayer' }));
 
           // then
@@ -240,9 +281,9 @@ module('Integration | Component | Module | QAB', function (hooks) {
     );
 
     await click(screen.getByRole('button', { name: 'Option A: Vrai' }));
-    await clock.tickAsync(NEXT_CARD_DELAY);
+    await goToNextCard(screen);
     await click(screen.getByRole('button', { name: 'Option A: Vrai' }));
-    await clock.tickAsync(NEXT_CARD_DELAY);
+    await goToNextCard(screen);
 
     // then
     assert.dom(screen.getByRole('button', { name: t('pages.modulix.issue-report.aria-label') })).exists();
@@ -263,9 +304,9 @@ module('Integration | Component | Module | QAB', function (hooks) {
       );
 
       await click(screen.getByRole('button', { name: 'Option A: Vrai' }));
-      await clock.tickAsync(NEXT_CARD_DELAY);
+      await goToNextCard(screen);
       await click(screen.getByRole('button', { name: 'Option A: Vrai' }));
-      await clock.tickAsync(NEXT_CARD_DELAY);
+      await goToNextCard(screen);
 
       /* Le runAllAsync permet de faire passer ce test, bloqué à cause du PixSelect présent dans la modale.
         Le problème vient du modifier on-click-outside du PixSelect */

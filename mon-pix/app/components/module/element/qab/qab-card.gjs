@@ -1,5 +1,5 @@
 import Component from '@glimmer/component';
-import { t } from 'ember-intl';
+import autofocus from 'mon-pix/modifiers/autofocus';
 
 import { resizeImage } from '../../../../utils/resize-image';
 
@@ -12,6 +12,10 @@ export default class QabCard extends Component {
 
   get isSuccess() {
     return this.args.status === 'success';
+  }
+
+  get shouldFocus() {
+    return Boolean(this.args.shouldFocus);
   }
 
   get hasImage() {
@@ -34,13 +38,11 @@ export default class QabCard extends Component {
         {{if this.userPrefersReducedMotion 'qab-card--without-transition'}}
         {{if this.isSuccess 'qab-card--success'}}
         {{if this.isError 'qab-card--error'}}"
+      role="group"
+      aria-labelledby="qab-card-text-{{@card.id}}"
+      tabindex="-1"
+      {{autofocus this.shouldFocus}}
     >
-      {{#if this.isSuccess}}
-        <p role="status" class="sr-only"> {{t "pages.modulix.qab.correct-answer"}} </p>
-      {{/if}}
-      {{#if this.isError}}
-        <p role="status" class="sr-only"> {{t "pages.modulix.qab.incorrect-answer"}} </p>
-      {{/if}}
       <div class="qab-card__container">
         <div class="qab-card-container-content {{if this.hasImage 'qab-card-container-content--with-image'}}">
           {{#if this.hasImage}}
@@ -52,7 +54,7 @@ export default class QabCard extends Component {
               width={{this.dimensions.width}}
             />
           {{/if}}
-          <p class="qab-card-container-content__text">{{@card.text}}</p>
+          <p id="qab-card-text-{{@card.id}}" class="qab-card-container-content__text">{{@card.text}}</p>
         </div>
       </div>
     </div>
