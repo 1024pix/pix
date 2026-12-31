@@ -1,8 +1,8 @@
 import { divisionSerializer } from '../../campaign/infrastructure/serializers/jsonapi/division-serializer.js';
+import { mapCertificabilityByLabel } from '../../shared/application/helpers.ts';
 import { usecases } from '../domain/usecases/index.js';
 import * as adminOrganizationLearnerSerializer from '../infrastructure/serializers/jsonapi/admin-organization-learner-serializer.js';
 import { organizationParticipantsSerializer } from '../infrastructure/serializers/jsonapi/organization-participants-serializer.js';
-import { mapCertificabilityByLabel } from './../../shared/application/helpers.js';
 
 const findPaginatedFilteredParticipants = async function (
   request,

@@ -1,5 +1,5 @@
 import { getChallengeLocale } from '../../../shared/infrastructure/utils/request-response-utils.js';
-import { certificabilityByLabel } from '../../shared/application/helpers.js';
+import { certificabilityByLabel } from '../../shared/application/helpers.ts';
 import { usecases } from '../domain/usecases/index.js';
 import { campaignAssessmentResultMinimalSerializer } from '../infrastructure/serializers/jsonapi/campaign-assessment-result-minimal-serializer.js';
 import { campaignCollectiveResultSerializer } from '../infrastructure/serializers/jsonapi/campaign-collective-result-serializer.js';

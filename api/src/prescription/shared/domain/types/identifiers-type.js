@@ -1,7 +1,7 @@
 import Joi from 'joi';
 
 import { categories } from '../../../../shared/domain/models/TargetProfile.js';
-import { certificabilityByLabel } from '../../application/helpers.js';
+import { certificabilityByLabel } from '../../application/helpers.ts';
 
 const identifiersType = {
   campaignCode: Joi.string().min(9).max(9).required(),

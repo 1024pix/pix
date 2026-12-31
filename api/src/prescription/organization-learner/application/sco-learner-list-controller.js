@@ -1,6 +1,6 @@
+import { mapCertificabilityByLabel } from '../../shared/application/helpers.ts';
 import { usecases } from '../domain/usecases/index.js';
 import { scoOrganizationParticipantsSerializer } from '../infrastructure/serializers/jsonapi/sco-organization-participants-serializer.js';
-import { mapCertificabilityByLabel } from './../../shared/application/helpers.js';
 
 const findPaginatedFilteredScoParticipants = async function (
   request,

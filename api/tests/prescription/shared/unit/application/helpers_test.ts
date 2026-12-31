@@ -1,9 +1,9 @@
 import { expect } from 'chai';
 
-import { mapCertificabilityByLabel } from '../../../../../src/prescription/shared/application/helpers.js';
+import { mapCertificabilityByLabel } from '../../../../../src/prescription/shared/application/helpers.ts';
 
 describe('Unit | Application | helpers', function () {
-  it('return empty while certificabilityFilter unexisting', async function () {
+  it('return empty while certificabilityFilter unexisting', function () {
     // given
     const certificabilityFilter = 'toto';
 
@@ -14,7 +14,7 @@ describe('Unit | Application | helpers', function () {
     expect(result).to.deep.equal([]);
   });
 
-  it('map the certificability eligible value', async function () {
+  it('map the certificability eligible value', function () {
     // given
     const certificabilityFilter = 'eligible';
 
@@ -25,7 +25,7 @@ describe('Unit | Application | helpers', function () {
     expect(result).to.deep.equal([true]);
   });
 
-  it('map the certificability non-eligible value', async function () {
+  it('map the certificability non-eligible value', function () {
     // given
     const certificabilityFilter = 'non-eligible';
 
@@ -36,7 +36,7 @@ describe('Unit | Application | helpers', function () {
     expect(result).to.deep.equal([false]);
   });
 
-  it('map the certificability not-available value', async function () {
+  it('map the certificability not-available value', function () {
     // given
     const certificabilityFilter = 'not-available';
 
@@ -47,7 +47,7 @@ describe('Unit | Application | helpers', function () {
     expect(result).to.deep.equal([null]);
   });
 
-  it('map multiple certificability values', async function () {
+  it('map multiple certificability values', function () {
     // given
     const certificabilityFilter = ['not-available', 'eligible'];
 
