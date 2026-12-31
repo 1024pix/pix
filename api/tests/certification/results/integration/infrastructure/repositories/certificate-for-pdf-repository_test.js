@@ -1,9 +1,6 @@
 import { expect } from 'chai';
 
-import {
-  CERTIFICATION_RESULT_STATUSES,
-  PENDING_CERTIFICATION_RESULT_STATUS,
-} from '../../../../../../src/certification/results/domain/constants.ts';
+import { CERTIFICATION_RESULT_STATUSES } from '../../../../../../src/certification/results/domain/constants.ts';
 import { CertifiedBadge } from '../../../../../../src/certification/results/domain/read-models/CertifiedBadge.js';
 import * as certificateForPdfRepository from '../../../../../../src/certification/results/infrastructure/repositories/certificate-for-pdf-repository.ts';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
@@ -62,7 +59,6 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       CERTIFICATION_RESULT_STATUSES.REJECTED,
       CERTIFICATION_RESULT_STATUSES.CANCELLED,
       CERTIFICATION_RESULT_STATUSES.CANCELLED_BY_JURY,
-      PENDING_CERTIFICATION_RESULT_STATUS,
     ].forEach((status) => {
       it(`returns null when the certification result is ${status}`, async function () {
         // given
@@ -579,7 +575,7 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       buildSessionCertificationResult({
         sessionId,
         certificationCourseId: 2001,
-        status: PENDING_CERTIFICATION_RESULT_STATUS,
+        status: CERTIFICATION_RESULT_STATUSES.REJECTED,
       });
       await databaseBuilder.commit();
 

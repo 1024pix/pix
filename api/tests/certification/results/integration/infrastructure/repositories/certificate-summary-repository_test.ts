@@ -1,10 +1,7 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import {
-  CERTIFICATION_RESULT_STATUSES,
-  PENDING_CERTIFICATION_RESULT_STATUS,
-} from '../../../../../../src/certification/results/domain/constants.ts';
+import { CERTIFICATION_RESULT_STATUSES } from '../../../../../../src/certification/results/domain/constants.ts';
 import {
   CERTIFICATE_STATUSES,
   CERTIFICATE_TYPES,
@@ -208,38 +205,6 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
           reachedMeshLevel: 'LEVEL_INDEPENDENT_3',
         }),
       ]);
-    });
-
-    it('builds a pending certification as waiting for results', async function () {
-      // given
-      const userId = databaseBuilder.factory.buildUser().id;
-      const { certificationCourseId } = buildCertificationWithResult({
-        userId,
-        certificationResult: {
-          status: PENDING_CERTIFICATION_RESULT_STATUS,
-          algorithmEngineVersion: AlgorithmEngineVersion.V3,
-          framework: Frameworks.CLEA,
-          deliveredAt: null,
-          franceCompetencesMinScore: null,
-          maxReachableLevel: null,
-          reachedMeshIndex: null,
-          pixScore: null,
-          commentForCandidate: null,
-          hasAcquiredClea: null,
-          competenceMarks: null,
-        },
-      });
-      await databaseBuilder.commit();
-
-      // when
-      const [certificateSummary] = await certificateSummaryRepository.findByUserId({ userId });
-
-      // then
-      expect(certificateSummary.id).to.equal(certificationCourseId);
-      expect(certificateSummary.status).to.equal(CERTIFICATE_STATUSES.WAITING_FOR_RESULTS);
-      expect(certificateSummary.extraCertificationStatus).to.equal(null);
-      expect(certificateSummary.pixScore).to.equal(null);
-      expect(certificateSummary.reachedMeshLevel).to.equal(null);
     });
 
     it('builds a rejected certification without mesh level', async function () {

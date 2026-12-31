@@ -106,7 +106,7 @@ describe('Certification | LSU | Integration | Infrastructure | Repository | cert
       ]);
     });
 
-    it('ignores certifications whose status is not validated, rejected or pending when looking for the most recent one', async function () {
+    it('ignores certifications whose status is not validated or rejected when looking for the most recent one', async function () {
       // given
       const expectedCertificationCourseId = buildResult({ userId, startedAt: new Date('2024-01-01') });
       buildResult({ userId, startedAt: new Date('2025-01-01'), status: 'error' });

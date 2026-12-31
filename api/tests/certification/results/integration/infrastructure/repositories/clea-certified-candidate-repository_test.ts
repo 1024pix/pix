@@ -1,6 +1,5 @@
 import { expect } from 'chai';
 
-import { PENDING_CERTIFICATION_RESULT_STATUS } from '../../../../../../src/certification/results/domain/constants.ts';
 import * as cleaCertifiedCandidateRepository from '../../../../../../src/certification/results/infrastructure/repositories/clea-certified-candidate-repository.ts';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
@@ -73,20 +72,14 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       ]);
     });
 
-    it('ignores results without acquired CléA, pending results and results of other sessions', async function () {
+    it('ignores results without acquired CléA and results of other sessions', async function () {
       // given
       const sessionId = databaseBuilder.factory.buildSession().id;
       const anotherSessionId = databaseBuilder.factory.buildSession().id;
       buildCleaResult({ certificationCourseId: 1, sessionId, firstName: 'Expected' });
       buildCleaResult({ certificationCourseId: 2, sessionId, hasAcquiredClea: false });
       buildCleaResult({ certificationCourseId: 3, sessionId, framework: Frameworks.CORE, hasAcquiredClea: null });
-      buildCleaResult({
-        certificationCourseId: 4,
-        sessionId,
-        status: PENDING_CERTIFICATION_RESULT_STATUS,
-        hasAcquiredClea: null,
-      });
-      buildCleaResult({ certificationCourseId: 5, sessionId: anotherSessionId });
+      buildCleaResult({ certificationCourseId: 4, sessionId: anotherSessionId });
       await databaseBuilder.commit();
 
       // when
@@ -138,7 +131,6 @@ function buildCleaResult({
   sex = 'F',
   startedAt = new Date('2020-01-01'),
   framework = Frameworks.CLEA,
-  status = 'validated',
   hasAcquiredClea = true,
   withCandidate = true,
 }: {
@@ -155,7 +147,6 @@ function buildCleaResult({
   sex?: string;
   startedAt?: Date;
   framework?: string;
-  status?: string;
   hasAcquiredClea?: boolean | null;
   withCandidate?: boolean;
 }) {
@@ -176,7 +167,7 @@ function buildCleaResult({
     sex,
     startedAt,
     framework,
-    status,
+    status: 'validated',
     hasAcquiredClea,
   }).id;
   databaseBuilder.factory.buildUserCertificationResult({

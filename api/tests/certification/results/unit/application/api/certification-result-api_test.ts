@@ -289,7 +289,6 @@ function buildCertificationItem({
     commentForOrganization: null,
     commentForCandidate: null,
     competenceMarks: [],
-    certificationResultId: null,
     certificationCenterType: null,
   };
 }

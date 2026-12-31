@@ -123,7 +123,6 @@ async function findCertificationData(sessionId: number): Promise<CertificationDa
           json_build_object('level', "competence-marks".level, 'competenceId', "competence-marks"."competenceId")
           ORDER BY "competence-marks"."competenceId" asc
         )`),
-      certificationResultId: 'user_certification_results.certificationResultId',
       certificationCenterType: 'certification-centers.type',
     })
     .where('certification-courses.isPublished', true)
@@ -146,11 +145,6 @@ async function findCertificationData(sessionId: number): Promise<CertificationDa
       'certification-courses-last-assessment-results.lastAssessmentResultId',
     )
     .leftJoin('competence-marks', 'competence-marks.assessmentResultId', 'assessment-results.id')
-    .leftJoin(
-      'user_certification_results',
-      'user_certification_results.certificationCourseId',
-      'certification-courses.id',
-    )
     .groupBy(
       'certification-courses.id',
       'sessions.id',
@@ -160,7 +154,6 @@ async function findCertificationData(sessionId: number): Promise<CertificationDa
       'certification_versions.id',
       'organization-learners.id',
       'users.id',
-      'user_certification_results.certificationResultId',
     )
     .orderBy('certification-courses.id')) as CertificationDataProps[];
 

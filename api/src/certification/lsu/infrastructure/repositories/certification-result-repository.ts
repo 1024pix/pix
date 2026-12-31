@@ -44,7 +44,7 @@ export async function findMostRecentByUserIds({ userIds }: { userIds: number[] }
       'certification_results.id',
     )
     .whereIn('user_certification_results.userId', userIds)
-    .whereIn('certification_results.status', Object.values(CertificateStatus))
+    .whereIn('certification_results.status', [CertificateStatus.VALIDATED, CertificateStatus.REJECTED])
     .where((builder) => {
       builder
         .where('certification_results.algorithmEngineVersion', '<', AlgorithmEngineVersion.V3)

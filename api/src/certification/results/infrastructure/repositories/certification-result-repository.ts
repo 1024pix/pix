@@ -67,19 +67,13 @@ export async function save({ certificationResults, userCertificationResults }: S
     userCertificationResults,
   });
   if (certificationResultsData.length > 0) {
-    await upsertInBatch(knexConn, 'certification_results', 'id', certificationResultsData);
-    await knexConn('certification_competence_results')
-      .whereIn(
-        'certificationResultId',
-        certificationResultsData.map(({ id }) => id),
-      )
-      .delete();
+    await insertInBatch(knexConn, 'certification_results', certificationResultsData);
   }
   if (certificationCompetenceResultsData.length > 0) {
     await insertInBatch(knexConn, 'certification_competence_results', certificationCompetenceResultsData);
   }
   if (userCertificationResultsData.length > 0) {
-    await upsertInBatch(knexConn, 'user_certification_results', 'certificationResultId', userCertificationResultsData);
+    await insertInBatch(knexConn, 'user_certification_results', userCertificationResultsData);
   }
 }
 
@@ -322,15 +316,6 @@ function toDomain({
       v2EduVoletExterneAcquired: certificationResultDTO.v2EduVoletExterneAcquired,
     } as Results,
   });
-}
-
-const UPSERT_CHUNK_SIZE = 1000;
-
-async function upsertInBatch(knexConn: Knex, tableName: string, conflictColumn: string, rows: readonly object[]) {
-  for (let start = 0; start < rows.length; start += UPSERT_CHUNK_SIZE) {
-    const chunk = rows.slice(start, start + UPSERT_CHUNK_SIZE).map((row) => ({ ...row, updatedAt: knexConn.fn.now() }));
-    await knexConn(tableName).insert(chunk).onConflict(conflictColumn).merge();
-  }
 }
 
 async function insertInBatch(knexConn: Knex, tableName: string, rows: readonly object[]) {
