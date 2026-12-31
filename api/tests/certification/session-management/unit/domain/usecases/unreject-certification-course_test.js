@@ -11,16 +11,18 @@ import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 describe('Certification | Session-management | Unit | Domain | UseCases | unreject-certification-course', function () {
   const certificationCourseId = 123;
   const juryId = 456;
-  let certificationCourseRepository;
-  let sessionRepository;
-  let certificationEvaluationRepository;
+  const candidateId = 321;
+  let dependencies;
 
   beforeEach(function () {
-    certificationCourseRepository = { get: sinon.stub() };
-    sessionRepository = { saveCertification: sinon.stub() };
-    certificationEvaluationRepository = {
-      rescoreV2Certification: sinon.stub(),
-      rescoreV3Certification: sinon.stub(),
+    dependencies = {
+      certificationCourseRepository: { get: sinon.stub() },
+      sessionRepository: { saveCertification: sinon.stub() },
+      certificationEvaluationRepository: {
+        rescoreV2Certification: sinon.stub(),
+        rescoreV3Certification: sinon.stub(),
+      },
+      eventAdapter: { onCertificationUnrejected: sinon.stub() },
     };
   });
 
@@ -29,62 +31,78 @@ describe('Certification | Session-management | Unit | Domain | UseCases | unreje
     { version: AlgorithmEngineVersion.V3, rescoreMethod: 'rescoreV3Certification' },
   ].forEach(({ version, rescoreMethod }) => {
     context(`when certification is a V${version}`, function () {
-      it(`should unreject the certification course, save it and call ${rescoreMethod}`, async function () {
+      it(`should unreject the certification course, save it, call ${rescoreMethod}, then log the event`, async function () {
         // given
-        certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
+        dependencies.certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
           domainBuilder.certification.sessionManagement.buildCertificationCourse({
             id: certificationCourseId,
             version,
+            candidateId,
             isRejectedForFraud: true,
           }),
         );
 
         // when
-        await unrejectCertificationCourse({
-          certificationCourseId,
-          juryId,
-          certificationCourseRepository,
-          sessionRepository,
-          certificationEvaluationRepository,
-        });
+        await unrejectCertificationCourse({ certificationCourseId, juryId, ...dependencies });
 
         // then
-        expect(sessionRepository.saveCertification).to.have.been.calledOnceWithExactly({
+        expect(dependencies.sessionRepository.saveCertification).to.have.been.calledOnceWithExactly({
           certificationCourse: domainBuilder.certification.sessionManagement.buildCertificationCourse({
             id: certificationCourseId,
             version,
+            candidateId,
             isRejectedForFraud: false,
           }),
         });
-        expect(certificationEvaluationRepository[rescoreMethod]).to.have.been.calledOnceWithExactly({
+        expect(dependencies.certificationEvaluationRepository[rescoreMethod]).to.have.been.calledOnceWithExactly({
           event: new CertificationCourseUnrejected({ certificationCourseId, juryId }),
         });
-        expect(sessionRepository.saveCertification).to.have.been.calledBefore(
-          certificationEvaluationRepository[rescoreMethod],
+        expect(dependencies.sessionRepository.saveCertification).to.have.been.calledBefore(
+          dependencies.certificationEvaluationRepository[rescoreMethod],
         );
+        expect(dependencies.eventAdapter.onCertificationUnrejected).to.have.been.calledOnceWithExactly({
+          candidateId,
+          juryId,
+        });
       });
+    });
+  });
+
+  context('when the rescoring fails', function () {
+    it('should throw the error without logging the event', async function () {
+      // given
+      const rescoringError = new Error('rescoring failed');
+      dependencies.certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
+        domainBuilder.certification.sessionManagement.buildCertificationCourse({
+          id: certificationCourseId,
+          version: AlgorithmEngineVersion.V3,
+        }),
+      );
+      dependencies.certificationEvaluationRepository.rescoreV3Certification.rejects(rescoringError);
+
+      // when
+      const error = await catchErr(unrejectCertificationCourse)({ certificationCourseId, juryId, ...dependencies });
+
+      // then
+      expect(error).to.equal(rescoringError);
+      expect(dependencies.eventAdapter.onCertificationUnrejected).not.to.have.been.called;
     });
   });
 
   context('when the certification course does not exist', function () {
     it('should throw a NotFoundError', async function () {
       // given
-      certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(null);
+      dependencies.certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(null);
 
       // when
-      const error = await catchErr(unrejectCertificationCourse)({
-        certificationCourseId,
-        juryId,
-        certificationCourseRepository,
-        sessionRepository,
-        certificationEvaluationRepository,
-      });
+      const error = await catchErr(unrejectCertificationCourse)({ certificationCourseId, juryId, ...dependencies });
 
       // then
       expect(error).to.be.instanceOf(NotFoundError);
-      expect(sessionRepository.saveCertification).not.to.have.been.called;
-      expect(certificationEvaluationRepository.rescoreV2Certification).not.to.have.been.called;
-      expect(certificationEvaluationRepository.rescoreV3Certification).not.to.have.been.called;
+      expect(dependencies.sessionRepository.saveCertification).not.to.have.been.called;
+      expect(dependencies.certificationEvaluationRepository.rescoreV2Certification).not.to.have.been.called;
+      expect(dependencies.certificationEvaluationRepository.rescoreV3Certification).not.to.have.been.called;
+      expect(dependencies.eventAdapter.onCertificationUnrejected).not.to.have.been.called;
     });
   });
 });

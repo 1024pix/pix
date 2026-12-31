@@ -7,6 +7,7 @@ import { CERTIFICATION_ASSESSMENT_STATES } from '../../../../../../src/certifica
 export function buildCertificationCourse({
   id = 456,
   sessionId = 123,
+  candidateId = 321,
   version = 3,
   abortReason = null,
   isRejectedForFraud = false,
@@ -16,6 +17,7 @@ export function buildCertificationCourse({
   return new CertificationCourse({
     id,
     sessionId,
+    candidateId,
     version,
     abortReason,
     isRejectedForFraud,

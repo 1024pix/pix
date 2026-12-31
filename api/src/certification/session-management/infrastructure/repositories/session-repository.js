@@ -37,6 +37,7 @@ export async function get({ id }) {
       hasJoiningIssue: 'sessions.hasJoiningIssue',
       certificationCourseId: 'certification-courses.id',
       certificationCourseSessionId: 'certification-courses.sessionId',
+      certificationCourseCandidateId: 'certification-courses.candidateId',
       certificationCourseVersion: 'certification-courses.version',
       certificationCourseAbortReason: 'certification-courses.abortReason',
       certificationCourseIsRejectedForFraud: 'certification-courses.isRejectedForFraud',
@@ -59,6 +60,7 @@ export async function get({ id }) {
       const certificationCourse = new CertificationCourse({
         id: certificationCourseData.certificationCourseId,
         sessionId: certificationCourseData.certificationCourseSessionId,
+        candidateId: certificationCourseData.certificationCourseCandidateId,
         version: certificationCourseData.certificationCourseVersion,
         abortReason: certificationCourseData.certificationCourseAbortReason,
         isRejectedForFraud: certificationCourseData.certificationCourseIsRejectedForFraud,

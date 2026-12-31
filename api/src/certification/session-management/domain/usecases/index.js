@@ -174,6 +174,7 @@ import { validateLiveAlert } from './validate-live-alert.js';
  * @typedef {complementaryCertificationCourseRepository} ComplementaryCertificationCourseRepository
  * @typedef {certificationCourseRepository} CertificationCourseRepository
  * @typedef {certificationResultAdapter} CertificationResultAdapter
+ * @typedef {eventAdapter} EventAdapter
  *
  *
  **/

@@ -12,18 +12,19 @@ describe('Certification | Session-management | Unit | Domain | UseCases | cancel
   const certificationCourseId = 123;
   const sessionId = 789;
   const juryId = 456;
-  let certificationCourseRepository;
-  let sessionManagementRepository;
-  let courseAssessmentResultRepository;
-  let certificationEvaluationRepository;
+  const candidateId = 321;
+  let dependencies;
 
   beforeEach(function () {
-    certificationCourseRepository = { get: sinon.stub() };
-    sessionManagementRepository = { isFinalized: sinon.stub() };
-    courseAssessmentResultRepository = { getLatestAssessmentResult: sinon.stub() };
-    certificationEvaluationRepository = {
-      rescoreV2Certification: sinon.stub(),
-      rescoreV3Certification: sinon.stub(),
+    dependencies = {
+      certificationCourseRepository: { get: sinon.stub() },
+      sessionManagementRepository: { isFinalized: sinon.stub() },
+      courseAssessmentResultRepository: { getLatestAssessmentResult: sinon.stub() },
+      certificationEvaluationRepository: {
+        rescoreV2Certification: sinon.stub(),
+        rescoreV3Certification: sinon.stub(),
+      },
+      eventAdapter: { onCertificationCancelled: sinon.stub() },
     };
   });
 
@@ -32,114 +33,122 @@ describe('Certification | Session-management | Unit | Domain | UseCases | cancel
     { version: AlgorithmEngineVersion.V3, rescoreMethod: 'rescoreV3Certification' },
   ].forEach(({ version, rescoreMethod }) => {
     context(`when certification is a V${version}`, function () {
-      it(`should cancel the certification by calling ${rescoreMethod}`, async function () {
+      it(`should cancel the certification by calling ${rescoreMethod}, then log the event`, async function () {
         // given
-        certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
+        dependencies.certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
           domainBuilder.certification.sessionManagement.buildCertificationCourse({
             id: certificationCourseId,
             sessionId,
+            candidateId,
             version,
           }),
         );
-        sessionManagementRepository.isFinalized.withArgs({ id: sessionId }).resolves(true);
-        courseAssessmentResultRepository.getLatestAssessmentResult
+        dependencies.sessionManagementRepository.isFinalized.withArgs({ id: sessionId }).resolves(true);
+        dependencies.courseAssessmentResultRepository.getLatestAssessmentResult
           .withArgs({ certificationCourseId })
           .resolves(domainBuilder.buildAssessmentResult());
 
         // when
-        await cancel({
-          certificationCourseId,
-          juryId,
-          certificationCourseRepository,
-          sessionManagementRepository,
-          courseAssessmentResultRepository,
-          certificationEvaluationRepository,
-        });
+        await cancel({ certificationCourseId, juryId, ...dependencies });
 
         // then
-        expect(certificationEvaluationRepository[rescoreMethod]).to.have.been.calledOnceWithExactly({
+        expect(dependencies.certificationEvaluationRepository[rescoreMethod]).to.have.been.calledOnceWithExactly({
           event: new CertificationCancelled({ certificationCourseId, juryId }),
         });
+        expect(dependencies.eventAdapter.onCertificationCancelled).to.have.been.calledOnceWithExactly({
+          candidateId,
+          juryId,
+        });
       });
+    });
+  });
+
+  context('when the rescoring fails', function () {
+    it('should throw the error without logging the event', async function () {
+      // given
+      const rescoringError = new Error('rescoring failed');
+      dependencies.certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
+        domainBuilder.certification.sessionManagement.buildCertificationCourse({
+          id: certificationCourseId,
+          sessionId,
+          version: AlgorithmEngineVersion.V3,
+        }),
+      );
+      dependencies.sessionManagementRepository.isFinalized.withArgs({ id: sessionId }).resolves(true);
+      dependencies.courseAssessmentResultRepository.getLatestAssessmentResult
+        .withArgs({ certificationCourseId })
+        .resolves(domainBuilder.buildAssessmentResult());
+      dependencies.certificationEvaluationRepository.rescoreV3Certification.rejects(rescoringError);
+
+      // when
+      const error = await catchErr(cancel)({ certificationCourseId, juryId, ...dependencies });
+
+      // then
+      expect(error).to.equal(rescoringError);
+      expect(dependencies.eventAdapter.onCertificationCancelled).not.to.have.been.called;
     });
   });
 
   context('when the certification course does not exist', function () {
     it('should throw a NotFoundError', async function () {
       // given
-      certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(null);
+      dependencies.certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(null);
 
       // when
-      const error = await catchErr(cancel)({
-        certificationCourseId,
-        juryId,
-        certificationCourseRepository,
-        sessionManagementRepository,
-        courseAssessmentResultRepository,
-        certificationEvaluationRepository,
-      });
+      const error = await catchErr(cancel)({ certificationCourseId, juryId, ...dependencies });
 
       // then
       expect(error).to.be.instanceOf(NotFoundError);
-      expect(certificationEvaluationRepository.rescoreV2Certification).not.to.have.been.called;
-      expect(certificationEvaluationRepository.rescoreV3Certification).not.to.have.been.called;
+      expect(dependencies.certificationEvaluationRepository.rescoreV2Certification).not.to.have.been.called;
+      expect(dependencies.certificationEvaluationRepository.rescoreV3Certification).not.to.have.been.called;
+      expect(dependencies.eventAdapter.onCertificationCancelled).not.to.have.been.called;
     });
   });
 
   context('when the session is not finalized', function () {
     it('should throw a NotFinalizedSessionError', async function () {
       // given
-      certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
+      dependencies.certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
         domainBuilder.certification.sessionManagement.buildCertificationCourse({
           id: certificationCourseId,
           sessionId,
         }),
       );
-      sessionManagementRepository.isFinalized.withArgs({ id: sessionId }).resolves(false);
+      dependencies.sessionManagementRepository.isFinalized.withArgs({ id: sessionId }).resolves(false);
 
       // when
-      const error = await catchErr(cancel)({
-        certificationCourseId,
-        juryId,
-        certificationCourseRepository,
-        sessionManagementRepository,
-        courseAssessmentResultRepository,
-        certificationEvaluationRepository,
-      });
+      const error = await catchErr(cancel)({ certificationCourseId, juryId, ...dependencies });
 
       // then
       expect(error).to.be.instanceOf(NotFinalizedSessionError);
-      expect(certificationEvaluationRepository.rescoreV2Certification).not.to.have.been.called;
-      expect(certificationEvaluationRepository.rescoreV3Certification).not.to.have.been.called;
+      expect(dependencies.certificationEvaluationRepository.rescoreV2Certification).not.to.have.been.called;
+      expect(dependencies.certificationEvaluationRepository.rescoreV3Certification).not.to.have.been.called;
+      expect(dependencies.eventAdapter.onCertificationCancelled).not.to.have.been.called;
     });
   });
 
   context('when the certification course has no assessment result', function () {
     it('should throw a NotFoundError', async function () {
       // given
-      certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
+      dependencies.certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
         domainBuilder.certification.sessionManagement.buildCertificationCourse({
           id: certificationCourseId,
           sessionId,
         }),
       );
-      sessionManagementRepository.isFinalized.withArgs({ id: sessionId }).resolves(true);
-      courseAssessmentResultRepository.getLatestAssessmentResult.withArgs({ certificationCourseId }).resolves(null);
+      dependencies.sessionManagementRepository.isFinalized.withArgs({ id: sessionId }).resolves(true);
+      dependencies.courseAssessmentResultRepository.getLatestAssessmentResult
+        .withArgs({ certificationCourseId })
+        .resolves(null);
 
       // when
-      const error = await catchErr(cancel)({
-        certificationCourseId,
-        juryId,
-        certificationCourseRepository,
-        sessionManagementRepository,
-        courseAssessmentResultRepository,
-        certificationEvaluationRepository,
-      });
+      const error = await catchErr(cancel)({ certificationCourseId, juryId, ...dependencies });
 
       // then
       expect(error).to.be.instanceOf(NotFoundError);
-      expect(certificationEvaluationRepository.rescoreV2Certification).not.to.have.been.called;
-      expect(certificationEvaluationRepository.rescoreV3Certification).not.to.have.been.called;
+      expect(dependencies.certificationEvaluationRepository.rescoreV2Certification).not.to.have.been.called;
+      expect(dependencies.certificationEvaluationRepository.rescoreV3Certification).not.to.have.been.called;
+      expect(dependencies.eventAdapter.onCertificationCancelled).not.to.have.been.called;
     });
   });
 });

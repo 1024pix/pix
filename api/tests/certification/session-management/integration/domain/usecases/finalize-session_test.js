@@ -225,6 +225,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
                 certificationCourses: [
                   domainBuilder.certification.sessionManagement.buildCertificationCourse({
                     sessionId,
+                    candidateId: null,
                     id: certificationCourseIdForCompleted,
                     abortReason: null,
                     assessmentId: 1,
@@ -233,6 +234,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
                   }),
                   domainBuilder.certification.sessionManagement.buildCertificationCourse({
                     sessionId,
+                    candidateId: null,
                     id: certificationCourseIdForNotCompletedWithAbortReason,
                     abortReason: 'candidate',
                     assessmentId: 2,
@@ -241,6 +243,7 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
                   }),
                   domainBuilder.certification.sessionManagement.buildCertificationCourse({
                     sessionId,
+                    candidateId: null,
                     id: certificationCourseIdToUnabort,
                     abortReason: null,
                     assessmentId: 3,

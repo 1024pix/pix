@@ -3,6 +3,7 @@
  * @typedef {import('./index.js').SessionManagementRepository} SessionManagementRepository
  * @typedef {import('./index.js').CertificationEvaluationRepository} CertificationEvaluationRepository
  * @typedef {import('./index.js').CourseAssessmentResultRepository} CourseAssessmentResultRepository
+ * @typedef {import('./index.js').EventAdapter} EventAdapter
  */
 
 import { NotFinalizedSessionError } from '../../../../shared/domain/errors.js';
@@ -17,6 +18,7 @@ import CertificationCancelled from '../../../../shared/domain/events/deprecated/
  * @param {SessionManagementRepository} params.sessionManagementRepository
  * @param {CertificationEvaluationRepository} params.certificationEvaluationRepository
  * @param {CourseAssessmentResultRepository} params.courseAssessmentResultRepository
+ * @param {EventAdapter} params.eventAdapter
  */
 export async function cancel({
   certificationCourseId,
@@ -25,6 +27,7 @@ export async function cancel({
   sessionManagementRepository,
   certificationEvaluationRepository,
   courseAssessmentResultRepository,
+  eventAdapter,
 }) {
   const certificationCourse = await certificationCourseRepository.get({ id: certificationCourseId });
   if (!certificationCourse) {
@@ -55,4 +58,6 @@ export async function cancel({
   if (certificationCourse.isV2) {
     await certificationEvaluationRepository.rescoreV2Certification({ event });
   }
+
+  await eventAdapter.onCertificationCancelled({ candidateId: certificationCourse.candidateId, juryId });
 }
