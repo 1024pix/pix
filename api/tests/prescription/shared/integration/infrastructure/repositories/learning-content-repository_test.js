@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import * as learningContentRepository from '../../../../../../src/prescription/shared/infrastructure/repositories/learning-content-repository.js';
+import * as learningContentRepository from '../../../../../../src/prescription/shared/infrastructure/repositories/learning-content-repository.ts';
 import { PIX_ORIGIN } from '../../../../../../src/shared/constants.js';
 import { NoSkillsInCampaignError, NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { databaseBuilder } from '../../../../../tooling/databases.js';

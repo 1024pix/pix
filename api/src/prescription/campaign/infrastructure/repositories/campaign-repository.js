@@ -50,6 +50,10 @@ const getByCampaignParticipationId = async function (campaignParticipationId) {
   });
 };
 
+/**
+ * @param {number} campaignParticipationId
+ * @returns {Promise<number|null>}
+ */
 const getCampaignIdByCampaignParticipationId = async function (campaignParticipationId) {
   const campaign = await getByCampaignParticipationId(campaignParticipationId);
   if (!campaign) return null;
@@ -106,6 +110,12 @@ async function _findSkills(campaignIds, filterByStatus = 'operative') {
   }
 }
 
+/**
+ * @param {object} params
+ * @param {number} params.campaignId
+ * @param {'operative'|'all'} [params.filterByStatus]
+ * @returns {Promise<import('../../../../shared/domain/models/Skill.js').Skill[]>}
+ */
 const findSkills = async function ({ campaignId, filterByStatus }) {
   return _findSkills([campaignId], filterByStatus);
 };

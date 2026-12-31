@@ -3,6 +3,7 @@ import { FrameworkDTO } from './models/FrameworkDTO.js';
 
 /**
  * @param {{ ids: string[] }}
+ * @returns {Promise<FrameworkDTO[]>}
  */
 export async function findByIds({ ids = [] }) {
   if (!ids?.length) return [];

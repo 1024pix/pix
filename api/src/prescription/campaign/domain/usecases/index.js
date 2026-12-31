@@ -19,7 +19,7 @@ import * as membershipRepository from '../../../../team/infrastructure/repositor
 import * as campaignParticipationRepository from '../../../campaign-participation/infrastructure/repositories/campaign-participation-repository.js';
 import * as organizationLearnerImportFormatRepository from '../../../learner-management/infrastructure/repositories/organization-learner-import-format-repository.js';
 import knowledgeElementForParticipationService from '../../../shared/domain/services/knowledge-element-for-participation-service.js';
-import * as learningContentRepository from '../../../shared/infrastructure/repositories/learning-content-repository.js';
+import * as learningContentRepository from '../../../shared/infrastructure/repositories/learning-content-repository.ts';
 import * as stageAcquisitionRepository from '../../../stages/infrastructure/repositories/stage-acquisition-repository.js';
 import * as stageCollectionRepository from '../../../stages/infrastructure/repositories/stage-collection-repository.js';
 import * as stageRepository from '../../../stages/infrastructure/repositories/stage-repository.js';

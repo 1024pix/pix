@@ -19,6 +19,10 @@ export async function list({ locale = FRENCH_FRANCE } = {}) {
   return competenceDtos.map((competenceDto) => toDomain({ competenceDto, locale }));
 }
 
+/**
+ * @param {{ locale?: string }} [params]
+ * @returns {Promise<Competence[]>}
+ */
 export async function listPixCompetencesOnly({ locale = FRENCH_FRANCE } = {}) {
   const cacheKey = 'listPixCompetencesOnly()';
   const listPixOrderByIndexCallback = (knex) => knex.where('origin', PIX_ORIGIN).orderBy('index');
@@ -40,6 +44,10 @@ export async function getCompetenceName({ id, locale }) {
   return competence.name;
 }
 
+/**
+ * @param {{ competenceIds: string[], locale: string }} params
+ * @returns {Promise<Competence[]>}
+ */
 export async function findByRecordIds({ competenceIds, locale }) {
   const competenceDtos = await getInstance().getMany(competenceIds);
   return competenceDtos

@@ -14,6 +14,11 @@ export async function list({ locale = FRENCH_FRANCE } = {}) {
   return thematicDtos.map((thematicDto) => toDomain(thematicDto, locale));
 }
 
+/**
+ * @param {string[]} competenceIds
+ * @param {string} locale
+ * @returns {Promise<Thematic[]>}
+ */
 export async function findByCompetenceIds(competenceIds, locale) {
   const cacheKey = `findByCompetenceIds([${competenceIds.toSorted()}])`;
   const findByCompetenceIdsCallback = (knex) => knex.whereIn('competenceId', competenceIds).orderBy('id');
@@ -21,6 +26,11 @@ export async function findByCompetenceIds(competenceIds, locale) {
   return thematicDtos.map((thematicDto) => toDomain(thematicDto, locale));
 }
 
+/**
+ * @param {string[]} ids
+ * @param {string} locale
+ * @returns {Promise<Thematic[]>}
+ */
 export async function findByRecordIds(ids, locale) {
   const thematicDtos = await getInstance().getMany(ids);
   return thematicDtos
