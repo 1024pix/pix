@@ -191,13 +191,16 @@ describe('Unit | domain | usecases | publish session', function () {
         });
 
         it('fails without posting a session-published event when the certification results cannot be built', async function () {
+          // given
           const buildError = new Error('Certification results could not be built');
           certificationResultAdapter.buildCertificationResults.rejects(buildError);
 
+          // when
           const error = await catchErr(publishSession)({
             ...dependencies,
           });
 
+          // then
           expect(error).to.equal(buildError);
           sinon.assert.notCalled(eventJobPublisherService.publishEvent);
         });

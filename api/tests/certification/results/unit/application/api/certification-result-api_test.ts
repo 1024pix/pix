@@ -76,12 +76,15 @@ describe('Certification | Results | Unit | application | api | certif results', 
 
     context('when some errors occur when building the certification results', function () {
       it('throws an error listing the invalid certifications and saves nothing, not even the valid ones', async function () {
+        // given
         certificationResultSourceDataRepository.findBySessionId
           .withArgs(sessionId)
           .resolves(buildSourceData([validCertificationItem, brokenCertificationItem]));
 
+        // when
         const error = await catchErr(certificationResultApi.buildForSession)({ sessionId, dependencies });
 
+        // then
         expect(error).to.be.instanceOf(CertificationResultsBuildError);
         expect(error.message).to.equal(
           'Certification results could not be built for certification courses: 2 (results.pixScore: Invalid input: expected number, received undefined)',
@@ -107,15 +110,18 @@ describe('Certification | Results | Unit | application | api | certif results', 
 
     context('when no error occurs when building the certification results', function () {
       it('saves the certification results', async function () {
+        // given
         certificationResultSourceDataRepository.findBySessionId
           .withArgs(sessionId)
           .resolves(buildSourceData([validCertificationItem]));
 
+        // when
         await certificationResultApi.buildForSession({
           sessionId,
           dependencies,
         });
 
+        // then
         sinon.assert.calledOnce(certificationResultRepository.save);
         const [{ certificationResults, userCertificationResults }] = certificationResultRepository.save.firstCall.args;
         expect(certificationResults).to.have.lengthOf(1);

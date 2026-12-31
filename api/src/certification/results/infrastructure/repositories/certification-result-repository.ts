@@ -66,15 +66,9 @@ export async function save({ certificationResults, userCertificationResults }: S
     certificationResults,
     userCertificationResults,
   });
-  if (certificationResultsData.length > 0) {
-    await insertInBatch(knexConn, 'certification_results', certificationResultsData);
-  }
-  if (certificationCompetenceResultsData.length > 0) {
-    await insertInBatch(knexConn, 'certification_competence_results', certificationCompetenceResultsData);
-  }
-  if (userCertificationResultsData.length > 0) {
-    await insertInBatch(knexConn, 'user_certification_results', userCertificationResultsData);
-  }
+  await insertInBatch(knexConn, 'certification_results', certificationResultsData);
+  await insertInBatch(knexConn, 'certification_competence_results', certificationCompetenceResultsData);
+  await insertInBatch(knexConn, 'user_certification_results', userCertificationResultsData);
 }
 
 export async function deleteBySession(sessionId: number): Promise<void> {
