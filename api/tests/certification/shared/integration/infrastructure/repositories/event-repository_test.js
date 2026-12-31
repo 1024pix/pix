@@ -1,5 +1,4 @@
 import { expect } from 'chai';
-import sinon from 'sinon';
 
 import { EVENT_NAMES } from '../../../../../../src/certification/shared/domain/constants/event-names.ts';
 import * as eventRepository from '../../../../../../src/certification/shared/infrastructure/repositories/event-repository.ts';
@@ -27,17 +26,17 @@ describe('Certification | Shared | Integration | Repository | Event', function (
       await eventRepository.push([event1, event2]);
 
       // then
-      const events = await knex('certification_events').select().orderBy('id');
-      sinon.assert.match(events, [
+      const events = await knex('certification_events')
+        .select('eventName', 'candidateId', 'createdAt', 'metadata')
+        .orderBy('id');
+      expect(events).to.deep.equal([
         {
-          id: sinon.match.number,
           eventName: EVENT_NAMES.CANDIDATE_ENROLLED_ODS,
           candidateId: 123,
           createdAt: new Date('2021-01-01T00:00:00Z'),
           metadata: { foo: 'bar' },
         },
         {
-          id: sinon.match.number,
           eventName: EVENT_NAMES.CANDIDATE_RECONCILED,
           candidateId: 456,
           createdAt: new Date('2022-02-02T02:02:02Z'),

@@ -6,12 +6,6 @@ import { EVENT_NAMES } from '../../../../../../src/certification/shared/domain/c
 import { knex } from '../../../../../tooling/databases.js';
 
 describe('Certification | Session Management | Integration | Infrastructure | Adapters | event-adapter', function () {
-  const now = new Date('2023-02-02');
-
-  beforeEach(function () {
-    sinon.useFakeTimers({ now, toFake: ['Date'] });
-  });
-
   describe('#onCandidateAuthorizedToStart', function () {
     it('should log the event at the authorization date', async function () {
       // when
@@ -54,6 +48,10 @@ describe('Certification | Session Management | Integration | Infrastructure | Ad
 
   describe('#onCandidateUnauthorizedToStart', function () {
     it('should log the event at the current date', async function () {
+      // given
+      const now = new Date('2023-02-02');
+      sinon.useFakeTimers({ now, toFake: ['Date'] });
+
       // when
       await eventAdapter.onCandidateUnauthorizedToStart({ candidateId: 123 });
 
