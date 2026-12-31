@@ -70,8 +70,11 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
         date: '2026-01-01',
         time: '14:00:00',
       });
+      const candidate = databaseBuilder.factory.buildCertificationCandidate({ sessionId: session.id });
       const firstCertificationCourse = databaseBuilder.factory.buildCertificationCourse({
         sessionId: session.id,
+        userId: candidate.userId,
+        candidateId: candidate.id,
         version: AlgorithmEngineVersion.V3,
         abortReason: ABORT_REASONS.CANDIDATE,
         isRejectedForFraud: true,
@@ -126,6 +129,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
             certificationDomainBuilder.sessionManagement.buildCertificationCourse({
               id: firstCertificationCourse.id,
               sessionId: session.id,
+              candidateId: candidate.id,
               version: AlgorithmEngineVersion.V3,
               abortReason: ABORT_REASONS.CANDIDATE,
               isRejectedForFraud: true,
@@ -135,6 +139,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
             certificationDomainBuilder.sessionManagement.buildCertificationCourse({
               id: secondCertificationCourse.id,
               sessionId: session.id,
+              candidateId: null,
               version: AlgorithmEngineVersion.V2,
               abortReason: null,
               assessmentId: secondAssessment.id,

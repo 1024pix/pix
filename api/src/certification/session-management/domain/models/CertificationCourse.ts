@@ -7,6 +7,7 @@ import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmE
 const CertificationCourseSchema = z.object({
   id: z.number().int(),
   sessionId: z.number().int(),
+  candidateId: z.number().int().nullable(),
   version: z.enum({
     V1: AlgorithmEngineVersion.V1,
     V2: AlgorithmEngineVersion.V2,
@@ -27,6 +28,7 @@ type CertificationReport = {
 export class CertificationCourse {
   readonly id: CertificationCourseProps['id'];
   readonly sessionId: CertificationCourseProps['sessionId'];
+  readonly candidateId: CertificationCourseProps['candidateId'];
   readonly version: CertificationCourseProps['version'];
   abortReason: CertificationCourseProps['abortReason'];
   isRejectedForFraud: CertificationCourseProps['isRejectedForFraud'];
@@ -36,6 +38,7 @@ export class CertificationCourse {
   constructor({
     id,
     sessionId,
+    candidateId,
     version,
     abortReason,
     isRejectedForFraud,
@@ -44,6 +47,7 @@ export class CertificationCourse {
   }: CertificationCourseProps) {
     this.id = id;
     this.sessionId = sessionId;
+    this.candidateId = candidateId;
     this.version = version;
     this.abortReason = abortReason;
     this.isRejectedForFraud = isRejectedForFraud;
@@ -97,6 +101,7 @@ export class CertificationCourse {
     const result = CertificationCourseSchema.safeParse({
       id: this.id,
       sessionId: this.sessionId,
+      candidateId: this.candidateId,
       version: this.version,
       abortReason: this.abortReason,
       isRejectedForFraud: this.isRejectedForFraud,

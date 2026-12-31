@@ -30,6 +30,7 @@ function baseQuery() {
     .select({
       id: 'certification-courses.id',
       sessionId: 'certification-courses.sessionId',
+      candidateId: 'certification-courses.candidateId',
       version: 'certification-courses.version',
       abortReason: 'certification-courses.abortReason',
       isRejectedForFraud: 'certification-courses.isRejectedForFraud',

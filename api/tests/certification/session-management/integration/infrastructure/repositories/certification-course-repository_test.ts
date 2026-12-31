@@ -24,7 +24,11 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
   describe('#get', function () {
     it('should return the certification course with its assessment', async function () {
       // given
+      const candidate = databaseBuilder.factory.buildCertificationCandidate();
       const certificationCourse = databaseBuilder.factory.buildCertificationCourse({
+        sessionId: candidate.sessionId,
+        userId: candidate.userId,
+        candidateId: candidate.id,
         version: AlgorithmEngineVersion.V3,
         abortReason: ABORT_REASONS.CANDIDATE,
         isRejectedForFraud: true,
@@ -43,7 +47,8 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
       expect(result).to.deep.equal(
         certificationDomainBuilder.sessionManagement.buildCertificationCourse({
           id: certificationCourse.id,
-          sessionId: certificationCourse.sessionId,
+          sessionId: candidate.sessionId,
+          candidateId: candidate.id,
           version: AlgorithmEngineVersion.V3,
           abortReason: ABORT_REASONS.CANDIDATE,
           isRejectedForFraud: true,
@@ -96,6 +101,7 @@ describe('Certification | Session-management | Integration | Infrastructure | Re
         certificationDomainBuilder.sessionManagement.buildCertificationCourse({
           id: certificationCourse.id,
           sessionId: candidate.sessionId,
+          candidateId: candidate.id,
           version: AlgorithmEngineVersion.V3,
           abortReason: null,
           isRejectedForFraud: false,
