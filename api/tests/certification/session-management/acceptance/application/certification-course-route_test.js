@@ -4,7 +4,6 @@ import { PIX_PLUS_EDU_EXTERNAL_LEVELS } from '../../../../../src/certification/s
 import { AlgorithmEngineVersion } from '../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { Assessment } from '../../../../../src/shared/domain/models/Assessment.js';
-import { featureToggles } from '../../../../../src/shared/infrastructure/feature-toggles/index.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 import { getServer } from '../../../../tooling/server/shared-server.js';
@@ -42,7 +41,6 @@ describe('Certification | Session Management | Acceptance | Application | Routes
       let server;
 
       beforeEach(async function () {
-        await featureToggles.set('writeNewCertificationResults', true);
         server = await getServer();
         const superAdmin = databaseBuilder.factory.buildUser.withRoleSuperAdmin();
 
@@ -428,7 +426,6 @@ describe('Certification | Session Management | Acceptance | Application | Routes
     let server;
 
     beforeEach(async function () {
-      await featureToggles.set('writeNewCertificationResults', true);
       const certificationCourse = databaseBuilder.factory.buildCertificationCourse();
       certificationCourseId = certificationCourse.id;
       certificationResultId = databaseBuilder.factory.buildCertificationResult({ commentByJury: null }).id;

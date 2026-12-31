@@ -5,7 +5,6 @@ import { usecases } from '../../../../../../src/certification/session-management
 import { PIX_PLUS_EDU_EXTERNAL_LEVELS } from '../../../../../../src/certification/shared/domain/constants/mesh-configuration.js';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
-import { featureToggles } from '../../../../../../src/shared/infrastructure/feature-toggles/index.js';
 import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
@@ -37,8 +36,6 @@ describe('Certification | Session Management | Integration | Domain | UseCase | 
 
   context('success case', function () {
     it('updates the certification and its certification result, and returns the updated certification', async function () {
-      await featureToggles.set('writeNewCertificationResults', true);
-
       const certificationCourse = databaseBuilder.factory.buildCertificationCourse({
         isPublished: true,
         framework: Frameworks.EDU_1ER_DEGRE,

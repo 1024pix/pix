@@ -1,3 +1,4 @@
+import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { NotFoundError } from '../../../../shared/domain/errors.js';
 
 export async function unpublishSession({
@@ -13,21 +14,15 @@ export async function unpublishSession({
     throw new NotFoundError("La session n'existe pas ou son accès est restreint");
   }
 
-  await certificationRepository.unpublishCertificationCoursesBySessionId({ sessionId });
-
-  session.publishedAt = null;
-
-  await sessionManagementRepository.updatePublishedAt({ id: sessionId, publishedAt: session.publishedAt });
-
-  await _updateFinalizedSession(finalizedSessionRepository, sessionId);
-
-  await certificationResultAdapter.deleteCertificationResults({ sessionId });
-
-  return sessionManagementRepository.get({ id: sessionId });
-}
-
-async function _updateFinalizedSession(finalizedSessionRepository, sessionId) {
   const finalizedSession = await finalizedSessionRepository.get({ sessionId });
   finalizedSession.unpublish();
-  await finalizedSessionRepository.save({ finalizedSession });
+
+  await DomainTransaction.execute(async () => {
+    await certificationRepository.unpublishCertificationCoursesBySessionId({ sessionId });
+    await sessionManagementRepository.updatePublishedAt({ id: sessionId, publishedAt: null });
+    await finalizedSessionRepository.save({ finalizedSession });
+    await certificationResultAdapter.deleteCertificationResults({ sessionId });
+  });
+
+  return sessionManagementRepository.get({ id: sessionId });
 }

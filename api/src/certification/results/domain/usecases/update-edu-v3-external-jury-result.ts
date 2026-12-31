@@ -1,6 +1,5 @@
 import type { UUID } from 'node:crypto';
 
-import { featureToggles } from '../../../../shared/infrastructure/feature-toggles/index.js';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import { AlgorithmEngineVersion } from '../../../shared/domain/models/AlgorithmEngineVersion.js';
 import { isEduFramework } from '../../../shared/domain/models/Frameworks.js';
@@ -24,9 +23,6 @@ export async function updateEduV3ExternalJuryResult({
   v3EduExternalJuryResult: string | null;
   certificationResultRepository: CertificationResultRepository;
 }): Promise<void> {
-  const writeNewCertificationResults = (await featureToggles.get('writeNewCertificationResults')) as boolean;
-  if (!writeNewCertificationResults) return;
-
   const certificationResult = await certificationResultRepository.getByCertificationCourseId(certificationCourseId);
   if (!certificationResult) return;
 

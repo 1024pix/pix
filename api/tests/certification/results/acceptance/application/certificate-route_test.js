@@ -3,10 +3,7 @@ import JSZip from 'jszip';
 import sinon from 'sinon';
 
 import { generateCertificateVerificationCode } from '../../../../../src/certification/evaluation/domain/services/verify-certificate-code-service.js';
-import {
-  CERTIFICATION_RESULT_STATUSES,
-  PENDING_CERTIFICATION_RESULT_STATUS,
-} from '../../../../../src/certification/results/domain/constants.ts';
+import { CERTIFICATION_RESULT_STATUSES } from '../../../../../src/certification/results/domain/constants.ts';
 import {
   CERTIFICATE_STATUSES,
   CERTIFICATE_TYPES,
@@ -443,25 +440,20 @@ describe('Certification | Results | Acceptance | Application | Certification', f
             v2ComplementaryVoletPixAcquired: false,
           },
         });
-        const pendingCertificationCourseId = buildCertificationWithResult({
-          userId,
+        const unpublishedSessionId = databaseBuilder.factory.buildSession({
           certificationCenterId,
-          certificationResult: {
-            status: PENDING_CERTIFICATION_RESULT_STATUS,
-            algorithmEngineVersion: AlgorithmEngineVersion.V3,
-            framework: Frameworks.CORE,
-            verificationCode: 'GHI789',
-            certificationCenter: 'SunnydaleHigh',
-            startedAt: new Date('2025-07-07'),
-            deliveredAt: null,
-            franceCompetencesMinScore: null,
-            maxReachableLevel: null,
-            reachedMeshIndex: null,
-            pixScore: null,
-            commentForCandidate: null,
-            competenceMarks: null,
-          },
-        });
+          certificationCenter: 'SunnydaleHigh',
+          publishedAt: null,
+        }).id;
+        const pendingCertificationCourseId = databaseBuilder.factory.buildCertificationCourse({
+          userId,
+          sessionId: unpublishedSessionId,
+          version: AlgorithmEngineVersion.V3,
+          framework: Frameworks.CORE,
+          verificationCode: 'GHI789',
+          createdAt: new Date('2025-07-07'),
+        }).id;
+        databaseBuilder.factory.buildAssessment({ userId, certificationCourseId: pendingCertificationCourseId });
 
         await databaseBuilder.commit();
         options = {

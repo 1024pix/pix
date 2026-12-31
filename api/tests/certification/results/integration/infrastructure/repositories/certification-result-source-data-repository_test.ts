@@ -162,30 +162,6 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       });
     });
 
-    context('when a certification result already exists for the certification', function () {
-      it('returns its id', async function () {
-        // given
-        const sessionId = factory.buildSession({ publishedAt: new Date('2026-01-03') }).id;
-        const certificationResultId = '10000001-1001-4001-8001-100000000001';
-        buildCertificateData({
-          framework: Frameworks.CORE,
-          sessionId,
-          withOrgaLearner: false,
-          algorithmEngineVersion: AlgorithmEngineVersion.V3,
-          certificationResultId,
-        });
-        await databaseBuilder.commit();
-
-        // when
-        const sourceData = await certificationResultSourceDataRepository.findBySessionId(sessionId);
-
-        // then
-        expect(sourceData.certificationData.map((item) => item.certificationResultId)).to.deep.equal([
-          certificationResultId,
-        ]);
-      });
-    });
-
     context('when the user has been anonymised', function () {
       it('returns certification data without userId', async function () {
         // given
@@ -246,7 +222,6 @@ function buildCertificateData({
   complementaryCertificationBadgeId,
   hasUserBeenAnonymised = false,
   hasLearnerBeenDeleted = false,
-  certificationResultId = null,
   certificationCenterType = null,
 }: {
   framework: Framework;
@@ -259,7 +234,6 @@ function buildCertificateData({
   complementaryCertificationBadgeId?: number;
   hasUserBeenAnonymised?: boolean;
   hasLearnerBeenDeleted?: boolean;
-  certificationResultId?: string | null;
   certificationCenterType?: string | null;
 }) {
   const isClea = framework === Frameworks.CLEA;
@@ -313,10 +287,6 @@ function buildCertificateData({
     maxReachableLevelOnCertificationDate,
     ...certificationCourseAttributes,
   }).id;
-  if (certificationResultId) {
-    factory.buildCertificationResult({ id: certificationResultId });
-    factory.buildUserCertificationResult({ certificationResultId, userId, sessionId, certificationCourseId });
-  }
 
   if (isClea || isEdu) {
     const complementaryCertificationCourseId = factory.buildComplementaryCertificationCourse({
@@ -377,7 +347,6 @@ function buildCertificateData({
 
   const expectedCertificationData = {
     certificationCourseId,
-    certificationResultId,
     userId,
     sessionId,
     organizationLearnerId,

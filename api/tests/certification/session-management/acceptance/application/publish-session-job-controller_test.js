@@ -1,11 +1,14 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
+import { CertificationResultsBuildError } from '../../../../../src/certification/results/domain/errors.js';
 import { PublishSessionJobController } from '../../../../../src/certification/session-management/application/publish-session-job-controller.js';
 import { SendResultsToCleaPrescribersEventHandler } from '../../../../../src/certification/session-management/application/send-results-to-clea-prescribers.event-handler.js';
 import { SendResultsToPrescribersEventHandler } from '../../../../../src/certification/session-management/application/send-results-to-prescribers.event-handler.js';
+import { Frameworks } from '../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { AssessmentResult } from '../../../../../src/shared/domain/models/AssessmentResult.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
+import { catchErr } from '../../../../tooling/test-utils/error.ts';
 
 describe('Acceptance | Application | publish-session-job-controller', function () {
   describe('#handle', function () {
@@ -80,6 +83,46 @@ describe('Acceptance | Application | publish-session-job-controller', function (
       await expect(cleaHandler.jobName).to.have.been.performed.withEventPayload(payload);
       const prescriberHandler = new SendResultsToPrescribersEventHandler();
       await expect(prescriberHandler.jobName).to.have.been.performed.withEventPayload(payload);
+    });
+
+    it('should not publish anything when a certification result cannot be built', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession({ finalizedAt: new Date('2020-01-01') }).id;
+      databaseBuilder.factory.buildFinalizedSession({ sessionId, publishedAt: null });
+      const validCourseId = databaseBuilder.factory.buildCertificationCourse({ sessionId, isPublished: false }).id;
+      databaseBuilder.factory.buildAssessmentResult.last({
+        certificationCourseId: validCourseId,
+        status: AssessmentResult.status.VALIDATED,
+      });
+      const cleaCourseWithoutCleaResultId = databaseBuilder.factory.buildCertificationCourse({
+        sessionId,
+        isPublished: false,
+        framework: Frameworks.CLEA,
+      }).id;
+      databaseBuilder.factory.buildAssessmentResult.last({
+        certificationCourseId: cleaCourseWithoutCleaResultId,
+        status: AssessmentResult.status.VALIDATED,
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const error = await catchErr((data) => new PublishSessionJobController().handle({ data }))({ sessionId });
+
+      // then
+      expect(error).to.be.instanceOf(CertificationResultsBuildError);
+      expect(error.message).to.contain(`${cleaCourseWithoutCleaResultId} (results: `);
+      const [finalizedSession] = await knex('finalized-sessions').where({ sessionId });
+      expect(finalizedSession.publishedAt).to.be.null;
+      const [session] = await knex('sessions').where({ id: sessionId });
+      expect(session.publishedAt).to.be.null;
+      expect(await knex('certification-courses').where({ sessionId }).pluck('isPublished')).to.deep.equal([
+        false,
+        false,
+      ]);
+      expect(await knex('user_certification_results')).to.be.empty;
+      expect(await knex('certification_results')).to.be.empty;
+      await expect(new SendResultsToCleaPrescribersEventHandler().jobName).to.have.been.performed.withJobsCount(0);
+      await expect(new SendResultsToPrescribersEventHandler().jobName).to.have.been.performed.withJobsCount(0);
     });
   });
 });

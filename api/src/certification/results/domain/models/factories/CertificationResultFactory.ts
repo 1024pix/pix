@@ -26,7 +26,7 @@ export class CertificationResultFactory {
 
     for (const fullCertificationData of this.#joinByCertificationCourseId(sourceData)) {
       const { certificationItem, learnerItem } = fullCertificationData;
-      const id = certificationItem.certificationResultId ?? uuidGenerator();
+      const id = uuidGenerator();
       const certificationResult = this.#buildCertificationResult(id, fullCertificationData);
       const validationError = certificationResult.validate();
       if (validationError) {

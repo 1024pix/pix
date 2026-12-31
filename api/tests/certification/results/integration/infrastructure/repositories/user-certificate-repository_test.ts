@@ -1,9 +1,6 @@
 import { expect } from 'chai';
 
-import {
-  CERTIFICATION_RESULT_STATUSES,
-  PENDING_CERTIFICATION_RESULT_STATUS,
-} from '../../../../../../src/certification/results/domain/constants.ts';
+import { CERTIFICATION_RESULT_STATUSES } from '../../../../../../src/certification/results/domain/constants.ts';
 import { PrivateCertificate } from '../../../../../../src/certification/results/domain/models/PrivateCertificate.js';
 import { ShareableCertificate } from '../../../../../../src/certification/results/domain/models/ShareableCertificate.js';
 import { Certificate } from '../../../../../../src/certification/results/domain/models/v3/Certificate.js';
@@ -83,7 +80,6 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       CERTIFICATION_RESULT_STATUSES.REJECTED,
       CERTIFICATION_RESULT_STATUSES.CANCELLED,
       CERTIFICATION_RESULT_STATUSES.CANCELLED_BY_JURY,
-      PENDING_CERTIFICATION_RESULT_STATUS,
     ].forEach((status) => {
       it(`returns null when the certification result is ${status}`, async function () {
         // given
@@ -509,7 +505,6 @@ describe('Certification | Results | Integration | Infrastructure | Repository | 
       CERTIFICATION_RESULT_STATUSES.REJECTED,
       CERTIFICATION_RESULT_STATUSES.CANCELLED,
       CERTIFICATION_RESULT_STATUSES.CANCELLED_BY_JURY,
-      PENDING_CERTIFICATION_RESULT_STATUS,
     ].forEach((status) => {
       it(`returns null when the certification result is ${status}`, async function () {
         // given
