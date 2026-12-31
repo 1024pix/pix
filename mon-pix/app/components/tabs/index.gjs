@@ -45,30 +45,30 @@ export default class TabsContainer extends Component {
   @action
   handleTablistKeyUp(event) {
     if (['ArrowLeft', 'ArrowRight'].includes(event.key)) {
-      const currentTabIndex = [...this.elements.tabs].findIndex((tab) => {
-        return tab === document.activeElement;
-      });
+      // Positions are read from the DOM: tabs can be missing, so a position is not always the tab index
+      const tabs = [...event.currentTarget.querySelectorAll("[role='tab']")];
+      const currentPosition = tabs.indexOf(document.activeElement);
 
-      let nextTabIndex;
+      let nextPosition;
 
       switch (event.key) {
         case 'ArrowRight':
-          if (currentTabIndex === this.elements.tabs.length - 1) {
-            nextTabIndex = 0;
+          if (currentPosition === tabs.length - 1) {
+            nextPosition = 0;
           } else {
-            nextTabIndex = currentTabIndex + 1;
+            nextPosition = currentPosition + 1;
           }
           break;
         case 'ArrowLeft':
-          if (currentTabIndex === 0) {
-            nextTabIndex = this.elements.tabs.length - 1;
+          if (currentPosition === 0) {
+            nextPosition = tabs.length - 1;
           } else {
-            nextTabIndex = currentTabIndex - 1;
+            nextPosition = currentPosition - 1;
           }
           break;
       }
-      this.tabManager.setActiveTab(nextTabIndex);
-      const tabToFocus = document.getElementById(this.id + '-' + nextTabIndex);
+      const tabToFocus = tabs[nextPosition];
+      this.handleTabChange(Number(tabToFocus.dataset.tabIndex));
       tabToFocus.focus();
 
       if (this.hasScrollableTablist) this.handleKeyupFocusScroll(tabToFocus);
@@ -91,8 +91,10 @@ export default class TabsContainer extends Component {
     if (this.hasScrollableTablist) {
       this.handleTablistArrowsVisibility();
 
-      const currentTab = this.elements.tabs[this.tabManager.activeTab];
-      this.scrollToTab(currentTab, 'instant');
+      const currentTab = [...this.elements.tabs].find(
+        (tab) => Number(tab.dataset.tabIndex) === this.tabManager.activeTab,
+      );
+      if (currentTab) this.scrollToTab(currentTab, 'instant');
     } else {
       this.isLeftArrowVisible = false;
       this.isRightArrowVisible = false;
