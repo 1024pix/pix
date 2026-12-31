@@ -2,14 +2,26 @@ import { readFile } from 'node:fs/promises';
 
 import { XmlDocument, XmlParseError, XmlValidateError, XsdValidator } from 'libxml2-wasm';
 
-const xsd = await readFile(new URL('./certifications-cdc-creation.xsd', import.meta.url), 'utf8');
-const schemaDocument = XmlDocument.fromString(xsd);
-const validator = XsdValidator.fromDoc(schemaDocument);
+const creationValidator = await loadValidator('./certifications-cdc-creation.xsd');
+const deletionValidator = await loadValidator('./certifications-cdc-suppression.xsd');
 
 const ELEMENT_PATTERN = /^Element '(?:\{[^}]*\})?([^']+)'/;
 const FACET_PATTERN = /\[facet '([^']+)'\]/;
 
 export function findCreationFluxViolations(xml: string): string[] {
+  return findViolations(xml, creationValidator);
+}
+
+export function findDeletionFluxViolations(xml: string): string[] {
+  return findViolations(xml, deletionValidator);
+}
+
+async function loadValidator(xsdPath: string): Promise<XsdValidator> {
+  const xsd = await readFile(new URL(xsdPath, import.meta.url), 'utf8');
+  return XsdValidator.fromDoc(XmlDocument.fromString(xsd));
+}
+
+function findViolations(xml: string, validator: XsdValidator): string[] {
   let xmlDocument: XmlDocument;
   try {
     xmlDocument = XmlDocument.fromString(xml);

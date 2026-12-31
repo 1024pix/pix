@@ -3,6 +3,7 @@ import type { UUID } from 'node:crypto';
 import type { Knex } from 'knex';
 
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
+import type { DeletedCertificationResult } from '../../../../shared/domain/events/CertificationResultsDeletedEvent.ts';
 import type { Framework } from '../../../shared/domain/types.ts';
 import { CERTIFICATION_RESULT_STATUSES } from '../../domain/constants.ts';
 import type { Results } from '../../domain/models/CertificationResult.schema.ts';
@@ -83,22 +84,19 @@ export async function save({ certificationResults, userCertificationResults }: S
   }
 }
 
-export async function deleteBySession(sessionId: number): Promise<void> {
+export async function deleteBySession(sessionId: number): Promise<DeletedCertificationResult[]> {
   const knexConn = DomainTransaction.getConnection();
-  const deletedUserCertificationResults: Array<{ certificationResultId: string }> = await knexConn(
-    'user_certification_results',
-  )
+  const deletedCertificationResults: DeletedCertificationResult[] = await knexConn('user_certification_results')
     .where({ sessionId })
     .delete()
-    .returning('certificationResultId');
-  if (deletedUserCertificationResults.length === 0) {
-    return;
+    .returning(['certificationResultId', 'certificationCourseId']);
+  if (deletedCertificationResults.length === 0) {
+    return [];
   }
-  const certificationResultIds = deletedUserCertificationResults.map(
-    ({ certificationResultId }) => certificationResultId,
-  );
+  const certificationResultIds = deletedCertificationResults.map(({ certificationResultId }) => certificationResultId);
   await knexConn('certification_competence_results').whereIn('certificationResultId', certificationResultIds).delete();
   await knexConn('certification_results').whereIn('id', certificationResultIds).delete();
+  return deletedCertificationResults;
 }
 
 export async function getByCertificationCourseId(certificationCourseId: number): Promise<CertificationResult | null> {

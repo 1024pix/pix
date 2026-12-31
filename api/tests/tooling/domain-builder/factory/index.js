@@ -175,7 +175,7 @@ import {
 } from './certification/configuration/build-sco-blocked-access-date.js';
 import { versionBuilder } from './certification/configuration/build-version.js';
 import { versionDetailsBuilder } from './certification/configuration/build-version-details.js';
-import { buildCpfBatchCreation } from './certification/cpf/build-cpf-batch-creation.ts';
+import { buildCpfBatch } from './certification/cpf/build-cpf-batch.ts';
 import { buildExcludedCpfSending, buildSentCpfSending } from './certification/cpf/build-cpf-sending.ts';
 import { buildResult as buildCpfResult } from './certification/cpf/build-result.ts';
 import { candidateBuilder } from './certification/enrolment/build-candidate.js';
@@ -279,7 +279,7 @@ const certification = {
     attachableTargetProfileBuilder,
   },
   cpf: {
-    buildCpfBatchCreation,
+    buildCpfBatch,
     buildExcludedCpfSending,
     buildResult: buildCpfResult,
     buildSentCpfSending,

@@ -1,4 +1,5 @@
 import { NotFoundError } from '../../../../shared/domain/errors.js';
+import { CertificationResultsDeletedEvent } from '../../../../shared/domain/events/CertificationResultsDeletedEvent.ts';
 
 export async function unpublishSession({
   sessionId,
@@ -6,6 +7,7 @@ export async function unpublishSession({
   sessionManagementRepository,
   finalizedSessionRepository,
   certificationResultAdapter,
+  eventJobPublisherService,
 }) {
   const session = await sessionManagementRepository.get({ id: sessionId });
 
@@ -21,7 +23,12 @@ export async function unpublishSession({
 
   await _updateFinalizedSession(finalizedSessionRepository, sessionId);
 
-  await certificationResultAdapter.deleteCertificationResults({ sessionId });
+  const deletedCertificationResults = await certificationResultAdapter.deleteCertificationResults({ sessionId });
+  if (deletedCertificationResults.length > 0) {
+    await eventJobPublisherService.publishEvent(
+      new CertificationResultsDeletedEvent({ sessionId, deletedAt: new Date(), deletedCertificationResults }),
+    );
+  }
 
   return sessionManagementRepository.get({ id: sessionId });
 }

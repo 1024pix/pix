@@ -18,6 +18,7 @@ import { PIX_PLUS_EDU_EXTERNAL_LEVELS } from '../../../../../../src/certificatio
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
+import type { DeletedCertificationResult } from '../../../../../../src/shared/domain/events/CertificationResultsDeletedEvent.ts';
 import {
   CORRELATION_METADATA,
   executeInContext,
@@ -178,23 +179,27 @@ describe('Certification | Results | Unit | application | api | certif results', 
   });
 
   describe('#deleteForSession', function () {
-    it('deletes the certification results of the session within a transaction', async function () {
+    it('deletes the certification results of the session within a transaction and returns them', async function () {
       // given
       const sessionId = 7402;
       const executeStub = sinon.stub(DomainTransaction, 'execute').callsFake((lambda: () => unknown) => lambda());
+      const deletedCertificationResults: DeletedCertificationResult[] = [
+        { certificationResultId: '00000000-0000-4000-8000-000000000001', certificationCourseId: 1 },
+      ];
       const certificationResultRepository = {
-        deleteBySession: sinon.stub<[number], Promise<void>>().resolves(),
+        deleteBySession: sinon.stub<[number], Promise<DeletedCertificationResult[]>>(),
       };
+      certificationResultRepository.deleteBySession.withArgs(sessionId).resolves(deletedCertificationResults);
 
       // when
-      await certificationResultApi.deleteForSession({
+      const result = await certificationResultApi.deleteForSession({
         sessionId,
         dependencies: { certificationResultRepository },
       });
 
       // then
       sinon.assert.calledOnce(executeStub);
-      sinon.assert.calledOnceWithExactly(certificationResultRepository.deleteBySession, sessionId);
+      expect(result).to.deep.equal(deletedCertificationResults);
     });
   });
 

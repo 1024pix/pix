@@ -1,6 +1,7 @@
 import { randomUUID, type UUID } from 'node:crypto';
 
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
+import type { DeletedCertificationResult } from '../../../../shared/domain/events/CertificationResultsDeletedEvent.ts';
 import { addCorrelationInfo } from '../../../../shared/infrastructure/execution-context-manager.js';
 import { featureToggles } from '../../../../shared/infrastructure/feature-toggles/index.js';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
@@ -67,8 +68,8 @@ export async function deleteForSession({
   dependencies?: {
     certificationResultRepository: Pick<CertificationResultRepository, 'deleteBySession'>;
   };
-}): Promise<void> {
-  await DomainTransaction.execute(() => {
+}): Promise<DeletedCertificationResult[]> {
+  return DomainTransaction.execute(() => {
     return dependencies.certificationResultRepository.deleteBySession(sessionId);
   });
 }

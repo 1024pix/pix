@@ -1,5 +1,6 @@
-import { CpfBatchCreation } from '../models/CpfBatchCreation.ts';
-import type { Result, RsCode } from '../models/Result.ts';
+import { CpfBatch } from '../models/CpfBatch.ts';
+import type { RsCode } from '../models/PassageCertification.ts';
+import type { Result } from '../models/Result.ts';
 
 type CpfConfiguration = { idClient?: string; idContrat?: string; rsCodes: RsCode[] };
 
@@ -10,7 +11,7 @@ type ResultRepository = {
 export type CpfSelection = {
   publishedCount: number;
   outOfScopeCount: number;
-  cpfBatchCreation: CpfBatchCreation;
+  cpfBatchCreation: CpfBatch<Result>;
 };
 
 export async function sendSessionCertificatesToCpf({
@@ -27,7 +28,7 @@ export async function sendSessionCertificatesToCpf({
   const publishedResults = await resultRepository.findPublishedBySessionId(sessionId);
   const resultsInCpfScope = publishedResults.filter((result) => result.isInCpfScope(cpfConfiguration.rsCodes));
 
-  const cpfBatchCreation = CpfBatchCreation.create({
+  const cpfBatchCreation = CpfBatch.create({
     idFlux,
     idClient: cpfConfiguration.idClient,
     idContrat: cpfConfiguration.idContrat,

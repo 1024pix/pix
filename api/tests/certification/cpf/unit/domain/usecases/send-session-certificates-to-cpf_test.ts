@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import type { CpfBatchCreation } from '../../../../../../src/certification/cpf/domain/models/CpfBatchCreation.ts';
+import type { CpfBatch } from '../../../../../../src/certification/cpf/domain/models/CpfBatch.ts';
 import { type Result, RESULT_STATUSES } from '../../../../../../src/certification/cpf/domain/models/Result.ts';
 import { sendSessionCertificatesToCpf } from '../../../../../../src/certification/cpf/domain/usecases/send-session-certificates-to-cpf.ts';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
@@ -10,7 +10,7 @@ import { domainBuilder } from '../../../../../tooling/domain-builder/domain-buil
 
 const certificationDomainBuilder = domainBuilder.certification as {
   cpf: {
-    buildCpfBatchCreation: (props?: Partial<ConstructorParameters<typeof CpfBatchCreation>[0]>) => CpfBatchCreation;
+    buildCpfBatch: (props?: Partial<ConstructorParameters<typeof CpfBatch<Result>>[0]>) => CpfBatch<Result>;
     buildResult: (props?: Partial<ConstructorParameters<typeof Result>[0]>) => Result;
   };
 };
@@ -61,7 +61,7 @@ describe('Certification | CPF | Unit | Domain | UseCases | send-session-certific
     expect(selection).to.deep.equal({
       publishedCount: 4,
       outOfScopeCount: 3,
-      cpfBatchCreation: cpfBuilders.buildCpfBatchCreation({
+      cpfBatchCreation: cpfBuilders.buildCpfBatch({
         ...BATCH_HEADER,
         certifications: [{ rsCode: 'RS6894', results: [validatedResult] }],
       }),
@@ -88,7 +88,7 @@ describe('Certification | CPF | Unit | Domain | UseCases | send-session-certific
     expect(selection).to.deep.equal({
       publishedCount: 2,
       outOfScopeCount: 0,
-      cpfBatchCreation: cpfBuilders.buildCpfBatchCreation({
+      cpfBatchCreation: cpfBuilders.buildCpfBatch({
         ...BATCH_HEADER,
         certifications: [{ rsCode: 'RS6894', results: [cpfBuilders.buildResult({ idTechnique: id(1) })] }],
         excludedResults: [excludedResult],
@@ -112,7 +112,7 @@ describe('Certification | CPF | Unit | Domain | UseCases | send-session-certific
     expect(selection).to.deep.equal({
       publishedCount: 0,
       outOfScopeCount: 0,
-      cpfBatchCreation: cpfBuilders.buildCpfBatchCreation(BATCH_HEADER),
+      cpfBatchCreation: cpfBuilders.buildCpfBatch(BATCH_HEADER),
     });
   });
 });
