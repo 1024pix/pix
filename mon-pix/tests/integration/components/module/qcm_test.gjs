@@ -230,8 +230,8 @@ module('Integration | Component | Module | QCM', function (hooks) {
     // then
     assert.dom(screen.getByText('Correct!')).exists();
     assert.dom(screen.getByText('Good job!')).exists();
-    assert.ok(screen.getByRole('checkbox', { name: 'checkbox1', disabled: true }));
-    assert.ok(screen.getByRole('checkbox', { name: 'checkbox2', disabled: true }));
+    assert.ok(screen.getByRole('checkbox', { name: /^checkbox1\s*Bonne réponse$/, disabled: true }));
+    assert.ok(screen.getByRole('checkbox', { name: /^checkbox2\s*Bonne réponse$/, disabled: true }));
     assert.ok(screen.getByRole('checkbox', { name: 'checkbox3', disabled: true }));
     assert.dom(screen.queryByRole('button', { name: 'Vérifier ma réponse' })).doesNotExist();
     assert.dom(screen.queryByRole('button', { name: 'Réessayer' })).doesNotExist();
@@ -283,9 +283,9 @@ module('Integration | Component | Module | QCM', function (hooks) {
     // then
     assert.dom(screen.getByText('Wrong!')).exists();
     assert.dom(screen.getByText('Too Bad!')).exists();
-    assert.ok(screen.getByRole('checkbox', { name: 'checkbox1', disabled: true }));
+    assert.ok(screen.getByRole('checkbox', { name: /^checkbox1\s*Bonne réponse$/, disabled: true }));
     assert.ok(screen.getByRole('checkbox', { name: 'checkbox2', disabled: true }));
-    assert.ok(screen.getByRole('checkbox', { name: 'checkbox3', disabled: true }));
+    assert.ok(screen.getByRole('checkbox', { name: /^checkbox3\s*Mauvaise réponse$/, disabled: true }));
     assert.dom(screen.queryByRole('button', { name: 'Vérifier ma réponse' })).doesNotExist();
 
     await click(screen.getByRole('button', { name: 'Réessayer' }));

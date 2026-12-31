@@ -5,6 +5,7 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
+import ProposalState from 'mon-pix/components/module/component/proposal-state';
 import ModulixFeedback from 'mon-pix/components/module/feedback';
 
 import { htmlUnsafe } from '../../../helpers/html-unsafe';
@@ -145,6 +146,7 @@ export default class ModuleQcu extends ModuleElement {
             >
               <:label>
                 {{htmlUnsafe proposal.content}}
+                <ProposalState @state={{this.getProposalState proposal.id}} />
               </:label>
             </PixRadioButton>
 

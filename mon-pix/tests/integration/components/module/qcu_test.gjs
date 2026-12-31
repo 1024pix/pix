@@ -155,7 +155,7 @@ module('Integration | Component | Module | QCU', function (hooks) {
     assert.dom(screen.getByText('Correct!')).exists();
     assert.dom(screen.getByText('Good job!')).exists();
     assert.dom(screen.getByRole('status')).isFocused();
-    assert.ok(screen.getByRole('radio', { name: 'radio1', disabled: true }));
+    assert.ok(screen.getByRole('radio', { name: /^radio1\s+Bonne réponse$/, disabled: true }));
     assert.ok(screen.getByRole('radio', { name: 'radio2', disabled: true }));
     assert.dom(screen.queryByRole('button', { name: 'Vérifier ma réponse' })).doesNotExist();
   });
@@ -178,7 +178,7 @@ module('Integration | Component | Module | QCU', function (hooks) {
     assert.dom(screen.getByText('Wrong!')).exists();
     assert.dom(screen.getByText('Try again!')).exists();
     assert.ok(screen.getByRole('radio', { name: 'radio1', disabled: true }));
-    assert.ok(screen.getByRole('radio', { name: 'radio2', disabled: true }));
+    assert.ok(screen.getByRole('radio', { name: /^radio2\s+Mauvaise réponse$/, disabled: true }));
     assert.dom(screen.queryByRole('button', { name: 'Vérifier ma réponse' })).doesNotExist();
   });
 
