@@ -5,6 +5,8 @@ import { ORGANIZATION_FEATURE } from '../../shared/constants.js';
 import { attestationController } from './attestation-controller.js';
 
 const MAX_FILE_SIZE_UPLOAD = 1048576 * 1; // 1Mb
+// The template name is used to build a file path: it must not contain any path separator
+const TEMPLATE_NAME_PATTERN = /^[a-zA-Z0-9_-]+$/;
 
 const register = async function (server) {
   server.route([
@@ -27,7 +29,7 @@ const register = async function (server) {
         validate: {
           payload: Joi.object({
             templateKey: Joi.string().required(),
-            templateName: Joi.string().required(),
+            templateName: Joi.string().pattern(TEMPLATE_NAME_PATTERN).required(),
             templateFile: Joi.any().required(),
             label: Joi.string().required(),
           }).required(),
