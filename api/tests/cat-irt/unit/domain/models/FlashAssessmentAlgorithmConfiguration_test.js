@@ -1,7 +1,7 @@
 import { expect } from 'chai';
 import { ZodError } from 'zod';
 
-import { FlashAssessmentAlgorithmConfiguration } from '../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithmConfiguration.ts';
+import { FlashAssessmentAlgorithmConfiguration } from '../../../../../src/cat-irt/domain/models/FlashAssessmentAlgorithmConfiguration.ts';
 import { catchErrSync } from '../../../../tooling/test-utils/error.ts';
 
 describe('Unit | Domain | Models | FlashAssessmentAlgorithmConfiguration', function () {

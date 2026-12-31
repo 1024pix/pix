@@ -1,5 +1,6 @@
 import dayjs from 'dayjs';
 
+import pickChallengeService from '../../../../../src/cat-irt/domain/services/pick-challenge-service.ts';
 import { usecases as enrolmentUseCases } from '../../../../../src/certification/enrolment/domain/usecases/index.js';
 import * as sessionRepository from '../../../../../src/certification/enrolment/infrastructure/repositories/session-repository.js';
 import { usecases as evaluationUseCases } from '../../../../../src/certification/evaluation/domain/usecases/index.js';
@@ -10,7 +11,6 @@ import { ABORT_REASONS } from '../../../../../src/certification/shared/domain/co
 import { CertificationReport } from '../../../../../src/certification/shared/domain/models/CertificationReport.js';
 import { Frameworks } from '../../../../../src/certification/shared/domain/models/Frameworks.js';
 import { pickAnswerStatusService } from '../../../../../src/certification/shared/domain/services/pick-answer-status-service.js';
-import pickChallengeService from '../../../../../src/irt-engine/domain/services/pick-challenge-service.ts';
 import { types as certificationCenterTypes } from '../../../../../src/shared/domain/models/CertificationCenter.js';
 import { FRENCH_SPOKEN } from '../../../../../src/shared/domain/services/locale-service.js';
 import { knex } from '../../../../knex-database-connection.js';

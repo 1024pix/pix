@@ -1,3 +1,4 @@
+import { FlashAssessmentAlgorithmConfiguration } from '../../../../../../src/cat-irt/domain/models/FlashAssessmentAlgorithmConfiguration.ts';
 import { Version, VERSION_STATUSES } from '../../../../../../src/certification/configuration/domain/models/Version.js';
 import {
   DEFAULT_MINIMUM_ANSWERS_REQUIRED_TO_VALIDATE_A_CERTIFICATION,
@@ -5,7 +6,6 @@ import {
   DEFAULT_SESSION_DURATION_MINUTES,
 } from '../../../../../../src/certification/shared/domain/constants.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
-import { FlashAssessmentAlgorithmConfiguration } from '../../../../../../src/irt-engine/domain/models/FlashAssessmentAlgorithmConfiguration.ts';
 import { PIX_COUNT_BY_LEVEL } from '../../../../../../src/shared/constants.js';
 
 /**

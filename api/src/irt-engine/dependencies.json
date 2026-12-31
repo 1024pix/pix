@@ -1,1 +1,0 @@
-{ "name": "irt-engine", "dependsOn": ["shared"], "circular": "forbidden" }

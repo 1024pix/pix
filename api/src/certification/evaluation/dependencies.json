@@ -1,7 +1,7 @@
 {
   "name": "certification/evaluation",
   "dependsOn": [
-    "irt-engine",
+    "cat-irt",
     "certification/configuration",
     "certification/session-management",
     "certification/shared",

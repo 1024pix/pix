@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import pickChallengeService from '../../../../../src/irt-engine/domain/services/pick-challenge-service.ts';
+import pickChallengeService from '../../../../../src/cat-irt/domain/services/pick-challenge-service.ts';
 import { domainBuilder } from '../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Unit | Certification | Evaluation | Services | PickChallengeService', function () {
