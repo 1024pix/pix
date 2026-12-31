@@ -65,7 +65,7 @@ export default class ModulixDetails extends Component {
   <template>
     {{pageTitle @module.title}}
 
-    <main id="main" class="module-details" role="main">
+    <div class="module-details">
 
       <div class="module-details__content">
         <div class="module-details__content__image">
@@ -157,6 +157,6 @@ export default class ModulixDetails extends Component {
           <ModuleObjectives @objectives={{@module.details.objectives}} />
         </div>
       </div>
-    </main>
+    </div>
   </template>
 }

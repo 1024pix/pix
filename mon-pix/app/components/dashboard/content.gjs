@@ -14,7 +14,7 @@ import PageTitle from 'mon-pix/components/ui/page-title';
 
 export default class Content extends Component {
   <template>
-    <main id="main" role="main" class="global-page-container">
+    <div class="global-page-container">
       <h1 class="sr-only">{{t "pages.dashboard.title"}}</h1>
 
       <PageTitle>
@@ -127,7 +127,7 @@ export default class Content extends Component {
         </section>
       </div>
 
-    </main>
+    </div>
   </template>
   MAX_SCORECARDS_TO_DISPLAY = 4;
 

@@ -30,7 +30,7 @@ export default class AttestationContent extends Component {
   }
 
   <template>
-    <main id="main" class="global-page-container" role="main">
+    <div class="global-page-container">
       <UiPageTitle>
         <:title>{{t "pages.attestations.title"}}</:title>
         <:subtitle>{{t "pages.attestations.subtitle"}}</:subtitle>
@@ -46,6 +46,6 @@ export default class AttestationContent extends Component {
           </li>
         {{/each}}
       </ul>
-    </main>
+    </div>
   </template>
 }

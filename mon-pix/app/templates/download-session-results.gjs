@@ -5,7 +5,7 @@ import DownloadSessionResults from 'mon-pix/components/download-session-results'
 <template>
   {{pageTitle (t "pages.download-session-results.title")}}
 
-  <main role="main">
+  <div>
     <DownloadSessionResults />
-  </main>
+  </div>
 </template>

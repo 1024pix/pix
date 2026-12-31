@@ -84,7 +84,7 @@ export default class CombinedCourseTunnel extends Component {
   }
 
   <template>
-    <main class="combined-course-tunnel">
+    <div class="combined-course-tunnel">
       <nav class="combined-course-tunnel__exit">
         <PixButtonLink @variant="tertiary" @route="authenticated" @iconAfter="close">
           {{t "common.actions.quit"}}
@@ -108,7 +108,7 @@ export default class CombinedCourseTunnel extends Component {
           @onClick={{this.goToItem}}
         />
       </aside>
-    </main>
+    </div>
     <nav class="combined-course-tunnel-sticky">
       <h1 class="combined-course-tunnel-sticky__title">{{this.selectedItem.title}}</h1>
       <PixButton class="combined-course-tunnel-sticky__cta" @triggerAction={{fn @onClick this.selectedItem}}>

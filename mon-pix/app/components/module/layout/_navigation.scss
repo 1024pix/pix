@@ -7,13 +7,14 @@ img.module-navigation {
 }
 
 .module-navigation {
+  // Fixed, so that the opened menu covers the content: pushing it down would
+  // shift the section to scroll to.
   @include breakpoints.device-is('mobile') {
     position: fixed;
-    top: var(--pix-spacing-2x);
+    top: calc(var(--pix-app-layout-top, 0rem) + var(--pix-spacing-2x));
     right: var(--pix-spacing-2x);
     left: var(--pix-spacing-2x);
-    width: calc(100vw - var(--pix-spacing-4x));
-    padding: 0;
+    width: auto;
   }
 
   .pix-icon-button:not([aria-disabled='true']) {

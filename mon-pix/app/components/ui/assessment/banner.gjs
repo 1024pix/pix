@@ -125,7 +125,7 @@ export default class AssessmentBanner extends Component {
   }
 
   <template>
-    <header class={{this.cssClass}} role="banner">
+    <header class={{this.cssClass}}>
       <div class="assessment-banner__header">
         <div class="assessment-banner__title">
           <img src="/images/pix-logo-blanc.svg" alt="" />

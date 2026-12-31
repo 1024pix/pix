@@ -72,7 +72,7 @@ export default class InvitedWrapper extends Component {
   }
 
   <template>
-    <main role="main">
+    <div>
       <LearnerReconciliation
         @organizationName={{@model.organizationToJoin.name}}
         @reconciliationFields={{@model.organizationToJoin.reconciliationFields}}
@@ -81,6 +81,6 @@ export default class InvitedWrapper extends Component {
         @onSubmit={{this.registerLearner}}
         @isLoading={{this.isLoading}}
       />
-    </main>
+    </div>
   </template>
 }

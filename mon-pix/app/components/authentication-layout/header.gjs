@@ -9,7 +9,7 @@ export default class Header extends Component {
   }
 
   <template>
-    <header class="authentication-layout-header" role="banner">
+    <header class="authentication-layout-header">
       <a href={{this.showcase.url}} class="pix-logo__link">
         <img class="pix-logo__image" src="/images/pix-logo.svg" alt="{{this.showcase.linkText}}" />
       </a>

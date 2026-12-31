@@ -6,7 +6,7 @@ import PaginationWrapper from 'mon-pix/components/ui/pagination-wrapper';
 <template>
   {{pageTitle (t "pages.user-trainings.title")}}
 
-  <main id="main" class="main" role="main">
+  <div class="main">
     <Header />
     {{#if @model.trainings.meta.pagination.rowCount}}
       <div class="user-trainings-content">
@@ -24,5 +24,5 @@ import PaginationWrapper from 'mon-pix/components/ui/pagination-wrapper';
         />
       </div>
     {{/if}}
-  </main>
+  </div>
 </template>

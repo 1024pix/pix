@@ -57,7 +57,7 @@ export default class EvaluationResults extends Component {
   }
 
   <template>
-    <main role="main" class="evaluation-results">
+    <div class="evaluation-results">
       <header class="evaluation-results__header">
         <img class="evaluation-results-header__logo" src="/images/pix-logo-dark.svg" alt="{{t 'common.pix'}}" />
         <h1 class="evaluation-results-header__title">
@@ -79,6 +79,6 @@ export default class EvaluationResults extends Component {
         @questResults={{@model.questResults}}
         @trainings={{this.trainings}}
       />
-    </main>
+    </div>
   </template>
 }

@@ -5,7 +5,7 @@ import ScorecardDetails from 'mon-pix/components/scorecard-details';
 <template>
   {{pageTitle (t "pages.competence-result.title")}}
 
-  <main id="main" role="main" class="competence-results">
+  <div class="competence-results">
     <PixBlock class="competence-results__banner">
       <div class="competence-results-panel__header">
         {{#if @model.scorecard.hasNotEarnedAnything}}
@@ -63,5 +63,5 @@ import ScorecardDetails from 'mon-pix/components/scorecard-details';
         <ScorecardDetails @scorecard={{@model.scorecard}} />
       {{/if}}
     </PixBlock>
-  </main>
+  </div>
 </template>

@@ -3,8 +3,8 @@ import CompanionBlocker from '../companion/blocker';
 
 <template>
   <CompanionBlocker>
-    <main class="certification-start-page" role="main">
+    <div class="certification-start-page">
       <CertificationStarter @model={{@model}} />
-    </main>
+    </div>
   </CompanionBlocker>
 </template>

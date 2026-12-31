@@ -8,7 +8,7 @@ export default class CertificationEnder extends Component {
   @service currentUser;
 
   <template>
-    <main>
+    <div>
       <AssessmentBanner @assessment={{@model.assessment}} @isEnded={{true}} />
 
       <PixBlock class="certification-ender">
@@ -60,6 +60,6 @@ export default class CertificationEnder extends Component {
           <p class="certification-ender-results__steps">{{t "pages.certification-ender.results.step-2"}}</p>
         </div>
       </PixBlock>
-    </main>
+    </div>
   </template>
 }

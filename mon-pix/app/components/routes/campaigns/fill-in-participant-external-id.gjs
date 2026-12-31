@@ -88,7 +88,7 @@ export default class FillInParticipantExternalId extends Component {
   }
 
   <template>
-    <main role="main" class="global-page-container fill-in-participant-external-id-page">
+    <div class="global-page-container fill-in-participant-external-id-page">
       <PixBlock class="fill-in-participant-external-id">
         <h1 class="fill-in-participant-external-id__title">{{t "pages.fill-in-participant-external-id.first-title"}}
         </h1>
@@ -131,6 +131,6 @@ export default class FillInParticipantExternalId extends Component {
           </div>
         </form>
       </PixBlock>
-    </main>
+    </div>
   </template>
 }

@@ -3,7 +3,7 @@ import Header from 'mon-pix/components/tutorials/header';
 import SavedEmpty from 'mon-pix/components/tutorials/saved-empty';
 import PaginationWrapper from 'mon-pix/components/ui/pagination-wrapper';
 <template>
-  <main id="main" class="user-tutorials global-page-container" role="main">
+  <div class="user-tutorials global-page-container">
     <Header @onTriggerFilterButton={{@controller.showSidebar}} @shouldShowFilterButton={{false}} />
     <div class="user-tutorials-content global-page-container__streched-content">
       {{#if @model.savedTutorials.meta.pagination.rowCount}}
@@ -17,5 +17,5 @@ import PaginationWrapper from 'mon-pix/components/ui/pagination-wrapper';
         <SavedEmpty />
       {{/if}}
     </div>
-  </main>
+  </div>
 </template>

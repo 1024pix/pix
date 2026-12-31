@@ -2,7 +2,6 @@
 
 /* nebulix */
 @use 'nebulix-styles' as *;
-@use 'pix-design-tokens/breakpoints';
 
 /* globals */
 @use 'globals/a11y' as *;
@@ -158,7 +157,6 @@
 @use 'components/user-logged-menu' as *;
 @use 'components/user-tutorials/sidebar' as *;
 @use 'components/pix-toggle' as *;
-@use 'components/skip-link' as *;
 @use 'components/campaigns' as *;
 @use 'components/profile/scorecards' as *;
 
@@ -233,58 +231,9 @@
 @use 'pages/certification-instructions' as *;
 @use 'pages/download-session-results' as *;
 
-.page-without-navbar {
-  &--login-page {
-    background-color: var(--pix-neutral-0);
-  }
-
-  @include breakpoints.device-is('tablet') {
-    & > .pix-app-layout__main,
-    .pix-app-layout__footer {
-      max-width: calc(100vw - 2 * var(--pix-spacing-6x));
-    }
-  }
-
-  @include breakpoints.device-is('desktop') {
-    & > .pix-app-layout__main,
-    .pix-app-layout__footer {
-      max-width: min(calc(100vw - 2 * var(--pix-spacing-6x)), 73rem);
-    }
-  }
-
-  &--force-max-width {
-    & > .pix-app-layout__main {
-      max-width: 100%;
-      padding: 0;
-    }
-  }
-
-  .pix-app-layout__navigation {
-    padding: 0;
-  }
-}
-
 .modulix-layout {
-  & > .pix-app-layout__main {
-    max-width: 100%;
-    padding: 0;
-  }
-
+  // Keeps the tooltips of the navigation above the content.
   & > .pix-app-layout__navigation {
-    position: sticky;
     z-index: 100;
-
-    @include breakpoints.device-is('mobile') {
-      top: 0;
-      padding: calc(var(--pix-app-layout-top) + var(--pix-spacing-2x)) var(--pix-spacing-2x) 0 var(--pix-spacing-2x);
-    }
-  }
-
-  &--page-without-navbar {
-    & > .pix-app-layout__navigation {
-      @include breakpoints.device-is('desktop') {
-        padding: 0;
-      }
-    }
   }
 }

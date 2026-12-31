@@ -33,6 +33,32 @@ module('Integration | Component | Global | App Layout', function (hooks) {
     });
   });
 
+  module('layout', function () {
+    test('it should hide navigation and footer when full layout is not displayed', async function (assert) {
+      // given & when
+      const screen = await render(
+        <template>
+          <AppLayout @displayFullLayout={{false}}>{{t "application.description"}}</AppLayout>
+        </template>,
+      );
+
+      // then
+      assert.dom(screen.getByRole('main')).hasText(t('application.description'));
+      assert.dom('.pix-app-layout').hasClass('pix-app-layout--without-navigation');
+      assert.dom('.pix-app-layout').hasClass('pix-app-layout--without-footer');
+      assert.dom(screen.getByRole('link', { name: t('common.skip-links.skip-to-content') })).exists();
+      assert.dom(screen.queryByRole('link', { name: t('common.skip-links.skip-to-footer') })).doesNotExist();
+    });
+
+    test('it should extend content to the full width', async function (assert) {
+      // given & when
+      await render(<template><AppLayout @isFullWidth={{true}} /></template>);
+
+      // then
+      assert.dom('.pix-app-layout').hasClass('pix-app-layout--full-width');
+    });
+  });
+
   module('main header', function () {
     module('when user is not connected', function () {
       test('it should not be displayed', async function (assert) {

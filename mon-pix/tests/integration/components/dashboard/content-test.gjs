@@ -37,7 +37,7 @@ module('Integration | Component | Dashboard | Content', function (hooks) {
     const screen = await render(<template><Content @model={{model}} /></template>);
 
     // then
-    assert.dom(screen.getByRole('main')).exists();
+    assert.dom(screen.getByRole('heading', { level: 1, name: t('pages.dashboard.title') })).exists();
   });
 
   test('should display the welcome message with the user firstname', async function (assert) {

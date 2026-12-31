@@ -12,9 +12,9 @@ import Header from './header';
         {{yield to="header"}}
       </Header>
 
-      <main ...attributes>
+      <div ...attributes>
         {{yield to="content"}}
-      </main>
+      </div>
 
       <Footer />
     </div>

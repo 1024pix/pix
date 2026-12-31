@@ -36,7 +36,7 @@ module('Acceptance | Footer', function (hooks) {
         await visit(page.url);
 
         // then
-        assert.dom('#footer').exists();
+        assert.dom('#footer').isVisible();
       });
     });
   });
@@ -50,6 +50,6 @@ module('Acceptance | Footer', function (hooks) {
     // when
     await resumeCampaignOfTypeAssessmentByCode(campaign.code, false);
     // then
-    assert.dom('#footer').doesNotExist();
+    assert.dom('#footer').isNotVisible();
   });
 });

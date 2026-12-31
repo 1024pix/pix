@@ -3,7 +3,7 @@ import HexagonScore from 'mon-pix/components/hexagon-score';
 import ProfileScorecards from 'mon-pix/components/profile-scorecards';
 import PageTitle from 'mon-pix/components/ui/page-title';
 <template>
-  <main id="main" class="profile-scorecards global-page-container" role="main">
+  <div class="profile-scorecards global-page-container">
     <PageTitle>
       <:title>{{t "pages.profile.title"}}</:title>
       <:subtitle>{{t "pages.profile.description"}}</:subtitle>
@@ -29,5 +29,5 @@ import PageTitle from 'mon-pix/components/ui/page-title';
         <br />{{t "common.loading.default"}}
       </p>
     {{/if}}
-  </main>
+  </div>
 </template>

@@ -6,7 +6,7 @@ import AssessmentBanner from 'mon-pix/components/ui/assessment/banner';
 <template>
   {{pageTitle (t "pages.assessment-results.title")}}
 
-  <main>
+  <div>
     <AssessmentBanner
       @assessment={{@model}}
       @displayHomeLink={{false}}
@@ -27,5 +27,5 @@ import AssessmentBanner from 'mon-pix/components/ui/assessment/banner';
       @closeComparisonWindow={{@controller.closeComparisonWindow}}
       @showModal={{@controller.isShowingModal}}
     />
-  </main>
+  </div>
 </template>

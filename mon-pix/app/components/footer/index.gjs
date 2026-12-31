@@ -13,7 +13,7 @@ export default class Footer extends Component {
   }
 
   <template>
-    <footer id="footer" class="footer" role="contentinfo">
+    <div class="footer">
       <div class="footer__logos">
         <img src="/images/pix-logo.svg" class="footer__logos--pix-logo" alt={{t "common.pix"}} />
         <div class="copyrights">
@@ -21,6 +21,6 @@ export default class Footer extends Component {
         </div>
       </div>
       <FooterLinks @textAlign="right" />
-    </footer>
+    </div>
   </template>
 }

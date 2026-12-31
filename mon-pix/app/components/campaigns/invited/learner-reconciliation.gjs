@@ -105,7 +105,7 @@ export default class LearnerReconciliation extends Component {
   <template>
     <div class="global-page-container learner-reconciliation-page">
       <PixBlock class="learner-reconciliation">
-        <header class="learner-reconciliation__title-container" role="banner">
+        <header class="learner-reconciliation__title-container">
           <h1 class="learner-reconciliation__title">{{t
               "components.invited.reconciliation.title"
               organizationName=@organizationName

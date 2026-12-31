@@ -5,11 +5,11 @@ import Steps from 'mon-pix/components/campaigns/assessment/tutorial/steps';
   {{pageTitle (t "pages.tutorial.title")}}
 
   <div class="campaign-tutorial">
-    <main id="main" class="rounded-panel rounded-panel--strong campaign-tutorial__container" role="main">
+    <div class="rounded-panel rounded-panel--strong campaign-tutorial__container">
 
       <h1 class="sr-only">{{t "pages.tutorial.title"}}</h1>
 
       <Steps @campaignCode={{@model.campaignCode}} />
-    </main>
+    </div>
   </div>
 </template>

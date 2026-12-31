@@ -168,7 +168,7 @@ export default class CombinedCoursePresentation extends Component {
   }
 
   <template>
-    <main class="combined-course">
+    <div class="combined-course">
       <nav class="combined-course__exit">
         <PixButtonLink @variant="tertiary" @route="authenticated" @iconAfter="doorOpen" onclick={{this.trackQuitClick}}>
           {{t "common.actions.quit"}}
@@ -196,6 +196,6 @@ export default class CombinedCoursePresentation extends Component {
           />
         </article>
       </article>
-    </main>
+    </div>
   </template>
 }

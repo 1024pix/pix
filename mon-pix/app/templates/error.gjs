@@ -5,7 +5,7 @@ import pageTitle from 'ember-page-title/helpers/page-title';
 <template>
   {{pageTitle (t "navigation.error")}}
 
-  <main class="error-page">
+  <div class="error-page">
     <PixBlock class="error-page__body-section">
       <div class="error-page__main-content">
         <h1 class="error-page__main-content__title">{{t "pages.error.first-title"}}</h1>
@@ -26,5 +26,5 @@ import pageTitle from 'ember-page-title/helpers/page-title';
         <p>{{@controller.errorMessage}}</p>
       </div>
     </PixBlock>
-  </main>
+  </div>
 </template>
