@@ -60,6 +60,11 @@ export default class ModulePassage extends Component {
   }
 
   @action
+  getSectionNumberForGrain(grain) {
+    return this.enrichedSections.find((section) => section.firstGrainId === grain.id).sectionIndex + 1;
+  }
+
+  @action
   shouldFocusAndScrollToGrain(grain) {
     return !this.shouldDisplaySectionTitle(grain);
   }
@@ -283,10 +288,6 @@ export default class ModulePassage extends Component {
     return this.args.module.sections.length;
   }
 
-  get currentStep() {
-    return this.modulixNavigationProgress.currentSectionIndex + 1;
-  }
-
   <template>
     {{pageTitle @module.title}}
     <div class="module-passage {{if this.isNewPattern 'module-passage--new-pattern'}}">
@@ -298,18 +299,14 @@ export default class ModulePassage extends Component {
         <h1>{{@module.title}}</h1>
       </div>
 
-      <div
-        class="module-passage__content"
-        aria-live="assertive"
-        {{didInsert this.modulixAutoScroll.setHTMLElementScrollOffsetCssProperty}}
-      >
+      <div class="module-passage__content" {{didInsert this.modulixAutoScroll.setHTMLElementScrollOffsetCssProperty}}>
         {{#each this.grainsToDisplay as |grain index|}}
           {{#if (this.shouldDisplaySectionTitle grain)}}
             <ModuleSectionTitle @sectionType={{this.getSectionTypeForGrain grain}} />
             <h3 class="screen-reader-only">
               {{t
                 "pages.modulix.flashcards.navigation.longCurrentStep"
-                current=this.currentStep
+                current=(this.getSectionNumberForGrain grain)
                 total=this.sectionsLength
               }}
             </h3>
@@ -317,6 +314,7 @@ export default class ModulePassage extends Component {
           <ModuleGrain
             @grain={{grain}}
             @shouldFocusAndScroll={{this.shouldFocusAndScrollToGrain grain}}
+            @isPrecededBySectionTitle={{this.shouldDisplaySectionTitle grain}}
             @currentStep={{inc index}}
             @totalSteps={{this.displayableGrains.length}}
             @onElementRetry={{this.onElementRetry}}

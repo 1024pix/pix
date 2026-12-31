@@ -1,4 +1,8 @@
 .element-video {
+  &__title {
+    margin: var(--pix-spacing-3x) 0;
+  }
+
   &__container {
     margin: 0 auto var(--pix-spacing-3x) auto;
     overflow: clip;

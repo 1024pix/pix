@@ -1,4 +1,5 @@
 import { render } from '@1024pix/ember-testing-library';
+import Service from '@ember/service';
 import { click } from '@ember/test-helpers';
 import ModulixFeedback from 'mon-pix/components/module/feedback';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
@@ -22,7 +23,7 @@ module('Integration | Component | Module | Feedback', function (hooks) {
     );
 
     // then
-    assert.dom(screen.getByRole('status')).exists();
+    assert.dom(screen.getByRole('status')).isFocused();
     assert.dom(screen.getByText('Correct !')).exists();
     assert.dom(screen.getByText("C'est la bonne réponse !")).exists();
   });
@@ -103,5 +104,20 @@ module('Integration | Component | Module | Feedback', function (hooks) {
 
     // then
     assert.dom(screen.getByRole('button', { name: t('pages.modulix.buttons.activity.retry') })).exists();
+  });
+
+  test('should not take the focus in preview mode', async function (assert) {
+    // given
+    class PreviewModeServiceStub extends Service {
+      isEnabled = true;
+    }
+    this.owner.register('service:modulixPreviewMode', PreviewModeServiceStub);
+    const feedback = { diagnosis: "<p>C'est la bonne réponse !</p>" };
+
+    // when
+    const screen = await render(<template><ModulixFeedback @feedback={{feedback}} /></template>);
+
+    // then
+    assert.dom(screen.getByRole('status')).isNotFocused();
   });
 });

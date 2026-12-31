@@ -1947,7 +1947,7 @@
         "label": "Interactief element"
       },
       "issue-report": {
-        "aria-label": "Een probleem of suggestie melden",
+        "aria-label": "Melden: een probleem of suggestie",
         "button": "Melden",
         "error-messages": {
           "missing-comment": "Voer een opmerking in."
@@ -2030,11 +2030,14 @@
       "qab": {
         "correct-answer": "Goed antwoord",
         "incorrect-answer": "Fout antwoord",
+        "next-card": "Volgende kaart",
+        "proposals-label": "{cardText} - 2 mogelijke antwoorden",
         "retry": "Opnieuw proberen",
         "score": {
           "title": "Serie voltooid!",
           "yourScore": "Je score: {score}/{total}"
-        }
+        },
+        "see-score": "Mijn score bekijken"
       },
       "qcm": {
         "direction": "Meerdere antwoorden selecteren."

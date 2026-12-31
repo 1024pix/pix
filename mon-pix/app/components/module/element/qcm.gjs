@@ -5,6 +5,7 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
+import ProposalState from 'mon-pix/components/module/component/proposal-state';
 import ModulixFeedback from 'mon-pix/components/module/feedback';
 
 import { htmlUnsafe } from '../../../helpers/html-unsafe';
@@ -150,7 +151,7 @@ export default class ModuleQcm extends ModuleElement {
           {{t "pages.modulix.qcm.direction"}}
         </p>
 
-        <div class="element-qcm__{{this.proposalsStyle}}">
+        <div class="element-qcm__{{this.proposalsStyle}}" data-proposals>
           {{#each this.element.proposals as |proposal|}}
             <PixCheckbox
               name={{this.element.id}}
@@ -159,7 +160,10 @@ export default class ModuleQcm extends ModuleElement {
               @variant="modulix"
               {{on "click" (fn this.checkboxSelected proposal.id)}}
             >
-              <:label>{{htmlUnsafe proposal.content}}</:label>
+              <:label>
+                {{htmlUnsafe proposal.content}}
+                <ProposalState @state={{this.getProposalState proposal.id}} />
+              </:label>
             </PixCheckbox>
           {{/each}}
         </div>

@@ -23,7 +23,9 @@ module('Integration | Component | Module | ProposalButton', function (hooks) {
     const screen = await render(<template><ProposalButton @proposal={{proposal}} /></template>);
 
     // then
-    assert.ok(screen.getByRole('button', { name: proposal.content }));
+    const button = screen.getByRole('button', { name: proposal.content });
+    assert.dom(button).hasAttribute('aria-pressed', 'false');
+    assert.dom(button).hasNoAttribute('aria-disabled');
   });
 
   module('when proposal is disabled', function () {
@@ -40,7 +42,7 @@ module('Integration | Component | Module | ProposalButton', function (hooks) {
       const screen = await render(<template><ProposalButton @proposal={{proposal}} @isDisabled={{true}} /></template>);
 
       // then
-      assert.dom(screen.getByRole('button', { name: proposal.content })).hasAttribute('aria-disabled');
+      assert.dom(screen.getByRole('button', { name: proposal.content })).hasAttribute('aria-disabled', 'true');
     });
 
     test('it should not send a click event when clicking on the proposal button', async function (assert) {
@@ -83,6 +85,7 @@ module('Integration | Component | Module | ProposalButton', function (hooks) {
 
       // then
       assert.dom(screen.getByRole('button', { name: proposal.content })).hasClass('proposal-button--selected');
+      assert.dom(screen.getByRole('button', { name: proposal.content })).hasAttribute('aria-pressed', 'true');
     });
   });
 });

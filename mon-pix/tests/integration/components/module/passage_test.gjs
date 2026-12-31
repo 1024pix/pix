@@ -162,7 +162,6 @@ module('Integration | Component | Module | Passage', function (hooks) {
       const screen = await render(<template><ModulePassage @module={{module}} @passage={{passage}} /></template>);
 
       // then
-      assert.dom(screen.getByRole('alert')).exists();
       assert.dom(screen.getByText(t('pages.modulix.beta-banner'))).exists();
     });
   });
@@ -878,7 +877,7 @@ module('Integration | Component | Module | Passage', function (hooks) {
         sections: [section],
       });
       const passage = store.createRecord('passage');
-      const onStepperNextStepButtonName = t('pages.modulix.buttons.stepper.next.ariaLabel');
+      const onStepperNextStepButtonName = new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel'));
 
       await render(<template><ModulePassage @module={{module}} @passage={{passage}} /></template>);
 
@@ -924,7 +923,7 @@ module('Integration | Component | Module | Passage', function (hooks) {
         sections: [section],
       });
       const passage = store.createRecord('passage');
-      const onStepperNextStepButtonName = t('pages.modulix.buttons.stepper.next.ariaLabel');
+      const onStepperNextStepButtonName = new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel'));
 
       await render(<template><ModulePassage @module={{module}} @passage={{passage}} /></template>);
 
@@ -1103,7 +1102,7 @@ module('Integration | Component | Module | Passage', function (hooks) {
 
           // when
           const screen = await render(<template><ModulePassage @module={{module}} @passage={{passage}} /></template>);
-          await clickByName(t('pages.modulix.buttons.stepper.next.ariaLabel'));
+          await clickByName(new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')));
 
           // then
           assert.dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.grain.terminate') })).exists();
@@ -1725,5 +1724,38 @@ module('Integration | Component | Module | Passage', function (hooks) {
 
     // then
     assert.dom(screen.getByText('Étape 1 sur 1')).exists();
+  });
+
+  module('when module has several sections', function () {
+    test('should focus the title of the new section and number each section', async function (assert) {
+      // given
+      const store = this.owner.lookup('service:store');
+      const text = { content: 'content', type: 'text', tag: ' ' };
+      const grain1 = { id: 'grain1', components: [{ type: 'element', element: text }] };
+      const grain2 = {
+        id: 'grain2',
+        type: 'discovery',
+        components: [{ type: 'stepper', steps: [{ elements: [text] }, { elements: [text] }] }],
+      };
+      const module = store.createRecord('module', {
+        slug: 'module-slug',
+        title: 'Module title',
+        sections: [
+          store.createRecord('section', { id: 'section1', type: 'question-yourself', grains: [grain1] }),
+          store.createRecord('section', { id: 'section2', type: 'practise', grains: [grain2] }),
+        ],
+      });
+      const passage = store.createRecord('passage');
+      const screen = await render(<template><ModulePassage @module={{module}} @passage={{passage}} /></template>);
+
+      // when
+      await clickByName(t('pages.modulix.buttons.grain.continue'));
+
+      // then
+      assert.dom(screen.getByRole('heading', { level: 2, name: 'S’exercer' })).isFocused();
+      assert.dom('.module-passage__content').doesNotHaveAttribute('aria-live');
+      const sectionNumbers = findAll('.module-passage__content > h3').map((title) => title.textContent.trim());
+      assert.deepEqual(sectionNumbers, ['Étape 1 sur 2', 'Étape 2 sur 2']);
+    });
   });
 });

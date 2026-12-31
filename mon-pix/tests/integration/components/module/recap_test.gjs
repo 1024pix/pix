@@ -27,7 +27,6 @@ module('Integration | Component | Module | Recap', function (hooks) {
       const screen = await render(<template><ModuleRecap @module={{module}} /></template>);
 
       // then
-      assert.dom(screen.getByRole('alert')).exists();
       assert.dom(screen.getByText(t('pages.modulix.beta-banner'))).exists();
     });
   });

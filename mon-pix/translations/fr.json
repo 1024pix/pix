@@ -1947,7 +1947,7 @@
         "label": "Élément interactif"
       },
       "issue-report": {
-        "aria-label": "Envoyer un problème ou une suggestion",
+        "aria-label": "Signaler un problème ou une suggestion",
         "button": "Signaler",
         "error-messages": {
           "missing-comment": "Veuillez saisir un commentaire."
@@ -2030,11 +2030,14 @@
       "qab": {
         "correct-answer": "Bonne réponse !",
         "incorrect-answer": "Mauvaise réponse.",
+        "next-card": "Carte suivante",
+        "proposals-label": "{cardText} - 2 réponses possibles",
         "retry": "Réessayer",
         "score": {
           "title": "Série terminée",
           "yourScore": "Votre score : {score}/{total}"
-        }
+        },
+        "see-score": "Voir mon score"
       },
       "qcm": {
         "direction": "Sélectionnez plusieurs réponses."

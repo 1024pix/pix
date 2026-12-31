@@ -1837,7 +1837,7 @@
         },
         "interactive-element": {
           "reset": {
-            "ariaLabel": "Reiniciar simulación",
+            "ariaLabel": "Restablecer simulación",
             "name": "Restablecer"
           }
         },
@@ -1947,7 +1947,7 @@
         "label": "Elemento interactivo"
       },
       "issue-report": {
-        "aria-label": "Enviar un problema o una sugerencia",
+        "aria-label": "Señalar un problema o una sugerencia",
         "button": "Señalar",
         "error-messages": {
           "missing-comment": "Por favor, introduce un comentario."
@@ -2030,11 +2030,14 @@
       "qab": {
         "correct-answer": "Respuesta correcta",
         "incorrect-answer": "Respuesta incorrecta",
+        "next-card": "Tarjeta siguiente",
+        "proposals-label": "{cardText} - 2 respuestas posibles",
         "retry": "Volver a intentarlo",
         "score": {
           "title": "Serie terminada",
           "yourScore": "Tu puntuación : {score}/{total}"
-        }
+        },
+        "see-score": "Ver mi puntuación"
       },
       "qcm": {
         "direction": "Selecciona varias respuestas."

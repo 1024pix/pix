@@ -27,6 +27,7 @@ module('Integration | Component | Module | Video', function (hooks) {
     const url = 'https://videos.pix.fr/modulix/placeholder-video.mp4';
 
     const videoElement = {
+      id: 'video-id',
       url,
       title: 'title',
       subtitles: 'subtitles',
@@ -40,6 +41,8 @@ module('Integration | Component | Module | Video', function (hooks) {
     assert.ok(screen);
     assert.strictEqual(findAll('.element-video').length, 1);
     assert.ok(document.getElementsByClassName('pix-video-player'));
+    assert.dom(screen.getByText('title')).hasAttribute('id', 'video-title-video-id');
+    assert.dom('video').hasAttribute('aria-labelledby', 'video-title-video-id');
   });
 
   test('should be able to use the subtitles track when provided', async function (assert) {

@@ -174,7 +174,7 @@ module('Acceptance | Module | Routes | navigateIntoTheModulePassage', function (
         name: `${t('pages.modulix.navigation.buttons.aria-label.steps', {
           indexSection: 2,
           totalSections: 2,
-        })} ${t('pages.modulix.navigation.buttons.aria-label.disabled')}`,
+        })} À suivre : Aller plus loin - ${t('pages.modulix.navigation.buttons.aria-label.disabled')}`,
       });
 
       // then

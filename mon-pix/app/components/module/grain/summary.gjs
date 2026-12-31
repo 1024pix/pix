@@ -14,6 +14,7 @@ import GrainContent from 'mon-pix/components/module/grain/grain-content';
         @onElementRetry={{@onElementRetry}}
         @getLastCorrectionForElement={{@getLastCorrectionForElement}}
         @stepperIsFinished={{@stepperIsFinished}}
+        @preventInitialFocusAndScroll={{@preventInitialFocusAndScroll}}
         @updateSkipButton={{@updateSkipButton}}
         @onStepperNextStep={{@onStepperNextStep}}
         @onImageAlternativeTextOpen={{@onImageAlternativeTextOpen}}

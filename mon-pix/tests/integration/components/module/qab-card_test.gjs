@@ -1,4 +1,5 @@
 import { render } from '@1024pix/ember-testing-library';
+import { hash } from '@ember/helper';
 import QabCard from 'mon-pix/components/module/element/qab/qab-card';
 import { module, test } from 'qunit';
 
@@ -67,32 +68,20 @@ module('Integration | Component | Module | QabCard', function (hooks) {
     });
   });
 
-  module('when status is success', function () {
-    test('should display a correct answer alert', async function (assert) {
-      // given
-      const card = _getQabCard();
-      const status = 'success';
+  test('should be named by its text and only take the focus when asked', async function (assert) {
+    // given
+    const card = _getQabCard();
 
-      // when
-      const screen = await render(<template><QabCard @card={{card}} @status={{status}} /></template>);
+    // when
+    const screen = await render(
+      <template>
+        <QabCard @card={{card}} /><QabCard @card={{hash id="other" text="Autre carte"}} @shouldFocus={{true}} />
+      </template>,
+    );
 
-      // then
-      assert.dom(screen.getByRole('status')).hasText('Bonne réponse !');
-    });
-  });
-
-  module('when status is error', function () {
-    test('should display an incorrect answer alert', async function (assert) {
-      // given
-      const card = _getQabCard();
-      const status = 'error';
-
-      // when
-      const screen = await render(<template><QabCard @card={{card}} @status={{status}} /></template>);
-
-      // then
-      assert.dom(screen.getByRole('status')).hasText('Mauvaise réponse.');
-    });
+    // then
+    assert.dom(screen.getByRole('group', { name: 'Les boules de pétanques sont creuses.' })).isNotFocused();
+    assert.dom(screen.getByRole('group', { name: 'Autre carte' })).isFocused();
   });
 
   function _getQabCard() {

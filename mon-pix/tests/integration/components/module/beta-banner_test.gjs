@@ -8,14 +8,14 @@ import setupIntlRenderingTest from '../../../helpers/setup-intl-rendering';
 module('Integration | Component | Module | Beta banner', function (hooks) {
   setupIntlRenderingTest(hooks);
 
-  test('displays a banner with an "alert" role and an info text', async function (assert) {
+  test('displays a banner with an info text, without interrupting the user', async function (assert) {
     // when
     const screen = await render(<template><ModuleBetaBanner /></template>);
 
     // then
     const infoText = t('pages.modulix.beta-banner');
 
-    assert.dom(screen.getByRole('alert')).exists();
+    assert.dom(screen.queryByRole('alert')).doesNotExist();
     assert.dom(screen.getByText(infoText)).exists();
   });
 });

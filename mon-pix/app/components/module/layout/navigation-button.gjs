@@ -109,7 +109,8 @@ export default class ModulixNavigationButton extends Component {
     });
 
     if (this.isDisabled) {
-      return `${steps} ${this.intl.t('pages.modulix.navigation.buttons.aria-label.disabled')}`;
+      const visibleText = this.tooltipText(this.args.section.type);
+      return `${steps} ${visibleText} - ${this.intl.t('pages.modulix.navigation.buttons.aria-label.disabled')}`;
     }
     return `${steps} ${this.intl.t('pages.modulix.navigation.buttons.aria-label.enabled', {
       sectionTitle: this.sectionTitle(this.args.section.type),

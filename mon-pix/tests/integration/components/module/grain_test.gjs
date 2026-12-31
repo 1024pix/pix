@@ -1280,7 +1280,7 @@ module('Integration | Component | Module | Grain', function (hooks) {
               />
             </template>,
           );
-          await clickByName(t('pages.modulix.buttons.stepper.next.ariaLabel'));
+          await clickByName(new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')));
 
           // then
           assert.dom(screen.getByRole('button', { name: t('pages.modulix.buttons.grain.continue') })).exists();
@@ -1334,7 +1334,7 @@ module('Integration | Component | Module | Grain', function (hooks) {
               />
             </template>,
           );
-          await clickByName(t('pages.modulix.buttons.stepper.next.ariaLabel'));
+          await clickByName(new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')));
 
           // then
           assert
@@ -1516,7 +1516,7 @@ module('Integration | Component | Module | Grain', function (hooks) {
                   />
                 </template>,
               );
-              await clickByName(t('pages.modulix.buttons.stepper.next.ariaLabel'));
+              await clickByName(new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')));
 
               // then
               assert.dom(screen.getByRole('button', { name: t('pages.modulix.buttons.grain.skipActivity') })).exists();
@@ -1570,7 +1570,7 @@ module('Integration | Component | Module | Grain', function (hooks) {
                   />
                 </template>,
               );
-              await clickByName(t('pages.modulix.buttons.stepper.next.ariaLabel'));
+              await clickByName(new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')));
 
               // then
               assert
@@ -1795,7 +1795,7 @@ module('Integration | Component | Module | Grain', function (hooks) {
                 </template>,
               );
 
-              await clickByName(t('pages.modulix.buttons.stepper.next.ariaLabel'));
+              await clickByName(new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')));
 
               // then
               assert.dom(screen.getByRole('button', { name: t('pages.modulix.buttons.grain.continue') })).exists();
@@ -1865,7 +1865,7 @@ module('Integration | Component | Module | Grain', function (hooks) {
                 </template>,
               );
 
-              await clickByName(t('pages.modulix.buttons.stepper.next.ariaLabel'));
+              await clickByName(new RegExp(t('pages.modulix.buttons.stepper.next.ariaLabel')));
 
               // then
               assert.dom(screen.getByRole('button', { name: t('pages.modulix.buttons.grain.continue') })).exists();

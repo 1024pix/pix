@@ -26,7 +26,8 @@ export default class QabProposalButton extends Component {
       type="submit"
       name={{@option}}
       value={{@option}}
-      aria-disabled={{@isDisabled}}
+      aria-disabled={{if @isDisabled "true"}}
+      aria-pressed={{if @isSelected "true" "false"}}
       aria-label={{this.ariaLabel}}
       {{on "click" this.onButtonClick}}
     >

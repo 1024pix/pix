@@ -15,6 +15,6 @@ module('Integration | Component | Module | Section title', function (hooks) {
     const screen = await render(<template><ModuleSectionTitle @sectionType={{sectionType}} /></template>);
 
     // then
-    assert.dom(screen.getByRole('heading', { name: 'S’exercer', level: 2 })).exists();
+    assert.dom(screen.getByRole('heading', { name: 'S’exercer', level: 2 })).isFocused();
   });
 });

@@ -19,7 +19,8 @@ export default class ProposalButton extends Component {
       type="submit"
       name={{@proposal.content}}
       value={{@proposal.id}}
-      aria-disabled={{@isDisabled}}
+      aria-disabled={{if @isDisabled "true"}}
+      aria-pressed={{if @isSelected "true" "false"}}
       {{on "click" this.onButtonClick}}
     >
       {{htmlUnsafe @proposal.content}}

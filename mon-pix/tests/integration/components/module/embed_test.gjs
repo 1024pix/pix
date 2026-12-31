@@ -103,11 +103,14 @@ module('Integration | Component | Module | Embed', function (hooks) {
       };
       const screen = await render(<template><ModulixEmbed @embed={{embed}} /></template>);
 
+      const iframe = screen.getByTitle(embed.title);
+      assert.dom(iframe).hasAttribute('inert');
+
       // when
       await clickByName(t('pages.modulix.buttons.embed.start.ariaLabel'));
 
       // then
-      const iframe = screen.getByTitle(embed.title);
+      assert.dom(iframe).doesNotHaveAttribute('inert');
       assert.strictEqual(document.activeElement, iframe);
     });
 
@@ -498,6 +501,8 @@ module('Integration | Component | Module | Embed', function (hooks) {
       assert
         .dom(await screen.queryByRole('button', { name: t('pages.modulix.buttons.embed.start.ariaLabel') }))
         .doesNotExist();
+      assert.dom(iframe).doesNotHaveAttribute('inert');
+      assert.dom(iframe).isNotFocused();
     });
   });
 

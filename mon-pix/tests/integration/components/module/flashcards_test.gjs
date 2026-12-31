@@ -373,6 +373,25 @@ module('Integration | Component | Module | Flashcards', function (hooks) {
       });
     });
   });
+
+  test('should keep the focus on the flashcards after each action', async function (assert) {
+    // given
+    const { flashcards } = _getFlashcards();
+    const onAnswer = sinon.stub();
+    const screen = await render(
+      <template><ModulixFlashcards @flashcards={{flashcards}} @onAnswer={{onAnswer}} /></template>,
+    );
+    const container = screen.getByRole('group', { name: flashcards.title });
+    assert.dom(container).isNotFocused();
+
+    for (const action of ['start', 'seeAnswer', 'seeAgain', 'seeAnswer', 'answers.yes']) {
+      // when
+      await click(screen.getByRole('button', { name: t(`pages.modulix.buttons.flashcards.${action}`) }));
+
+      // then
+      assert.dom(container).isFocused();
+    }
+  });
 });
 
 function _getFlashcards() {

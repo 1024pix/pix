@@ -28,6 +28,14 @@
     margin: 0 auto;
   }
 
+  // Keeps the room of the button, so that the page does not move when it appears
+  &__next {
+    display: flex;
+    justify-content: center;
+    min-height: 3rem;
+    margin-bottom: var(--pix-spacing-6x);
+  }
+
   &__proposals {
     display: flex;
     flex-wrap: wrap;

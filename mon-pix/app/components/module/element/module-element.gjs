@@ -70,6 +70,9 @@ export default class ModuleElement extends Component {
     form.reset();
 
     this.args.onRetry({ element: this.element });
+
+    // The retry button is about to disappear
+    form.querySelector('[data-proposals] :is(input, button)')?.focus();
   }
 
   @action

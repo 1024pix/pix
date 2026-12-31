@@ -1813,7 +1813,7 @@
         },
         "embed": {
           "start": {
-            "ariaLabel": "Avviare il simulatore",
+            "ariaLabel": "Inizia il simulatore",
             "name": "Inizia"
           }
         },
@@ -1837,7 +1837,7 @@
         },
         "interactive-element": {
           "reset": {
-            "ariaLabel": "Reimpostare il simulatore",
+            "ariaLabel": "Reimposta il simulatore",
             "name": "Reimposta"
           }
         },
@@ -2030,11 +2030,14 @@
       "qab": {
         "correct-answer": "Risposta corretta!",
         "incorrect-answer": "Risposta errata.",
+        "next-card": "Carta successiva",
+        "proposals-label": "{cardText} - 2 risposte possibili",
         "retry": "Riprova",
         "score": {
           "title": "Serie completata",
           "yourScore": "Il tuo punteggio: {score}/{total}"
-        }
+        },
+        "see-score": "Vedi il mio punteggio"
       },
       "qcm": {
         "direction": "Seleziona diverse risposte."

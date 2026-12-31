@@ -5,6 +5,7 @@ import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
+import { modifier } from 'ember-modifier';
 import { eq } from 'ember-truth-helpers';
 import ModulixFlashcardsCard from 'mon-pix/components/module/element/flashcards/flashcards-card';
 import ModulixFlashcardsIntroCard from 'mon-pix/components/module/element/flashcards/flashcards-intro-card';
@@ -45,6 +46,12 @@ export default class ModulixFlashcards extends Component {
    */
   counters = { ...INITIAL_COUNTERS_VALUE };
 
+  container = null;
+
+  registerContainer = modifier((element) => {
+    this.container = element;
+  });
+
   get currentCard() {
     return this.args.flashcards.cards[this.currentCardIndex];
   }
@@ -76,6 +83,7 @@ export default class ModulixFlashcards extends Component {
     this.currentCardIndex = 0;
     this.displayedSideName = 'recto';
     this.counters = { ...INITIAL_COUNTERS_VALUE };
+    this.focusContainer();
 
     this.passageEvents.record({
       type: 'FLASHCARDS_RETRIED',
@@ -88,6 +96,7 @@ export default class ModulixFlashcards extends Component {
   @action
   start() {
     this.currentStep = 'cards';
+    this.focusContainer();
 
     this.passageEvents.record({
       type: 'FLASHCARDS_STARTED',
@@ -100,6 +109,7 @@ export default class ModulixFlashcards extends Component {
   @action
   flipCard() {
     this.displayedSideName = this.displayedSideName === 'recto' ? 'verso' : 'recto';
+    this.focusContainer();
     const eventType = this.displayedSideName === 'recto' ? 'FLASHCARDS_RECTO_REVIEWED' : 'FLASHCARDS_VERSO_SEEN';
     this.passageEvents.record({
       type: eventType,
@@ -146,15 +156,30 @@ export default class ModulixFlashcards extends Component {
     this.incrementCounterFor(userAssessment);
     await this.goToNextCard();
 
-    const elementToFocus = document.querySelector('.element-flashcards');
-    elementToFocus.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+    this.focusContainer();
+    this.container.scrollIntoView({
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+      block: 'center',
+      inline: 'center',
+    });
+  }
+
+  // Each action removes the button which has the focus
+  focusContainer() {
+    this.container.focus({ preventScroll: true, focusVisible: false });
   }
 
   <template>
     <div class="element-flashcards__instruction">
       {{htmlUnsafe @flashcards.instruction}}
     </div>
-    <div class="element-flashcards">
+    <div
+      class="element-flashcards"
+      role="group"
+      aria-label={{@flashcards.title}}
+      tabindex="-1"
+      {{this.registerContainer}}
+    >
       {{#if this.modulixPreviewMode.isEnabled}}
         <ModulixFlashcardsIntroCard
           @title={{@flashcards.title}}

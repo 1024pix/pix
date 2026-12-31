@@ -3,6 +3,7 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
+import autofocus from 'mon-pix/modifiers/autofocus';
 
 import { htmlUnsafe } from '../../../helpers/html-unsafe';
 import didInsert from '../../../modifiers/modifier-did-insert';
@@ -36,6 +37,9 @@ export default class ModulixEmbed extends ModuleElement {
 
   @tracked
   isSimulatorLaunched = false;
+
+  @tracked
+  shouldFocusSimulator = false;
 
   @tracked
   isSimulatorRebootable = true;
@@ -93,7 +97,7 @@ export default class ModulixEmbed extends ModuleElement {
   @action
   startSimulator() {
     this.isSimulatorLaunched = true;
-    this.iframe.focus();
+    this.shouldFocusSimulator = true;
   }
 
   get permissionToClipboardWrite() {
@@ -131,7 +135,7 @@ export default class ModulixEmbed extends ModuleElement {
       }
 
       if (message.autoLaunch) {
-        this.startSimulator();
+        this.isSimulatorLaunched = true;
       }
     }
 
@@ -222,7 +226,9 @@ export default class ModulixEmbed extends ModuleElement {
           title={{@embed.title}}
           style={{this.heightStyle}}
           allow="{{this.permissionToClipboardWrite}}"
+          inert={{unless this.isSimulatorLaunched true}}
           {{didInsert this.setIframeHtmlElement}}
+          {{autofocus this.shouldFocusSimulator}}
         ></iframe>
 
         {{#unless this.isSimulatorLaunched}}

@@ -130,6 +130,7 @@ module('Integration | Component | Module | Step', function (hooks) {
                 @totalSteps={{3}}
                 @step={{step}}
                 @shouldDisplayNextButton={{true}}
+                @nextButtonName="Suivant"
                 @onNextButtonClick={{onNextButtonClickSpy}}
                 @lastDisplayedStepIndex={{0}}
               />
@@ -138,10 +139,10 @@ module('Integration | Component | Module | Step', function (hooks) {
 
           // then
           assert.strictEqual(screen.getAllByLabelText('1 sur 3').length, 1);
-          assert.dom(screen.getByRole('button', { name: "Aller à l'étape suivante" })).exists();
+          assert.dom(screen.getByRole('button', { name: "Suivant - Aller à l'étape suivante" })).exists();
 
           //when
-          await click(screen.getByRole('button', { name: "Aller à l'étape suivante" }));
+          await click(screen.getByRole('button', { name: /Aller à l'étape suivante/ }));
 
           // then
           assert.true(onNextButtonClickSpy.calledOnce);
