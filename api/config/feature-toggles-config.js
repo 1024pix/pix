@@ -94,7 +94,7 @@ export default {
     type: 'boolean',
     description: 'Enable event logging for certification related events',
     defaultValue: false,
-    devDefaultValues: { test: true, reviewApp: true },
+    devDefaultValues: { test: true, reviewApp: true, development: true },
     tags: ['team-certif', 'pix-api', 'backend'],
   },
   isOsHealthcheckEnabled: {
