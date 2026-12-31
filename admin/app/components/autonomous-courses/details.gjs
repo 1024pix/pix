@@ -43,7 +43,7 @@ export default class Details extends Component {
       <Breadcrumb @currentPageLabel={{@autonomousCourse.internalTitle}} />
     </header>
 
-    <main class="page-body">
+    <div class="page-body">
       <section class="page-section">
         <h1 class="pix-title-s">
           {{@autonomousCourse.internalTitle}}&nbsp;<small>(#{{@autonomousCourse.id}})</small>
@@ -65,6 +65,6 @@ export default class Details extends Component {
         {{/if}}
 
       </section>
-    </main>
+    </div>
   </template>
 }

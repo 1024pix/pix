@@ -10,10 +10,10 @@ import List from 'pix-admin/components/certification-frameworks/list';
       <h1>{{t "components.certification-frameworks.page-title"}}</h1>
     </header>
 
-    <main class="page-body">
+    <div class="page-body">
       <section class="page-section">
         <List @certificationFrameworks={{@model}} />
       </section>
-    </main>
+    </div>
   </div>
 </template>

@@ -127,7 +127,7 @@ export default class Badge extends Component {
       <Breadcrumb @targetProfile={{@targetProfile}} @currentPageLabel={{@badge.id}} />
     </header>
 
-    <main class="page-body">
+    <div class="page-body">
       <section class="page-section">
 
         {{#if this.editMode}}
@@ -262,6 +262,6 @@ export default class Badge extends Component {
           {{/if}}
         </div>
       </section>
-    </main>
+    </div>
   </template>
 }

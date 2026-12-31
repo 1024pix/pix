@@ -9,7 +9,7 @@ import Update from 'pix-admin/components/campaigns/update';
     <Breadcrumb @campaign={{@model}} />
   </header>
 
-  <main class="page-body">
+  <div class="page-body">
     {{#if @controller.isEditMode}}
       <Update @campaign={{@model}} @onExit={{@controller.toggleEditMode}} />
     {{else}}
@@ -17,5 +17,5 @@ import Update from 'pix-admin/components/campaigns/update';
     {{/if}}
 
     {{outlet}}
-  </main>
+  </div>
 </template>

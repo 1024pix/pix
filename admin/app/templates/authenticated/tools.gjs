@@ -10,7 +10,7 @@ import pageTitle from 'ember-page-title/helpers/page-title';
       <h1>Outils</h1>
     </header>
 
-    <main class="page-body">
+    <div class="page-body">
       <PixTabs @variant="primary" @ariaLabel={{t "pages.tools.navigation.aria-label"}} class="navigation">
         {{#unless @controller.currentUserRole.isCertif}}
           <LinkTo @route="authenticated.tools.campaigns">
@@ -31,6 +31,6 @@ import pageTitle from 'ember-page-title/helpers/page-title';
       </PixTabs>
 
       {{outlet}}
-    </main>
+    </div>
   </div>
 </template>

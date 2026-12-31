@@ -14,9 +14,9 @@ export default class EditCombinedCourseBlueprint extends Component {
     </div>
     {{pageTitle "Modification du schéma de parcours combiné : " @model.blueprint.internalName}}
 
-    <main class="main-admin-form">
+    <div class="main-admin-form">
       <CombinedCourseBlueprintForm @model={{@model}} @updateMode={{true}} />
-    </main>
+    </div>
   </template>
 
   get links() {

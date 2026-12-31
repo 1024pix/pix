@@ -15,7 +15,7 @@ import ListItems from 'pix-admin/components/organizations/list-items';
     {{/if}}
   </header>
 
-  <main class="page-body">
+  <div class="page-body">
     <section class="page-section organizations-list">
       <ListItems
         @organizations={{@model.organizations}}
@@ -32,5 +32,5 @@ import ListItems from 'pix-admin/components/organizations/list-items';
         @onResetFilter={{@controller.onResetFilter}}
       />
     </section>
-  </main>
+  </div>
 </template>

@@ -7,12 +7,12 @@ import EditTargetProfileForm from 'pix-admin/components/target-profiles/edit-tar
     <Breadcrumb @currentPageLabel="Nouveau profil cible" />
   </header>
 
-  <main class="main-admin-form">
+  <div class="main-admin-form">
     <EditTargetProfileForm
       @targetProfile={{@controller.model.targetProfile}}
       @frameworks={{@controller.model.frameworks}}
       @onSubmit={{@controller.createTargetProfile}}
       @onCancel={{@controller.goBackToTargetProfileList}}
     />
-  </main>
+  </div>
 </template>

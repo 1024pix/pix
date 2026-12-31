@@ -8,8 +8,8 @@ const title = "Bandeau d'annonce Orga";
     <header>
       <h1>{{title}}</h1>
     </header>
-    <main class="page-body">
+    <div class="page-body">
       {{outlet}}
-    </main>
+    </div>
   </div>
 </template>

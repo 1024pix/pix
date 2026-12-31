@@ -22,7 +22,7 @@ import Breadcrumb from 'pix-admin/components/sessions/breadcrumb';
     </div>
   </header>
 
-  <main class="page-body">
+  <div class="page-body">
     <PixTabs @variant="primary" @ariaLabel="Navigation de la section détails d'une session" class="navigation">
       <LinkTo @route="authenticated.sessions.session.informations" @model={{@model.id}}>
         Informations
@@ -43,5 +43,5 @@ import Breadcrumb from 'pix-admin/components/sessions/breadcrumb';
       </LinkTo>
     </PixTabs>
     {{outlet}}
-  </main>
+  </div>
 </template>

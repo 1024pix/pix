@@ -13,7 +13,7 @@ import TubesViewer from 'pix-admin/components/smart-random-simulator/tubes-viewe
       <h1>Simulateur Smart Random</h1>
     </header>
 
-    <main class="page-body smart-random-simulator">
+    <div class="page-body smart-random-simulator">
       <section class="admin-form__content">
         <SmartRandomParams
           @knowledgeElements={{@controller.knowledgeElements}}
@@ -81,6 +81,6 @@ import TubesViewer from 'pix-admin/components/smart-random-simulator/tubes-viewe
         </section>
       </section>
 
-    </main>
+    </div>
   </div>
 </template>

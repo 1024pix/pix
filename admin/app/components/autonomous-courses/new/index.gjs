@@ -79,7 +79,7 @@ export default class NewAutonomousCourse extends Component {
       <Breadcrumb @currentPageLabel="Nouveau parcours autonome" />
     </header>
 
-    <main class="main-admin-form">
+    <div class="main-admin-form">
       <form class="admin-form" {{on "submit" this.onSubmit}}>
         <p class="admin-form__mandatory-text">
           {{t "common.forms.mandatory-fields" htmlSafe=true}}
@@ -110,6 +110,6 @@ export default class NewAutonomousCourse extends Component {
           </PixButton>
         </section>
       </form>
-    </main>
+    </div>
   </template>
 }

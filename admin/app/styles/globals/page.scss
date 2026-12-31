@@ -1,6 +1,11 @@
 /* stylelint-disable selector-class-pattern */
 @use 'pix-design-tokens/typography';
 
+// The hidden footer of the layout no longer leaves room below the content.
+.pix-app-layout__main {
+  padding-bottom: var(--pix-spacing-6x);
+}
+
 .page {
   header {
     display: flex;

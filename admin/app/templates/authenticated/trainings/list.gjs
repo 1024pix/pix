@@ -22,7 +22,7 @@ import ListSummaryItems from 'pix-admin/components/trainings/list-summary-items'
     {{/if}}
   </header>
 
-  <main class="page-body">
+  <div class="page-body">
     <section class="page-section page-with-table">
       <ListSummaryItems
         @summaries={{@model}}
@@ -31,5 +31,5 @@ import ListSummaryItems from 'pix-admin/components/trainings/list-summary-items'
         @triggerFiltering={{@controller.triggerFiltering}}
       />
     </section>
-  </main>
+  </div>
 </template>
