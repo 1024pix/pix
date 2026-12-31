@@ -10,6 +10,7 @@
 @use 'globals/table-admin' as *;
 
 /* pages */
+@use 'application-error' as *;
 @use 'login' as *;
 @use 'layout/sidebar' as *;
 @use 'authenticated' as *;

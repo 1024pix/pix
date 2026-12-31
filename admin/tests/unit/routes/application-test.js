@@ -66,4 +66,48 @@ module('Unit | Route | application', function (hooks) {
       assert.ok(true);
     });
   });
+
+  module('#beforeModel', function () {
+    module('when the application fails to start', function () {
+      test('it loads translations then rethrows the error to display the error page', async function (assert) {
+        // given
+        const apiError = new Error('API unreachable');
+        const route = this.owner.lookup('route:application');
+        sinon.stub(route.featureToggles, 'load').rejects(apiError);
+        sinon.stub(route.locale, 'setBestLocale').resolves();
+        const transition = { to: { queryParams: { lang: 'en' } } };
+
+        // when / then
+        await assert.rejects(route.beforeModel(transition), apiError);
+        assert.ok(route.locale.setBestLocale.calledOnceWithExactly({ queryParams: { lang: 'en' } }));
+      });
+
+      test('it does not set up the session when feature toggles fail to load', async function (assert) {
+        // given
+        const apiError = new Error('API unreachable');
+        const route = this.owner.lookup('route:application');
+        sinon.stub(route.featureToggles, 'load').rejects(apiError);
+        sinon.stub(route.locale, 'setBestLocale').resolves();
+        sinon.stub(route.session, 'setup').resolves();
+
+        // when / then
+        await assert.rejects(route.beforeModel({ to: { queryParams: {} } }), apiError);
+        assert.ok(route.session.setup.notCalled);
+      });
+
+      test('it loads translations only once when the current user fails to load', async function (assert) {
+        // given
+        const apiError = new Error('API unreachable');
+        const route = this.owner.lookup('route:application');
+        sinon.stub(route.featureToggles, 'load').resolves();
+        sinon.stub(route.locale, 'setBestLocale').resolves();
+        sinon.stub(route.session, 'setup').resolves();
+        sinon.stub(route.currentUser, 'load').rejects(apiError);
+
+        // when / then
+        await assert.rejects(route.beforeModel({ to: { queryParams: {} } }), apiError);
+        assert.ok(route.locale.setBestLocale.calledOnce);
+      });
+    });
+  });
 });

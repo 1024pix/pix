@@ -1790,6 +1790,12 @@
         }
       }
     },
+    "application-error": {
+      "message": "Pix Admin is temporarily unavailable or an unexpected error has occurred.",
+      "page-title": "Error",
+      "title": "Oops, an error has occurred !",
+      "try-again-later": "Please reload this page or try again later."
+    },
     "candidate": {
       "code": "Event",
       "events": {

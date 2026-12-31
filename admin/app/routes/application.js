@@ -41,11 +41,15 @@ export default class ApplicationRoute extends Route {
   }
 
   async beforeModel(transition) {
-    await this.featureToggles.load();
-
     const queryParams = transition?.to?.queryParams;
     this.intl.setFormats(formats);
-    await this.locale.setBestLocale({ queryParams });
+
+    try {
+      await this.featureToggles.load();
+    } finally {
+      // Always load translations, so the error page is translated.
+      await this.locale.setBestLocale({ queryParams });
+    }
     await this.session.setup();
     await this.currentUser.load();
   }

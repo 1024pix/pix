@@ -1,0 +1,47 @@
+@use 'pix-design-tokens/typography';
+
+.application-error-page {
+  display: grid;
+  grid-template-rows: 1fr auto 1fr;
+  justify-items: center;
+  min-height: 100vh;
+  background: var(--pix-gradient-default-dark);
+
+  &__header {
+    align-self: start;
+  }
+
+  &__logo {
+    width: 173px;
+    height: 63px;
+    margin-top: var(--pix-spacing-12x);
+  }
+
+  &__content {
+    @extend %pix-body-l;
+
+    display: flex;
+    flex-direction: column;
+    gap: var(--pix-spacing-2x);
+    align-items: center;
+    max-width: 610px;
+    padding: var(--pix-spacing-8x);
+    color: var(--pix-neutral-500);
+    text-align: center;
+  }
+}
+
+.application-error-page-content {
+  &__title {
+    @extend %pix-title-l;
+
+    margin-bottom: var(--pix-spacing-4x);
+    color: var(--pix-neutral-900);
+  }
+
+  &__illustration {
+    width: 260px;
+    height: auto;
+    margin-bottom: var(--pix-spacing-4x);
+  }
+}
