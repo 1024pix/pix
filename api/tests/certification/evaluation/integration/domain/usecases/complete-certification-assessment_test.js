@@ -2,6 +2,7 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { usecases } from '../../../../../../src/certification/evaluation/domain/usecases/index.js';
+import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 import { EMPTY_CORRELATION_INFO } from '../../../../../../src/shared/infrastructure/execution-context-manager.js';
@@ -12,7 +13,7 @@ const { completeCertificationAssessment } = usecases;
 
 describe('Certification | Evaluation | Integration | Domain | UseCase | complete-certification-assessment', function () {
   const locale = 'someLocale';
-  let certificationCourseId, assessmentId, args;
+  let certificationCourseId, assessmentId, args, supervisingEventsRepository;
   const now = new Date();
 
   beforeEach(async function () {
@@ -31,9 +32,11 @@ describe('Certification | Evaluation | Integration | Domain | UseCase | complete
     }).id;
     await databaseBuilder.commit();
 
+    supervisingEventsRepository = { notifyAssessmentChanged: sinon.stub() };
     args = {
       certificationCourseId,
       locale,
+      supervisingEventsRepository,
     };
   });
 
@@ -67,6 +70,7 @@ describe('Certification | Evaluation | Integration | Domain | UseCase | complete
         .where({ id: assessmentId })
         .first();
       expect(assessmentStateAndUpdatedAt).to.deep.equal({ state: Assessment.states.COMPLETED, updatedAt: now });
+      expect(supervisingEventsRepository.notifyAssessmentChanged).to.have.been.calledOnceWithExactly({ assessmentId });
       await expect('CertificationCompletedJob').to.have.been.schedule.withJob({
         data: {
           certificationCourseId,
@@ -75,6 +79,21 @@ describe('Certification | Evaluation | Integration | Domain | UseCase | complete
         },
       });
     });
+  });
+
+  it('should only notify the invigilators once the transaction is committed', async function () {
+    // given
+    databaseBuilder.factory.buildAssessment({ certificationCourseId, state: Assessment.states.STARTED });
+    await databaseBuilder.commit();
+
+    // when
+    await DomainTransaction.execute(async () => {
+      await completeCertificationAssessment(args);
+      expect(supervisingEventsRepository.notifyAssessmentChanged).to.not.have.been.called;
+    });
+
+    // then
+    expect(supervisingEventsRepository.notifyAssessmentChanged).to.have.been.calledOnce;
   });
 
   Object.values(Assessment.states)
@@ -98,6 +117,7 @@ describe('Certification | Evaluation | Integration | Domain | UseCase | complete
           .first();
         expect(assessmentStateAndUpdatedAt).to.deep.equal({ state, updatedAt: new Date('2023-10-05') });
         await expect('CertificationCompletedJob').to.have.been.schedule.withJobsCount(0);
+        expect(supervisingEventsRepository.notifyAssessmentChanged).to.not.have.been.called;
       });
     });
 });

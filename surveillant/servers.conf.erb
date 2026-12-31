@@ -1,0 +1,172 @@
+log_format keyvalue
+  'method=$request_method'
+  ' path="$request_uri"'
+  ' host=$host'
+  ' request_id=$http_x_request_id'
+  ' from="$remote_addr"'
+  ' protocol=$scheme'
+  ' status=$status'
+  ' duration=${request_time}s'
+  ' bytes=$bytes_sent'
+  ' referer="$http_referer"'
+  ' user_agent="$http_user_agent"'<%#
+    To allow dynamic logging format for nginx,
+    create a json that contains the key/value pairs
+    you want to add to nginx logging.
+    For the logs to be correctly parsed, use the nginx_logger_version parameter.
+    For example:
+    ADDITIONAL_NGINX_LOGS='{"nginx_logger_version":"1", "my_custom_header":"$http_my_custom_header"}'
+  %><%
+    require 'json';
+    JSON.parse(ENV['ADDITIONAL_NGINX_LOGS']||'{}').each do |nginx_key,value| %>
+  ' <%= nginx_key %>="<%= value %>"'<% end %>;
+
+# In order to avoid logging access twice per request
+# it is necessary to turn off the top-level (e.g. http) buildpack default access_log
+# as we are about to override it in the server directive here below
+access_log off;
+
+<%
+  is_not_review_app  = ENV['REVIEW_APP'] != 'true'
+  canary_enabled = ENV['NGINX_UPSTREAM_CANARY'] == 'enabled' && ENV['NGINX_UPSTREAM_CANARY_WEIGHT'] && ENV['NGINX_UPSTREAM_CANARY_APP_NAME']
+  canary_weight  = ENV['NGINX_UPSTREAM_CANARY_WEIGHT'].to_i
+  server_options = "max_fails=#{ENV['NGINX_UPSTREAM_MAX_FAILS'] || 3} fail_timeout=#{ENV['NGINX_UPSTREAM_FAIL_TIMEOUT'] || '5s'}"
+%>
+upstream api {
+    <%
+    # We compute the API host from the front app name, examples:
+    #   pix-surveillant-integration       -> pix-api-integration.scalingo.io
+    #   pix-surveillant-integration-pr123 -> pix-api-integration-pr123.scalingo.io
+    #   pix-surveillant-production        -> pix-api-production.scalingo.io
+    %>
+    server <%= ENV['APP'].gsub(/^pix-[^-]+-/, "pix-api-") %>.<%= ENV['API_HOST_SUFFIX'] || 'scalingo.io' %>:443 <%= server_options %>;
+}
+<% if canary_enabled %>
+upstream api-canary {
+  server <%= ENV['NGINX_UPSTREAM_CANARY_APP_NAME'] %>.<%= ENV['API_HOST_SUFFIX'] || 'scalingo.io' %>:443 <%= server_options %>;
+}
+<% end %>
+
+split_clients "${request_id}" $upstream {
+  <% if canary_enabled %>
+    <%= canary_weight %>%  api-canary;
+  <% end %>
+  * api;
+}
+split_clients "${request_id}" $upstream_host {
+  <% if canary_enabled %>
+    <%= canary_weight %>%  <%= ENV['NGINX_UPSTREAM_CANARY_APP_NAME'] %>.<%= ENV['API_HOST_SUFFIX'] || 'scalingo.io' %>;
+  <% end %>
+  * <%= ENV['APP'].gsub(/^pix-[^-]+-/, "pix-api-") %>.<%= ENV['API_HOST_SUFFIX'] || 'scalingo.io' %>;
+}
+
+#add a catch all on http port to forward to the convenient https
+server {
+    listen 80 default_server;
+    server_name _;
+    add_header Strict-Transport-Security "max-age=31536001; includeSubDomains; preload";
+    return 301 https://$host$request_uri;
+}
+
+server {
+  access_log logs/access.log keyvalue;
+  server_name localhost;
+  listen <%= ENV['PORT'] %>;
+
+  charset utf-8;
+
+  # Disable compression that is performed by the Scalingo router anyway
+  gzip off;
+
+  root /app/dist/;
+
+  location /robots.txt {
+    try_files <%= ENV['APP'] == 'pix-surveillant-production' ? '/robots.txt' : '/robots.horsProd.txt' %> =404;
+  }
+
+  location = /maintenance_page.html {
+    # maintenance page is at the root of the project
+    root /app/;
+  }
+
+  location = /maintenance_scheduled.html {
+    # maintenance page is at the root of the project
+    root /app/;
+  }
+
+  <% if ENV['MAINTENANCE_PLANIFIEE'] == 'enabled' %>
+
+  # in case of 503, serve this URI
+  error_page 503 /maintenance_scheduled.html;
+
+  location / {
+    return 503;
+  }
+
+  <% elsif ENV['MAINTENANCE'] == 'enabled'%>
+  # in case of 503, serve this URI
+  error_page 503 /maintenance_page.html;
+
+  location / {
+    return 503;
+  }
+
+  <% else %>
+
+  # in case of 503, serve this URI
+  error_page 503 /maintenance_page.html;
+
+  location = /index.html {
+    # index.html should never be cached
+    expires -1;
+  }
+
+  location /assets/ {
+    # Files in /assets/ are hash-suffixed, so it's safe to cache them indefinitely
+    expires max;
+  }
+
+  location / {
+    # Fall back to index.html for routes that don't match an existing file
+    try_files $uri /index.html;
+
+    # Let clients cache these files for a bit
+    expires 24h;
+  }
+
+  location /api/ {
+    proxy_pass https://$upstream;
+    proxy_set_header Host $upstream_host;
+    proxy_set_header X-Source-Front <%= ENV['APP'] %>;
+
+    # Set X-Forwarded-xxx headers for the API to compute getForwardedOrigin
+    # Review apps url must keep their original hostname (we do not Scalingo internal urls)
+    <% if is_not_review_app %>
+      proxy_set_header X-Forwarded-Host ${http_host};
+    <% end %>
+    proxy_set_header X-Forwarded-Proto $scheme;
+
+    # Never hold back the events sent by the API (SSE)
+    proxy_buffering off;
+
+    # Set X-Forwarded-For header to be able to know the remote client IP
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+  }
+
+  <% end %>
+
+  add_header X-Content-Type-Options "nosniff";
+  add_header X-Frame-Options "SAMEORIGIN";
+  add_header X-XSS-Protection 1;
+  add_header Strict-Transport-Security "max-age=31536001; includeSubDomains; preload";
+
+  <% ENV.each do |key,value|
+    if key.start_with? 'ADD_HTTP_HEADER' %>
+      add_header <%=
+        key.sub(/^ADD_HTTP_HEADER_/, '').split("_").map(&:capitalize).join("-")
+      %> "<%=
+        value.gsub('\\', '\\\\\\\\').gsub('"','\\"').gsub('$','\\$')
+      %>" ;
+    <% end
+  end %>
+}
