@@ -2,6 +2,7 @@
  * @typedef {import('./index.js').CertificationCourseRepository} CertificationCourseRepository
  * @typedef {import('./index.js').SessionRepository} SessionRepository
  * @typedef {import('./index.js').CertificationEvaluationRepository} CertificationEvaluationRepository
+ * @typedef {import('./index.js').EventAdapter} EventAdapter
  */
 import { NotFoundError } from '../../../../shared/domain/errors.js';
 import { CertificationCourseUnrejected } from '../../../../shared/domain/events/deprecated/CertificationCourseUnrejected.js';
@@ -13,6 +14,7 @@ import { CertificationCourseUnrejected } from '../../../../shared/domain/events/
  * @param {CertificationCourseRepository} params.certificationCourseRepository
  * @param {SessionRepository} params.sessionRepository
  * @param {CertificationEvaluationRepository} params.certificationEvaluationRepository
+ * @param {EventAdapter} params.eventAdapter
  */
 export async function unrejectCertificationCourse({
   certificationCourseId,
@@ -20,6 +22,7 @@ export async function unrejectCertificationCourse({
   certificationCourseRepository,
   sessionRepository,
   certificationEvaluationRepository,
+  eventAdapter,
 }) {
   const certificationCourse = await certificationCourseRepository.get({ id: certificationCourseId });
   if (!certificationCourse) {
@@ -32,10 +35,12 @@ export async function unrejectCertificationCourse({
   const event = new CertificationCourseUnrejected({ certificationCourseId, juryId });
 
   if (certificationCourse.isV3) {
-    return certificationEvaluationRepository.rescoreV3Certification({ event });
+    await certificationEvaluationRepository.rescoreV3Certification({ event });
   }
 
   if (certificationCourse.isV2) {
-    return certificationEvaluationRepository.rescoreV2Certification({ event });
+    await certificationEvaluationRepository.rescoreV2Certification({ event });
   }
+
+  await eventAdapter.onCertificationUnrejected({ candidateId: certificationCourse.candidateId, juryId });
 }

@@ -88,6 +88,42 @@ export async function onCertificationUncancelled({
   });
 }
 
+export async function onCertificationRejected({
+  candidateId,
+  juryId,
+  dependencies = { eventApi },
+}: {
+  candidateId: number;
+  juryId: number;
+  dependencies?: Dependencies;
+}): Promise<void> {
+  await pushEvent({
+    candidateId,
+    createdAt: new Date(),
+    name: EVENT_NAMES.CERTIFICATION_REJECTED,
+    metadata: { juryId },
+    dependencies,
+  });
+}
+
+export async function onCertificationUnrejected({
+  candidateId,
+  juryId,
+  dependencies = { eventApi },
+}: {
+  candidateId: number;
+  juryId: number;
+  dependencies?: Dependencies;
+}): Promise<void> {
+  await pushEvent({
+    candidateId,
+    createdAt: new Date(),
+    name: EVENT_NAMES.CERTIFICATION_UNREJECTED,
+    metadata: { juryId },
+    dependencies,
+  });
+}
+
 async function pushEvent({
   candidateId,
   createdAt,

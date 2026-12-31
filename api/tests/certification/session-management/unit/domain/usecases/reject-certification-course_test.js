@@ -11,10 +11,12 @@ import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 describe('Certification | Session-management | Unit | Domain | UseCases | reject-certification-course', function () {
   const certificationCourseId = 123;
   const juryId = 456;
+  const candidateId = 321;
   let certificationCourseRepository;
   let sessionRepository;
   let courseAssessmentResultRepository;
   let certificationEvaluationRepository;
+  let eventAdapter;
 
   beforeEach(function () {
     certificationCourseRepository = { get: sinon.stub() };
@@ -24,6 +26,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | reject
       rescoreV2Certification: sinon.stub(),
       rescoreV3Certification: sinon.stub(),
     };
+    eventAdapter = { onCertificationRejected: sinon.stub() };
   });
 
   [
@@ -31,12 +34,13 @@ describe('Certification | Session-management | Unit | Domain | UseCases | reject
     { version: AlgorithmEngineVersion.V3, rescoreMethod: 'rescoreV3Certification' },
   ].forEach(({ version, rescoreMethod }) => {
     context(`when certification is a V${version}`, function () {
-      it(`should reject the certification course, save it and call ${rescoreMethod}`, async function () {
+      it(`should reject the certification course, save it, call ${rescoreMethod}, then log the event`, async function () {
         // given
         certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
           domainBuilder.certification.sessionManagement.buildCertificationCourse({
             id: certificationCourseId,
             version,
+            candidateId,
             isRejectedForFraud: false,
           }),
         );
@@ -52,6 +56,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | reject
           sessionRepository,
           courseAssessmentResultRepository,
           certificationEvaluationRepository,
+          eventAdapter,
         });
 
         // then
@@ -59,6 +64,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | reject
           certificationCourse: domainBuilder.certification.sessionManagement.buildCertificationCourse({
             id: certificationCourseId,
             version,
+            candidateId,
             isRejectedForFraud: true,
           }),
         });
@@ -68,7 +74,40 @@ describe('Certification | Session-management | Unit | Domain | UseCases | reject
         expect(sessionRepository.saveCertification).to.have.been.calledBefore(
           certificationEvaluationRepository[rescoreMethod],
         );
+        expect(eventAdapter.onCertificationRejected).to.have.been.calledOnceWithExactly({ candidateId, juryId });
       });
+    });
+  });
+
+  context('when the rescoring fails', function () {
+    it('should throw the error without logging the event', async function () {
+      // given
+      const rescoringError = new Error('rescoring failed');
+      certificationCourseRepository.get.withArgs({ id: certificationCourseId }).resolves(
+        domainBuilder.certification.sessionManagement.buildCertificationCourse({
+          id: certificationCourseId,
+          version: AlgorithmEngineVersion.V3,
+        }),
+      );
+      courseAssessmentResultRepository.getLatestAssessmentResult
+        .withArgs({ certificationCourseId })
+        .resolves(domainBuilder.buildAssessmentResult());
+      certificationEvaluationRepository.rescoreV3Certification.rejects(rescoringError);
+
+      // when
+      const error = await catchErr(rejectCertificationCourse)({
+        certificationCourseId,
+        juryId,
+        certificationCourseRepository,
+        sessionRepository,
+        courseAssessmentResultRepository,
+        certificationEvaluationRepository,
+        eventAdapter,
+      });
+
+      // then
+      expect(error).to.equal(rescoringError);
+      expect(eventAdapter.onCertificationRejected).not.to.have.been.called;
     });
   });
 
@@ -85,6 +124,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | reject
         sessionRepository,
         courseAssessmentResultRepository,
         certificationEvaluationRepository,
+        eventAdapter,
       });
 
       // then
@@ -92,6 +132,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | reject
       expect(sessionRepository.saveCertification).not.to.have.been.called;
       expect(certificationEvaluationRepository.rescoreV2Certification).not.to.have.been.called;
       expect(certificationEvaluationRepository.rescoreV3Certification).not.to.have.been.called;
+      expect(eventAdapter.onCertificationRejected).not.to.have.been.called;
     });
   });
 
@@ -113,6 +154,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | reject
         sessionRepository,
         courseAssessmentResultRepository,
         certificationEvaluationRepository,
+        eventAdapter,
       });
 
       // then
@@ -120,6 +162,7 @@ describe('Certification | Session-management | Unit | Domain | UseCases | reject
       expect(sessionRepository.saveCertification).not.to.have.been.called;
       expect(certificationEvaluationRepository.rescoreV2Certification).not.to.have.been.called;
       expect(certificationEvaluationRepository.rescoreV3Certification).not.to.have.been.called;
+      expect(eventAdapter.onCertificationRejected).not.to.have.been.called;
     });
   });
 });
