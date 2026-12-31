@@ -19,7 +19,7 @@ import getService from 'pix-admin/helpers/get-service';
     </div>
   </header>
 
-  <main class="page-body">
+  <div class="page-body">
     <section class="page-section networks-list">
       <ListItems
         @networks={{@model}}
@@ -28,5 +28,5 @@ import getService from 'pix-admin/helpers/get-service';
         @onResetFilter={{@controller.onResetFilter}}
       />
     </section>
-  </main>
+  </div>
 </template>

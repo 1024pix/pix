@@ -91,7 +91,7 @@ export default class CappedTubesCriterion extends Component {
           Supprimer
         </PixButton>
       </header>
-      <main>
+      <div>
         <PixInput @id={{concat @id "criterionName"}} class="badge-form-criterion__name" {{on "change" @onNameChange}}>
           <:label>Nom du critère :</:label>
         </PixInput>
@@ -121,7 +121,7 @@ export default class CappedTubesCriterion extends Component {
             />
           </:default>
         </ExpandableAccordions>
-      </main>
+      </div>
     </article>
   </template>
 }

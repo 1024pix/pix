@@ -1,8 +1,12 @@
 import { PixAppLayout } from '@1024pix/nebulix-ember';
+import { hash } from '@ember/helper';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
+import { t } from 'ember-intl';
+import not from 'ember-truth-helpers/helpers/not';
 
 import CommunicationBanner from '../communication-banner';
+import Footer from '../footer';
 import InformationBanners from '../information-banners';
 import ModulixNavigation from '../module/layout/navigation';
 
@@ -32,7 +36,14 @@ export default class ModulixAppLayout extends Component {
   <template>
     <PixAppLayout
       @variant="modulix"
-      class="modulix-layout {{unless @isModulixPassage 'modulix-layout--page-without-navbar'}}"
+      @texts={{hash
+        skipToContent=(t "common.skip-links.skip-to-content")
+        skipToFooter=(t "common.skip-links.skip-to-footer")
+      }}
+      @hideNavBar={{not this.shouldDisplayNavigation}}
+      @hideFooter={{not @displayFooter}}
+      @isFullWidth={{true}}
+      class="modulix-layout"
     >
       <:banner>
         <CommunicationBanner />
@@ -46,6 +57,11 @@ export default class ModulixAppLayout extends Component {
       <:main>
         {{yield}}
       </:main>
+      <:footer>
+        {{#if @displayFooter}}
+          <Footer />
+        {{/if}}
+      </:footer>
     </PixAppLayout>
   </template>
 }

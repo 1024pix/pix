@@ -1,7 +1,7 @@
 import { LinkTo } from '@ember/routing';
 import t from 'ember-intl/helpers/t';
 <template>
-  <div class="background-banner-wrapper" role="banner">
+  <div class="background-banner-wrapper">
     <div class="background-banner"></div>
     <div class="rounded-panel rounded-panel--strong rounded-panel--over-background-banner">
       <div class="course-error-page__start__image__container">

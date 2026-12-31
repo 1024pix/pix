@@ -24,7 +24,7 @@ export default class SharedCertification extends Component {
   <template>
     {{pageTitle (t "pages.shared-certification.title")}}
 
-    <main id="main" class="global-page-container" role="main">
+    <div class="global-page-container">
       {{#if @model.isV3}}
         <section class="global-page-header global-page-header__breadcrumb">
           <PixBreadcrumb @links={{this.links}} />
@@ -38,6 +38,6 @@ export default class SharedCertification extends Component {
       {{else}}
         <V2Certificate @model={{@model}} />
       {{/if}}
-    </main>
+    </div>
   </template>
 }

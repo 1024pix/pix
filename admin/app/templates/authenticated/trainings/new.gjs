@@ -21,10 +21,10 @@ import CreateOrUpdateTrainingForm from 'pix-admin/components/trainings/create-or
     </div>
   </header>
 
-  <main class="main-admin-form">
+  <div class="main-admin-form">
     <CreateOrUpdateTrainingForm
       @onSubmit={{@controller.createOrUpdateTraining}}
       @onCancel={{@controller.goBackToTrainingList}}
     />
-  </main>
+  </div>
 </template>

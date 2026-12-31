@@ -13,7 +13,7 @@ export default class Footer extends Component {
   }
 
   <template>
-    <footer class="authentication-layout-footer" role="contentinfo">
+    <footer class="authentication-layout-footer">
       {{#if this.isInternationalDomain}}
         <LocaleSwitcher />
       {{/if}}

@@ -134,7 +134,7 @@ export default class EvaluationResultsRecommendationEngine extends Component {
   }
 
   <template>
-    <main
+    <div
       class="evaluation-results-recommendation-engine
         {{if this.shouldExpandDrawer 'evaluation-results-recommendation-engine--drawer-expanded'}}"
     >
@@ -181,6 +181,6 @@ export default class EvaluationResultsRecommendationEngine extends Component {
       {{#if this.shouldShowDrawer}}
         <Drawer @campaignId={{@model.campaign.id}} @onHide={{this.collapseDrawer}} />
       {{/if}}
-    </main>
+    </div>
   </template>
 }

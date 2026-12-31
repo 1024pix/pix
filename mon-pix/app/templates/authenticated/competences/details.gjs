@@ -3,7 +3,7 @@ import ScorecardDetails from 'mon-pix/components/scorecard-details';
 <template>
   {{pageTitle @model.name}}
 
-  <main id="main" class="competence-details global-page-container" role="main">
+  <div class="competence-details global-page-container">
     <ScorecardDetails @scorecard={{@model}} />
-  </main>
+  </div>
 </template>

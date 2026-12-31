@@ -8,7 +8,7 @@ import LocaleSwitcher from 'mon-pix/components/locale-switcher';
   {{pageTitle (t "pages.campaign-landing.title")}}
 
   <div class="background-banner-wrapper">
-    <main class="campaign-landing-page__container" role="main">
+    <div class="campaign-landing-page__container">
       {{#if @controller.isAutonomousCourse}}
         <LandingPageStartBlock
           @campaign={{@model}}
@@ -26,6 +26,6 @@ import LocaleSwitcher from 'mon-pix/components/locale-switcher';
           <LocaleSwitcher />
         </div>
       {{/if}}
-    </main>
+    </div>
   </div>
 </template>

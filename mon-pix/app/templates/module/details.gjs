@@ -1,4 +1,3 @@
-import Footer from 'mon-pix/components/footer/index';
 import Details from 'mon-pix/components/module/instruction/details';
 import BetaBanner from 'mon-pix/components/module/layout/beta-banner';
 <template>
@@ -10,5 +9,4 @@ import BetaBanner from 'mon-pix/components/module/layout/beta-banner';
   <div class="modulix">
     <Details @module={{@model}} />
   </div>
-  <Footer />
 </template>

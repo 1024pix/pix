@@ -16,7 +16,7 @@ export default class CertificationPage extends Component {
   <template>
     {{pageTitle (t "pages.certifications-dashboard.title")}}
 
-    <main id="main" role="main">
+    <div>
       <h1 class="sr-only">{{t "pages.certifications-dashboard.title"}}</h1>
 
       <EnrolmentBanner @userEligibility={{@model.userEligibility}} />
@@ -28,6 +28,6 @@ export default class CertificationPage extends Component {
         <CertificationEligibility @userIsCertifiable={{@model.userEligibility}} />
         <UserCertifications @certificationsSummaries={{@model.certificationsSummaries}} />
       {{/if}}
-    </main>
+    </div>
   </template>
 }

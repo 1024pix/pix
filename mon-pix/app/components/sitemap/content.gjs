@@ -6,7 +6,7 @@ import t from 'ember-intl/helpers/t';
 
 export default class Content extends Component {
   <template>
-    <main id="main" class="sitemap" role="main">
+    <div class="sitemap">
       <div class="sitemap__content">
         <h1 class="sitemap-content__title">{{t "pages.sitemap.title"}}</h1>
 
@@ -127,7 +127,7 @@ export default class Content extends Component {
           </li>
         </ul>
       </div>
-    </main>
+    </div>
   </template>
   @service url;
   @service intl;

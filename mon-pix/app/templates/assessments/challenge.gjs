@@ -10,7 +10,7 @@ import AssessmentBanner from 'mon-pix/components/ui/assessment/banner';
 <template>
   {{pageTitle @controller.pageTitle}}
 
-  <main role="main">
+  <div>
     <AssessmentBanner
       @assessment={{@model.assessment}}
       @completionRate={{@model.assessment.globalProgression}}
@@ -62,7 +62,7 @@ import AssessmentBanner from 'mon-pix/components/ui/assessment/banner';
         {{/if}}
       {{/if}}
     </div>
-  </main>
+  </div>
 
   {{#if @controller.showLevelup}}
     <LevelupNotif @level={{@controller.newLevel}} @competenceName={{@controller.competenceLeveled}} />

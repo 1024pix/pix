@@ -5,11 +5,11 @@ import CertificationVerificationCodeForm from 'mon-pix/components/certification-
 <template>
   {{pageTitle (t "pages.fill-in-certificate-verification-code.title")}}
 
-  <main id="main" role="main" class="global-page-container">
+  <div class="global-page-container">
     <CertificationVerificationCodeForm
       @checkCertificate={{@controller.checkCertificate}}
       @apiErrorMessage={{@controller.apiErrorMessage}}
       @clearErrors={{@controller.clearErrors}}
     />
-  </main>
+  </div>
 </template>

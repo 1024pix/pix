@@ -57,7 +57,7 @@ export default class CombinedCourseLandingPage extends Component {
           {{t "common.actions.quit"}}
         </PixButtonLink>
       </nav>
-      <main class="combined-course-landing__container">
+      <div class="combined-course-landing__container">
         <header class="combined-course-landing__header">
           <LinkTo @route="authenticated.index" class="combined-course-landing__pix-logo--link">
             <img
@@ -91,7 +91,7 @@ export default class CombinedCourseLandingPage extends Component {
               {{t "pages.campaign-landing.warning-message-logout"}}</PixButton>
           {{/if}}
         </footer>
-      </main>
+      </div>
       <aside class="combined-course-landing__aside">
         <img class="combined-course-landing__aside--image" src="https://assets.pix.org/combined-courses/play.svg" />
       </aside>

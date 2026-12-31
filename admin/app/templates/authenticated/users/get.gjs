@@ -10,7 +10,7 @@ import UserOverview from 'pix-admin/components/users/user-overview';
     <Breadcrumb @userId={{@model.id}} />
   </header>
 
-  <main class="page-body">
+  <div class="page-body">
     <UserOverview @user={{@model}} />
 
     <PixTabs @variant="primary" @ariaLabel="Navigation de la section détails d'un utilisateur" class="navigation">
@@ -65,5 +65,5 @@ import UserOverview from 'pix-admin/components/users/user-overview';
     </PixTabs>
 
     {{outlet}}
-  </main>
+  </div>
 </template>

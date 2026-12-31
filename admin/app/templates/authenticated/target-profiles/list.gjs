@@ -14,7 +14,7 @@ import ListSummaryItems from 'pix-admin/components/target-profiles/list-summary-
     </div>
   </header>
 
-  <main class="page-body-template">
+  <div class="page-body-template">
     <section>
       <ListSummaryItems
         @summaries={{@model}}
@@ -25,5 +25,5 @@ import ListSummaryItems from 'pix-admin/components/target-profiles/list-summary-
         @onResetFilter={{@controller.onResetFilter}}
       />
     </section>
-  </main>
+  </div>
 </template>

@@ -177,6 +177,9 @@
       "auto": "Automatic",
       "member": "Member"
     },
+    "skip-links": {
+      "skip-to-content": "Skip to main content"
+    },
     "tables": {
       "empty-result": "Aucun résultat"
     },

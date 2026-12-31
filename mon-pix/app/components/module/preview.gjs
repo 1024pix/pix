@@ -367,7 +367,7 @@ export default class ModulixPreview extends Component {
         </div>
       </aside>
 
-      <main class="module-preview__form">
+      <div class="module-preview__form">
         {{#if this.moduleCodeDisplayed}}
           <PixTextarea
             class="module-preview-form__textarea"
@@ -379,7 +379,7 @@ export default class ModulixPreview extends Component {
             <:label>{{t "pages.modulix.preview.textarea-label"}}</:label>
           </PixTextarea>
         {{/if}}
-      </main>
+      </div>
     </div>
   </template>
 }

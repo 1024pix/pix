@@ -5,12 +5,12 @@ import PageTitle from 'mon-pix/components/ui/page-title';
 <template>
   {{pageTitle (t "pages.user-tests.title")}}
 
-  <main id="main" role="main" class="global-page-container">
+  <div class="global-page-container">
     <PageTitle>
       <:title> {{t "pages.user-tests.title"}}</:title>
       <:subtitle>{{t "pages.user-tests.description"}}</:subtitle>
     </PageTitle>
 
     <Grid @model={{@controller.model}} />
-  </main>
+  </div>
 </template>

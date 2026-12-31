@@ -198,7 +198,7 @@ export default class TargetProfile extends Component {
       <Breadcrumb @currentPageLabel={{@model.internalName}} />
     </header>
 
-    <main class="page-body">
+    <div class="page-body">
       <section class="page-section target-profile-section">
         <h1 class="page-section__title">{{@model.internalName}}</h1>
         <Category @category={{@model.category}} />
@@ -399,6 +399,6 @@ export default class TargetProfile extends Component {
         @onCloseButtonClicked={{this.toggleDisplayPdfParametersModal}}
         @displayModal={{this.displayPdfParametersModal}}
       />
-    </main>
+    </div>
   </template>
 }

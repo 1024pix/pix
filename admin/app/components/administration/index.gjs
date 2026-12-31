@@ -9,9 +9,9 @@ import Nav from './nav';
       <h1>Administration</h1>
     </header>
 
-    <main class="page-body">
+    <div class="page-body">
       <Nav />
       {{yield}}
-    </main>
+    </div>
   </div>
 </template>

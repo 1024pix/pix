@@ -207,6 +207,10 @@
       },
       "candidates": "Candidats",
       "invigilator": "Surveillant"
+    },
+    "skip-links": {
+      "skip-to-content": "Aller au contenu",
+      "skip-to-footer": "Aller au bas de page"
     }
   },
   "components": {

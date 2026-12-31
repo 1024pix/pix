@@ -53,14 +53,6 @@ img {
       justify-content: center;
     }
   }
-
-  &__footer-nav.app-main-header {
-    justify-content: center;
-
-    .logged-user-name {
-      color: var(--pix-neutral-0);
-    }
-  }
 }
 
 /* Global container */
@@ -87,14 +79,4 @@ img {
 
 .global-page-container__streched-content {
   flex-grow: 1;
-}
-
-// New layout
-.app-layout {
-  z-index: 0;
-
-  .global-page-container,
-  #footer {
-    padding: 0;
-  }
 }

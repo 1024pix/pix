@@ -18,7 +18,7 @@ import AssessmentBanner from 'mon-pix/components/ui/assessment/banner';
     </InElement>
   {{/if}}
 
-  <main>
+  <div>
     <AssessmentBanner
       @assessment={{@model}}
       @displayHomeLink={{@controller.displayHomeLink}}
@@ -42,7 +42,7 @@ import AssessmentBanner from 'mon-pix/components/ui/assessment/banner';
         @closeComparisonWindow={{@controller.closeComparisonWindow}}
       />
     {{/if}}
-  </main>
+  </div>
 
   {{#if @controller.showLevelup}}
     <LevelupNotif @level={{@controller.newLevel}} @competenceName={{@controller.competenceLeveled}} />

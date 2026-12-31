@@ -6,9 +6,8 @@ import AssociateSupStudentForm from 'mon-pix/components/routes/organizations/inv
 
   <div class="background-banner-wrapper">
     <div class="background-banner"></div>
-    <main
+    <div
       class="rounded-panel rounded-panel--strong rounded-panel--over-background-banner join-restricted-campaign__container"
-      role="main"
     >
       <div class="join-restricted-campaign">
         <AssociateSupStudentForm
@@ -17,6 +16,6 @@ import AssociateSupStudentForm from 'mon-pix/components/routes/organizations/inv
           @organizationId={{@model.organizationToJoin.id}}
         />
       </div>
-    </main>
+    </div>
   </div>
 </template>

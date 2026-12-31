@@ -1,15 +1,18 @@
 import { PixAppLayout, PixToastContainer } from '@1024pix/nebulix-ember';
+import { hash } from '@ember/helper';
 import t from 'ember-intl/helpers/t';
 import Sidebar from 'pix-admin/components/layout/sidebar';
 <template>
-  <PixAppLayout @variant="admin">
+  <PixAppLayout
+    @variant="admin"
+    @texts={{hash skipToContent=(t "common.skip-links.skip-to-content")}}
+    @hideFooter={{true}}
+  >
     <:navigation>
       <Sidebar />
     </:navigation>
     <:main>
-      <main>
-        {{outlet}}
-      </main>
+      {{outlet}}
     </:main>
   </PixAppLayout>
 

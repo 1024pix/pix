@@ -67,6 +67,10 @@ export default class ApplicationTemplate extends Component {
     return this.router.currentRouteName.startsWith('module.') && this.router.currentRouteName.endsWith('passage');
   }
 
+  get isModulixDetails() {
+    return this.router.currentRouteName === 'module.details';
+  }
+
   <template>
     {{! template-lint-disable no-inline-styles }}
     {{pageTitle (t "navigation.pix")}}
@@ -81,6 +85,7 @@ export default class ApplicationTemplate extends Component {
         <ModulixAppLayout
           @banners={{@controller.model.informationBanner.banners}}
           @isModulixPassage={{this.isModulixPassage}}
+          @displayFooter={{this.isModulixDetails}}
         >
           {{outlet}}
         </ModulixAppLayout>

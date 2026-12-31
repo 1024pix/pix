@@ -1,13 +1,14 @@
 import { PixAppLayout } from '@1024pix/nebulix-ember';
+import { hash } from '@ember/helper';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { t } from 'ember-intl';
+import not from 'ember-truth-helpers/helpers/not';
 
 import CommunicationBanner from '../communication-banner';
 import DataProtectionPolicyInformationBanner from '../data-protection-policy-information-banner';
 import Footer from '../footer';
 import InformationBanners from '../information-banners';
-import Skiplink from '../skiplink';
 import AppMainHeader from './app-main-header';
 import AppNavigation from './app-navigation';
 
@@ -20,23 +21,16 @@ export default class AppLayout extends Component {
     return this.args.displayFullLayout && this.session.isAuthenticated && this.currentUser.user && !this.media.isMobile;
   }
 
-  get appLayoutClass() {
-    const cssClass = [];
-
-    if (!this.args.displayFullLayout) cssClass.push('page-without-navbar');
-
-    if (this.args.isFullWidth) cssClass.push('page-without-navbar--force-max-width');
-
-    return cssClass.join(' ');
-  }
-
   <template>
-    {{#if @displayFullLayout}}
-      <Skiplink @href="#main" @label={{t "common.skip-links.skip-to-content"}} />
-      <Skiplink @href="#footer" @label={{t "common.skip-links.skip-to-footer"}} />
-    {{/if}}
-
-    <PixAppLayout class="{{this.appLayoutClass}}">
+    <PixAppLayout
+      @texts={{hash
+        skipToContent=(t "common.skip-links.skip-to-content")
+        skipToFooter=(t "common.skip-links.skip-to-footer")
+      }}
+      @hideNavBar={{not @displayFullLayout}}
+      @hideFooter={{not @displayFullLayout}}
+      @isFullWidth={{@isFullWidth}}
+    >
       <:banner>
         <DataProtectionPolicyInformationBanner />
         <CommunicationBanner />

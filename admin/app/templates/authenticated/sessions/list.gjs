@@ -12,7 +12,7 @@ import SearchForm from 'pix-admin/components/certifications/search-form';
       <SearchForm />
     </header>
 
-    <main class="page-body">
+    <div class="page-body">
       <PixTabs @variant="primary" @ariaLabel="Navigation de la section sessions" class="navigation">
         <LinkTo @route="authenticated.sessions.list.with-required-action" @query={{hash version=3}}>
           {{t "pages.sessions.list.required-actions.v3"}}
@@ -37,6 +37,6 @@ import SearchForm from 'pix-admin/components/certifications/search-form';
       <section class="page-section">
         {{outlet}}
       </section>
-    </main>
+    </div>
   </div>
 </template>

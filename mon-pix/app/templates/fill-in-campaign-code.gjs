@@ -7,7 +7,7 @@ import CampaignCodeForm from 'mon-pix/components/campaign-code-form';
 <template>
   {{pageTitle (t "pages.fill-in-campaign-code.title")}}
 
-  <main id="main" class="main global-page-container" role="main">
+  <div class="main global-page-container">
     <CampaignCodeForm
       @isUserAuthenticatedByPix={{@controller.isUserAuthenticatedByPix}}
       @isUserAuthenticatedByGAR={{@controller.isUserAuthenticatedByGAR}}
@@ -15,7 +15,7 @@ import CampaignCodeForm from 'mon-pix/components/campaign-code-form';
       @apiErrorMessage={{@controller.apiErrorMessage}}
       @clearErrors={{@controller.clearErrors}}
     />
-  </main>
+  </div>
 
   <PixModal
     @title={{t "pages.fill-in-campaign-code.mediacentre-start-campaign-modal.title"}}

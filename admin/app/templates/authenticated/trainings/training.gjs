@@ -25,7 +25,7 @@ import StateTag from 'pix-admin/components/trainings/state-tag';
     </div>
   </header>
 
-  <main class="page-body">
+  <div class="page-body">
 
     <PixBlock @variant="admin" class="training-header-information">
       <div class="training-header-information__editor-logo">
@@ -49,5 +49,5 @@ import StateTag from 'pix-admin/components/trainings/state-tag';
     </PixTabs>
 
     {{outlet}}
-  </main>
+  </div>
 </template>

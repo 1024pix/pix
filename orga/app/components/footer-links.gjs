@@ -29,7 +29,7 @@ export default class FooterLinks extends Component {
 
   <template>
     <div class="footer">
-      <nav class="footer__links" role="navigation" aria-label={{t "navigation.footer.label"}}>
+      <nav class="footer__links" role="navigation" aria-label={{t "navigation.footer.aria-label"}}>
         <ul
           class="footer-links__list
             {{if (eq @size 'extra-small') 'footer-links__list--extra-small' 'footer-links__list--small'}}

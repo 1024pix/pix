@@ -2,7 +2,7 @@
 @use 'pix-design-tokens/typography';
 @use '../globals/layout';
 
-#footer {
+.footer {
   @extend %global-container;
 
   display: flex;

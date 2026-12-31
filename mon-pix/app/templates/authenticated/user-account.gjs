@@ -3,7 +3,7 @@ import pageTitle from 'ember-page-title/helpers/page-title';
 import UserAccountNavigation from 'mon-pix/components/user-account/user-account-navigation';
 <template>
   {{pageTitle (t "pages.user-account.title")}}
-  <main id="main" class="main user-account global-page-container" role="main">
+  <div class="main user-account global-page-container">
     <h1 class="user-account__title">{{t "pages.user-account.title"}}</h1>
 
     <div class="user-account__container">
@@ -16,5 +16,5 @@ import UserAccountNavigation from 'mon-pix/components/user-account/user-account-
         {{outlet}}
       </section>
     </div>
-  </main>
+  </div>
 </template>

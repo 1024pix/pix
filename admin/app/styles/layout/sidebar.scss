@@ -8,8 +8,14 @@
   }
 
   &__logout-button {
-    display: flex;
-    justify-content: center;
+    // "safe" keeps the icon visible once the navigation is shrunk: the content,
+    // wider than the button, is then aligned to the start instead of centered.
+    justify-content: safe center;
     text-decoration: underline;
+
+    .pix-navigation-button__label {
+      flex: none;
+      min-width: 0;
+    }
   }
 }

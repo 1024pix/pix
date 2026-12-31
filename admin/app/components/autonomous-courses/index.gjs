@@ -9,9 +9,9 @@ import { t } from 'ember-intl';
     </PixButtonLink>
   </header>
 
-  <main class="page-body">
+  <div class="page-body">
     <section class="page-section">
       {{yield}}
     </section>
-  </main>
+  </div>
 </template>

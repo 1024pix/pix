@@ -9,7 +9,7 @@ import HeadInformation from 'pix-admin/components/organizations/head-information
     <Breadcrumb @currentPageLabel={{@model.name}} />
   </header>
 
-  <main class="page-body" id="organizations-get-page">
+  <div class="page-body" id="organizations-get-page">
     <HeadInformation @organization={{@model}} />
 
     {{#if @model.isArchived}}
@@ -92,5 +92,5 @@ import HeadInformation from 'pix-admin/components/organizations/head-information
     </PixTabs>
 
     {{outlet}}
-  </main>
+  </div>
 </template>

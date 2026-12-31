@@ -24,11 +24,11 @@ export default class CombinedCourseBlueprintsList extends Component {
         {{/if}}
       </header>
 
-      <main class="page-body">
+      <div class="page-body">
         <section>
           <CombinedCourseBlueprintListSummaryItems @summaries={{@model}} />
         </section>
-      </main>
+      </div>
     </div>
   </template>
 }

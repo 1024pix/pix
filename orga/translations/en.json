@@ -274,6 +274,10 @@
       "percentage": "{value, number, ::percent}",
       "stages": "{count} out of {total} stars"
     },
+    "skip-links": {
+      "skip-to-content": "Skip to main content",
+      "skip-to-footer": "Skip to footer"
+    },
     "target-profile-details": {
       "results": {
         "common": "Success rate in",

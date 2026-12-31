@@ -352,7 +352,7 @@ module(
             .dom(screen.queryByRole('dialog', { name: t('pages.skill-review.recommended-engine.drawer.title') }))
             .doesNotExist();
           assert
-            .dom(screen.getByRole('main'))
+            .dom('.evaluation-results-recommendation-engine')
             .doesNotHaveClass('evaluation-results-recommendation-engine--drawer-expanded');
         });
       });
@@ -379,7 +379,7 @@ module(
 
         // then
         assert
-          .dom(screen.getByRole('main'))
+          .dom('.evaluation-results-recommendation-engine')
           .doesNotHaveClass('evaluation-results-recommendation-engine--drawer-expanded');
 
         // when
@@ -387,7 +387,9 @@ module(
         await settled();
 
         // then
-        assert.dom(screen.getByRole('main')).hasClass('evaluation-results-recommendation-engine--drawer-expanded');
+        assert
+          .dom('.evaluation-results-recommendation-engine')
+          .hasClass('evaluation-results-recommendation-engine--drawer-expanded');
 
         // when
         await click(
@@ -396,7 +398,7 @@ module(
 
         // then
         assert
-          .dom(screen.getByRole('main'))
+          .dom('.evaluation-results-recommendation-engine')
           .doesNotHaveClass('evaluation-results-recommendation-engine--drawer-expanded');
       });
     });

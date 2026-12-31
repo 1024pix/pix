@@ -17,7 +17,7 @@ export default class Stage extends Component {
       <Breadcrumb @targetProfileName={{@targetProfileName}} @stageId={{@stage.id}} />
     </header>
 
-    <main class="page-body">
+    <div class="page-body">
       {{#if @isEditMode}}
         <UpdateStage
           @stage={{@stage}}
@@ -37,6 +37,6 @@ export default class Stage extends Component {
           @toggleEditMode={{@toggleEditMode}}
         />
       {{/if}}
-    </main>
+    </div>
   </template>
 }

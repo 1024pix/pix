@@ -11,7 +11,7 @@ import ModuleBetaBanner from 'mon-pix/components/module/layout/beta-banner';
     <ModuleBetaBanner />
   {{/if}}
 
-  <main class="module-recap">
+  <div class="module-recap">
     <div class="module-recap__header">
       <ButtonAction
         @redirectionUrl={{@module.redirectionUrl}}
@@ -38,7 +38,7 @@ import ModuleBetaBanner from 'mon-pix/components/module/layout/beta-banner';
         @variant="primary"
       />
     </div>
-  </main>
+  </div>
 </template>
 
 class ButtonAction extends Component {

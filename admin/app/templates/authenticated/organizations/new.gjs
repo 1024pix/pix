@@ -13,7 +13,7 @@ import CreationForm from 'pix-admin/components/organizations/creation-form';
     {{/if}}
   </header>
 
-  <main class="main-admin-form">
+  <div class="main-admin-form">
     <CreationForm
       @administrationTeams={{@model.administrationTeams}}
       @countries={{@model.countries}}
@@ -23,5 +23,5 @@ import CreationForm from 'pix-admin/components/organizations/creation-form';
       @parentOrganization={{@model.parentOrganization}}
       @structureCategories={{@model.structureCategories}}
     />
-  </main>
+  </div>
 </template>

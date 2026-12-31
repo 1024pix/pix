@@ -24,7 +24,7 @@ export default class UserCertificationPage extends Component {
   }
 
   <template>
-    <main id="main" class="global-page-container" role="main">
+    <div class="global-page-container">
       {{#if this.certificate.isV3}}
         <section class="global-page-header global-page-header__breadcrumb">
           <PixBreadcrumb @links={{this.links}} />
@@ -37,6 +37,6 @@ export default class UserCertificationPage extends Component {
       {{else}}
         <V2Certificate @model={{this.certificate}} />
       {{/if}}
-    </main>
+    </div>
   </template>
 }

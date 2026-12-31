@@ -184,6 +184,9 @@
       "auto": "Automatique",
       "member": "Membre"
     },
+    "skip-links": {
+      "skip-to-content": "Aller au contenu"
+    },
     "tables": {
       "empty-result": "Aucun résultat"
     },

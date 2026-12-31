@@ -14,7 +14,7 @@ import ListItems from 'pix-admin/components/certification-centers/list-items';
     </div>
   </header>
 
-  <main class="page-body">
+  <div class="page-body">
     <section class="page-section">
       <ListItems
         @certificationCenters={{@model}}
@@ -28,5 +28,5 @@ import ListItems from 'pix-admin/components/certification-centers/list-items';
         @onResetFilter={{@controller.onResetFilter}}
       />
     </section>
-  </main>
+  </div>
 </template>

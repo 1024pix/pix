@@ -45,7 +45,7 @@ export default class Details extends Component {
         </div>
       </header>
 
-      <main class="page-body">
+      <div class="page-body">
         <section class="page-section">
           <div class="combined-course-blueprint__container">
 
@@ -162,7 +162,7 @@ export default class Details extends Component {
             {{/if}}
           </div>
         </section>
-      </main>
+      </div>
     </div>
   </template>
 

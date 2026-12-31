@@ -1,5 +1,6 @@
 import { render } from '@1024pix/ember-testing-library';
 import ModulixAppLayout from 'mon-pix/components/global/modulix-app-layout';
+import { t } from 'mon-pix/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
 
@@ -7,6 +8,26 @@ import setupIntlRenderingTest from '../../../helpers/setup-intl-rendering';
 
 module('Integration | Component | Global | Module App Layout', function (hooks) {
   setupIntlRenderingTest(hooks);
+
+  module('footer', function () {
+    test('it should display the footer when asked to', async function (assert) {
+      // given & when
+      const screen = await render(<template><ModulixAppLayout @displayFooter={{true}} /></template>);
+
+      // then
+      assert.dom(screen.getByRole('navigation', { name: t('navigation.footer.label') })).exists();
+      assert.dom(screen.getByRole('link', { name: t('common.skip-links.skip-to-footer') })).exists();
+    });
+
+    test('it should hide the footer by default', async function (assert) {
+      // given & when
+      const screen = await render(<template><ModulixAppLayout /></template>);
+
+      // then
+      assert.dom('.pix-app-layout').hasClass('pix-app-layout--without-footer');
+      assert.dom(screen.queryByRole('link', { name: t('common.skip-links.skip-to-footer') })).doesNotExist();
+    });
+  });
 
   module('navigation', function (hooks) {
     let store;

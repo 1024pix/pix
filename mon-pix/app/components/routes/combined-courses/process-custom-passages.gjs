@@ -57,7 +57,7 @@ export default class ResultsLoader extends Component {
   }
 
   <template>
-    <main role="main" class="process-custom-passages">
+    <div class="process-custom-passages">
       <div class="process-custom-passages__content">
         <img
           class="process-custom-passages__illustration"
@@ -86,7 +86,7 @@ export default class ResultsLoader extends Component {
           @triggerAction={{this.onClick}}
         >{{t "common.actions.continue"}}</PixButton>
       </div>
-    </main>
+    </div>
   </template>
 }
 

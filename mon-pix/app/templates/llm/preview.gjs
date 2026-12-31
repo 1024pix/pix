@@ -29,8 +29,8 @@ export default class LLMPreviewComponent extends Component {
   <template>
     {{pageTitle (t "pages.llm-preview.title")}}
 
-    <main class="main" role="main">
-      <div id="main" class="llm-preview__header">
+    <div class="main">
+      <div class="llm-preview__header">
         <PageTitle>
           <:title>{{t "pages.llm-preview.title"}}</:title>
         </PageTitle>
@@ -45,7 +45,7 @@ export default class LLMPreviewComponent extends Component {
           ></iframe>
         </div>
       </div>
-    </main>
+    </div>
   </template>
 }
 

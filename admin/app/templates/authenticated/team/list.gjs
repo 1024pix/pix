@@ -8,7 +8,7 @@ import List from 'pix-admin/components/team/list';
     <h1>Équipe</h1>
   </header>
 
-  <main class="page-body">
+  <div class="page-body">
     <section class="page-section">
       <AddMember @roles={{@controller.roles}} />
     </section>
@@ -16,5 +16,5 @@ import List from 'pix-admin/components/team/list';
     <section class="page-section">
       <List @members={{@model}} @roles={{@controller.roles}} @refreshValues={{@controller.refresh}} />
     </section>
-  </main>
+  </div>
 </template>
