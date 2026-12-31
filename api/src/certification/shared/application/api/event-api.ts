@@ -42,10 +42,10 @@ async function persistEvents({
   dependencies: Dependencies;
 }): Promise<void> {
   try {
-    const isEventSourcingCertificationEnabled = await dependencies.featureToggles.get(
-      'isEventSourcingCertificationEnabled',
+    const isCertificationEventLoggingEnabled = await dependencies.featureToggles.get(
+      'isCertificationEventLoggingEnabled',
     );
-    if (!isEventSourcingCertificationEnabled) {
+    if (!isCertificationEventLoggingEnabled) {
       return;
     }
     await dependencies.eventRepository.push(

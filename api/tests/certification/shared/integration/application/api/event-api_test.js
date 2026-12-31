@@ -17,9 +17,9 @@ describe('Certification | Shared | Integration | Application | API | Event', fun
   });
 
   describe('#pushEvents', function () {
-    context('when FT isEventSourcingCertificationEnabled is enabled', function () {
+    context('when FT isCertificationEventLoggingEnabled is enabled', function () {
       beforeEach(async function () {
-        await useFeatureToggle('isEventSourcingCertificationEnabled', true);
+        await useFeatureToggle('isCertificationEventLoggingEnabled', true);
       });
 
       it('persists several events', async function () {
@@ -104,7 +104,7 @@ describe('Certification | Shared | Integration | Application | API | Event', fun
 
     context('when called within a transaction', function () {
       beforeEach(async function () {
-        await useFeatureToggle('isEventSourcingCertificationEnabled', true);
+        await useFeatureToggle('isCertificationEventLoggingEnabled', true);
       });
 
       it('persists the events once the transaction is committed', async function () {
@@ -174,10 +174,10 @@ describe('Certification | Shared | Integration | Application | API | Event', fun
       });
     });
 
-    context('when FT isEventSourcingCertificationEnabled is disabled', function () {
+    context('when FT isCertificationEventLoggingEnabled is disabled', function () {
       it('does nothing', async function () {
         // given
-        await useFeatureToggle('isEventSourcingCertificationEnabled', false);
+        await useFeatureToggle('isCertificationEventLoggingEnabled', false);
         const event = {
           candidateId: 123,
           name: EVENT_NAMES.CANDIDATE_ENROLLED_ODS,
