@@ -77,7 +77,7 @@
       "step3": "Certify learners. '<'a href='https://cloud.pix.fr/s/nkEoMj9BtHX9EzE' title='Preparing and organising student certification how-to' class='link link--banner link--bold link--underlined' '>'Find out more about the certification'</a>'."
     },
     "last-places-lot-available": {
-      "message": "Please note that your seats will expire in {days, number} days."
+      "message": "{days, plural, =0 {Please note that today is the last day your seats are valid.} =1 {Please note that your seats will expire in 1 day.} other {Please note that your seats will expire in {days, number} days.}}"
     },
     "maximum-places-exceeded": {
       "message": "<b>Your organisation no longer has any seats available !</b><br />To take advantage of all the features, please get in touch with your Pix representative or '<'a href='https://pix.org/en/support-contact-form' title='contact us' class=\"{linkClasses}\" '>contact us using this form</a>'."

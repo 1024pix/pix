@@ -10,7 +10,7 @@ module('Integration | Component | Places | PlacesLotsAlert', function (hooks) {
   setupIntlRenderingTest(hooks);
 
   let store, clock;
-  const now = new Date('2021-11-03');
+  const now = new Date('2021-11-03T14:00:00Z');
 
   hooks.beforeEach(function () {
     store = this.owner.lookup('service:store');
@@ -39,6 +39,42 @@ module('Integration | Component | Places | PlacesLotsAlert', function (hooks) {
     const alert = screen.queryByRole('paragraph');
     assert.dom(alert).exists();
     assert.strictEqual(banner.outerText, t('banners.last-places-lot-available.message', { days: 27 }));
+  });
+
+  test('it should show 1 remaining day the day before places lot expires', async function (assert) {
+    // given
+    const placesLots = [
+      store.createRecord('organization-places-lot', {
+        count: 123,
+        activationDate: new Date('2021-11-01'),
+        expirationDate: new Date('2021-11-04'),
+        status: STATUSES.ACTIVE,
+      }),
+    ];
+
+    // when
+    const screen = await render(<template><PlacesLotsAlert @placesLots={{placesLots}} /></template>);
+
+    // then
+    assert.dom(screen.getByText(t('banners.last-places-lot-available.message', { days: 1 }))).exists();
+  });
+
+  test('it should show a specific message the last day of places lot', async function (assert) {
+    // given
+    const placesLots = [
+      store.createRecord('organization-places-lot', {
+        count: 123,
+        activationDate: new Date('2021-11-01'),
+        expirationDate: new Date('2021-11-03'),
+        status: STATUSES.ACTIVE,
+      }),
+    ];
+
+    // when
+    const screen = await render(<template><PlacesLotsAlert @placesLots={{placesLots}} /></template>);
+
+    // then
+    assert.dom(screen.getByText(t('banners.last-places-lot-available.message', { days: 0 }))).exists();
   });
 
   test('it should not show an alert if there is one active lot that has an expiration date in more than 1 month', async function (assert) {

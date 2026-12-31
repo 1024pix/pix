@@ -77,7 +77,7 @@
       "step3": "Zertifizierung von Lernenden. '<'a href='https://cloud.pix.fr/s/opiFxfjygR76S8y' title='Leitfaden Die Zertifizierung von Schüler:innen vorbereiten und organisieren' class='link link--banner link--bold link--underlined' '>'Erfahre mehr über die Zertifizierung'</a>'."
     },
     "last-places-lot-available": {
-      "message": "Achtung, deine Plätze laufen in {days, number} Tagen ab."
+      "message": "{days, plural, =0 {Achtung, heute ist der letzte Tag, an dem deine Plätze gültig sind.} =1 {Achtung, deine Plätze laufen in 1 Tag ab.} other {Achtung, deine Plätze laufen in {days, number} Tagen ab.}}"
     },
     "maximum-places-exceeded": {
       "message": "<b>Deine Organisation hat keine freien Plätze mehr!</b><br />Um alle Funktionen nutzen zu können, wende dich an deine:n Pix-Vertreter:in oder '<'a href='https://pix.fr/support/form/professionnel-le' title='kontaktiere uns (Deutschland)' class=\"{linkClasses}\" '>kontaktiere uns über dieses Formular</a>'. <br />Wenn du Teil einer Organisation außerhalb Frankreichs bist '<'a href='https://pix.org/fr/support/form/contactez-le-support-pix' title='kontaktiere uns (außerhalb Frankreichs)' class=\"{linkClasses}\" '>Kontaktiere uns über dieses Formular</a>'."
