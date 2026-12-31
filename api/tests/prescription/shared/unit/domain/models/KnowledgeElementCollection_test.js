@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { KnowledgeElementCollection } from '../../../../../../src/prescription/shared/domain/models/KnowledgeElementCollection.js';
+import { KnowledgeElementCollection } from '../../../../../../src/prescription/shared/domain/models/KnowledgeElementCollection.ts';
 import { KnowledgeElement } from '../../../../../../src/shared/domain/models/KnowledgeElement.js';
 import { buildKnowledgeElement } from '../../../../../tooling/domain-builder/factory/build-knowledge-element.js';
 

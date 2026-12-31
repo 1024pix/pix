@@ -2,7 +2,7 @@ import { KnowledgeElement } from '../../../../shared/domain/models/KnowledgeElem
 import * as injectedKnowledgeElementRepository from '../../../../shared/infrastructure/repositories/knowledge-element-repository.js';
 import * as injectedCampaignRepository from '../../../campaign/infrastructure/repositories/campaign-repository.js';
 import * as injectedKnowledgeElementSnapshotRepository from '../../../campaign/infrastructure/repositories/knowledge-element-snapshot-repository.js';
-import { KnowledgeElementCollection } from '../models/KnowledgeElementCollection.js';
+import { KnowledgeElementCollection } from '../models/KnowledgeElementCollection.ts';
 
 class KnowledgeElementForParticipationService {
   constructor({

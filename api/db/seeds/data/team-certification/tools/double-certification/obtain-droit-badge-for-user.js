@@ -1,7 +1,7 @@
 import dayjs from 'dayjs';
 
 import { CampaignParticipationStatuses } from '../../../../../../src/prescription/shared/domain/constants.ts';
-import { KnowledgeElementCollection } from '../../../../../../src/prescription/shared/domain/models/KnowledgeElementCollection.js';
+import { KnowledgeElementCollection } from '../../../../../../src/prescription/shared/domain/models/KnowledgeElementCollection.ts';
 import { assertNotNullOrUndefined } from '../../../../../../src/shared/domain/models/asserts.js';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
 import * as profileTooling from '../../../../data/common/tooling/profile-tooling.js';
