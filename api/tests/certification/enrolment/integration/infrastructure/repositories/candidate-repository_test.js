@@ -236,25 +236,27 @@ describe('Integration | Certification | Enrolment | Repository | Candidate', fun
     it('should return each inserted candidate when some have the same identity', async function () {
       // given
       const sessionId = databaseBuilder.factory.buildSession().id;
-      const learnerIds = [
-        databaseBuilder.factory.buildOrganizationLearner().id,
-        databaseBuilder.factory.buildOrganizationLearner().id,
-      ];
       await databaseBuilder.commit();
-      const homonyms = learnerIds.map((organizationLearnerId) =>
-        domainBuilder.certification.enrolment
-          .candidateBuilder()
-          .withIdentity({ firstName: 'Lolo', lastName: 'Lapraline', birthdate: '2010-01-01' })
-          .asScoCandidate({ organizationLearnerId })
-          .withParameters({ sessionId })
-          .build(),
-      );
+      const candidate = domainBuilder.certification.enrolment
+        .candidateBuilder()
+        .withIdentity({ firstName: 'Lolo', lastName: 'Lapraline', birthdate: '2010-01-01' })
+        .withParameters({ sessionId })
+        .build();
 
       // when
-      const savedCandidates = await candidateRepository.save({ candidates: homonyms });
+      const savedCandidates = await candidateRepository.save({ candidates: [candidate, candidate] });
 
       // then
-      expect(savedCandidates.map(({ organizationLearnerId }) => organizationLearnerId)).to.deep.equal(learnerIds);
+      const candidatesInSession = await candidateRepository.findBySessionId({ sessionId });
+      expect(savedCandidates).to.deepEqualArray(candidatesInSession);
+    });
+
+    it('should return an empty array when there is no candidate to save', async function () {
+      // when
+      const savedCandidates = await candidateRepository.save({ candidates: [] });
+
+      // then
+      expect(savedCandidates).to.deep.equal([]);
     });
   });
 });

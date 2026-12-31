@@ -77,6 +77,8 @@ export async function update(candidate) {
  * @param {Candidate[]} params.candidates
  */
 export async function save({ candidates }) {
+  if (candidates.length === 0) return [];
+
   const knexConn = DomainTransaction.getConnection();
   const candidatesData = candidates.map(adaptModelToDb);
 
