@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <title>Espace surveillant | Pix</title>
+    <link rel="stylesheet" href="/src/style.css" />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <main id="login" class="login" hidden>
+      <h1>Espace surveillant</h1>
+      <form id="login-form">
+        <fieldset>
+          <legend>Mon compte Pix</legend>
+          <label>Adresse e-mail ou identifiant <input name="username" autocomplete="username" required /></label>
+          <label>
+            Mot de passe
+            <input name="password" type="password" autocomplete="current-password" required />
+          </label>
+        </fieldset>
+        <fieldset>
+          <legend>Session à surveiller</legend>
+          <label>Numéro de la session <input name="sessionId" inputmode="numeric" pattern="[0-9]+" required /></label>
+          <label>
+            Mot de passe de la session
+            <input name="invigilatorPassword" autocomplete="off" placeholder="C-XXXXXX" required />
+          </label>
+        </fieldset>
+        <p id="login-error" class="error" role="alert"></p>
+        <button>Surveiller la session</button>
+      </form>
+    </main>
+
+    <main id="supervising" hidden>
+      <header class="session">
+        <div>
+          <h1 id="session-title"></h1>
+          <p id="session-details"></p>
+        </div>
+        <p id="connection" class="connection" role="status"></p>
+        <button id="quit" class="secondary">Quitter</button>
+      </header>
+      <section aria-labelledby="candidates-title">
+        <h2 id="candidates-title" tabindex="-1">Candidats</h2>
+        <label>Rechercher un candidat <input id="search" type="search" /></label>
+        <p id="candidates-count"></p>
+        <p>
+          Confirmez la présence de chaque candidat pour l'autoriser à commencer son test. La confirmation est valable 15
+          minutes. Passé ce délai, elle doit être renouvelée si le candidat n'a pas commencé.
+        </p>
+        <p id="candidates-error" class="error" role="alert"></p>
+        <ul id="candidates" class="candidates"></ul>
+      </section>
+      <p id="announcements" class="visually-hidden" role="alert"></p>
+    </main>
+
+    <dialog id="candidate-dialog" aria-labelledby="candidate-dialog-title">
+      <form>
+        <h2 id="candidate-dialog-title" data-dialog="title" tabindex="-1"></h2>
+        <p data-dialog="message"></p>
+        <fieldset data-dialog="reasons">
+          <legend>Motif du signalement</legend>
+          <div data-dialog="reasons-list"></div>
+        </fieldset>
+        <p data-dialog="error" class="error" role="alert"></p>
+        <div data-dialog="actions" class="actions"></div>
+      </form>
+    </dialog>
+  </body>
+</html>

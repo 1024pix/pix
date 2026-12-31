@@ -55,5 +55,21 @@ describe('Shared | Unit | Infrastructure | PubSub', function () {
       expect(subscribeCallback.firstCall).to.have.been.calledWithExactly(message1);
       expect(subscribeCallback.secondCall).to.have.been.calledWithExactly(message2);
     });
+
+    it('stops the subscription when calling the returned function', async function () {
+      // given
+      const messages = {
+        [Symbol.asyncIterator]: () => ({ next: () => Promise.withResolvers().promise }),
+        return: sinon.stub(),
+      };
+      pubSub.subscribe.returns(messages);
+
+      // when
+      const unsubscribe = getTopic(topicName, pubSub).subscribe(sinon.stub());
+      unsubscribe();
+
+      // then
+      expect(messages.return).to.have.been.calledOnce;
+    });
   });
 });
