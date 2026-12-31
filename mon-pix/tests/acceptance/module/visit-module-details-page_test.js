@@ -63,7 +63,6 @@ module('Acceptance | Module | Routes | details', function (hooks) {
       const screen = await visit('/modules/m4tth7as/bien-ecrire-son-adresse-mail/details');
 
       // then
-      assert.dom(screen.getByRole('alert')).exists();
       assert.dom(screen.getByText(t('pages.modulix.beta-banner'))).exists();
     });
   });

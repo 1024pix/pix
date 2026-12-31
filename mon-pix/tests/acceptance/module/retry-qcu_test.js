@@ -181,7 +181,7 @@ module('Acceptance | Module | Routes | retryQcu', function (hooks) {
 
     const firstQcuVerifyButtonCameBack = screen.getByRole('button', { name: 'Vérifier ma réponse' });
     await click(firstQcuVerifyButtonCameBack);
-    const validationAlert = screen.queryAllByRole('alert')[1];
+    const validationAlert = await screen.findByRole('alert');
 
     assert.strictEqual(validationAlert.innerText, 'Pour valider, sélectionnez une réponse.');
   });

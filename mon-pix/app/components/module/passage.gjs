@@ -298,11 +298,7 @@ export default class ModulePassage extends Component {
         <h1>{{@module.title}}</h1>
       </div>
 
-      <div
-        class="module-passage__content"
-        aria-live="assertive"
-        {{didInsert this.modulixAutoScroll.setHTMLElementScrollOffsetCssProperty}}
-      >
+      <div class="module-passage__content" {{didInsert this.modulixAutoScroll.setHTMLElementScrollOffsetCssProperty}}>
         {{#each this.grainsToDisplay as |grain index|}}
           {{#if (this.shouldDisplaySectionTitle grain)}}
             <ModuleSectionTitle @sectionType={{this.getSectionTypeForGrain grain}} />

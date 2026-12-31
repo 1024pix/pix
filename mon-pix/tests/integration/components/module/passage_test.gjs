@@ -162,7 +162,6 @@ module('Integration | Component | Module | Passage', function (hooks) {
       const screen = await render(<template><ModulePassage @module={{module}} @passage={{passage}} /></template>);
 
       // then
-      assert.dom(screen.getByRole('alert')).exists();
       assert.dom(screen.getByText(t('pages.modulix.beta-banner'))).exists();
     });
   });
