@@ -1838,6 +1838,10 @@
             "name": "Réinitialiser"
           }
         },
+        "short-video": {
+          "pause": "Mettre la vidéo en pause",
+          "play": "Lire la vidéo"
+        },
         "stepper": {
           "controls": {
             "next": {

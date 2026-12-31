@@ -4,6 +4,7 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
+import { modifier } from 'ember-modifier';
 import { htmlUnsafe } from 'mon-pix/helpers/html-unsafe';
 
 import ModuleElement from './module-element';
@@ -11,8 +12,16 @@ import ModuleElement from './module-element';
 export default class ModulixShortVideoElement extends ModuleElement {
   @tracked modalIsOpen = false;
   @tracked videoHasError = false;
+  @tracked isPlaying = false;
   @service passageEvents;
   @service pixMetrics;
+
+  shouldAutoplay = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  video = null;
+
+  registerVideo = modifier((element) => {
+    this.video = element;
+  });
 
   get shouldShowFallback() {
     return !this.args.element?.url || this.videoHasError;
@@ -22,6 +31,21 @@ export default class ModulixShortVideoElement extends ModuleElement {
   onVideoError(event) {
     event.stopPropagation();
     this.videoHasError = true;
+  }
+
+  @action
+  updatePlayingState() {
+    this.isPlaying = !this.video.paused;
+  }
+
+  @action
+  togglePlayback() {
+    if (this.video.paused) {
+      // Loading failures are already handled by the video "error" event
+      this.video.play().catch(() => {});
+    } else {
+      this.video.pause();
+    }
   }
 
   @action
@@ -60,12 +84,26 @@ export default class ModulixShortVideoElement extends ModuleElement {
       {{else}}
         <video
           class="element-short-video__video"
-          autoplay
+          autoplay={{this.shouldAutoplay}}
           loop
           muted={{true}}
           src={{@element.url}}
+          {{this.registerVideo}}
+          {{on "play" this.updatePlayingState}}
+          {{on "pause" this.updatePlayingState}}
           {{on "error" this.onVideoError}}
         ></video>
+        <PixButton
+          @variant="tertiary"
+          @iconBefore={{if this.isPlaying "pauseCircle" "playCircle"}}
+          @triggerAction={{this.togglePlayback}}
+        >
+          {{if
+            this.isPlaying
+            (t "pages.modulix.buttons.short-video.pause")
+            (t "pages.modulix.buttons.short-video.play")
+          }}
+        </PixButton>
       {{/if}}
       {{#if this.hasTranscriptionText}}
         <PixButton @variant="tertiary" @triggerAction={{this.showModal}}>

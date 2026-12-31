@@ -1838,6 +1838,10 @@
             "name": "Restablecer"
           }
         },
+        "short-video": {
+          "pause": "Pausar el vídeo",
+          "play": "Reproducir el vídeo"
+        },
         "stepper": {
           "controls": {
             "next": {
