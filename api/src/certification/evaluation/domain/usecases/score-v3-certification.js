@@ -5,6 +5,7 @@
  * @typedef {import('./index.js').AssessmentResultRepository} AssessmentResultRepository
  * @typedef {import('./index.js').sharedCompetenceMarkRepository} SharedCompetenceMarkRepository
  * @typedef {import('./index.js').CertificationAssessmentHistoryRepository} CertificationAssessmentHistoryRepository
+ * @typedef {import('./index.js').ExportCertificationChallengeCapacitiesJobRepository} ExportCertificationChallengeCapacitiesJobRepository
  * @typedef {import('./index.js').CertificationCourseRepository} CertificationCourseRepository
  * @typedef {import('./index.js').ComplementaryCertificationCourseResultRepository} ComplementaryCertificationCourseResultRepository
  * @typedef {import('./index.js').ScoringConfigurationRepository} ScoringConfigurationRepository
@@ -15,10 +16,12 @@
 import { FlashAssessmentAlgorithm } from '../../../../irt-engine/domain/models/FlashAssessmentAlgorithm.ts';
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { NotFinalizedSessionError, NotFoundError } from '../../../../shared/domain/errors.js';
+import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import { SessionAlreadyPublishedError } from '../../../session-management/domain/errors.js';
 import { CompetenceMark } from '../../../shared/domain/models/CompetenceMark.js';
 import { ComplementaryCertificationCourseResult } from '../../../shared/domain/models/ComplementaryCertificationCourseResult.js';
 import { CertificationAssessmentHistory } from '../models/CertificationAssessmentHistory.js';
+import { ExportCertificationChallengeCapacitiesJob } from '../models/ExportCertificationChallengeCapacitiesJob.ts';
 
 /**
  * @param {object} params
@@ -30,6 +33,7 @@ import { CertificationAssessmentHistory } from '../models/CertificationAssessmen
  * @param {AssessmentResultRepository} params.assessmentResultRepository
  * @param {SharedCompetenceMarkRepository} params.sharedCompetenceMarkRepository
  * @param {CertificationAssessmentHistoryRepository} params.certificationAssessmentHistoryRepository
+ * @param {ExportCertificationChallengeCapacitiesJobRepository} params.exportCertificationChallengeCapacitiesJobRepository
  * @param {CertificationCourseRepository} params.certificationCourseRepository
  * @param {ComplementaryCertificationCourseResultRepository} params.complementaryCertificationCourseResultRepository
  * @param {ScoringConfigurationRepository} params.scoringConfigurationRepository
@@ -45,6 +49,7 @@ export async function scoreV3Certification({
   assessmentResultRepository,
   sharedCompetenceMarkRepository,
   certificationAssessmentHistoryRepository,
+  exportCertificationChallengeCapacitiesJobRepository,
   certificationCourseRepository,
   complementaryCertificationCourseResultRepository,
   scoringConfigurationRepository,
@@ -125,6 +130,51 @@ export async function scoreV3Certification({
       }
     }
   });
+
+  await _exportCertificationChallengeCapacities({
+    certificationCourseId: assessmentSheet.certificationCourseId,
+    certificationAssessmentHistory,
+    exportCertificationChallengeCapacitiesJobRepository,
+  });
+}
+
+/**
+ * Sends the capacities of the scoring to the data lake, through a job so that
+ * the scoring does not wait for the upload. The job is sent once the scoring
+ * is saved: the job queue is not in the transaction of the scoring. A failure
+ * to send it is logged and does not fail the scoring, whose rerun would score
+ * the certification again: the capacities of this scoring are then lost.
+ *
+ * @param {object} params
+ * @param {number} params.certificationCourseId
+ * @param {CertificationAssessmentHistory} params.certificationAssessmentHistory
+ * @param {ExportCertificationChallengeCapacitiesJobRepository} params.exportCertificationChallengeCapacitiesJobRepository
+ */
+async function _exportCertificationChallengeCapacities({
+  certificationCourseId,
+  certificationAssessmentHistory,
+  exportCertificationChallengeCapacitiesJobRepository,
+}) {
+  try {
+    await exportCertificationChallengeCapacitiesJobRepository.performAsync(
+      new ExportCertificationChallengeCapacitiesJob({
+        certificationCourseId,
+        scoredAt: new Date(),
+        capacities: certificationAssessmentHistory.capacityHistory.map(
+          ({ certificationChallengeId, answerId, capacity }) => ({
+            certificationChallengeId,
+            answerId: answerId ?? null,
+            capacity,
+          }),
+        ),
+      }),
+    );
+  } catch (error) {
+    logger.error(
+      { err: error, certificationCourseId },
+      'The capacities of the certification scoring could not be sent to the data lake',
+    );
+  }
 }
 
 /**

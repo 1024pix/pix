@@ -97,6 +97,14 @@ export default {
     devDefaultValues: { test: true, reviewApp: true },
     tags: ['team-certif', 'pix-api', 'backend'],
   },
+  isCertificationChallengeCapacitiesExportEnabled: {
+    type: 'boolean',
+    description:
+      'Enable the export to the data lake, as parquet files, of the capacities computed when scoring a V3 certification',
+    defaultValue: false,
+    devDefaultValues: { test: true, reviewApp: true },
+    tags: ['team-certif', 'pix-api', 'backend'],
+  },
   isOsHealthcheckEnabled: {
     type: 'boolean',
     description: 'Enable the OS healthcheck endpoint',
