@@ -77,7 +77,15 @@ export default class ResultItemComponent extends Component {
           </div>
 
           {{#if this.validationImplementedForChallengeType}}
-            <PixButton class="result-item__button" @variant="tertiary" @triggerAction={{fn @openAnswerDetails @answer}}>
+            <PixButton
+              class="result-item__button"
+              @variant="tertiary"
+              @triggerAction={{fn @openAnswerDetails @answer}}
+              aria-label={{t
+                "components.assessments.result-item.actions.see-answers-and-tutorials.aria-label"
+                number=this.answerNumber
+              }}
+            >
               {{t "components.assessments.result-item.actions.see-answers-and-tutorials.label"}}
             </PixButton>
           {{/if}}

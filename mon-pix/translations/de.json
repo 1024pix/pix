@@ -170,6 +170,7 @@
       "result-item": {
         "actions": {
           "see-answers-and-tutorials": {
+            "aria-label": "Antworten und Tutorials ansehen zu Frage { number }",
             "label": "Antworten und Tutorials ansehen"
           }
         },

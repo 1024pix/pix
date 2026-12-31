@@ -83,7 +83,7 @@ module('Integration | Component | Assessments | answer-statuses', function (hook
       assert.dom(screen.getByText('Deuxième question')).exists();
       assert.strictEqual(
         screen.getAllByRole('button', {
-          name: 'Voir les réponses et les tutos',
+          name: /^Voir les réponses et les tutos/,
         }).length,
         2,
       );
@@ -115,7 +115,7 @@ module('Integration | Component | Assessments | answer-statuses', function (hook
       );
 
       // when
-      await screen.getByRole('button', { name: 'Voir les réponses et les tutos' }).click();
+      await screen.getByRole('button', { name: /^Voir les réponses et les tutos/ }).click();
 
       // then
       assert.strictEqual(openedAnswer, answer);

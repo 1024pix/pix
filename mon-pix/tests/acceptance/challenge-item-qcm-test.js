@@ -151,12 +151,12 @@ module('Acceptance | Displaying a QCM challenge', function (hooks) {
 
       assert.dom(screen.getByText("Un QCM propose plusieurs choix, l'utilisateur peut en choisir plusieurs")).exists();
 
-      assert.dom(screen.getByRole('button', { name: 'Voir les réponses et les tutos' })).exists();
+      assert.dom(screen.getByRole('button', { name: /^Voir les réponses et les tutos/ })).exists();
     });
 
     test('should show details of challenge result in pop-in, with tutorials and feedbacks', async function (assert) {
       // when
-      await click(screen.getByRole('button', { name: 'Voir les réponses et les tutos' }));
+      await click(screen.getByRole('button', { name: /^Voir les réponses et les tutos/ }));
 
       // then
       assert
