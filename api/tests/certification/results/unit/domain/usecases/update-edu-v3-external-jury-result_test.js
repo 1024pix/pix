@@ -6,7 +6,6 @@ import { updateEduV3ExternalJuryResult } from '../../../../../../src/certificati
 import { PIX_PLUS_EDU_EXTERNAL_LEVELS } from '../../../../../../src/certification/shared/domain/constants/mesh-configuration.js';
 import { AlgorithmEngineVersion } from '../../../../../../src/certification/shared/domain/models/AlgorithmEngineVersion.js';
 import { Frameworks } from '../../../../../../src/certification/shared/domain/models/Frameworks.js';
-import { featureToggles } from '../../../../../../src/shared/infrastructure/feature-toggles/index.js';
 import { logger } from '../../../../../../src/shared/infrastructure/utils/logger.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
@@ -19,26 +18,7 @@ describe('Unit | Certification | Results | Domain | Usecases | update-edu-v3-ext
       getByCertificationCourseId: sinon.stub(),
       updateEduV3ExternalJuryResult: sinon.stub().resolves(),
     };
-    sinon.stub(featureToggles, 'get').withArgs('writeNewCertificationResults').resolves(true);
     sinon.stub(logger, 'error');
-  });
-
-  context('when FT writeNewCertificationResults is disabled', function () {
-    it('does nothing', async function () {
-      // given
-      featureToggles.get.withArgs('writeNewCertificationResults').resolves(false);
-
-      // when
-      await updateEduV3ExternalJuryResult({
-        certificationCourseId,
-        v3EduExternalJuryResult: PIX_PLUS_EDU_EXTERNAL_LEVELS.EXPERT,
-        certificationResultRepository,
-      });
-
-      // then
-      expect(certificationResultRepository.getByCertificationCourseId).to.not.have.been.called;
-      expect(certificationResultRepository.updateEduV3ExternalJuryResult).to.not.have.been.called;
-    });
   });
 
   context('when no certification result is found', function () {

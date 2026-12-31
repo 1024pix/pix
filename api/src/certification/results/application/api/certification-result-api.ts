@@ -2,7 +2,6 @@ import { randomUUID, type UUID } from 'node:crypto';
 
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { addCorrelationInfo } from '../../../../shared/infrastructure/execution-context-manager.js';
-import { featureToggles } from '../../../../shared/infrastructure/feature-toggles/index.js';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import { CertificationResultFactory } from '../../domain/models/factories/CertificationResultFactory.ts';
 import { usecases } from '../../domain/usecases/index.js';
@@ -29,7 +28,6 @@ export async function buildForSession({
     certificationResultSourceDataRepository,
     certificationResultRepository,
     uuidGenerator: randomUUID,
-    featureToggles,
   },
 }: {
   sessionId: number;
@@ -37,14 +35,9 @@ export async function buildForSession({
     certificationResultSourceDataRepository: Pick<CertificationResultSourceDataRepository, 'findBySessionId'>;
     certificationResultRepository: Pick<CertificationResultRepository, 'save'>;
     uuidGenerator: () => UUID;
-    featureToggles: { get: (name: string) => Promise<boolean> };
   };
 }): Promise<void> {
   addCorrelationInfo('sessionId', sessionId);
-  const writeNewCertificationResults = await dependencies.featureToggles.get('writeNewCertificationResults');
-  if (!writeNewCertificationResults) {
-    return;
-  }
   const sourceData = await dependencies.certificationResultSourceDataRepository.findBySessionId(sessionId);
   const { certificationResults, userCertificationResults, errors } = CertificationResultFactory.buildAll(
     sourceData,
@@ -86,32 +79,20 @@ export async function updateEduV3ExternalJuryResult({
 export async function updateCommentByJury({
   certificationCourseId,
   commentByJury,
-  dependencies = { featureToggles },
 }: {
   certificationCourseId: number;
   commentByJury: string | null;
-  dependencies?: { featureToggles: { get: (name: string) => Promise<boolean> } };
 }): Promise<void> {
-  const writeNewCertificationResults = await dependencies.featureToggles.get('writeNewCertificationResults');
-  if (!writeNewCertificationResults) {
-    return;
-  }
   await usecases.updateCommentByJury({ certificationCourseId, commentByJury });
 }
 
 export async function updateIdentity({
   certificationCourseId,
   identity,
-  dependencies = { featureToggles },
 }: {
   certificationCourseId: number;
   identity: UpdateIdentityDTO;
-  dependencies?: { featureToggles: { get: (name: string) => Promise<boolean> } };
 }): Promise<void> {
-  const writeNewCertificationResults = await dependencies.featureToggles.get('writeNewCertificationResults');
-  if (!writeNewCertificationResults) {
-    return;
-  }
   await usecases.updateCertificationResultIdentity({ certificationCourseId, identity });
 }
 

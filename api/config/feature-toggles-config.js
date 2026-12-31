@@ -146,13 +146,6 @@ export default {
     devDefaultValues: { test: true, reviewApp: true, development: true },
     tags: ['team-acces', 'backend', 'pix-api'],
   },
-  writeNewCertificationResults: {
-    type: 'boolean',
-    description: 'Generate certification results at session publication',
-    defaultValue: false,
-    devDefaultValues: { test: true, reviewApp: true, development: true },
-    tags: ['team-certification', 'backend', 'pix-api'],
-  },
   computeCertificabilityBatchSize: {
     type: 'number',
     description: 'Number of learners whose certificability is computed at once by ComputeCertificabilityJob',

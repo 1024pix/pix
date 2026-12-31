@@ -37,12 +37,10 @@ describe('Certification | Results | Unit | application | api | certif results', 
     };
     let certificationResultSourceDataRepository: { findBySessionId: SinonStub };
     let uuidGenerator: () => UUID;
-    let featureToggles: { get: SinonStub };
     let logErrorSpy: SinonSpy;
     let dependencies: {
       certificationResultRepository: typeof certificationResultRepository;
       certificationResultSourceDataRepository: typeof certificationResultSourceDataRepository;
-      featureToggles: typeof featureToggles;
       uuidGenerator: typeof uuidGenerator;
     };
     let validCertificationItem: CertificationDataProps;
@@ -58,18 +56,15 @@ describe('Certification | Results | Unit | application | api | certif results', 
       certificationResultSourceDataRepository = {
         findBySessionId: sinon.stub(),
       };
-      featureToggles = { get: sinon.stub() };
       preventStubsToBeCalledUnexpectedly([
         certificationResultRepository.save,
         certificationResultSourceDataRepository.findBySessionId,
-        featureToggles.get,
       ]);
       certificationResultRepository.save.resolves();
       sinon.useFakeTimers({ now: new Date('2024-11-23'), toFake: ['Date'] });
       dependencies = {
         certificationResultRepository,
         certificationResultSourceDataRepository,
-        featureToggles,
         uuidGenerator,
       };
       logErrorSpy = sinon.spy(logger, 'error');
@@ -81,98 +76,77 @@ describe('Certification | Results | Unit | application | api | certif results', 
       };
     });
 
-    context('when FT writeNewCertificationResults is disabled', function () {
-      it('does nothing', async function () {
-        featureToggles.get.withArgs('writeNewCertificationResults').resolves(false);
+    context('when some errors occur when building the certification results', function () {
+      it('logs the errors but save the successful built ones anyway', async function () {
+        certificationResultSourceDataRepository.findBySessionId
+          .withArgs(sessionId)
+          .resolves(buildSourceData([validCertificationItem, brokenCertificationItem]));
 
         await certificationResultApi.buildForSession({
           sessionId,
           dependencies,
         });
 
-        sinon.assert.notCalled(certificationResultRepository.save);
+        expect(logErrorSpy).to.have.been.calledOnceWithExactly(
+          { errors: { 2: ['results.pixScore: Invalid input: expected number, received undefined'] } },
+          'Errors encountered when generating certification results',
+        );
+        sinon.assert.calledOnce(certificationResultRepository.save);
+        const [{ certificationResults, userCertificationResults }] = certificationResultRepository.save.firstCall.args;
+        expect(certificationResults).to.have.lengthOf(1);
+        expect(certificationResults[0]).to.be.instanceOf(CertificationResult);
+        expect(userCertificationResults).to.deep.equal([
+          new UserCertificationResult({
+            certificationCourseId: 1,
+            userId: 11,
+            sessionId,
+            organizationLearnerId: null,
+            certificationResultId: '00000000-0000-4000-8000-000000000001',
+          }),
+        ]);
       });
     });
 
-    context('when FT writeNewCertificationResults is enabled', function () {
-      beforeEach(function () {
-        featureToggles.get.withArgs('writeNewCertificationResults').resolves(true);
+    it('adds the sessionId as correlation info', async function () {
+      // given
+      let correlationMetadata: unknown;
+      certificationResultSourceDataRepository.findBySessionId.withArgs(sessionId).callsFake(() => {
+        correlationMetadata = getInContext(CORRELATION_METADATA, null);
+        return Promise.resolve(buildSourceData([validCertificationItem]));
       });
 
-      context('when some errors occur when building the certification results', function () {
-        it('logs the errors but save the successful built ones anyway', async function () {
-          certificationResultSourceDataRepository.findBySessionId
-            .withArgs(sessionId)
-            .resolves(buildSourceData([validCertificationItem, brokenCertificationItem]));
+      // when
+      await executeInContext({}, () => certificationResultApi.buildForSession({ sessionId, dependencies }));
 
-          await certificationResultApi.buildForSession({
+      // then
+      expect(correlationMetadata).to.deep.equal({ sessionId });
+    });
+
+    context('when no error occurs when building the certification results', function () {
+      it('logs nothing and save the successful built ones anyway', async function () {
+        certificationResultSourceDataRepository.findBySessionId
+          .withArgs(sessionId)
+          .resolves(buildSourceData([validCertificationItem]));
+
+        await certificationResultApi.buildForSession({
+          sessionId,
+          dependencies,
+        });
+
+        sinon.assert.notCalled(logErrorSpy);
+        sinon.assert.calledOnce(certificationResultRepository.save);
+        const [{ certificationResults, userCertificationResults }] = certificationResultRepository.save.firstCall.args;
+        expect(certificationResults).to.have.lengthOf(1);
+        expect(certificationResults[0]).to.be.instanceOf(CertificationResult);
+        expect(userCertificationResults).to.deep.equal([
+          new UserCertificationResult({
+            certificationCourseId: 1,
+            userId: 11,
             sessionId,
-            dependencies,
-          });
-
-          expect(logErrorSpy).to.have.been.calledOnceWithExactly(
-            { errors: { 2: ['results.pixScore: Invalid input: expected number, received undefined'] } },
-            'Errors encountered when generating certification results',
-          );
-          sinon.assert.calledOnce(certificationResultRepository.save);
-          const [{ certificationResults, userCertificationResults }] =
-            certificationResultRepository.save.firstCall.args;
-          expect(certificationResults).to.have.lengthOf(1);
-          expect(certificationResults[0]).to.be.instanceOf(CertificationResult);
-          expect(userCertificationResults).to.deep.equal([
-            new UserCertificationResult({
-              certificationCourseId: 1,
-              userId: 11,
-              sessionId,
-              organizationLearnerId: null,
-              certificationResultId: '00000000-0000-4000-8000-000000000001',
-            }),
-          ]);
-        });
-      });
-
-      it('adds the sessionId as correlation info', async function () {
-        // given
-        let correlationMetadata: unknown;
-        certificationResultSourceDataRepository.findBySessionId.withArgs(sessionId).callsFake(() => {
-          correlationMetadata = getInContext(CORRELATION_METADATA, null);
-          return Promise.resolve(buildSourceData([validCertificationItem]));
-        });
-
-        // when
-        await executeInContext({}, () => certificationResultApi.buildForSession({ sessionId, dependencies }));
-
-        // then
-        expect(correlationMetadata).to.deep.equal({ sessionId });
-      });
-
-      context('when no error occurs when building the certification results', function () {
-        it('logs nothing and save the successful built ones anyway', async function () {
-          certificationResultSourceDataRepository.findBySessionId
-            .withArgs(sessionId)
-            .resolves(buildSourceData([validCertificationItem]));
-
-          await certificationResultApi.buildForSession({
-            sessionId,
-            dependencies,
-          });
-
-          sinon.assert.notCalled(logErrorSpy);
-          sinon.assert.calledOnce(certificationResultRepository.save);
-          const [{ certificationResults, userCertificationResults }] =
-            certificationResultRepository.save.firstCall.args;
-          expect(certificationResults).to.have.lengthOf(1);
-          expect(certificationResults[0]).to.be.instanceOf(CertificationResult);
-          expect(userCertificationResults).to.deep.equal([
-            new UserCertificationResult({
-              certificationCourseId: 1,
-              userId: 11,
-              sessionId,
-              organizationLearnerId: null,
-              certificationResultId: '00000000-0000-4000-8000-000000000001',
-            }),
-          ]);
-        });
+            organizationLearnerId: null,
+            certificationResultId: '00000000-0000-4000-8000-000000000001',
+          }),
+        ]);
       });
     });
   });
@@ -239,103 +213,46 @@ describe('Certification | Results | Unit | application | api | certif results', 
   });
 
   describe('#updateCommentByJury', function () {
-    let featureToggles: { get: SinonStub };
-
-    beforeEach(function () {
+    it('calls the usecase with the given parameters', async function () {
+      // given
       sinon.stub(usecases, 'updateCommentByJury').resolves();
-      featureToggles = { get: sinon.stub() };
-    });
 
-    context('when FT writeNewCertificationResults is disabled', function () {
-      it('does not call the usecase', async function () {
-        // given
-        featureToggles.get.withArgs('writeNewCertificationResults').resolves(false);
-
-        // when
-        await certificationResultApi.updateCommentByJury({
-          certificationCourseId: 123,
-          commentByJury: 'Nouveau commentaire',
-          dependencies: { featureToggles },
-        });
-
-        // then
-        sinon.assert.notCalled(usecases.updateCommentByJury as SinonStub);
+      // when
+      await certificationResultApi.updateCommentByJury({
+        certificationCourseId: 123,
+        commentByJury: 'Nouveau commentaire',
       });
-    });
 
-    context('when FT writeNewCertificationResults is enabled', function () {
-      it('calls the usecase with the given parameters', async function () {
-        // given
-        featureToggles.get.withArgs('writeNewCertificationResults').resolves(true);
-
-        // when
-        await certificationResultApi.updateCommentByJury({
-          certificationCourseId: 123,
-          commentByJury: 'Nouveau commentaire',
-          dependencies: { featureToggles },
-        });
-
-        // then
-        expect(usecases.updateCommentByJury).to.have.been.calledOnceWithExactly({
-          certificationCourseId: 123,
-          commentByJury: 'Nouveau commentaire',
-        });
+      // then
+      expect(usecases.updateCommentByJury).to.have.been.calledOnceWithExactly({
+        certificationCourseId: 123,
+        commentByJury: 'Nouveau commentaire',
       });
     });
   });
 
   describe('#updateIdentity', function () {
-    const identity = {
-      firstName: 'Maurice',
-      lastName: 'Dupont',
-      birthdate: '2000-01-01',
-      sex: 'M',
-      birthplace: 'PARIS 15',
-      birthCountry: 'FRANCE',
-      birthPostalCode: '75015',
-      birthINSEECode: null,
-    };
-    let featureToggles: { get: SinonStub };
-
-    beforeEach(function () {
+    it('calls the usecase with the given parameters', async function () {
+      // given
       sinon.stub(usecases, 'updateCertificationResultIdentity').resolves();
-      featureToggles = { get: sinon.stub() };
-    });
+      const identity = {
+        firstName: 'Maurice',
+        lastName: 'Dupont',
+        birthdate: '2000-01-01',
+        sex: 'M',
+        birthplace: 'PARIS 15',
+        birthCountry: 'FRANCE',
+        birthPostalCode: '75015',
+        birthINSEECode: null,
+      };
 
-    context('when FT writeNewCertificationResults is disabled', function () {
-      it('does not call the usecase', async function () {
-        // given
-        featureToggles.get.withArgs('writeNewCertificationResults').resolves(false);
+      // when
+      await certificationResultApi.updateIdentity({ certificationCourseId: 123, identity });
 
-        // when
-        await certificationResultApi.updateIdentity({
-          certificationCourseId: 123,
-          identity,
-          dependencies: { featureToggles },
-        });
-
-        // then
-        sinon.assert.notCalled(usecases.updateCertificationResultIdentity as SinonStub);
-      });
-    });
-
-    context('when FT writeNewCertificationResults is enabled', function () {
-      it('calls the usecase with the given parameters', async function () {
-        // given
-        featureToggles.get.withArgs('writeNewCertificationResults').resolves(true);
-
-        // when
-        await certificationResultApi.updateIdentity({
-          certificationCourseId: 123,
-          identity,
-          dependencies: { featureToggles },
-        });
-
-        // then
-        expect(usecases.updateCertificationResultIdentity).to.have.been.calledOnceWithExactly({
-          certificationCourseId: 123,
-          identity,
-        });
+      // then
+      expect(usecases.updateCertificationResultIdentity).to.have.been.calledOnceWithExactly({
+        certificationCourseId: 123,
+        identity,
       });
     });
   });
