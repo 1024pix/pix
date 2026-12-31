@@ -7,7 +7,7 @@ import {
   SendingEmailToInvalidEmailAddressError,
 } from '../../../../../src/shared/domain/errors.js';
 import { mailService } from '../../../../../src/shared/domain/services/mail-service.js';
-import { EmailingAttempt } from '../../../../../src/shared/mail/domain/models/EmailingAttempt.js';
+import { EmailingAttempt } from '../../../../../src/shared/mail/domain/models/EmailingAttempt.ts';
 import { CertificationCenterInvitation } from '../../../../../src/team/domain/models/CertificationCenterInvitation.js';
 import { usecases } from '../../../../../src/team/domain/usecases/index.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';

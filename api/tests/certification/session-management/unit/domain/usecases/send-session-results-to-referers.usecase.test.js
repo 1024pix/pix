@@ -6,7 +6,7 @@ import {
   sendCleaSessionResultsToReferers,
   sendSessionResultsToPrescribers,
 } from '../../../../../../src/certification/session-management/domain/usecases/send-session-results-to-referers.usecase.js';
-import { EmailingAttempt } from '../../../../../../src/shared/mail/domain/models/EmailingAttempt.js';
+import { EmailingAttempt } from '../../../../../../src/shared/mail/domain/models/EmailingAttempt.ts';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 

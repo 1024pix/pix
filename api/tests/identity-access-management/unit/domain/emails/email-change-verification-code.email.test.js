@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 
 import { emailChangeVerificationCodeEmail } from '../../../../../src/identity-access-management/domain/emails/email-change-verification-code.email.js';
-import { Email } from '../../../../../src/shared/mail/domain/models/Email.js';
-import { mailer } from '../../../../../src/shared/mail/infrastructure/services/mailer.js';
+import { Email } from '../../../../../src/shared/mail/domain/models/Email.ts';
+import { mailer } from '../../../../../src/shared/mail/infrastructure/services/mailer.ts';
 
 describe('Unit | Identity Access Management | Domain | Email | email-change-verification-code', function () {
   it('creates email change verification code email with correct parameters', function () {

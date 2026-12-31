@@ -2,19 +2,18 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { config } from '../../../../../../config/config.js';
-import { SmtpMailer } from '../../../../../../src/shared/mail/infrastructure/services/smtp-mailer.js';
+import { SmtpMailer } from '../../../../../../src/shared/mail/infrastructure/services/smtp-mailer.ts';
 
 describe('SMTP Mailer', function () {
   describe('#sendEmail', function () {
     context('when mailing is enabled', function () {
       it('calls nodemailer', async function () {
         // given
-        config.mailing.enabled = true;
+        sinon.stub(config.mailing, 'enabled').value(true);
         const transporter = {
           sendMail: sinon.stub(),
         };
-        sinon.stub(SmtpMailer, 'createTransport').returns(transporter);
-        const smtpMailer = new SmtpMailer();
+        const smtpMailer = new SmtpMailer({ transporter });
 
         // when
         await smtpMailer.sendEmail({
@@ -41,12 +40,11 @@ describe('SMTP Mailer', function () {
     context('when mailing is not enabled', function () {
       it('skips calling nodemailer', async function () {
         // given
-        config.mailing.enabled = false;
+        sinon.stub(config.mailing, 'enabled').value(false);
         const transporter = {
           sendMail: sinon.stub(),
         };
-        sinon.stub(SmtpMailer, 'createTransport').returns(transporter);
-        const smtpMailer = new SmtpMailer();
+        const smtpMailer = new SmtpMailer({ transporter });
 
         // when
         await smtpMailer.sendEmail({
@@ -59,7 +57,7 @@ describe('SMTP Mailer', function () {
         });
 
         // then
-        expect(transporter.sendMail).to.not.have.been.called;
+        sinon.assert.notCalled(transporter.sendMail);
       });
     });
   });

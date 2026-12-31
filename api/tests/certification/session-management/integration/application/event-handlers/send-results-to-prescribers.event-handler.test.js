@@ -5,7 +5,7 @@ import { SendResultsToPrescribersEventHandler } from '../../../../../../src/cert
 import { SendingEmailToResultRecipientError } from '../../../../../../src/certification/session-management/domain/errors.js';
 import { mailService } from '../../../../../../src/certification/session-management/domain/services/mail-service.js';
 import { Assessment } from '../../../../../../src/shared/domain/models/Assessment.js';
-import { EmailingAttempt } from '../../../../../../src/shared/mail/domain/models/EmailingAttempt.js';
+import { EmailingAttempt } from '../../../../../../src/shared/mail/domain/models/EmailingAttempt.ts';
 import { databaseBuilder } from '../../../../../tooling/databases.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 

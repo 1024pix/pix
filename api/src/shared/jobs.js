@@ -1,6 +1,6 @@
 import { AuditLoggingJobController } from './application/jobs/audit-logging.job-controller.js';
 import { PgBossStatesMonitoringJobController } from './application/jobs/pgboss-states-monitoring.job-controller.js';
-import { SendEmailJobController } from './mail/application/jobs/send-email.job-controller.js';
+import { SendEmailJobController } from './mail/application/jobs/send-email.job-controller.ts';
 
 export const sharedJobControllers = [
   AuditLoggingJobController,

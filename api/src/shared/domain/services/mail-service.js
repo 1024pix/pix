@@ -1,5 +1,5 @@
 import { getI18n } from '../../infrastructure/i18n/i18n.js';
-import { mailer } from '../../mail/infrastructure/services/mailer.js';
+import { mailer } from '../../mail/infrastructure/services/mailer.ts';
 import { FRENCH_FRANCE } from '../services/locale-service.js';
 import {
   getPixAppUrl,

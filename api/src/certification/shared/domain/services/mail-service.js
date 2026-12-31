@@ -1,4 +1,4 @@
-import { mailer } from '../../../../shared/mail/infrastructure/services/mailer.js';
+import { mailer } from '../../../../shared/mail/infrastructure/services/mailer.ts';
 
 const EMAIL_ADDRESS_NO_RESPONSE = 'ne-pas-repondre@pix.fr';
 const PIX_NAME_FR = 'PIX - Ne pas répondre';

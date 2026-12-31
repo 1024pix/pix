@@ -1,8 +1,8 @@
 import { expect } from 'chai';
 import sinon from 'sinon';
 
-import { Email } from '../../../../../../src/shared/mail/domain/models/Email.js';
-import * as emailRepository from '../../../../../../src/shared/mail/infrastructure/repositories/email.repository.js';
+import { Email } from '../../../../../../src/shared/mail/domain/models/Email.ts';
+import * as emailRepository from '../../../../../../src/shared/mail/infrastructure/repositories/email.repository.ts';
 
 describe('Unit | Email | Infrastructure | Repository | EmailRepository', function () {
   describe('#sendEmail', function () {
@@ -25,12 +25,14 @@ describe('Unit | Email | Infrastructure | Repository | EmailRepository', functio
     });
 
     it('throws an error if email is not provided', async function () {
+      // @ts-expect-error: invalid on purpose
       await expect(emailRepository.sendEmail(null)).to.be.rejectedWith('An instance of Email is required.');
     });
 
     it('throws an error if email is not an instance of Email', async function () {
       const invalidEmail = { template: 'welcome' };
 
+      // @ts-expect-error: invalid on purpose
       await expect(emailRepository.sendEmail(invalidEmail)).to.be.rejectedWith('An instance of Email is required.');
     });
   });
@@ -55,12 +57,14 @@ describe('Unit | Email | Infrastructure | Repository | EmailRepository', functio
     });
 
     it('throws an error if email is not provided', async function () {
+      // @ts-expect-error: invalid on purpose
       await expect(emailRepository.sendEmailAsync(null)).to.be.rejectedWith('An instance of Email is required.');
     });
 
     it('throws an error if email is not an instance of Email', async function () {
       const invalidEmail = { template: 'welcome' };
 
+      // @ts-expect-error: invalid on purpose
       await expect(emailRepository.sendEmailAsync(invalidEmail)).to.be.rejectedWith(
         'An instance of Email is required.',
       );

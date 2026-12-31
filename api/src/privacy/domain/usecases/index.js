@@ -2,7 +2,7 @@ import * as userRepository from '../../../identity-access-management/infrastruct
 import * as eventJobPublisherService from '../../../shared/infrastructure/jobs/event-job-publisher-service.js';
 import { auditLoggingJobRepository } from '../../../shared/infrastructure/repositories/jobs/audit-logging-job.repository.js';
 import { injectDependencies } from '../../../shared/infrastructure/utils/dependency-injection.js';
-import * as emailRepository from '../../../shared/mail/infrastructure/repositories/email.repository.js';
+import * as emailRepository from '../../../shared/mail/infrastructure/repositories/email.repository.ts';
 import { adminMemberRepository } from '../../../team/infrastructure/repositories/admin-member.repository.js';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
 import { anonymizeServices } from '../services/anonymize-services/index.js';

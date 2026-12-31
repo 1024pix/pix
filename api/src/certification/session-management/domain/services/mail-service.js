@@ -2,7 +2,7 @@ import dayjs from 'dayjs';
 
 import { getPixAppUrl, getPixWebsiteDomain, getPixWebsiteUrl } from '../../../../shared/domain/services/url-service.js';
 import { getI18n } from '../../../../shared/infrastructure/i18n/i18n.js';
-import { mailer } from '../../../../shared/mail/infrastructure/services/mailer.js';
+import { mailer } from '../../../../shared/mail/infrastructure/services/mailer.ts';
 import { CertificationResultsLinkByEmailToken } from '../../../results/domain/models/tokens/CertificationResultsLinkByEmailToken.js';
 
 const EMAIL_ADDRESS_NO_RESPONSE = 'ne-pas-repondre@pix.fr';

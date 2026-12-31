@@ -1,6 +1,6 @@
 import { expect } from 'chai';
 
-import { EmailingAttempt } from '../../../../../../src/shared/mail/domain/models/EmailingAttempt.js';
+import { EmailingAttempt } from '../../../../../../src/shared/mail/domain/models/EmailingAttempt.ts';
 
 describe('Unit | Domain | Models | EmailingAttempt', function () {
   describe('#hasFailed', function () {
@@ -12,7 +12,7 @@ describe('Unit | Domain | Models | EmailingAttempt', function () {
       const result = attempt.hasFailed();
 
       // then
-      expect(result).to.be.true;
+      expect(result).to.equal(true);
     });
 
     it('should return false if status is success', function () {
@@ -23,7 +23,7 @@ describe('Unit | Domain | Models | EmailingAttempt', function () {
       const result = attempt.hasFailed();
 
       // then
-      expect(result).to.be.false;
+      expect(result).to.equal(false);
     });
   });
 
@@ -36,7 +36,7 @@ describe('Unit | Domain | Models | EmailingAttempt', function () {
       const result = attempt.hasFailedBecauseDomainWasInvalid();
 
       // then
-      expect(result).to.be.true;
+      expect(result).to.equal(true);
     });
 
     it('returns false if status is failure with another reason', function () {
@@ -47,7 +47,7 @@ describe('Unit | Domain | Models | EmailingAttempt', function () {
       const result = attempt.hasFailedBecauseDomainWasInvalid();
 
       // then
-      expect(result).to.be.false;
+      expect(result).to.equal(false);
     });
 
     it('returns false if status is success', function () {
@@ -58,7 +58,7 @@ describe('Unit | Domain | Models | EmailingAttempt', function () {
       const result = attempt.hasFailedBecauseDomainWasInvalid();
 
       // then
-      expect(result).to.be.false;
+      expect(result).to.equal(false);
     });
   });
 
@@ -71,7 +71,7 @@ describe('Unit | Domain | Models | EmailingAttempt', function () {
       const result = attempt.hasFailedBecauseEmailWasInvalid();
 
       // then
-      expect(result).to.be.true;
+      expect(result).to.equal(true);
     });
 
     it('returns false if status is failure with another reason', function () {
@@ -82,7 +82,7 @@ describe('Unit | Domain | Models | EmailingAttempt', function () {
       const result = attempt.hasFailedBecauseEmailWasInvalid();
 
       // then
-      expect(result).to.be.false;
+      expect(result).to.equal(false);
     });
 
     it('returns false if status is success', function () {
@@ -93,7 +93,7 @@ describe('Unit | Domain | Models | EmailingAttempt', function () {
       const result = attempt.hasFailedBecauseEmailWasInvalid();
 
       // then
-      expect(result).to.be.false;
+      expect(result).to.equal(false);
     });
   });
 
@@ -106,7 +106,7 @@ describe('Unit | Domain | Models | EmailingAttempt', function () {
       const result = attempt.hasSucceeded();
 
       // then
-      expect(result).to.be.true;
+      expect(result).to.equal(true);
     });
 
     it('should return false if status is failure', function () {
@@ -117,7 +117,7 @@ describe('Unit | Domain | Models | EmailingAttempt', function () {
       const result = attempt.hasSucceeded();
 
       // then
-      expect(result).to.be.false;
+      expect(result).to.equal(false);
     });
   });
 
@@ -128,7 +128,8 @@ describe('Unit | Domain | Models | EmailingAttempt', function () {
 
       // then
       const expectedEmailAttempt = new EmailingAttempt('example@example.net', 'SUCCESS');
-      expect(result).to.deepEqualInstance(expectedEmailAttempt);
+      expect(result).to.be.instanceOf(EmailingAttempt);
+      expect(result).to.deep.equal(expectedEmailAttempt);
     });
   });
 
@@ -139,7 +140,8 @@ describe('Unit | Domain | Models | EmailingAttempt', function () {
 
       // then
       const expectedEmailAttempt = new EmailingAttempt('example@example.net', 'FAILURE', 'PROVIDER_ERROR');
-      expect(result).to.deepEqualInstance(expectedEmailAttempt);
+      expect(result).to.be.instanceOf(EmailingAttempt);
+      expect(result).to.deep.equal(expectedEmailAttempt);
     });
 
     it('should create an emailAttempt with given error code', function () {
@@ -148,7 +150,8 @@ describe('Unit | Domain | Models | EmailingAttempt', function () {
 
       // then
       const expectedEmailAttempt = new EmailingAttempt('example@example.net', 'FAILURE', 'INVALID_DOMAIN');
-      expect(result).to.deepEqualInstance(expectedEmailAttempt);
+      expect(result).to.be.instanceOf(EmailingAttempt);
+      expect(result).to.deep.equal(expectedEmailAttempt);
     });
 
     context('with given error code and message', function () {
@@ -167,7 +170,8 @@ describe('Unit | Domain | Models | EmailingAttempt', function () {
           'INVALID_EMAIL',
           'Failure error message',
         );
-        expect(result).to.deepEqualInstance(expectedEmailAttempt);
+        expect(result).to.be.instanceOf(EmailingAttempt);
+        expect(result).to.deep.equal(expectedEmailAttempt);
       });
     });
   });
