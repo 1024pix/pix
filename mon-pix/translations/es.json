@@ -1141,7 +1141,6 @@
         "candidate-not-authorized-to-start": "El supervisor no ha confirmado tu presencia en la sala de prueba. Por lo tanto, aún no puedes empezar la prueba de certificación. Por favor, informa al vigilante.",
         "duration-exceeded": "Se ha superado la duración máxima de tu prueba de certificación. Ya no puedes reanudarla.",
         "generic": "Acaba de producirse un error inesperado en el servidor.",
-        "missing-code": "No has introducido tu código de acceso.",
         "session-not-joinable": "La sesión de certificación ya no está disponible.",
         "unknown": {
           "summary-label": "Ver más detalles:"

@@ -1141,7 +1141,6 @@
         "candidate-not-authorized-to-start": "De toezichthouder heeft je aanwezigheid in de in de testzaal niet bevestigd. Je kunt dus nog niet beginnen met de certificeringstest. Informeer de toezichthouder.",
         "duration-exceeded": "De maximale tijd voor het maken van je certificeringstest is verstreken. Je kunt niet langer de vragen beantwoorden.",
         "generic": "Er is zojuist een onverwachte serverfout opgetreden.",
-        "missing-code": "Je toegangscode is niet geregistreerd.",
         "session-not-joinable": "De certificeringssessie is niet langer toegankelijk.",
         "unknown": {
           "summary-label": "Meer details weergeven:"
