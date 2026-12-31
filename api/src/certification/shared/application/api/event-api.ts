@@ -1,28 +1,47 @@
+import { featureToggles } from '../../../../shared/infrastructure/feature-toggles/index.js';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
-import { Event } from '../../domain/models/Event.ts';
+import type { EventName } from '../../domain/constants/event-names.ts';
+import { CertificationEvent } from '../../domain/models/CertificationEvent.ts';
 import * as eventRepository from '../../infrastructure/repositories/event-repository.ts';
 
-export type EventDTO = {
-  name: string;
+export type CertificationEventDTO = {
+  name: EventName;
   candidateId: number;
   createdAt: Date;
-  metadata: object;
+  metadata: object | null;
 };
 
-export async function pushEvents(dtoEvents: EventDTO[]): Promise<void> {
-  const events: Event[] = [];
-  for (const dtoEvent of dtoEvents) {
-    const event = new Event({
-      id: null,
-      ...dtoEvent,
-    });
-    events.push(event);
-  }
+export async function pushEvents({
+  events,
+  dependencies = { eventRepository, featureToggles },
+}: {
+  events: CertificationEventDTO[];
+  dependencies?: {
+    eventRepository: Pick<typeof eventRepository, 'push'>;
+    featureToggles: { get: (name: string) => Promise<boolean> };
+  };
+}): Promise<void> {
   if (events.length === 0) {
     return;
   }
   try {
-    await eventRepository.push(events);
+    const isEventSourcingCertificationEnabled = await dependencies.featureToggles.get(
+      'isEventSourcingCertificationEnabled',
+    );
+    if (!isEventSourcingCertificationEnabled) {
+      return;
+    }
+    await dependencies.eventRepository.push(
+      events.map(
+        (event) =>
+          new CertificationEvent({
+            name: event.name,
+            candidateId: event.candidateId,
+            createdAt: event.createdAt,
+            metadata: event.metadata,
+          }),
+      ),
+    );
   } catch (error) {
     logger.warn(
       {

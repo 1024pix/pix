@@ -76,14 +76,16 @@ export async function onCandidateReconciled({
   candidate: Candidate;
   dependencies?: Dependencies;
 }): Promise<void> {
-  await dependencies.eventApi.pushEvents([
-    {
-      name: EVENT_NAMES.CANDIDATE_RECONCILED,
-      candidateId: candidate.id,
-      createdAt: candidate.createdAt,
-      metadata: { reconciledAt: candidate.reconciledAt, userId: candidate.userId },
-    },
-  ]);
+  await dependencies.eventApi.pushEvents({
+    events: [
+      {
+        name: EVENT_NAMES.CANDIDATE_RECONCILED,
+        candidateId: candidate.id,
+        createdAt: candidate.createdAt,
+        metadata: { reconciledAt: candidate.reconciledAt, userId: candidate.userId },
+      },
+    ],
+  });
 }
 
 async function pushCandidateEvents({
@@ -95,14 +97,14 @@ async function pushCandidateEvents({
   name: EventName;
   dependencies: Dependencies;
 }): Promise<void> {
-  const dtoEvents = candidates.map((candidate) => ({
+  const events = candidates.map((candidate) => ({
     name,
     candidateId: candidate.id,
     createdAt: candidate.createdAt,
     metadata: toDTO(candidate),
   }));
 
-  await dependencies.eventApi.pushEvents(dtoEvents);
+  await dependencies.eventApi.pushEvents({ events });
 }
 
 function toDTO(candidate: Candidate) {

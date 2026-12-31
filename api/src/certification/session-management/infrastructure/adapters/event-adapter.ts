@@ -53,15 +53,17 @@ async function pushEvent({
   name: EventName;
   dependencies: Dependencies;
 }): Promise<void> {
-  await dependencies.eventApi.pushEvents([
-    {
-      name,
-      candidateId,
-      createdAt: new Date(),
-      metadata: {
-        id: candidateId,
-        authorizedToStartAt,
+  await dependencies.eventApi.pushEvents({
+    events: [
+      {
+        name,
+        candidateId,
+        createdAt: new Date(),
+        metadata: {
+          id: candidateId,
+          authorizedToStartAt,
+        },
       },
-    },
-  ]);
+    ],
+  });
 }

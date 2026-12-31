@@ -220,9 +220,9 @@ import { buildCompetence as parcoursupCompetence } from './certification/results
 import { buildCertificationDetails } from './certification/session-management/build-certification-details.js';
 import { buildJuryCertification } from './certification/session-management/build-jury-certification.js';
 import { builders as sessionManagementBuilders } from './certification/session-management/index.js';
+import { buildCertificationEvent } from './certification/shared/build-certification-event.ts';
 import { buildCompetenceForScoring } from './certification/shared/build-competence-for-scoring.js';
 import { buildComplementaryCertification as buildSharedComplementaryCertification } from './certification/shared/build-complementary-certification.js';
-import { buildEvent } from './certification/shared/build-event.ts';
 import { buildJuryComment } from './certification/shared/build-jury-comment.js';
 import { sessionStatusBuilder } from './certification/shared/build-session-status.js';
 import { buildV3CertificationScoring } from './certification/shared/build-v3-certification-scoring.js';
@@ -331,7 +331,7 @@ const certification = {
     buildCertificationCompanionLiveAlert,
     buildJuryComment,
     buildComplementaryCertification: buildSharedComplementaryCertification,
-    buildEvent,
+    buildCertificationEvent,
     sessionStatusBuilder,
   },
   results: {
