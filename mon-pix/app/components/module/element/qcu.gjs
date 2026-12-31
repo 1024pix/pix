@@ -133,7 +133,7 @@ export default class ModuleQcu extends ModuleElement {
           {{t "pages.modulix.qcu.direction"}}
         </p>
 
-        <div class="element-qcu__{{this.proposalsStyle}}">
+        <div class="element-qcu__{{this.proposalsStyle}}" data-proposals>
           {{#each this.element.proposals as |proposal|}}
             <PixRadioButton
               name={{this.element.id}}

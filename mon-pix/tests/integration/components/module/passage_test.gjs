@@ -1727,7 +1727,7 @@ module('Integration | Component | Module | Passage', function (hooks) {
   });
 
   module('when module has several sections', function () {
-    test('should number each section', async function (assert) {
+    test('should focus the title of the new section and number each section', async function (assert) {
       // given
       const store = this.owner.lookup('service:store');
       const text = { content: 'content', type: 'text', tag: ' ' };
@@ -1746,12 +1746,13 @@ module('Integration | Component | Module | Passage', function (hooks) {
         ],
       });
       const passage = store.createRecord('passage');
-      await render(<template><ModulePassage @module={{module}} @passage={{passage}} /></template>);
+      const screen = await render(<template><ModulePassage @module={{module}} @passage={{passage}} /></template>);
 
       // when
       await clickByName(t('pages.modulix.buttons.grain.continue'));
 
       // then
+      assert.dom(screen.getByRole('heading', { level: 2, name: 'S’exercer' })).isFocused();
       assert.dom('.module-passage__content').doesNotHaveAttribute('aria-live');
       const sectionNumbers = findAll('.module-passage__content > h3').map((title) => title.textContent.trim());
       assert.deepEqual(sectionNumbers, ['Étape 1 sur 2', 'Étape 2 sur 2']);

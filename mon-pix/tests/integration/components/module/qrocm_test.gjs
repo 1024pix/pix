@@ -427,6 +427,7 @@ module('Integration | Component | Module | QROCM', function (hooks) {
       await clock.tickAsync(ENV.APP.MODULIX_VERIFICATION_RESPONSE_DELAY);
       const retryButton = screen.getByRole('button', { name: 'Réessayer' });
       await click(retryButton);
+      assert.dom(screen.getByLabelText('Réponse 1')).isFocused();
 
       // then
       sinon.assert.calledWith(onRetrySpy, {

@@ -3,6 +3,7 @@ import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
 import ProposalButton from 'mon-pix/components/module/component/proposal-button';
+import autofocus from 'mon-pix/modifiers/autofocus';
 
 import { htmlUnsafe } from '../../../helpers/html-unsafe';
 import { VERIFY_RESPONSE_DELAY } from '../component/element';
@@ -91,7 +92,7 @@ export default class ModuleQcuDeclarative extends ModuleElement {
       </fieldset>
     </form>
     {{#if this.shouldDisplayFeedback}}
-      <div class="element-qcu-declarative__feedback" role="status" tabindex="-1">
+      <div class="element-qcu-declarative__feedback" role="status" tabindex="-1" {{autofocus}}>
         <div class="element-qcu-declarative-feedback__content">
           {{htmlUnsafe this.selectedProposalFeedback}}
         </div>

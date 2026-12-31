@@ -254,6 +254,7 @@ export default class ModuleGrain extends Component {
           @onElementRetry={{@onElementRetry}}
           @getLastCorrectionForElement={{this.getLastCorrectionForElement}}
           @stepperIsFinished={{this.stepperIsFinished}}
+          @preventInitialFocusAndScroll={{@isPrecededBySectionTitle}}
           @updateSkipButton={{this.updateSkipButton}}
           @onStepperNextStep={{@onStepperNextStep}}
           @onImageAlternativeTextOpen={{@onImageAlternativeTextOpen}}
@@ -285,6 +286,7 @@ export default class ModuleGrain extends Component {
             @onElementRetry={{@onElementRetry}}
             @getLastCorrectionForElement={{this.getLastCorrectionForElement}}
             @stepperIsFinished={{this.stepperIsFinished}}
+            @preventInitialFocusAndScroll={{@isPrecededBySectionTitle}}
             @updateSkipButton={{this.updateSkipButton}}
             @onStepperNextStep={{@onStepperNextStep}}
             @onImageAlternativeTextOpen={{@onImageAlternativeTextOpen}}

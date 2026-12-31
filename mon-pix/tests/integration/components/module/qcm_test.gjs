@@ -341,6 +341,7 @@ module('Integration | Component | Module | QCM', function (hooks) {
       await clock.tickAsync(VERIFY_RESPONSE_DELAY);
       const retryButton = screen.getByRole('button', { name: 'Réessayer' });
       await click(retryButton);
+      assert.dom(screen.getAllByRole('checkbox')[0]).isFocused();
 
       // then
       sinon.assert.calledWith(onRetrySpy, { element: qcmElement });

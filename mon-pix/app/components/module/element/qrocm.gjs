@@ -180,7 +180,7 @@ export default class ModuleQrocm extends ModuleElement {
           {{t "pages.modulix.qrocm.direction" count=this.nbOfProposals}}
         </p>
 
-        <div class="element-qrocm__proposals">
+        <div class="element-qrocm__proposals" data-proposals>
           {{#each this.formattedProposals as |block|}}
             {{#if (eq block.type "text")}}
               {{htmlUnsafe block.content}}

@@ -150,7 +150,7 @@ export default class ModuleQcm extends ModuleElement {
           {{t "pages.modulix.qcm.direction"}}
         </p>
 
-        <div class="element-qcm__{{this.proposalsStyle}}">
+        <div class="element-qcm__{{this.proposalsStyle}}" data-proposals>
           {{#each this.element.proposals as |proposal|}}
             <PixCheckbox
               name={{this.element.id}}

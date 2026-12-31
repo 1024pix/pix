@@ -314,6 +314,7 @@ export default class ModulePassage extends Component {
           <ModuleGrain
             @grain={{grain}}
             @shouldFocusAndScroll={{this.shouldFocusAndScrollToGrain grain}}
+            @isPrecededBySectionTitle={{this.shouldDisplaySectionTitle grain}}
             @currentStep={{inc index}}
             @totalSteps={{this.displayableGrains.length}}
             @onElementRetry={{this.onElementRetry}}

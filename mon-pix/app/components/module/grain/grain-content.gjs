@@ -19,7 +19,7 @@ export default class ModuleGrainContent extends Component {
 
   @action
   preventStepperInitialScrollAndFocus(index) {
-    return index !== 0;
+    return index !== 0 || Boolean(this.args.preventInitialFocusAndScroll);
   }
 
   <template>

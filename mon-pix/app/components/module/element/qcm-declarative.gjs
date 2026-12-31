@@ -6,6 +6,7 @@ import { trackedSet } from '@ember/reactive/collections';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
+import autofocus from 'mon-pix/modifiers/autofocus';
 
 import { htmlUnsafe } from '../../../helpers/html-unsafe';
 import { VERIFY_RESPONSE_DELAY } from '../component/element';
@@ -138,7 +139,7 @@ export default class ModuleQcmDeclarative extends ModuleElement {
       </fieldset>
     </form>
     {{#if this.shouldDisplayFeedback}}
-      <div class="element-qcm-declarative__feedback" role="status" tabindex="-1">
+      <div class="element-qcm-declarative__feedback" role="status" tabindex="-1" {{autofocus}}>
         <div class="element-qcm-declarative-feedback__content">
           {{htmlUnsafe this.feedback}}
         </div>

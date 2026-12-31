@@ -26,13 +26,11 @@ export default class ModuleSectionTitle extends Component {
   }
 
   <template>
-    <div
-      id={{concat "section_" @sectionType}}
-      class="module-preview-passage-content-section"
-      {{didInsert this.focusAndScroll}}
-    >
+    <div class="module-preview-passage-content-section">
       <PixIcon @name={{this.sectionTitleIcon @sectionType}} @ariaHidden={{true}} />
-      <h2>{{this.sectionTitle @sectionType}}</h2>
+      <h2 id={{concat "section_" @sectionType}} tabindex="-1" {{didInsert this.focusAndScroll}}>
+        {{this.sectionTitle @sectionType}}
+      </h2>
     </div>
   </template>
 }

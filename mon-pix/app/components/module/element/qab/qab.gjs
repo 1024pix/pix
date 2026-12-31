@@ -202,3 +202,4 @@ export default class ModuleQab extends ModuleElement {
     {{/if}}
   </template>
 }
+        @preventFocus={{true}}

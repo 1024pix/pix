@@ -1,11 +1,19 @@
 import { PixButton, PixIcon } from '@1024pix/nebulix-ember';
+import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { t } from 'ember-intl';
+import autofocus from 'mon-pix/modifiers/autofocus';
 
 import { htmlUnsafe } from '../../helpers/html-unsafe';
 import ModulixIssueReportBlock from './issue-report/issue-report-block';
 
 export default class ModulixFeedback extends Component {
+  @service modulixPreviewMode;
+
+  get shouldFocus() {
+    return !this.modulixPreviewMode.isEnabled && !this.args.preventFocus;
+  }
+
   get type() {
     if (this.args.answerIsValid === undefined) {
       return 'info';
@@ -22,7 +30,7 @@ export default class ModulixFeedback extends Component {
   }
 
   <template>
-    <div class="feedback feedback--{{this.type}}" role="status" tabindex="-1">
+    <div class="feedback feedback--{{this.type}}" role="status" tabindex="-1" {{autofocus this.shouldFocus}}>
       <div class="feedback__content {{if @shouldDisplayRetryButton 'feedback__content--with-retry-button'}}">
         {{#if @feedback.state}}
           <span class="feedback-content__state">
