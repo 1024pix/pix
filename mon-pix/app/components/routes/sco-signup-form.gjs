@@ -1,4 +1,4 @@
-import { PixButton, PixInput, PixInputPassword } from '@1024pix/nebulix-ember';
+import { PixButton, PixInput, PixInputPassword, PixSegmentedControl } from '@1024pix/nebulix-ember';
 import { fn } from '@ember/helper';
 import { on } from '@ember/modifier';
 import { action } from '@ember/object';
@@ -6,8 +6,8 @@ import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import t from 'ember-intl/helpers/t';
+import not from 'ember-truth-helpers/helpers/not';
 import FormTextfieldDate from 'mon-pix/components/form-textfield-date';
-import PixToggleDeprecated from 'mon-pix/components/pix-toggle-deprecated';
 import ENV from 'mon-pix/config/environment';
 import { standardizeNumberInTwoDigitFormat } from 'mon-pix/utils/standardize-number';
 
@@ -153,13 +153,12 @@ export default class ScoSignupForm extends Component {
     {{#if this.matchingStudentFound}}
       <hr />
 
-      <label class="sco-signup-form__login-options">{{t "pages.sco-signup-or-login.signup-form.options.text"}}</label>
-      <div id="login-mode-container" class="sco-signup-form__login-mode-container">
-        <PixToggleDeprecated
-          @valueFirstLabel={{t "pages.sco-signup-or-login.signup-form.options.username"}}
-          @valueSecondLabel={{t "pages.sco-signup-or-login.signup-form.options.email"}}
-          @onToggle={{this.onToggle}}
-        />
+      <div class="sco-signup-form__login-mode-container">
+        <PixSegmentedControl @toggled={{not this.loginWithUsername}} @onChange={{this.onLoginModeChange}}>
+          <:label>{{t "pages.sco-signup-or-login.signup-form.options.text"}}</:label>
+          <:viewA>{{t "pages.sco-signup-or-login.signup-form.options.username"}}</:viewA>
+          <:viewB>{{t "pages.sco-signup-or-login.signup-form.options.email"}}</:viewB>
+        </PixSegmentedControl>
       </div>
 
       <form {{on "submit" this.register}} autocomplete="off" class="sco-signup-form">
@@ -389,8 +388,8 @@ export default class ScoSignupForm extends Component {
   }
 
   @action
-  onToggle(data) {
-    this.loginWithUsername = data;
+  onLoginModeChange(isEmailSelected) {
+    this.loginWithUsername = !isEmailSelected;
     this.displayRegisterErrorMessage = false;
   }
 
