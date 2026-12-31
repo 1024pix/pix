@@ -2031,6 +2031,7 @@
         "correct-answer": "Bonne réponse !",
         "incorrect-answer": "Mauvaise réponse.",
         "next-card": "Carte suivante",
+        "proposals-label": "{cardText} - 2 réponses possibles",
         "retry": "Réessayer",
         "score": {
           "title": "Série terminée",

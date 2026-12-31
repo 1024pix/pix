@@ -1,4 +1,4 @@
-import { render } from '@1024pix/ember-testing-library';
+import { render, within } from '@1024pix/ember-testing-library';
 import { click } from '@ember/test-helpers';
 import ModuleQabElement, { NEXT_CARD_DELAY } from 'mon-pix/components/module/element/qab/qab';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
@@ -41,6 +41,37 @@ module('Integration | Component | Module | QAB', function (hooks) {
     assert.ok(screen.getByText('Les boules de pétanques sont creuses.'));
     assert.ok(screen.getByRole('button', { name: 'Option A: Vrai' }));
     assert.ok(screen.getByRole('button', { name: 'Option B: Faux' }));
+  });
+
+  test('it should name the group of proposals with the current card', async function (assert) {
+    // given
+    const qabElement = _getQabElement();
+    const onAnswer = sinon.stub();
+
+    // when
+    const screen = await render(
+      <template><ModuleQabElement @element={{qabElement}} @onAnswer={{onAnswer}} /></template>,
+    );
+
+    // then
+    const proposals = screen.getByRole('group', {
+      name: 'Les boules de pétanques sont creuses. - 2 réponses possibles',
+    });
+    assert.strictEqual(within(proposals).getAllByRole('button').length, 2);
+
+    // when
+    await click(screen.getByRole('button', { name: 'Option A: Vrai' }));
+    await goToNextCard(screen);
+
+    // then
+    assert.dom(screen.getByRole('group', { name: 'Les chiens ne transpirent pas. - 2 réponses possibles' })).exists();
+
+    // when
+    await click(screen.getByRole('button', { name: 'Option A: Vrai' }));
+    await goToNextCard(screen);
+
+    // then
+    assert.dom(screen.queryByRole('group', { name: /2 réponses possibles/ })).doesNotExist();
   });
 
   module('when proposal A is the solution', function () {

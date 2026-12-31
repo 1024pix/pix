@@ -2031,6 +2031,7 @@
         "correct-answer": "Goed antwoord",
         "incorrect-answer": "Fout antwoord",
         "next-card": "Volgende kaart",
+        "proposals-label": "{cardText} - 2 mogelijke antwoorden",
         "retry": "Opnieuw proberen",
         "score": {
           "title": "Serie voltooid!",

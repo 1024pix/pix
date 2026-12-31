@@ -2031,6 +2031,7 @@
         "correct-answer": "Correct answer",
         "incorrect-answer": "Incorrect answer",
         "next-card": "Next card",
+        "proposals-label": "{cardText} - 2 possible answers",
         "retry": "Retry",
         "score": {
           "title": "Series completed",

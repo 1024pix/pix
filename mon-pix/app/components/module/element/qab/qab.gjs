@@ -98,6 +98,13 @@ export default class ModuleQab extends ModuleElement {
   shouldFocusCard(card) {
     return this.hasLeftFirstCard && card === this.currentCard;
   }
+  get proposalsLabel() {
+    if (!this.shouldDisplayCards) {
+      return null;
+    }
+    return this.intl.t('pages.modulix.qab.proposals-label', { cardText: this.currentCard.text });
+  }
+
 
   @action
   async onAnswer() {
@@ -189,7 +196,11 @@ export default class ModuleQab extends ModuleElement {
             <QabScoreCard @score={{this.score}} @total={{this.numberOfCards}} />
           {{/if}}
         </div>
-        <div class="element-qab__proposals {{unless this.shouldDisplayCards 'element-qab__proposals--empty'}}">
+        <div
+          class="element-qab__proposals {{unless this.shouldDisplayCards 'element-qab__proposals--empty'}}"
+          role={{if this.shouldDisplayCards "group"}}
+          aria-label={{this.proposalsLabel}}
+        >
           {{#if this.shouldDisplayCards}}
             <QabProposalButton
               @text={{this.currentCard.proposalA}}
