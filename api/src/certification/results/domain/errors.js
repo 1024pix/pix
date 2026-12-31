@@ -27,8 +27,21 @@ class NoCertificationResultsToDownloadError extends DomainError {
   }
 }
 
+class CertificationResultsBuildError extends DomainError {
+  /**
+   * @param {Record<number, string[]>} errors - validation errors by certificationCourseId
+   */
+  constructor(errors) {
+    const details = Object.entries(errors).map(
+      ([certificationCourseId, reasons]) => `${certificationCourseId} (${reasons.join(', ')})`,
+    );
+    super(`Certification results could not be built for certification courses: ${details.join(', ')}`);
+  }
+}
+
 export {
   CertificateGenerationError,
+  CertificationResultsBuildError,
   MoreThanOneMatchingCertificationError,
   NoCertificationResultForDivision,
   NoCertificationResultsToDownloadError,

@@ -6,6 +6,7 @@ import {
   SessionAlreadyPublishedError,
 } from '../../../../../../src/certification/session-management/domain/errors.js';
 import { publishSession } from '../../../../../../src/certification/session-management/domain/usecases/publish-session.js';
+import { DomainTransaction } from '../../../../../../src/shared/domain/DomainTransaction.js';
 import { NotFoundError } from '../../../../../../src/shared/domain/errors.js';
 import { AssessmentResult } from '../../../../../../src/shared/domain/models/AssessmentResult.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
@@ -22,6 +23,7 @@ describe('Unit | domain | usecases | publish session', function () {
     now;
 
   beforeEach(function () {
+    sinon.stub(DomainTransaction, 'execute').callsFake((lambda) => lambda());
     sessionId = 7402;
     sessionManagementRepository = {
       get: sinon.stub(),
@@ -186,6 +188,18 @@ describe('Unit | domain | usecases | publish session', function () {
           expect(certificationResultAdapter.buildCertificationResults).to.have.been.calledOnceWithExactly({
             sessionId,
           });
+        });
+
+        it('fails without posting a session-published event when the certification results cannot be built', async function () {
+          const buildError = new Error('Certification results could not be built');
+          certificationResultAdapter.buildCertificationResults.rejects(buildError);
+
+          const error = await catchErr(publishSession)({
+            ...dependencies,
+          });
+
+          expect(error).to.equal(buildError);
+          sinon.assert.notCalled(eventJobPublisherService.publishEvent);
         });
       });
     });

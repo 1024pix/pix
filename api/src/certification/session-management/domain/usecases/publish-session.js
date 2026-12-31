@@ -1,3 +1,4 @@
+import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { NotFoundError } from '../../../../shared/domain/errors.js';
 import { SessionPublishedEvent } from '../../../../shared/domain/events/SessionPublishedEvent.ts';
 import { AssessmentResult } from '../../../../shared/domain/models/AssessmentResult.js';
@@ -26,23 +27,18 @@ export async function publishSession({
     throw new CertificationCourseNotPublishableError(sessionId);
   }
 
-  const finalizedSession = await updateFinalizedSession(finalizedSessionRepository, sessionId);
-  await certificationRepository.publishCertificationCourses({
-    certificationCourseIds,
-    publishedAt: finalizedSession.publishedAt,
-  });
-  await sessionManagementRepository.updatePublishedAt({ id: sessionId, publishedAt: finalizedSession.publishedAt });
-  await certificationResultAdapter.buildCertificationResults({ sessionId });
-
-  const sessionPublishedEvent = new SessionPublishedEvent({ sessionId, publishedAt: finalizedSession.publishedAt });
-  await eventJobPublisherService.publishEvent(sessionPublishedEvent);
-}
-
-async function updateFinalizedSession(finalizedSessionRepository, sessionId) {
   const finalizedSession = await finalizedSessionRepository.get({ sessionId });
   finalizedSession.publish();
-  await finalizedSessionRepository.save({ finalizedSession });
-  return finalizedSession;
+  const { publishedAt } = finalizedSession;
+
+  await DomainTransaction.execute(async () => {
+    await finalizedSessionRepository.save({ finalizedSession });
+    await certificationRepository.publishCertificationCourses({ certificationCourseIds, publishedAt });
+    await sessionManagementRepository.updatePublishedAt({ id: sessionId, publishedAt });
+    await certificationResultAdapter.buildCertificationResults({ sessionId });
+  });
+
+  await eventJobPublisherService.publishEvent(new SessionPublishedEvent({ sessionId, publishedAt }));
 }
 
 function isAnyCertificationNotPublishable(certificationStatuses) {

@@ -1,10 +1,11 @@
 import type { UUID } from 'node:crypto';
 
 import { expect } from 'chai';
-import sinon, { type SinonSpy, type SinonStub } from 'sinon';
+import sinon, { type SinonStub } from 'sinon';
 
 import * as certificationResultApi from '../../../../../../src/certification/results/application/api/certification-result-api.ts';
 import { CERTIFICATION_RESULT_STATUSES } from '../../../../../../src/certification/results/domain/constants.ts';
+import { CertificationResultsBuildError } from '../../../../../../src/certification/results/domain/errors.js';
 import {
   CertificationResult,
   UserCertificationResult,
@@ -23,8 +24,7 @@ import {
   executeInContext,
   getInContext,
 } from '../../../../../../src/shared/infrastructure/execution-context-manager.js';
-import { logger } from '../../../../../../src/shared/infrastructure/utils/logger.js';
-import { preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.ts';
+import { catchErr, preventStubsToBeCalledUnexpectedly } from '../../../../../tooling/test-utils/error.ts';
 
 describe('Certification | Results | Unit | application | api | certif results', function () {
   describe('#buildForSession', function () {
@@ -37,7 +37,6 @@ describe('Certification | Results | Unit | application | api | certif results', 
     };
     let certificationResultSourceDataRepository: { findBySessionId: SinonStub };
     let uuidGenerator: () => UUID;
-    let logErrorSpy: SinonSpy;
     let dependencies: {
       certificationResultRepository: typeof certificationResultRepository;
       certificationResultSourceDataRepository: typeof certificationResultSourceDataRepository;
@@ -67,7 +66,6 @@ describe('Certification | Results | Unit | application | api | certif results', 
         certificationResultSourceDataRepository,
         uuidGenerator,
       };
-      logErrorSpy = sinon.spy(logger, 'error');
       validCertificationItem = buildCertificationItem({ certificationCourseId: 1, userId: 11, sessionId });
       brokenCertificationItem = {
         ...buildCertificationItem({ certificationCourseId: 2, userId: 22, sessionId }),
@@ -77,33 +75,18 @@ describe('Certification | Results | Unit | application | api | certif results', 
     });
 
     context('when some errors occur when building the certification results', function () {
-      it('logs the errors but save the successful built ones anyway', async function () {
+      it('throws an error listing the invalid certifications and saves nothing, not even the valid ones', async function () {
         certificationResultSourceDataRepository.findBySessionId
           .withArgs(sessionId)
           .resolves(buildSourceData([validCertificationItem, brokenCertificationItem]));
 
-        await certificationResultApi.buildForSession({
-          sessionId,
-          dependencies,
-        });
+        const error = await catchErr(certificationResultApi.buildForSession)({ sessionId, dependencies });
 
-        expect(logErrorSpy).to.have.been.calledOnceWithExactly(
-          { errors: { 2: ['results.pixScore: Invalid input: expected number, received undefined'] } },
-          'Errors encountered when generating certification results',
+        expect(error).to.be.instanceOf(CertificationResultsBuildError);
+        expect(error.message).to.equal(
+          'Certification results could not be built for certification courses: 2 (results.pixScore: Invalid input: expected number, received undefined)',
         );
-        sinon.assert.calledOnce(certificationResultRepository.save);
-        const [{ certificationResults, userCertificationResults }] = certificationResultRepository.save.firstCall.args;
-        expect(certificationResults).to.have.lengthOf(1);
-        expect(certificationResults[0]).to.be.instanceOf(CertificationResult);
-        expect(userCertificationResults).to.deep.equal([
-          new UserCertificationResult({
-            certificationCourseId: 1,
-            userId: 11,
-            sessionId,
-            organizationLearnerId: null,
-            certificationResultId: '00000000-0000-4000-8000-000000000001',
-          }),
-        ]);
+        sinon.assert.notCalled(certificationResultRepository.save);
       });
     });
 
@@ -123,7 +106,7 @@ describe('Certification | Results | Unit | application | api | certif results', 
     });
 
     context('when no error occurs when building the certification results', function () {
-      it('logs nothing and save the successful built ones anyway', async function () {
+      it('saves the certification results', async function () {
         certificationResultSourceDataRepository.findBySessionId
           .withArgs(sessionId)
           .resolves(buildSourceData([validCertificationItem]));
@@ -133,7 +116,6 @@ describe('Certification | Results | Unit | application | api | certif results', 
           dependencies,
         });
 
-        sinon.assert.notCalled(logErrorSpy);
         sinon.assert.calledOnce(certificationResultRepository.save);
         const [{ certificationResults, userCertificationResults }] = certificationResultRepository.save.firstCall.args;
         expect(certificationResults).to.have.lengthOf(1);

@@ -2,7 +2,7 @@ import { randomUUID, type UUID } from 'node:crypto';
 
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { addCorrelationInfo } from '../../../../shared/infrastructure/execution-context-manager.js';
-import { logger } from '../../../../shared/infrastructure/utils/logger.js';
+import { CertificationResultsBuildError } from '../../domain/errors.js';
 import { CertificationResultFactory } from '../../domain/models/factories/CertificationResultFactory.ts';
 import { usecases } from '../../domain/usecases/index.js';
 import * as certificationResultRepository from '../../infrastructure/repositories/certification-result-repository.ts';
@@ -44,7 +44,7 @@ export async function buildForSession({
     dependencies.uuidGenerator,
   );
   if (Object.keys(errors).length > 0) {
-    logger.error({ errors }, 'Errors encountered when generating certification results');
+    throw new CertificationResultsBuildError(errors);
   }
 
   await DomainTransaction.execute(() => {
