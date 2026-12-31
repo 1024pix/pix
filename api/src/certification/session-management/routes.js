@@ -15,6 +15,7 @@ import { juryCertificationRoute } from './application/jury-certification-route.j
 import { juryCertificationSummariesRoute } from './application/jury-certification-summaries-route.js';
 import { juryCommentRoute } from './application/jury-comment-route.js';
 import { sessionForCertificationCenterRoute } from './application/session-for-certification-center-route.js';
+import { sessionForSupervisingEventsRoute } from './application/session-for-supervising-events-route.ts';
 import { sessionForSupervisingRoute } from './application/session-for-supervising-route.js';
 import { sessionLiveAlertRoute } from './application/session-live-alert-route.js';
 import { sessionPublicationRoute } from './application/session-publication-route.js';
@@ -42,6 +43,7 @@ const certificationSessionRoutes = [
   certificationCentersSessionSummariesRoute,
   sessionForCertificationCenterRoute,
   sessionForSupervisingRoute,
+  sessionForSupervisingEventsRoute,
   sessionLiveAlertRoute,
   sessionPublicationRoute,
   superviseRoute,

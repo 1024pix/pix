@@ -53,7 +53,7 @@ function getPubSub() {
 /**
  * @typedef {{
  *   publish(message: any): void
- *   subscribe(callback: (message: any) => any | Promise<any>): void
+ *   subscribe(callback: (message: any) => any | Promise<any>): () => void
  * }} Topic
  */
 
@@ -66,9 +66,12 @@ export function getTopic(topicName, pubSub = getPubSub()) {
     publish: (message) => pubSub.publish(topicName, message),
 
     subscribe: (callback) => {
+      let messages;
+
       (async () => {
         try {
-          for await (const message of pubSub.subscribe(topicName)) {
+          messages = pubSub.subscribe(topicName);
+          for await (const message of messages) {
             try {
               await callback(message);
             } catch (err) {
@@ -79,6 +82,10 @@ export function getTopic(topicName, pubSub = getPubSub()) {
           logger.error({ topicName, err }, 'error while subscribing to topic');
         }
       })();
+
+      return function unsubscribe() {
+        messages?.return();
+      };
     },
   };
 }

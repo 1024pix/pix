@@ -26,6 +26,8 @@ describe('Certification | Evaluation | Unit | UseCase | start-or-resume-certific
     versionApi,
     certificationBadgesService,
     verifyCertificateCodeService,
+    supervisingEventsRepository,
+    isTransactionCommitted,
     dependencies;
   const now = new Date('2026-01-01');
   const clientTimezone = 'Europe/London';
@@ -62,6 +64,7 @@ describe('Certification | Evaluation | Unit | UseCase | start-or-resume-certific
       generateCertificateVerificationCode: sinon.fake.returns('FAKECODE'),
     };
     certificationBadgesService = { findStillValidBadgeAcquisitions: sinon.stub() };
+    supervisingEventsRepository = { notifySessionChanged: sinon.stub() };
     preventStubsToBeCalledUnexpectedly([
       assessmentRepository.save,
       candidateRepository.findByUserIdAndSessionId,
@@ -75,10 +78,14 @@ describe('Certification | Evaluation | Unit | UseCase | start-or-resume-certific
       versionApi.getByFrameworkAndDate,
       certificationBadgesService.findStillValidBadgeAcquisitions,
     ]);
-    sinon.stub(DomainTransaction, 'execute').callsFake((callback) => {
-      return callback();
+    sinon.stub(DomainTransaction, 'execute').callsFake(async (callback) => {
+      const result = await callback();
+      isTransactionCommitted = true;
+      return result;
     });
+    isTransactionCommitted = false;
     dependencies = {
+      supervisingEventsRepository,
       assessmentRepository,
       candidateRepository,
       certificationCourseRepository,
@@ -223,6 +230,7 @@ describe('Certification | Evaluation | Unit | UseCase | start-or-resume-certific
       expectedCertificationCourse._isAdjustedForAccessibility = true;
       expectedCertificationCourse._numberOfChallenges = 99;
       expect(result.hasResumed).to.be.true;
+      sinon.assert.calledOnceWithExactly(supervisingEventsRepository.notifySessionChanged, { sessionId: 1 });
       expect(result.certificationCourseInfo).to.deep.equal(expectedCertificationCourseInfo);
       sinon.assert.calledWith(sessionAdapter.onCertificationStartedOrResumed, {
         candidateId: 4,
@@ -310,6 +318,11 @@ describe('Certification | Evaluation | Unit | UseCase | start-or-resume-certific
         .build();
       certificationCourseInfoRepository.find.withArgs(10).resolves(expectedCertificationCourseInfo);
 
+      let wasCommittedWhenNotified;
+      supervisingEventsRepository.notifySessionChanged.callsFake(() => {
+        wasCommittedWhenNotified = isTransactionCommitted;
+      });
+
       // when
       const result = await startOrResumeCertification({
         accessCode: 'RIGHTCODE',
@@ -320,6 +333,8 @@ describe('Certification | Evaluation | Unit | UseCase | start-or-resume-certific
       });
 
       // then
+      sinon.assert.calledOnceWithExactly(supervisingEventsRepository.notifySessionChanged, { sessionId: 1 });
+      expect(wasCommittedWhenNotified).to.be.true;
       expect(result.hasResumed).to.be.false;
       expect(result.certificationCourseInfo).to.deep.equal(expectedCertificationCourseInfo);
       sinon.assert.calledWith(sessionAdapter.onCertificationStartedOrResumed, {
