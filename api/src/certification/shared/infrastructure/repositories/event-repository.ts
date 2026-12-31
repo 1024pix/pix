@@ -6,7 +6,7 @@ export async function push(events: CertificationEvent[]): Promise<void> {
     eventName: event.name,
     candidateId: event.candidateId,
     createdAt: event.createdAt,
-    metadata: JSON.stringify(event.metadata),
+    metadata: event.metadata,
   }));
   const knexConn = DomainTransaction.getConnection();
   await knexConn.batchInsert('certification_events', eventDTOs);

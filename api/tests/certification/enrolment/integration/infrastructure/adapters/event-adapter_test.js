@@ -7,93 +7,25 @@ import { knex } from '../../../../../tooling/databases.js';
 import { domainBuilder } from '../../../../../tooling/domain-builder/domain-builder.js';
 
 describe('Certification | Enrolment | Integration | Infrastructure | Adapters | event-adapter', function () {
-  let candidateA, candidateB, enrolmentMetadataA, enrolmentMetadataB;
+  let coreCandidate, cleaCandidate;
 
   beforeEach(function () {
-    candidateA = domainBuilder.certification.enrolment
+    coreCandidate = domainBuilder.certification.enrolment
       .candidateBuilder()
-      .asReconciled({ userId: 1, reconciledAt: new Date('2021-02-01') })
-      .asScoCandidate({ organizationLearnerId: 2 })
       .withSubscription(Frameworks.CORE)
-      .withIdentity({ firstName: 'firstName A', lastName: 'lastName A', birthdate: '2000-01-01' })
-      .withParameters({
-        id: 123,
-        birthCity: 'birthCity A',
-        birthProvinceCode: 'birthProvinceCode A',
-        birthCountry: 'birthCountry A',
-        birthPostalCode: 'birthPostalCode A',
-        birthINSEECode: 'birthINSEECode A',
-        sex: 'F',
-        resultRecipientEmail: 'resultRecipientEmail A',
-        externalId: 'externalId A',
-        extraTimePercentage: 1,
-        createdAt: new Date('2021-01-01'),
-        sessionId: 3,
-        billingMode: 'billingMode A',
-        prepaymentCode: 'prepaymentCode A',
-        accessibilityAdjustmentNeeded: false,
-      })
+      .withParameters({ id: 123, createdAt: new Date('2021-01-01') })
       .build();
-    enrolmentMetadataA = {
-      id: 123,
-      firstName: 'firstName A',
-      lastName: 'lastName A',
-      birthCity: 'birthCity A',
-      birthProvinceCode: 'birthProvinceCode A',
-      birthCountry: 'birthCountry A',
-      birthPostalCode: 'birthPostalCode A',
-      birthINSEECode: 'birthINSEECode A',
-      sex: 'F',
-      resultRecipientEmail: 'resultRecipientEmail A',
-      externalId: 'externalId A',
-      birthdate: '2000-01-01',
-      extraTimePercentage: 1,
-      createdAt: '2021-01-01T00:00:00.000Z',
-      sessionId: 3,
-      userId: 1,
-      organizationLearnerId: 2,
-      billingMode: 'billingMode A',
-      prepaymentCode: 'prepaymentCode A',
-      subscription: Frameworks.CORE,
-      accessibilityAdjustmentNeeded: false,
-      reconciledAt: '2021-02-01T00:00:00.000Z',
-    };
-    candidateB = domainBuilder.certification.enrolment
+    cleaCandidate = domainBuilder.certification.enrolment
       .candidateBuilder()
       .withSubscription(Frameworks.CLEA)
-      .withIdentity({ firstName: 'firstName B', lastName: 'lastName B', birthdate: '2000-02-02' })
-      .withParameters({ id: 456, createdAt: new Date('2022-01-01'), sessionId: 3 })
+      .withParameters({ id: 456, createdAt: new Date('2022-01-01') })
       .build();
-    enrolmentMetadataB = {
-      id: 456,
-      firstName: 'firstName B',
-      lastName: 'lastName B',
-      birthCity: null,
-      birthProvinceCode: null,
-      birthCountry: null,
-      birthPostalCode: null,
-      birthINSEECode: null,
-      sex: 'F',
-      resultRecipientEmail: null,
-      externalId: null,
-      birthdate: '2000-02-02',
-      extraTimePercentage: null,
-      createdAt: '2022-01-01T00:00:00.000Z',
-      sessionId: 3,
-      userId: null,
-      organizationLearnerId: null,
-      billingMode: null,
-      prepaymentCode: null,
-      subscription: Frameworks.CLEA,
-      accessibilityAdjustmentNeeded: false,
-      reconciledAt: null,
-    };
   });
 
   describe('#onCandidateEnrolledIndividually', function () {
-    it('should log the event', async function () {
+    it('should log the event with the subscription', async function () {
       // when
-      await eventAdapter.onCandidateEnrolledIndividually({ candidate: candidateA });
+      await eventAdapter.onCandidateEnrolledIndividually({ candidate: coreCandidate });
 
       // then
       expect(await findEvents()).to.deep.equal([
@@ -101,7 +33,7 @@ describe('Certification | Enrolment | Integration | Infrastructure | Adapters | 
           eventName: EVENT_NAMES.CANDIDATE_ENROLLED_INDIVIDUAL,
           candidateId: 123,
           createdAt: new Date('2021-01-01'),
-          metadata: enrolmentMetadataA,
+          metadata: { subscription: Frameworks.CORE },
         },
       ]);
     });
@@ -113,14 +45,24 @@ describe('Certification | Enrolment | Integration | Infrastructure | Adapters | 
     { functionName: 'onCandidatesEnrolledSco', eventName: EVENT_NAMES.CANDIDATE_ENROLLED_SCO },
   ].forEach(({ functionName, eventName }) => {
     describe(`#${functionName}`, function () {
-      it(`should log one ${eventName} event per candidate`, async function () {
+      it(`should log one ${eventName} event per candidate, with the subscription`, async function () {
         // when
-        await eventAdapter[functionName]({ candidates: [candidateA, candidateB] });
+        await eventAdapter[functionName]({ candidates: [coreCandidate, cleaCandidate] });
 
         // then
         expect(await findEvents()).to.deep.equal([
-          { eventName, candidateId: 123, createdAt: new Date('2021-01-01'), metadata: enrolmentMetadataA },
-          { eventName, candidateId: 456, createdAt: new Date('2022-01-01'), metadata: enrolmentMetadataB },
+          {
+            eventName,
+            candidateId: 123,
+            createdAt: new Date('2021-01-01'),
+            metadata: { subscription: Frameworks.CORE },
+          },
+          {
+            eventName,
+            candidateId: 456,
+            createdAt: new Date('2022-01-01'),
+            metadata: { subscription: Frameworks.CLEA },
+          },
         ]);
       });
     });
@@ -128,8 +70,15 @@ describe('Certification | Enrolment | Integration | Infrastructure | Adapters | 
 
   describe('#onCandidateReconciled', function () {
     it('should log the event at the reconciliation date', async function () {
+      // given
+      const reconciledCandidate = domainBuilder.certification.enrolment
+        .candidateBuilder()
+        .asReconciled({ userId: 1, reconciledAt: new Date('2021-02-01') })
+        .withParameters({ id: 123, createdAt: new Date('2021-01-01') })
+        .build();
+
       // when
-      await eventAdapter.onCandidateReconciled({ candidate: candidateA });
+      await eventAdapter.onCandidateReconciled({ candidate: reconciledCandidate });
 
       // then
       expect(await findEvents()).to.deep.equal([
@@ -137,7 +86,7 @@ describe('Certification | Enrolment | Integration | Infrastructure | Adapters | 
           eventName: EVENT_NAMES.CANDIDATE_RECONCILED,
           candidateId: 123,
           createdAt: new Date('2021-02-01'),
-          metadata: { reconciledAt: '2021-02-01T00:00:00.000Z', userId: 1 },
+          metadata: null,
         },
       ]);
     });

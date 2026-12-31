@@ -13,7 +13,7 @@ describe('Certification | Session Management | Integration | Infrastructure | Ad
   });
 
   describe('#onCandidateAuthorizedToStart', function () {
-    it('should log the event', async function () {
+    it('should log the event at the authorization date', async function () {
       // when
       await eventAdapter.onCandidateAuthorizedToStart({
         candidateId: 123,
@@ -25,15 +25,15 @@ describe('Certification | Session Management | Integration | Infrastructure | Ad
         {
           eventName: EVENT_NAMES.CANDIDATE_AUTHORIZED_TO_START,
           candidateId: 123,
-          createdAt: now,
-          metadata: { id: 123, authorizedToStartAt: '2021-01-01T00:00:00.000Z' },
+          createdAt: new Date('2021-01-01'),
+          metadata: null,
         },
       ]);
     });
   });
 
   describe('#onCandidateAuthorizedToResume', function () {
-    it('should log the event', async function () {
+    it('should log the event at the authorization date', async function () {
       // when
       await eventAdapter.onCandidateAuthorizedToResume({
         candidateId: 123,
@@ -45,15 +45,15 @@ describe('Certification | Session Management | Integration | Infrastructure | Ad
         {
           eventName: EVENT_NAMES.CANDIDATE_AUTHORIZED_TO_RESUME,
           candidateId: 123,
-          createdAt: now,
-          metadata: { id: 123, authorizedToStartAt: '2021-01-01T00:00:00.000Z' },
+          createdAt: new Date('2021-01-01'),
+          metadata: null,
         },
       ]);
     });
   });
 
   describe('#onCandidateUnauthorizedToStart', function () {
-    it('should log the event', async function () {
+    it('should log the event at the current date', async function () {
       // when
       await eventAdapter.onCandidateUnauthorizedToStart({ candidateId: 123 });
 
@@ -63,7 +63,7 @@ describe('Certification | Session Management | Integration | Infrastructure | Ad
           eventName: EVENT_NAMES.CANDIDATE_UNAUTHORIZED_TO_START,
           candidateId: 123,
           createdAt: now,
-          metadata: { id: 123, authorizedToStartAt: null },
+          metadata: null,
         },
       ]);
     });

@@ -12,7 +12,12 @@ export async function onCandidateAuthorizedToStart({
   authorizedToStartAt: Date;
   dependencies?: Dependencies;
 }): Promise<void> {
-  await pushEvent({ candidateId, authorizedToStartAt, name: EVENT_NAMES.CANDIDATE_AUTHORIZED_TO_START, dependencies });
+  await pushEvent({
+    candidateId,
+    createdAt: authorizedToStartAt,
+    name: EVENT_NAMES.CANDIDATE_AUTHORIZED_TO_START,
+    dependencies,
+  });
 }
 
 export async function onCandidateAuthorizedToResume({
@@ -24,7 +29,12 @@ export async function onCandidateAuthorizedToResume({
   authorizedToStartAt: Date;
   dependencies?: Dependencies;
 }): Promise<void> {
-  await pushEvent({ candidateId, authorizedToStartAt, name: EVENT_NAMES.CANDIDATE_AUTHORIZED_TO_RESUME, dependencies });
+  await pushEvent({
+    candidateId,
+    createdAt: authorizedToStartAt,
+    name: EVENT_NAMES.CANDIDATE_AUTHORIZED_TO_RESUME,
+    dependencies,
+  });
 }
 
 export async function onCandidateUnauthorizedToStart({
@@ -36,7 +46,7 @@ export async function onCandidateUnauthorizedToStart({
 }): Promise<void> {
   await pushEvent({
     candidateId,
-    authorizedToStartAt: null,
+    createdAt: new Date(),
     name: EVENT_NAMES.CANDIDATE_UNAUTHORIZED_TO_START,
     dependencies,
   });
@@ -44,26 +54,14 @@ export async function onCandidateUnauthorizedToStart({
 
 async function pushEvent({
   candidateId,
-  authorizedToStartAt,
+  createdAt,
   name,
   dependencies,
 }: {
   candidateId: number;
-  authorizedToStartAt: Date | null;
+  createdAt: Date;
   name: EventName;
   dependencies: Dependencies;
 }): Promise<void> {
-  await dependencies.eventApi.pushEvents({
-    events: [
-      {
-        name,
-        candidateId,
-        createdAt: new Date(),
-        metadata: {
-          id: candidateId,
-          authorizedToStartAt,
-        },
-      },
-    ],
-  });
+  await dependencies.eventApi.pushEvents({ events: [{ name, candidateId, createdAt, metadata: null }] });
 }

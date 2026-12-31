@@ -1,3 +1,4 @@
+import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { EVENT_NAMES } from '../../../../../../src/certification/shared/domain/constants/event-names.ts';
@@ -43,6 +44,18 @@ describe('Certification | Shared | Integration | Repository | Event', function (
           metadata: { foo: 'bar2' },
         },
       ]);
+    });
+
+    it('persists a SQL null when there is no metadata', async function () {
+      // given
+      const event = domainBuilder.certification.shared.buildCertificationEvent({ candidateId: 123, metadata: null });
+
+      // when
+      await eventRepository.push([event]);
+
+      // then
+      const candidateIds = await knex('certification_events').whereNull('metadata').pluck('candidateId');
+      expect(candidateIds).to.deep.equal([123]);
     });
   });
 });
