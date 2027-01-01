@@ -1,3 +1,5 @@
+import hasReadableText from './has-readable-text';
+
 const MINIMUM_SIZE_FOR_LABEL = 6;
 
 export default class ChallengeResponseTemplate {
@@ -28,7 +30,8 @@ export default class ChallengeResponseTemplate {
   }
 
   isTextTypeWithConventionalTextLength(index) {
-    return this._blocks[index].type === 'text' && this._blocks[index].text.length > MINIMUM_SIZE_FOR_LABEL;
+    const { type, text } = this._blocks[index];
+    return type === 'text' && text.length > MINIMUM_SIZE_FOR_LABEL && hasReadableText(text);
   }
 
   isInputWithAutoAriaLabel(index) {

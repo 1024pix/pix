@@ -1,5 +1,6 @@
 import { render } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
+import userEvent from '@testing-library/user-event';
 import EvaluationResultsTabs from 'mon-pix/components/campaigns/assessment/results/evaluation-results-tabs/index';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
@@ -100,6 +101,41 @@ module('Integration | Components | Campaigns | Assessment | Results | Evaluation
 
       // then
       assert.dom(screen.getByText(t('pages.skill-review.tabs.rewards.tab-label'))).exists();
+    });
+  });
+
+  module('keyboard navigation', function () {
+    test('it reaches every displayed tab when the rewards tab is missing', async function (assert) {
+      // given
+      const campaignParticipationResult = { campaignParticipationBadges: [], competenceResults: [] };
+      const trainings = [{ id: 1, title: 'Ma formation', type: 'webinaire', duration: { hours: 6 } }];
+
+      const screen = await render(
+        <template>
+          <EvaluationResultsTabs
+            @campaignParticipationResult={{campaignParticipationResult}}
+            @trainings={{trainings}}
+          />
+        </template>,
+      );
+      const resultsTab = screen.getByRole('tab', { name: t('pages.skill-review.tabs.results-details.tab-label') });
+      const trainingsTab = screen.getByRole('tab', { name: t('pages.skill-review.tabs.trainings.tab-label') });
+
+      // when
+      resultsTab.focus();
+      await userEvent.keyboard('[ArrowRight]');
+
+      // then
+      assert.dom(trainingsTab).isFocused();
+      assert.dom(trainingsTab).hasAttribute('aria-selected', 'true');
+      assert.dom(screen.getByRole('tabpanel', { name: t('pages.skill-review.tabs.trainings.tab-label') })).exists();
+
+      // when
+      await userEvent.keyboard('[ArrowRight]');
+
+      // then
+      assert.dom(resultsTab).isFocused();
+      assert.dom(resultsTab).hasAttribute('aria-selected', 'true');
     });
   });
 });

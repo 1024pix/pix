@@ -1,5 +1,6 @@
 import { render } from '@1024pix/ember-testing-library';
-import { click, triggerEvent } from '@ember/test-helpers';
+// eslint-disable-next-line no-restricted-imports
+import { click, find, triggerEvent } from '@ember/test-helpers';
 import ModulixShortVideo from 'mon-pix/components/module/element/short-video';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
@@ -33,6 +34,56 @@ module('Integration | Component | Module | ShortVideo', function (hooks) {
     await render(<template><ModulixShortVideo @element={{element}} /></template>);
     // then
     assert.dom('video').hasAttribute('src', 'https://assets.pix.org/modules/placeholder-video.mp4');
+  });
+
+  module('playback control', function (hooks) {
+    const element = { url: 'https://assets.pix.org/modules/placeholder-video.mp4' };
+
+    hooks.afterEach(function () {
+      sinon.restore();
+    });
+
+    test('it should let the user pause then play the video', async function (assert) {
+      // given
+      const screen = await render(<template><ModulixShortVideo @element={{element}} /></template>);
+      const video = find('video');
+      let isPaused = false;
+      Object.defineProperty(video, 'paused', { configurable: true, get: () => isPaused });
+      const pause = sinon.stub(video, 'pause');
+      const play = sinon.stub(video, 'play').resolves();
+      await triggerEvent(video, 'play');
+
+      // when
+      await click(screen.getByRole('button', { name: t('pages.modulix.buttons.short-video.pause') }));
+
+      // then
+      sinon.assert.calledOnce(pause);
+
+      // when
+      isPaused = true;
+      await triggerEvent(video, 'pause');
+      await click(screen.getByRole('button', { name: t('pages.modulix.buttons.short-video.play') }));
+
+      // then
+      sinon.assert.calledOnce(play);
+      assert.dom(screen.queryByRole('button', { name: t('pages.modulix.buttons.short-video.pause') })).doesNotExist();
+    });
+
+    test('it should not start automatically when the user prefers reduced motion', async function (assert) {
+      // given
+      sinon
+        .stub(window, 'matchMedia')
+        .callThrough()
+        .withArgs('(prefers-reduced-motion: reduce)')
+        .returns({ matches: true });
+
+      // when
+      const screen = await render(<template><ModulixShortVideo @element={{element}} /></template>);
+
+      // then
+      assert.dom('video').doesNotHaveAttribute('autoplay');
+      assert.dom(screen.getByRole('button', { name: t('pages.modulix.buttons.short-video.play') })).exists();
+    });
   });
 
   module('when the video url is missing', function () {

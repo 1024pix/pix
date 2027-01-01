@@ -1838,6 +1838,10 @@
             "name": "Reimposta"
           }
         },
+        "short-video": {
+          "pause": "Metti in pausa il video",
+          "play": "Riproduci il video"
+        },
         "stepper": {
           "controls": {
             "next": {

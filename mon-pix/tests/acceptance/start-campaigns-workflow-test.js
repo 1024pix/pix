@@ -281,14 +281,14 @@ module('Acceptance | Campaigns | Start Campaigns workflow', function (hooks) {
 
             //go to email-based authentication window
             await click(screen.getByText('Mon adresse e-mail'));
-            await fillIn(screen.getByLabelText('Adresse e-mail', { exact: false }), prescritUser.email);
+            await fillIn(screen.getByRole('textbox', { name: /Adresse e-mail/ }), prescritUser.email);
             await fillIn(screen.getByLabelText('Mot de passe', { exact: false }), 'pix123');
 
             await click(screen.getByRole('button', { name: "Je m'inscris" }));
             // then
             assert.strictEqual(currentURL(), `/organisations/${campaign.code}/rejoindre/identification`);
             assert.strictEqual(screen.getByLabelText('Prénom', { exact: false }).value, prescritUser.firstName);
-            assert.strictEqual(screen.getByLabelText('Adresse e-mail', { exact: false }).value, prescritUser.email);
+            assert.strictEqual(screen.getByRole('textbox', { name: /Adresse e-mail/ }).value, prescritUser.email);
             assert.strictEqual(screen.getByLabelText('Mot de passe', { exact: false }).value, 'pix123');
 
             //go to username-based authentication window

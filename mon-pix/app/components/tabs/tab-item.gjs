@@ -6,6 +6,7 @@ import { eq } from 'ember-truth-helpers';
   <button
     class="monpix-tabs__tab"
     id="{{@id}}-{{@index}}"
+    data-tab-index={{@index}}
     type="button"
     role="tab"
     aria-selected={{if (eq @currentTab @index) "true" "false"}}

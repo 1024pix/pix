@@ -1,6 +1,7 @@
 import { render } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
 import { click, fillIn, triggerEvent } from '@ember/test-helpers';
+import userEvent from '@testing-library/user-event';
 import ScoSignupForm from 'mon-pix/components/routes/sco-signup-form';
 import ENV from 'mon-pix/config/environment';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
@@ -10,7 +11,7 @@ import sinon from 'sinon';
 import { stubSessionService } from '../../../helpers/service-stubs.js';
 import setupIntlRenderingTest from '../../../helpers/setup-intl-rendering';
 
-const EMAIL_INPUT_LABEL = 'Adresse e-mail';
+const EMAIL_INPUT_LABEL = /Adresse e-mail/;
 const PASSWORD_INPUT_LABEL = 'Mot de passe';
 
 const EMPTY_FIRSTNAME_ERROR_MESSAGE = 'Votre prénom n’est pas renseigné.';
@@ -77,7 +78,7 @@ module('Integration | Component | routes/sco-signup-form', function (hooks) {
 
       await click(screen.getByText('Mon adresse e-mail'));
 
-      await fillIn(screen.getByLabelText(EMAIL_INPUT_LABEL, { exact: false }), 'shi@fu.me');
+      await fillIn(screen.getByRole('textbox', { name: EMAIL_INPUT_LABEL }), 'shi@fu.me');
       await fillIn(screen.getByLabelText(PASSWORD_INPUT_LABEL, { exact: false }), 'Mypassword1');
 
       // when
@@ -108,6 +109,31 @@ module('Integration | Component | routes/sco-signup-form', function (hooks) {
         password: 'Mypassword1',
       });
       assert.ok(true);
+    });
+
+    test('should let the user choose between username and email with the keyboard', async function (assert) {
+      // given
+      const screen = await render(<template><ScoSignupForm /></template>);
+
+      await fillInputReconciliationForm({ screen, t });
+      await click(screen.getByRole('button', { name: t('pages.sco-signup-or-login.signup-form.button-form') }));
+
+      const usernameOption = screen.getByRole('radio', { name: 'Mon identifiant' });
+      const emailOption = screen.getByRole('radio', { name: 'Mon adresse e-mail' });
+
+      assert.dom(screen.getByRole('radiogroup', { name: "Je m'inscris avec :" })).exists();
+      assert.dom(usernameOption).isChecked();
+      assert.dom(emailOption).isNotChecked();
+
+      // when
+      usernameOption.focus();
+      await userEvent.keyboard('[ArrowDown]');
+
+      // then
+      assert.dom(emailOption).isFocused();
+      assert.dom(emailOption).isChecked();
+      assert.dom(usernameOption).isNotChecked();
+      assert.dom(await screen.findByRole('textbox', { name: EMAIL_INPUT_LABEL })).exists();
     });
 
     test('should display RGPD legal notice', async function (assert) {
@@ -214,8 +240,8 @@ module('Integration | Component | routes/sco-signup-form', function (hooks) {
 
           // when
           await click(screen.getByText('Mon adresse e-mail'));
-          await fillIn(screen.getByLabelText(EMAIL_INPUT_LABEL, { exact: false }), stringFilledIn);
-          await triggerEvent(screen.getByLabelText(EMAIL_INPUT_LABEL, { exact: false }), 'focusout');
+          await fillIn(screen.getByRole('textbox', { name: EMAIL_INPUT_LABEL }), stringFilledIn);
+          await triggerEvent(screen.getByRole('textbox', { name: EMAIL_INPUT_LABEL }), 'focusout');
 
           // then
           assert.dom(screen.getByText(EMPTY_EMAIL_ERROR_MESSAGE)).exists();
@@ -273,8 +299,8 @@ module('Integration | Component | routes/sco-signup-form', function (hooks) {
 
       // when
       await click(screen.getByText('Mon adresse e-mail'));
-      await fillIn(screen.getByLabelText(EMAIL_INPUT_LABEL, { exact: false }), 'shi.fu');
-      await triggerEvent(screen.getByLabelText(EMAIL_INPUT_LABEL, { exact: false }), 'focusout');
+      await fillIn(screen.getByRole('textbox', { name: EMAIL_INPUT_LABEL }), 'shi.fu');
+      await triggerEvent(screen.getByRole('textbox', { name: EMAIL_INPUT_LABEL }), 'focusout');
       await click(screen.getByRole('button', { name: t('pages.sco-signup-or-login.signup-form.button-form') }));
 
       // then

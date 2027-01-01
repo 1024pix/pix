@@ -178,6 +178,30 @@ module('Unit | Utility | proposals as blocks', function () {
       ],
     },
     {
+      data: '${a}\n\n${b}',
+      expected: [
+        {
+          input: 'a',
+          text: null,
+          placeholder: null,
+          ariaLabel: '1',
+          type: 'input',
+          autoAriaLabel: true,
+          defaultValue: null,
+        },
+        { text: '<br/><br/>', type: 'text' },
+        {
+          input: 'b',
+          text: null,
+          placeholder: null,
+          ariaLabel: '2',
+          type: 'input',
+          autoAriaLabel: true,
+          defaultValue: null,
+        },
+      ],
+    },
+    {
       data: 'line1\nline2',
       expected: [{ text: 'line1<br/>line2', type: 'text' }],
     },

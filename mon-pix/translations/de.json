@@ -1838,6 +1838,10 @@
             "name": "Zurücksetzen"
           }
         },
+        "short-video": {
+          "pause": "Video pausieren",
+          "play": "Video abspielen"
+        },
         "stepper": {
           "controls": {
             "next": {
