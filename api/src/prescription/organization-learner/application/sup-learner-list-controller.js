@@ -1,7 +1,7 @@
 import { groupSerializer } from '../../../../src/prescription/campaign/infrastructure/serializers/jsonapi/group-serializer.js';
+import { mapCertificabilityByLabel } from '../../shared/application/helpers.ts';
 import { usecases } from '../domain/usecases/index.js';
 import { supOrganizationParticipantsSerializer } from '../infrastructure/serializers/jsonapi/sup-organization-participants-serializer.js';
-import { mapCertificabilityByLabel } from './../../shared/application/helpers.js';
 
 const findPaginatedFilteredSupParticipants = async function (
   request,

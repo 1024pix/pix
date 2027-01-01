@@ -1,4 +1,4 @@
-import { KnowledgeElementCollection } from '../../../src/prescription/shared/domain/models/KnowledgeElementCollection.js';
+import { KnowledgeElementCollection } from '../../../src/prescription/shared/domain/models/KnowledgeElementCollection.ts';
 import { databaseBuffer } from '../database-buffer.ts';
 import { buildKnowledgeElement } from './build-knowledge-element.ts';
 import { buildUser } from './build-user.js';

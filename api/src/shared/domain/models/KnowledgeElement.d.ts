@@ -44,7 +44,9 @@ export class KnowledgeElement {
 
   static reset(knowledgeElement: KnowledgeElement): KnowledgeElement;
 
-  static toLatestUniqNonResetCollection<Row extends Partial<KnowledgeElementFields>>(
+  static toLatestUniqNonResetCollection<
+    Row extends Partial<Omit<KnowledgeElementFields, 'createdAt'>> & { createdAt?: Date | string },
+  >(
     knowledgeElementRows: Row[],
   ): (KnowledgeElement & Row)[];
 

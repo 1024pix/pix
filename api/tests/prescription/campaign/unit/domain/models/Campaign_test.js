@@ -8,7 +8,7 @@ import {
 } from '../../../../../../src/prescription/campaign/domain/errors.js';
 import { Campaign } from '../../../../../../src/prescription/campaign/domain/models/Campaign.js';
 import { CampaignTypes } from '../../../../../../src/prescription/shared/domain/constants.ts';
-import { ArchivedCampaignError } from '../../../../../../src/prescription/shared/domain/errors.js';
+import { ArchivedCampaignError } from '../../../../../../src/prescription/shared/domain/errors.ts';
 import { ObjectValidationError } from '../../../../../../src/shared/domain/errors.js';
 import { catchErr } from '../../../../../tooling/test-utils/error.ts';
 

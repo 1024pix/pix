@@ -12,7 +12,7 @@ import {
   CampaignParticipationStatuses,
   CampaignTypes,
 } from '../../../../../../src/prescription/shared/domain/constants.ts';
-import { KnowledgeElementCollection } from '../../../../../../src/prescription/shared/domain/models/KnowledgeElementCollection.js';
+import { KnowledgeElementCollection } from '../../../../../../src/prescription/shared/domain/models/KnowledgeElementCollection.ts';
 import {
   ORGANIZATION_LEARNER_PARTICIPATION_STATUSES,
   ORGANIZATION_LEARNER_PARTICIPATION_TYPES,

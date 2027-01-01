@@ -62,6 +62,12 @@ const groupUniqKnowledgeElementsByUserId = ({ userIds, knowledgeElementRows }) =
   });
 };
 
+/**
+ * @param {object} params
+ * @param {number[]} params.userIds
+ * @param {Date|string|null} [params.limitDate]
+ * @returns {Promise<{ userId: number, knowledgeElements: KnowledgeElement[] }[]>}
+ */
 const findUniqByUserIds = async function ({ userIds, limitDate }) {
   if (userIds.length === 0) return [];
 
@@ -76,6 +82,12 @@ const findUniqByUserIds = async function ({ userIds, limitDate }) {
   return findUniqByUserIdsFromElementsOrKnowledgeStates(userIds, findRows, { limitDate });
 };
 
+/**
+ * @param {object} params
+ * @param {number[]} params.userIds
+ * @param {string[]} params.skillIds
+ * @returns {Promise<{ userId: number, knowledgeElements: KnowledgeElement[] }[]>}
+ */
 const findUniqByUserIdsAndSkillIds = async function ({ userIds, skillIds }) {
   if (userIds.length === 0) return [];
 
@@ -122,6 +134,13 @@ const batchInsert = async (knowledgeElements) => {
   return savedKnowledgeElements.map((ke) => new KnowledgeElement(ke));
 };
 
+/**
+ * @param {object} params
+ * @param {number} params.userId
+ * @param {Date|string|null} [params.limitDate]
+ * @param {string[]} [params.skillIds]
+ * @returns {Promise<KnowledgeElement[]>}
+ */
 const findUniqByUserId = function ({ userId, limitDate, skillIds }) {
   return findAssessedByUserIdAndLimitDateQuery({ userId, limitDate, skillIds });
 };

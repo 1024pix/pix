@@ -7,7 +7,7 @@ import * as areaRepository from '../../../../shared/infrastructure/repositories/
 import * as competenceRepository from '../../../../shared/infrastructure/repositories/competence-repository.js';
 import * as skillRepository from '../../../../shared/infrastructure/repositories/skill-repository.js';
 import * as campaignRepository from '../../../campaign/infrastructure/repositories/campaign-repository.js';
-import knowledgeElementForParticipationService from '../../../shared/domain/services/knowledge-element-for-participation-service.js';
+import knowledgeElementForParticipationService from '../../../shared/domain/services/knowledge-element-for-participation-service.ts';
 import { convertLevelStagesIntoThresholds } from '../../../stages/domain/services/convert-level-stages-into-thresholds-service.js';
 import { AssessmentResult } from '../../domain/read-models/AssessmentResult.js';
 

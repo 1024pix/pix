@@ -37,6 +37,10 @@ export async function findByFrameworkIdWithCompetences({ frameworkId, locale }) 
   return toDomainWithCompetences(areaDtos, locale);
 }
 
+/**
+ * @param {{ areaIds: string[], locale: string }} params
+ * @returns {Promise<Area[]>}
+ */
 export async function findByRecordIds({ areaIds, locale }) {
   const areaDtos = await getInstance().getMany(areaIds);
   return areaDtos

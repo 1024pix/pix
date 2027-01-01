@@ -38,6 +38,11 @@ export async function findByNames({ tubeNames, locale }) {
   return toDomainList(tubeDtos, locale);
 }
 
+/**
+ * @param {string[]} ids
+ * @param {string} locale
+ * @returns {Promise<Tube[]>}
+ */
 export async function findByRecordIds(ids, locale) {
   const tubeDtos = await getInstance().getMany(ids);
   return toDomainList(
@@ -46,6 +51,11 @@ export async function findByRecordIds(ids, locale) {
   );
 }
 
+/**
+ * @param {string[]} ids
+ * @param {string} locale
+ * @returns {Promise<Tube[]>}
+ */
 export async function findActiveByRecordIds(ids, locale) {
   const knexConn = DomainTransaction.getConnection();
   const activeTubeIds = await knexConn

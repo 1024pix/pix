@@ -1,6 +1,6 @@
 import { injectDependencies } from '../../../../shared/infrastructure/utils/dependency-injection.js';
-import * as learningContentConversionService from '../../../shared/domain/services/learning-content-conversion-service.js';
-import * as learningContentRepository from '../../../shared/infrastructure/repositories/learning-content-repository.js';
+import * as learningContentConversionService from '../../../shared/domain/services/learning-content-conversion-service.ts';
+import * as learningContentRepository from '../../../shared/infrastructure/repositories/learning-content-repository.ts';
 import * as targetProfileRepository from '../../../target-profile/infrastructure/repositories/target-profile-repository.js';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
 import * as organizationsToAttachToTargetProfileRepository from '../../infrastructure/repositories/organizations-to-attach-to-target-profile-repository.js';

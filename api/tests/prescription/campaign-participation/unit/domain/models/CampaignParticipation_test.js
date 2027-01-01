@@ -6,7 +6,7 @@ import {
   CampaignParticipationStatuses,
   CampaignTypes,
 } from '../../../../../../src/prescription/shared/domain/constants.ts';
-import { ArchivedCampaignError } from '../../../../../../src/prescription/shared/domain/errors.js';
+import { ArchivedCampaignError } from '../../../../../../src/prescription/shared/domain/errors.ts';
 import {
   AlreadySharedCampaignParticipationError,
   AssessmentNotCompletedError,

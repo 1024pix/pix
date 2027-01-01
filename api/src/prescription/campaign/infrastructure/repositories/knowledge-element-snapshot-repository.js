@@ -1,6 +1,6 @@
 import { DomainTransaction } from '../../../../shared/domain/DomainTransaction.js';
 import { KnowledgeElement } from '../../../../shared/domain/models/KnowledgeElement.js';
-import { CampaignParticipationKnowledgeElementSnapshots } from '../../../shared/domain/read-models/CampaignParticipationKnowledgeElementSnapshots.js';
+import { CampaignParticipationKnowledgeElementSnapshots } from '../../../shared/domain/read-models/CampaignParticipationKnowledgeElementSnapshots.ts';
 
 export async function save({ snapshot, campaignParticipationId }) {
   const knexConn = DomainTransaction.getConnection();
@@ -33,10 +33,10 @@ export async function findCampaignParticipationKnowledgeElementSnapshots(campaig
   const knowledgeElementsByCampaignParticipation = await findByCampaignParticipationIds(campaignParticipationIds);
   return campaignParticipationIds.map(
     (campaignParticipationId) =>
-      new CampaignParticipationKnowledgeElementSnapshots({
-        knowledgeElements: knowledgeElementsByCampaignParticipation[campaignParticipationId] ?? [],
-        campaignParticipationId: campaignParticipationId,
-      }),
+      new CampaignParticipationKnowledgeElementSnapshots(
+        knowledgeElementsByCampaignParticipation[campaignParticipationId] ?? [],
+        campaignParticipationId,
+      ),
   );
 }
 
