@@ -325,6 +325,34 @@ describe('Integration | Shared | Infrastructure | Repository | knowledge-element
       expect(archivedOnly).to.include({ skillId: 'skill_web_3_archived', status: VALIDATED });
     });
 
+    it('#findUniqByUserId should give a level on its campaign version, as before the migration', async function () {
+      // given: level 3 of web had a version validated before a new one was published
+      await knex('learningcontent.skills')
+        .where({ id: skillId('web', 3) })
+        .update({ status: 'archivé' });
+      learningContent.buildSkill({
+        id: 'skill_web_3_new',
+        status: 'actif',
+        version: 2,
+        tubeId: 'tube_web',
+        competenceId: 'competence_1',
+        level: 3,
+        pixValue: 3,
+      });
+      await databaseBuilder.commit();
+      const campaignSkillIds = [skillId('web', 3)];
+      const before = await knowledgeElementRepository.findUniqByUserId({ userId: otherUserId, campaignSkillIds });
+      await migrate();
+
+      // when
+      const after = await knowledgeElementRepository.findUniqByUserId({ userId: migratedUserId, campaignSkillIds });
+
+      // then
+      expect(comparable(asOtherUser(after))).to.deep.equal(comparable(before));
+      expect(after.map(({ skillId }) => skillId)).to.include(skillId('web', 3));
+      expect(after.map(({ skillId }) => skillId)).not.to.include('skill_web_3_new');
+    });
+
     it('should keep the pix earned before the migration when the learning content changed since', async function () {
       // given
       buildKnowledgeElementOfLevel({

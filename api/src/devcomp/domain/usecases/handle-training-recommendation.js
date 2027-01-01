@@ -22,8 +22,10 @@ const handleTrainingRecommendation = async function ({
   const campaignSkills = await campaignRepository.findSkillsByCampaignParticipationId({
     campaignParticipationId,
   });
+  // A migrated user gets their knowledge on the versions of the skills the campaign targets.
   const knowledgeElements = await knowledgeElementRepository.findUniqByUserId({
     userId: assessment.userId,
+    campaignSkillIds: campaignSkills.map(({ id }) => id),
   });
 
   for (const training of trainings) {

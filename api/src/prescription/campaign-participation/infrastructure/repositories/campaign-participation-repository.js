@@ -28,9 +28,17 @@ const updateWithSnapshot = async function (campaignParticipation) {
   if (campaign.isExam) {
     return;
   }
+  // An assessment campaign targets the skills of the day it was created:
+  // the snapshot of a migrated user gives their knowledge on these versions.
+  const campaignSkillIds = campaign.isAssessment
+    ? await campaignRepository.findSkillIdsByCampaignParticipationId({
+        campaignParticipationId: campaignParticipation.id,
+      })
+    : [];
   const knowledgeElements = await knowledgeElementRepository.findUniqByUserId({
     userId: campaignParticipation.userId,
     limitDate: campaignParticipation.sharedAt,
+    campaignSkillIds,
   });
   await knowledgeElementSnapshotRepository.save({
     snapshot: new KnowledgeElementCollection(knowledgeElements).toSnapshot(),

@@ -655,6 +655,46 @@ describe('Integration | Prescription | Shared | Service | KnowledgeElementForPar
           expect(res).to.deep.equal([domainKE2, domainKE1]);
         });
       });
+      context('when the user is migrated to knowledge states', function () {
+        it('should give the knowledge of a level on the version the campaign targets', async function () {
+          // given: the campaign targets level 2 of web, archived since a new version was published
+          const buildWebSkill = (id, level, status, version = 1) =>
+            databaseBuilder.factory.learningContent.buildSkill({
+              id,
+              status,
+              version,
+              tubeId: 'tube_web',
+              competenceId: 'competence_web',
+              level,
+              pixValue: level,
+            });
+          buildWebSkill('web_1', 1, 'actif');
+          buildWebSkill('web_2_v1', 2, 'archivé');
+          buildWebSkill('web_2_v2', 2, 'actif', 2);
+          const userId = databaseBuilder.factory.buildUser().id;
+          const campaignId = databaseBuilder.factory.buildCampaign({ type: CampaignTypes.ASSESSMENT }).id;
+          ['web_1', 'web_2_v1'].forEach((skillId) =>
+            databaseBuilder.factory.buildCampaignSkill({ campaignId, skillId }),
+          );
+          const campaignParticipationId = databaseBuilder.factory.buildCampaignParticipation({ campaignId, userId }).id;
+          databaseBuilder.factory.buildKnowledgeState({ userId, tubeId: 'tube_web', floor: 2, directLevels: [2] });
+          databaseBuilder.factory.buildKnowledgeStateMigration({ userId });
+          await databaseBuilder.commit();
+
+          // when
+          const knowledgeElements =
+            await knowledgeElementForParticipationService.findUniqByUserOrCampaignParticipationId({
+              userId,
+              campaignParticipationId,
+            });
+
+          // then
+          expect(knowledgeElements.map(({ skillId, status }) => ({ skillId, status }))).to.have.deep.members([
+            { skillId: 'web_1', status: KnowledgeElement.StatusType.VALIDATED },
+            { skillId: 'web_2_v1', status: KnowledgeElement.StatusType.VALIDATED },
+          ]);
+        });
+      });
     });
 
     context('when campaign is of type EXAM', function () {

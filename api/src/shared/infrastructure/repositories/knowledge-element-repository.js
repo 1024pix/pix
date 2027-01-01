@@ -41,9 +41,14 @@ const findUniqByUserIdsFromElementsOrKnowledgeStates = async (userIds, findRows,
   }));
 };
 
-async function findAssessedByUserIdAndLimitDateQuery({ userId, limitDate, skillIds }) {
+async function findAssessedByUserIdAndLimitDateQuery({ userId, limitDate, skillIds, campaignSkillIds }) {
   if (await knowledgeStateMigrationRepository.isMigrated(userId)) {
-    return knowledgeElementFromKnowledgeStatesRepository.findUniqByUserId(userId, skillIds, limitDate);
+    return knowledgeElementFromKnowledgeStatesRepository.findUniqByUserId(
+      userId,
+      skillIds,
+      limitDate,
+      campaignSkillIds,
+    );
   }
   const knowledgeElementRows = await _findByUserIdAndLimitDateQuery({ userId, limitDate, skillIds });
   return KnowledgeElement.toLatestUniqNonResetCollection(knowledgeElementRows);
@@ -122,8 +127,9 @@ const batchInsert = async (knowledgeElements) => {
   return savedKnowledgeElements.map((ke) => new KnowledgeElement(ke));
 };
 
-const findUniqByUserId = function ({ userId, limitDate, skillIds }) {
-  return findAssessedByUserIdAndLimitDateQuery({ userId, limitDate, skillIds });
+// `campaignSkillIds` only matters for a migrated user: see the repository of knowledge states.
+const findUniqByUserId = function ({ userId, limitDate, skillIds, campaignSkillIds }) {
+  return findAssessedByUserIdAndLimitDateQuery({ userId, limitDate, skillIds, campaignSkillIds });
 };
 
 const findUniqByUserIdAndCompetenceId = async function ({ userId, competenceId }) {

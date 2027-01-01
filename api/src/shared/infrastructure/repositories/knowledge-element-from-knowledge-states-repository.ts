@@ -22,6 +22,7 @@ import {
   indexCompetenceIdsByTubeId,
   indexSkillsById,
   keepOneSkillPerLevel,
+  keepOneSkillPerLevelOnCampaignVersions,
 } from '../../domain/services/knowledge-state/skills.ts';
 import {
   type KnowledgeStatesUpdate,
@@ -35,9 +36,14 @@ import * as userCompetenceScoreRepository from './user-competence-score-reposito
 const toPixByCompetenceId = (userCompetenceScores: UserCompetenceScore[]) =>
   new Map(userCompetenceScores.map(({ competenceId, pix }) => [competenceId, pix]));
 
-const skillsToBuildFrom = (skills: Skill[], skillIds: string[]): Skill[] => {
-  const requestedSkillIds = new Set(skillIds);
-  return skillIds.length > 0 ? skills.filter(({ id }) => requestedSkillIds.has(id)) : keepOneSkillPerLevel(skills);
+const skillsToBuildFrom = (skills: Skill[], skillIds: string[], campaignSkillIds: string[] = []): Skill[] => {
+  if (skillIds.length > 0) {
+    const requestedSkillIds = new Set(skillIds);
+    return skills.filter(({ id }) => requestedSkillIds.has(id));
+  }
+  return campaignSkillIds.length > 0
+    ? keepOneSkillPerLevelOnCampaignVersions(skills, campaignSkillIds)
+    : keepOneSkillPerLevel(skills);
 };
 
 const buildForUser = (
@@ -66,11 +72,15 @@ const buildForUser = (
  *   - `limitDate`: only the tubes that did not move since this date are
  *     given. A knowledge state has no history: a tube that moved after the
  *     date cannot be given as it was before.
+ *   - `campaignSkillIds`: without `skillIds`, a level holding one of these
+ *     skills is given on them rather than on its current version; a campaign
+ *     passes its own skills, frozen the day it was created.
  */
 export const findUniqByUserId = async (
   userId: number,
   skillIds: string[] = [],
   limitDate?: Date | string,
+  campaignSkillIds: string[] = [],
 ): Promise<KnowledgeElement[]> => {
   const [skills, knowledgeStates, userCompetenceScores] = await Promise.all([
     skillRepository.list(),
@@ -78,7 +88,13 @@ export const findUniqByUserId = async (
     userCompetenceScoreRepository.findByUserId(userId),
   ]);
 
-  return buildForUser(knowledgeStates, userCompetenceScores, skills, skillsToBuildFrom(skills, skillIds), limitDate);
+  return buildForUser(
+    knowledgeStates,
+    userCompetenceScores,
+    skills,
+    skillsToBuildFrom(skills, skillIds, campaignSkillIds),
+    limitDate,
+  );
 };
 
 /**
