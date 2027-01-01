@@ -1,4 +1,5 @@
 import { setupTest } from 'ember-qunit';
+import ENV from 'mon-pix/config/environment';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
 
@@ -79,39 +80,78 @@ module('Unit | Route | modules | passage', function (hooks) {
     });
   });
 
-  module('#afterModel', function () {
-    test('should call computeCurrentSectionByGrainIndex when grainIndex is present in query params', function (assert) {
-      // given
-      const route = this.owner.lookup('route:module.passage');
-      const modulixNavigationProgress = this.owner.lookup('service:modulix-navigation-progress');
-      modulixNavigationProgress.computeCurrentSectionByGrainIndex = sinon.stub();
+  module('#afterModel', function (hooks) {
+    let originalEnableModulePreview;
 
-      const module = { id: 'module-id' };
-      const transition = { to: { queryParams: { grainIndex: '3' } } };
-
-      // when
-      route.afterModel({ module }, transition);
-
-      // then
-      sinon.assert.calledOnceWithExactly(modulixNavigationProgress.computeCurrentSectionByGrainIndex, module, 3);
-      assert.ok(true);
+    hooks.beforeEach(function () {
+      originalEnableModulePreview = ENV.APP.ENABLE_MODULE_PREVIEW;
     });
 
-    test('should not call computeCurrentSectionByGrainIndex when grainIndex is absent from query params', function (assert) {
-      // given
-      const route = this.owner.lookup('route:module.passage');
-      const modulixNavigationProgress = this.owner.lookup('service:modulix-navigation-progress');
-      modulixNavigationProgress.computeCurrentSectionByGrainIndex = sinon.stub();
+    hooks.afterEach(function () {
+      ENV.APP.ENABLE_MODULE_PREVIEW = originalEnableModulePreview;
+    });
 
-      const module = { id: 'module-id' };
-      const transition = { to: { queryParams: {} } };
+    module('when module preview is enabled', function (hooks) {
+      hooks.beforeEach(function () {
+        ENV.APP.ENABLE_MODULE_PREVIEW = true;
+      });
 
-      // when
-      route.afterModel({ module }, transition);
+      test('should call computeCurrentSectionByGrainIndex when grainIndex is present in query params', function (assert) {
+        // given
+        const route = this.owner.lookup('route:module.passage');
+        const modulixNavigationProgress = this.owner.lookup('service:modulix-navigation-progress');
+        modulixNavigationProgress.computeCurrentSectionByGrainIndex = sinon.stub();
 
-      // then
-      sinon.assert.notCalled(modulixNavigationProgress.computeCurrentSectionByGrainIndex);
-      assert.ok(true);
+        const module = { id: 'module-id' };
+        const transition = { to: { queryParams: { grainIndex: '3' } } };
+
+        // when
+        route.afterModel({ module }, transition);
+
+        // then
+        sinon.assert.calledOnceWithExactly(modulixNavigationProgress.computeCurrentSectionByGrainIndex, module, 3);
+        assert.ok(true);
+      });
+
+      test('should not call computeCurrentSectionByGrainIndex when grainIndex is absent from query params', function (assert) {
+        // given
+        const route = this.owner.lookup('route:module.passage');
+        const modulixNavigationProgress = this.owner.lookup('service:modulix-navigation-progress');
+        modulixNavigationProgress.computeCurrentSectionByGrainIndex = sinon.stub();
+
+        const module = { id: 'module-id' };
+        const transition = { to: { queryParams: {} } };
+
+        // when
+        route.afterModel({ module }, transition);
+
+        // then
+        sinon.assert.notCalled(modulixNavigationProgress.computeCurrentSectionByGrainIndex);
+        assert.ok(true);
+      });
+    });
+
+    module('when module preview is disabled', function (hooks) {
+      hooks.beforeEach(function () {
+        ENV.APP.ENABLE_MODULE_PREVIEW = false;
+      });
+
+      test('should not call computeCurrentSectionByGrainIndex when grainIndex is present in query params', function (assert) {
+        // given
+        const route = this.owner.lookup('route:module.passage');
+        const modulixNavigationProgress = this.owner.lookup('service:modulix-navigation-progress');
+        modulixNavigationProgress.computeCurrentSectionByGrainIndex = sinon.stub();
+
+        const module = { id: 'module-id' };
+        const transition = { to: { queryParams: { grainIndex: '3' } } };
+
+        // when
+        route.afterModel({ module }, transition);
+
+        // then
+        sinon.assert.notCalled(modulixNavigationProgress.computeCurrentSectionByGrainIndex);
+        assert.ok(true);
+      });
     });
   });
 

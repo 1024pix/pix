@@ -4,6 +4,7 @@ import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
 import { pageTitle } from 'ember-page-title';
+import ENV from 'mon-pix/config/environment';
 
 import { inc } from '../../helpers/inc';
 import didInsert from '../../modifiers/modifier-did-insert';
@@ -77,7 +78,7 @@ export default class ModulePassage extends Component {
 
     const grainIndex = Number(this.args.grainIndex);
     const isGrainIndexValid = grainIndex && grainIndex > 0 && grainIndex < this.displayableGrains.length;
-    if (isGrainIndexValid && !this.args.module.redirectionUrl) {
+    if (isGrainIndexValid && ENV.APP.ENABLE_MODULE_PREVIEW) {
       return this.displayableGrains.slice(0, grainIndex + 1);
     }
 
