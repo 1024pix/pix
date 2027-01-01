@@ -11,27 +11,23 @@ describe('Integration | LTI | Domain | Services | LTI Scoring', function () {
     const lineItemsUrl = `${platformOrigin}/mod/lti/services.php/2/lineitems?type_id=3`;
     const accessToken = { token_type: 'Bearer', access_token: 'platform-access-token' };
     const resourceLinkId = '123456';
-    const tag = 'pix-campaign-123';
 
     const competence1LineItem = {
       label: 'ABCD12345 : 1.1 Mener une recherche',
       resourceId: 'pix:campaign:123:competence:recCompetence1',
       scoreMaximum: 3,
-      tag,
       resourceLinkId,
     };
     const competence2LineItem = {
       label: 'ABCD12345 : 1.2 Gérer des données',
       resourceId: 'pix:campaign:123:competence:recCompetence2',
       scoreMaximum: 5,
-      tag,
       resourceLinkId,
     };
     const masteryRateLineItem = {
       label: 'ABCD12345 : Taux de réussite',
       resourceId: 'pix:campaign:123:mastery-rate',
       scoreMaximum: 100,
-      tag,
       resourceLinkId,
     };
     const lineItems = [competence1LineItem, competence2LineItem, masteryRateLineItem];
@@ -45,7 +41,7 @@ describe('Integration | LTI | Domain | Services | LTI Scoring', function () {
         },
       })
         .get('/mod/lti/services.php/2/lineitems')
-        .query({ type_id: '3', resource_link_id: resourceLinkId, tag, limit: '1000' })
+        .query({ type_id: '3', resource_link_id: resourceLinkId, limit: '1000' })
         .reply(200, existingLineItems);
     }
 
@@ -67,7 +63,6 @@ describe('Integration | LTI | Domain | Services | LTI Scoring', function () {
       return ltiScoringService.initializeLineItems({
         lineItemsUrl,
         resourceLinkId,
-        tag,
         lineItems,
         accessToken,
         ...args,
@@ -169,7 +164,6 @@ describe('Integration | LTI | Domain | Services | LTI Scoring', function () {
     const lineItemsUrl = `${platformOrigin}/mod/lti/services.php/2/lineitems?type_id=3`;
     const accessToken = { token_type: 'Bearer', access_token: 'platform-access-token' };
     const resourceLinkId = '123456';
-    const tag = 'pix-campaign-123';
     const timestamp = new Date('2026-01-01T10:00:00Z');
 
     const competenceScore = {
@@ -187,7 +181,7 @@ describe('Integration | LTI | Domain | Services | LTI Scoring', function () {
         },
       })
         .get('/mod/lti/services.php/2/lineitems')
-        .query({ type_id: '3', resource_link_id: resourceLinkId, tag, limit: '1000' })
+        .query({ type_id: '3', resource_link_id: resourceLinkId, limit: '1000' })
         .reply(200, existingLineItems);
     }
 
@@ -219,7 +213,6 @@ describe('Integration | LTI | Domain | Services | LTI Scoring', function () {
       return ltiScoringService.sendScores({
         lineItemsUrl,
         resourceLinkId,
-        tag,
         ltiUserId: 'lti-user-id',
         scores: [competenceScore, masteryRateScore],
         timestamp,

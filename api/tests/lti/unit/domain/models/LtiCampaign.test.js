@@ -124,16 +124,6 @@ describe('Unit | LTI | Domain | Model | LtiCampaign', function () {
     });
   });
 
-  describe('#lineItemTag', function () {
-    it('returns a tag built from the campaign id', function () {
-      // when
-      const campaign = buildLtiCampaign();
-
-      // then
-      expect(campaign.lineItemTag).to.equal('pix-campaign-123');
-    });
-  });
-
   describe('#buildLineItems', function () {
     const competences = [
       { id: 'recCompetence1', index: '1.1', name: 'Mener une recherche', maxLevel: 3.4 },
@@ -156,21 +146,18 @@ describe('Unit | LTI | Domain | Model | LtiCampaign', function () {
               label: 'ABCD12345 : 1.1 Mener une recherche',
               resourceId: 'pix:campaign:123:competence:recCompetence1',
               scoreMaximum: 3,
-              tag: 'pix-campaign-123',
               resourceLinkId: '123456',
             },
             {
               label: 'ABCD12345 : 1.2 Gérer des données',
               resourceId: 'pix:campaign:123:competence:recCompetence2',
               scoreMaximum: 5,
-              tag: 'pix-campaign-123',
               resourceLinkId: '123456',
             },
             {
               label: 'ABCD12345 : Taux de réussite',
               resourceId: 'pix:campaign:123:mastery-rate',
               scoreMaximum: 100,
-              tag: 'pix-campaign-123',
               resourceLinkId: '123456',
             },
           ]);
@@ -192,21 +179,18 @@ describe('Unit | LTI | Domain | Model | LtiCampaign', function () {
             label: 'ABCD12345 : 1.1 Mener une recherche',
             resourceId: 'pix:campaign:123:competence:recCompetence1',
             scoreMaximum: 3,
-            tag: 'pix-campaign-123',
             resourceLinkId: '123456',
           },
           {
             label: 'ABCD12345 : 1.2 Gérer des données',
             resourceId: 'pix:campaign:123:competence:recCompetence2',
             scoreMaximum: 5,
-            tag: 'pix-campaign-123',
             resourceLinkId: '123456',
           },
           {
             label: 'ABCD12345 : Score Pix global',
             resourceId: 'pix:campaign:123:pix-score',
             scoreMaximum: 1024,
-            tag: 'pix-campaign-123',
             resourceLinkId: '123456',
           },
         ]);

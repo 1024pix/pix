@@ -63,7 +63,6 @@ export async function startLtiCampaign({
   await ltiScoringService.initializeLineItems({
     lineItemsUrl: ltiCampaignParticipation.assignmentAndGradeService.lineitems,
     resourceLinkId: ltiCampaignParticipation.resourceLink.id,
-    tag: campaign.lineItemTag,
     lineItems: campaign.buildLineItems(ltiCampaignParticipation.resourceLink.id, getI18n(LINE_ITEMS_LOCALE)),
     accessToken,
   });

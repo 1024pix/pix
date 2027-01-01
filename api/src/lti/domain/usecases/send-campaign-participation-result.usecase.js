@@ -70,7 +70,6 @@ export async function sendCampaignParticipationResult({
   await ltiScoringService.sendScores({
     lineItemsUrl: ltiCampaignParticipation.assignmentAndGradeService.lineitems,
     resourceLinkId: ltiCampaignParticipation.resourceLink.id,
-    tag: campaign.lineItemTag,
     ltiUserId: ltiCampaignParticipation.platformUserSub,
     scores: campaign.buildLineItemScores(campaignParticipationResult),
     timestamp: sharedAt,

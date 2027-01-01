@@ -114,7 +114,6 @@ describe('Unit | LTI | Domain | Usecases | sendCampaignParticipationResult', fun
     expect(ltiScoringService.sendScores).to.have.been.calledOnceWithExactly({
       lineItemsUrl: 'https://moodle.example.net/mod/lti/services.php/2/lineitems?type_id=3',
       resourceLinkId: 'resource-link-id',
-      tag: 'pix-campaign-123',
       ltiUserId: 'lti-user-id',
       scores: [
         { resourceId: 'pix:campaign:123:competence:recCompetence1', scoreGiven: 2, scoreMaximum: 3 },

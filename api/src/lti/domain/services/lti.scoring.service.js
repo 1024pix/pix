@@ -15,7 +15,6 @@ const LINE_ITEMS_QUERY_LIMIT = 1000;
  * @property {string} label
  * @property {string} resourceId
  * @property {number} scoreMaximum
- * @property {string} tag
  * @property {string} resourceLinkId
  */
 
@@ -33,29 +32,25 @@ const LINE_ITEMS_QUERY_LIMIT = 1000;
 export const ltiScoringService = {
   /**
    * Creates on the platform the given line items, skipping those that already exist.
-   * Existing line items are looked up on the platform (by tag and resource link, then by resourceId),
+   * Existing line items are looked up on the platform (by resource link, then by resourceId),
    * so calling this method several times with the same line items never creates duplicates.
    *
    * @param {object} args
    * @param {string} args.lineItemsUrl AGS line items container URL
    * @param {string} args.resourceLinkId LTI resource link id the line items are attached to
-   * @param {string} args.tag tag shared by the line items, used to find them on the platform
    * @param {Array<LineItem>} args.lineItems expected line items
    * @param {AccessToken} args.accessToken AGS access token, scoped for line items
    * @param {object} dependencies
    * @throws {LtiLineItemsInitializationError}
    */
-  async initializeLineItems(
-    { lineItemsUrl, resourceLinkId, tag, lineItems, accessToken },
-    dependencies = { httpAgent },
-  ) {
+  async initializeLineItems({ lineItemsUrl, resourceLinkId, lineItems, accessToken }, dependencies = { httpAgent }) {
     if (!lineItemsUrl) {
       throw new LtiLineItemsInitializationError('Missing line items URL');
     }
 
     const headers = buildAuthorizationHeader(accessToken);
 
-    const existingLineItems = await listLineItems({ lineItemsUrl, resourceLinkId, tag, headers }, dependencies);
+    const existingLineItems = await listLineItems({ lineItemsUrl, resourceLinkId, headers }, dependencies);
     if (!existingLineItems) {
       throw new LtiLineItemsInitializationError('Could not list line items');
     }
@@ -70,14 +65,13 @@ export const ltiScoringService = {
 
   /**
    * Publishes the scores of a user on the matching line items of the platform (AGS score service).
-   * Line items are looked up on the platform (by tag and resource link, then by resourceId):
+   * Line items are looked up on the platform (by resource link, then by resourceId):
    * a score whose line item does not exist on the platform is skipped.
    * Scores are sent as final: the activity is completed and fully graded.
    *
    * @param {object} args
    * @param {string} args.lineItemsUrl AGS line items container URL
    * @param {string} args.resourceLinkId LTI resource link id the line items are attached to
-   * @param {string} args.tag tag shared by the line items, used to find them on the platform
    * @param {string} args.ltiUserId LTI user id on the platform (`sub` claim of the launch)
    * @param {Array<LineItemScore>} args.scores
    * @param {Date} args.timestamp date of the scores, scores older than the last one received are ignored by the platform
@@ -86,7 +80,7 @@ export const ltiScoringService = {
    * @throws {LtiScoreSendingError}
    */
   async sendScores(
-    { lineItemsUrl, resourceLinkId, tag, ltiUserId, scores, timestamp, accessToken },
+    { lineItemsUrl, resourceLinkId, ltiUserId, scores, timestamp, accessToken },
     dependencies = { httpAgent },
   ) {
     if (!lineItemsUrl) {
@@ -95,7 +89,7 @@ export const ltiScoringService = {
 
     const headers = buildAuthorizationHeader(accessToken);
 
-    const lineItems = await listLineItems({ lineItemsUrl, resourceLinkId, tag, headers }, dependencies);
+    const lineItems = await listLineItems({ lineItemsUrl, resourceLinkId, headers }, dependencies);
     if (!lineItems) {
       throw new LtiScoreSendingError('Could not list line items');
     }
@@ -117,9 +111,8 @@ export const ltiScoringService = {
 };
 
 /** @returns {Promise<Array<{ id: string, resourceId: string }>|null>} null when the line items could not be listed */
-async function listLineItems({ lineItemsUrl, resourceLinkId, tag, headers }, dependencies) {
+async function listLineItems({ lineItemsUrl, resourceLinkId, headers }, dependencies) {
   const url = new URL(lineItemsUrl);
-  url.searchParams.set('tag', tag);
   url.searchParams.set('resource_link_id', resourceLinkId);
   url.searchParams.set('limit', String(LINE_ITEMS_QUERY_LIMIT));
 
