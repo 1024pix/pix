@@ -170,6 +170,7 @@
       "result-item": {
         "actions": {
           "see-answers-and-tutorials": {
+            "aria-label": "Antworten und Tutorials ansehen zu Frage { number }",
             "label": "Antworten und Tutorials ansehen"
           }
         },
@@ -463,7 +464,7 @@
     "challenge-actions": {
       "actions": {
         "continue": "Weiter",
-        "continue-go-to-next": "Fortsetzen und zur nächsten Frage",
+        "continue-go-to-next": "Weiter zur nächsten Frage",
         "skip": "Überspringen",
         "skip-go-to-next": "Überspringen und zur nächsten Frage",
         "validate": "Bestätigen",
@@ -1464,7 +1465,9 @@
     "comparison-window": {
       "results": {
         "a11y": {
+          "bad-proposal": "Falsche Antwort",
           "good-answer": "Die gegebene Antwort ist gültig",
+          "good-proposal": "Richtige Antwort",
           "skipped-answer": "letzte Frage",
           "the-answer-was": "Die richtige Antwort lautet",
           "timedout": "Du hast die Zeit überschritten",

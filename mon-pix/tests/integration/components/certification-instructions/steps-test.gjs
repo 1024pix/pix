@@ -256,5 +256,29 @@ module('Integration | Component | certification-instructions | steps', function 
       );
       assert.ok(routerService.transitionTo.calledWith('authenticated.certifications.start', '123'));
     });
+
+    test('moves the focus to the title of each step', async function (assert) {
+      // given
+      const candidate = { subscription: null };
+      const certificationInfo = { assessmentDuration: 155, maximumAssessmentLength: 45, minimumAssessmentLength: 45 };
+
+      // when
+      const screen = await render(
+        <template><Steps @candidate={{candidate}} @certificationInfo={{certificationInfo}} /></template>,
+      );
+
+      // then
+      assert.dom(screen.getByRole('heading', { level: 2 })).isFocused();
+
+      // when
+      await click(
+        screen.getByRole('button', { name: t('pages.certification-instructions.buttons.continuous.aria-label') }),
+      );
+
+      // then
+      const title = screen.getByRole('heading', { level: 2 });
+      assert.dom(title).includesText(t('pages.certification-instructions.steps.2.title'));
+      assert.dom(title).isFocused();
+    });
   });
 });

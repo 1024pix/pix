@@ -30,6 +30,13 @@ export default class QcmSolutionPanel extends Component {
                 data-goodness="{{if (get this.solutionArray (concat index)) 'good' 'bad'}}"
                 data-checked={{if labeledCheckbox.checked "yes" "no"}}
               />
+              <span class="sr-only">
+                {{#if (get this.solutionArray (concat index))}}
+                  {{t "pages.comparison-window.results.a11y.good-proposal"}}
+                {{else}}
+                  {{t "pages.comparison-window.results.a11y.bad-proposal"}}
+                {{/if}}
+              </span>
             </label>
           </p>
         {{/each}}

@@ -170,6 +170,7 @@
       "result-item": {
         "actions": {
           "see-answers-and-tutorials": {
+            "aria-label": "Vedi le risposte e i tutorial della domanda { number }",
             "label": "Vedi le risposte e i tutorial"
           }
         },
@@ -463,7 +464,7 @@
     "challenge-actions": {
       "actions": {
         "continue": "Continua",
-        "continue-go-to-next": "Passo alla domanda successiva",
+        "continue-go-to-next": "Continua e passa alla domanda successiva",
         "skip": "Passo",
         "skip-go-to-next": "Passo alla domanda successiva",
         "validate": "Confermo",
@@ -984,11 +985,11 @@
           "aria-label": "Continua alla schermata successiva",
           "label": "Continua",
           "last-page": {
-            "aria-label": "Proseguire con la pagina di inserimento della certificazione"
+            "aria-label": "Continua alla pagina iniziale della certificazione"
           }
         },
         "previous": {
-          "aria-label": "Torna alla schermata precedente",
+          "aria-label": "Indietro alla schermata precedente",
           "label": "Indietro"
         }
       },
@@ -1464,7 +1465,9 @@
     "comparison-window": {
       "results": {
         "a11y": {
+          "bad-proposal": "Risposta errata",
           "good-answer": "La risposta data è valida",
+          "good-proposal": "Risposta corretta",
           "skipped-answer": "Domanda passata",
           "the-answer-was": "La risposta corretta è",
           "timedout": "Si è superato il limite di tempo",

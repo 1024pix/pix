@@ -33,9 +33,11 @@ export default class ChallengeItemQcu extends Component {
   }
 
   <template>
-    <fieldset class="challenge-response">
-      <h2 class="sr-only">{{t "pages.challenge.parts.answer-input"}}</h2>
-      <legend class="challenge-response__instructions">{{t "pages.challenge.parts.answer-instructions.qcu"}}</legend>
+    <h2 class="sr-only">{{t "pages.challenge.parts.answer-input"}}</h2>
+    <fieldset class="challenge-response" aria-labelledby="challenge-instruction challenge-response-legend">
+      <legend id="challenge-response-legend" class="challenge-response__instructions">{{t
+          "pages.challenge.parts.answer-instructions.qcu"
+        }}</legend>
       <div class="challenge-proposals">
         <QcuProposals
           @answer={{@answer}}

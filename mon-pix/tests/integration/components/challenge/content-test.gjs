@@ -59,6 +59,13 @@ module('Integration | Component | Challenge | Content', function (hooks) {
       );
     });
 
+    test('should not nest the live alert form in the answer form', async function (assert) {
+      // then
+      const button = screen.getByRole('button', { name: /Signaler un problème/ });
+      assert.strictEqual(button.closest('form'), null);
+      assert.ok(screen.getByRole('textbox').closest('form'));
+    });
+
     module('on challenge skip', function () {
       test('should disable the live alert button', async function (assert) {
         // then
@@ -387,7 +394,7 @@ module('Integration | Component | Challenge | Content', function (hooks) {
 
           // when
           const screen = await renderContent();
-          await click(screen.getByRole('button', { name: 'Je continue et je vais à la prochaine question' }));
+          await click(screen.getByRole('button', { name: 'Poursuivre et aller à la prochaine question' }));
 
           // then
           sinon.assert.calledWithMatch(answer.setProperties, { timeout: -1 });

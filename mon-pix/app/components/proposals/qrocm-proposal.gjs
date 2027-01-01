@@ -8,6 +8,7 @@ import eq from 'ember-truth-helpers/helpers/eq';
 import MarkdownToHtml from 'mon-pix/components/markdown-to-html';
 import getQrocInputSize from 'mon-pix/helpers/get-qroc-input-size';
 import generateRandomString from 'mon-pix/utils/generate-random-string';
+import nameProposalFields from 'mon-pix/utils/name-proposal-fields';
 import proposalsAsBlocks from 'mon-pix/utils/proposals-as-blocks';
 
 export default class QrocmProposal extends Component {
@@ -16,7 +17,12 @@ export default class QrocmProposal extends Component {
       {{#each this.proposalBlocks as |block index|}}
 
         {{#if block.showText}}
-          <MarkdownToHtml @markdown={{block.text}} @extensions="remove-paragraph-tags" class="qrocm-proposal__label" />
+          <MarkdownToHtml
+            id={{block.textId}}
+            @markdown={{block.text}}
+            @extensions="remove-paragraph-tags"
+            class="qrocm-proposal__label"
+          />
         {{/if}}
         {{#if (eq block.type "select")}}
           <div class="challenge-response__proposal challenge-response__proposal--selector">
@@ -32,7 +38,16 @@ export default class QrocmProposal extends Component {
               @size="large"
               @id="{{block.input}}"
             >
-              <:label>{{block.ariaLabel}}</:label>
+              <:label>
+                {{#if block.precedingText}}
+                  <MarkdownToHtml
+                    @isInline={{true}}
+                    @extensions="remove-paragraph-tags"
+                    @markdown={{block.precedingText}}
+                  />
+                {{/if}}
+                {{block.ariaLabel}}
+              </:label>
             </PixSelect>
           </div>
         {{else if (eq block.type "input")}}
@@ -50,6 +65,7 @@ export default class QrocmProposal extends Component {
                     @id="{{block.input}}"
                     rows="5"
                     aria-label={{block.ariaLabel}}
+                    aria-labelledby={{block.labelledBy}}
                     placeholder={{block.placeholder}}
                     name={{block.randomName}}
                     @value={{get @answersValue block.input}}
@@ -71,6 +87,7 @@ export default class QrocmProposal extends Component {
                     @value={{get @answersValue block.input}}
                     disabled={{@isAnswerFieldDisabled}}
                     aria-label={{block.ariaLabel}}
+                    aria-labelledby={{block.labelledBy}}
                     data-test="challenge-response-proposal-selector"
                     data-uid="qrocm-proposal-uid"
                     {{on "change" (fn this.onInputChange block.input)}}
@@ -88,6 +105,7 @@ export default class QrocmProposal extends Component {
                     @value={{get @answersValue block.input}}
                     disabled={{@isAnswerFieldDisabled}}
                     aria-label={{block.ariaLabel}}
+                    aria-labelledby={{block.labelledBy}}
                     data-test="challenge-response-proposal-selector"
                     data-uid="qrocm-proposal-uid"
                     {{on "change" (fn this.onInputChange block.input)}}
@@ -102,24 +120,12 @@ export default class QrocmProposal extends Component {
   </template>
   @service intl;
 
-  ARIA_LABEL_DELIMITATOR = '#';
-
   get proposalBlocks() {
-    return proposalsAsBlocks(this.args.proposals).map((block) => {
+    return nameProposalFields(proposalsAsBlocks(this.args.proposals), this.intl).map((block) => {
       block.showText = block.text && !block.ariaLabel && !block.input;
       block.randomName = generateRandomString(block.input);
-      if (block.ariaLabel) {
-        if (block.autoAriaLabel) {
-          block.ariaLabel = this.intl.t('pages.challenge.answer-input.numbered-label', { number: block.ariaLabel });
-        }
-        block.ariaLabel = this._formatAriaLabel(block.ariaLabel);
-      }
       return block;
     });
-  }
-
-  _formatAriaLabel(rawAriaLabel) {
-    return rawAriaLabel.split(this.ARIA_LABEL_DELIMITATOR)[0];
   }
 
   @action

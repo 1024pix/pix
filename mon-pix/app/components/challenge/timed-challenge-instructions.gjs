@@ -4,6 +4,7 @@ import { DurationFormat } from '@formatjs/intl-durationformat';
 import Component from '@glimmer/component';
 import t from 'ember-intl/helpers/t';
 import TimeoutGauge from 'mon-pix/components/challenge/timeout-gauge';
+import autofocus from 'mon-pix/modifiers/autofocus';
 
 export default class TimedChallengeInstructions extends Component {
   @service locale;
@@ -23,7 +24,7 @@ export default class TimedChallengeInstructions extends Component {
 
   <template>
     <PixBlock class="timed-challenge-instructions">
-      <h1 class="timed-challenge-instructions__title">
+      <h1 class="timed-challenge-instructions__title" tabindex="-1" {{autofocus}}>
         {{t "components.timed-challenge-instruction.primary" time=this.allocatedTime htmlSafe=true}}
       </h1>
 

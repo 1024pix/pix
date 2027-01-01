@@ -5,7 +5,7 @@ import { module, test } from 'qunit';
 
 import setupIntlRenderingTest from '../../../helpers/setup-intl-rendering';
 
-const CORRECTION_BUTTON_LABEL = 'Voir les réponses et les tutos';
+const CORRECTION_BUTTON_LABEL = /^Voir les réponses et les tutos/;
 
 module('Integration | Component | Assessments | result-item', function (hooks) {
   setupIntlRenderingTest(hooks);
@@ -102,6 +102,18 @@ module('Integration | Component | Assessments | result-item', function (hooks) {
           assert.dom(button).doesNotExist();
         }
       });
+    });
+
+    test('should name the correction button with the question number', async function (assert) {
+      // given
+      const answer = EmberObject.create({ result: 'ok', challenge: EmberObject.create({ type: 'QCM' }) });
+
+      // when
+      const screen = await render(<template><ResultItem @answer={{answer}} @answerIndex={{2}} /></template>);
+
+      // then
+      const button = screen.getByRole('button', { name: 'Voir les réponses et les tutos de la question 3' });
+      assert.dom(button).hasText('Voir les réponses et les tutos');
     });
 
     test('should call openAnswerDetails with the answer when the correction button is clicked', async function (assert) {

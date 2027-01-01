@@ -158,4 +158,34 @@ module('Integration | Component | QROCm proposal', function (hooks) {
       });
     });
   });
+
+  module('When the field is only introduced by a text', function () {
+    ['mots', 'phrase', 'paragraphe'].forEach((format) => {
+      test(`should name the field with this text when format is ${format}`, async function (assert) {
+        // given
+        const proposals = 'Nom : ${rep1}\nÂge : ${rep2}';
+
+        // when
+        const screen = await render(<template><QrocmProposal @proposals={{proposals}} @format={{format}} /></template>);
+
+        // then
+        assert.dom(screen.getByRole('textbox', { name: /^Nom :/ })).hasAttribute('name');
+        assert.dom(screen.getByRole('textbox', { name: /^Âge :/ })).hasAttribute('name');
+      });
+    });
+
+    test('should name the select with this text', async function (assert) {
+      // given
+      const proposals = 'Nom : ${rep1 options=["salad", "tomato"]}';
+      const answersValue = { rep1: null };
+
+      // when
+      const screen = await render(
+        <template><QrocmProposal @proposals={{proposals}} @answersValue={{answersValue}} /></template>,
+      );
+
+      // then
+      assert.dom(screen.getByRole('button', { name: /^Nom :\s+Réponse 1/ })).exists();
+    });
+  });
 });

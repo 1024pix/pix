@@ -7,7 +7,7 @@ import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
 import { eq } from 'ember-truth-helpers';
 
-import didInsert from '../../modifiers/modifier-did-insert';
+import autofocus from '../../modifiers/autofocus';
 import StepFive from './step-five';
 import StepFour from './step-four';
 import StepOne from './step-one';
@@ -110,10 +110,6 @@ export default class Steps extends Component {
     return `${hours}h${remainingMinutes.toString().padStart(2, '0')}`;
   }
 
-  focus(element) {
-    element.focus();
-  }
-
   @action
   previousStep() {
     this.pageId = this.pageId - 1;
@@ -148,7 +144,8 @@ export default class Steps extends Component {
   }
 
   <template>
-    <h2 {{didInsert this.focus}} tabindex="0" class="instructions-step__title">{{this.title}}
+    {{! The page number makes the focus come back to the title at each step }}
+    <h2 {{autofocus this.pageId}} tabindex="-1" class="instructions-step__title">{{this.title}}
       <span class="screen-reader-only">{{this.vocalStepIdentifier}}</span>
     </h2>
 

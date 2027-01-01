@@ -107,7 +107,7 @@ module('Integration | Component | challenge actions', function (hooks) {
       // then
       assert.dom(screen.getByText('Le temps imparti est écoulé. Votre réponse ne sera pas validée.')).exists();
       assert
-        .dom(screen.getByRole('button', { name: 'Je continue et je vais à la prochaine question' }))
+        .dom(screen.getByRole('button', { name: 'Poursuivre et aller à la prochaine question' }))
         .hasAttribute('type', 'submit');
       assert.dom(screen.queryByRole('button', { name: 'Je passe et je vais à la prochaine question' })).doesNotExist();
       assert.dom(screen.queryByRole('button', { name: 'Je valide et je vais à la prochaine question' })).doesNotExist();

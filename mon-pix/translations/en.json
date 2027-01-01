@@ -170,6 +170,7 @@
       "result-item": {
         "actions": {
           "see-answers-and-tutorials": {
+            "aria-label": "See answers and tutorials for question { number }",
             "label": "See answers and tutorials"
           }
         },
@@ -1464,7 +1465,9 @@
     "comparison-window": {
       "results": {
         "a11y": {
+          "bad-proposal": "Incorrect answer",
           "good-answer": "Given answer is correct",
+          "good-proposal": "Correct answer",
           "skipped-answer": "Question skipped",
           "the-answer-was": "The good answer is",
           "timedout": "Out of time",

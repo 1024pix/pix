@@ -61,11 +61,11 @@ module('Compare answers and solutions for QCM questions', function (hooks) {
     test('should display the REPONSE link from the results screen for all known types of question', async function (assert) {
       const screen = await visit(`/assessments/${assessment.id}/results`);
 
-      assert.ok(screen.getAllByRole('button', { name: 'Voir les réponses et les tutos' }).length, 4);
+      assert.ok(screen.getAllByRole('button', { name: /^Voir les réponses et les tutos/ }).length, 4);
       assert
         .dom(
           within(screen.getByText(/^Question 4/).closest('div')).queryByRole('button', {
-            name: 'Voir les réponses et les tutos',
+            name: /^Voir les réponses et les tutos/,
           }),
         )
         .doesNotExist(); //QROCM
@@ -91,7 +91,7 @@ module('Compare answers and solutions for QCM questions', function (hooks) {
       // given
       const screen = await visit(`/assessments/${assessment.id}/results`);
       assert.notOk(screen.queryByRole('dialog', { name: 'Vous n’avez pas la bonne réponse' }));
-      const buttons = screen.getAllByRole('button', { name: 'Voir les réponses et les tutos' });
+      const buttons = screen.getAllByRole('button', { name: /^Voir les réponses et les tutos/ });
 
       // when
       await click(buttons[0]);
@@ -104,7 +104,7 @@ module('Compare answers and solutions for QCM questions', function (hooks) {
     test('should be able to send a feedback', async function (assert) {
       // given
       const screen = await visit(`/assessments/${assessment.id}/results`);
-      await click(screen.getAllByRole('button', { name: 'Voir les réponses et les tutos' })[0]);
+      await click(screen.getAllByRole('button', { name: /^Voir les réponses et les tutos/ })[0]);
 
       // when
       await click(screen.getByRole('button', { name: 'Signaler un problème' }));
@@ -126,7 +126,7 @@ module('Compare answers and solutions for QCM questions', function (hooks) {
   module('Content of the correction modal: results and instructions', function () {
     test('should check the presence of instruction, text and image', async function (assert) {
       const screen = await visit(`/assessments/${assessment.id}/results`);
-      await click(screen.getAllByRole('button', { name: 'Voir les réponses et les tutos' })[0]);
+      await click(screen.getAllByRole('button', { name: /^Voir les réponses et les tutos/ })[0]);
 
       assert.dom('.comparison-window-content__body .challenge-statement-instruction__text').exists();
       assert.dom('.comparison-window-content__body .challenge-statement__illustration-section').exists();

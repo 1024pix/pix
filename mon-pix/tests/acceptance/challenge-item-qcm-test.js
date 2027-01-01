@@ -1,4 +1,4 @@
-import { visit } from '@1024pix/ember-testing-library';
+import { visit, within } from '@1024pix/ember-testing-library';
 import { click, currentURL, findAll } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 import { setupMirage } from 'mon-pix/tests/test-support/setup-mirage';
@@ -20,6 +20,14 @@ module('Acceptance | Displaying a QCM challenge', function (hooks) {
     hooks.beforeEach(async function () {
       // when
       screen = await visit(`/assessments/${assessment.id}/challenges/0`);
+    });
+
+    test('should focus the instruction and name the group of answers with it', async function (assert) {
+      // then
+      assert.dom(screen.getByRole('heading', { level: 2, name: "Consigne de l'épreuve" })).isFocused();
+
+      const group = screen.getByRole('group', { name: (name) => name.includes('utilisateur peut') });
+      assert.strictEqual(within(group).getAllByRole('checkbox').length, 4);
     });
 
     test('should render challenge information and question', async function (assert) {
@@ -143,12 +151,12 @@ module('Acceptance | Displaying a QCM challenge', function (hooks) {
 
       assert.dom(screen.getByText("Un QCM propose plusieurs choix, l'utilisateur peut en choisir plusieurs")).exists();
 
-      assert.dom(screen.getByRole('button', { name: 'Voir les réponses et les tutos' })).exists();
+      assert.dom(screen.getByRole('button', { name: /^Voir les réponses et les tutos/ })).exists();
     });
 
     test('should show details of challenge result in pop-in, with tutorials and feedbacks', async function (assert) {
       // when
-      await click(screen.getByRole('button', { name: 'Voir les réponses et les tutos' }));
+      await click(screen.getByRole('button', { name: /^Voir les réponses et les tutos/ }));
 
       // then
       assert

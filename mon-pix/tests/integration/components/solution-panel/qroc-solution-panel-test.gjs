@@ -3,6 +3,7 @@ import EmberObject from '@ember/object';
 // eslint-disable-next-line no-restricted-imports
 import { find } from '@ember/test-helpers';
 import QrocSolutionPanel from 'mon-pix/components/solution-panel/qroc-solution-panel';
+import { getDescription } from 'mon-pix/tests/helpers/get-description';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
 
@@ -25,10 +26,7 @@ module('Integration | Component | QROC solution panel', function (hooks) {
       assert.dom('input').doesNotExist();
       assert.dom('textarea.correction-qroc-box-answer--paragraph').hasAttribute('disabled');
       assert.strictEqual(find('textarea.correction-qroc-box-answer--paragraph').getAttribute('rows'), '5');
-      assert.strictEqual(
-        find('textarea.correction-qroc-box-answer--paragraph').getAttribute('aria-label'),
-        'Question passée',
-      );
+      assert.strictEqual(getDescription(find('textarea.correction-qroc-box-answer--paragraph')), 'Question passée');
     });
   });
 
@@ -94,12 +92,20 @@ module('Integration | Component | QROC solution panel', function (hooks) {
           assert.dom('.correction-qroc-box-answer--correct').exists();
         });
 
-        test('should display the given answer value with a valid aria label', async function (assert) {
+        test('should display the given answer value with a valid description', async function (assert) {
           // then
           const answerBlock = find(data.input);
 
           assert.ok(answerBlock);
           assert.strictEqual(answerBlock.value, 'test');
+          assert.strictEqual(getDescription(answerBlock), t('pages.comparison-window.results.a11y.good-answer'));
+        });
+
+        test('should name the answer field', async function (assert) {
+          // then
+          assert
+            .dom(find(data.input))
+            .hasAttribute('aria-label', t('pages.comparison-window.results.tips.your-answer'));
         });
 
         test('should not display the solution', async function (assert) {
@@ -279,11 +285,8 @@ module('Integration | Component | QROC solution panel', function (hooks) {
     });
   });
 
-  // The aria-label is only forwarded to the DOM by PixTextarea (paragraphe format); PixInput
-  // ignores the @ariaLabel argument. So the inputAriaLabel branches are asserted through the
-  // paragraphe textarea, which renders the attribute.
-  module('aria label of the answer input', function () {
-    test('should display a good aria label when the answer is correct', async function (assert) {
+  module('description of the answer input', function () {
+    test('should display a good description when the answer is correct', async function (assert) {
       // given
       const challenge = EmberObject.create({ format: 'paragraphe' });
       const answer = EmberObject.create({ result: 'ok', value: 'test', challenge });
@@ -294,12 +297,12 @@ module('Integration | Component | QROC solution panel', function (hooks) {
 
       // then
       assert.strictEqual(
-        find('.correction-qroc-box-answer--paragraph').getAttribute('aria-label'),
+        getDescription(find('.correction-qroc-box-answer--paragraph')),
         t('pages.comparison-window.results.a11y.good-answer'),
       );
     });
 
-    test('should display a wrong aria label when the answer is wrong', async function (assert) {
+    test('should display a wrong description when the answer is wrong', async function (assert) {
       // given
       const challenge = EmberObject.create({ format: 'paragraphe' });
       const answer = EmberObject.create({ result: 'ko', value: 'test', challenge });
@@ -310,12 +313,12 @@ module('Integration | Component | QROC solution panel', function (hooks) {
 
       // then
       assert.strictEqual(
-        find('.correction-qroc-box-answer--paragraph').getAttribute('aria-label'),
+        getDescription(find('.correction-qroc-box-answer--paragraph')),
         t('pages.comparison-window.results.a11y.wrong-answer'),
       );
     });
 
-    test('should display a timedout aria label when the answer timed out', async function (assert) {
+    test('should display a timedout description when the answer timed out', async function (assert) {
       // given
       const challenge = EmberObject.create({ format: 'paragraphe' });
       const answer = EmberObject.create({ result: 'aband', value: '', timeout: -1, challenge });
@@ -326,7 +329,7 @@ module('Integration | Component | QROC solution panel', function (hooks) {
 
       // then
       assert.strictEqual(
-        find('.correction-qroc-box-answer--paragraph').getAttribute('aria-label'),
+        getDescription(find('.correction-qroc-box-answer--paragraph')),
         t('pages.comparison-window.results.a11y.timedout'),
       );
     });

@@ -249,6 +249,27 @@ module('Integration | Component | qcm-solution-panel.js', function (hooks) {
       assert.strictEqual(findAll('.qcm-panel__proposal-checkbox')[3].getAttribute('disabled'), 'disabled');
     });
 
+    test('should tell with a text which proposals are good and which are bad', async function (assert) {
+      // Given
+      answer = EmberObject.create(unCorrectAnswer);
+      const answerArg = answer;
+      const solutionArg = solution;
+      const challengeArg = challenge;
+
+      // When
+      const screen = await render(
+        <template>
+          <QcmSolutionPanel @answer={{answerArg}} @challenge={{challengeArg}} @solution={{solutionArg}} />
+        </template>,
+      );
+
+      // Then
+      assert.dom(screen.getByRole('checkbox', { name: /^possibilite 1 Mauvaise réponse$/ })).isChecked();
+      assert.dom(screen.getByRole('checkbox', { name: /^possibilite 2 Bonne réponse$/ })).isNotChecked();
+      assert.dom(screen.getByRole('checkbox', { name: /^possibilite 3 Bonne réponse$/ })).isNotChecked();
+      assert.dom(screen.getByRole('checkbox', { name: /^yon Mauvaise réponse$/ })).isChecked();
+    });
+
     module('when proposals are shuffled', function () {
       test('should shuffle the answers', async function (assert) {
         // Given
@@ -270,7 +291,7 @@ module('Integration | Component | qcm-solution-panel.js', function (hooks) {
         );
 
         // Then
-        const actualAnswers = findAll('.qcm-panel__proposal-item');
+        const actualAnswers = findAll('.qcm-proposal-label__answer-details');
         assert.strictEqual(actualAnswers[0].textContent.trim(), expectedAnswers[0]);
         assert.strictEqual(actualAnswers[1].textContent.trim(), expectedAnswers[1]);
         assert.strictEqual(actualAnswers[2].textContent.trim(), expectedAnswers[2]);

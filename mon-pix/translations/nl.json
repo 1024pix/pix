@@ -170,6 +170,7 @@
       "result-item": {
         "actions": {
           "see-answers-and-tutorials": {
+            "aria-label": "Bekijk de antwoorden en tutorials van vraag { number }",
             "label": "Bekijk de antwoorden en tutorials"
           }
         },
@@ -981,10 +982,10 @@
     "certification-instructions": {
       "buttons": {
         "continuous": {
-          "aria-label": "Ga verder naar het volgende scherm",
+          "aria-label": "Doorgaan naar het volgende scherm",
           "label": "Doorgaan",
           "last-page": {
-            "aria-label": "Ga verder naar de startpagina van de certificering"
+            "aria-label": "Doorgaan naar de startpagina van de certificering"
           }
         },
         "previous": {
@@ -1464,7 +1465,9 @@
     "comparison-window": {
       "results": {
         "a11y": {
+          "bad-proposal": "Onjuist antwoord",
           "good-answer": "Het antwoord is geldig",
+          "good-proposal": "Juiste antwoord",
           "skipped-answer": "Overgeslagen vraag",
           "the-answer-was": "Het goede antwoord is",
           "timedout": "De toegewezen tijd is verstreken.",

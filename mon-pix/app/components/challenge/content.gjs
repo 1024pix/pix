@@ -267,24 +267,25 @@ export default class ChallengeContent extends Component {
               @hasOngoingChallengeLiveAlert={{@assessment.hasOngoingChallengeLiveAlert}}
               @hasOngoingCompanionLiveAlert={{@assessment.hasOngoingCompanionLiveAlert}}
             />
-
-            {{#unless @assessment.hasOngoingCompanionLiveAlert}}
-              <div role="complementary">
-                {{#if @assessment.isCertification}}
-                  <CertificationFeedbackPanel
-                    @submitLiveAlert={{@submitLiveAlert}}
-                    @assessment={{@assessment}}
-                    @isEnabled={{this.isLiveAlertButtonEnabled}}
-                  />
-                {{else}}
-                  <FeedbackPanel @assessment={{@assessment}} @challenge={{@challenge}} />
-                {{/if}}
-              </div>
-            {{/unless}}
           </div>
         {{/if}}
-
       </form>
+
+      {{#if @assessment}}
+        {{#unless @assessment.hasOngoingCompanionLiveAlert}}
+          <div role="complementary">
+            {{#if @assessment.isCertification}}
+              <CertificationFeedbackPanel
+                @submitLiveAlert={{@submitLiveAlert}}
+                @assessment={{@assessment}}
+                @isEnabled={{this.isLiveAlertButtonEnabled}}
+              />
+            {{else}}
+              <FeedbackPanel @assessment={{@assessment}} @challenge={{@challenge}} />
+            {{/if}}
+          </div>
+        {{/unless}}
+      {{/if}}
       {{#if @assessment.hasOngoingCompanionLiveAlert}}
         <AssessmentsLiveAlert @message={{t "pages.challenge.live-alerts.companion.message"}} />
       {{/if}}

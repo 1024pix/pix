@@ -170,6 +170,7 @@
       "result-item": {
         "actions": {
           "see-answers-and-tutorials": {
+            "aria-label": "Ver las respuestas y los consejos de la pregunta { number }",
             "label": "Ver las respuestas y los consejos"
           }
         },
@@ -981,7 +982,7 @@
     "certification-instructions": {
       "buttons": {
         "continuous": {
-          "aria-label": "Pasar a la pantalla siguiente",
+          "aria-label": "Continuar a la pantalla siguiente",
           "label": "Continuar",
           "last-page": {
             "aria-label": "Continuar a la página de inicio de la certificación"
@@ -1464,7 +1465,9 @@
     "comparison-window": {
       "results": {
         "a11y": {
+          "bad-proposal": "Respuesta incorrecta",
           "good-answer": "La respuesta dada es válida",
+          "good-proposal": "Respuesta correcta",
           "skipped-answer": "Pregunta saltada",
           "the-answer-was": "La respuesta correcta es",
           "timedout": "Has superado el límite de tiempo",

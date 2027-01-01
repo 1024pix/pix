@@ -1,4 +1,5 @@
 import { PixInput, PixTextarea } from '@1024pix/nebulix-ember';
+import { concat } from '@ember/helper';
 import { service } from '@ember/service';
 import { htmlSafe } from '@ember/template';
 import Component from '@glimmer/component';
@@ -11,6 +12,7 @@ import getQrocInputSize from 'mon-pix/helpers/get-qroc-input-size';
 import inc from 'mon-pix/helpers/inc';
 import answersAsObject from 'mon-pix/utils/answers-as-object';
 import labelsAsObject from 'mon-pix/utils/labels-as-object';
+import nameProposalFields from 'mon-pix/utils/name-proposal-fields';
 import proposalsAsBlocks from 'mon-pix/utils/proposals-as-blocks';
 import resultDetailsAsObject from 'mon-pix/utils/result-details-as-object';
 import solutionsAsObject from 'mon-pix/utils/solution-as-object';
@@ -22,6 +24,7 @@ export default class QrocmIndSolutionPanel extends Component {
         {{#each this.blocks as |block|}}
           {{#if block.showText}}
             <MarkdownToHtml
+              id={{block.textId}}
               @markdown={{block.text}}
               @extensions="remove-paragraph-tags"
               class="correction-qrocm-text__label"
@@ -35,6 +38,9 @@ export default class QrocmIndSolutionPanel extends Component {
               </label>
             {{/if}}
 
+            {{#if block.resultLabel}}
+              <span id="{{block.input}}-result" class="sr-only">{{block.resultLabel}}</span>
+            {{/if}}
             {{#if (eq @challenge.format "paragraphe")}}
               <div class="correction-qrocm__answer {{block.inputClass}}">
                 <PixTextarea
@@ -43,6 +49,8 @@ export default class QrocmIndSolutionPanel extends Component {
                   @value="{{block.answer}}"
                   @id="{{block.input}}"
                   aria-label={{block.ariaLabel}}
+                  aria-labelledby={{block.labelledBy}}
+                  aria-describedby={{if block.resultLabel (concat block.input "-result")}}
                   disabled
                 />
               </div>
@@ -60,6 +68,8 @@ export default class QrocmIndSolutionPanel extends Component {
                   size="{{getQrocInputSize @challenge.format}}"
                   @id="{{block.input}}"
                   aria-label={{block.ariaLabel}}
+                  aria-labelledby={{block.labelledBy}}
+                  aria-describedby={{if block.resultLabel (concat block.input "-result")}}
                   disabled
                 />
               </div>
@@ -78,6 +88,8 @@ export default class QrocmIndSolutionPanel extends Component {
                     size={{inc block.answer.length}}
                     @id="{{block.input}}"
                     aria-label={{block.ariaLabel}}
+                    aria-labelledby={{block.labelledBy}}
+                    aria-describedby={{if block.resultLabel (concat block.input "-result")}}
                     disabled
                   />
                 {{/if}}
@@ -125,18 +137,17 @@ export default class QrocmIndSolutionPanel extends Component {
     const solutions = solutionsAsObject(this.args.solution);
     const resultDetails = resultDetailsAsObject(this.args.answer.resultDetails);
 
-    return proposalsAsBlocks(this.args.challenge.get('proposals')).map((block) => {
+    return nameProposalFields(proposalsAsBlocks(this.args.challenge.get('proposals')), this.intl).map((block) => {
       block.showText = block.text && !block.ariaLabel && !block.input;
       const blockIsInputOrTextarea = !block.showText && !block.breakline;
 
       if (blockIsInputOrTextarea) {
         const answerOutcome = this._computeAnswerOutcome(answers[block.input], resultDetails[block.input]);
         const inputClass = this._computeInputClass(answerOutcome);
-        const ariaLabel = this._computeAriaLabel(answerOutcome);
         if (answers[block.input] == undefined || answers[block.input] === '') {
           answers[block.input] = this.intl.t('common.answer-state.aband');
         }
-        block.ariaLabel = ariaLabel;
+        block.resultLabel = this._computeResultLabel(answerOutcome);
         block.inputClass = inputClass;
         block.answer = answers[block.input];
         block.solution = solutions[block.input][0];
@@ -163,7 +174,7 @@ export default class QrocmIndSolutionPanel extends Component {
     return 'correction-qroc-box-answer--wrong';
   }
 
-  _computeAriaLabel(answerOutcome) {
+  _computeResultLabel(answerOutcome) {
     switch (answerOutcome) {
       case 'ok':
         return this.intl.t('pages.comparison-window.results.a11y.good-answer');
