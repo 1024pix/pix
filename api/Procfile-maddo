@@ -6,3 +6,5 @@ postdeploy: npm run postdeploy:maddo
 # for more information
 web: exec node -r ./tracing.maddo.js index.maddo.js
 worker: exec node -r ./tracing.worker.maddo.js worker.js maddo
+# SFTP server receiving the CPF receipts
+sftp: exec node sftp.maddo.ts
