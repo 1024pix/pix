@@ -77,7 +77,7 @@
       "step3": "Certificar a los alumnos. '<'a href='https://cloud.pix.fr/s/opiFxfjygR76S8y' title='Guía Preparación y organización de la certificación de alumnos' class='link link--banner link--bold link--underlined' '>'Más información sobre la certificación'</a>'."
     },
     "last-places-lot-available": {
-      "message": "Atención, sus plazas caducan en {days, number} días."
+      "message": "{days, plural, =0 {Atención, hoy es el último día de validez de sus plazas.} =1 {Atención, sus plazas caducan en 1 día.} other {Atención, sus plazas caducan en {days, number} días.}}"
     },
     "maximum-places-exceeded": {
       "message": "<b>¡Tu organización ya no tiene plazas disponibles!</b><br />Para acceder a todas las funcionalidades, ponte en contacto con tu representante Pix o '<'a href='https://pix.fr/support/form/professionnel-le' title='contáctanos(France)' class=\"{linkClasses}\"'>contáctanos a través de este formulario</a>'.<br />Si tu organización se encuentra fuera de Francia '<'a href='https://pix.org/fr/support/form/contactez-le-support-pix' title='contáctanos(fuera de Francia)' class=\"{linkClasses}\" '>contáctanos a través de este formulario</a>'."

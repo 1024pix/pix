@@ -1,3 +1,5 @@
+import dayjs from 'dayjs';
+
 import { PlacesLot } from '../../../organizational-entities/domain/read-models/PlacesLot.js';
 import { DomainTransaction } from '../../../shared/domain/DomainTransaction.js';
 
@@ -32,7 +34,8 @@ const orderByAndRemoveDeleted = (query, knexConn) => {
     .whereNull('organization-places.deletedAt')
     .orderBy(
       knexConn.raw(
-        'CASE WHEN "organization-places"."activationDate" <= now() AND "organization-places"."expirationDate" >= now() THEN 1 WHEN "organization-places"."activationDate" > now() THEN 2 ELSE 3 END',
+        'CASE WHEN "organization-places"."activationDate" <= :endOfToday AND "organization-places"."expirationDate" >= :startOfToday THEN 1 WHEN "organization-places"."activationDate" > :endOfToday THEN 2 ELSE 3 END',
+        { startOfToday: dayjs().startOf('day').toDate(), endOfToday: dayjs().endOf('day').toDate() },
       ),
       'asc',
     )

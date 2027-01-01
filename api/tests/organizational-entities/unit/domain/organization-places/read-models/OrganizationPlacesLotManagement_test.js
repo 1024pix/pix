@@ -37,7 +37,7 @@ describe('Unit | Domain | ReadModels | organizationPlacesLotManagement', functio
   });
 
   describe('#status', function () {
-    const now = new Date('2021-05-01');
+    const now = new Date('2021-05-01T14:00:00Z');
 
     beforeEach(async function () {
       sinon.useFakeTimers({ now, toFake: ['Date'] });
@@ -62,6 +62,34 @@ describe('Unit | Domain | ReadModels | organizationPlacesLotManagement', functio
       const rawData = {
         activationDate: new Date('2020-01-12'),
         expirationDate: new Date('2021-05-15'),
+      };
+
+      // when
+      const organizationPlacesLotManagement = new OrganizationPlacesLotManagement(rawData);
+
+      // then
+      expect(organizationPlacesLotManagement.status).to.equal(OrganizationPlacesLotManagement.statuses.ACTIVE);
+    });
+
+    it('have active status from the start of the activation day', function () {
+      // given
+      const rawData = {
+        activationDate: new Date('2021-05-01T16:00:00Z'),
+        expirationDate: new Date('2021-05-15'),
+      };
+
+      // when
+      const organizationPlacesLotManagement = new OrganizationPlacesLotManagement(rawData);
+
+      // then
+      expect(organizationPlacesLotManagement.status).to.equal(OrganizationPlacesLotManagement.statuses.ACTIVE);
+    });
+
+    it('have active status until the end of the expiration day', function () {
+      // given
+      const rawData = {
+        activationDate: new Date('2020-01-12'),
+        expirationDate: new Date('2021-05-01'),
       };
 
       // when

@@ -4,7 +4,7 @@ import sinon from 'sinon';
 import { PlacesLot } from '../../../../../src/organizational-entities/domain/read-models/PlacesLot.js';
 
 describe('Unit | Domain | ReadModels | PlacesLot', function () {
-  const now = new Date('2021-05-01');
+  const now = new Date('2021-05-01T14:00:00Z');
 
   beforeEach(async function () {
     sinon.useFakeTimers({ now, toFake: ['Date'] });
@@ -123,6 +123,30 @@ describe('Unit | Domain | ReadModels | PlacesLot', function () {
         count: 1,
         activationDate: new Date('2021-04-01'),
         expirationDate: new Date('2021-12-31'),
+        deletedAt: null,
+      });
+
+      expect(placesLot.status).to.equal('ACTIVE');
+    });
+
+    it('should return Active status from the start of the activation day', function () {
+      const placesLot = new PlacesLot({
+        id: 1,
+        count: 1,
+        activationDate: new Date('2021-05-01T16:00:00Z'),
+        expirationDate: new Date('2021-12-31'),
+        deletedAt: null,
+      });
+
+      expect(placesLot.status).to.equal('ACTIVE');
+    });
+
+    it('should return Active status until the end of the expiration day', function () {
+      const placesLot = new PlacesLot({
+        id: 1,
+        count: 1,
+        activationDate: new Date('2021-04-01'),
+        expirationDate: new Date('2021-05-01'),
         deletedAt: null,
       });
 

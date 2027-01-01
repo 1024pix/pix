@@ -1,3 +1,5 @@
+import dayjs from 'dayjs';
+
 import * as categories from '../constants/organization-places-categories.js';
 
 const statuses = {
@@ -39,11 +41,11 @@ class OrganizationPlacesLotManagement {
 function _setStatus(activationDate, expirationDate) {
   const today = new Date();
 
-  if (Boolean(expirationDate) && expirationDate < today) {
+  if (Boolean(expirationDate) && dayjs(expirationDate).endOf('day').isBefore(today)) {
     return statuses.EXPIRED;
   }
 
-  if (activationDate < today) {
+  if (dayjs(activationDate).startOf('day').isBefore(today)) {
     return statuses.ACTIVE;
   }
 

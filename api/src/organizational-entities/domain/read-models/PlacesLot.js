@@ -1,4 +1,5 @@
 import { JoiDate } from '@joi/date';
+import dayjs from 'dayjs';
 import BaseJoi from 'joi';
 const Joi = BaseJoi.extend(JoiDate);
 import { validateEntity } from '../../../shared/domain/validators/entity-validator.js';
@@ -52,11 +53,11 @@ export class PlacesLot {
   get status() {
     const today = new Date();
 
-    if (Boolean(this.#expirationDate) && this.#expirationDate < today) {
+    if (Boolean(this.#expirationDate) && dayjs(this.#expirationDate).endOf('day').isBefore(today)) {
       return statuses.EXPIRED;
     }
 
-    if (this.#activationDate < today) {
+    if (dayjs(this.#activationDate).startOf('day').isBefore(today)) {
       return statuses.ACTIVE;
     }
 

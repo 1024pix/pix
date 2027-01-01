@@ -12,7 +12,7 @@ function getLastActivePlacesLot(placesLots) {
 function getCountdDownDays(placesLots) {
   const [lastActiveLot] = getLastActivePlacesLot(placesLots);
   if (!lastActiveLot) return;
-  return dayjs(lastActiveLot.expirationDate).diff(dayjs(), 'day');
+  return dayjs(lastActiveLot.expirationDate).endOf('day').diff(dayjs(), 'day');
 }
 
 function isAlertVisible(placesLots) {
@@ -24,7 +24,7 @@ function isAlertVisible(placesLots) {
 
   const [lastActiveLot] = getLastActivePlacesLot(placesLots);
   if (!lastActiveLot) return false;
-  return dayjs(lastActiveLot.expirationDate).isBefore(dayjs().add(30, 'days'));
+  return dayjs(lastActiveLot.expirationDate).endOf('day').isBefore(dayjs().add(30, 'days'));
 }
 
 <template>

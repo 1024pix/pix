@@ -77,7 +77,7 @@
       "step3": "Certifier les apprenants. '<'a href='https://cloud.pix.fr/s/nkEoMj9BtHX9EzE' title='Guide Préparer et organiser la certification des élèves' class='link link--banner link--bold link--underlined' '>'En savoir plus sur la certification'</a>'."
     },
     "last-places-lot-available": {
-      "message": "Attention, vos places arrivent à échéance dans {days, number} jours."
+      "message": "{days, plural, =0 {Attention, c'est le dernier jour de validité de vos places.} =1 {Attention, vos places arrivent à échéance dans 1 jour.} other {Attention, vos places arrivent à échéance dans {days, number} jours.}}"
     },
     "maximum-places-exceeded": {
       "message": "<b>Votre organisation n'a plus de places disponibles !</b><br />Pour bénéficier de toutes les fonctionnalités, merci de vous rapprocher de votre représentant Pix ou '<'a href='https://pix.fr/support/form/professionnel-le' title='contactez-nous(France)' class=\"{linkClasses}\" '>contactez-nous via ce formulaire</a>'. <br />Si vous êtes une organisation hors France '<'a href='https://pix.org/fr/support/form/contactez-le-support-pix' title='contactez-nous (hors France)' class=\"{linkClasses}\" '>contactez-nous via ce formulaire</a>'."
