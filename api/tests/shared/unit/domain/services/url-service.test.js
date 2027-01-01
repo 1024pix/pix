@@ -7,6 +7,7 @@ import {
   getPixAppUrl,
   getPixAuthUrl,
   getPixCertifUrl,
+  getPixDomain,
   getPixOrgaUrl,
   getPixWebsiteDomain,
   getPixWebsiteUrl,
@@ -56,6 +57,32 @@ describe('Unit | Shared | Domain | Services | url-service', function () {
 
       // then
       expect(domain).to.equal('pix.fr');
+    });
+  });
+
+  describe('getPixDomain', function () {
+    context('when locale is fr-FR or fr-fr', function () {
+      ['fr-FR', 'fr-fr'].forEach((locale) => {
+        it('returns the pix.fr domain', function () {
+          // given / when
+          const domain = getPixDomain(locale);
+
+          // then
+          expect(domain).to.equal('pix.fr');
+        });
+      });
+    });
+
+    context('when locale is not fr-FR nor fr-fr', function () {
+      ['en', 'nl-BE', 'nl-be'].forEach((locale) => {
+        it('returns the pix.org domain', function () {
+          // given / when
+          const domain = getPixDomain(locale);
+
+          // then
+          expect(domain).to.equal('pix.org');
+        });
+      });
     });
   });
 

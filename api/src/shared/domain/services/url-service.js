@@ -44,6 +44,17 @@ export function getPixWebsiteDomain(locale) {
 
 /**
  * @param {string} locale - user locale or a challenge locale
+ * @returns {string} - Pix domain according to the given locale
+ */
+export function getPixDomain(locale) {
+  const sld = config.domain.pix.replace(/^https?:\/\//, '');
+  const tld = isFranceLocale(locale) ? config.domain.tldFr : config.domain.tldOrg;
+
+  return `${sld}${tld}`;
+}
+
+/**
+ * @param {string} locale - user locale or a challenge locale
  * @param {Object} options - options for building the URL
  * @param {string} [options.pathname] - optional pathname to append to the URL
  * @param {Object} [options.queryParams] - optional query parameters to append to the URL
