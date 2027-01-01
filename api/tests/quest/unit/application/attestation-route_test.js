@@ -102,6 +102,36 @@ describe('Quest | Unit | Routes | Attestation Route', function () {
         expect(response.statusCode).to.equal(400);
       });
 
+      ['../../name', '/tmp/name', '..\\\\name', 'name.pdf'].forEach((templateName) => {
+        it(`should fail when templateName is "${templateName}"`, async function () {
+          sinon.stub(securityPreHandlers, 'hasAtLeastOneAccessOf').returns(() => true);
+          sinon.stub(attestationController, 'save').resolves('ok');
+
+          const httpTestServer = new HttpTestServer();
+          await httpTestServer.register(attestationRoute);
+
+          const file = await AttestationTemplateFixture.getFile();
+          const formData = new FormData();
+          formData.append('templateKey', 'key');
+          formData.append('templateName', templateName);
+          formData.append('templateFile', new Blob([file], { type: 'application/pdf' }), 'attestation-template.pdf');
+          formData.append('label', 'label');
+
+          const { payload, contentType } = await convertFormDataToPayload(formData);
+          const headers = {
+            'content-type': contentType,
+            ...generateAuthenticatedUserRequestHeaders({ userId: 132 }),
+          };
+
+          // when
+          const response = await httpTestServer.request('POST', '/api/admin/attestations', payload, null, headers);
+
+          //then
+          expect(response.statusCode).to.equal(400);
+          expect(attestationController.save).to.not.have.been.called;
+        });
+      });
+
       it('should fail when label is missing', async function () {
         sinon.stub(securityPreHandlers, 'hasAtLeastOneAccessOf').returns(() => true);
         sinon.stub(attestationController, 'save').resolves('ok');
