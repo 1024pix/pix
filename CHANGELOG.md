@@ -1,5 +1,30 @@
 # Pix Changelog
 
+## [5.578.3](https://github.com/1024pix/pix/compare/v5.578.2...v5.578.3) (2027-01-01)
+
+### :bug: Correction
+
+- [#19694](https://github.com/1024pix/pix/pull/19694) Enregistrer un événement d'inscription pour chaque élève, même en cas d'homonymes
+- [#19675](https://github.com/1024pix/pix/pull/19675) Réevaluation des conditions pour bloquer le bouton d'entrée en certif (PIX-25756)
+
+### :building_construction: Tech
+
+- [#19646](https://github.com/1024pix/pix/pull/19646) Amélioration de la page d'erreur sur Pix Admin
+- [#19656](https://github.com/1024pix/pix/pull/19656) Écrire dans les nouvelles tables de calibration et de challenges (PIX-25520)
+- [#19685](https://github.com/1024pix/pix/pull/19685) Empêcher la publication d'une session si ses résultats de certification ne peuvent pas être enregistrés (PIX-25763).
+- [#19693](https://github.com/1024pix/pix/pull/19693) Enregistrer l'annulation et le rejet d'une certification dans l'historique du candidat
+- [#19683](https://github.com/1024pix/pix/pull/19683) Fiabiliser l'historique des événements d'un candidat en certification
+- [#19645](https://github.com/1024pix/pix/pull/19645) Gérer les urls inconnues sur Pix Admin
+- [#19684](https://github.com/1024pix/pix/pull/19684) Mettre à jour browserslist automatiquement chaque mois
+- [#19657](https://github.com/1024pix/pix/pull/19657) Renommer le contexte irt-engine en cat-irt
+- [#19650](https://github.com/1024pix/pix/pull/19650) Utiliser la nouvelle API de PixAppLayout sur les applications front
+
+### :arrow_up: Montée de version
+
+- [#19692](https://github.com/1024pix/pix/pull/19692) Mettre à jour browserslist (orga,mon-pix,junior,certif,admin)
+- [#19687](https://github.com/1024pix/pix/pull/19687) Update dependency chart.js to v4.6.4 (orga)
+- [#19688](https://github.com/1024pix/pix/pull/19688) Update dependency cron-parser to v5.12.0 (api)
+
 ## [5.578.2](https://github.com/1024pix/pix/compare/v5.578.1...v5.578.2) (2026-12-31)
 
 ### :bug: Correction
