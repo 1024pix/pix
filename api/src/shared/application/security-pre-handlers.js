@@ -11,6 +11,7 @@ import { extractUserIdFromRequest } from '../infrastructure/utils/request-respon
 import * as checkOrganizationAccessUseCase from './usecases/check-organization-access.js';
 import * as checkUserIsAdminOfCertificationCenterWithCertificationCenterInvitationIdUseCase from './usecases/check-user-is-admin-of-certification-center-with-certification-center-invitation-id.js';
 import * as checkUserIsAdminOfCertificationCenterWithCertificationCenterMembershipIdUseCase from './usecases/check-user-is-admin-of-certification-center-with-certification-center-membership-id.js';
+import * as checkAdminMemberHasOneOfRolesUseCase from './usecases/checkAdminMemberHasOneOfRoles.js';
 import * as checkAdminMemberHasRoleCertifUseCase from './usecases/checkAdminMemberHasRoleCertif.js';
 import * as checkAdminMemberHasRoleMetierUseCase from './usecases/checkAdminMemberHasRoleMetier.js';
 import * as checkAdminMemberHasRoleSuperAdminUseCase from './usecases/checkAdminMemberHasRoleSuperAdmin.js';
@@ -440,9 +441,47 @@ async function checkUserBelongsToOrganization(request, h, dependencies = { check
   return _replyForbiddenError(h);
 }
 
-function hasAtLeastOneAccessOf(securityChecks) {
+const ADMIN_ROLES_BY_SECURITY_CHECK = new Map([
+  [checkAdminMemberHasRoleCertif, PIX_ADMIN.ROLES.CERTIF],
+  [checkAdminMemberHasRoleMetier, PIX_ADMIN.ROLES.METIER],
+  [checkAdminMemberHasRoleSuperAdmin, PIX_ADMIN.ROLES.SUPER_ADMIN],
+  [checkAdminMemberHasRoleSupport, PIX_ADMIN.ROLES.SUPPORT],
+]);
+
+function _makeCheckAdminMemberHasOneOfRoles(roles, { checkAdminMemberHasOneOfRolesUseCase }) {
   return async (request, h) => {
-    const responses = await PromiseUtils.map(securityChecks, (securityCheck) => securityCheck(request, h));
+    const userId = request.auth.credentials?.userId;
+    if (!userId) {
+      return _replyForbiddenError(h);
+    }
+
+    try {
+      const hasOneOfRoles = await checkAdminMemberHasOneOfRolesUseCase.execute(userId, roles);
+      return hasOneOfRoles ? h.response(true) : _replyForbiddenError(h);
+    } catch {
+      return _replyForbiddenError(h);
+    }
+  };
+}
+
+// Each admin role check reads the admin member: they are grouped into a single check to read it only once.
+function _groupAdminRoleChecks(securityChecks, dependencies) {
+  const roles = securityChecks
+    .filter((securityCheck) => ADMIN_ROLES_BY_SECURITY_CHECK.has(securityCheck))
+    .map((securityCheck) => ADMIN_ROLES_BY_SECURITY_CHECK.get(securityCheck));
+  if (roles.length < 2) return securityChecks;
+
+  const otherSecurityChecks = securityChecks.filter(
+    (securityCheck) => !ADMIN_ROLES_BY_SECURITY_CHECK.has(securityCheck),
+  );
+  return [_makeCheckAdminMemberHasOneOfRoles(roles, dependencies), ...otherSecurityChecks];
+}
+
+function hasAtLeastOneAccessOf(securityChecks, dependencies = { checkAdminMemberHasOneOfRolesUseCase }) {
+  const groupedSecurityChecks = _groupAdminRoleChecks(securityChecks, dependencies);
+
+  return async (request, h) => {
+    const responses = await PromiseUtils.map(groupedSecurityChecks, (securityCheck) => securityCheck(request, h));
     const hasAccess = responses.some((response) => !response.source?.errors);
     return hasAccess ? hasAccess : _replyForbiddenError(h);
   };
