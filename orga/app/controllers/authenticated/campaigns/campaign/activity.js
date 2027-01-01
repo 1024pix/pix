@@ -3,6 +3,8 @@ import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 
+import { decodeExtraFilters, encodeExtraFilters } from '../../../../utils/extra-filter-serializer';
+
 export default class ActivityController extends Controller {
   @service currentUser;
   @service intl;
@@ -18,6 +20,11 @@ export default class ActivityController extends Controller {
   @tracked participations;
   @tracked search = null;
   @tracked participantExternalId = null;
+  @tracked extraFilters = encodeExtraFilters({});
+
+  get decodedExtraFilters() {
+    return decodeExtraFilters(this.extraFilters);
+  }
 
   get isGarAuthenticationMethod() {
     return this.currentUser.isGarAuthenticationMethod;
@@ -35,7 +42,12 @@ export default class ActivityController extends Controller {
 
   @action
   triggerFiltering(fieldName, value) {
-    this[fieldName] = value || undefined;
+    if (fieldName.startsWith('extraFilters.')) {
+      const property = fieldName.slice('extraFilters.'.length);
+      this.extraFilters = encodeExtraFilters({ ...this.decodedExtraFilters, [property]: value || undefined });
+    } else {
+      this[fieldName] = value || undefined;
+    }
     this.pageNumber = null;
   }
 
@@ -47,6 +59,7 @@ export default class ActivityController extends Controller {
     this.groups = [];
     this.search = null;
     this.participantExternalId = null;
+    this.extraFilters = encodeExtraFilters({});
   }
 
   @action

@@ -815,6 +815,75 @@ describe('Integration | Repository | Campaign Participant activity', function ()
       });
     });
 
+    context('when there are extra filters', function () {
+      const extraColumns = [
+        { name: 'COMMON_DIVISION', key: 'Classe' },
+        { name: 'COMMON_CITY', key: 'Ville' },
+      ];
+      let campaign;
+
+      beforeEach(async function () {
+        campaign = databaseBuilder.factory.buildCampaign();
+        [
+          { id: 1, attributes: { Classe: '6eme A', Ville: 'Paris' } },
+          { id: 2, attributes: { Classe: '6eme B', Ville: 'Lyon' } },
+          { id: 3, attributes: { Classe: '5eme A', Ville: 'Paris' } },
+          { id: 4, attributes: null },
+        ].forEach(({ id, attributes }) => {
+          const organizationLearnerId = databaseBuilder.factory.buildOrganizationLearner({
+            organizationId: campaign.organizationId,
+            attributes,
+          }).id;
+          databaseBuilder.factory.buildCampaignParticipation({
+            id,
+            organizationLearnerId,
+            campaignId: campaign.id,
+          });
+        });
+        await databaseBuilder.commit();
+      });
+
+      [
+        {
+          title: 'a partial text value',
+          extraFilters: { COMMON_DIVISION: '6eme' },
+          expectedIds: [1, 2],
+        },
+        {
+          title: 'a list of exact values',
+          extraFilters: { COMMON_DIVISION: ['6eme A', '5eme A', '6eme'] },
+          expectedIds: [1, 3],
+        },
+        {
+          title: 'several attributes',
+          extraFilters: { COMMON_DIVISION: '6eme', COMMON_CITY: ['Paris'] },
+          expectedIds: [1],
+        },
+        { title: 'no value', extraFilters: {}, expectedIds: [1, 2, 3, 4] },
+        {
+          title: 'an unknown column',
+          extraFilters: { UNKNOWN: 'foo' },
+          expectedIds: [1, 2, 3, 4],
+        },
+      ].forEach(({ title, extraFilters, expectedIds }) => {
+        it(`filters participants by ${title}`, async function () {
+          // when
+          const { campaignParticipantsActivities, pagination } =
+            await campaignParticipantActivityRepository.findPaginatedByCampaignId({
+              campaignId: campaign.id,
+              extraFilters,
+              extraColumns,
+            });
+
+          // then
+          expect(
+            campaignParticipantsActivities.map(({ lastCampaignParticipationId }) => lastCampaignParticipationId),
+          ).to.have.members(expectedIds);
+          expect(pagination.rowCount).to.equal(expectedIds.length);
+        });
+      });
+    });
+
     context('pagination', function () {
       let campaign;
 

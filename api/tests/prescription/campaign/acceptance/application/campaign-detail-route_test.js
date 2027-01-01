@@ -10,7 +10,7 @@ import { getServer } from '../../../../tooling/server/shared-server.js';
 import { generateAuthenticatedUserRequestHeaders } from '../../../../tooling/test-utils/http-server.js';
 
 const { STARTED } = CampaignParticipationStatuses;
-import { CAMPAIGN_FEATURES } from '../../../../../src/shared/constants.js';
+import { CAMPAIGN_FEATURES, ORGANIZATION_FEATURE } from '../../../../../src/shared/constants.js';
 import { Membership } from '../../../../../src/shared/domain/models/Membership.js';
 
 describe('Acceptance | API | campaign-detail-route', function () {
@@ -472,6 +472,52 @@ describe('Acceptance | API | campaign-detail-route', function () {
       const participation = response.result.data[0].attributes;
       expect(response.result.data).to.have.lengthOf(1);
       expect(participation['participant-external-id']).to.equal(campaignParticipation2.participantExternalId);
+    });
+
+    it('should return the campaign participant activity filtered by extra filters', async function () {
+      const importFeatureId = databaseBuilder.factory.buildFeature(ORGANIZATION_FEATURE.LEARNER_IMPORT).id;
+      const organizationLearnerImportFormatId = databaseBuilder.factory.buildOrganizationLearnerImportFormat({
+        config: {
+          headers: [
+            {
+              name: 'Classe',
+              config: {
+                displayable: {
+                  name: 'COMMON_DIVISION',
+                  position: 1,
+                  filterable: { type: 'string' },
+                },
+              },
+            },
+          ],
+        },
+      }).id;
+      databaseBuilder.factory.buildOrganizationFeature({
+        organizationId: campaign.organizationId,
+        featureId: importFeatureId,
+        params: { organizationLearnerImportFormatId },
+      });
+      const learner = databaseBuilder.factory.buildOrganizationLearner({
+        organizationId: campaign.organizationId,
+        attributes: { Classe: 'CM1' },
+      });
+      databaseBuilder.factory.buildCampaignParticipation({
+        campaignId: campaign.id,
+        organizationLearnerId: learner.id,
+      });
+      await databaseBuilder.commit();
+      const options = {
+        method: 'GET',
+        url: `/api/campaigns/${campaign.id}/participants-activity?filter[extra][COMMON_DIVISION][]=CM1`,
+        headers: generateAuthenticatedUserRequestHeaders({ userId }),
+      };
+
+      const response = await server.inject(options);
+
+      expect(response.statusCode).to.equal(200);
+      expect(response.result.data).to.have.lengthOf(1);
+      expect(response.result.data[0].attributes['first-name']).to.equal(learner.firstName);
+      expect(response.result.meta.customFilters).to.deep.equal(['COMMON_DIVISION']);
     });
 
     it('should return 400 when status is not valid', async function () {

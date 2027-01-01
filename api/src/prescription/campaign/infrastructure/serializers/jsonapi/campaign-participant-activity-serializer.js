@@ -2,7 +2,7 @@ import jsonapiSerializer from 'jsonapi-serializer';
 
 const { Serializer } = jsonapiSerializer;
 
-const serialize = function ({ campaignParticipantsActivities, pagination }) {
+const serialize = function ({ campaignParticipantsActivities, pagination, customFilters = [] }) {
   return new Serializer('campaign-participant-activity', {
     id: 'organizationLearnerId',
     attributes: [
@@ -13,7 +13,7 @@ const serialize = function ({ campaignParticipantsActivities, pagination }) {
       'lastCampaignParticipationId',
       'participationCount',
     ],
-    meta: pagination,
+    meta: { ...pagination, customFilters },
   }).serialize(campaignParticipantsActivities);
 };
 

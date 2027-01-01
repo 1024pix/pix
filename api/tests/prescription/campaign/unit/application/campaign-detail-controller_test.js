@@ -386,7 +386,13 @@ describe('Unit | Application | Controller | Campaign detail', function () {
     it('should return the participants activities properly serialized', async function () {
       // given
       usecases.findPaginatedCampaignParticipantActivities
-        .withArgs({ campaignId, userId, page: { number: 3 }, filters })
+        .withArgs({
+          campaignId,
+          userId,
+          page: { number: 3 },
+          filters,
+          extraFilters: { CLASSE: ['6eme'] },
+        })
         .resolves(participantsActivities);
       campaignParticipantsActivitySerializerStub.serialize
         .withArgs(participantsActivities)
@@ -405,6 +411,7 @@ describe('Unit | Application | Controller | Campaign detail', function () {
               groups: ['L1'],
               status: 'SHARED',
               search: 'Choupette',
+              extra: { CLASSE: ['6eme'] },
             },
           },
         },

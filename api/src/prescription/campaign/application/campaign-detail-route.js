@@ -33,7 +33,11 @@ const register = async function (server) {
       method: 'GET',
       path: '/api/campaigns/{campaignId}',
       config: {
-        pre: [{ method: campaignSecurityPreHandlers.checkAuthorizationToAccessCampaign }],
+        pre: [
+          {
+            method: campaignSecurityPreHandlers.checkAuthorizationToAccessCampaign,
+          },
+        ],
         validate: {
           params: Joi.object({
             campaignId: identifiersType.campaignId,
@@ -48,7 +52,11 @@ const register = async function (server) {
       method: 'GET',
       path: '/api/campaigns/{campaignId}/target-profile',
       config: {
-        pre: [{ method: campaignSecurityPreHandlers.checkAuthorizationToAccessCampaign }],
+        pre: [
+          {
+            method: campaignSecurityPreHandlers.checkAuthorizationToAccessCampaign,
+          },
+        ],
         validate: {
           params: Joi.object({
             campaignId: identifiersType.campaignId,
@@ -184,6 +192,7 @@ const register = async function (server) {
               size: Joi.number().integer().empty(''),
             },
             filter: Joi.object({
+              extra: Joi.object().default({}),
               divisions: Joi.array().items(Joi.string()),
               status: Joi.string()
                 .valid(...campaignParticipationStatuses, 'NOT_STARTED')
@@ -205,4 +214,7 @@ const register = async function (server) {
   ]);
 };
 
-export const campaignDetailRoute = { name: 'prescription/campaign/campaigns-detail-api', register };
+export const campaignDetailRoute = {
+  name: 'prescription/campaign/campaigns-detail-api',
+  register,
+};

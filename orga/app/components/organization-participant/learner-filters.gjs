@@ -1,12 +1,10 @@
 import { PixFilterBanner, PixSearchInput } from '@1024pix/nebulix-ember';
-import { get } from '@ember/helper';
-import { action } from '@ember/object';
 import { service } from '@ember/service';
 import Component from '@glimmer/component';
 import { t } from 'ember-intl';
 import ENV from 'pix-orga/config/environment';
 
-import getExtraColumnLabel from '../../helpers/get-extra-column-label';
+import CustomFilters from '../ui/custom-filters';
 import UiMultiSelectFilter from '../ui/multi-select-filter';
 
 const debounceTime = ENV.pagination.debounce;
@@ -44,18 +42,6 @@ export default class LearnerFilters extends Component {
       : this.intl.t('pages.organization-participants.filters.participations-count', { count: this.args.learnersCount });
   }
 
-  @action
-  hasFilterOptions(columnName) {
-    return this.args?.customFiltersOptions?.find(({ attributeName }) => attributeName === columnName) ?? false;
-  }
-
-  @action
-  customFilterOptions(columnName) {
-    return this.args.customFiltersOptions
-      .find(({ attributeName }) => attributeName === columnName)
-      .values.map((option) => ({ label: option, value: option }));
-  }
-
   <template>
     <PixFilterBanner
       @title={{t "common.filters.title"}}
@@ -87,32 +73,12 @@ export default class LearnerFilters extends Component {
           @emptyMessage=""
         />
       {{/unless}}
-      {{#each @customFilters as |customFilter|}}
-        {{#let (getExtraColumnLabel customFilter) as |columnName|}}
-          {{#if (this.hasFilterOptions customFilter)}}
-            <UiMultiSelectFilter
-              @field="extraFilters.{{customFilter}}"
-              @label={{columnName}}
-              @placeholder={{columnName}}
-              @onSelect={{@onTriggerFiltering}}
-              @selectedOption={{get @customFiltersValues customFilter}}
-              @options={{this.customFilterOptions customFilter}}
-              @emptyMessage=""
-            />
-          {{else}}
-            <PixSearchInput
-              @id="extraFilters.{{customFilter}}"
-              value={{get @customFiltersValues customFilter}}
-              @screenReaderOnly={{true}}
-              @placeholder={{columnName}}
-              @debounceTimeInMs={{debounceTime}}
-              @triggerFiltering={{@onTriggerFiltering}}
-            >
-              <:label>{{columnName}}</:label>
-            </PixSearchInput>
-          {{/if}}
-        {{/let}}
-      {{/each}}
+      <CustomFilters
+        @filters={{@customFilters}}
+        @options={{@customFiltersOptions}}
+        @values={{@customFiltersValues}}
+        @onFilter={{@onTriggerFiltering}}
+      />
     </PixFilterBanner>
   </template>
 }

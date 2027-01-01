@@ -7,6 +7,7 @@ import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
 import ENV from 'pix-orga/config/environment';
 
+import CustomFilters from '../../ui/custom-filters';
 import DivisionsFilter from '../../ui/divisions-filter';
 import GroupsFilter from '../../ui/groups-filter';
 
@@ -57,8 +58,13 @@ export default class ParticipationFilters extends Component {
       (!this.displayBadgesFilter || this.args.selectedBadges.length === 0) &&
       (!this.displayBadgesFilter || this.args.selectedUnacquiredBadges.length === 0) &&
       (!this.displayCertificabilityFilter || !this.args.selectedCertificability) &&
-      (!this.displayParticipantExternalIdFilter || !this.args.participantExternalIdFilter)
+      (!this.displayParticipantExternalIdFilter || !this.args.participantExternalIdFilter) &&
+      !this.hasCustomFiltersValues
     );
+  }
+
+  get hasCustomFiltersValues() {
+    return Object.values(this.args.customFiltersValues ?? {}).some((value) => value?.length > 0);
   }
 
   get displayFilters() {
@@ -70,7 +76,8 @@ export default class ParticipationFilters extends Component {
       this.displayGroupsFilter ||
       this.displayCertificabilityFilter ||
       this.displaySearchFilter ||
-      this.displayParticipantExternalIdFilter
+      this.displayParticipantExternalIdFilter ||
+      this.args.customFilters?.length > 0
     );
   }
 
@@ -224,6 +231,12 @@ export default class ParticipationFilters extends Component {
             <:label>{{t "common.filters.participantExternalId.label"}}</:label>
           </PixSearchInput>
         {{/if}}
+        <CustomFilters
+          @filters={{@customFilters}}
+          @options={{@customFiltersOptions}}
+          @values={{@customFiltersValues}}
+          @onFilter={{@onFilter}}
+        />
         {{#if this.displayStagesFilter}}
           <PixMultiSelect
             @screenReaderOnly={{true}}

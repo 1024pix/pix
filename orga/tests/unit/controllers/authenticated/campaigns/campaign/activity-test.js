@@ -1,3 +1,4 @@
+import { encodeExtraFilters } from 'pix-orga/utils/extra-filter-serializer';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
 
@@ -52,6 +53,7 @@ module('Unit | Controller | authenticated/campaigns/campaign/activity', function
       controller.groups = ['L3'];
       controller.search = 'Jean';
       controller.participantExternalId = 'Jean';
+      controller.extraFilters = encodeExtraFilters({ COMMON_DIVISION: ['CM1'] });
 
       // when
       controller.resetFiltering();
@@ -63,10 +65,37 @@ module('Unit | Controller | authenticated/campaigns/campaign/activity', function
       assert.deepEqual(controller.groups, []);
       assert.strictEqual(controller.search, null);
       assert.strictEqual(controller.participantExternalId, null);
+      assert.deepEqual(controller.decodedExtraFilters, {});
     });
   });
 
   module('#triggerFiltering', function () {
+    module('when the field is prefixed by extraFilters', function () {
+      test('updates only the given extra filter', function (assert) {
+        // given
+        controller.pageNumber = 3;
+        controller.extraFilters = encodeExtraFilters({ COMMON_DIVISION: ['CM1'], ville: 'Paris' });
+
+        // when
+        controller.triggerFiltering('extraFilters.COMMON_DIVISION', ['CM2']);
+
+        // then
+        assert.deepEqual(controller.decodedExtraFilters, { COMMON_DIVISION: ['CM2'], ville: 'Paris' });
+        assert.strictEqual(controller.pageNumber, null);
+      });
+
+      test('clears the given extra filter', function (assert) {
+        // given
+        controller.extraFilters = encodeExtraFilters({ COMMON_DIVISION: ['CM1'], ville: 'Paris' });
+
+        // when
+        controller.triggerFiltering('extraFilters.ville', '');
+
+        // then
+        assert.deepEqual(controller.decodedExtraFilters, { COMMON_DIVISION: ['CM1'] });
+      });
+    });
+
     module('when the filters contain a valued field', function () {
       test('updates the value', async function (assert) {
         // given

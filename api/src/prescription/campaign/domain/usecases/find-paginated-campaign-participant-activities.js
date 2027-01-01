@@ -5,15 +5,30 @@ const findPaginatedCampaignParticipantActivities = async function ({
   campaignId,
   page,
   filters,
+  extraFilters,
   campaignRepository,
   campaignParticipantActivityRepository,
+  organizationLearnerImportFormatRepository,
 }) {
   await _checkUserAccessToCampaign(campaignId, userId, campaignRepository);
-  return campaignParticipantActivityRepository.findPaginatedByCampaignId({
-    page,
-    campaignId,
-    filters,
-  });
+
+  const { organizationId } = await campaignRepository.get(campaignId);
+  const importFormat = await organizationLearnerImportFormatRepository.get(organizationId);
+
+  const { campaignParticipantsActivities, pagination } =
+    await campaignParticipantActivityRepository.findPaginatedByCampaignId({
+      page,
+      campaignId,
+      filters,
+      extraFilters,
+      extraColumns: importFormat?.extraColumns,
+    });
+
+  return {
+    campaignParticipantsActivities,
+    pagination,
+    customFilters: importFormat?.filtersToDisplay ?? [],
+  };
 };
 
 export { findPaginatedCampaignParticipantActivities };
