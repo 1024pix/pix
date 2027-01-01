@@ -2,6 +2,7 @@ import { expect } from 'chai';
 import _ from 'lodash';
 import sinon from 'sinon';
 
+import { ORGANIZATION_FEATURE } from '../../../../../src/shared/constants.js';
 import { KnowledgeElement } from '../../../../../src/shared/domain/models/KnowledgeElement.js';
 import { FRENCH_SPOKEN } from '../../../../../src/shared/domain/services/locale-service.js';
 import { databaseBuilder, knex } from '../../../../tooling/databases.js';
@@ -587,6 +588,24 @@ describe('Acceptance | Controller | scorecard-controller', function () {
           );
 
           await databaseBuilder.commit();
+        });
+
+        it('should schedule the computation of the certificability of the learner', async function () {
+          // given
+          const learner = databaseBuilder.factory.buildOrganizationLearner({ userId, isCertifiable: true });
+          const { id: featureId } = databaseBuilder.factory.buildFeature(
+            ORGANIZATION_FEATURE.COMPUTE_ORGANIZATION_LEARNER_CERTIFICABILITY,
+          );
+          databaseBuilder.factory.buildOrganizationFeature({ featureId, organizationId: learner.organizationId });
+          await databaseBuilder.commit();
+
+          // when
+          await server.inject(options);
+
+          // then
+          await expect('ComputeCertificabilityJob').to.have.been.performed.withJobPayload({
+            organizationLearnerIds: [learner.id],
+          });
         });
 
         it('should return 200 and the updated scorecard', async function () {

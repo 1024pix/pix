@@ -18,6 +18,7 @@ import * as libOrganizationLearnerRepository from '../../../organization-learner
 import * as registrationOrganizationLearnerRepository from '../../../organization-learner/infrastructure/repositories/registration-organization-learner-repository.js';
 import boundedContext from '../../dependencies.json' with { type: 'json' };
 import { repositories } from '../../infrastructure/repositories/index.js';
+import { computeCertificabilityJobRepository } from '../../infrastructure/repositories/jobs/compute-certificability-job-repository.js';
 import { importFromFregataJobRepository } from '../../infrastructure/repositories/jobs/import-from-fregata-job-repository.js';
 import { importFromGenericFileJobRepository } from '../../infrastructure/repositories/jobs/import-from-generic-file-job-repository.js';
 import { importFromSiecleJobRepository } from '../../infrastructure/repositories/jobs/import-from-siecle-job-repository.js';
@@ -43,6 +44,7 @@ const dependencies = {
   campaignParticipationRepositoryFromBC,
   campaignRepository,
   auditLoggingJobRepository,
+  computeCertificabilityJobRepository,
   importFromGenericFileJobRepository,
   importFromSiecleJobRepository,
   importFromFregataJobRepository,
@@ -96,6 +98,7 @@ import { reconcileScoOrganizationLearnerAutomatically } from './reconcile-sco-or
 import { reconcileScoOrganizationLearnerManually } from './reconcile-sco-organization-learner-manually.js';
 import { reconcileSupOrganizationLearner } from './reconcile-sup-organization-learner.js';
 import { saveOrganizationLearnerImportFormats } from './save-organization-learner-import-formats.js';
+import { scheduleCertificabilityComputationForUser } from './schedule-certificability-computation-for-user.js';
 import { updateOrganizationLearnerName } from './update-organization-learner-name.js';
 import { updateStudentNumber } from './update-student-number.js';
 import { uploadCsvFile } from './upload-csv-file.js';
@@ -131,6 +134,7 @@ const usecasesWithoutInjectedDependencies = {
   reconcileScoOrganizationLearnerManually,
   reconcileSupOrganizationLearner,
   saveOrganizationLearnerImportFormats,
+  scheduleCertificabilityComputationForUser,
   updateOrganizationLearnerName,
   updateStudentNumber,
   uploadCsvFile,

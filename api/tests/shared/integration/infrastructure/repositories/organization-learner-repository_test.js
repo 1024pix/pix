@@ -873,6 +873,47 @@ describe('Integration | Infrastructure | Repository | organization-learner-repos
     });
   });
 
+  describe('#findIdsToComputeCertificabilityByUserId', function () {
+    it('should return only the active learners of the user in organizations which compute the certificability', async function () {
+      // given
+      const { id: featureId } = databaseBuilder.factory.buildFeature(
+        ORGANIZATION_FEATURE.COMPUTE_ORGANIZATION_LEARNER_CERTIFICABILITY,
+      );
+      const buildOrganizationWithFeature = () => {
+        const { id: organizationId } = databaseBuilder.factory.buildOrganization();
+        databaseBuilder.factory.buildOrganizationFeature({ featureId, organizationId });
+        return organizationId;
+      };
+      const { id: userId } = databaseBuilder.factory.buildUser();
+      const organizationId = buildOrganizationWithFeature();
+      const learner = databaseBuilder.factory.buildOrganizationLearner({ userId, organizationId });
+      const otherLearner = databaseBuilder.factory.buildOrganizationLearner({
+        userId,
+        organizationId: buildOrganizationWithFeature(),
+      });
+      databaseBuilder.factory.buildOrganizationLearner({
+        userId,
+        organizationId: buildOrganizationWithFeature(),
+        isDisabled: true,
+      });
+      databaseBuilder.factory.buildOrganizationLearner({
+        userId,
+        organizationId: buildOrganizationWithFeature(),
+        deletedAt: new Date(),
+        deletedBy: databaseBuilder.factory.buildUser().id,
+      });
+      databaseBuilder.factory.buildOrganizationLearner({ userId });
+      databaseBuilder.factory.buildOrganizationLearner({ organizationId });
+      await databaseBuilder.commit();
+
+      // when
+      const result = await organizationLearnerRepository.findIdsToComputeCertificabilityByUserId({ userId });
+
+      // then
+      expect(result).to.deep.equal([learner.id, otherLearner.id]);
+    });
+  });
+
   describe('#findAllLearnerWithAtLeastOneParticipationByOrganizationId', function () {
     let registeredParticipantId, unRegisteredParticipantId, organizationId;
 

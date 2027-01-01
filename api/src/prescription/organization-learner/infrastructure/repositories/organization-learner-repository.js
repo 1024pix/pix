@@ -468,7 +468,7 @@ const isActive = async function ({ userId, campaignId }) {
   return !learner?.isDisabled;
 };
 
-function findByOrganizationsWhichNeedToComputeCertificability({ fromUserActivityDate, toUserActivityDate }) {
+function _queryLearnersToComputeCertificability() {
   const knexConn = DomainTransaction.getConnection();
   return knexConn('view-active-organization-learners')
     .join(
@@ -478,14 +478,50 @@ function findByOrganizationsWhichNeedToComputeCertificability({ fromUserActivity
       'organization-features.organizationId',
     )
     .join('features', 'organization-features.featureId', '=', 'features.id')
+    .where('features.key', '=', ORGANIZATION_FEATURE.COMPUTE_ORGANIZATION_LEARNER_CERTIFICABILITY.key)
+    .where('view-active-organization-learners.isDisabled', false)
+    .orderBy('view-active-organization-learners.id', 'ASC');
+}
+
+/**
+ * Finds the active learners of a user, in the organizations which compute the certificability of their learners.
+ *
+ * @param {Object} params
+ * @param {number} params.userId
+ * @returns {Promise<number[]>} organization learner ids
+ */
+function findIdsToComputeCertificabilityByUserId({ userId }) {
+  return _queryLearnersToComputeCertificability()
+    .where('view-active-organization-learners.userId', userId)
+    .pluck('view-active-organization-learners.id');
+}
+
+/**
+ * Finds the active learners whose user logged in during the given period, in the organizations which compute the
+ * certificability of their learners.
+ *
+ * @param {Object} params
+ * @param {Date} params.fromUserActivityDate
+ * @param {Date} params.toUserActivityDate
+ * @param {boolean} [params.onlyNonCertifiable] leaves out the learners already certifiable, not those never computed
+ * @returns {Promise<number[]>} organization learner ids
+ */
+function findByOrganizationsWhichNeedToComputeCertificability({
+  fromUserActivityDate,
+  toUserActivityDate,
+  onlyNonCertifiable = false,
+}) {
+  return _queryLearnersToComputeCertificability()
+    .modify((queryBuilder) => {
+      if (onlyNonCertifiable) {
+        queryBuilder.whereRaw('"view-active-organization-learners"."isCertifiable" IS NOT TRUE');
+      }
+    })
     .join('user-logins', function () {
       this.on('view-active-organization-learners.userId', 'user-logins.userId')
         .andOnVal('user-logins.lastLoggedAt', '>', fromUserActivityDate)
         .andOnVal('user-logins.lastLoggedAt', '<=', toUserActivityDate);
     })
-    .where('features.key', '=', ORGANIZATION_FEATURE.COMPUTE_ORGANIZATION_LEARNER_CERTIFICABILITY.key)
-    .where('view-active-organization-learners.isDisabled', false)
-    .orderBy('view-active-organization-learners.id', 'ASC')
     .pluck('view-active-organization-learners.id');
 }
 
@@ -556,6 +592,7 @@ export {
   findByOrganizationUAI,
   findByUserId,
   findIdByUserIdAndOrganizationId,
+  findIdsToComputeCertificabilityByUserId,
   findPaginatedAttestationStatusForOrganizationLearnersAndKey,
   findPaginatedLearnersByOrganizationId,
   findPaginatedLearnersForAdmin,

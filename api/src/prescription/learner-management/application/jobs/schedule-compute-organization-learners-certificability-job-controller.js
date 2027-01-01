@@ -4,6 +4,7 @@ import dayjs from 'dayjs';
 import { config } from '../../../../../config/config.js';
 import { JobTeam } from '../../../../shared/application/jobs/job-controller.js';
 import { JobScheduleController } from '../../../../shared/application/jobs/job-schedule-controller.js';
+import { featureToggles } from '../../../../shared/infrastructure/feature-toggles/index.js';
 import chunk from '../../../../shared/infrastructure/utils/chunk.ts';
 import { logger } from '../../../../shared/infrastructure/utils/logger.js';
 import * as organizationLearnerRepository from '../../../organization-learner/infrastructure/repositories/organization-learner-repository.js';
@@ -26,7 +27,12 @@ class ScheduleComputeOrganizationLearnersCertificabilityJobController extends Jo
   }
 
   async handle({
-    dependencies = { organizationLearnerRepository, computeCertificabilityJobRepository, config, logger },
+    dependencies = {
+      organizationLearnerRepository,
+      computeCertificabilityJobRepository,
+      config,
+      logger,
+    },
   }) {
     const { chunkSize, cron: cronConfig } =
       dependencies.config.features.scheduleComputeOrganizationLearnersCertificability;
@@ -35,10 +41,13 @@ class ScheduleComputeOrganizationLearnersCertificabilityJobController extends Jo
     const toUserActivityDate = parsedCron.prev().toDate();
     const fromUserActivityDate = dayjs(toUserActivityDate).subtract(1, 'day').toDate();
 
+    const onlyNonCertifiable = await featureToggles.get('computeCertificabilityOnlyForNonCertifiableLearners');
+
     const organizationLearnerIds =
       await dependencies.organizationLearnerRepository.findByOrganizationsWhichNeedToComputeCertificability({
         fromUserActivityDate,
         toUserActivityDate,
+        onlyNonCertifiable,
       });
 
     dependencies.logger.info(

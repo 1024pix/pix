@@ -15,6 +15,7 @@ export const startCampaignParticipation = async ({
   competenceEvaluationRepository,
   eventJobPublisherService,
   creditsApi,
+  learnersApi,
 }) => {
   const campaignParticipant = await campaignParticipantRepository.get({
     userId,
@@ -26,6 +27,8 @@ export const startCampaignParticipation = async ({
     isReset: campaignParticipation.isReset,
   });
 
+  let hasResetKnowledgeElements = false;
+
   const createdCampaignParticipation = await DomainTransaction.execute(async () => {
     const campaignParticipationId = await campaignParticipantRepository.save({ campaignParticipant });
 
@@ -36,7 +39,7 @@ export const startCampaignParticipation = async ({
     });
 
     if (areKnowledgeElementsResettable && campaignParticipation.isReset) {
-      await _resetCampaignParticipation({
+      hasResetKnowledgeElements = await _resetCampaignParticipation({
         campaignParticipation,
         userId,
         assessmentRepository,
@@ -53,6 +56,10 @@ export const startCampaignParticipation = async ({
 
     return createdCampaignParticipation;
   });
+
+  if (hasResetKnowledgeElements) {
+    await learnersApi.scheduleCertificabilityComputation({ userId });
+  }
 
   if (ltiCampaignParticipationToken) {
     await startLtiCampaignParticipation({
@@ -86,15 +93,19 @@ async function _resetCampaignParticipation({
   const resetKes = knowledgeElements.filter((ke) => skillIds.includes(ke.skillId)).map(KnowledgeElement.reset);
 
   await knowledgeElementRepository.batchSave({ knowledgeElements: resetKes });
+  const hasResetKnowledgeElements = resetKes.length > 0;
+
   const competenceEvaluations = await competenceEvaluationRepository.findByUserId(userId);
   if (!competenceEvaluations) {
-    return;
+    return hasResetKnowledgeElements;
   }
 
   const assessmentIds = competenceEvaluations
     .filter((competenceEvaluation) => competenceIds.includes(competenceEvaluation.competenceId))
     .map(({ assessmentId }) => assessmentId);
   await assessmentRepository.setAssessmentsAsStarted({ assessmentIds });
+
+  return hasResetKnowledgeElements;
 }
 
 /**

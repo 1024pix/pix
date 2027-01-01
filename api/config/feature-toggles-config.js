@@ -152,6 +152,13 @@ export default {
     defaultValue: 100,
     tags: ['team-prescription', 'backend', 'pix-api'],
   },
+  computeCertificabilityOnlyForNonCertifiableLearners: {
+    type: 'boolean',
+    description:
+      'Leave the learners already certifiable out of the nightly certificability computation (a reset triggers its own computation)',
+    defaultValue: false,
+    tags: ['team-prescription', 'backend', 'pix-api'],
+  },
   sendCertificatesToCpf: {
     type: 'boolean',
     description: 'Send the certificates of a published session to the CPF information system',

@@ -1149,6 +1149,55 @@ describe('Integration | Repository | Organization Learner Management | Organizat
   });
 
   describe('#reconcileUserByNationalStudentIdAndOrganizationId', function () {
+    it('should clear the certificability when the user changes', async function () {
+      // given
+      const previousUser = databaseBuilder.factory.buildUser();
+      const newUser = databaseBuilder.factory.buildUser();
+      const learner = databaseBuilder.factory.buildOrganizationLearner({
+        userId: previousUser.id,
+        nationalStudentId: 'INE987654',
+        isCertifiable: true,
+        certifiableAt: '2023-01-01',
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const result = await reconcileUserByNationalStudentIdAndOrganizationId({
+        userId: newUser.id,
+        nationalStudentId: learner.nationalStudentId,
+        organizationId: learner.organizationId,
+      });
+
+      // then
+      expect(result.userId).to.equal(newUser.id);
+      expect(result.isCertifiable).to.be.null;
+      expect(result.certifiableAt).to.be.null;
+    });
+
+    it('should keep the certificability when the user stays the same', async function () {
+      // given
+      const sameUser = databaseBuilder.factory.buildUser();
+      const learner = databaseBuilder.factory.buildOrganizationLearner({
+        userId: sameUser.id,
+        nationalStudentId: 'INE987654',
+        isCertifiable: true,
+        certifiableAt: '2023-01-01',
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const result = await reconcileUserByNationalStudentIdAndOrganizationId({
+        userId: sameUser.id,
+        nationalStudentId: learner.nationalStudentId,
+        organizationId: learner.organizationId,
+      });
+
+      // then
+      expect(result.userId).to.equal(sameUser.id);
+      expect(result.isCertifiable).to.be.true;
+      expect(result.certifiableAt).to.not.be.null;
+    });
+
     context('when the organizationLearner is active', function () {
       let organization;
       let organizationLearner;
@@ -1483,6 +1532,51 @@ describe('Integration | Repository | Organization Learner Management | Organizat
       });
       user = databaseBuilder.factory.buildUser({ firstName: 'Steeve', lastName: 'Roger' });
       await databaseBuilder.commit();
+    });
+
+    it('should clear the certificability when the user changes', async function () {
+      // given
+      const previousUser = databaseBuilder.factory.buildUser();
+      const newUser = databaseBuilder.factory.buildUser();
+      const learner = databaseBuilder.factory.buildOrganizationLearner({
+        userId: previousUser.id,
+        isCertifiable: true,
+        certifiableAt: '2023-01-01',
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const result = await reconcileUserToOrganizationLearner({
+        userId: newUser.id,
+        organizationLearnerId: learner.id,
+      });
+
+      // then
+      expect(result.userId).to.equal(newUser.id);
+      expect(result.isCertifiable).to.be.null;
+      expect(result.certifiableAt).to.be.null;
+    });
+
+    it('should keep the certificability when the user stays the same', async function () {
+      // given
+      const sameUser = databaseBuilder.factory.buildUser();
+      const learner = databaseBuilder.factory.buildOrganizationLearner({
+        userId: sameUser.id,
+        isCertifiable: true,
+        certifiableAt: '2023-01-01',
+      });
+      await databaseBuilder.commit();
+
+      // when
+      const result = await reconcileUserToOrganizationLearner({
+        userId: sameUser.id,
+        organizationLearnerId: learner.id,
+      });
+
+      // then
+      expect(result.userId).to.equal(sameUser.id);
+      expect(result.isCertifiable).to.be.true;
+      expect(result.certifiableAt).to.not.be.null;
     });
 
     it('should save association between user and organizationLearner', async function () {

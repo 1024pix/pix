@@ -6,7 +6,8 @@ import { ScheduleComputeOrganizationLearnersCertificabilityJobController } from 
 import { computeCertificabilityJobRepository } from '../../../../../../src/prescription/learner-management/infrastructure/repositories/jobs/compute-certificability-job-repository.js';
 import * as organizationLearnerRepository from '../../../../../../src/prescription/organization-learner/infrastructure/repositories/organization-learner-repository.js';
 import { ORGANIZATION_FEATURE } from '../../../../../../src/shared/constants.js';
-import { databaseBuilder } from '../../../../../tooling/databases.js';
+import { featureToggles } from '../../../../../../src/shared/infrastructure/feature-toggles/index.js';
+import { databaseBuilder, knex } from '../../../../../tooling/databases.js';
 
 describe('Integration | Infrastructure | Jobs | scheduleComputeOrganizationLearnersCertificabilityJobController', function () {
   context('#handle', function () {
@@ -104,6 +105,64 @@ describe('Integration | Infrastructure | Jobs | scheduleComputeOrganizationLearn
         { organizationLearnerIds: [organizationLearnerIds[0]] },
         { organizationLearnerIds: [organizationLearnerIds[1]] },
       ]);
+    });
+
+    context('when some learners are already certifiable', function () {
+      let handle;
+
+      beforeEach(async function () {
+        const { organizationId } = await knex('organization-learners').where({ id: organizationLearnerIds[0] }).first();
+        const buildLearner = (isCertifiable) => {
+          const { id: userId } = databaseBuilder.factory.buildUser();
+          databaseBuilder.factory.buildUserLogin({ userId, lastLoggedAt: dayjs().subtract(3, 'hour') });
+          return databaseBuilder.factory.prescription.organizationLearners.buildOrganizationLearner({
+            organizationId,
+            userId,
+            certifiableAt: new Date('2023-01-01'),
+            isCertifiable,
+          }).id;
+        };
+        organizationLearnerIds.push(buildLearner(false), buildLearner(true));
+        await databaseBuilder.commit();
+
+        handle = () =>
+          new ScheduleComputeOrganizationLearnersCertificabilityJobController().handle({
+            dependencies: {
+              logger,
+              organizationLearnerRepository,
+              computeCertificabilityJobRepository,
+              config: {
+                features: {
+                  scheduleComputeOrganizationLearnersCertificability: { chunkSize: 10, cron: '0 * * * *' },
+                },
+              },
+            },
+          });
+      });
+
+      it('should schedule all the learners when the feature toggle is disabled', async function () {
+        // given
+        await featureToggles.set('computeCertificabilityOnlyForNonCertifiableLearners', false);
+
+        // when
+        await handle();
+
+        // then
+        await expect('ComputeCertificabilityJob').to.have.been.performed.withJobPayload({ organizationLearnerIds });
+      });
+
+      it('should leave out only the certifiable learners when the feature toggle is enabled', async function () {
+        // given
+        await featureToggles.set('computeCertificabilityOnlyForNonCertifiableLearners', true);
+
+        // when
+        await handle();
+
+        // then
+        await expect('ComputeCertificabilityJob').to.have.been.performed.withJobPayload({
+          organizationLearnerIds: organizationLearnerIds.slice(0, 3),
+        });
+      });
     });
   });
 });

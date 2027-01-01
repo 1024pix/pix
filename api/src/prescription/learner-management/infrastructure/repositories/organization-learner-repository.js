@@ -26,6 +26,14 @@ function _queryBuilderDissociation(knexConn) {
   });
 }
 
+// The certificability comes from the profile of the user: it is kept only when the learner stays linked to the same one.
+function _resetCertificabilityOnUserChange(knexConn, userId) {
+  return {
+    isCertifiable: knexConn.raw('CASE WHEN "userId" = ? THEN "isCertifiable" END', [userId]),
+    certifiableAt: knexConn.raw('CASE WHEN "userId" = ? THEN "certifiableAt" END', [userId]),
+  };
+}
+
 const getOrganizationLearnerForAdmin = async function (organizationLearnerId) {
   const knexConn = DomainTransaction.getConnection();
 
@@ -170,7 +178,7 @@ const reconcileUserByNationalStudentIdAndOrganizationId = async function ({
       })
       .whereNull('deletedAt')
       .whereNotNull('nationalStudentId')
-      .update({ userId, updatedAt: knexConn.fn.now() })
+      .update({ userId, updatedAt: knexConn.fn.now(), ..._resetCertificabilityOnUserChange(knexConn, userId) })
       .returning('*');
 
     if (!rawOrganizationLearner) throw new Error();
@@ -221,7 +229,7 @@ const reconcileUserToOrganizationLearner = async function ({ userId, organizatio
     const [rawOrganizationLearner] = await knexConn('organization-learners')
       .where({ id: organizationLearnerId })
       .where('isDisabled', false)
-      .update({ userId, updatedAt: knexConn.fn.now() })
+      .update({ userId, updatedAt: knexConn.fn.now(), ..._resetCertificabilityOnUserChange(knexConn, userId) })
       .returning('*');
     if (!rawOrganizationLearner) throw new Error();
     return new OrganizationLearner(rawOrganizationLearner);

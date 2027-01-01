@@ -20,6 +20,7 @@ describe('Unit | UseCase | reset-scorecard', function () {
   const campaignParticipationRepository = {};
   const campaignRepository = {};
   const scorecardService = {};
+  const learnersApi = {};
   let getRemainingDaysBeforeResetStub;
 
   beforeEach(function () {
@@ -29,6 +30,7 @@ describe('Unit | UseCase | reset-scorecard', function () {
     knowledgeElementRepository.findUniqByUserIdAndCompetenceId = sinon.stub();
     scorecardService.resetScorecard = sinon.stub();
     scorecardService.computeScorecard = sinon.stub();
+    learnersApi.scheduleCertificabilityComputation = sinon.stub();
     getRemainingDaysBeforeResetStub = sinon.stub(Scorecard, 'computeRemainingDaysBeforeReset');
 
     knowledgeElements = [{}, {}];
@@ -83,6 +85,7 @@ describe('Unit | UseCase | reset-scorecard', function () {
         competenceEvaluationRepository,
         knowledgeElementRepository,
         campaignRepository,
+        learnersApi,
         locale,
       });
 
@@ -98,6 +101,8 @@ describe('Unit | UseCase | reset-scorecard', function () {
         competenceEvaluationRepository,
         campaignRepository,
       });
+      expect(learnersApi.scheduleCertificabilityComputation).to.have.been.calledOnceWithExactly({ userId });
+      expect(learnersApi.scheduleCertificabilityComputation).to.have.been.calledAfter(scorecardService.resetScorecard);
       expect(response).to.equal(scorecard);
     });
   });
@@ -144,6 +149,7 @@ describe('Unit | UseCase | reset-scorecard', function () {
         areaRepository,
         competenceEvaluationRepository,
         knowledgeElementRepository,
+        learnersApi,
         locale,
       });
 
@@ -170,11 +176,13 @@ describe('Unit | UseCase | reset-scorecard', function () {
         competenceRepository,
         competenceEvaluationRepository,
         knowledgeElementRepository,
+        learnersApi,
         locale,
       });
 
       // then
       expect(requestErr).to.be.instanceOf(CompetenceResetError);
+      expect(learnersApi.scheduleCertificabilityComputation).to.not.have.been.called;
     });
   });
 
@@ -193,12 +201,14 @@ describe('Unit | UseCase | reset-scorecard', function () {
         competenceRepository,
         competenceEvaluationRepository,
         knowledgeElementRepository,
+        learnersApi,
         locale,
       });
 
       // then
       expect(response).to.equal(null);
       sinon.assert.notCalled(scorecardService.resetScorecard);
+      sinon.assert.notCalled(learnersApi.scheduleCertificabilityComputation);
     });
   });
 });
