@@ -104,38 +104,6 @@ buildAuthenticationMethod.withPixAsIdentityProviderAndPassword = function ({
   });
 };
 
-/**
- * @deprecated it is a fake, will be removed soon, use withOidcProviderAsIdentityProvider instead.
- */
-buildAuthenticationMethod.withPoleEmploiAsIdentityProvider = function ({
-  id = databaseBuffer.getNextId(),
-  externalIdentifier,
-  userId,
-  createdAt = new Date('2020-01-01'),
-  updatedAt = new Date('2020-01-02'),
-  lastLoggedAt = new Date(),
-} = {}) {
-  userId = isUndefined(userId) ? buildUser().id : userId;
-
-  let generatedIdentifier = externalIdentifier;
-  if (!generatedIdentifier) {
-    generatedIdentifier = `externalIdentifier-${id}`;
-  }
-  const values = {
-    id,
-    identityProvider: 'POLE_EMPLOI',
-    externalIdentifier: generatedIdentifier,
-    userId,
-    createdAt,
-    updatedAt,
-    lastLoggedAt,
-  };
-  return databaseBuffer.pushInsertable({
-    tableName: 'authentication-methods',
-    values,
-  });
-};
-
 buildAuthenticationMethod.withOidcProviderAsIdentityProvider = function ({
   id = databaseBuffer.getNextId(),
   externalIdentifier,
