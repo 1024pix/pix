@@ -1227,7 +1227,6 @@
           "label": "External Identifier",
           "placeholder": "Specify the UAI, SIRET etc"
         },
-        "features": "Features",
         "name": {
           "label": "Name of the organization",
           "placeholder": "My new organization"
@@ -1365,6 +1364,13 @@
           "label": "Province code (3 digits)"
         },
         "required-fields-error": "Please fill in all required fields."
+      },
+      "features-section": {
+        "categories": {
+          "campaign-management": "Campaign management and data",
+          "invoicing": "Invoicing",
+          "learner-management": "Learner management"
+        }
       },
       "head-information": {
         "change-logo": "Change logo",

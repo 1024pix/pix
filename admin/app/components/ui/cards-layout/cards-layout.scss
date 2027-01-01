@@ -1,0 +1,27 @@
+@use 'pix-design-tokens/breakpoints';
+
+.cards-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--pix-spacing-6x);
+
+  &--two-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @include breakpoints.device-is('mobile') {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+}
+
+.cards-layout-item {
+  &--full {
+    grid-column: 1 / -1;
+  }
+
+  .card__content {
+    // cancels the default margins of the card
+    margin: 0;
+    padding: var(--pix-spacing-9x) var(--pix-spacing-8x);
+  }
+}

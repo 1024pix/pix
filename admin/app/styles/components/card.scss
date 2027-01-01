@@ -10,14 +10,19 @@
   &__title {
     @extend %pix-title-xs;
 
-    padding: 11px 32px;
+    padding: var(--pix-spacing-3x) var(--pix-spacing-8x);
     color: var(--pix-neutral-0);
     background: var(--pix-primary-900);
     border-radius: 8px 8px 0 0;
   }
 
   &__content {
-    padding: 11px 32px;
+    display: flex;
+    flex-direction: column;
+    gap: var(--pix-spacing-2x);
+    margin-top: var(--pix-spacing-3x);
+    margin-bottom: var(--pix-spacing-4x);
+    padding: var(--pix-spacing-3x) var(--pix-spacing-8x);
 
     @extend %pix-body-s;
 
@@ -28,25 +33,15 @@
     }
   }
 
-  &__body {
-    flex: 1 1 auto;
-    min-height: 1px;
-    padding: 1.25rem;
-  }
-
   &-footer {
     display: flex;
     justify-content: center;
+    padding: 0.75rem 1.25rem;
+    background-color: rgb(0 0 0 / 3%);
     border-top: 1px solid rgb(0 0 0 / 12.5%);
 
     &:last-child {
       border-radius: 0 0 calc(0.25rem - 1px) calc(0.25rem - 1px);
     }
-  }
-
-  .card-footer,
-  .card-header {
-    padding: 0.75rem 1.25rem;
-    background-color: rgb(0 0 0 / 3%);
   }
 }
