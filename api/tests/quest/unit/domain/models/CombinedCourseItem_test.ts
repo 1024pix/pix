@@ -15,7 +15,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseItem', function () {
         id: 1,
         title: 'title',
         reference: 'reference',
-        redirection: 'redirection',
         participationStatus: 'STARTED',
         duration: 10,
         image: 'image',
@@ -27,7 +26,6 @@ describe('Quest | Unit | Domain | Models | CombinedCourseItem', function () {
       expect(item.title).to.equal('title');
       expect(item.reference).to.equal('reference');
       expect(item.type).to.equal(COMBINED_COURSE_ITEM_TYPES.FORMATION);
-      expect(item.redirection).to.equal('redirection');
       expect(item.participationStatus).to.equal('STARTED');
       expect(item.duration).to.equal(10);
       expect(item.image).to.equal('image');
@@ -53,7 +51,7 @@ describe('Quest | Unit | Domain | Models | CombinedCourseItem', function () {
     });
   });
   describe('ModuleCombinedCourseItem', function () {
-    it('should set shortId and type at MODULE', function () {
+    it('should set shortId type and redirection at MODULE', function () {
       // when
       const item = new ModuleCombinedCourseItem({
         id: 1,
@@ -62,11 +60,13 @@ describe('Quest | Unit | Domain | Models | CombinedCourseItem', function () {
         level: 'novice',
         description: 'description',
         objectives: ['objective1'],
+        redirection: 'redirection',
       });
 
       // then
       expect(item.shortId).to.equal('short-1');
       expect(item.type).to.equal(COMBINED_COURSE_ITEM_TYPES.MODULE);
+      expect(item.redirection).to.equal('redirection');
     });
   });
 });

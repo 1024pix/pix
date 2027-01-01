@@ -22,9 +22,7 @@ module('Unit | Route | module', function (hooks) {
       const module = Symbol('the-module');
 
       store.queryRecord = sinon.stub();
-      store.queryRecord
-        .withArgs('module', { shortId: 'dfc4isne', encryptedRedirectionUrl: 'somehash' })
-        .resolves(module);
+      store.queryRecord.withArgs('module', { shortId: 'dfc4isne', redirectionUrl: 'somehash' }).resolves(module);
 
       // when
       const model = await route.model({ shortId: 'dfc4isne', redirection: 'somehash' });

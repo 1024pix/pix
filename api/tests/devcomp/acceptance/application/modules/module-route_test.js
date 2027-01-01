@@ -36,10 +36,10 @@ describe('Acceptance | Controller | Modules | Route', function () {
           databaseBuilder.factory.learningContent.buildModule({ shortId: '9d4dcab8' });
           await databaseBuilder.commit();
           const expectedUrl = 'https://app.pix.fr/parcours/COMBINIX1';
-          const encryptedRedirectionUrl = await cryptoService.encrypt(expectedUrl, config.module.secret);
+          const redirectionUrl = await cryptoService.encrypt(expectedUrl, config.module.secret);
           const options = {
             method: 'GET',
-            url: `/api/modules/v2/9d4dcab8?encryptedRedirectionUrl=${encodeURIComponent(encryptedRedirectionUrl)}`,
+            url: `/api/modules/v2/9d4dcab8?redirectionUrl=${encodeURIComponent(redirectionUrl)}`,
           };
 
           const response = await server.inject(options);

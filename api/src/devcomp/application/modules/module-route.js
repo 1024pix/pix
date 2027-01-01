@@ -14,7 +14,7 @@ const register = async function (server) {
         validate: {
           params: Joi.object({ shortId: Joi.string().required() }),
           query: Joi.object({
-            encryptedRedirectionUrl: Joi.string(),
+            redirectionUrl: Joi.string(),
           }),
         },
         notes: ['- Permet de récupérer un module grâce à son id raccourci'],
