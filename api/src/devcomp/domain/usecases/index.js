@@ -6,6 +6,7 @@ import * as targetProfileRepository from '../../../prescription/target-profile/i
 import * as targetProfileSummaryForAdminRepository from '../../../prescription/target-profile/infrastructure/repositories/target-profile-summary-for-admin-repository.js';
 import { updateCombinedCourseJobRepository } from '../../../quest/infrastructure/repositories/jobs/update-combined-course-job-repository.js';
 import * as knowledgeElementRepository from '../../../shared/infrastructure/repositories/knowledge-element-repository.js';
+import * as pixAssetsRepository from '../../../shared/infrastructure/repositories/pix-assets-repository.js';
 import * as skillRepository from '../../../shared/infrastructure/repositories/skill-repository.js';
 import * as tubeRepository from '../../../shared/infrastructure/repositories/tube-repository.js';
 import { injectDependencies } from '../../../shared/infrastructure/utils/dependency-injection.js';
@@ -56,6 +57,7 @@ const dependencies = {
   campaignParticipationRepository,
   knowledgeElementRepository,
   moduleIssueReportRepository,
+  pixAssetsRepository,
   targetProfileRepository,
   targetProfileSummaryForAdminRepository,
   tubeRepository,

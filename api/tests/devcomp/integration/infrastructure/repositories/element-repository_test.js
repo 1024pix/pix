@@ -407,5 +407,38 @@ describe('Integration | DevComp | Repositories | ElementRepository', function ()
         },
       ]);
     });
+
+    it('should ignore components with an unknown type', function () {
+      // given
+      const element = { id: '1f0b3a5c-7d2e-4f6a-9b8c-0d1e2f3a4b5c', type: 'text', content: '<p>Texte</p>' };
+      const moduleData = {
+        sections: [
+          {
+            grains: [
+              {
+                components: [{ type: 'unknown-component', data: 'whatever' }, { type: 'element', element }],
+              },
+            ],
+          },
+        ],
+      };
+
+      // when
+      const elements = elementRepository.flattenModuleElements(moduleData);
+
+      // then
+      expect(elements).to.deep.equal([element]);
+    });
+
+    it('should ignore grains without components', function () {
+      // given
+      const moduleData = { sections: [{ grains: [{ id: 'grain-without-components' }] }] };
+
+      // when
+      const elements = elementRepository.flattenModuleElements(moduleData);
+
+      // then
+      expect(elements).to.deep.equal([]);
+    });
   });
 });

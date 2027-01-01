@@ -4,8 +4,6 @@ import { EmbedForAnswerVerification } from '../../domain/models/element/Embed-fo
 import { QCMForAnswerVerification } from '../../domain/models/element/QCM-for-answer-verification.js';
 import { QCUForAnswerVerification } from '../../domain/models/element/QCU-for-answer-verification.js';
 import { QROCMForAnswerVerification } from '../../domain/models/element/QROCM-for-answer-verification.js';
-import { QcmProposal } from '../../domain/models/QcmProposal.js';
-import { QcuProposal } from '../../domain/models/QcuProposal.js';
 
 export class ElementForVerificationFactory {
   static build(elementData) {
@@ -41,15 +39,7 @@ export class ElementForVerificationFactory {
   static #buildQCUForAnswerVerification(element) {
     return new QCUForAnswerVerification({
       id: element.id,
-      instruction: element.instruction,
-      locales: element.locales,
-      proposals: element.proposals.map((proposal) => {
-        return new QcuProposal({
-          id: proposal.id,
-          content: proposal.content,
-          feedback: proposal.feedback,
-        });
-      }),
+      proposals: element.proposals,
       solution: element.solution,
     });
   }
@@ -57,14 +47,6 @@ export class ElementForVerificationFactory {
   static #buildQCMForAnswerVerification(element) {
     return new QCMForAnswerVerification({
       id: element.id,
-      instruction: element.instruction,
-      locales: element.locales,
-      proposals: element.proposals.map((proposal) => {
-        return new QcmProposal({
-          id: proposal.id,
-          content: proposal.content,
-        });
-      }),
       feedbacks: element.feedbacks,
       solutions: element.solutions,
     });
@@ -73,14 +55,15 @@ export class ElementForVerificationFactory {
   static #buildQROCMForAnswerVerification(element) {
     return new QROCMForAnswerVerification({
       id: element.id,
-      instruction: element.instruction,
-      locales: element.locales,
       proposals: element.proposals,
       feedbacks: element.feedbacks,
     });
   }
 
   static #buildEmbedForAnswerVerification(element) {
-    return new EmbedForAnswerVerification(element);
+    return new EmbedForAnswerVerification({
+      id: element.id,
+      solution: element.solution,
+    });
   }
 }

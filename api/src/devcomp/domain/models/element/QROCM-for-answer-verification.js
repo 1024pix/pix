@@ -4,13 +4,12 @@ import { EntityValidationError } from '../../../../shared/domain/errors.js';
 import { QrocmCorrectionResponse } from '../QrocmCorrectionResponse.js';
 import { QrocmSolutions } from '../QrocmSolutions.js';
 import { ValidatorQROCMInd } from '../validator/ValidatorQROCMInd.js';
-import { QROCM } from './QROCM.js';
 
-class QROCMForAnswerVerification extends QROCM {
+class QROCMForAnswerVerification {
   userResponse;
 
-  constructor({ id, instruction, locales, proposals, feedbacks, validator }) {
-    super({ id, instruction, locales, proposals, feedbacks });
+  constructor({ id, proposals, feedbacks, validator }) {
+    this.id = id;
     this.feedbacks = feedbacks;
 
     this.solution = new QrocmSolutions(proposals);

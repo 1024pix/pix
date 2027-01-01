@@ -3,12 +3,13 @@ import Joi from 'joi';
 import { EntityValidationError } from '../../../../shared/domain/errors.js';
 import { QcuCorrectionResponse } from '../QcuCorrectionResponse.js';
 import { ValidatorQCU } from '../validator/ValidatorQCU.js';
-import { QCU } from './QCU.js';
 
-class QCUForAnswerVerification extends QCU {
+class QCUForAnswerVerification {
   userResponse;
-  constructor({ id, instruction, locales, proposals, solution, validator }) {
-    super({ id, instruction, locales, proposals, solution: { value: solution } });
+  constructor({ id, proposals, solution, validator }) {
+    this.id = id;
+    this.proposals = proposals;
+    this.solution = { value: solution };
 
     if (validator) {
       this.validator = validator;

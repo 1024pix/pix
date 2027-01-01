@@ -3,6 +3,7 @@ import sinon from 'sinon';
 
 import { EmbedForAnswerVerification } from '../../../../../../src/devcomp/domain/models/element/Embed-for-answer-verification.js';
 import { EmbedCorrectionResponse } from '../../../../../../src/devcomp/domain/models/EmbedCorrectionResponse.js';
+import { ValidatorEmbed } from '../../../../../../src/devcomp/domain/models/validator/ValidatorEmbed.js';
 import { EntityValidationError } from '../../../../../../src/shared/domain/errors.js';
 import { catchErrSync } from '../../../../../tooling/test-utils/error.ts';
 
@@ -16,17 +17,13 @@ describe('Unit | Devcomp | Domain | Models | Element | EmbedForAnswerVerificatio
       // When
       const embed = new EmbedForAnswerVerification({
         id: '123',
-        title: 'Embed instance',
-        instruction: 'instruction',
         solution,
-        url: 'http://embed.example.net',
-        height: 800,
       });
 
       // Then
       expect(embed.id).equal('123');
-      expect(embed.instruction).equal('instruction');
       expect(embed.solution).deep.equal(expectedSolution);
+      expect(embed.validator).to.be.instanceof(ValidatorEmbed);
     });
   });
 

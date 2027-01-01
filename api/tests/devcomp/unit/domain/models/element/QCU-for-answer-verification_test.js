@@ -3,6 +3,7 @@ import sinon from 'sinon';
 
 import { QCUForAnswerVerification } from '../../../../../../src/devcomp/domain/models/element/QCU-for-answer-verification.js';
 import { QcuCorrectionResponse } from '../../../../../../src/devcomp/domain/models/QcuCorrectionResponse.js';
+import { ValidatorQCU } from '../../../../../../src/devcomp/domain/models/validator/ValidatorQCU.js';
 import { EntityValidationError } from '../../../../../../src/shared/domain/errors.js';
 import { catchErrSync } from '../../../../../tooling/test-utils/error.ts';
 
@@ -26,18 +27,15 @@ describe('Unit | Devcomp | Domain | Models | Element | QcuForAnswerVerification'
       // When
       const qcu = new QCUForAnswerVerification({
         id: '123',
-        instruction: 'instruction',
-        locales: ['fr-FR'],
         proposals: [proposal1, proposal2],
         solution,
       });
 
       // Then
       expect(qcu.id).equal('123');
-      expect(qcu.instruction).equal('instruction');
-      expect(qcu.locales).deep.equal(['fr-FR']);
       expect(qcu.proposals).deep.equal([proposal1, proposal2]);
       expect(qcu.solution).deep.equal(expectedSolution);
+      expect(qcu.validator).to.be.instanceof(ValidatorQCU);
     });
   });
 

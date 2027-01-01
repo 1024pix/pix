@@ -3,17 +3,14 @@ import Joi from 'joi';
 import { EntityValidationError } from '../../../../shared/domain/errors.js';
 import { QcmCorrectionResponse } from '../QcmCorrectionResponse.js';
 import { ValidatorQCM } from '../validator/ValidatorQCM.js';
-import { QCM } from './QCM.js';
 
-class QCMForAnswerVerification extends QCM {
+class QCMForAnswerVerification {
   userResponse;
 
-  constructor({ id, instruction, locales, proposals, feedbacks, solutions, validator }) {
-    super({ id, instruction, locales, proposals, feedbacks, solutions });
-
-    this.solution = {
-      value: solutions,
-    };
+  constructor({ id, feedbacks, solutions, validator }) {
+    this.id = id;
+    this.feedbacks = feedbacks;
+    this.solution = { value: solutions };
 
     if (validator) {
       this.validator = validator;

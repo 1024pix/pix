@@ -15,20 +15,19 @@ describe('Unit | Devcomp | Infrastructure | Factories | ElementForVerification',
     describe('when data is incorrect', function () {
       it('should throw an ElementInstantiationError', function () {
         // given
-        const dataWithMissingProposalsForQCU = {
+        const dataWithMissingProposalsForQROCM = {
           id: '123',
           instruction: 'instruction',
-          locales: ['fr-FR'],
-          solution: '1',
-          type: 'qcu',
+          feedbacks: { valid: 'valid', invalid: 'invalid' },
+          type: 'qrocm',
         };
 
         // when
-        const error = catchErrSync(ElementForVerificationFactory.build)(dataWithMissingProposalsForQCU);
+        const error = catchErrSync(ElementForVerificationFactory.build)(dataWithMissingProposalsForQROCM);
 
         // then
         expect(error).to.be.an.instanceOf(ElementInstantiationError);
-        expect(error.message).to.deep.equal("Cannot read properties of undefined (reading 'map')");
+        expect(error.message).to.deep.equal("Cannot read properties of undefined (reading 'forEach')");
       });
 
       describe('when the element has a unknown type', function () {

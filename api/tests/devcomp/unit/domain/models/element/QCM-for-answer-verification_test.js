@@ -2,7 +2,6 @@ import { expect } from 'chai';
 import sinon from 'sinon';
 
 import { QCMForAnswerVerification } from '../../../../../../src/devcomp/domain/models/element/QCM-for-answer-verification.js';
-import { Feedbacks } from '../../../../../../src/devcomp/domain/models/Feedbacks.js';
 import { QcmCorrectionResponse } from '../../../../../../src/devcomp/domain/models/QcmCorrectionResponse.js';
 import { ValidatorQCM } from '../../../../../../src/devcomp/domain/models/validator/ValidatorQCM.js';
 import { EntityValidationError } from '../../../../../../src/shared/domain/errors.js';
@@ -12,31 +11,21 @@ describe('Unit | Devcomp | Domain | Models | Element | QcmForAnswerVerification'
   describe('#constructor', function () {
     it('should instanciate a QCM For Verification with right attributes', function () {
       // Given
-      const proposal1 = { id: Symbol('proposal1') };
-      const proposal2 = { id: Symbol('proposal2') };
       const feedbacks = { valid: { state: 'valid' }, invalid: { state: 'invalid' } };
-      const solutions = [proposal1.id];
+      const solutions = [Symbol('proposal1')];
       const expectedSolution = { value: solutions };
 
       // When
       const qcm = new QCMForAnswerVerification({
         id: '123',
-        instruction: 'instruction',
-        locales: ['fr-FR'],
-        proposals: [proposal1, proposal2],
         feedbacks,
         solutions,
       });
 
       // Then
       expect(qcm.id).equal('123');
-      expect(qcm.instruction).equal('instruction');
-      expect(qcm.locales).deep.equal(['fr-FR']);
-      expect(qcm.proposals).deep.equal([proposal1, proposal2]);
-      expect(qcm.solutions).deep.equal(solutions);
       expect(qcm.solution).deep.equal(expectedSolution);
-      expect(qcm.feedbacks).to.be.instanceof(Feedbacks);
-      expect(qcm.type).to.be.equal('qcm');
+      expect(qcm.feedbacks).deep.equal(feedbacks);
       expect(qcm.validator).to.be.instanceof(ValidatorQCM);
     });
   });

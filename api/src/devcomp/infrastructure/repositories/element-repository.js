@@ -18,13 +18,14 @@ async function getByIdForAnswerVerification({ moduleId, elementId, moduleReposit
 function flattenModuleElements(moduleData) {
   return moduleData.sections
     .flatMap(({ grains }) => grains)
-    .flatMap(({ components }) => components)
+    .flatMap(({ components = [] }) => components)
     .flatMap((component) => {
       if (component.type === 'element') {
         return component.element;
       } else if (component.type === 'stepper') {
         return component.steps.flatMap(({ elements }) => elements);
       }
+      return [];
     });
 }
 
