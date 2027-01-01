@@ -139,8 +139,8 @@ module('Integration | Component | user-account | connection-methods-panel', func
       );
 
       // then
-      assert.dom(screen.getByText(t('pages.user-account.connexion-methods.authentication-methods.label'))).exists();
-      assert.dom(screen.getByText(t('pages.user-account.connexion-methods.authentication-methods.gar'))).exists();
+      assert.dom(screen.getByText(t('pages.user-account.connexion-methods.external-authentication-label'))).exists();
+      assert.dom(screen.getByText(t('pages.user-account.connexion-methods.connection-via-gar'))).exists();
     });
 
     test('lists the OIDC authentication methods with their organization name', async function (assert) {

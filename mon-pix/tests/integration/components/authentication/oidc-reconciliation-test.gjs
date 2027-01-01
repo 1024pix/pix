@@ -153,7 +153,7 @@ module('Integration | Component |  authentication | oidc-reconciliation', functi
       );
 
       // then
-      assert.ok(screen.getByText(t('pages.user-account.connexion-methods.authentication-methods.gar')));
+      assert.ok(screen.getByText(t('pages.user-account.connexion-methods.connection-via-gar')));
     });
 
     test('does not display the GAR authentication method when it does not exist', async function (assert) {
@@ -167,7 +167,7 @@ module('Integration | Component |  authentication | oidc-reconciliation', functi
       );
 
       // then
-      assert.notOk(screen.queryByText(t('pages.user-account.connexion-methods.authentication-methods.gar')));
+      assert.notOk(screen.queryByText(t('pages.user-account.connexion-methods.connection-via-gar')));
     });
   });
 

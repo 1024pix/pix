@@ -50,8 +50,8 @@ module('Acceptance | user-account | connection-methods', function (hooks) {
       const screen = await visit('/mon-compte/methodes-de-connexion');
 
       // then
-      assert.ok(screen.getByText(t('pages.user-account.connexion-methods.authentication-methods.label')));
-      assert.ok(screen.getByText(t('pages.user-account.connexion-methods.authentication-methods.gar')));
+      assert.ok(screen.getByText(t('pages.user-account.connexion-methods.external-authentication-label')));
+      assert.ok(screen.getByText(t('pages.user-account.connexion-methods.connection-via-gar')));
     });
 
     test("displays user's OIDC authentication methods", async function (assert) {
@@ -67,9 +67,7 @@ module('Acceptance | user-account | connection-methods', function (hooks) {
       const screen = await visit('/mon-compte/methodes-de-connexion');
 
       // then
-      assert.ok(
-        screen.getByText(t('pages.user-account.connexion-methods.authentication-methods.other-authentication-label')),
-      );
+      assert.ok(screen.getByText(t('pages.user-account.connexion-methods.external-authentication-label')));
       assert.ok(screen.getByText('Connexion via Partenaire OIDC'));
     });
 
@@ -171,13 +169,7 @@ module('Acceptance | user-account | connection-methods', function (hooks) {
           )
           .exists();
         // other connection methods
-        assert
-          .dom(
-            screen.getByText(
-              t('pages.user-account.connexion-methods.authentication-methods.other-authentication-label'),
-            ),
-          )
-          .exists();
+        assert.dom(screen.getByText(t('pages.user-account.connexion-methods.external-authentication-label'))).exists();
       });
     });
   });
