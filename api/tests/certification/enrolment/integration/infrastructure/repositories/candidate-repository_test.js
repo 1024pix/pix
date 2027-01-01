@@ -232,5 +232,31 @@ describe('Integration | Certification | Enrolment | Repository | Candidate', fun
       const candidatesInSession = await candidateRepository.findBySessionId({ sessionId });
       expect(savedCandidates).to.deepEqualArray(candidatesInSession);
     });
+
+    it('should return each inserted candidate when some have the same identity', async function () {
+      // given
+      const sessionId = databaseBuilder.factory.buildSession().id;
+      await databaseBuilder.commit();
+      const candidate = domainBuilder.certification.enrolment
+        .candidateBuilder()
+        .withIdentity({ firstName: 'Lolo', lastName: 'Lapraline', birthdate: '2010-01-01' })
+        .withParameters({ sessionId })
+        .build();
+
+      // when
+      const savedCandidates = await candidateRepository.save({ candidates: [candidate, candidate] });
+
+      // then
+      const candidatesInSession = await candidateRepository.findBySessionId({ sessionId });
+      expect(savedCandidates).to.deepEqualArray(candidatesInSession);
+    });
+
+    it('should return an empty array when there is no candidate to save', async function () {
+      // when
+      const savedCandidates = await candidateRepository.save({ candidates: [] });
+
+      // then
+      expect(savedCandidates).to.deep.equal([]);
+    });
   });
 });
