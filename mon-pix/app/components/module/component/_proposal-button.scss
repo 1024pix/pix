@@ -31,13 +31,16 @@
   }
 
   &.proposal-button--selected {
-    font-weight: var(--pix-font-bold);
+    color: var(--pix-neutral-900);
+    background: var(--pix-primary-100);
+    border-color: var(--pix-border-strong);
   }
 
   &[aria-disabled]:not(.proposal-button--selected) {
     --state-border-color: var(--pix-neutral-100);
 
-    background: var(--pix-primary-100);
+    color: var(--pix-neutral-500);
+    background: transparent;
     border-color: var(--state-border-color);
   }
 }

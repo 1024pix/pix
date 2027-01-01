@@ -1,12 +1,13 @@
+import { PixIcon } from '@1024pix/nebulix-ember';
 import { action } from '@ember/object';
 import { service } from '@ember/service';
 import { tracked } from '@glimmer/tracking';
 import { t } from 'ember-intl';
 import ProposalButton from 'mon-pix/components/module/component/proposal-button';
+import ModulixFeedback from 'mon-pix/components/module/feedback';
 
 import { htmlUnsafe } from '../../../helpers/html-unsafe';
 import { VERIFY_RESPONSE_DELAY } from '../component/element';
-import ModulixIssueReportBlock from '../issue-report/issue-report-block';
 import ModuleElement from './module-element';
 
 export default class ModuleQcuDeclarative extends ModuleElement {
@@ -18,7 +19,7 @@ export default class ModuleQcuDeclarative extends ModuleElement {
   @service modulixPreviewMode;
 
   get selectedProposalFeedback() {
-    return this.element.proposals.find((proposal) => proposal.id === this.selectedProposalId).feedback.diagnosis;
+    return this.element.proposals.find((proposal) => proposal.id === this.selectedProposalId).feedback;
   }
 
   get selectedProposalAnswer() {
@@ -70,7 +71,10 @@ export default class ModuleQcuDeclarative extends ModuleElement {
           {{htmlUnsafe this.element.instruction}}
         </p>
         <p class="element-qcu-declarative__complementary-instruction">
-          {{t "pages.modulix.qcuDeclarative.complementaryInstruction"}}
+          <span>
+            <PixIcon @name="info" @plainIcon={{true}} @ariaHidden={{true}} class="info-icon" />
+            {{t "pages.modulix.qcuDeclarative.complementaryInstruction"}}
+          </span>
         </p>
         <div class="element-qcu-declarative__{{this.proposalsStyle}}">
           {{#each this.element.proposals as |proposal|}}
@@ -80,25 +84,15 @@ export default class ModuleQcuDeclarative extends ModuleElement {
               @isSelected={{this.isProposalSelected proposal.id}}
             />
             {{#if this.modulixPreviewMode.isEnabled}}
-              <div class="element-qcu-declarative__feedback" role="status" tabindex="-1">
-                <div class="element-qcu-declarative-feedback__content">
-                  {{htmlUnsafe proposal.feedback.diagnosis}}
-                </div>
-              </div>
+              <ModulixFeedback @feedback={{proposal.feedback}} />
             {{/if}}
           {{/each}}
         </div>
       </fieldset>
     </form>
     {{#if this.shouldDisplayFeedback}}
-      <div class="element-qcu-declarative__feedback" role="status" tabindex="-1">
-        <div class="element-qcu-declarative-feedback__content">
-          {{htmlUnsafe this.selectedProposalFeedback}}
-        </div>
-        <div class="element-qcu-declarative-feedback__report-button">
-          <ModulixIssueReportBlock @reportInfo={{this.reportInfo}} />
-        </div>
-      </div>
+      <ModulixFeedback @feedback={{this.selectedProposalFeedback}} @reportInfo={{this.reportInfo}} />
+
     {{/if}}
   </template>
 }
