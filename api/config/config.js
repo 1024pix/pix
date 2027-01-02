@@ -175,8 +175,6 @@ export const schema = Joi.object({
   MAILING_PROVIDER: Joi.string().optional().valid('brevo', 'mailpit'),
   NODE_ENV: Joi.string().optional().valid('development', 'test', 'production'),
   PGBOSS_STATES_MONITORING_JOB_CRON: Joi.string().optional(),
-  POLE_EMPLOI_CLIENT_ID: Joi.string().optional(),
-  POLE_EMPLOI_CLIENT_SECRET: Joi.string().optional(),
   REDIS_URL: Joi.string().uri().optional(),
   REVOKED_USER_ACCESS_LIFESPAN: Joi.string().optional(),
   SCO_ACCOUNT_RECOVERY_KEY_LIFETIME_MINUTES: Joi.number().integer().min(1).optional(),

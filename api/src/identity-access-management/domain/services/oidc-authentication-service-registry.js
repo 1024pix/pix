@@ -7,8 +7,8 @@ import { OidcAuthenticationService } from './oidc-authentication-service.js';
 import { PoleEmploiOidcAuthenticationService } from './pole-emploi-oidc-authentication-service.js';
 
 export class OidcAuthenticationServiceRegistry {
-  /** @type {OidcAuthenticationService[] | null} */
-  #allOidcProviderServices = null;
+  #isLoadingDone = false;
+
   /** @type {Record<string, OidcAuthenticationService[]>} */
   #oidcProviderServicesByRequestedApplication = {};
   /** @type {Record<string, OidcAuthenticationService>} */
@@ -65,27 +65,28 @@ export class OidcAuthenticationServiceRegistry {
     return oidcProviderService;
   }
 
-  async testOnly_reset(oidcProviderServices) {
-    this.#allOidcProviderServices = null;
+  async testOnly_reset(someOidcProviderServices) {
+    this.#isLoadingDone = false;
     this.#oidcProviderServicesByRequestedApplication = {};
     this.#readyOidcProviderServicesByIdentityProviderCode = {};
 
-    if (oidcProviderServices) {
-      await this.#loadAllOidcProviderServices(oidcProviderServices);
+    if (someOidcProviderServices) {
+      await this.#loadAllOidcProviderServices(someOidcProviderServices);
     }
   }
 
-  async #loadAllOidcProviderServices(oidcProviderServices) {
-    if (this.#allOidcProviderServices) {
+  async #loadAllOidcProviderServices(someOidcProviderServices) {
+    if (this.#isLoadingDone) {
       return;
     }
 
-    if (oidcProviderServices) {
-      this.#allOidcProviderServices = oidcProviderServices;
+    let oidcProviderServices;
+    if (someOidcProviderServices) {
+      oidcProviderServices = Array.from(someOidcProviderServices);
     } else {
       const oidcProviders = await this.oidcProviderRepository.findAllOidcProviders();
 
-      this.#allOidcProviderServices = await PromiseUtils.mapSeries(oidcProviders, async (oidcProvider) => {
+      oidcProviderServices = await PromiseUtils.mapSeries(oidcProviders, async (oidcProvider) => {
         await oidcProvider.decryptClientSecret(cryptoService);
         switch (oidcProvider.identityProvider) {
           case 'FWB':
@@ -98,7 +99,7 @@ export class OidcAuthenticationServiceRegistry {
       });
     }
 
-    const enabledOidcProviderServices = this.#allOidcProviderServices.filter(
+    const enabledOidcProviderServices = oidcProviderServices.filter(
       (oidcProviderService) => oidcProviderService.isEnabled,
     );
 
@@ -107,6 +108,8 @@ export class OidcAuthenticationServiceRegistry {
       (oidcProviderService) =>
         generateGroupByKeyForRequestedApplication(oidcProviderService.application, oidcProviderService.applicationTld),
     );
+
+    this.#isLoadingDone = true;
   }
 }
 
