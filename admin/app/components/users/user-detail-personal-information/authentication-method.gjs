@@ -74,14 +74,6 @@ export default class AuthenticationMethod extends Component {
     return !this.hasPixAuthenticationMethod && this.accessControl.hasAccessToUsersActionsScope;
   }
 
-  _hasMultipleAuthenticationMethods() {
-    const userAuthenticationMethods = this.authenticationMethods;
-    const hasUsername = !!this.args.user.username;
-    const hasEmail = !!this.args.user.email;
-
-    return userAuthenticationMethods.length > 1 || (userAuthenticationMethods.length === 1 && hasUsername && hasEmail);
-  }
-
   get emailAuthenticationMethod() {
     return { code: 'EMAIL', name: 'Adresse e-mail' };
   }
@@ -123,6 +115,14 @@ export default class AuthenticationMethod extends Component {
   get garLastLoggedAtAuthenticationMethod() {
     const method = this.authenticationMethods.find((method) => method.identityProvider === 'GAR');
     return method ? this._displayAuthenticationMethodDate(method.lastLoggedAt) : null;
+  }
+
+  _hasMultipleAuthenticationMethods() {
+    const userAuthenticationMethods = this.authenticationMethods;
+    const hasUsername = !!this.args.user.username;
+    const hasEmail = !!this.args.user.email;
+
+    return userAuthenticationMethods.length > 1 || (userAuthenticationMethods.length === 1 && hasUsername && hasEmail);
   }
 
   _displayAuthenticationMethodDate(date) {
