@@ -132,6 +132,20 @@ const addUserEmailWithValidation = async function (request, h, dependencies = { 
   return dependencies.updateEmailSerializer.serialize(updatedUserAttributes);
 };
 
+const changeUserPassword = async function (request, h) {
+  const { userId } = request.auth.credentials;
+  const currentPassword = request.payload['current-password'];
+  const newPassword = request.payload['new-password'];
+
+  await usecases.changeUserPassword({
+    userId,
+    currentPassword,
+    newPassword,
+  });
+
+  return h.response().code(204);
+};
+
 /**
  * @param request
  * @param h
@@ -213,6 +227,7 @@ export const userController = {
   sendVerificationCode,
   updateUserEmailWithValidation,
   addUserEmailWithValidation,
+  changeUserPassword,
   upgradeToRealUser,
   validateUserAccountEmail,
 };
