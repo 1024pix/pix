@@ -37,7 +37,7 @@ export default class OidcReconciliationComponent extends Component {
             {{#if this.shouldShowGarAuthenticationMethod}}
               <div>
                 <dt>{{t "pages.oidc-reconciliation.external-connection"}}</dt>
-                <dd>{{t "pages.user-account.connexion-methods.authentication-methods.gar"}}</dd>
+                <dd>{{t "pages.user-account.connexion-methods.connection-via-gar"}}</dd>
               </div>
             {{/if}}
             {{#each this.oidcAuthenticationMethodOrganizationNames as |organizationName|}}

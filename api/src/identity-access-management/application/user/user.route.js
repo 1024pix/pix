@@ -381,4 +381,19 @@ export const userRoutes = [
       tags: ['api', 'user', 'add-email'],
     },
   },
+  {
+    method: 'POST',
+    path: '/api/users/me/password',
+    config: {
+      handler: userController.changeUserPassword,
+      validate: {
+        payload: Joi.object({
+          'current-password': Joi.string().required(),
+          'new-password': Joi.string().required(),
+        }),
+      },
+      notes: ["- Modifie le mot de passe de l'utilisateur authentifié, après vérification de son mot de passe actuel."],
+      tags: ['api', 'user', 'update-password'],
+    },
+  },
 ];

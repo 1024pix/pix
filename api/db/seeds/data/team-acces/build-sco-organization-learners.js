@@ -17,7 +17,7 @@ function _buildScoOrganizationLearnerWithAllConnectionTypes(databaseBuilder) {
   const scoUser = databaseBuilder.factory.buildUser.withRawPassword({
     firstName: 'Eliza',
     lastName: 'Delajungle',
-    email: 'eliza-dlj@example.net',
+    email: 'eliza.delajungle@example.net',
     username: 'eliza.delajungle.0101',
   });
 
@@ -157,7 +157,7 @@ function _buildScoOrganizationLearnerWithEmailAndMediacentre(databaseBuilder) {
   const scoUser = databaseBuilder.factory.buildUser.withRawPassword({
     firstName: 'Bart',
     lastName: 'Simpson',
-    email: 'bart@example.net',
+    email: 'bart.simpson@example.net',
     username: null,
   });
 
