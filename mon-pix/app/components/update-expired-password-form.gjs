@@ -1,12 +1,9 @@
-/* eslint ember/no-classic-components: 0 */
-/* eslint ember/require-tagless-components: 0 */
-
 import { PixButton, PixInputPassword } from '@1024pix/nebulix-ember';
-import Component from '@ember/component';
 import { on } from '@ember/modifier';
 import { action } from '@ember/object';
 import { LinkTo } from '@ember/routing';
 import { service } from '@ember/service';
+import Component from '@glimmer/component';
 import { tracked } from '@glimmer/tracking';
 import t from 'ember-intl/helpers/t';
 import get from 'lodash/get';
@@ -141,7 +138,7 @@ export default class UpdateExpiredPasswordForm extends Component {
       try {
         const login = await this.resetExpiredPasswordDemandService.updateExpiredPassword({
           newPassword: this.newPassword,
-          passwordResetToken: this.passwordResetToken,
+          passwordResetToken: this.args.passwordResetToken,
         });
 
         try {
