@@ -1,7 +1,6 @@
 import { render } from '@1024pix/ember-testing-library';
 import EmberObject from '@ember/object';
-// eslint-disable-next-line no-restricted-imports
-import { find, findAll } from '@ember/test-helpers';
+import { findAll } from '@ember/test-helpers';
 import QrocmIndSolutionPanel from 'mon-pix/components/solution-panel/qrocm-ind-solution-panel';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
@@ -158,7 +157,7 @@ module('Integration | Component | QROCm ind solution panel', function (hooks) {
 
           // then
           assert.dom('.comparison-window-solution').exists();
-          assert.ok(find('.comparison-window-solution__text').textContent.includes(solutionToDisplay));
+          assert.dom('.comparison-window-solution__text').includesText(solutionToDisplay);
         });
 
         test('should display the wrong answer in line-throughed bold', async function (assert) {
@@ -209,11 +208,11 @@ module('Integration | Component | QROCm ind solution panel', function (hooks) {
       //then
 
       assert.dom(PARAGRAPH).doesNotExist();
-      assert.strictEqual(find(INPUT).tagName, 'INPUT');
-      assert.strictEqual(find(INPUT).value, EMPTY_DEFAULT_MESSAGE);
-      assert.strictEqual(find(INPUT).getAttribute('size'), String(EMPTY_DEFAULT_MESSAGE.length + 1));
-      assert.strictEqual(find(INPUT).getAttribute('aria-label'), 'Question passée');
-      assert.true(find(INPUT).hasAttribute('disabled'));
+      assert.dom(INPUT).hasTagName('input');
+      assert.dom(INPUT).hasValue(EMPTY_DEFAULT_MESSAGE);
+      assert.dom(INPUT).hasAttribute('size', String(EMPTY_DEFAULT_MESSAGE.length + 1));
+      assert.dom(INPUT).hasAttribute('aria-label', 'Question passée');
+      assert.dom(INPUT).isDisabled();
     });
   });
 
@@ -236,9 +235,9 @@ module('Integration | Component | QROCm ind solution panel', function (hooks) {
       // then
       assert.dom(INPUT).doesNotExist();
       assert.dom(SENTENCE).doesNotExist();
-      assert.strictEqual(find(PARAGRAPH).tagName, 'TEXTAREA');
-      assert.strictEqual(find(PARAGRAPH).getAttribute('aria-label'), 'Question passée');
-      assert.true(find(PARAGRAPH).hasAttribute('disabled'));
+      assert.dom(PARAGRAPH).hasTagName('textarea');
+      assert.dom(PARAGRAPH).hasAttribute('aria-label', 'Question passée');
+      assert.dom(PARAGRAPH).isDisabled();
     });
   });
 
@@ -261,9 +260,9 @@ module('Integration | Component | QROCm ind solution panel', function (hooks) {
       // then
       assert.dom(INPUT).doesNotExist();
       assert.dom(PARAGRAPH).doesNotExist();
-      assert.strictEqual(find(SENTENCE).tagName, 'INPUT');
-      assert.strictEqual(find(SENTENCE).getAttribute('aria-label'), 'Question passée');
-      assert.true(find(SENTENCE).hasAttribute('disabled'));
+      assert.dom(SENTENCE).hasTagName('input');
+      assert.dom(SENTENCE).hasAttribute('aria-label', 'Question passée');
+      assert.dom(SENTENCE).isDisabled();
     });
   });
 

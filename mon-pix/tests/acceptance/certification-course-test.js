@@ -1,5 +1,5 @@
 import { visit } from '@1024pix/ember-testing-library';
-import { click, currentURL, settled } from '@ember/test-helpers';
+import { click, currentURL, waitUntil } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 import { Response } from 'miragejs';
 import { assessmentStates } from 'mon-pix/models/assessment';
@@ -539,8 +539,6 @@ module('Acceptance | Certification | Certification Course', function (hooks) {
 
           // when
           await click(screen.getByRole('button', { name: 'Signaler un problème' }));
-          // eslint-disable-next-line ember/no-settled-after-test-helper
-          await settled();
 
           // then
           assert.dom(screen.getByText("Non, je reviens à l'épreuve")).exists();
@@ -581,8 +579,11 @@ module('Acceptance | Certification | Certification Course', function (hooks) {
 
             // when
             await click(screen.getByRole('button', { name: 'Oui, je suis sûr(e)' }));
-            // eslint-disable-next-line ember/no-settled-after-test-helper
-            await settled();
+            await waitUntil(() =>
+              ['Je passe et je vais à la prochaine question', 'Je valide et je vais à la prochaine question'].every(
+                (name) => screen.queryByRole('button', { name })?.hasAttribute('aria-disabled'),
+              ),
+            );
 
             // then
             assert

@@ -58,15 +58,12 @@ module('Integration | Components | Routes | Campaigns | Assessment | Evaluation 
   module('when the has trainings', function (hooks) {
     hooks.beforeEach(async function () {
       // given
-      state.model.showTrainings = true;
       state.model.trainings = [{ duration: { days: 1, hours: 1, minutes: 1 } }];
       state.model.campaignParticipationResult.competenceResults = [Symbol('competences')];
     });
 
     test('it should display the training button', async function (assert) {
       // when
-      state.model.showTrainings = false;
-
       screen = await render(<template><EvaluationResults @model={{state.model}} /></template>);
 
       // then
@@ -74,8 +71,6 @@ module('Integration | Components | Routes | Campaigns | Assessment | Evaluation 
     });
 
     test('when the training button is clicked, it should set trainings tab active', async function (assert) {
-      state.model.showTrainings = false;
-
       // when
       screen = await render(<template><EvaluationResults @model={{state.model}} /></template>);
 
@@ -85,18 +80,13 @@ module('Integration | Components | Routes | Campaigns | Assessment | Evaluation 
         .dom(screen.getByRole('tab', { name: t('pages.skill-review.tabs.trainings.tab-label') }))
         .hasAttribute('aria-selected', 'true');
     });
-    module('when the campaign is part of a combined course', function (hooks) {
-      hooks.afterEach(async function () {
-        state.model.showTrainings = true;
-      });
+    module('when the campaign is part of a combined course', function () {
       test('it should not display trainings tab', async function (assert) {
-        state.model.showTrainings = false;
         state.model.campaign.customResultPageButtonUrl = 'https://app.pix.fr/parcours/COMBINIX1';
         screen = await render(<template><EvaluationResults @model={{state.model}} /></template>);
         assert.notOk(screen.queryByRole('tab', { name: t('pages.skill-review.tabs.trainings.tab-label') }));
       });
       test('it should not display trainings information and button in the hero', async function (assert) {
-        state.model.showTrainings = false;
         state.model.campaign.customResultPageButtonUrl = 'https://app.pix.fr/parcours/COMBINIX1';
         screen = await render(<template><EvaluationResults @model={{state.model}} /></template>);
         assert.notOk(screen.queryByText(t('pages.skill-review.hero.explanations.trainings')));

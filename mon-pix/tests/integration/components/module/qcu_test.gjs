@@ -1,7 +1,6 @@
 import { render } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
-// eslint-disable-next-line no-restricted-imports
-import { click, find } from '@ember/test-helpers';
+import { click } from '@ember/test-helpers';
 import { VERIFY_RESPONSE_DELAY } from 'mon-pix/components/module/component/element';
 import ModulixQcu from 'mon-pix/components/module/element/qcu';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
@@ -39,10 +38,8 @@ module('Integration | Component | Module | QCU', function (hooks) {
     assert.ok(screen.getByRole('group', { legend: t('pages.modulix.qcu.direction') }));
 
     // Pas possible de faire un `getByRole('form')`. Voir https://github.com/1024pix/pix/pull/8835#discussion_r1596407648
-    const form = find('form');
-    assert.dom(form).exists();
-    const formDescription = find(`#${form.getAttribute('aria-describedby')}`);
-    assert.dom(formDescription).hasText('Instruction');
+    assert.dom('form').hasAria('describedby', `instruction-${qcuElement.id}`);
+    assert.dom(`#instruction-${qcuElement.id}`).hasText('Instruction');
 
     assert.strictEqual(screen.getAllByRole('radio').length, qcuElement.proposals.length);
     assert.ok(screen.getByLabelText('radio1'));

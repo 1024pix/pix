@@ -3,16 +3,13 @@ import Model, { attr, belongsTo } from '@warp-drive/legacy/model';
 export default class Training extends Model {
   @attr('string') title;
   @attr('string') link;
-  // eslint-disable-next-line ember/no-empty-attrs
   @attr() duration;
   @attr('string') editorName;
   @attr('string') editorLogoUrl;
-  // eslint-disable-next-line ember/no-empty-attrs
   @attr() locales;
   @attr('string') status;
   @attr('string') type;
   @attr('string') deliveryMode;
-  // eslint-disable-next-line ember/no-empty-attrs
   @attr() objectives;
   @attr('string') program;
   @attr('boolean') registrationRequired;

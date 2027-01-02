@@ -1,6 +1,5 @@
 import { render } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { click, find, findAll, triggerEvent } from '@ember/test-helpers';
+import { click, findAll, triggerEvent } from '@ember/test-helpers';
 import ModulixAudioElement from 'mon-pix/components/module/element/audio';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
@@ -89,10 +88,7 @@ module('Integration | Component | Module | Audio', function (hooks) {
 
     //  when
     await render(<template><ModulixAudioElement @audio={{audioElement}} /></template>);
-    const audio = find(`#${audioElement.id}`);
-
-    const event = new Event('play');
-    audio.dispatchEvent(event);
+    await triggerEvent(`#${audioElement.id}`, 'play');
 
     // then
     sinon.assert.calledWithExactly(passageEventRecordStub, {
@@ -169,7 +165,7 @@ module('Integration | Component | Module | Audio', function (hooks) {
 
         // when
         const screen = await render(<template><ModulixAudioElement @audio={{audioElement}} /></template>);
-        await triggerEvent(find('audio'), 'error');
+        await triggerEvent('audio', 'error');
 
         // then
         assert.dom('audio').doesNotExist();

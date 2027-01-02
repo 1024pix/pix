@@ -1,6 +1,3 @@
-/* eslint ember/no-computed-properties-in-native-classes: 0 */
-
-import { computed } from '@ember/object';
 import { service } from '@ember/service';
 import Model, { attr, belongsTo } from '@warp-drive/legacy/model';
 
@@ -28,7 +25,6 @@ export default class Certification extends Model {
   @attr('number') pixScore;
   @attr('string') status;
   @attr('string') verificationCode;
-  // eslint-disable-next-line ember/no-empty-attrs
   @attr() certifiedBadgeImages;
   @attr('number') maxReachableLevelOnCertificationDate;
   @attr('number') version;
@@ -46,12 +42,10 @@ export default class Certification extends Model {
   @belongsTo('result-competence-tree', { async: true, inverse: null }) resultCompetenceTree;
   @belongsTo('user', { async: true, inverse: 'certifications' }) user;
 
-  @computed('certifiedBadgeImages.length')
   get hasAcquiredComplementaryCertifications() {
     return this.certifiedBadgeImages?.length > 0;
   }
 
-  @computed('firstName', 'lastName')
   get fullName() {
     return this.firstName + ' ' + this.lastName;
   }

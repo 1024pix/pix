@@ -1,7 +1,6 @@
 import { render } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
-// eslint-disable-next-line no-restricted-imports
-import { click, find } from '@ember/test-helpers';
+import { click } from '@ember/test-helpers';
 import Card from 'mon-pix/components/tutorials/card';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
@@ -35,9 +34,9 @@ module('Integration | Component | Tutorials | Card', function (hooks) {
       // then
       const link = screen.getByRole('link', { name: `Mon super tutoriel ${t('navigation.external-link-title')}` });
       assert.strictEqual(link.getAttribute('href'), 'https://exemple.net/');
-      assert.ok(find('.tutorial-card-content__details').textContent.includes('mon-tuto'));
-      assert.ok(find('.tutorial-card-content__details').textContent.includes('vidéo'));
-      assert.ok(find('.tutorial-card-content__details').textContent.includes('1 minute'));
+      assert.dom('.tutorial-card-content__details').includesText('mon-tuto');
+      assert.dom('.tutorial-card-content__details').includesText('vidéo');
+      assert.dom('.tutorial-card-content__details').includesText('1 minute');
       assert.dom(screen.getByRole('list')).exists();
       const evaluationButton = screen.getByRole('button', { name: 'Ne plus considérer ce tuto comme utile' });
       assert.strictEqual(evaluationButton.title, 'Ne plus considérer ce tuto comme utile');
@@ -197,9 +196,9 @@ module('Integration | Component | Tutorials | Card', function (hooks) {
       // then
       const link = screen.getByRole('link', { name: `Mon super tutoriel ${t('navigation.external-link-title')}` });
       assert.strictEqual(link.getAttribute('href'), 'https://exemple.net/');
-      assert.ok(find('.tutorial-card-content__details').textContent.includes('mon-tuto'));
-      assert.ok(find('.tutorial-card-content__details').textContent.includes('vidéo'));
-      assert.ok(find('.tutorial-card-content__details').textContent.includes('1 minute'));
+      assert.dom('.tutorial-card-content__details').includesText('mon-tuto');
+      assert.dom('.tutorial-card-content__details').includesText('vidéo');
+      assert.dom('.tutorial-card-content__details').includesText('1 minute');
       assert.dom(screen.queryByRole('list')).doesNotExist();
     });
   });

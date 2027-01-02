@@ -1,6 +1,5 @@
 import { visit } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { click, find } from '@ember/test-helpers';
+import { click } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 import { setupMirage } from 'mon-pix/tests/test-support/setup-mirage';
 import { module, test } from 'qunit';
@@ -26,9 +25,8 @@ module('Acceptance | User-tutorials | Saved', function (hooks) {
       assert.dom('.tutorial-card').exists();
       assert.dom('.tutorial-card').exists({ count: 10 });
 
-      const pixPaginationTextContent = find('.pix-pagination__navigation').textContent;
-      assert.ok(pixPaginationTextContent.includes('100 éléments'));
-      assert.ok(pixPaginationTextContent.includes('Page 1 / 10'));
+      assert.dom('.pix-pagination__navigation').includesText('100 éléments');
+      assert.dom('.pix-pagination__navigation').includesText('Page 1 / 10');
     });
 
     module('when user clicking save again', function () {

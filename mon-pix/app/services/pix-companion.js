@@ -40,7 +40,9 @@ export default class PixCompanion extends Service {
     const pongListener = (event) => {
       try {
         this.version = event.detail?.version;
-      } catch {} // eslint-disable-line no-empty
+      } catch {
+        // Version is optional: we catch any error to avoid throwing unexpectedly
+      }
       pong.resolve();
     };
 

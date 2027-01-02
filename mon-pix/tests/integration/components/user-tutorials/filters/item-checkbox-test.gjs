@@ -1,6 +1,5 @@
 import { render } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { find, setupOnerror } from '@ember/test-helpers';
+import { setupOnerror } from '@ember/test-helpers';
 import ItemCheckbox from 'mon-pix/components/user-tutorials/filters/item-checkbox';
 import { module, skip, test } from 'qunit';
 
@@ -59,7 +58,7 @@ module('Integration | Component | User-Tutorials | Filters | ItemCheckbox', func
       );
 
       // then
-      assert.true(find('input').checked);
+      assert.dom('input').isChecked();
     });
   });
 
@@ -83,7 +82,7 @@ module('Integration | Component | User-Tutorials | Filters | ItemCheckbox', func
       );
 
       // then
-      assert.false(find('input').checked);
+      assert.dom('input').isNotChecked();
     });
   });
 });

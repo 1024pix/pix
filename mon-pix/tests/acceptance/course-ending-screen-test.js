@@ -1,6 +1,5 @@
 import { visit } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { currentURL, find } from '@ember/test-helpers';
+import { currentURL } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 import { setupMirage } from 'mon-pix/tests/test-support/setup-mirage';
 import { module, test } from 'qunit';
@@ -46,7 +45,7 @@ module('Acceptance | Course ending screen', function (hooks) {
   });
 
   test('should display the course name', function (assert) {
-    assert.ok(find('.assessment-banner__title').textContent.includes(assessment.title));
+    assert.dom('.assessment-banner__title').includesText(assessment.title);
   });
 
   test('should not display the back button to return to the home page', function (assert) {

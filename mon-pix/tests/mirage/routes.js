@@ -46,7 +46,7 @@ import loadSupOrganizationLearnersRoutes from './routes/sup-organization-learner
 import updateCertificationCandidates from './routes/update-certification-candidates';
 import loadUserRoutes from './routes/users/index';
 
-/* eslint max-statements: off, ember/no-get: off */
+/* eslint ember/no-get: off */
 export default function routes() {
   this.namespace = 'api';
   this.timing = 0; // response delay

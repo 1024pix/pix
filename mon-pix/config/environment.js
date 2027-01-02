@@ -11,7 +11,6 @@ function _getEnvironmentVariableAsNumber({ environmentVariableName, defaultValue
   );
 }
 
-/* eslint max-statements: off */
 module.exports = function (environment) {
   const ENV = {
     modulePrefix: 'mon-pix',

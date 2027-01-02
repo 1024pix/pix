@@ -1,6 +1,4 @@
 import { render } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { find } from '@ember/test-helpers';
 import CommunicationBanner from 'mon-pix/components/communication-banner';
 import ENV from 'mon-pix/config/environment';
 import { module, test } from 'qunit';
@@ -40,6 +38,6 @@ module('Integration | Component | communication-banner', function (hooks) {
 
     // then
     assert.dom('.pix-banner-alert--information').exists();
-    assert.ok(find('.pix-banner-alert--information').textContent.includes('information banner text ...'));
+    assert.dom('.pix-banner-alert--information').includesText('information banner text ...');
   });
 });

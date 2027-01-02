@@ -1,6 +1,5 @@
 import { render } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { click, find } from '@ember/test-helpers';
+import { click } from '@ember/test-helpers';
 import ChallengeEmbedSimulator from 'mon-pix/components/challenge-embed-simulator';
 import ENV from 'mon-pix/config/environment';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
@@ -30,15 +29,15 @@ module('Integration | Component | Challenge Embed Simulator', function (hooks) {
     });
 
     test('should have an height that is the one defined in the referential', function (assert) {
-      assert.strictEqual(find('.embed__iframe').style.cssText, 'height: 200px;');
+      assert.dom('.embed__iframe').hasAttribute('style', 'height: 200px');
     });
 
     test('should define a title attribute on the iframe element that is the one defined in the referential for field "Embed title"', function (assert) {
-      assert.strictEqual(find('.embed__iframe').title, 'Embed simulator');
+      assert.dom('.embed__iframe').hasAttribute('title', 'Embed simulator');
     });
 
     test('should define a src attribute on the iframe element that is the one defined in the referential for field "Embed URL"', function (assert) {
-      assert.strictEqual(find('.embed__iframe').src, 'http://embed-simulator.url/');
+      assert.dom('.embed__iframe').hasAttribute('src', 'http://embed-simulator.url');
     });
 
     module('when embed sends its height', function () {
@@ -51,7 +50,7 @@ module('Integration | Component | Challenge Embed Simulator', function (hooks) {
 
         await new Promise((resolve) => setTimeout(resolve, 0));
 
-        assert.strictEqual(find('.embed__iframe').style.cssText, 'height: 480px;');
+        assert.dom('.embed__iframe').hasAttribute('style', 'height: 480px');
       });
     });
 
@@ -187,7 +186,7 @@ module('Integration | Component | Challenge Embed Simulator', function (hooks) {
       await render(<template><ChallengeEmbedSimulator @challenge={{challenge}} /></template>);
 
       // then
-      assert.strictEqual(find('.embed__iframe').allow, 'clipboard-write');
+      assert.dom('.embed__iframe').hasAttribute('allow', 'clipboard-write');
     });
     test('it should not allow `clipboard-write` when the embed origin is not allowed', async function (assert) {
       // given
@@ -201,7 +200,7 @@ module('Integration | Component | Challenge Embed Simulator', function (hooks) {
       await render(<template><ChallengeEmbedSimulator @challenge={{challenge}} /></template>);
 
       // then
-      assert.notOk(find('.embed__iframe').allow);
+      assert.dom('.embed__iframe').doesNotHaveAttribute('allow');
     });
   });
 });

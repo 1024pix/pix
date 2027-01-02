@@ -1,6 +1,4 @@
 import { render } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { find } from '@ember/test-helpers';
 import TutorialPanel from 'mon-pix/components/tutorial-panel';
 import { module, test } from 'qunit';
 
@@ -57,7 +55,7 @@ module('Integration | Component | Tutorial Panel', function (hooks) {
         assert.dom('.tutorial-panel__hint-picto-container').exists();
         assert.dom('.tutorial-panel__hint-picto').exists();
         assert.dom('.tutorial-panel__hint-content').exists();
-        assert.strictEqual(find('.tutorial-panel__hint-content').textContent.trim(), 'Ceci est un indice.');
+        assert.dom('.tutorial-panel__hint-content').hasText('Ceci est un indice.');
       });
     });
 

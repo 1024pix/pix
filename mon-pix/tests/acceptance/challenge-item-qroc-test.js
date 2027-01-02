@@ -1,6 +1,5 @@
 import { clickByName, getScreen, visit } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { click, currentURL, fillIn, find, findAll, triggerEvent } from '@ember/test-helpers';
+import { click, currentURL, fillIn, findAll, triggerEvent } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 import { setupMirage } from 'mon-pix/tests/test-support/setup-mirage';
 import { module, test } from 'qunit';
@@ -42,19 +41,17 @@ module('Acceptance | Displaying a QROC challenge', function (hooks) {
 
         // then
         assert.dom('.challenge-response__alert[role="alert"]').exists();
-        assert.strictEqual(
-          find('.challenge-response__alert').textContent.trim(),
-          '“Vous pouvez valider” s‘affiche quand l‘épreuve est réussie. Essayez encore ou passez.',
-        );
+        assert
+          .dom('.challenge-response__alert')
+          .hasText('“Vous pouvez valider” s‘affiche quand l‘épreuve est réussie. Essayez encore ou passez.');
       });
 
       test('should go to the next challenge when user validates after finishing successfully the embed', async function (assert) {
         // when
-        const event = document.createEvent('Event');
-        event.initEvent('message', true, true);
-        event.data = { answer: 'custom answer from embed', validity: '', from: 'pix' };
-        event.origin = 'https://epreuves.pix.fr';
-        find('.embed__iframe').dispatchEvent(event);
+        await triggerEvent('.embed__iframe', 'message', {
+          data: { answer: 'custom answer from embed', validity: '', from: 'pix' },
+          origin: 'https://epreuves.pix.fr',
+        });
 
         // then
         await click(screen.getByLabelText('Je valide et je vais à la prochaine question'));
@@ -63,11 +60,10 @@ module('Acceptance | Displaying a QROC challenge', function (hooks) {
 
       test('should display custom alert box when user validates without respecting embed validation', async function (assert) {
         // given
-        const event = document.createEvent('Event');
-        event.initEvent('message', true, true);
-        event.data = { answer: '', validity: 'C’est l’embed qui décide quand vous pouvez valider.', from: 'pix' };
-        event.origin = 'https://epreuves.pix.fr';
-        find('.embed__iframe').dispatchEvent(event);
+        await triggerEvent('.embed__iframe', 'message', {
+          data: { answer: '', validity: 'C’est l’embed qui décide quand vous pouvez valider.', from: 'pix' },
+          origin: 'https://epreuves.pix.fr',
+        });
 
         // when
         assert.dom('.challenge-response__alert').doesNotExist();
@@ -75,10 +71,7 @@ module('Acceptance | Displaying a QROC challenge', function (hooks) {
 
         // then
         assert.dom('.challenge-response__alert[role="alert"]').exists();
-        assert.strictEqual(
-          find('.challenge-response__alert').textContent.trim(),
-          'C’est l’embed qui décide quand vous pouvez valider.',
-        );
+        assert.dom('.challenge-response__alert').hasText('C’est l’embed qui décide quand vous pouvez valider.');
       });
     });
 
@@ -96,18 +89,16 @@ module('Acceptance | Displaying a QROC challenge', function (hooks) {
 
       test('should display the alert box when user validates without successfully answering', async function (assert) {
         // when
-        const event = document.createEvent('Event');
-        event.initEvent('message', true, true);
-        event.data = 'custom answer from embed';
-        event.origin = 'https://epreuves.pix.fr';
-        find('.embed__iframe').dispatchEvent(event);
+        await triggerEvent('.embed__iframe', 'message', {
+          data: 'custom answer from embed',
+          origin: 'https://epreuves.pix.fr',
+        });
 
         // then
         await click(screen.getByLabelText('Je valide et je vais à la prochaine question'));
-        assert.strictEqual(
-          find('.challenge-response__alert').textContent.trim(),
-          'Pour valider, veuillez remplir le champ texte. Sinon, passez.',
-        );
+        assert
+          .dom('.challenge-response__alert')
+          .hasText('Pour valider, veuillez remplir le champ texte. Sinon, passez.');
       });
     });
 
@@ -135,10 +126,9 @@ module('Acceptance | Displaying a QROC challenge', function (hooks) {
 
         // then
         assert.dom('.challenge-response__alert[role="alert"]').exists();
-        assert.strictEqual(
-          find('.challenge-response__alert').textContent.trim(),
-          'Pour valider, veuillez remplir le champ texte. Sinon, passez.',
-        );
+        assert
+          .dom('.challenge-response__alert')
+          .hasText('Pour valider, veuillez remplir le champ texte. Sinon, passez.');
       });
 
       test('should hide the alert error after the user interact with input text', async function (assert) {
@@ -181,7 +171,7 @@ module('Acceptance | Displaying a QROC challenge', function (hooks) {
 
       test('should set the input value with the current answer and propose to continue', async function (assert) {
         // then
-        assert.strictEqual(find('.challenge-response__proposal').value, 'Reponse');
+        assert.dom('.challenge-response__proposal').hasValue('Reponse');
 
         assert.ok(screen.queryByRole('button', { name: 'Poursuivre' }));
         assert.dom(screen.queryByLabelText('Je passe et je vais à la prochaine question')).doesNotExist();
@@ -226,18 +216,12 @@ module('Acceptance | Displaying a QROC challenge', function (hooks) {
         await clickByName('Voir les réponses et les tutos');
 
         // then
-        assert.strictEqual(
-          find('.challenge-statement-instruction__text').textContent.trim(),
-          qrocChallenge.instruction,
-        );
+        assert.dom('.challenge-statement-instruction__text').hasText(qrocChallenge.instruction);
 
-        const goodAnswer = find('.comparison-window-solution__text');
-        const badAnswerFromUserResultContainer = find('.correction-qroc-box-answer');
-        const badAnswerFromUserResultInput = find('.correction-qroc-box-answer--input');
-        assert.strictEqual(goodAnswer.textContent.trim(), 'Mangue');
-        assert.ok(badAnswerFromUserResultContainer.className.includes('correction-qroc-box-answer--wrong'));
-        assert.strictEqual(badAnswerFromUserResultInput.value, 'Banane');
-        assert.ok(find('.tutorial-panel__hint-container').textContent.includes(correction.hint));
+        assert.dom('.comparison-window-solution__text').hasText('Mangue');
+        assert.dom('.correction-qroc-box-answer').hasClass('correction-qroc-box-answer--wrong');
+        assert.dom('.correction-qroc-box-answer--input').hasValue('Banane');
+        assert.dom('.tutorial-panel__hint-container').includesText(correction.hint);
 
         const tutorialToSuccess = findAll('.tutorial-panel__tutorials-container .tutorial-card')[0];
         const tutorialToLearnMore = findAll('.learning-more-panel__list-container .tutorial-card')[0];
@@ -262,28 +246,22 @@ module('Acceptance | Displaying a QROC challenge', function (hooks) {
       });
 
       test('should display the correct challenge for first one', async function (assert) {
-        assert.strictEqual(
-          find('.challenge-statement-instruction__text').textContent.trim(),
-          qrocWithFile1Challenge.instruction,
-        );
-        assert.ok(find('.challenge-statement__action-link').href.includes(qrocWithFile1Challenge.attachments[0]));
+        assert.dom('.challenge-statement-instruction__text').hasText(qrocWithFile1Challenge.instruction);
+        assert.dom('.challenge-statement__action-link').hasAttribute('href', qrocWithFile1Challenge.attachments[0]);
 
-        await click(find('#attachment1'));
-        assert.ok(find('.challenge-statement__action-link').href.includes(qrocWithFile1Challenge.attachments[1]));
+        await click('#attachment1');
+        assert.dom('.challenge-statement__action-link').hasAttribute('href', qrocWithFile1Challenge.attachments[1]);
       });
 
       test('should display the error alert if the users tries to validate an empty answer', async function (assert) {
         await clickByName('Je passe et je vais à la prochaine question');
 
         assert.strictEqual(currentURL(), `/assessments/${assessment.id}/challenges/1`);
-        assert.strictEqual(
-          find('.challenge-statement-instruction__text').textContent.trim(),
-          qrocWithFile2Challenge.instruction,
-        );
-        assert.ok(find('.challenge-statement__action-link').href.includes(qrocWithFile2Challenge.attachments[0]));
+        assert.dom('.challenge-statement-instruction__text').hasText(qrocWithFile2Challenge.instruction);
+        assert.dom('.challenge-statement__action-link').hasAttribute('href', qrocWithFile2Challenge.attachments[0]);
 
-        await click(find('#attachment1'));
-        assert.ok(find('.challenge-statement__action-link').href.includes(qrocWithFile2Challenge.attachments[1]));
+        await click('#attachment1');
+        assert.dom('.challenge-statement__action-link').hasAttribute('href', qrocWithFile2Challenge.attachments[1]);
       });
     });
   });
@@ -318,10 +296,9 @@ module('Acceptance | Displaying a QROC challenge', function (hooks) {
 
         // then
         assert.dom('.challenge-response__alert[role="alert"]').exists();
-        assert.strictEqual(
-          find('.challenge-response__alert').textContent.trim(),
-          'Pour valider, veuillez remplir le champ texte. Sinon, passez.',
-        );
+        assert
+          .dom('.challenge-response__alert')
+          .hasText('Pour valider, veuillez remplir le champ texte. Sinon, passez.');
       });
 
       test('should hide the alert error after the user interact with input text', async function (assert) {
@@ -383,18 +360,12 @@ module('Acceptance | Displaying a QROC challenge', function (hooks) {
         await clickByName('Voir les réponses et les tutos');
 
         // then
-        assert.strictEqual(
-          find('.challenge-statement-instruction__text').textContent.trim(),
-          qrocChallenge.instruction,
-        );
+        assert.dom('.challenge-statement-instruction__text').hasText(qrocChallenge.instruction);
 
-        const goodAnswer = find('.comparison-window-solution__text');
-        const badAnswerFromUserResultContainer = find('.correction-qroc-box-answer');
-        const badAnswerFromUserResultInput = find('.correction-qroc-box-answer--paragraph');
-        assert.strictEqual(goodAnswer.textContent.trim(), 'Mangue');
-        assert.ok(badAnswerFromUserResultContainer.className.includes('correction-qroc-box-answer--wrong'));
-        assert.strictEqual(badAnswerFromUserResultInput.value, 'Banane');
-        assert.ok(find('.tutorial-panel__hint-container').textContent.includes(correction.hint));
+        assert.dom('.comparison-window-solution__text').hasText('Mangue');
+        assert.dom('.correction-qroc-box-answer').hasClass('correction-qroc-box-answer--wrong');
+        assert.dom('.correction-qroc-box-answer--paragraph').hasValue('Banane');
+        assert.dom('.tutorial-panel__hint-container').includesText(correction.hint);
 
         const tutorialToSuccess = findAll('.tutorial-panel__tutorials-container .tutorial-card')[0];
         const tutorialToLearnMore = findAll('.learning-more-panel__list-container .tutorial-card')[0];
@@ -508,19 +479,12 @@ module('Acceptance | Displaying a QROC challenge', function (hooks) {
         await clickByName('Voir les réponses et les tutos');
 
         // then
-        assert.strictEqual(
-          find('.challenge-statement-instruction__text').textContent.trim(),
-          qrocChallenge.instruction,
-        );
+        assert.dom('.challenge-statement-instruction__text').hasText(qrocChallenge.instruction);
 
-        const goodAnswer = find('.comparison-window-solution__text');
-        const badAnswerFromUserResultContainer = find('.correction-qroc-box-answer');
-        const badAnswerFromUserResultInput = find('.correction-qroc-box-answer--input');
-
-        assert.strictEqual(goodAnswer.textContent.trim(), 'Mangue');
-        assert.ok(badAnswerFromUserResultContainer.className.includes('correction-qroc-box-answer--wrong'));
-        assert.strictEqual(badAnswerFromUserResultInput.value, 'Banane');
-        assert.ok(find('.tutorial-panel__hint-container').textContent.includes(correction.hint));
+        assert.dom('.comparison-window-solution__text').hasText('Mangue');
+        assert.dom('.correction-qroc-box-answer').hasClass('correction-qroc-box-answer--wrong');
+        assert.dom('.correction-qroc-box-answer--input').hasValue('Banane');
+        assert.dom('.tutorial-panel__hint-container').includesText(correction.hint);
 
         const tutorialToSuccess = findAll('.tutorial-panel__tutorials-container .tutorial-card')[0];
         const tutorialToLearnMore = findAll('.learning-more-panel__list-container .tutorial-card')[0];

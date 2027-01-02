@@ -1,5 +1,5 @@
 import { visit } from '@1024pix/ember-testing-library';
-import { click, currentURL, fillIn, settled } from '@ember/test-helpers';
+import { click, currentURL, fillIn } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 import { setupMirage } from 'mon-pix/tests/test-support/setup-mirage';
 import Location from 'mon-pix/utils/location';
@@ -81,12 +81,10 @@ module('Acceptance | OIDC | login flow', function (hooks) {
           );
           await fillIn(screen.getByLabelText(t('pages.oidc-signup-or-login.login-form.password')), 'pix123');
           await click(screen.getByRole('button', { name: 'Je me connecte' }));
-          // eslint-disable-next-line ember/no-settled-after-test-helper
-          await settled();
 
           // then
           assert.ok(
-            screen.getByRole('heading', {
+            await screen.findByRole('heading', {
               name: "Attention ! Une nouvelle méthode de connexion est sur le point d'être ajoutée à votre compte Pix",
             }),
           );
@@ -101,10 +99,8 @@ module('Acceptance | OIDC | login flow', function (hooks) {
       const screen = await visit('/connexion/oidc-partner?code=code&state=state');
       await click(screen.getByLabelText(t('common.legal-documents.label')));
       await click(screen.getByRole('button', { name: 'Je crée mon compte' }));
-      // eslint-disable-next-line ember/no-settled-after-test-helper
-      await settled();
 
-      await click(screen.getByRole('button', { name: 'Lloyd Consulter mes informations' }));
+      await click(await screen.findByRole('button', { name: 'Lloyd Consulter mes informations' }));
 
       // when
       await click(screen.getByRole('link', { name: 'Se déconnecter' }));

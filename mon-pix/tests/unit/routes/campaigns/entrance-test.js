@@ -140,13 +140,11 @@ module('Unit | Route | Entrance', function (hooks) {
       campaignParticipationStub.save.rejects();
 
       //when
-      try {
-        await route.afterModel(campaign);
-        // eslint-disable-next-line no-empty
-      } catch {}
+      await assert.rejects(route.afterModel(campaign));
+
+      //then
       sinon.assert.called(campaignParticipationStub.deleteRecord);
       sinon.assert.notCalled(route.currentUser.load);
-      assert.ok(true);
     });
 
     test('should abort campaign participation creation and redirect to fill-in-participant-external-id when api return 400', async function (assert) {

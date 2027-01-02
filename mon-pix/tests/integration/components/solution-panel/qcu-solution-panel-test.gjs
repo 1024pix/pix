@@ -1,7 +1,6 @@
 import { render } from '@1024pix/ember-testing-library';
 import EmberObject from '@ember/object';
-// eslint-disable-next-line no-restricted-imports
-import { find, findAll } from '@ember/test-helpers';
+import { findAll } from '@ember/test-helpers';
 import QcuSolutionPanel from 'mon-pix/components/solution-panel/qcu-solution-panel';
 import { pshuffle } from 'mon-pix/utils/pshuffle';
 import { module, test } from 'qunit';
@@ -173,9 +172,9 @@ module('Integration | Component | qcu-solution-panel.js', function (hooks) {
       );
 
       // Then
-      const correctAnswer = find('.qcu-solution-answer-feedback__expected-answer');
-      assert.ok(correctAnswer);
-      assert.strictEqual(correctAnswer.innerText, 'Réponse incorrecte.\nLa bonne réponse est : ' + solutionAsText);
+      assert
+        .dom('.qcu-solution-answer-feedback__expected-answer')
+        .hasText(`Réponse incorrecte. La bonne réponse est : ${solutionAsText}`);
     });
 
     test('should inform the user of the correct answer with solution to display when it is not null', async function (assert) {
@@ -198,9 +197,9 @@ module('Integration | Component | qcu-solution-panel.js', function (hooks) {
       );
 
       // Then
-      const correctAnswer = find('.qcu-solution-answer-feedback__expected-answer');
-      assert.ok(correctAnswer);
-      assert.strictEqual(correctAnswer.innerText, 'Réponse incorrecte.\nLa bonne réponse est : ' + solutionToDisplay);
+      assert
+        .dom('.qcu-solution-answer-feedback__expected-answer')
+        .hasText(`Réponse incorrecte. La bonne réponse est : ${solutionToDisplay}`);
     });
   });
 

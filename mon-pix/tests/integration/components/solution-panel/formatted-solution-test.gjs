@@ -1,6 +1,4 @@
 import { render } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { find } from '@ember/test-helpers';
 import FormattedSolution from 'mon-pix/components/solution-panel/formatted-solution';
 import { module, test } from 'qunit';
 
@@ -31,9 +29,8 @@ module('Integration | Component | formatted-solution.js', function (hooks) {
       );
 
       // Then
-      const solution = find('.solution');
-      assert.dom(solution).hasText(solutionToDisplay);
-      assert.dom(solution).containsHtml('<br>');
+      assert.dom('.solution').hasText(solutionToDisplay);
+      assert.dom('.solution').containsHtml('<br>');
     });
   });
 });

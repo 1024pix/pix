@@ -1,5 +1,5 @@
 import { visit } from '@1024pix/ember-testing-library';
-import { click, currentURL, fillIn, settled } from '@ember/test-helpers';
+import { click, currentURL, fillIn, waitUntil } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 import { currentSession } from 'ember-simple-auth/test-support';
 import { Response } from 'miragejs';
@@ -1205,8 +1205,7 @@ module('Acceptance | Campaigns | Start Campaigns workflow', function (hooks) {
               // when
               await fillIn(screen.getByLabelText('Mot de passe', { exact: false }), 'newPass12345!');
               await click(screen.getByRole('button', { name: 'Réinitialiser' }));
-              // eslint-disable-next-line ember/no-settled-after-test-helper
-              await settled();
+              await waitUntil(() => currentURL() === `/campagnes/${campaign.code}/evaluation/didacticiel`);
 
               // then
               assert.strictEqual(currentURL(), `/campagnes/${campaign.code}/evaluation/didacticiel`);

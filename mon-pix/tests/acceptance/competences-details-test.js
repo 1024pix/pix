@@ -1,6 +1,5 @@
 import { visit } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { click, currentURL, find } from '@ember/test-helpers';
+import { click, currentURL } from '@ember/test-helpers';
 import { setupApplicationTest } from 'ember-qunit';
 import { setupMirage } from 'mon-pix/tests/test-support/setup-mirage';
 import { module, test } from 'qunit';
@@ -149,7 +148,7 @@ module("Acceptance | Competence details | Afficher la page de détails d'une co
           await visit(`/competences/${scorecardWithPoints.competenceId}/details`);
 
           // then
-          assert.ok(find('.scorecard-details__reset-button').textContent.includes('Remettre à zéro'));
+          assert.dom('.scorecard-details__reset-button').includesText('Remettre à zéro');
           assert.dom('.scorecard-details-content-right__reset-message').doesNotExist();
         });
 
@@ -161,11 +160,11 @@ module("Acceptance | Competence details | Afficher la page de détails d'une co
           await click('.scorecard-details__reset-button');
 
           // then
-          assert.ok(
-            find('.scorecard-details-reset-modal__important-message').textContent.includes(
+          assert
+            .dom('.scorecard-details-reset-modal__important-message')
+            .includesText(
               `Votre niveau ${scorecardWithPoints.level} et vos ${scorecardWithPoints.earnedPix} Pix vont être supprimés de la compétence : ${scorecardWithPoints.name}.`,
-            ),
-          );
+            );
         });
 
         test('should reset competence when user clicks on reset', async function (assert) {
@@ -203,11 +202,9 @@ module("Acceptance | Competence details | Afficher la page de détails d'une co
           await visit(`/competences/${scorecardWithRemainingDaysBeforeImproving.competenceId}/details`);
 
           // then
-          assert.ok(
-            find('.scorecard-details__improvement-countdown').textContent.includes(
-              `${scorecardWithRemainingDaysBeforeImproving.remainingDaysBeforeImproving} jours`,
-            ),
-          );
+          assert
+            .dom('.scorecard-details__improvement-countdown')
+            .includesText(`${scorecardWithRemainingDaysBeforeImproving.remainingDaysBeforeImproving} jours`);
           assert.dom('.scorecard-details__improve-button').doesNotExist();
         });
       });

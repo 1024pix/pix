@@ -1,6 +1,5 @@
 import { render } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { click, find, findAll } from '@ember/test-helpers';
+import { click, findAll, triggerEvent } from '@ember/test-helpers';
 import ModulixVideoElement from 'mon-pix/components/module/element/video';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
@@ -161,14 +160,11 @@ module('Integration | Component | Module | Video', function (hooks) {
         poster: 'https://example.org/modulix/video-poster.jpg',
       };
       await render(<template><ModulixVideoElement @video={{videoElement}} /></template>);
-      const video = find(`#${videoElement.id}`);
 
       //  when
-      const event = new Event('play');
-      video.dispatchEvent(event);
-      video.dispatchEvent(event);
-      video.dispatchEvent(event);
-      await new Promise((resolve) => setTimeout(resolve, 0));
+      await triggerEvent(`#${videoElement.id}`, 'play');
+      await triggerEvent(`#${videoElement.id}`, 'play');
+      await triggerEvent(`#${videoElement.id}`, 'play');
 
       // then
       sinon.assert.calledOnce(passageEventRecordStub);

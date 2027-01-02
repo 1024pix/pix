@@ -1,7 +1,6 @@
 import { render, within } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
-// eslint-disable-next-line no-restricted-imports
-import { click, find } from '@ember/test-helpers';
+import { click } from '@ember/test-helpers';
 import TrainingCard from 'mon-pix/components/campaigns/assessment/results-recommendation-engine/training/card';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
@@ -106,11 +105,12 @@ module(
 
       // then
       const trainingTitle = screen.getAllByText(training.title);
-      const cardContainer = find('.results-recommendation-engine-training-card');
 
       assert.strictEqual(trainingTitle.length, 2);
       assert.dom(screen.getByText('Webinaire')).exists();
-      assert.dom(within(cardContainer).getByText('1 jour et 2h')).exists();
+      assert
+        .dom(screen.getByText('1 jour et 2h', { selector: '.results-recommendation-engine-training-card *' }))
+        .exists();
     });
 
     module('when delivery mode is hybrid', function () {
@@ -267,12 +267,12 @@ module(
           );
 
           // when
-          await render(<template><TrainingCard @training={{training}} /></template>);
+          const screen = await render(<template><TrainingCard @training={{training}} /></template>);
 
           // then
-          const cardContainer = find('.results-recommendation-engine-training-card');
-
-          assert.dom(within(cardContainer).getByText('3 jours et 1h')).exists();
+          assert
+            .dom(screen.getByText('3 jours et 1h', { selector: '.results-recommendation-engine-training-card *' }))
+            .exists();
         });
       });
     });

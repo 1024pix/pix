@@ -1,7 +1,6 @@
 import { render } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
-// eslint-disable-next-line no-restricted-imports
-import { click, fillIn, find } from '@ember/test-helpers';
+import { click, fillIn } from '@ember/test-helpers';
 import { VERIFY_RESPONSE_DELAY } from 'mon-pix/components/module/component/element';
 import ModuleQcmDeclarative from 'mon-pix/components/module/element/qcm-declarative';
 import { categoriesKey } from 'mon-pix/models/module-issue-report';
@@ -32,11 +31,10 @@ module('Integration | Component | Module | QcmDeclarative', function (hooks) {
 
     // when
     const screen = await render(<template><ModuleQcmDeclarative @element={{qcmDeclarativeElement}} /></template>);
-    const form = find('form');
     const submitButton = screen.getByRole('button', { name: 'Soumettre ma sélection' });
 
     // then
-    assert.dom(form).exists();
+    assert.dom('form').exists();
     assert.ok(screen.getByText('Lesquels de ces oiseaux croisez-vous près de chez vous ?'));
     assert.ok(screen.getByText(complementaryInstruction));
     assert.strictEqual(screen.getAllByRole('checkbox').length, qcmDeclarativeElement.proposals.length);

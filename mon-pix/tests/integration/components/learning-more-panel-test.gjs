@@ -1,7 +1,5 @@
 import { render } from '@1024pix/ember-testing-library';
 import EmberObject from '@ember/object';
-// eslint-disable-next-line no-restricted-imports
-import { find } from '@ember/test-helpers';
 import LearningMorePanel from 'mon-pix/components/learning-more-panel';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
@@ -29,7 +27,7 @@ module('Integration | Component | learning-more-panel', function (hooks) {
       // then
       assert.dom('.learning-more-panel__container').exists({ count: 1 });
       assert.dom('.learning-more-panel__list-container').exists({ count: 1 });
-      assert.ok(find('.learning-more-panel__container').textContent.includes(t('pages.learning-more.title')));
+      assert.dom('.learning-more-panel__container').includesText(t('pages.learning-more.title'));
     });
 
     module('when newTutorials FT is enabled', function () {

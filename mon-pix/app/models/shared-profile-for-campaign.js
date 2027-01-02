@@ -1,5 +1,3 @@
-/* eslint ember/no-computed-properties-in-native-classes: 0 */
-
 import Model, { attr, hasMany } from '@warp-drive/legacy/model';
 import uniqBy from 'lodash/uniqBy';
 

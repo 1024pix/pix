@@ -1,6 +1,4 @@
 import { render } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { find } from '@ember/test-helpers';
 import LevelupNotif from 'mon-pix/components/levelup-notif';
 import { t } from 'mon-pix/tests/helpers/setup-intl';
 import { module, test } from 'qunit';
@@ -31,10 +29,7 @@ module('Integration | Component | levelup-notif', function (hooks) {
     await render(<template><LevelupNotif @level={{newLevel}} @competenceName={{model.title}} /></template>);
 
     // then
-    assert.strictEqual(
-      find('.levelup-competence__level').innerHTML,
-      t('pages.levelup-notif.obtained-level', { level: newLevel }),
-    );
-    assert.strictEqual(find('.levelup-competence__name').innerHTML, "Mener une recherche et une veille d'information");
+    assert.dom('.levelup-competence__level').hasText(t('pages.levelup-notif.obtained-level', { level: newLevel }));
+    assert.dom('.levelup-competence__name').hasText("Mener une recherche et une veille d'information");
   });
 });

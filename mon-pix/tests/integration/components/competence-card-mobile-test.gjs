@@ -1,7 +1,5 @@
 import { render } from '@1024pix/ember-testing-library';
 import EmberObject from '@ember/object';
-// eslint-disable-next-line no-restricted-imports
-import { find } from '@ember/test-helpers';
 import CompetenceCardMobile from 'mon-pix/components/competence-card-mobile';
 import { module, test } from 'qunit';
 
@@ -39,7 +37,7 @@ module('Integration | Component | competence-card-mobile', function (hooks) {
       await render(<template><CompetenceCardMobile @scorecard={{scorecard}} /></template>);
 
       // then
-      assert.ok(find('.competence-card__wrapper').getAttribute('class').includes('competence-card__wrapper--jaffa'));
+      assert.dom('.competence-card__wrapper').hasClass('competence-card__wrapper--jaffa');
     });
 
     test('should display the area name', async function (assert) {
@@ -50,7 +48,7 @@ module('Integration | Component | competence-card-mobile', function (hooks) {
       await render(<template><CompetenceCardMobile @scorecard={{scorecard}} /></template>);
 
       // then
-      assert.strictEqual(find('.competence-card__area-name').textContent, scorecard.area.title);
+      assert.dom('.competence-card__area-name').hasText(scorecard.area.title);
     });
 
     test('should display the competence name', async function (assert) {
@@ -61,7 +59,7 @@ module('Integration | Component | competence-card-mobile', function (hooks) {
       await render(<template><CompetenceCardMobile @scorecard={{scorecard}} /></template>);
 
       // then
-      assert.strictEqual(find('.competence-card__competence-name').textContent, scorecard.name);
+      assert.dom('.competence-card__competence-name').hasText(scorecard.name);
     });
 
     test('should display the level', async function (assert) {
@@ -72,7 +70,7 @@ module('Integration | Component | competence-card-mobile', function (hooks) {
       await render(<template><CompetenceCardMobile @scorecard={{scorecard}} /></template>);
 
       // then
-      assert.strictEqual(find('.score-value').textContent, scorecard.level.toString());
+      assert.dom('.score-value').hasText(scorecard.level.toString());
     });
 
     test('should display a dash for the level when it is zero', async function (assert) {
@@ -83,7 +81,7 @@ module('Integration | Component | competence-card-mobile', function (hooks) {
       await render(<template><CompetenceCardMobile @scorecard={{scorecard}} /></template>);
 
       // then
-      assert.strictEqual(find('.score-value').textContent, '-');
+      assert.dom('.score-value').hasText('-');
     });
 
     test('should display a dash for the level when the competence is not started', async function (assert) {
@@ -94,7 +92,7 @@ module('Integration | Component | competence-card-mobile', function (hooks) {
       await render(<template><CompetenceCardMobile @scorecard={{scorecard}} /></template>);
 
       // then
-      assert.strictEqual(find('.score-value').textContent, '-');
+      assert.dom('.score-value').hasText('-');
     });
 
     module('when user can continue the competence', function () {

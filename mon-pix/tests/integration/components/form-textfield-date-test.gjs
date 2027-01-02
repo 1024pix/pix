@@ -1,6 +1,5 @@
 import { render } from '@1024pix/ember-testing-library';
-// eslint-disable-next-line no-restricted-imports
-import { fillIn, find, triggerEvent } from '@ember/test-helpers';
+import { fillIn, triggerEvent } from '@ember/test-helpers';
 import { tracked } from '@glimmer/tracking';
 import FormTextfieldDate from 'mon-pix/components/form-textfield-date';
 import { module, test } from 'qunit';
@@ -71,7 +70,7 @@ module('Integration | Component | form textfield date', function (hooks) {
     ].forEach(function ({ item, expectedRendering, expectedText }) {
       test(`Should render a ${expectedRendering}`, function (assert) {
         // Then
-        assert.ok(find(item).textContent.includes(expectedText));
+        assert.dom(item).includesText(expectedText);
       });
     });
   });

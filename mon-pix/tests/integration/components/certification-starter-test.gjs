@@ -1,4 +1,3 @@
-/* eslint-disable ember/template-no-let-reference */
 import { render } from '@1024pix/ember-testing-library';
 import Service from '@ember/service';
 import { click, fillIn, triggerEvent } from '@ember/test-helpers';
@@ -11,8 +10,8 @@ import { clickByLabel } from '../../helpers/click-by-label';
 import setupIntlRenderingTest from '../../helpers/setup-intl-rendering';
 
 const tWithoutTags = (key, options) => t(key, options).replace(/<[^>]+>/g, '');
-let model;
-const renderComponent = () => render(<template><CertificationStarter @model={{model}} /></template>);
+const state = {};
+const renderComponent = () => render(<template><CertificationStarter @model={{state.model}} /></template>);
 
 const getSubmitButton = (screen) => screen.getByRole('button', { name: t('pages.certification-start.actions.submit') });
 
@@ -33,7 +32,7 @@ const stubFranceDomain = (owner, isFranceDomain) =>
 
 const setCertificationCandidate = (context, attributes) => {
   const store = context.owner.lookup('service:store');
-  model = {
+  state.model = {
     certificationCandidate: store.createRecord('certification-candidate', attributes),
   };
 };
@@ -42,7 +41,7 @@ module('Integration | Component | certification-starter', function (hooks) {
   setupIntlRenderingTest(hooks);
 
   hooks.beforeEach(function () {
-    model = undefined;
+    state.model = undefined;
   });
 
   module('certification language selection', function () {
@@ -294,7 +293,7 @@ module('Integration | Component | certification-starter', function (hooks) {
 
           stubFranceDomain(this.owner, false);
 
-          model = {
+          state.model = {
             certificationCandidate: { hasStartedTest: false, sessionId: 123 },
           };
           const screen = await renderComponent();
@@ -339,7 +338,7 @@ module('Integration | Component | certification-starter', function (hooks) {
 
         stubFranceDomain(this.owner, false);
 
-        model = {
+        state.model = {
           certificationCandidate: { hasStartedTest: false, sessionId: 123 },
         };
 
@@ -374,7 +373,7 @@ module('Integration | Component | certification-starter', function (hooks) {
 
         stubFranceDomain(this.owner, false);
 
-        model = {
+        state.model = {
           certificationCandidate: { hasStartedTest: false, sessionId: 123, hasPixPlusSubscription: true },
         };
         const screen = await renderComponent();
@@ -416,7 +415,7 @@ module('Integration | Component | certification-starter', function (hooks) {
 
           stubFranceDomain(this.owner, false);
 
-          model = {
+          state.model = {
             certificationCandidate: { hasStartedTest: false, sessionId: 123 },
           };
         });
@@ -553,7 +552,7 @@ module('Integration | Component | certification-starter', function (hooks) {
           module('when the certification centre has no habilitation to hold the session', function () {
             test('should display the appropriate error message', async function (assert) {
               // given
-              model = {
+              state.model = {
                 certificationCandidate: { hasStartedTest: false, sessionId: 123, subscription: 'DROIT' },
               };
               this.certificationCourse.save.rejects({
@@ -649,4 +648,3 @@ module('Integration | Component | certification-starter', function (hooks) {
     });
   });
 });
-/* eslint-enable ember/template-no-let-reference */
